@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "projectId": "proj-1-image-classifier",
+  "status": "UNMEASURED_TEMPLATE",
+  "noteVi": "Bản mẫu rỗng (null) — tuyệt đối không điền số bịa đặt. Chạy pipeline huấn luyện/đánh giá thực tế rồi ghi kết quả thật của bạn.",
+  "environment": {
+    "os": null,
+    "pythonVersion": null,
+    "torchVersion": null,
+    "deviceUsed": null,
+    "ampFp16Enabled": null,
+    "seed": 42
+  },
+  "dataset": {
+    "name": null,
+    "license": null,
+    "numClasses": null,
+    "trainSamples": null,
+    "valSamples": null,
+    "testSamples": null,
+    "leakageCheckPassed": null
+  },
+  "runs": [
+    {
+      "runName": "baseline_scratch_cnn",
+      "backbone": "scratch_cnn",
+      "batchSize": null,
+      "epochs": null,
+      "valAccuracy": null,
+      "valMacroF1": null,
+      "testAccuracy": null,
+      "testMacroF1": null,
+      "testEce": null,
+      "inferenceLatencyMsPerImage": null,
+      "peakVramMb": null
+    },
+    {
+      "runName": "transfer_resnet18",
+      "backbone": "resnet18",
+      "batchSize": null,
+      "epochs": null,
+      "valAccuracy": null,
+      "valMacroF1": null,
+      "testAccuracy": null,
+      "testMacroF1": null,
+      "testEce": null,
+      "inferenceLatencyMsPerImage": null,
+      "peakVramMb": null
+    }
+  ]
+}

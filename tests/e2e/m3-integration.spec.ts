@@ -49,7 +49,9 @@ test.describe('Milestone 3 Integration & UX-M2-01..06 Browser Verification', () 
     await expect(page.locator('main')).not.toContainText(/Baseline FULL_STUDY initial 12 weeks/i);
 
     await page.goto('/career', { waitUntil: 'networkidle' });
-    await expect(page.getByRole('heading', { name: /Ma trận Năng lực Nghề nghiệp/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Trung tâm Nghề nghiệp & Portfolio/i }),
+    ).toBeVisible();
     await expect(page.locator('main')).not.toContainText(/Active Landmark72-specific internship JD/i);
 
     // UX-M2-01 + UX-M2-05 + 21-item Diagnostic on /onboarding

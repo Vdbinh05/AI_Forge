@@ -33,5 +33,12 @@
 
 | Bug ID | Severity | Status | Component / File | Summary | Target Milestone |
 |---|---|---|---|---|---|
-| `M3-ERRATA-01` | LOW | `OPEN` | `content/assessments/ASSESSMENTS.json`, `tests/unit/m3-veto-integrity.test.ts` | Residual `\text{bệnh}` in `diag-d5-4.explanationVi` & expand KaTeX strict test scan from `content/lessons` to all `content/` | M4/M5 (`builder` + `tester`) |
-| `M3-ERRATA-02` | LOW | `OPEN` | `content/assessments/ASSESSMENTS.json` | Tighten distractor length parity on remaining `7/19` longest diagnostic items | M5 polish (`builder`) |
+| `M3-ERRATA-01` | LOW | `VERIFIED_FIXED` | `content/assessments/ASSESSMENTS.json`, `tests/unit/m3-veto-integrity.test.ts` | Replaced `\text{bệnh}` -> `\text{disease}` & expanded recursive KaTeX scan across ALL `content/**/*.json` | Verified 0 errors (`M4_VERIFICATION.md`) |
+| `M3-ERRATA-02` | LOW | `VERIFIED_FIXED` | `content/assessments/ASSESSMENTS.json` | Tightened 6 diagnostic option lengths so longest-option rate `< 25%` (`10.5%` achieved) | Verified PASS (`M4_VERIFICATION.md`) |
+
+## Milestone 4 Defects (Discovered by `TESTER` #67, Fixed by `BUILDER` #70, Verified in `M4_VERIFICATION.md`)
+
+| Bug ID | Severity | Status | Component / File | Summary | Evidence / Fix Verification |
+|---|---|---|---|---|---|
+| `BUG-M4-01` | MEDIUM | `VERIFIED_FIXED` | `src/lib/labs/engines.ts` | Lab 6 prompt says Degree 7 (`λ=0`) spikes Val MSE, but Degree 7 yielded balanced `0.0195` on 9 points | Adjusted `POLY_TRAIN_DATA` (8 pts) & `POLY_VAL_DATA` (6 pts); Degree 7/8 overfit (`valMse=0.5176`) & Ridge cuts to `0.0043` (`labs-engines.test.ts` + E2E) |
+| `BUG-M4-02` | HIGH | `VERIFIED_FIXED` | `src/components/ProjectStudioClient.tsx` | Controlled milestone checkbox awaited Dexie `put` before `setMilestoneMap`, breaking synchronous DOM check state | Optimistic `setMilestoneMap` + rollback on catch; verified across `F5` reload in `m4-studio-labs-career.spec.ts` |

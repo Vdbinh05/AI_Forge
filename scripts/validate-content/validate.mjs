@@ -146,6 +146,7 @@ function scanPlaceholders(value, contextPath) {
         err(`Forbidden placeholder/stub pattern (${pat}) found in ${contextPath}`);
       }
     }
+    checkKatexAsciiText(value, contextPath);
     return;
   }
   if (Array.isArray(value)) {
@@ -868,6 +869,53 @@ if (!fs.existsSync(readingsFullPath)) {
   }
 }
 
+// --- M4 Content Checks: CAREER_PREP.json & PROJECTS_STUDIO.json ---
+const careerPrepPath = 'content/career/CAREER_PREP.json';
+if (!fs.existsSync(path.join(ROOT, careerPrepPath))) {
+  if (!PHASE02_ONLY) err(`Missing required M4 career preparation bank: ${careerPrepPath}`);
+} else {
+  const cp = readJson(careerPrepPath);
+  if (cp) {
+    if (!cp.cvBlueprint?.templateMd || !cp.githubAndDefense?.githubProfileReadmeMd || !Array.isArray(cp.interviewBanks) || cp.interviewBanks.length < 6) {
+      err(`${careerPrepPath} missing cvBlueprint, githubAndDefense, or >= 6 interviewBanks`);
+    }
+    scanPlaceholders(cp, careerPrepPath);
+  }
+}
+
+const projectsStudioPath = 'content/projects/PROJECTS_STUDIO.json';
+let projectStudioCount = 0;
+if (!fs.existsSync(path.join(ROOT, projectsStudioPath))) {
+  if (!PHASE02_ONLY) err(`Missing required M4 project studio bank: ${projectsStudioPath}`);
+} else {
+  const ps = readJson(projectsStudioPath);
+  const psProjects = ps?.projects ?? [];
+  projectStudioCount = psProjects.length;
+  const psIds = new Set();
+  for (const p of psProjects) {
+    if (!p?.id || !p.titleVi || !p.problemStatementVi || !Array.isArray(p.milestones) || p.milestones.length === 0) {
+      err(`${projectsStudioPath} project incomplete: ${p?.id ?? 'unknown'}`);
+      continue;
+    }
+    if (psIds.has(p.id)) err(`${projectsStudioPath} duplicate project id ${p.id}`);
+    psIds.add(p.id);
+    if (!graphProjectsMap.has(p.id)) {
+      err(`${projectsStudioPath} unknown project id ${p.id} not in CURRICULUM_GRAPH.json`);
+    }
+    if (!Array.isArray(p.starterFilesPreview) || p.starterFilesPreview.length === 0 || !Array.isArray(p.referenceFilesPreview) || p.referenceFilesPreview.length === 0) {
+      err(`${projectsStudioPath} project ${p.id} missing starterFilesPreview or referenceFilesPreview`);
+    }
+    const { starterFilesPreview: _starterFiles, ...nonStarterFields } = p;
+    void _starterFiles;
+    scanPlaceholders(nonStarterFields, `${projectsStudioPath}#${p.id}`);
+  }
+  for (const gid of graphProjectsMap.keys()) {
+    if (!psIds.has(gid)) {
+      err(`${projectsStudioPath} missing project ${gid} from CURRICULUM_GRAPH.json`);
+    }
+  }
+}
+
 // --- Rule 18 (M3-VETO-01): Option-index distribution bias guard (> 45% per bank >= 10 items) ---
 for (const [fileName, indices] of singleChoiceBanks.exercisesByFile.entries()) {
   if (PHASE02_ONLY && !['phase-00-02.json', 'phase-01-vertical.json'].includes(fileName)) continue;
@@ -898,5 +946,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Content validation PASSED (${PHASE02_ONLY ? 'phase02-only' : 'full-M3'}): ${authoredLessons.size}/${graphLessonsMap.size} lessons, ${exercisesMap.size} exercises, ${assessmentsMap.size}/${graphAssessmentsMap.size} assessments, ${glossaryTermsMap.size} glossary terms, ${readingCount} English readings, ${sourcesJson?.sources?.length ?? 0} verified sources, ${weekly?.weeks?.length ?? 0} weeks.`,
+  `Content validation PASSED (${PHASE02_ONLY ? 'phase02-only' : 'full-M3'}): ${authoredLessons.size}/${graphLessonsMap.size} lessons, ${exercisesMap.size} exercises, ${assessmentsMap.size}/${graphAssessmentsMap.size} assessments, ${glossaryTermsMap.size} glossary terms, ${readingCount} English readings, ${projectStudioCount}/${graphProjectsMap.size} studio projects, ${sourcesJson?.sources?.length ?? 0} verified sources, ${weekly?.weeks?.length ?? 0} weeks.`,
 );

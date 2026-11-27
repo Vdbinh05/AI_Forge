@@ -123,7 +123,7 @@
           "promptMarkdownVi": "**[Gỡ lỗi Python]** Khi chạy `age = input(); print(age + 1)` và nhập `20`, Python ném lỗi gì?",
           "optionsVi": [
             "Chương trình tự ép kiểu sang số thực và in ra kết quả `21` bình thường",
-            "`TypeError` vì `input()` trả về `str` không cộng trực tiếp được với `int`",
+            "`TypeError` vì `input()` trả `str`, không cộng với `int`",
             "`SyntaxError` vì biến `age` chưa được khai báo kiểu trước bằng từ khóa",
             "`IndexError` vì chuỗi đọc từ `input()` bị rỗng khi chuyển sang số nguyên"
           ],
@@ -163,7 +163,7 @@
           "optionsVi": [
             "Danh sách `scores` chứa phần tử số âm nên không thể truy cập chỉ số `0`",
             "Python cấm truy cập phần tử đầu bằng `[0]` sau khi sắp xếp một danh sách",
-            "`scores.sort()` sắp xếp tại chỗ và trả về `None` (cần đổi sang `sorted(scores)`)",
+            "`scores.sort()` sắp xếp tại chỗ và trả về `None`",
             "Từ khóa `return` không cho phép đánh chỉ số trực tiếp lên danh sách biến"
           ],
           "correctIndex": 2,
@@ -244,10 +244,10 @@
             "Xác suất mắc bệnh bằng `99%` vì độ nhạy xét nghiệm quyết định hoàn toàn kết quả",
             "Xác suất mắc bệnh bằng `95%` sau khi trừ trực tiếp `5%` sai số dương tính giả",
             "Tỷ lệ nền `1%` không ảnh hưởng tới xác suất hậu nghiệm trong định lý Bayes",
-            "Xác suất mắc bệnh thấp hơn `50%` vì base rate `1%` nhỏ nên dương tính giả nhiều"
+            "Thấp hơn `50%` do base rate `1%` tạo nhiều dương tính giả"
           ],
           "correctIndex": 3,
-          "explanationVi": "Theo định lý Bayes: trong 1.000 người có ~10 bệnh thật (~9.9 dương đúng) và ~49.5 dương giả từ 990 người khỏe -> $P(\\text{bệnh}|+) \\approx 16.7\\%$.",
+          "explanationVi": "Theo định lý Bayes: trong 1.000 người có ~10 bệnh thật (~9.9 dương đúng) và ~49.5 dương giả từ 990 người khỏe -> $P(\\text{disease}|+) \\approx 16.7\\%$.",
           "points": 1
         },
         {
@@ -272,7 +272,7 @@
           "promptMarkdownVi": "**[Imbalanced Metrics]** Một tập kiểm thử có 99% ảnh thường và 1% ảnh lỗi. Một mô hình luôn dự đoán \"thường\" đạt Accuracy 99%. Nhận xét nào đúng?",
           "optionsVi": [
             "Mô hình đã đạt ngưỡng xuất sắc 99% nên đủ điều kiện triển khai sản xuất ngay",
-            "Accuracy 99% gây hiểu lầm; cần đo Precision, Recall, F1 và PR-AUC cho lớp lỗi",
+            "Accuracy 99% đánh lừa; cần đo Precision, Recall, F1",
             "Chỉ cần tăng thêm batch size lên 128 để kéo Accuracy từ 99% lên mức 100%",
             "Với tập ảnh mất cân bằng lớp, chỉ cần đổi hàm mất mát sang MSE để khắc phục"
           ],
@@ -289,7 +289,7 @@
             "Underfitting (chưa đủ khớp) — cần tăng thêm số lớp ẩn và độ phức tạp mô hình",
             "Cần dùng tập test để chọn siêu tham số learning rate và epoch phù hợp nhất",
             "Cần bỏ qua bước validation để mô hình hội tụ nhanh hơn trên toàn bộ tập mẫu",
-            "Overfitting (quá khớp tập train) — cần regularization, dropout hoặc thêm dữ liệu"
+            "Overfitting (quá khớp tập train)"
           ],
           "correctIndex": 3,
           "explanationVi": "Khoảng cách giữa hiệu năng train cực cao và validation kém là dấu hiệu rõ ràng của Overfitting.",
@@ -318,7 +318,7 @@
           "optionsVi": [
             "Phải gọi `model.eval()` ngay trước `loss.backward()` để tăng tốc bước cập nhật trọng số",
             "Bao bọc khối `with torch.no_grad():` nhằm tự động tăng gấp đôi tốc độ học khi huấn luyện",
-            "Khi suy luận, gọi `model.eval()` và `torch.no_grad()` để BatchNorm cố định và tiết kiệm VRAM",
+            "Bật `model.eval()` và `torch.no_grad()` để BatchNorm cố định và tránh lưu graph",
             "Tắt hoàn toàn GPU CUDA và ép toàn bộ tensor về CPU trước khi gọi hàm suy luận đánh giá"
           ],
           "correctIndex": 2,

@@ -1,0 +1,21 @@
+{
+  "projectId": "proj-research-ext",
+  "isEstimate": true,
+  "disclaimerVi": "Ước tính tham khảo cho nghiên cứu thực nghiệm quy mô sinh viên trên RTX 4060 8GB / 16GB RAM; tuyệt đối không phóng đại lên mô hình 7B–70B.",
+  "targetHardware": {
+    "os": "Windows 11 64-bit",
+    "gpu": "NVIDIA RTX 4060 Laptop GPU (8GB VRAM)",
+    "systemRamGb": 16,
+    "wsl2DockerRequirement": "Bắt buộc bật WSL2 Ubuntu + Docker Desktop + NVIDIA Container Toolkit nếu chạy container NVIDIA TAO Toolkit"
+  },
+  "recommendedSettings": {
+    "vramSavingTechniques": [
+      "torch.amp.autocast('cuda') fp16",
+      "gradient_accumulation_steps để giả lập batch lớn từ micro-batch 4..8",
+      "Đóng băng vision encoder và cache feature embeddings ra đĩa khi nghiên cứu retrieval/LoRA nhẹ"
+    ]
+  },
+  "fallbacks": {
+    "colabOptionVi": "Dùng Google Colab T4 (16GB VRAM) hoặc Kaggle Notebooks (P100/T4) cho các thực nghiệm VLM/SAM nặng hơn 8GB VRAM."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "projectId": "proj-research-ext",
+  "status": "UNMEASURED_TEMPLATE",
+  "noteVi": "Mẫu ghi kết quả Ablation đa-seed (giá trị null). Không tự điền số khi chưa chạy đủ tối thiểu 3 seeds độc lập.",
+  "blueprintId": null,
+  "seeds": [42, 43, 44],
+  "ablations": [
+    {
+      "variantName": "baseline",
+      "changedVariable": "none",
+      "seedScores": [null, null, null],
+      "mean": null,
+      "std": null,
+      "bootstrap95Ci": [null, null],
+      "worstGroupAccuracy": null,
+      "peakVramMb": null
+    },
+    {
+      "variantName": "treatment_1",
+      "changedVariable": null,
+      "seedScores": [null, null, null],
+      "mean": null,
+      "std": null,
+      "bootstrap95Ci": [null, null],
+      "worstGroupAccuracy": null,
+      "peakVramMb": null
+    }
+  ]
+}

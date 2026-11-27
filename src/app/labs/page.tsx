@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { FlaskConical } from 'lucide-react';
+import { BookOpen, FlaskConical } from 'lucide-react';
 import { LAB_CATALOG, LAB_HONEST_DISCLOSURE } from '@/lib/labs/engines';
 
 export default function LabsCatalogPage() {
@@ -7,11 +7,12 @@ export default function LabsCatalogPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold tracking-tight m-0">
-          15 Phòng thí nghiệm Tương tác Toán & AI
+          15 Phòng thí nghiệm Tương tác Toán &amp; AI
         </h1>
         <p className="text-sm mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
-          {LAB_HONEST_DISCLOSURE}. Từng mô phỏng giúp bạn nhìn thấy trực diện phép tính vector, ma
-          trận, gradient descent, tích chập 2D, attention và IoU/Dice trước khi viết PyTorch.
+          {LAB_HONEST_DISCLOSURE}. Mỗi phòng thí nghiệm cung cấp mục tiêu học tập, đồ thị SVG cập
+          nhật tức thì theo tham số, thí nghiệm gợi ý và câu hỏi kiểm tra hiểu bản chất trước khi
+          bạn viết code PyTorch.
         </p>
       </div>
 
@@ -24,7 +25,7 @@ export default function LabsCatalogPage() {
         }}
       >
         <strong>Minh bạch phạm vi mô phỏng:</strong> {LAB_HONEST_DISCLOSURE}. Các mô hình lớn trên
-        RTX 4060 8GB sẽ được hướng dẫn chạy bằng `.venv` PyTorch cục bộ.
+        RTX 4060 8GB được tách riêng sang hướng dẫn `.venv` cục bộ trong mục Dự án.
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -39,9 +40,17 @@ export default function LabsCatalogPage() {
                 {lab.summaryVi}
               </p>
             </div>
-            <div className="pt-2 border-t flex items-center justify-between gap-2" style={{ borderColor: 'var(--border-hairline)' }}>
-              <Link href={`/learn/${lab.linkedLessonId}`} className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                {lab.linkedLessonId}
+            <div
+              className="pt-2 border-t flex items-center justify-between gap-2"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
+              <Link
+                href={`/learn/${lab.linkedLessonId}`}
+                className="text-xs inline-flex items-center gap-1 no-underline hover:underline"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                <BookOpen size={12} aria-hidden="true" />
+                <span>{lab.linkedLessonId}</span>
               </Link>
               <Link href={`/labs/${lab.id}`} className="btn-primary text-xs no-underline">
                 <FlaskConical size={14} aria-hidden="true" />

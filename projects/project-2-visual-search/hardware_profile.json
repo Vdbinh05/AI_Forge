@@ -1,0 +1,20 @@
+{
+  "projectId": "proj-2-visual-search",
+  "isEstimate": true,
+  "disclaimerVi": "Mọi giá trị VRAM/RAM/latency bên dưới là ƯỚC TÍNH THAM KHẢO cho laptop RTX 4060 8GB / 16GB RAM, không phải kết quả thực đo.",
+  "targetHardware": {
+    "os": "Windows 11 64-bit",
+    "gpu": "NVIDIA RTX 4060 Laptop GPU (8GB VRAM)",
+    "systemRamGb": 16,
+    "faissVariant": "faiss-cpu (Windows 11 không có gói pip faiss-gpu chính thức)"
+  },
+  "recommendedSettings": {
+    "embeddingExtraction": "CLIP ViT-B/32 hoặc OpenCLIP ViT-B-32 batch_size=32 với torch.amp.autocast('cuda') fp16 (ước tính ~1.5-2.5 GB VRAM)",
+    "vectorStorageEstimate": "50,000 vector x 512 chiều float32 ~ 102 MB RAM cho Flat; HNSW M=32 khoảng ~170-200 MB RAM",
+    "milvusNote": "Milvus Standalone yêu cầu Docker Desktop / WSL2; giới hạn .wslconfig <= 8GB để tránh tràn 16GB RAM"
+  },
+  "fallbacks": {
+    "cpuLocalVi": "Chạy toàn bộ thuật toán tìm kiếm (Exact NumPy + faiss-cpu + FastAPI + Evaluation) trên CPU; nếu trích xuất CLIP chậm trên CPU, giảm batch_size=8 và cache embedding ra đĩa (.npy).",
+    "notebookOptionVi": "Dùng Google Colab T4 miễn phí để trích xuất file `embeddings.npy` 1 lần, sau đó tải về chạy FAISS & FastAPI cục bộ trên Windows 11."
+  }
+}

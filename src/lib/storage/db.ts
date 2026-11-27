@@ -5,6 +5,7 @@ import {
   type CodingAttempt,
   type CurriculumVersion,
   type LessonProgress,
+  type ProjectMilestoneProgress,
   type ReviewSchedule,
   type SkillEvidence,
   type StudySession,
@@ -27,6 +28,7 @@ class AIForgeDatabase extends Dexie {
   studySessions!: Table<StudySession, string>;
   reviewSchedules!: Table<ReviewSchedule, string>;
   completedProjects!: Table<CompletedProjectRecord, string>;
+  projectMilestones!: Table<ProjectMilestoneProgress, string>;
   curriculumVersion!: Table<CurriculumVersion, string>;
 
   constructor() {
@@ -40,6 +42,18 @@ class AIForgeDatabase extends Dexie {
       studySessions: 'id, weekNumber, activityRefId, completedAt',
       reviewSchedules: 'id, itemId, itemType, dueAt',
       completedProjects: 'id',
+      curriculumVersion: 'id',
+    });
+    this.version(2).stores({
+      userProfile: 'id',
+      lessonProgress: 'lessonId, masteryState, updatedAt',
+      codingAttempts: 'id, exerciseId, lessonId, createdAt',
+      assessmentResults: 'id, assessmentId, completedAt',
+      skillEvidence: 'skillId, masteryState, updatedAt',
+      studySessions: 'id, weekNumber, activityRefId, completedAt',
+      reviewSchedules: 'id, itemId, itemType, dueAt',
+      completedProjects: 'id',
+      projectMilestones: 'id, projectId, milestoneId, completedAt',
       curriculumVersion: 'id',
     });
   }
@@ -118,6 +132,7 @@ export async function resetAllProgress(): Promise<void> {
       db.studySessions,
       db.reviewSchedules,
       db.completedProjects,
+      db.projectMilestones,
       db.curriculumVersion,
     ],
     async () => {
@@ -130,6 +145,7 @@ export async function resetAllProgress(): Promise<void> {
         db.studySessions.clear(),
         db.reviewSchedules.clear(),
         db.completedProjects.clear(),
+        db.projectMilestones.clear(),
         db.curriculumVersion.clear(),
       ]);
       await ensureInitializedStorage();

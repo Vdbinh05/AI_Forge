@@ -21,6 +21,7 @@ import {
 } from '@/lib/code-runner/pyodideClient';
 import { capOutputText, translatePythonErrorToVi } from '@/lib/code-runner/errorHints';
 import {
+  buildBoxMask,
   computeClassificationMetrics,
   computeScaledDotProductAttention,
   computeSegmentationOverlap,
@@ -48,19 +49,34 @@ describe('1. Storage, Zod Schema v1 & JSON Backup', () => {
     await db.lessonProgress.put(
       applyReadingProgress(undefined, 'lesson-p01-01', true),
     );
+    await db.projectMilestones.put({
+      id: 'proj-1-image-classifier::m1',
+      projectId: 'proj-1-image-classifier',
+      milestoneId: 'm1',
+      completed: true,
+      completedAt: '2026-11-28T00:00:00Z',
+    });
 
     const exported = await exportBackupBundle();
     expect(exported.schemaVersion).toBe(SCHEMA_VERSION);
     expect(BackupExportBundleSchema.safeParse(exported).success).toBe(true);
     expect(exported.lessonProgress.some((l) => l.lessonId === 'lesson-p01-01')).toBe(true);
+    expect(exported.projectMilestones.some((m) => m.id === 'proj-1-image-classifier::m1')).toBe(true);
+
+    // Verify backwards compatibility when importing an older v1 bundle without projectMilestones
+    const legacyBundle = { ...exported } as Record<string, unknown>;
+    delete legacyBundle.projectMilestones;
+    expect(BackupExportBundleSchema.safeParse(legacyBundle).success).toBe(true);
 
     await resetAllProgress();
     expect(await db.lessonProgress.get('lesson-p01-01')).toBeUndefined();
+    expect(await db.projectMilestones.get('proj-1-image-classifier::m1')).toBeUndefined();
 
     const imported = await importBackupBundle(JSON.stringify(exported));
     expect(imported.lessonProgress.some((l) => l.lessonId === 'lesson-p01-01')).toBe(true);
     const restored = await db.lessonProgress.get('lesson-p01-01');
     expect(restored?.masteryState).toBe('LEARNING');
+    expect((await db.projectMilestones.get('proj-1-image-classifier::m1'))?.completed).toBe(true);
   });
 
   it('rejects malformed JSON and files exceeding 10 MB without partial corruption', async () => {
@@ -299,9 +315,26 @@ describe('6. Pure-TS Engines for All 15 Interactive AI Labs', () => {
     expect(simulateGradientDescent({ startX: 8, targetX: 3, learningRate: 1.2, steps: 4 }).diverged).toBe(true);
     expect(evaluateDecisionBoundary([{ x1: 5, x2: 5, label: 1 }], 1, 1, 0).accuracy).toBe(1);
     expect(evaluatePolynomialFit(6).valMse).toBeGreaterThan(evaluatePolynomialFit(2).valMse);
+    expect(evaluatePolynomialFit(8, 0).trainMse).toBeLessThan(evaluatePolynomialFit(1, 0).trainMse);
+    expect(evaluatePolynomialFit(8, 0.2).valMse).toBeLessThan(evaluatePolynomialFit(8, 0).valMse);
     expect(computeTwoLayerForward([1, 1], [[1, 0], [0, 1]], [1, 1], 1).prob).toBeGreaterThan(0.8);
     expect(normalizeRgbPixel(255, 0, 0).scaled[0]).toBe(1);
     expect(convolve2DValid([[1, 1, 1], [1, 1, 1], [1, 1, 1]], [[1, 1, 1], [1, 1, 1], [1, 1, 1]])).toEqual([[9]]);
+    const padSame = convolve2DValid(
+      Array.from({ length: 5 }, () => Array.from({ length: 5 }, () => 1)),
+      Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => 1)),
+      1,
+      1,
+    );
+    expect(padSame.length).toBe(5);
+    expect(padSame[0]?.length).toBe(5);
+    const strided = convolve2DValid(
+      Array.from({ length: 5 }, () => Array.from({ length: 5 }, () => 1)),
+      Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => 1)),
+      1,
+      2,
+    );
+    expect(strided.length).toBe(3);
     expect(pool2D([[1, 5], [3, 9]], 'max')).toEqual([[9]]);
     expect(computeClassificationMetrics([{ prob: 0.9, label: 1 }, { prob: 0.1, label: 0 }], 0.5).f1).toBe(1);
     expect(rankVectorSearch([1, 0], [{ id: 'a', labelVi: 'A', vector: [0, 1] }, { id: 'b', labelVi: 'B', vector: [1, 0] }], 1)[0]?.id).toBe('b');
@@ -311,6 +344,11 @@ describe('6. Pure-TS Engines for All 15 Interactive AI Labs', () => {
 
     expect(simulateRagChunking('a b c d e f g h', 4, 1).chunks.length).toBeGreaterThanOrEqual(2);
 
+    const gtBox = buildBoxMask(6, 6, 1, 1, 3, 3);
+    const predBox = buildBoxMask(6, 6, 2, 1, 3, 3);
+    const boxOverlap = computeSegmentationOverlap(predBox, gtBox);
+    expect(boxOverlap.iou).toBeCloseTo(0.5);
+    expect(boxOverlap.dice).toBeCloseTo(2 / 3);
     const overlap = computeSegmentationOverlap([[1, 1], [0, 0]], [[1, 0], [0, 0]]);
     expect(overlap.iou).toBeCloseTo(0.5);
     expect(overlap.dice).toBeCloseTo(2 / 3);

@@ -1,13 +1,13 @@
 # CHANGELOG
 
+## [2026-11-28] Milestone 4 Complete (`VERIFIED`)
+- Built 5 phase mini-projects (`mini-01..05`), 3 complete Portfolio Projects (`project-1-image-classifier`, `project-2-visual-search`, `project-3-rag-system` with separate `starter/` + `reference/` + leakage/citation/prompt-injection tests + honest unmeasured benchmark templates + RTX 4060/CPU/Colab profiles), and 4 university Research Extension blueprints + `research_eval.py`.
+- Upgraded Project Studio UI (`PROJECTS_STUDIO.json`, Dexie v2 `projectMilestones` persistence, `<dialog>` reference reveal gate) and Career Center (`CAREER_PREP.json`, live IndexedDB skill gaps, CV/GitHub/LinkedIn/anti-AI/8 rubric interview questions).
+- Upgraded all 15 Interactive AI Labs with live `<LabVisualizerSvg />` visuals, real Ridge polynomial regression in Lab 6, padding/stride in Lab 9, box IoU/Dice in Lab 15, objectives, guided experiments, and follow-up Q&A.
+- Resolved `M3-ERRATA-01..02`, `BUG-M4-01`, `BUG-M4-02`; verified `9/9` Python project suites, `27/27` Vitest tests, `8/8` Playwright Chromium specs (`M4_VERIFICATION.md`); killed `builder-projects`.
+
 ## [2026-11-28] Milestone 3 Complete (`APPROVED`)
-- Authored and technically reviewed all **125 Vietnamese core lessons** (Phases 0–11 + Track A DSA + Track B Technical English; `VIETNAMESE_AUTHORED: 4`, `AI_TECHNICALLY_REVIEWED: 121`, `0 HUMAN_REVIEWED`), **258 exercises** across L1–L5 with 6-level hints and 118 `negativeMutants`, **14 assessments** (`102` questions incl. 21-item diagnostic & `15/15` verified `CODE_DEBUG`), **153 glossary terms**, and **14 Technical English readings**.
-- Resolved all 6 Milestone 2 UX polish items (`UX-M2-01..06`) and all 4 Professor Review 02 VETO items (`M3-VETO-01..04`: balanced option indices to 25.0%–27.3%, eliminated hint leaks/spoilers, hardened dynamic stdin & mutant checks, added `translationStatus` provenance badge).
-- Verified `npm run validate:content`, `.venv` & system `verify.py`, `22/22` Vitest tests, `5/5` Playwright E2E specs (`CONTENT_VALIDATION_REPORT.md`), and received `APPROVED` in `PROFESSOR_REVIEW_02.md`.
-- Killed temporary M3 helpers (`builder-content-a`, `builder-content-b`).
+- Authored 125 core lessons, 258 exercises, 14 assessments, 153 glossary terms, 14 English readings; passed `PROFESSOR_REVIEW_02.md` (`51333fd`).
 
-## [2026-11-28] Milestone 2 Complete (`VERIFIED`)
-- Built full Next.js 16.4.6 + TS + Tailwind v4 + Dexie + Zod + Markdown/KaTeX + lazy Monaco + local Pyodide Web Worker Learning IDE (`3931774`).
-
-## [2026-11-28] Milestone 1 Complete (`APPROVED`)
-- Audited old platform & pinned upstream repo (`f5c9b4ac005ef93cc2200b565387f658660859e9`), built deterministic importer (542 lessons), verified 36 external & 7 career URLs, and passed `PROFESSOR_REVIEW_01.md` (`4eeedb8`).
+## [2026-11-28] Milestones 0–2 Complete
+- Repository initialized (`eceb48f`), Milestone 1 approved (`4eeedb8`), Milestone 2 Learning IDE & 19-step vertical slice verified (`3931774`).

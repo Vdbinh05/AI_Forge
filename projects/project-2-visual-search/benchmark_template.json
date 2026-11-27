@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "projectId": "proj-2-visual-search",
+  "status": "UNMEASURED_TEMPLATE",
+  "noteVi": "Bản mẫu rỗng (null) — điền số liệu sau khi chạy benchmark thực tế trên kho ảnh của bạn.",
+  "environment": {
+    "os": null,
+    "pythonVersion": null,
+    "deviceForEmbedding": null,
+    "faissPackage": "faiss-cpu",
+    "embeddingDim": null
+  },
+  "corpus": {
+    "numImages": null,
+    "numQueries": null,
+    "relevanceLabelingVerified": null
+  },
+  "indexBenchmarks": [
+    {
+      "indexType": "exact_numpy_ip",
+      "params": {},
+      "recallAt1": null,
+      "recallAt5": null,
+      "recallAt10": null,
+      "mapAt10": null,
+      "p50LatencyMs": null,
+      "p95LatencyMs": null,
+      "indexMemoryMb": null
+    },
+    {
+      "indexType": "faiss_ivf_flat",
+      "params": { "nlist": null, "nprobe": null },
+      "recallAt1": null,
+      "recallAt5": null,
+      "recallAt10": null,
+      "mapAt10": null,
+      "p50LatencyMs": null,
+      "p95LatencyMs": null,
+      "indexMemoryMb": null
+    },
+    {
+      "indexType": "faiss_hnsw_flat",
+      "params": { "M": null, "efSearch": null },
+      "recallAt1": null,
+      "recallAt5": null,
+      "recallAt10": null,
+      "mapAt10": null,
+      "p50LatencyMs": null,
+      "p95LatencyMs": null,
+      "indexMemoryMb": null
+    }
+  ]
+}

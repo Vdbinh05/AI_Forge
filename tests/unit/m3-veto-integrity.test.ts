@@ -158,12 +158,12 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
     }
     expect(codeDebugCount).toBe(15);
 
-    const lessonFiles = listFilesRecursive(path.join(ROOT, 'content/lessons'), '.json');
-    for (const lf of lessonFiles) {
-      const raw = fs.readFileSync(lf, 'utf8');
+    const allJsonFiles = listFilesRecursive(path.join(ROOT, 'content'), '.json');
+    for (const jf of allJsonFiles) {
+      const raw = fs.readFileSync(jf, 'utf8');
       const matches = raw.matchAll(/\\text\{([^}]*)\}/g);
       for (const m of matches) {
-        expect(/[^\x00-\x7F]/.test(m[1]), `${lf} KaTeX \\text{${m[1]}} contains non-ASCII`).toBe(false);
+        expect(/[^\x00-\x7F]/.test(m[1]), `${jf} KaTeX \\text{${m[1]}} contains non-ASCII`).toBe(false);
       }
     }
   });

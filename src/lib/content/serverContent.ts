@@ -163,3 +163,89 @@ export function loadEnglishReadingsServer(): EnglishReadingSpec[] {
   const parsed = readJsonSafe<{ readings?: EnglishReadingSpec[] }>(filePath);
   return parsed?.readings ?? [];
 }
+
+export interface CareerPrepSpec {
+  schemaVersion: number;
+  titleVi: string;
+  honestyNoteVi: string;
+  cvBlueprint: {
+    titleVi: string;
+    sectionsVi: Array<{ id: string; headingVi: string; guidanceVi: string }>;
+    templateMd: string;
+    antiPatternsVi: string[];
+  };
+  githubAndDefense: {
+    githubProfileReadmeMd: string;
+    repoHygieneRulesVi: string[];
+    antiAiDefenseRulesVi: Array<{ titleVi: string; detailVi: string }>;
+    linkedinChecklistVi: string[];
+  };
+  interviewBanks: Array<{
+    id: string;
+    category: string;
+    difficulty: string;
+    questionVi: string;
+    promptEn: string;
+    rubricChecklistVi: string[];
+    commonTrapVi: string;
+  }>;
+}
+
+export function loadCareerPrepServer(): CareerPrepSpec | null {
+  const filePath = path.join(ROOT, 'content', 'career', 'CAREER_PREP.json');
+  return readJsonSafe<CareerPrepSpec>(filePath);
+}
+
+export interface ProjectStudioFilePreview {
+  path: string;
+  code: string;
+  todosVi?: string[];
+}
+
+export interface ProjectStudioMilestone {
+  id: string;
+  titleVi: string;
+  deliverableVi: string;
+  verificationCommand: string;
+}
+
+export interface ProjectStudioSpec {
+  id: string;
+  kind: 'mini-project' | 'portfolio-project' | 'research-extension';
+  phaseId: string;
+  titleVi: string;
+  titleEn: string;
+  estMinutes: number;
+  executionRuntime: 'PYODIDE_BROWSER' | 'LOCAL_PYTHON_CPU' | 'LOCAL_RTX4060_GPU' | 'LOCAL_WSL2_DOCKER';
+  skillIds: string[];
+  prerequisites: string[];
+  problemStatementVi: string;
+  motivationVi: string;
+  learningObjectivesVi: string[];
+  architectureMermaidOrText: string;
+  repoStructure: string | string[];
+  datasetSourceAndLicense: string | Record<string, unknown>;
+  hardwareProfile: string | Record<string, unknown>;
+  milestones: ProjectStudioMilestone[];
+  starterFilesPreview: ProjectStudioFilePreview[];
+  referenceFilesPreview: ProjectStudioFilePreview[];
+  debuggingGuideVi: string | string[];
+  evaluationMetricsVi: string | string[] | Record<string, unknown>;
+  benchmarkTemplateJson: string | Record<string, unknown>;
+  readmeTemplateMd: string;
+  gitWorkflowVi: string | string[];
+  interviewQuestionsVi: Array<string | { questionVi?: string; rubricVi?: string; keyPointsVi?: string[]; promptVi?: string }>;
+  extensionChallengesVi: string[];
+  rubricVi: string[];
+  researchBlueprints?: Array<Record<string, unknown>>;
+}
+
+export function loadProjectsStudioServer(): ProjectStudioSpec[] {
+  const filePath = path.join(ROOT, 'content', 'projects', 'PROJECTS_STUDIO.json');
+  const parsed = readJsonSafe<{ projects?: ProjectStudioSpec[] }>(filePath);
+  return parsed?.projects ?? [];
+}
+
+export function loadProjectStudioByIdServer(projectId: string): ProjectStudioSpec | null {
+  return loadProjectsStudioServer().find((p) => p.id === projectId) ?? null;
+}

@@ -373,10 +373,10 @@
         "5 phase mini-projects and university Research Extension blueprints implemented",
         "Python smoke tests verified by Tester"
       ],
-      "status": "IN_PROGRESS",
-      "affected_files": ["projects/", "content/projects/", "src/features/projects/"],
-      "evidence_references": [],
-      "attempts": 1,
+      "status": "VERIFIED",
+      "affected_files": ["projects/", "content/projects/", "src/features/projects/", "src/components/ProjectStudioClient.tsx"],
+      "evidence_references": ["docs/overnight/evidence/M4_VERIFICATION.md (9/9 Python starter-fail/ref-pass, 9/9 /projects/* Playwright E2E PASS)"],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -390,10 +390,10 @@
         "All 15 labs from Section 4.8 have interactive controls, pure math engines, live visuals, guided experiments, follow-up questions, and simulation labels",
         "Unit tests verify calculations against known mathematical inputs"
       ],
-      "status": "IN_PROGRESS",
-      "affected_files": ["src/lib/labs/", "src/features/labs/"],
-      "evidence_references": [],
-      "attempts": 1,
+      "status": "VERIFIED",
+      "affected_files": ["src/lib/labs/", "src/components/LabVisualizerSvg.tsx", "src/app/labs/"],
+      "evidence_references": ["docs/overnight/evidence/M4_VERIFICATION.md (5/5 tests/unit/labs-engines.test.ts + 15/15 SVG & Q&A Playwright E2E PASS)"],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -408,10 +408,10 @@
         "CV, GitHub README, LinkedIn, and DSA/ML/CV/Research interview banks with rubrics",
         "Git checkpoint committed"
       ],
-      "status": "IN_PROGRESS",
-      "affected_files": ["src/features/career/", "content/career/"],
-      "evidence_references": [],
-      "attempts": 0,
+      "status": "VERIFIED",
+      "affected_files": ["src/components/CareerCenterClient.tsx", "src/app/career/", "content/career/"],
+      "evidence_references": ["docs/overnight/evidence/M4_VERIFICATION.md (Career Center E2E PASS: live gaps, target switch, CV/GitHub/Anti-AI/8 rubric questions)"],
+      "attempts": 1,
       "blockers": []
     },
     {
@@ -426,10 +426,10 @@
         "All 16 unit domains, 10 integration flows, and 28 browser flows tested and verified",
         "Security, performance/lazy-loading, and accessibility audits completed"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "affected_files": ["tests/", "docs/overnight/evidence/", "docs/overnight/FINAL_TEST_REPORT.md"],
       "evidence_references": [],
-      "attempts": 0,
+      "attempts": 1,
       "blockers": []
     },
     {
@@ -444,7 +444,7 @@
         "All Critical and High defects resolved with regression tests",
         "verify:all re-run and passing after final edits; Git checkpoint committed"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "affected_files": ["docs/overnight/reviews/USER_REVIEW_01.md", "docs/overnight/BUGS.md"],
       "evidence_references": [],
       "attempts": 0,

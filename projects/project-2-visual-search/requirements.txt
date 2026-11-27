@@ -1,0 +1,7 @@
+numpy>=1.26.0
+torch>=2.3.0
+faiss-cpu>=1.8.0
+fastapi>=0.115.0
+pydantic>=2.7.0
+pillow>=10.3.0
+open-clip-torch>=2.24.0

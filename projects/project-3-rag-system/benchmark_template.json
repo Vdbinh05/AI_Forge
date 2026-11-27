@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "projectId": "proj-3-rag-system",
+  "status": "UNMEASURED_TEMPLATE",
+  "noteVi": "Bản mẫu rỗng (null) — điền kết quả thực đo sau khi chạy script đánh giá `eval.py` trên tập dữ liệu của bạn.",
+  "mode": "RETRIEVAL_ONLY_EXTRACTIVE",
+  "environment": {
+    "os": null,
+    "pythonVersion": null,
+    "paidLlmApiUsed": false
+  },
+  "chunkingConfig": {
+    "chunkSizeWords": null,
+    "chunkOverlapWords": null,
+    "topK": null,
+    "minEvidenceScore": null
+  },
+  "metrics": {
+    "retrievalRecallAt1": null,
+    "retrievalRecallAt3": null,
+    "mrr": null,
+    "citationPrecision": null,
+    "answerFaithfulness": null,
+    "refusalAccuracy": null,
+    "p95QueryLatencyMs": null
+  }
+}

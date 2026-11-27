@@ -449,7 +449,17 @@ export const CurriculumVersionSchema = z.object({
 });
 export type CurriculumVersion = z.infer<typeof CurriculumVersionSchema>;
 
-// Backup Export / Import Bundle Schema
+// 25. ProjectMilestoneProgress (M4 Project Studio persistent per-milestone checklist)
+export const ProjectMilestoneProgressSchema = z.object({
+  id: z.string().min(1),
+  projectId: z.string().min(1),
+  milestoneId: z.string().min(1),
+  completed: z.boolean(),
+  completedAt: z.string().min(1),
+});
+export type ProjectMilestoneProgress = z.infer<typeof ProjectMilestoneProgressSchema>;
+
+// Backup Export / Import Bundle Schema (v1 backwards-compatible)
 export const BackupExportBundleSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   exportedAt: z.string().min(1),
@@ -462,5 +472,6 @@ export const BackupExportBundleSchema = z.object({
   studySessions: z.array(StudySessionSchema),
   reviewSchedules: z.array(ReviewScheduleSchema),
   completedProjectIds: z.array(z.string()).default([]),
+  projectMilestones: z.array(ProjectMilestoneProgressSchema).default([]),
 });
 export type BackupExportBundle = z.infer<typeof BackupExportBundleSchema>;

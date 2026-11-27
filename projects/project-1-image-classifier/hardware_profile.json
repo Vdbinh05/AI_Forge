@@ -1,0 +1,24 @@
+{
+  "projectId": "proj-1-image-classifier",
+  "isEstimate": true,
+  "disclaimerVi": "Mọi con số VRAM/RAM/thời gian bên dưới là ƯỚC TÍNH THAM KHẢO cho phần cứng mục tiêu, KHÔNG phải số liệu benchmark thực đo trên máy của bạn.",
+  "targetHardware": {
+    "os": "Windows 11 64-bit",
+    "cpu": "Intel Core i9",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU (8GB VRAM)",
+    "systemRamGb": 16,
+    "python": "3.13.2 (.venv cục bộ)"
+  },
+  "recommendedSettings": {
+    "backbones": ["scratch_cnn", "resnet18", "mobilenet_v3_small"],
+    "imageSize": [224, 224],
+    "batchSizeEstimate": "16–32 với AMP fp16",
+    "ampPrecision": "torch.amp.autocast('cuda') fp16 + GradScaler",
+    "dataLoaderNumWorkers": "0..2 trên Windows 11 (tránh spawn quá nhiều tiến trình làm đầy 16GB RAM)",
+    "estimatedPeakVramGb": "1.2–3.8 GB (ước tính cho ResNet-18 batch 16-32 ở 224x224 fp16)"
+  },
+  "fallbacks": {
+    "cpuLocalVi": "Chạy được bằng `--device cpu` với ảnh nhỏ (64x64) hoặc bộ dữ liệu mini để kiểm chứng đúng/sai thuật toán và smoke test.",
+    "colabOptionVi": "Nếu muốn huấn luyện trên tập ảnh lớn hơn (hàng chục nghìn ảnh) hoặc backbone nặng, dùng Google Colab GPU T4 miễn phí với cùng code và seed cố định."
+  }
+}

@@ -25,6 +25,7 @@ export async function exportBackupBundle(): Promise<BackupExportBundle> {
     studySessions,
     reviewSchedules,
     completedProjects,
+    projectMilestones,
   ] = await Promise.all([
     db.userProfile.get('learner-primary'),
     db.curriculumVersion.get('active-curriculum'),
@@ -35,6 +36,7 @@ export async function exportBackupBundle(): Promise<BackupExportBundle> {
     db.studySessions.toArray(),
     db.reviewSchedules.toArray(),
     db.completedProjects.toArray(),
+    db.projectMilestones.toArray(),
   ]);
 
   const rawBundle: BackupExportBundle = {
@@ -49,6 +51,7 @@ export async function exportBackupBundle(): Promise<BackupExportBundle> {
     studySessions,
     reviewSchedules,
     completedProjectIds: completedProjects.map((p) => p.id),
+    projectMilestones,
   };
 
   return BackupExportBundleSchema.parse(rawBundle);
@@ -95,6 +98,7 @@ export async function importBackupBundle(rawJsonText: string): Promise<BackupExp
       db.studySessions,
       db.reviewSchedules,
       db.completedProjects,
+      db.projectMilestones,
       db.curriculumVersion,
     ],
     async () => {
@@ -107,6 +111,7 @@ export async function importBackupBundle(rawJsonText: string): Promise<BackupExp
         db.studySessions.clear(),
         db.reviewSchedules.clear(),
         db.completedProjects.clear(),
+        db.projectMilestones.clear(),
         db.curriculumVersion.clear(),
       ]);
 
@@ -118,6 +123,7 @@ export async function importBackupBundle(rawJsonText: string): Promise<BackupExp
       if (bundle.skillEvidence.length > 0) await db.skillEvidence.bulkPut(bundle.skillEvidence);
       if (bundle.studySessions.length > 0) await db.studySessions.bulkPut(bundle.studySessions);
       if (bundle.reviewSchedules.length > 0) await db.reviewSchedules.bulkPut(bundle.reviewSchedules);
+      if (bundle.projectMilestones.length > 0) await db.projectMilestones.bulkPut(bundle.projectMilestones);
       if (bundle.completedProjectIds.length > 0) {
         await db.completedProjects.bulkPut(
           bundle.completedProjectIds.map((id) => ({

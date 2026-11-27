@@ -59,7 +59,7 @@ test.describe('Milestone 2 Browser Verification (14 Routes, Lazy Loading, Securi
     // /labs/lab-01-vector-cosine renders simulation banner and updates math interactively
     await page.goto('/labs/lab-01-vector-cosine', { waitUntil: 'networkidle' });
     await expect(page.getByText(/Mô phỏng toán học/i).first()).toBeVisible();
-    await expect(page.getByText(/Dot Product/i)).toBeVisible();
+    await expect(page.getByText(/Dot Product \(A · B\) =/i)).toBeVisible();
 
     // Theme switch (light <-> dark)
     await page.getByRole('button', { name: /^Tối$|Giao diện Tối/i }).click();

@@ -1,0 +1,20 @@
+{
+  "projectId": "proj-3-rag-system",
+  "isEstimate": true,
+  "disclaimerVi": "Ước tính tham khảo cho chế độ chạy CPU Python 3.13 trên Windows 11 (16GB RAM), không phải benchmark thực đo.",
+  "targetHardware": {
+    "os": "Windows 11 64-bit",
+    "cpu": "Intel Core i9",
+    "gpuRequired": false,
+    "systemRamGb": 16,
+    "paidApiRequired": false
+  },
+  "recommendedSettings": {
+    "retrievalBaseline": "Pure-Python BM25 + TF-IDF tiêu tốn < 50 MB RAM cho vài nghìn chunk văn bản",
+    "optionalDenseEmbedding": "sentence-transformers all-MiniLM-L6-v2 (~90 MB weights, chạy CPU hoặc RTX 4060 rất nhẹ)",
+    "dockerNote": "Có thể đóng gói FastAPI bằng Dockerfile python:3.13-slim (chạy qua Docker Desktop trên Windows 11)"
+  },
+  "fallbacks": {
+    "zeroExternalDepsVi": "Toàn bộ pipeline parsing, chunking, BM25/TF-IDF, citation verification, prompt-injection guard và evaluation chạy thuần bằng thư viện chuẩn Python 3.13."
+  }
+}
