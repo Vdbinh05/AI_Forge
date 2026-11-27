@@ -1,0 +1,78 @@
+{
+  "id": "lesson-dsa-04",
+  "phaseId": "track-a",
+  "moduleId": "mod-track-a-dsa",
+  "titleVi": "DSA 04: Stack, Queue & Linked Lists",
+  "titleEn": "DSA 04: Stack, Queue & Linked Lists",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-dsa-complexity-linear"
+  ],
+  "prerequisites": [
+    "lesson-dsa-03"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Sử dụng `list` làm **Stack** ($O(1)$ `append`/`pop`) và giải bài toán chuẩn phỏng vấn với **Monotonic Stack** (Next Greater Element trong $O(N)$).",
+    "Sử dụng `collections.deque` làm **Queue** ($O(1)$ `append`/`popleft`) thay cho `list.pop(0)`.",
+    "Thao tác an toàn trên **Singly Linked List** (`ListNode`, đảo ngược tại chỗ 3 con trỏ `prev/curr/nxt`, dùng **Dummy Head** và **Fast/Slow Pointers** phát hiện chu trình)."
+  ],
+  "whyItMattersVi": "Ngăn xếp đơn điệu (`Monotonic Stack`) là mẫu tư duy rất hay xuất hiện trong các bài phân tích chuỗi/tín hiệu, `deque` là nền tảng của mọi thuật toán BFS (Bài DSA 08), còn Linked List kiểm tra trực tiếp khả năng quản lý tham chiếu object trong Python (rất sát kỹ năng con trỏ C++!).",
+  "careerRelevanceVi": "Phỏng vấn FPT AI Engineer thường kết hợp kiểm tra Queue/Stack với bài đảo ngược hoặc tìm chu trình Linked List mà không dùng thêm mảng phụ.",
+  "quickRecallVi": "Ở `lesson-p01-01`, mọi biến trong Python đều là tham chiếu đối tượng trên heap — vì vậy `node.next` chính là một tham chiếu object giống hệt con trỏ `Node* next` trong C++!",
+  "everydayAnalogyVi": "**Monotonic Stack** giống như xếp hàng nhìn về phía trước: người cao hơn bước vào sẽ che khuất hết những người thấp hơn đứng ngay trước mặt anh ta (đẩy các người thấp hơn ra khỏi stack vì họ không bao giờ còn là câu trả lời cho ai sau này nữa!). Còn **Fast/Slow Pointers** trên đường đua vòng tròn: vận động viên chạy gấp đôi tốc độ chắc chắn sẽ bắt kịp người chạy chậm nếu đường đua có vòng khép kín.",
+  "technicalDefinitionVi": "**Stack, Queue & Linked List Invariants**:\n1. **Monotonic Decreasing Stack**: Mỗi phần tử được đẩy vào `stack` tối đa 1 lần và lấy ra tối đa 1 lần $\\implies$ tổng thời gian $O(N)$.\n2. **Queue (`collections.deque`)**: Danh sách liên kết khối hai đầu hỗ trợ `append()` và `popleft()` trong $O(1)$.\n3. **Linked List (`prev, curr, nxt`)**: Đảo chiều danh sách liên kết đơn trong $O(N)$ thời gian và $O(1)$ bộ nhớ; Floyd's Cycle Detection giữ `slow = slow.next`, `fast = fast.next.next`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Monotonic Stack — Next Greater Element\n\nCho `nums = [2, 1, 2, 4, 3]`, tìm phần tử lớn hơn kế tiếp bên phải mỗi vị trí:\n- Lưu **chỉ số** vào `stack` theo thứ tự giá trị giảm dần.\n- Khi gặp `nums[i]` lớn hơn `nums[stack[-1]]`, ta vừa tìm được đáp án cho `stack.pop()`!\n\n### 2. Linked List với Dummy Head & Sửa tham chiếu\n\n- Khi bài toán có thể thay đổi nút đầu `head` (ví dụ xóa nút hoặc trộn hai danh sách), luôn tạo `dummy = ListNode(0, head)` để không phải viết nhánh đặc biệt cho `head is None`!\n- Khi chạy `fast.next.next`, điều kiện vòng lặp bắt buộc là **`while fast is not None and fast.next is not None:`** để tránh `AttributeError: 'NoneType' object has no attribute 'next'`.",
+  "workedExampleMarkdownVi": "Đảo ngược Linked List `1 -> 2 -> 3 -> None`:\n\n- Khởi tạo `prev = None, curr = 1`.\n- Bước 1: lưu `nxt = 2`, gán `1.next = None`, trượt `prev = 1, curr = 2`.\n- Bước 2: lưu `nxt = 3`, gán `2.next = 1`, trượt `prev = 2, curr = 3`.\n- Bước 3: lưu `nxt = None`, gán `3.next = 2`, trượt `prev = 3, curr = None` -> trả về `prev` (`3 -> 2 -> 1 -> None`).",
+  "runnableCodeExample": {
+    "titleVi": "Monotonic Stack (Next Greater) + Queue deque + Đảo ngược & Phát hiện chu trình Linked List (Python thuần)",
+    "language": "python",
+    "code": "from collections import deque\n\ndef next_greater_elements(nums: list[int]) -> list[int]:\n    ans = [-1] * len(nums)\n    stack: list[int] = []\n    for i, val in enumerate(nums):\n        while stack and nums[stack[-1]] < val:\n            ans[stack.pop()] = val\n        stack.append(i)\n    return ans\n\nclass ListNode:\n    def __init__(self, val: int = 0, nxt: 'ListNode | None' = None):\n        self.val = val\n        self.next = nxt\n\ndef reverse_list(head: ListNode | None) -> ListNode | None:\n    prev, curr = None, head\n    while curr is not None:\n        nxt = curr.next\n        curr.next = prev\n        prev, curr = curr, nxt\n    return prev\n\n# Tạo 1 -> 2 -> 3 và đảo ngược\nh = ListNode(1, ListNode(2, ListNode(3)))\nrev = reverse_list(h)\nvals = []\nwhile rev:\n    vals.append(rev.val)\n    rev = rev.next\n\nq = deque(['task1', 'task2'])\nfirst = q.popleft()\nprint('Next greater:', next_greater_elements([2, 1, 2, 4, 3]))\nprint('Reversed list:', vals, '| Deque popped:', first)",
+    "lineExplanationsVi": [
+      "Dòng 6–9: Duy trì Monotonic Stack chứa chỉ số các phần tử chưa tìm thấy số lớn hơn bên phải; mỗi phần tử vào/ra đúng 1 lần ($O(N)$).",
+      "Dòng 17–23: Đảo liên kết tại chỗ 3 biến tham chiếu `prev, curr, nxt` trong $O(1)$ bộ nhớ phụ.",
+      "Dòng 32–33: Dùng `deque.popleft()` lấy đầu hàng đợi trong $O(1)$."
+    ],
+    "expectedOutput": "Next greater: [4, 2, 4, -1, -1]\nReversed list: [3, 2, 1] | Deque popped: task1"
+  },
+  "commonMisconceptionsVi": [
+    "Nhầm lẫn lưu giá trị thay vì **chỉ số (index)** vào Monotonic Stack, khiến không biết ghi đáp án vào đúng vị trí nào khi mảng có số trùng lặp.",
+    "Cài Queue bằng `list.pop(0)` thay vì `collections.deque.popleft()`."
+  ],
+  "commonErrorsVi": [
+    "`AttributeError: 'NoneType' object has no attribute 'next'` khi viết `while fast.next:` mà quên kiểm tra `fast is not None and fast.next is not None`.",
+    "Tạo vòng lặp vô tận trong Linked List do quên gán `curr.next = prev` hoặc quên lưu `nxt = curr.next` trước khi đổi liên kết."
+  ],
+  "debuggingInstructionsVi": "Với Linked List, luôn vẽ 3 mũi tên trên giấy cho một danh sách chỉ gồm 2 nút `[1 -> 2 -> None]` và 0 nút `None`; nếu chạy đúng với danh sách rỗng, 1 nút và 2 nút thì code gần như chắc chắn sạch lỗi biên.",
+  "guidedPracticeExerciseId": "ex-dsa-04-debug-fast-slow",
+  "independentPracticeExerciseIds": [
+    "ex-dsa-04-coldstart-mono-stack"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-dsa-04-1",
+      "questionVi": "Mỗi phần tử trong vòng lặp Monotonic Stack được đẩy vào (`append`) và lấy ra (`pop`) tối đa bao nhiêu lần, dẫn tới tổng độ phức tạp là gì?",
+      "optionsVi": [
+        "Mỗi phần tử bị đẩy và lấy ra tối đa $N$ lần $\\implies$ tổng $O(N^2)$",
+        "Mỗi phần tử được xử lý $\\log N$ lần $\\implies$ tổng $O(N \\log N)$",
+        "Không phần tử nào bị `pop` nếu mảng ban đầu không sắp xếp trước",
+        "`append` tối đa 1 lần và `pop` tối đa 1 lần $\\implies$ tổng $O(N)$"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Dù có vòng `while` lồng bên trong `for`, tổng số lần `pop` trên toàn bộ quá trình không vượt quá tổng số lần `append` ($\\le N$), nên độ phức tạp amortized là $O(N)$."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa đúng điều kiện kiểm tra null của Fast/Slow pointer (L4) và cài đặt Monotonic Stack $O(N)$ (L5).",
+  "vocabularyKeys": [
+    "term-dsa-monotonic-stack",
+    "term-dsa-linked-list",
+    "term-object-reference"
+  ],
+  "sourceIds": [
+    "src-dsa-visualgo",
+    "src-dsa-opendatastructures"
+  ],
+  "recommendedReviewActivityVi": "Mở VisuAlgo (`src-dsa-visualgo`) xem lại hoạt ảnh thao tác trên Linked List và Queue."
+}

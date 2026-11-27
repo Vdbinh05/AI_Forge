@@ -1,0 +1,77 @@
+{
+  "id": "lesson-eng-05",
+  "phaseId": "track-b",
+  "moduleId": "mod-track-b-english",
+  "titleVi": "English 05: Thuật ngữ Toán AI (Vectors, Projections, Bayes)",
+  "titleEn": "English 05: Math Terminology in English",
+  "estMinutes": 25,
+  "skillIds": [
+    "skill-eng-technical"
+  ],
+  "prerequisites": [
+    "lesson-eng-04"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Nắm vững từ vựng Toán học cho AI bằng tiếng Anh: **Vectors, Linearly Independent, Rank, Orthogonal Projection, Eigenvalues/SVD, Conditional Probability, Prior/Posterior/Likelihood**.",
+    "Đọc hiểu chính xác các mệnh đề toán học tiếng Anh dạng `'given X'`, `'orthogonal to'`, `'unit norm'`, `'with respect to'`.",
+    "Tránh nhầm lẫn dịch máy các cặp thuật ngữ dễ nhầm (`variance` vs `covariance`, `mean` vs `median`, `independent` vs `uncorrelated`)."
+  ],
+  "whyItMattersVi": "Sách `Mathematics for Machine Learning (mml-book)` và các đề phỏng vấn nghiên cứu dùng tiếng Anh toán học cực kỳ cô đọng. Chỉ cần hiểu sai một cụm như `'conditional on'` hoặc `'with respect to x'` (đạo hàm theo biến $x$) là bạn giải sai toàn bộ bài toán.",
+  "careerRelevanceVi": "Mọi câu hỏi Toán AI trong phỏng vấn NVIDIA, Qualcomm và đọc giáo trình CS229/MML đều yêu cầu hiểu đúng thuật ngữ tiếng Anh.",
+  "quickRecallVi": "Ở Phase 3 (`lesson-p03-01..06`), bạn đã nắm hình học vector, phép chiếu và định lý Bayes bằng tiếng Việt; giờ ta ghép nối 1-1 sang thuật ngữ gốc tiếng Anh.",
+  "everydayAnalogyVi": "Ngữ pháp Toán tiếng Anh chỉ xoay quanh vài giới từ khóa: **`given A`** ($|A$, điều kiện đã biết $A$), **`with respect to x`** ($\\partial / \\partial x$, xét theo biến $x$), **`orthogonal to`** ($\\perp$, vuông góc với), và **`proportional to`** ($\\propto$, tỷ lệ thuận với).",
+  "technicalDefinitionVi": "**Core AI Math Terminology Map**:\n- **Linear Algebra**: `dot product / inner product`, `Euclidean norm` ($\\|\\cdot\\|_2$), `unit vector`, `orthogonal` ($u \\cdot v = 0$), `orthonormal`, `projection`, `linearly independent`, `rank`, `singular value decomposition (SVD)`.\n- **Probability**: `prior` $P(\\theta)$, `likelihood` $P(X|\\theta)$, `posterior` $P(\\theta|X)$, `conditional probability` $P(A|B)$ (*'probability of A given B'*), `expected value` $\\mathbb{E}[X]$, `variance`, `covariance matrix`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Giới từ sống còn trong Toán tiếng Anh\n\n| Cụm giới từ | Ký hiệu Toán tương ứng | Ví dụ thực tế |\n|---|---|---|\n| `probability of A **given** B` | $P(A \\mid B)$ | *'The posterior probability of class $y$ given input $x$.'* |\n| `derivative of L **with respect to** w` | $\\frac{\\partial L}{\\partial w}$ | *'Compute the gradient of loss with respect to weights.'* |\n| `proportional to` | $\\propto$ | *'Posterior is proportional to likelihood times prior.'* |\n| `subject to` | $\\text{s.t.}$ (ràng buộc tối ưu) | *'Minimize $\\|w\\|_2^2$ subject to $y_i(w\\cdot x_i) \\ge 1$.'* |\n| `up to a positive constant` | Sai khác một hằng số dương | Ranking không đổi khi nhân hằng số dương! |\n\n### 2. Chú ý cặp dễ nhầm: `Orthogonal` vs `Orthonormal`\n\n- **Orthogonal**: Hai vector vuông góc ($\\mathbf{u}\\cdot\\mathbf{v} = 0$), độ dài bất kỳ.\n- **Orthonormal**: Vừa vuông góc **VÀ** mỗi vector có chuẩn bằng đúng `1` ($\\|\\mathbf{u}\\|_2 = 1$).",
+  "workedExampleMarkdownVi": "Dịch chuẩn xác câu tiếng Anh từ `mml-book`:\n*'The orthogonal projection of $\\mathbf{x}$ onto a unit vector $\\mathbf{u}$ preserves the component parallel to $\\mathbf{u}$ while minimizing the squared Euclidean residual.'*\n-> *'Phép chiếu trực giao của $\\mathbf{x}$ lên vector đơn vị $\\mathbf{u}$ giữ lại thành phần song song với $\\mathbf{u}$ đồng thời cực tiểu hóa bình phương phần dư Euclid.'*",
+  "runnableCodeExample": {
+    "titleVi": "Từ điển đối chiếu Toán AI & Đọc biểu thức Bayes / Đạo hàm tiếng Anh (Python thuần)",
+    "language": "python",
+    "code": "MATH_PHRASES = [\n    ('P(y | x)', 'probability of y given x'),\n    ('dL / dw', 'gradient of loss L with respect to w'),\n    ('u . v = 0 and ||u|| = 1', 'orthonormal vectors'),\n    ('min f(w) s.t. ||w||=1', 'minimize f(w) subject to unit norm constraint'),\n]\n\ndef match_math_notation(english_phrase: str) -> str:\n    low = english_phrase.lower()\n    if 'given' in low:\n        return 'Conditional Probability P(A | B)'\n    if 'with respect to' in low:\n        return 'Partial Derivative / Gradient'\n    if 'subject to' in low:\n        return 'Constrained Optimization (s.t.)'\n    if 'orthonormal' in low:\n        return 'Orthogonal + Unit Norm'\n    return 'General Math Expression'\n\nfor sym, phr in MATH_PHRASES:\n    print(f'{sym:24s} -> {match_math_notation(phr)}')",
+    "lineExplanationsVi": [
+      "Dòng 8–18: Bộ nhận diện các mẫu giới từ toán học tiếng Anh sang khái niệm toán học chính xác.",
+      "Dòng 20–21: Ánh xạ thử cả 4 cụm kinh điển trong đại số tuyến tính, giải tích và xác suất."
+    ],
+    "expectedOutput": "P(y | x)                 -> Conditional Probability P(A | B)\ndL / dw                  -> Partial Derivative / Gradient\nu . v = 0 and ||u|| = 1  -> Orthogonal + Unit Norm\nmin f(w) s.t. ||w||=1    -> Constrained Optimization (s.t.)"
+  },
+  "commonMisconceptionsVi": [
+    "Đảo ngược $P(A \\mid B)$ thành 'xác suất B khi biết A' (người đọc sai thứ tự chữ `given`!).",
+    "Nhầm `orthogonal` với `orthonormal` (quên điều kiện chuẩn đơn vị $\\|u\\|_2 = 1$)."
+  ],
+  "commonErrorsVi": [
+    "Nhầm lẫn `independent` (độc lập xác suất: $P(X,Y)=P(X)P(Y)$) với `uncorrelated` ($\\text{Cov}(X,Y)=0$).",
+    "Hiểu nhầm `normalize` (chuẩn hóa vector về độ dài 1) với `standardize` (đưa về trung bình 0, phương sai 1)."
+  ],
+  "debuggingInstructionsVi": "Mỗi khi đọc một câu mô tả công thức tiếng Anh, hãy khoanh tròn từ nối (`given`, `with respect to`, `subject to`, `onto`) trước rồi viết lại biểu thức ký hiệu Toán tương ứng bên lề.",
+  "guidedPracticeExerciseId": "ex-eng-05-mcq-bayes-given",
+  "independentPracticeExerciseIds": [
+    "ex-eng-05-coldstart-math-mapper"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-eng-05-1",
+      "questionVi": "Cụm từ tiếng Anh `'the derivative of the loss with respect to the weights, evaluated at step t'` tương ứng với khái niệm nào?",
+      "optionsVi": [
+        "Đạo hàm của hàm mất mát theo các trọng số, tính tại bước $t$",
+        "Tích phân của toàn bộ trọng số tại bước huấn luyện thứ $t$",
+        "Xác suất có điều kiện của hàm mất mát khi đã biết trọng số",
+        "Tập các giá trị riêng của ma trận trọng số ở thời điểm $t$"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "`with respect to X` là theo biến `X`; `evaluated at` là thay giá trị tại điểm đó để tính số."
+    }
+  ],
+  "masteryGateRuleVi": "Ánh xạ chuẩn các giới từ Toán AI tiếng Anh (L1) và cài đặt hàm phân loại cụm từ toán học (L5).",
+  "vocabularyKeys": [
+    "term-eng-paper-abstract",
+    "term-cosine-similarity",
+    "term-dot-product"
+  ],
+  "sourceIds": [
+    "src-math-mml-book",
+    "src-eng-google-tech-writing"
+  ],
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 5 (`reading-w05`) trên `/english` về định lý Bayes và phép chiếu vector."
+}

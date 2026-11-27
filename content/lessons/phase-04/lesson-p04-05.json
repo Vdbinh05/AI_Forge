@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p04-05",
+  "phaseId": "phase-04",
+  "moduleId": "mod-p04-ml-hygiene-linear",
+  "titleVi": "Học không giám sát: K-Means & PCA",
+  "titleEn": "Unsupervised Learning: K-Means & PCA",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-ml-classical"
+  ],
+  "prerequisites": [
+    "lesson-p04-01"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu vòng lặp 2 bước của thuật toán phân cụm **K-Means** (gán tâm gần nhất $\\to$ cập nhật tâm cụm).",
+    "Hiểu **PCA** qua trực giác giữ lại $k$ trục phương sai lớn nhất bằng SVD (sau khi trừ trung bình trên tập train!).",
+    "Nhận biết độ nhạy của K-Means và PCA với thang đo đặc trưng (bắt buộc chuẩn hóa khi các cột lệch đơn vị)."
+  ],
+  "whyItMattersVi": "Khi chưa có nhãn dữ liệu (học không giám sát), K-Means giúp nhóm các cụm ảnh/khách hàng tương đồng (và xây bộ từ điển/IVF index trong FAISS Phase 7!), còn PCA giúp giảm chiều nhiễu hoặc trực quan hóa embedding 512 chiều về 2D.",
+  "careerRelevanceVi": "K-Means là bước cốt lõi để tạo Inverted File (`IndexIVFFlat`) trong thư viện tìm kiếm vector FAISS tại FPT AI.",
+  "quickRecallVi": "Ở Phase 3 (`lesson-p03-04`), bạn đã biết SVD phân rã $A = U\\Sigma V^T$. PCA chính là chạy SVD trên ma trận đã trừ trung bình $X_c = X - \\mu_{\\text{train}}$!",
+  "everydayAnalogyVi": "K-Means giống đặt $K$ trạm cứu hỏa trong thành phố: mỗi nhà chọn trạm gần nhất, sau đó dời mỗi trạm về đúng tâm trọng lượng khu vực nó phụ trách và lặp lại đến khi vị trí trạm đứng yên.",
+  "technicalDefinitionVi": "**K-Means & Principal Component Analysis (PCA)**:\n- **K-Means**: Tối thiểu hóa tổng bình phương khoảng cách nội cụm (Inertia): $\\sum_{k=1}^K \\sum_{\\mathbf{x}_i \\in C_k} \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2$.\n- **PCA**: Trừ trung bình $\\boldsymbol{\\mu}_{\\text{train}}$, phân rã SVD $X_c = U\\Sigma V^T$, chiếu $X_{\\text{proj}} = X_c V_{[:, :k]}$. Tỷ lệ phương sai giữ lại của thành phần thứ $i$ là $\\frac{\\sigma_i^2}{\\sum_j \\sigma_j^2}$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Hai bước lặp của K-Means & Lưu ý khởi tạo\n- **Assign**: Gán mỗi điểm vào cụm có tâm gần nhất theo khoảng cách L2.\n- **Update**: Tính lại mỗi tâm cụm thành trung bình cộng các điểm thuộc cụm (nếu cụm rỗng, giữ nguyên hoặc chọn lại điểm xa nhất).\n\n### 2. Nguyên tắc chống rò rỉ trong PCA\nCả $\\boldsymbol{\\mu}_{\\text{train}}$ và các trục thành phần chính $V_k$ đều chỉ được fit trên `X_train`, sau đó dùng `(X_val - mu_train) @ V_k` để chiếu tập validation/test!",
+  "workedExampleMarkdownVi": "Cho 4 điểm 1D `[0, 2, 10, 12]` và 2 tâm khởi tạo `c0 = 1, c1 = 11`:\n- Gần `1`: `[0, 2]`; gần `11`: `[10, 12]`.\n- Cập nhật tâm: `c0_new = (0+2)/2 = 1.0`, `c1_new = (10+12)/2 = 11.0` -> hội tụ ngay!\nVới PCA: Ma trận `X = [[1, 2], [2, 4], [3, 6]]` có trung bình `[2, 4]`, dữ liệu sau khi trừ trung bình nằm hoàn toàn trên 1 đường thẳng nên thành phần chính 1 giải thích **100%** phương sai!",
+  "runnableCodeExample": {
+    "titleVi": "Cài đặt K-Means 2 bước & PCA qua SVD thuần NumPy",
+    "language": "python",
+    "code": "import numpy as np\n\npts = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 10.0], [11.0, 10.0]])\ncentroids = np.array([[0.5, 0.5], [9.5, 9.5]])\nfor _ in range(5):\n    dists = np.linalg.norm(pts[:, None, :] - centroids[None, :, :], axis=2)\n    labels = np.argmin(dists, axis=1)\n    for k in range(2):\n        if np.any(labels == k):\n            centroids[k] = pts[labels == k].mean(axis=0)\nprint('K-Means labels:', labels.tolist(), '| Centroids:', centroids.tolist())\n\nX = np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0]])\nXc = X - X.mean(axis=0)\n_, s, Vt = np.linalg.svd(Xc, full_matrices=False)\nvar_ratio = (s ** 2) / np.sum(s ** 2)\nprint('PCA explained variance ratio:', np.round(var_ratio, 4).tolist())",
+    "lineExplanationsVi": [
+      "Dòng 6–10: Tính khoảng cách từ mọi điểm tới mọi tâm bằng broadcasting `(N, 1, d) - (1, K, d)` rồi cập nhật tâm cụm không rỗng.",
+      "Dòng 14–16: Trừ trung bình theo cột trước khi gọi `np.linalg.svd`, rồi tính tỷ lệ phương sai từ bình phương giá trị kỳ dị $\\sigma_i^2$."
+    ],
+    "expectedOutput": "K-Means labels: [0, 0, 1, 1] | Centroids: [[0.5, 0.0], [10.5, 10.0]]\nPCA explained variance ratio: [1.0, 0.0]"
+  },
+  "commonMisconceptionsVi": [
+    "Chạy `np.linalg.svd(X)` trong PCA mà quên trừ trung bình `X - X.mean(axis=0)` trước.",
+    "Chạy K-Means hoặc PCA trực tiếp trên dữ liệu chưa chuẩn hóa thang đo (`StandardScaler`) làm cột có đơn vị lớn át toàn bộ phương sai."
+  ],
+  "commonErrorsVi": [
+    "Cụm rỗng trong K-Means (`labels == k` toàn `False`) khiến `.mean(axis=0)` trả về `NaN` nếu không kiểm tra `if np.any(labels == k)`.",
+    "Dùng `X_test.mean(axis=0)` khi chiếu `X_test` qua PCA thay vì trừ `mu_train`."
+  ],
+  "debuggingInstructionsVi": "In `var_ratio.sum()` trong PCA (phải xấp xỉ `1.0`) và kiểm tra xem mọi cụm K-Means có ít nhất 1 điểm trước khi lấy trung bình hay không.",
+  "guidedPracticeExerciseId": "ex-p04-05-predict-pca",
+  "independentPracticeExerciseIds": [
+    "ex-p04-05-kmeans-step"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p04-05-1",
+      "questionVi": "Trước khi tính thành phần chính bằng SVD trong PCA, bước nào là bắt buộc phải làm trước trên `X_train`?",
+      "optionsVi": [
+        "Sắp xếp toàn bộ các hàng đặc trưng theo thứ tự tăng dần",
+        "Thay mọi giá trị âm thành 0 để tránh sai số ma trận",
+        "Chuyển nhãn mục tiêu $y$ thành dạng vector one-hot chuẩn hóa",
+        "Trừ trung bình từng cột theo `X_train.mean(axis=0)`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "PCA tìm các trục phương sai đi qua tâm dữ liệu, nên bắt buộc trừ trung bình từng đặc trưng trước SVD."
+    }
+  ],
+  "masteryGateRuleVi": "Dự đoán đúng tỷ lệ phương sai PCA (`ex-p04-05-predict-pca`) và tự cài 1 bước gán+cập nhật K-Means (`ex-p04-05-kmeans-step`).",
+  "vocabularyKeys": [
+    "term-p04-kmeans-pca",
+    "term-p03-svd"
+  ],
+  "sourceIds": [
+    "src-ml-sklearn-guide",
+    "src-ml-stanford-cs229"
+  ],
+  "recommendedReviewActivityVi": "Ghi nhớ liên kết: PCA dùng SVD trên dữ liệu đã center; K-Means tối ưu khoảng cách L2 nên nhạy với scaling.",
+  "diagramMermaidOrSvgNote": "Chu trình lặp K-Means (Assign nearest centroid <-> Recompute mean) và phép xoay trục PCA hướng phương sai cực đại."
+}

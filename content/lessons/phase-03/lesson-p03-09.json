@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p03-09",
+  "phaseId": "phase-03",
+  "moduleId": "mod-p03-prob-calc",
+  "titleVi": "Entropy, Cross-Entropy & KL Divergence",
+  "titleEn": "Information Theory: Entropy & KL Divergence",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-math-prob-stats"
+  ],
+  "prerequisites": [
+    "lesson-p03-06"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu ý nghĩa của lượng thông tin $-\\log p$ và Entropy $H(P)$ trong đo độ bất định.",
+    "Tính được Cross-Entropy $H(P, Q)$ và phân kỳ KL $D_{KL}(P\\|Q)$ trên phân phối rời rạc nhỏ.",
+    "Giải thích được tính bất đối xứng của KL Divergence và cách kẹp `eps` tránh `log(0) -> -inf`."
+  ],
+  "whyItMattersVi": "Cross-Entropy là hàm mất mát tiêu chuẩn cho mọi bài toán phân loại ảnh, NLP và LLM. Hiểu rõ $H(P, Q) = H(P) + D_{KL}(P\\|Q)$ giúp bạn hiểu vì sao tối thiểu hóa Cross-Entropy chính là ép phân phối dự đoán $Q$ khớp với nhãn thật $P$.",
+  "careerRelevanceVi": "Các bài nghiên cứu về chưng cất tri thức (Knowledge Distillation), RLHF/Alignment và đánh giá calibration phân phối xác suất đều dùng trực tiếp KL Divergence và Entropy.",
+  "quickRecallVi": "Khi xác suất một sự kiện gần 1, lượng bất ngờ $-\\ln(p)$ gần 0; khi xác suất gần 0, lượng bất ngờ tiến ra $+\\infty$.",
+  "everydayAnalogyVi": "Entropy giống mức độ hồi hộp trước khi tung đồng xu: đồng xu công bằng (50%-50%) có Entropy cực đại (rất khó đoán); đồng xu 2 mặt ngửa (100%-0%) có Entropy bằng 0 (không có chút bất ngờ nào).",
+  "technicalDefinitionVi": "**Shannon Entropy, Cross-Entropy & KL Divergence**:\n- $H(P) = -\\sum_i p_i \\ln p_i$ (với quy ước $0\\ln 0 = 0$).\n- $H(P, Q) = -\\sum_i p_i \\ln q_i$.\n- $D_{KL}(P\\|Q) = \\sum_i p_i \\ln\\frac{p_i}{q_i} = H(P, Q) - H(P) \\ge 0$ (bằng 0 khi và chỉ khi $P = Q$, và nói chung $D_{KL}(P\\|Q) \\ne D_{KL}(Q\\|P)$).",
+  "stepByStepExplanationMarkdownVi": "### 1. Mối liên hệ vàng $H(P, Q) = H(P) + D_{KL}(P\\|Q)$\nVì nhãn thật $P$ cố định nên $H(P)$ là hằng số (bằng $0$ nếu $P$ là one-hot `[1, 0, 0]`). Do đó tối thiểu hóa Cross-Entropy $H(P, Q)$ tương đương tối thiểu hóa $D_{KL}(P\\|Q)$!\n\n### 2. An toàn số học cho `np.log`\nNếu mô hình dự đoán $q_i = 0.0$ cho lớp đúng ($p_i = 1$), `np.log(0.0)` sinh ra `-inf` và phép `0.0 * np.log(0.0)` sinh ra **`NaN`**! Phải luôn kẹp `q = np.clip(q, eps, 1.0)` (ví dụ `eps=1e-12`).",
+  "workedExampleMarkdownVi": "Cho $P = [0.8, 0.2]$ và $Q = [0.5, 0.5]$ (dùng log tự nhiên $\\ln$):\n1. $H(P) = -(0.8\\ln 0.8 + 0.2\\ln 0.2) \\approx -(0.8(-0.2231) + 0.2(-1.6094)) \\approx 0.5004$.\n2. $H(P, Q) = -(0.8\\ln 0.5 + 0.2\\ln 0.5) = -\\ln(0.5) \\approx 0.6931$.\n3. $D_{KL}(P\\|Q) = 0.6931 - 0.5004 = 0.1927 > 0$.",
+  "runnableCodeExample": {
+    "titleVi": "Entropy, Cross-Entropy và Tính bất đối xứng của KL Divergence",
+    "language": "python",
+    "code": "import numpy as np\n\ndef cross_entropy(p: np.ndarray, q: np.ndarray, eps: float = 1e-12) -> float:\n    q_safe = np.clip(q, eps, 1.0)\n    return float(-np.sum(p * np.log(q_safe)))\n\np = np.array([0.8, 0.2])\nq = np.array([0.5, 0.5])\nh_p = cross_entropy(p, p)\nh_pq = cross_entropy(p, q)\nkl_pq = h_pq - h_p\nkl_qp = cross_entropy(q, p) - cross_entropy(q, q)\nprint(f'H(P)={h_p:.4f}, H(P,Q)={h_pq:.4f}')\nprint(f'KL(P||Q)={kl_pq:.4f}, KL(Q||P)={kl_qp:.4f}')",
+    "lineExplanationsVi": [
+      "Dòng 3–5: Kẹp `q` bằng `np.clip(q, eps, 1.0)` trước khi gọi `np.log` để tránh `-inf` và `NaN`.",
+      "Dòng 9–12: Tính $D_{KL}(P\\|Q)$ và $D_{KL}(Q\\|P)$ để chứng minh KL không đối xứng (`0.1927` vs `0.2231`)."
+    ],
+    "expectedOutput": "H(P)=0.5004, H(P,Q)=0.6931\nKL(P||Q)=0.1927, KL(Q||P)=0.2231"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng KL Divergence là một khoảng cách đối xứng ($D_{KL}(P\\|Q) == D_{KL}(Q\\|P)$) — thực tế là không đối xứng.",
+    "Tính trực tiếp `p * np.log(q)` khi `p` chứa phần tử `0.0` và `q` chứa `0.0` gây `0.0 * -inf = NaN`."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeWarning: divide by zero encountered in log` khi quên `np.clip`.",
+    "Truyền vector chưa chuẩn hóa (tổng khác 1) vào công thức Entropy."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra `np.isclose(np.sum(p), 1.0)` và `np.all(p >= 0)` ở đầu hàm tính thông tin, sau đó kiểm tra giá trị `min` của `q` trước `np.log`.",
+  "guidedPracticeExerciseId": "ex-p03-09-mcq-kl",
+  "independentPracticeExerciseIds": [
+    "ex-p03-09-fill-ce"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p03-09-1",
+      "questionVi": "Khi phân phối nhãn thật $P$ là one-hot (`[1, 0, 0]`), giá trị Entropy $H(P)$ bằng bao nhiêu?",
+      "optionsVi": [
+        "1.0",
+        "log(3)",
+        "0.0",
+        "-inf"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Với nhãn chắc chắn tuyệt đối (`p=1`), không còn độ bất định nên $H(P) = 0.0$ và $H(P, Q) = D_{KL}(P\\|Q)$."
+    }
+  ],
+  "masteryGateRuleVi": "Trả lời đúng lý thuyết KL (`ex-p03-09-mcq-kl`) và điền chuẩn hàm `cross_entropy` ổn định số học (`ex-p03-09-fill-ce`).",
+  "vocabularyKeys": [
+    "term-p03-entropy-kl"
+  ],
+  "sourceIds": [
+    "src-math-mml-book",
+    "src-math-3blue1brown"
+  ],
+  "recommendedReviewActivityVi": "Thử truyền `q = np.array([1.0, 0.0])` vào `cross_entropy(p, q)` để kiểm tra xem `eps` có chặn `NaN` thành công không.",
+  "diagramMermaidOrSvgNote": "Thanh phân tách tổng: $H(P, Q) = H(P) + D_{KL}(P \\| Q)$ với $D_{KL} \\ge 0$."
+}

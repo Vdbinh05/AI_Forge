@@ -1,0 +1,81 @@
+{
+  "id": "lesson-p09-03",
+  "phaseId": "phase-09",
+  "moduleId": "mod-p09-attention-vit",
+  "titleVi": "Multi-Head Attention & Positional Encoding",
+  "titleEn": "Multi-Head Attention & Positional Encoding",
+  "estMinutes": 55,
+  "skillIds": [
+    "skill-transformers-vlm"
+  ],
+  "prerequisites": [
+    "lesson-p09-02"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Thực hiện chính xác thao tác tách và gộp tensor cho **Multi-Head Attention (MHA)**: `(B, T, d_model) -> (B, h, T, d_k) -> (B, T, d_model)`.",
+    "Giải thích vì sao dùng $h$ đầu chú ý chiều nhỏ $d_k = d_{\\text{model}} / h$ tốt hơn một đầu chú ý lớn duy nhất.",
+    "Hiểu vai trò của **Positional Encoding** (Sinusoidal, Learned 1D/2D, và RoPE) để phá vỡ tính bất biến hoán vị của Self-Attention."
+  ],
+  "whyItMattersVi": "90% lỗi shape khi lập trình Transformer trong PyTorch xảy ra ở hai chỗ: dùng `.view(B, h, T, d_k)` trực tiếp trên `(B, T, d_model)` làm trộn lẫn các token khác nhau (phải `.view(B, T, h, d_k).transpose(1, 2)`!), hoặc quên `.contiguous()` trước khi gộp đầu lại.",
+  "careerRelevanceVi": "Hiểu sâu cơ chế tách đầu MHA và Positional Encoding giúp bạn đọc và tùy biến mã nguồn ViT, CLIP, RoPE trong LLM/VLM tại NVIDIA / Qualcomm.",
+  "quickRecallVi": "Ở `lesson-p09-02`, một đầu Self-Attention chỉ tính được một bản đồ trọng số chú ý duy nhất trên toàn không gian $d$.",
+  "everydayAnalogyVi": "Một đầu chú ý giống như đọc một câu với duy nhất 1 cây bút highlight — nó phải gộp chung quan hệ ngữ pháp, đại từ và ngữ cảnh. **Multi-Head Attention** dùng $h=8$ cây bút màu khác nhau cùng lúc: bút xanh nối động từ–tân ngữ, bút đỏ nối đại từ với danh từ đứng trước, rồi tổng hợp tất cả qua $W_O$.",
+  "technicalDefinitionVi": "**Multi-Head Attention (MHA)**: Cho $d_{\\text{model}} = h \\cdot d_k$:\n$$\\text{MHA}(X) = \\text{Concat}(\\text{head}_1, \\dots, \\text{head}_h) W_O, \\quad \\text{head}_i = \\text{Attention}(X W_Q^{(i)}, X W_K^{(i)}, X W_V^{(i)})$$\n**Positional Encoding**: Cộng (Sinusoidal/Learned) hoặc xoay cặp tọa độ trong không gian phức (RoPE) vào $Q, K$ để cung cấp thông tin thứ tự $t$, vì không có vị trí thì $\\text{SelfAttn}(\\pi(X)) = \\pi(\\text{SelfAttn}(X))$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Quy tắc biến hình Tensor PyTorch tuyệt đối không được nhầm\n\n1. Chiếu: `q = self.W_q(x)` $\\to$ `(B, T, d_model)`.\n2. Tách đầu **ĐÚNG**: `q = q.view(B, T, h, d_k).transpose(1, 2)` $\\to$ **`(B, h, T, d_k)`**.\n   *(Cấm viết `q.view(B, h, T, d_k)` thẳng vì nó cắt sai chiều bộ nhớ!)*\n3. Attention: `(B, h, T, d_k) @ (B, h, d_k, T)` $\\to$ `(B, h, T, T)` $\\times V$ $\\to$ `(B, h, T, d_k)`.\n4. Gộp đầu: `out.transpose(1, 2).contiguous().view(B, T, d_model)` $\\to$ `self.W_o(out)`.\n\n### 2. Tổng quan 3 loại Positional Encoding\n\n| Loại | Cơ chế | Ưu / Nhược điểm |\n|---|---|---|\n| **Sinusoidal (Vaswani 2017)** | Tần số $\\sin/\\cos$ cố định theo $pos$ và $2i/d$ | Không tốn tham số học, ngoại suy độ dài trung bình |\n| **Learned 1D / 2D** | Bảng `nn.Embedding(max_len, d_model)` | Rất phổ biến trong ViT/BERT; khó vượt quá `max_len` lúc train nếu không nội suy |\n| **RoPE (Rotary)** | Xoay cặp chiều của $Q, K$ góc $m\\theta_i$ | Tích $Q_m \\cdot K_n$ chỉ phụ thuộc khoảng cách tương đối $m-n$; chuẩn mực cho LLM/VLM mới |",
+  "workedExampleMarkdownVi": "Với `B=2, T=5, d_model=16, h=4` (suy ra `d_k = 16 // 4 = 4`):\n\n1. `q = W_q(x)` -> `(2, 5, 16)`.\n2. `q.view(2, 5, 4, 4).transpose(1, 2)` -> `(2, 4, 5, 4)` (4 head chạy song song trên mỗi chuỗi dài 5).\n3. `attn_scores` -> `(2, 4, 5, 5)`.\n4. Gộp lại: `transpose(1, 2)` -> `(2, 5, 4, 4)` -> `.contiguous().view(2, 5, 16)` -> `W_o` -> `(2, 5, 16)`.",
+  "runnableCodeExample": {
+    "titleVi": "Cài đặt Multi-Head Attention + Sinusoidal Positional Encoding chuẩn PyTorch",
+    "language": "python",
+    "code": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ntorch.manual_seed(7)\n\nclass MultiHeadAttention(nn.Module):\n    def __init__(self, d_model: int, num_heads: int):\n        super().__init__()\n        assert d_model % num_heads == 0\n        self.d_model = d_model\n        self.h = num_heads\n        self.d_k = d_model // num_heads\n        self.W_qkv = nn.Linear(d_model, 3 * d_model, bias=False)\n        self.W_o = nn.Linear(d_model, d_model, bias=False)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        B, T, D = x.shape\n        qkv = self.W_qkv(x).view(B, T, 3, self.h, self.d_k).permute(2, 0, 3, 1, 4)\n        q, k, v = qkv[0], qkv[1], qkv[2]\n        logits = (q @ k.transpose(-2, -1)) / math.sqrt(self.d_k)\n        weights = F.softmax(logits, dim=-1)\n        out = (weights @ v).transpose(1, 2).contiguous().view(B, T, D)\n        return self.W_o(out)\n\nB, T, D = 2, 5, 16\nx = torch.randn(B, T, D)\nmha = MultiHeadAttention(d_model=16, num_heads=4)\ny = mha(x)\nprint('MHA output shape:', tuple(y.shape))\nprint('Param count:', sum(p.numel() for p in mha.parameters()))",
+    "lineExplanationsVi": [
+      "Dòng 11: Kiểm tra chia hết `d_model % num_heads == 0` ngay lúc khởi tạo.",
+      "Dòng 20–21: Gộp chiếu $Q, K, V$ thành 1 lớp `Linear(d_model, 3*d_model)` rồi tách thành `(B, h, T, d_k)` chuẩn bộ nhớ.",
+      "Dòng 24: `transpose(1, 2).contiguous().view(B, T, D)` gộp các head lại trước khi qua `W_o`."
+    ],
+    "expectedOutput": "MHA output shape: (2, 5, 16)\nParam count: 1024"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng Multi-Head Attention tốn số tham số gấp $h$ lần Single-Head Attention (thực tế tổng tham số chiếu $4 d_{\\text{model}}^2$ giữ nguyên không đổi bất chấp số head $h$, vì mỗi head chỉ dùng chiều $d_k = d_{\\text{model}}/h$!).",
+    "Viết `x.view(B, h, T, d_k)` trực tiếp thay vì `.view(B, T, h, d_k).transpose(1, 2)` gây trộn lẫn các chiều embedding giữa các token."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeError: view size is not compatible with input tensor's size and stride` do quên gọi `.contiguous()` sau `.transpose(1, 2)` trước `.view(B, T, D)` (hoặc có thể dùng `.reshape(...)`).",
+    "`AssertionError` khi đặt `num_heads` không là ước của `d_model`."
+  ],
+  "debuggingInstructionsVi": "Chạy bài test đơn vị tách/gộp: tạo tensor chỉ số `t` tăng dần, dùng `.view(B, T, h, d_k).transpose(1, 2)` rồi đảo lại `.transpose(1, 2).contiguous().view(B, T, D)` và kiểm tra `torch.equal(x, restored)` phải trả về `True`.",
+  "guidedPracticeExerciseId": "ex-p09-03-debug-view-transpose",
+  "independentPracticeExerciseIds": [
+    "ex-p09-03-mcq-mha-params"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p09-03-1",
+      "questionVi": "Cho `q` có shape `(B, T, D)` với `D = h * d_k`. Cách chuyển sang `(B, h, T, d_k)` nào giữ đúng vector của từng token?",
+      "optionsVi": [
+        "`q.view(B, T, h, d_k).transpose(1, 2)`",
+        "`q.transpose(0, 1).view(B, h, T, d_k)`",
+        "`q.squeeze(-1)`",
+        "`q.view(B, h, T, d_k)`"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Phải chia chiều cuối `D` thành `(h, d_k)` trước khi hoán vị trục `T` và `h`, nếu gọi `.view(B, h, T, d_k)` ngay sẽ trộn dữ liệu giữa các token."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa đúng lỗi `.view` vs `.transpose` trong MHA (L4) và tính chuẩn số lượng tham số MHA (L1).",
+  "vocabularyKeys": [
+    "term-p09-multihead-attention",
+    "term-p09-positional-encoding",
+    "term-p09-qkv-scaling"
+  ],
+  "sourceIds": [
+    "src-tfm-illustrated-transformer",
+    "src-tfm-hf-learn",
+    "src-tfm-hf-transformers"
+  ],
+  "recommendedReviewActivityVi": "Tự tính số tham số của một khối MHA với `d_model = 768`, `h = 12` (gồm $W_Q, W_K, W_V, W_O$ không bias: $4 \\times 768^2 \\approx 2.36\\text{M}$)."
+}

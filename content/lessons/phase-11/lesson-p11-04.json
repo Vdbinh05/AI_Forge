@@ -1,0 +1,82 @@
+{
+  "id": "lesson-p11-04",
+  "phaseId": "phase-11",
+  "moduleId": "mod-p11-research",
+  "titleVi": "Tính tái lập (Reproducibility) & Nghiên cứu cắt bỏ (Ablations)",
+  "titleEn": "Reproducibility & Ablation Studies",
+  "estMinutes": 55,
+  "skillIds": [
+    "skill-research-methods"
+  ],
+  "prerequisites": [
+    "lesson-p11-03"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "numpy",
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Thiết lập **Tính tái lập hoàn toàn (Reproducibility)** trên PyTorch / NumPy / Windows 11 (khóa `seed`, `cudnn.deterministic`, lưu phiên bản gói & config).",
+    "Thiết kế một **Bảng nghiên cứu cắt bỏ (Ablation Study)** khoa học: bật/tắt từng thành phần độc lập để chứng minh nguồn gốc thực sự của độ tăng điểm.",
+    "Phân biệt được đóng góp thực chất của module mới với hiệu ứng phụ (như tăng số tham số hoặc đổi learning rate)."
+  ],
+  "whyItMattersVi": "Giả sử bạn đề xuất hệ thống `A + B + C` đạt hơn Baseline `+4%`. Nếu không chạy Ablation Study, bạn không thể biết thực chất chỉ riêng `A` đã mang lại `+4.2%` còn `B` và `C` lại làm chậm mô hình và tụt `-0.2%`!",
+  "careerRelevanceVi": "Ablation Study là phần bắt buộc trong mọi bài báo CV/ML (NeurIPS, CVPR, ICCV) và trong quy trình benchmark của NVIDIA TAO Research.",
+  "quickRecallVi": "Ở `lesson-p05-10`, ta đã học đặt `torch.manual_seed` và `random.seed`; ở bài này ta dùng tính tái lập để cô lập từng thành phần trong Ablation.",
+  "everydayAnalogyVi": "Nếu món phở ngon lên sau khi bạn thêm 3 loại gia vị mới cùng lúc, bạn phải nấu lại 3 bát thử chỉ bỏ bớt **mỗi lần đúng 1 gia vị** để biết chính xác gia vị nào làm nên hương vị và gia vị nào là thừa thãi!",
+  "technicalDefinitionVi": "**Ablation Study & Reproducibility**:\n- **Additive Ablation**: Bắt đầu từ Baseline $M_0$, thêm lần lượt $+C_1$, $+C_1+C_2$, ... với mọi biến khác giữ nguyên.\n- **Leave-One-Out Ablation**: Từ hệ thống đầy đủ $M_{\\text{full}}$, bỏ bớt đúng một thành phần tại một thời điểm ($M_{\\text{full}} \\setminus \\{C_i\\}$).\n- **Reproducibility Contract**: Khóa `PYTHONHASHSEED`, `random.seed`, `np.random.seed`, `torch.manual_seed`, `torch.cuda.manual_seed_all`, tắt `cudnn.benchmark` (bật `cudnn.deterministic=True` khi đo tái lập), và lưu `requirements-lock.txt`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Mẫu Bảng Ablation Study chuẩn mực\n\n| Biến thể thí nghiệm | Thành phần A | Thành phần B | Params (M) | Val mIoU | $\\Delta$ vs Baseline |\n|---|---|---|---|---|---|\n| **(0) Baseline** | ✗ | ✗ | 11.2 | 0.712 | — |\n| **(1) +A only** | ✓ | ✗ | 11.4 | 0.738 | **+0.026** |\n| **(2) +B only** | ✗ | ✓ | 11.2 | 0.721 | +0.009 |\n| **(3) Full (A + B)** | ✓ | ✓ | 11.4 | **0.749** | **+0.037** |\n\nNhìn vào bảng trên: cả `A` (`+0.026`) và `B` (`+0.009`) đều đóng góp dương độc lập và cộng hưởng tốt khi ghép chung (`+0.037`). Nếu `(3)` chỉ đạt `0.735` (thua `(1)`), bạn phải **loại bỏ B** thay vì giữ B cho phức tạp!\n\n### 2. Ranh giới của tính tất định trên CUDA\n\nMột số kernel song song của PyTorch CUDA (như `atomicAdd` trong `interpolate` backward) có sai số ngẫu nhiên nhỏ nếu không bật `torch.use_deterministic_algorithms(True)`. Cần lưu rõ phiên bản PyTorch/CUDA và sai số chấp nhận được.",
+  "workedExampleMarkdownVi": "Cho 4 biến thể đo được: `Baseline = 0.780`, `+Rerank = 0.825`, `+Hybrid = 0.810`, `Full(Hybrid+Rerank) = 0.840`.\n\n- Đóng góp biên của `Rerank` khi đã có `Hybrid`: $0.840 - 0.810 = +0.030$.\n- Đóng góp biên của `Hybrid` khi đã có `Rerank`: $0.840 - 0.825 = +0.015$.\nCả hai đều có ích thực sự!",
+  "runnableCodeExample": {
+    "titleVi": "Thiết lập Seed tái lập & Phân tích đóng góp biên trong Ablation Study (PyTorch)",
+    "language": "python",
+    "code": "import random\nimport numpy as np\nimport torch\n\ndef set_reproducible(seed: int = 42) -> None:\n    random.seed(seed)\n    np.random.seed(seed)\n    torch.manual_seed(seed)\n    if torch.cuda.is_available():\n        torch.cuda.manual_seed_all(seed)\n\ndef analyze_ablation(scores: dict[str, float]) -> dict[str, float]:\n    base = scores['baseline']\n    full = scores['full']\n    return {\n        'gain_A_alone': round(scores['plus_A'] - base, 4),\n        'gain_B_alone': round(scores['plus_B'] - base, 4),\n        'marginal_A_given_B': round(full - scores['plus_B'], 4),\n        'marginal_B_given_A': round(full - scores['plus_A'], 4),\n    }\n\nset_reproducible(42)\nsample_1 = torch.randn(3).tolist()\nset_reproducible(42)\nsample_2 = torch.randn(3).tolist()\nprint('Deterministic tensor identical:', sample_1 == sample_2)\n\nabl = {'baseline': 0.780, 'plus_A': 0.810, 'plus_B': 0.825, 'full': 0.840}\nprint('Ablation marginal gains:', analyze_ablation(abl))",
+    "lineExplanationsVi": [
+      "Dòng 5–10: Khóa đồng bộ cả 3 bộ sinh số ngẫu nhiên (`random`, `numpy`, `torch` CPU/CUDA).",
+      "Dòng 12–20: Tính cả đóng góp đơn lẻ lẫn đóng góp biên (`full - plus_A`) để xem module nào thực sự hữu ích.",
+      "Dòng 22–26: Xác nhận gọi lại `set_reproducible(42)` tái tạo chính xác từng bit tensor."
+    ],
+    "expectedOutput": "Deterministic tensor identical: True\nAblation marginal gains: {'gain_A_alone': 0.03, 'gain_B_alone': 0.045, 'marginal_A_given_B': 0.015, 'marginal_B_given_A': 0.03}"
+  },
+  "commonMisconceptionsVi": [
+    "Chỉ viết bảng Ablation thay đổi cả kiến trúc + optimizer + dữ liệu cùng một hàng rồi gọi đó là 'Ablation'.",
+    "Giữ lại một thành phần làm mô hình phức tạp hơn dù trong bảng Ablation nó không cải thiện (hoặc làm giảm) độ chính xác."
+  ],
+  "commonErrorsVi": [
+    "Chỉ đặt `torch.manual_seed(42)` mà quên `numpy`/`random` khiến bộ chia batch hoặc augmentation vẫn ra khác nhau mỗi lần chạy.",
+    "Không tính chi phí thêm vào (FLOPs/latency/VRAM) bên cạnh cột metric trong bảng Ablation."
+  ],
+  "debuggingInstructionsVi": "Chạy cùng 1 script nhỏ 2 lần liên tiếp với cùng `seed=42` và so sánh `loss` sau 3 bước tối ưu — kết quả phải trùng khớp tới chữ số thập phân thứ 6 trước khi bắt đầu thí nghiệm lớn.",
+  "guidedPracticeExerciseId": "ex-p11-04-predict-ablation",
+  "independentPracticeExerciseIds": [
+    "ex-p11-04-fill-seed",
+    "ex-p11-04-coldstart-ablation"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p11-04-1",
+      "questionVi": "Trong bảng Ablation Study, khi so sánh `Baseline` (0.800), `+Module A` (0.835), `+Module B` (0.802), và `Full A+B` (0.832, chậm hơn 40% so với `+A`), quyết định khoa học đúng đắn nhất là gì?",
+      "optionsVi": [
+        "Chạy thử thêm nhiều random seeds đến khi tìm thấy 1 lần chạy B thắng A",
+        "Xóa bỏ dòng kết quả `+Module A` khỏi bảng Ablation để che phần dư thừa",
+        "Giữ Module A và loại B vì B không cải thiện đáng kể mà làm chậm 40%",
+        "Cố gắng giữ cả A và B để sơ đồ kiến trúc trong bài báo trông đồ sộ hơn"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Mục tiêu của Ablation là kiểm chứng giá trị thực sự của từng thành phần; khi B không giúp ích mà tốn chi phí, bỏ B giúp mô hình gọn và trung thực hơn."
+    }
+  ],
+  "masteryGateRuleVi": "Đọc hiểu bảng Ablation loại thành phần thừa (L2) và tự viết script phân tích đóng góp biên (L5).",
+  "vocabularyKeys": [
+    "term-p11-ablation-study",
+    "term-p11-reproducibility",
+    "term-p11-fair-baseline"
+  ],
+  "sourceIds": [
+    "src-tfm-vit-paper",
+    "src-dl-d2l"
+  ],
+  "recommendedReviewActivityVi": "Phác thảo bảng Ablation tối thiểu 4 hàng cho đề tài Research Extension của bạn."
+}

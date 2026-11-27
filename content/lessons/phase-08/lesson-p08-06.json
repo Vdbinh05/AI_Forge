@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p08-06",
+  "phaseId": "phase-08",
+  "moduleId": "mod-p08-prod-security",
+  "titleVi": "Xây dựng API AI với FastAPI, Pydantic & Pytest",
+  "titleEn": "FastAPI Engineering & API Testing",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-fastapi-docker"
+  ],
+  "prerequisites": [
+    "lesson-p08-04"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Xây dựng dịch vụ AI API bằng **FastAPI** và **Pydantic v2** với kiểm kiểu schema đầu vào/đầu ra nghiêm ngặt.",
+    "Nạp mô hình / chỉ mục FAISS một lần duy nhất qua **Lifespan context manager** thay vì nạp lại mỗi request.",
+    "Phân biệt đúng `def` (chạy trên threadpool cho hàm CPU-bound) vs `async def` (tránh làm treo event loop!) và viết test tự động bằng `pytest` + `TestClient`."
+  ],
+  "whyItMattersVi": "Hai lỗi phổ biến nhất khi biến notebook RAG thành web API là: (1) gọi hàm dự đoán CPU/PyTorch đồng bộ nặng bên trong `async def` làm tắc nghẽn toàn bộ server FastAPI, và (2) khởi tạo model bên trong endpoint làm request mất 10 giây và nổ 16GB RAM.",
+  "careerRelevanceVi": "FPT AI Engineer Intern yêu cầu biến mô hình Python thành REST service sạch sẽ, có `pytest` và Pydantic schema chuẩn.",
+  "quickRecallVi": "Ở `lesson-p02-10`, ta đã học HTTP status codes (`200`, `422`, `500`) và JSON schema cơ bản.",
+  "everydayAnalogyVi": "Lifespan giống như mở cửa tiệm cà phê buổi sáng: bạn bật máy pha cà phê (nạp model + FAISS index) **một lần duy nhất lúc mở quán**, chứ không phải mỗi khi khách gọi ly cà phê lại đi lắp ráp lại cái máy từ đầu!",
+  "technicalDefinitionVi": "**FastAPI Production Contract**:\n1. **Schema Validation**: Dùng `pydantic.BaseModel` (`Field(..., min_length=1, max_length=1000)`) để FastAPI tự động trả `HTTP 422` cho request sai định dạng.\n2. **Lifespan Singleton**: Dùng `@asynccontextmanager async def lifespan(app)` nạp model/index vào `app.state` lúc khởi động và giải phóng sạch khi tắt.\n3. **Concurrency Rule**: Endpoint gọi FAISS/PyTorch/SBERT (tác vụ CPU/GPU đồng bộ) khai báo bằng **`def`** thường (FastAPI tự đẩy sang AnyIO worker threadpool) thay vì `async def` nếu không `await` I/O bất đồng bộ.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bẫy `async def` làm treo Event Loop\n\n- Nếu viết `async def query_rag(...)` rồi bên trong gọi `faiss_index.search(...)` hoặc `model.encode(...)` (chạy CPU mất 80ms), toàn bộ event loop đơn luồng của `uvicorn` bị đóng băng trong 80ms đó — ngay cả `/healthz` cũng không trả lời được!\n- Giải pháp chuẩn: dùng **`def query_rag(...)`** (không `async`) cho endpoint đồng bộ, hoặc bọc bằng `await run_in_threadpool(...)`.\n\n### 2. Cấu trúc kiểm thử tự động với `TestClient`\n\nSử dụng `from fastapi.testclient import TestClient` kết hợp `pytest` để kiểm tra:\n- `200 OK` với payload hợp lệ kèm cấu trúc `citations`.\n- `422 Unprocessable Entity` khi query rỗng hoặc `top_k > 20`.\n- Mock nhẹ bộ embedding trong unit test để CI chạy trong < 1 giây mà không cần tải trọng số vài trăm MB.",
+  "workedExampleMarkdownVi": "Luồng xử lý một request `POST /ask`:\n\n1. Pydantic kiểm tra `query` (`1 <= len <= 500`) và `top_k` (`1 <= top_k <= 10`) -> lỗi thì trả `422` ngay.\n2. Endpoint `def ask(req: AskRequest)` đọc `retriever = request.app.state.retriever`.\n3. Chạy truy xuất + citation guard -> trả về `AskResponse(status='GROUNDED', answer=..., citations=...)`.",
+  "runnableCodeExample": {
+    "titleVi": "Mô phỏng kiểm tra Request/Response Schema & Endpoint Contract chuẩn FastAPI/Pydantic (Python thuần)",
+    "language": "python",
+    "code": "from dataclasses import dataclass\n\n@dataclass\nclass AskRequest:\n    query: str\n    top_k: int = 5\n\n    def validate(self) -> tuple[bool, str]:\n        if not isinstance(self.query, str) or not (1 <= len(self.query.strip()) <= 500):\n            return False, '422: query phải dài 1..500 ký tự'\n        if not (1 <= self.top_k <= 10):\n            return False, '422: top_k phải trong [1, 10]'\n        return True, 'OK'\n\nclass AppStateMock:\n    def __init__(self):\n        self.index_loaded = True\n        self.chunks = {'doc1#c0': 'FAISS Windows dùng faiss-cpu.'}\n\ndef handle_post_ask(state: AppStateMock, req: AskRequest) -> tuple[int, dict]:\n    ok, msg = req.validate()\n    if not ok:\n        return 422, {'detail': msg}\n    if not state.index_loaded:\n        return 503, {'detail': 'Index chưa sẵn sàng'}\n    return 200, {'status': 'GROUNDED', 'answer': state.chunks['doc1#c0'], 'citations': ['doc1#c0']}\n\nstate = AppStateMock()\nprint('Valid:', handle_post_ask(state, AskRequest('FAISS trên Windows?', 3)))\nprint('Empty:', handle_post_ask(state, AskRequest('   ', 3)))\nprint('Bad K:', handle_post_ask(state, AskRequest('ok', 99)))",
+    "lineExplanationsVi": [
+      "Dòng 8–13: Mô phỏng ràng buộc validation giống `pydantic.Field` của FastAPI (trả `422` trước khi chạm tới mô hình AI).",
+      "Dòng 20–26: Kiểm tra trạng thái nạp model/index (`503` nếu chưa sẵn sàng) trước khi trả `200`.",
+      "Dòng 29–31: Test 3 ca chuẩn (200 OK, 422 query rỗng, 422 top_k vượt trần)."
+    ],
+    "expectedOutput": "Valid: (200, {'status': 'GROUNDED', 'answer': 'FAISS Windows dùng faiss-cpu.', 'citations': ['doc1#c0']})\nEmpty: (422, {'detail': '422: query phải dài 1..500 ký tự'})\nBad K: (422, {'detail': '422: top_k phải trong [1, 10]'})"
+  },
+  "commonMisconceptionsVi": [
+    "Viết `async def` cho mọi endpoint FastAPI ngay cả khi bên trong chạy code NumPy/PyTorch đồng bộ gây chặn event loop.",
+    "Dùng biến toàn cục khởi tạo lúc import module làm test không kiểm soát được lifecycle và làm chậm lệnh `pytest` thu thập test."
+  ],
+  "commonErrorsVi": [
+    "`422 Unprocessable Entity` khi frontend gửi JSON thiếu trường bắt buộc hoặc sai kiểu (`top_k: \"abc\"`).",
+    "`RuntimeError: Cannot run the event loop` hoặc lỗi race condition khi chia sẻ trạng thái mutable giữa nhiều thread."
+  ],
+  "debuggingInstructionsVi": "Chạy `.\\.venv\\Scripts\\python.exe -m pytest -v` với `TestClient(app)` và kiểm tra log thời gian khởi động để đảm bảo model chỉ tải đúng 1 lần trong `lifespan`, không tải lại ở request thứ 2.",
+  "guidedPracticeExerciseId": "ex-p08-06-mcq-fastapi-async",
+  "independentPracticeExerciseIds": [
+    "ex-p08-06-debug-api-contract"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p08-06-1",
+      "questionVi": "Khi endpoint FastAPI gọi hàm `faiss_index.search()` (tác vụ CPU đồng bộ), cách khai báo nào tránh làm đóng băng event loop?",
+      "optionsVi": [
+        "Đọc và nạp lại toàn bộ tệp chỉ mục FAISS từ ổ đĩa vào bộ nhớ ở mỗi request API",
+        "Tắt cơ chế kiểm tra kiểu dữ liệu Pydantic đối với đầu vào của endpoint tìm kiếm",
+        "Khai báo endpoint bằng `def` thường (hoặc `run_in_threadpool`) thay cho `async def`",
+        "Khai báo toàn bộ bằng `async def` và bỏ hết từ khóa `await` bên trong thân hàm"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "FastAPI tự động điều phối hàm `def` thường sang threadpool, giữ event loop thông suốt cho các kết nối khác."
+    }
+  ],
+  "masteryGateRuleVi": "Phân biệt đúng `def` vs `async def` trong FastAPI (L1) và sửa lỗi schema/lifecycle trong bài L4.",
+  "vocabularyKeys": [
+    "term-p08-fastapi-pydantic",
+    "term-p08-docker-container",
+    "term-rag"
+  ],
+  "sourceIds": [
+    "src-py-cs50p",
+    "src-tool-mit-missing"
+  ],
+  "recommendedReviewActivityVi": "Phác thảo cấu trúc thư mục FastAPI (`app/main.py`, `app/schemas.py`, `tests/test_api.py`) cho Portfolio Project 3."
+}

@@ -10,6 +10,7 @@ import {
   GRAPH_LESSONS,
   getLessonNode,
 } from '@/lib/content/curriculum';
+import { CAREER_TARGET_VI } from '@/lib/content/careerTranslations';
 import { buildAdaptiveSchedule } from '@/lib/scheduling/planner';
 
 export default function DashboardPage() {
@@ -188,10 +189,20 @@ export default function DashboardPage() {
             <ShieldCheck size={18} aria-hidden="true" style={{ color: 'var(--accent)' }} />
             <h2 className="text-base font-semibold m-0">Mục tiêu đang chọn</h2>
           </div>
-          <div className="text-sm font-medium">{activeCareer?.role_title}</div>
-          <p className="text-xs m-0" style={{ color: 'var(--text-secondary)' }}>
-            {activeCareer?.horizon} · {activeCareer?.requirements.length ?? 0} nhóm năng lực cốt lõi.
-          </p>
+          {(() => {
+            const activeVi = activeCareer ? CAREER_TARGET_VI[activeCareer.id] : undefined;
+            return (
+              <>
+                <div className="text-sm font-medium">
+                  {activeVi?.roleTitleVi ?? activeCareer?.role_title}
+                </div>
+                <p className="text-xs m-0" style={{ color: 'var(--text-secondary)' }}>
+                  {activeVi?.horizonVi ?? activeCareer?.horizon} ·{' '}
+                  {activeCareer?.requirements.length ?? 0} nhóm năng lực cốt lõi.
+                </p>
+              </>
+            );
+          })()}
           <p className="text-xs m-0" style={{ color: 'var(--text-muted)' }}>
             Lưu ý trung thực: Thước đo chỉ phản ánh bằng chứng học tập trên IDE, không phải cam kết
             đậu phỏng vấn.

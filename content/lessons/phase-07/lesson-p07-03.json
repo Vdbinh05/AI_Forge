@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p07-03",
+  "phaseId": "phase-07",
+  "moduleId": "mod-p07-retrieval",
+  "titleVi": "Tìm kiếm láng giềng gần nhất chính xác (Exact kNN)",
+  "titleEn": "Exact Nearest Neighbors Baseline",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-cv-retrieval-faiss"
+  ],
+  "prerequisites": [
+    "lesson-p07-02"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Cài đặt bộ tìm kiếm Exact kNN bằng nhân ma trận $Q \\hat{X}^T$ và trích xuất Top-K chỉ số giảm dần.",
+    "Phân tích độ phức tạp thời gian $O(N \\cdot d)$ cho mỗi truy vấn và mức tiêu thụ RAM của ma trận `float32`.",
+    "Giải thích vì sao Exact kNN (Recall@K = 100%) là đường cơ sở bắt buộc để kiểm chuẩn mọi chỉ mục ANN ở các bài sau."
+  ],
+  "whyItMattersVi": "Nhiều kỹ sư vội vàng dựng HNSW hay Milvus ngay cho tập chỉ 5.000–20.000 ảnh, trong khi Exact kNN trên NumPy/FAISS Flat chạy dưới 2 mili-giây với Recall tuyệt đối 100% và không tốn công tinh chỉnh tham số.",
+  "careerRelevanceVi": "Biết chọn Exact Flat cho quy mô nhỏ (<50k vector) và dùng nó làm baseline đo Recall của ANN là dấu hiệu của tư duy kỹ thuật chín chắn khi phỏng vấn thiết kế hệ thống Visual Search.",
+  "quickRecallVi": "Khi truy vấn $\\hat{\\mathbf{q}} \\in \\mathbb{R}^d$ và kho $\\hat{X} \\in \\mathbb{R}^{N\\times d}$ đã chuẩn hóa $L_2$, tích $\\hat{X}\\hat{\\mathbf{q}}$ cho toàn bộ $N$ điểm Cosine Similarity.",
+  "everydayAnalogyVi": "Tìm sách bằng Exact kNN giống như đọc lướt từng đầu sách trên một kệ nhỏ 200 cuốn: bạn chắc chắn 100% không bỏ sót cuốn đúng nhất, và khi thư viện chưa quá 50.000 cuốn thì máy tính làm việc này trong chớp mắt.",
+  "technicalDefinitionVi": "**Exact k-Nearest Neighbors (Flat Index)**: Với ma trận kho $\\hat{X} \\in \\mathbb{R}^{N\\times d}$ và truy vấn $\\hat{\\mathbf{q}} \\in \\mathbb{R}^d$ đã chuẩn hóa $L_2$, thuật toán tính đầy đủ $s_i = \\hat{\\mathbf{q}} \\cdot \\hat{\\mathbf{x}}_i$ cho mọi $i \\in \\{0, \\dots, N-1\\}$ rồi chọn tập $K$ chỉ số có $s_i$ lớn nhất (`argpartition` $O(N)$ + sắp xếp $O(K \\log K)$).",
+  "stepByStepExplanationMarkdownVi": "### 1. Độ phức tạp và Ngân sách RAM\n\n- **Thời gian mỗi truy vấn**: $O(N \\cdot d)$ phép nhân-cộng (FMA), vector hóa tốt bằng BLAS/SIMD.\n- **Bộ nhớ RAM (`float32`)**:\n$$\\text{RAM} = N \\times d \\times 4\\text{ bytes}$$\nVí dụ $N = 100{,}000$ ảnh với $d = 512$ chiều chỉ tốn $100{,}000 \\times 512 \\times 4 \\approx 204.8\\text{ MB}$ — vừa khít trong 16GB RAM.\n\n### 2. Tối ưu Top-K: `argpartition` vs `argsort`\n\nThay vì sắp xếp toàn bộ $N$ phần tử tốn $O(N \\log N)$, chọn top-$K$ chỉ cần `np.argpartition` (hoặc min-heap kích thước $K$ trong Python thuần) tốn $O(N + K \\log K)$, nhanh hơn rõ rệt khi $N$ lớn và $K \\ll N$.\n\n### 3. Vai trò Oracle Ground-Truth\n\nMọi chỉ mục gần đúng (IVF, HNSW) đều phải đo tỷ lệ khớp top-K so với kết quả của Exact kNN trên tập truy vấn kiểm thử.",
+  "workedExampleMarkdownVi": "Cho 4 vector kho $d=2$ đã chuẩn hóa và truy vấn $\\hat{\\mathbf{q}} = [0.8, 0.6]$:\n\n- $s_0 = [1, 0]\\cdot[0.8, 0.6] = 0.80$\n- $s_1 = [0.6, 0.8]\\cdot[0.8, 0.6] = 0.96$\n- $s_2 = [-1, 0]\\cdot[0.8, 0.6] = -0.80$\n- $s_3 = [0, 1]\\cdot[0.8, 0.6] = 0.60$\nVới $K=2$, thứ tự giảm dần là chỉ số `1` ($0.96$) rồi `0` ($0.80$).",
+  "runnableCodeExample": {
+    "titleVi": "Exact kNN Cosine Top-K bằng NumPy `argpartition` (chạy trên Pyodide)",
+    "language": "python",
+    "code": "import numpy as np\n\ndef exact_knn_cosine(query: np.ndarray, bank: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:\n    q_unit = query / max(np.linalg.norm(query), 1e-12)\n    b_norms = np.maximum(np.linalg.norm(bank, axis=1, keepdims=True), 1e-12)\n    b_unit = bank / b_norms\n    scores = b_unit @ q_unit\n    k = min(k, len(scores))\n    top_idx = np.argpartition(-scores, k - 1)[:k]\n    top_idx = top_idx[np.argsort(-scores[top_idx])]\n    return top_idx, scores[top_idx]\n\nbank = np.array([[1.0, 0.0], [0.6, 0.8], [-1.0, 0.0], [0.0, 1.0]], dtype=np.float32)\nq = np.array([0.8, 0.6], dtype=np.float32)\nidx, vals = exact_knn_cosine(q, bank, k=2)\nprint('Top-2 indices:', idx.tolist())\nprint('Top-2 scores:', [round(float(v), 4) for v in vals])",
+    "lineExplanationsVi": [
+      "Dòng 4–6: Chuẩn hóa $L_2$ an toàn cho cả truy vấn và ma trận kho.",
+      "Dòng 7: Phép nhân ma trận-vector `b_unit @ q_unit` tính toàn bộ $N$ độ tương đồng trong 1 lệnh BLAS.",
+      "Dòng 9–10: `np.argpartition(-scores, k - 1)[:k]` lọc $K$ phần tử cao nhất trước rồi mới sắp xếp đúng $K$ phần tử đó."
+    ],
+    "expectedOutput": "Top-2 indices: [1, 0]\nTop-2 scores: [0.96, 0.8]"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng tập dữ liệu nhỏ (10k ảnh) vẫn bắt buộc phải dùng HNSW mới chuyên nghiệp.",
+    "Quên sắp xếp lại mảng kết quả sau khi gọi `np.argpartition` (`argpartition` chỉ đảm bảo tập top-K đứng đầu, chưa sắp thứ tự giảm dần bên trong top-K)."
+  ],
+  "commonErrorsVi": [
+    "`IndexError` khi `k == len(scores)` và truyền `kth = k` vào `np.argpartition` (chỉ số hợp lệ tối đa là `len(scores) - 1`, nên phải truyền `k - 1`!).",
+    "Quên trừ dấu `-scores` khi tìm max bằng `argpartition` (mặc định `argpartition` tìm K phần tử NHỎ nhất)."
+  ],
+  "debuggingInstructionsVi": "Luôn đối chiếu hàm Exact kNN tối ưu hóa với một hàm vòng lặp `sorted(...)` đơn giản trên dữ liệu nhỏ $N=20$ để đảm bảo không lệch thứ tự hoặc sai chỉ số biên `k == N`.",
+  "guidedPracticeExerciseId": "ex-p07-03-predict-argpart",
+  "independentPracticeExerciseIds": [
+    "ex-p07-03-coldstart-exact-knn"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p07-03-1",
+      "questionVi": "Với $N = 1{,}000{,}000$ embedding $d = 512$ kiểu `float32`, riêng ma trận vector thô chiếm xấp xỉ bao nhiêu RAM?",
+      "optionsVi": [
+        "Khoảng $2.05$ GB ($10^6 \\times 512 \\times 4$ bytes)",
+        "Khoảng $16$ GB ($10^6 \\times 512 \\times 32$ bytes)",
+        "Khoảng $512$ MB ($10^6 \\times 512 \\times 1$ byte)",
+        "Khoảng $64$ MB (sau khi tự nén mỗi chiều xuống 1 bit)"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Mỗi `float32` chiếm 4 bytes: $1{,}000{,}000 \\times 512 \\times 4 = 2{,}048{,}000{,}000$ bytes $\\approx 2.05$ GB."
+    }
+  ],
+  "masteryGateRuleVi": "Dự đoán đúng hành vi `argpartition` (L2) và tự viết hàm Exact kNN thuần Python/NumPy vượt qua mọi edge case `k >= N` (L5).",
+  "vocabularyKeys": [
+    "term-p07-exact-knn",
+    "term-p07-l2-normalization",
+    "term-vectorization"
+  ],
+  "sourceIds": [
+    "src-data-numpy-learn",
+    "src-vs-faiss"
+  ],
+  "recommendedReviewActivityVi": "Mở `lesson-dsa-06` ôn lại Heap Top-K để thấy sự tương đồng giữa `heapq.nlargest` và `np.argpartition`."
+}

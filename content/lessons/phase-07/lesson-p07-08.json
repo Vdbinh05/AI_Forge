@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p07-08",
+  "phaseId": "phase-07",
+  "moduleId": "mod-p07-clip-eval",
+  "titleVi": "Đánh giá truy xuất: Recall@K, mAP, Latency & RAM",
+  "titleEn": "Retrieval Evaluation: Recall@K, mAP & Latency",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-cv-clip-milvus"
+  ],
+  "prerequisites": [
+    "lesson-p07-05",
+    "lesson-p07-07"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Tính chính xác các thước đo truy xuất: **Recall@K**, **Precision@K**, **Average Precision (AP)** và **mAP** trên nhiều truy vấn.",
+    "Phân biệt rành mạch thước đo chất lượng thứ hạng (Recall@K/mAP) với thước đo hệ thống (**p50/p95 Latency** và **RAM Footprint**).",
+    "Xây dựng bộ kiểm chuẩn (benchmark harness) so sánh Exact Flat vs IVF/HNSW cho Portfolio Project 2."
+  ],
+  "whyItMattersVi": "Nói 'hệ thống tìm kiếm ảnh của em chạy nhanh và chính xác' là vô nghĩa nếu không có bảng số liệu định lượng: trên tập test $Q$ truy vấn, Recall@5 đạt bao nhiêu %, mAP bao nhiêu, p95 latency bao nhiêu mili-giây và chiếm bao nhiêu MB trong 16GB RAM.",
+  "careerRelevanceVi": "Mọi buổi review Portfolio Project 2 (Visual Search Engine) hay vòng kỹ thuật FPT / NVIDIA đều đòi hỏi bảng đánh đổi Recall@K vs p95 Latency vs RAM được đo đạc minh bạch.",
+  "quickRecallVi": "Ở `lesson-p04-08`, ta đã học Precision và Recall cho bài toán phân loại; giờ ta mở rộng lên danh sách xếp hạng theo ngưỡng cắt $K$.",
+  "everydayAnalogyVi": "**Recall@5** hỏi: 'Trong 5 kết quả đầu tiên Google hiển thị, bạn có tìm thấy trang đáp án không?'. **mAP** khắt khe hơn: nếu đáp án nằm ở vị trí #1 sẽ được điểm tuyệt đối `1.0`, còn bị đẩy xuống vị trí #5 điểm sẽ giảm mạnh.",
+  "technicalDefinitionVi": "**Retrieval Metrics**: Với truy vấn $q$, tập kết quả liên quan thật $G_q$ ($|G_q| \\ge 1$) và danh sách top-$K$ dự đoán $(r_1, \\dots, r_K)$:\n- **Hit@K / Binary Recall@K**: $1$ nếu tồn tại $r_i \\in G_q$ với $i \\le K$, ngược lại $0$ (trung bình trên mọi truy vấn); hoặc dạng tỷ lệ $\\frac{|\\{r_1..r_K\\} \\cap G_q|}{|G_q|}$. (Cần ghi rõ định nghĩa nào được dùng!)\n- **Average Precision (AP@K)**: $\\text{AP}@K(q) = \\frac{1}{\\min(|G_q|, K)} \\sum_{i=1}^{K} \\text{Prec}@i \\cdot \\mathbb{I}(r_i \\in G_q)$.\n- **mAP@K**: trung bình $\\text{AP}@K(q)$ trên toàn bộ $Q$ truy vấn.",
+  "stepByStepExplanationMarkdownVi": "### 1. Phân biệt rõ hai biến thể của Recall@K\n\n| Biến thể | Công thức | Khi nào dùng? |\n|---|---|---|\n| **Hit@K (Success@K)** | $\\mathbb{I}(|\\text{TopK} \\cap G_q| > 0)$ | Tìm kiếm ảnh sản phẩm mà chỉ cần thấy ít nhất 1 ảnh đúng trong Top-K |\n| **Full Recall@K** | $\\frac{|\\text{TopK} \\cap G_q|}{|G_q|}$ | Khi mỗi truy vấn có nhiều ảnh liên quan và ta muốn thu hồi đủ toàn bộ (ví dụ $|G_q|=3$, $K=10$) |\n\n**Quy tắc liêm chính**: Nếu $K < |G_q|$, Full Recall@K không bao giờ đạt $1.0$ (trần là $K/|G_q|$) — hãy luôn chú thích rõ biến thể trong báo cáo!\n\n### 2. Tính AP@K từng bước\n\nChỉ cộng $\\text{Prec}@i$ tại những hạng $i$ chứa kết quả ĐÚNG (`rel_i = 1`), sau đó chia cho $\\min(|G_q|, K)$.\n\n### 3. Đo Latency và RAM trung thực\n\n- Luôn chạy vài lượt làm nóng (warmup) trước khi đo bằng `time.perf_counter()`.\n- Báo cáo **p50** (trung vị) và **p95** (phân vị thứ 95), KHÔNG chỉ báo cáo trung bình (mean dễ che giấu độ trễ đuôi giật lag).\n- Kiểm tra RAM quy trình bằng `psutil` hoặc công thức `N * d * 4` bytes + kích thước chỉ mục lưu đĩa.",
+  "workedExampleMarkdownVi": "Cho truy vấn $q$ có tập đúng $G_q = \\{10, 25\\}$ ($|G_q|=2$) và hệ thống trả về Top-4 `[10, 99, 25, 40]`:\n\n- Hạng 1 (`10` đúng): `1/1 = 1.0`\n- Hạng 2 (`99` sai): bỏ qua\n- Hạng 3 (`25` đúng): `2/3 = 0.6667`\n- Hạng 4 (`40` sai): bỏ qua\nVậy $\\text{Hit}@4 = 1.0$, $\\text{Full Recall}@4 = 2/2 = 1.0$, $\\text{AP}@4 = \\frac{1.0 + 0.6667}{2} = 0.8333$.",
+  "runnableCodeExample": {
+    "titleVi": "Hàm tính Hit@K, Full Recall@K, AP@K, mAP@K và p95 Latency (Python thuần)",
+    "language": "python",
+    "code": "def evaluate_retrieval(preds_list: list[list[int]], gt_list: list[set[int]], k: int) -> dict[str, float]:\n    hits, recalls, aps = [], [], []\n    for preds, gt in zip(preds_list, gt_list):\n        topk = preds[:k]\n        matched = sum(1 for item in topk if item in gt)\n        hits.append(1.0 if matched > 0 else 0.0)\n        recalls.append(matched / len(gt) if gt else 0.0)\n        rel_hits = 0\n        ap_sum = 0.0\n        for rank, item in enumerate(topk, start=1):\n            if item in gt:\n                rel_hits += 1\n                ap_sum += rel_hits / rank\n        denom = min(len(gt), k)\n        aps.append(ap_sum / denom if denom > 0 else 0.0)\n    n = len(preds_list)\n    return {\n        'hit_at_k': round(sum(hits) / n, 4),\n        'recall_at_k': round(sum(recalls) / n, 4),\n        'map_at_k': round(sum(aps) / n, 4),\n    }\n\npreds = [[10, 99, 25, 40], [5, 8, 12, 3]]\ngts = [{10, 25}, {8, 99}]\nprint('Eval@4:', evaluate_retrieval(preds, gts, k=4))",
+    "lineExplanationsVi": [
+      "Dòng 6–7: Tính tách bạch `hit_at_k` (tìm được ít nhất 1) và `recall_at_k` (tỷ lệ thu hồi trên tập $|G_q|$).",
+      "Dòng 10–15: Tính `AP@K` theo chuẩn xếp hạng — phần tử đúng xuất hiện càng sớm càng đóng góp điểm lớn.",
+      "Dòng 24: In bộ chỉ số tổng hợp trên 2 truy vấn mẫu."
+    ],
+    "expectedOutput": "Eval@4: {'hit_at_k': 1.0, 'recall_at_k': 0.75, 'map_at_k': 0.5417}"
+  },
+  "commonMisconceptionsVi": [
+    "Nhầm lẫn dùng `Hit@K` nhưng đặt tên nhãn báo cáo là `Recall@K` mà không giải thích khi $|G_q| > 1$.",
+    "Báo cáo `mean latency = 3ms` khi thực tế có các truy vấn chậm tới 90ms (`p95`) gây nghẽn API."
+  ],
+  "commonErrorsVi": [
+    "Chia cho `len(topk)` thay vì `min(len(gt), k)` trong công thức `AP@K`, khiến AP bị ép nhỏ một cách sai lệch khi `k > len(gt)`.",
+    "Chứa chính ảnh truy vấn (self-match với `distance == 0`) trong kết quả top-K khi đánh giá image-to-image trên cùng tập kho, làm Recall@1 nhảy vọt giả tạo lên 100%."
+  ],
+  "debuggingInstructionsVi": "Với đánh giá Image-to-Image trong cùng tập dữ liệu, hãy luôn lọc bỏ `query_id` khỏi danh sách dự đoán trước khi chấm Recall@1, nếu không mô hình ngẫu nhiên cũng đạt 100% nhờ tự khớp chính mình!",
+  "guidedPracticeExerciseId": "ex-p07-08-predict-map",
+  "independentPracticeExerciseIds": [
+    "ex-p07-08-coldstart-eval"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p07-08-1",
+      "questionVi": "Khi đánh giá Image-to-Image retrieval trên một kho ảnh có chứa luôn ảnh truy vấn, lỗi nào làm Recall@1 bị thổi phồng giả tạo lên ~100%?",
+      "optionsVi": [
+        "Chọn chỉ mục `IndexFlatIP` thay cho `IndexFlatL2` sau bước chuẩn hóa $L_2$ vector",
+        "Chuẩn hóa toàn bộ vector trong kho về độ dài đơn vị $L_2 = 1$ trước khi đánh giá",
+        "Sử dụng hàm `time.perf_counter()` để đo độ trễ truy vấn của từng chỉ mục FAISS",
+        "Không loại trừ chính `query_id` (self-match) khỏi Top-K trước khi tính Recall@K"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Ảnh truy vấn sẽ có độ tương đồng 1.0 với chính bản thân nó trong kho; nếu không loại `query_id`, vị trí #1 luôn là tự khớp."
+    }
+  ],
+  "masteryGateRuleVi": "Tính đúng bằng tay `AP@K` (L2) và tự cài đặt hàm đánh giá `Recall@K` + `mAP@K` có loại trừ self-match (L5).",
+  "vocabularyKeys": [
+    "term-p07-recall-at-k",
+    "term-p07-exact-knn",
+    "term-p07-ann"
+  ],
+  "sourceIds": [
+    "src-vs-faiss",
+    "src-data-numpy-learn"
+  ],
+  "recommendedReviewActivityVi": "Chuẩn bị sẵn file script đánh giá này làm công cụ chấm điểm cho Portfolio Project 2: Visual Search Engine."
+}

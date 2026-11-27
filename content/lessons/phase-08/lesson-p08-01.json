@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p08-01",
+  "phaseId": "phase-08",
+  "moduleId": "mod-p08-rag-core",
+  "titleVi": "Text Embeddings, Tokenization & SBERT",
+  "titleEn": "Text Embeddings & Tokenization",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-rag-engineering"
+  ],
+  "prerequisites": [
+    "assess-p07-mastery"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Giải thích quy trình **Subword Tokenization** (BPE / WordPiece) và giới hạn độ dài chuỗi (`max_seq_length`, ví dụ 256 hoặc 512 tokens).",
+    "Phân biệt kiến trúc **Bi-Encoder** (SBERT) dùng **Mean Pooling có Attention Mask** với `[CLS]` pooling và Cross-Encoder.",
+    "Nhận biết lỗi cắt cụt im lặng (silent truncation) và tính toán đúng bộ nhớ khi nhúng văn bản bằng CPU/GPU 8GB."
+  ],
+  "whyItMattersVi": "Nếu truyền một đoạn tài liệu dài 1.200 từ vào mô hình embedding có `max_seq_length = 256` tokens, toàn bộ 75% nội dung phía sau bị cắt bỏ âm thầm mà không báo lỗi — làm RAG trả về sai hoàn toàn dù vector database hoạt động bình thường.",
+  "careerRelevanceVi": "Hệ thống RAG tại FPT Smart Cloud và các công ty AI Việt Nam phụ thuộc trực tiếp vào cách chọn mô hình SentenceTransformers (Bi-Encoder), tokenization đa ngữ (tiếng Việt/Anh) và tối ưu batch inference.",
+  "quickRecallVi": "Ở Phase 7 (`lesson-p07-07`), CLIP dùng Text Encoder để chiếu văn bản vào không gian $L_2$; trong RAG, Bi-Encoder (SBERT) đóng vai trò tương tự cho tài liệu văn bản.",
+  "everydayAnalogyVi": "Hãy tưởng tượng bạn muốn tóm tắt một trang sách vào một tấm thẻ thư viện cố định 384 con số. Thay vì chỉ đọc từ đầu tiên (`[CLS]`), **Mean Pooling có Attention Mask** đọc giá trị từng từ thật trong câu và bỏ qua các ô trống đệm thêm (`padding = 0`) để tính trung bình cộng ý nghĩa cả đoạn.",
+  "technicalDefinitionVi": "**Sentence-BERT (Bi-Encoder Mean Pooling)**: Biến đổi chuỗi token $(t_1, \\dots, t_L)$ cùng mặt nạ đệm $m_i \\in \\{0, 1\\}$ thành ma trận ẩn $H \\in \\mathbb{R}^{L\\times d}$, rồi tính vector câu bằng trung bình có trọng số mặt nạ: $\\mathbf{e} = \\frac{\\sum_{i=1}^L m_i \\mathbf{h}_i}{\\max(\\sum_{i=1}^L m_i, \\epsilon)}$ và chuẩn hóa $L_2$. Bi-Encoder tính độc lập vector tài liệu và truy vấn nên lập chỉ mục sẵn được trước trong FAISS/Milvus.",
+  "stepByStepExplanationMarkdownVi": "### 1. Subword Tokenization & Chi phí độ dài\n\n- Mô hình ngôn ngữ không tách từ theo dấu cách đơn giản (`split()`), mà dùng BPE/WordPiece tách từ hiếm/tiếng Việt có dấu thành các mảnh con.\n- Trung bình tiếng Anh: ~1.3 tokens/từ; **tiếng Việt có dấu** trên tokenizer gốc tiếng Anh (như `all-MiniLM-L6-v2`) có thể tốn **2.5–3.5 tokens/từ**, khiến ngân sách `256 tokens` hết nhanh gấp đôi dự kiến!\n\n### 2. Tại sao phải dùng Attention Mask khi Mean Pooling?\n\nKhi gộp nhiều câu khác độ dài vào cùng batch, các câu ngắn được đệm `[PAD]` (mask = 0). Nếu lấy trung bình cả phần đệm `PAD`, vector của câu ngắn sẽ bị kéo lệch bởi các embedding vô nghĩa của token đệm.\n\n### 3. Bi-Encoder vs Cross-Encoder (Xem trước)\n\n- **Bi-Encoder**: Nhúng độc lập -> Lưu FAISS -> Tìm kiếm hàng triệu đoạn trong vài ms.\n- **Cross-Encoder**: Ghép `[CLS] query [SEP] doc` -> Chạy sau ở bước Rerank Top-K (`lesson-p08-03`).",
+  "workedExampleMarkdownVi": "Giả sử batch có 1 câu 2 token thật (`mask = [1, 1, 0]`) và ma trận ẩn $H = [[2, 0], [0, 4], [100, 100]]$ (ô cuối là padding nhiễu!):\n\n1. Nếu quên mask (chia 3): $\\frac{[2+0+100, 0+4+100]}{3} = [34.0, 34.67]$ -> **sai hoàn toàn**!\n2. Có Attention Mask: tử số $= 1\\cdot[2,0] + 1\\cdot[0,4] + 0\\cdot[100,100] = [2, 4]$; mẫu số $= 1 + 1 + 0 = 2$ -> trung bình $= [1.0, 2.0]$; chuẩn hóa $L_2$: $[0.4472, 0.8944]$.",
+  "runnableCodeExample": {
+    "titleVi": "Cài đặt Masked Mean Pooling + L2 Normalization cho Text Embedding (NumPy)",
+    "language": "python",
+    "code": "import numpy as np\n\ndef masked_mean_pool_and_norm(hidden: np.ndarray, attention_mask: np.ndarray) -> np.ndarray:\n    # hidden: (B, L, D), attention_mask: (B, L)\n    mask = attention_mask[..., None].astype(np.float32)\n    summed = np.sum(hidden * mask, axis=1)\n    counts = np.maximum(np.sum(mask, axis=1), 1e-9)\n    pooled = summed / counts\n    norms = np.maximum(np.linalg.norm(pooled, axis=1, keepdims=True), 1e-12)\n    return pooled / norms\n\nhidden = np.array([\n    [[2.0, 0.0], [0.0, 4.0], [100.0, 100.0]],\n    [[3.0, 4.0], [99.0, -99.0], [99.0, -99.0]],\n], dtype=np.float32)\nmask = np.array([[1, 1, 0], [1, 0, 0]], dtype=np.int64)\nembs = masked_mean_pool_and_norm(hidden, mask)\nprint('Shapes:', embs.shape)\nprint('Row 0:', [round(float(x), 4) for x in embs[0]])\nprint('Row 1:', [round(float(x), 4) for x in embs[1]])",
+    "lineExplanationsVi": [
+      "Dòng 5–8: Mở rộng `attention_mask` từ `(B, L)` sang `(B, L, 1)` để nhân triệt tiêu các vị trí padding trước khi chia cho số token thật `counts`.",
+      "Dòng 9–10: Chuẩn hóa $L_2$ từng câu với ngưỡng an toàn `1e-12`.",
+      "Dòng 18–20: Padding `[100, 100]` và `[99, -99]` bị loại bỏ hoàn toàn, kết quả khớp phép tính tay."
+    ],
+    "expectedOutput": "Shapes: (2, 2)\nRow 0: [0.4472, 0.8944]\nRow 1: [0.6, 0.8]"
+  },
+  "commonMisconceptionsVi": [
+    "Dùng mô hình embedding thuần tiếng Anh (`all-MiniLM-L6-v2`) cho tài liệu tiếng Việt chuyên ngành mà không kiểm tra tỷ lệ cắt từ và chất lượng truy xuất.",
+    "Tính `hidden.mean(axis=1)` trực tiếp không dùng `attention_mask` khi tự viết code pooling trên PyTorch."
+  ],
+  "commonErrorsVi": [
+    "Đưa đoạn văn bản vượt quá `max_position_embeddings` khiến phần cuối văn bản bị cắt bỏ im lặng.",
+    "Khởi tạo đối tượng `SentenceTransformer` ngay trong hàm xử lý request FastAPI (tải lại model hàng trăm MB mỗi lần gọi API)."
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm tra `len(tokenizer.encode(chunk))` trước khi lập chỉ mục; nếu tỷ lệ token bị cắt cụt `> 5%`, phải giảm `chunk_size` ở bước Ingestion (`lesson-p08-02`).",
+  "guidedPracticeExerciseId": "ex-p08-01-predict-maskpool",
+  "independentPracticeExerciseIds": [
+    "ex-p08-01-debug-pooling"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p08-01-1",
+      "questionVi": "Tại sao phải nhân `attention_mask` trước khi tính trung bình trên chiều token (`Mean Pooling`)?",
+      "optionsVi": [
+        "Chuyển đổi kiến trúc trích xuất từ Bi-Encoder độc lập thành Cross-Encoder chung",
+        "Loại bỏ vector `[PAD]` khỏi tổng và chia đúng theo số token thật mỗi câu",
+        "Bỏ qua bước chuẩn hóa độ dài đơn vị $L_2$ khi đưa vào chỉ mục tìm kiếm vector",
+        "Tăng giới hạn độ dài tối đa của cửa sổ ngữ cảnh mô hình Transformer lên vô hạn"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Các câu ngắn trong batch chứa token `[PAD]` có embedding nhiễu; `attention_mask` giữ lại đúng token thật."
+    }
+  ],
+  "masteryGateRuleVi": "Tính đúng giá trị Mean Pooling khi có padding (L2) và sửa sạch bug thiếu mask/chuẩn hóa ở bài L4.",
+  "vocabularyKeys": [
+    "term-p08-tokenization",
+    "term-p07-l2-normalization",
+    "term-rag"
+  ],
+  "sourceIds": [
+    "src-vs-sbert",
+    "src-tfm-hf-transformers"
+  ],
+  "recommendedReviewActivityVi": "So sánh số lượng subword token của một đoạn văn tiếng Việt vs tiếng Anh trên cùng tokenizer để ghi nhớ quy tắc dự phòng `chunk_size`."
+}

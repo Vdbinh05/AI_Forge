@@ -101,7 +101,8 @@ test.describe('Milestone 2 Browser Verification (14 Routes, Lazy Loading, Securi
     );
     await runBtn.click();
     await expect(diagCodeFieldset.getByText(/Đạt 2\/2 test cases/i)).toBeVisible({ timeout: 30_000 });
-    await page.locator('fieldset', { hasText: 'Gỡ lỗi Python' }).getByRole('radio').nth(1).check();
+    await page.locator('fieldset', { hasText: '[Gỡ lỗi Python]' }).getByRole('radio').nth(1).check();
+    await page.locator('fieldset', { hasText: '[Đọc Traceback]' }).getByRole('radio').nth(2).check();
     await page.getByRole('button', { name: /Nộp bài chẩn đoán/i }).click();
     const d3Row = page.locator('tr', { hasText: /Tự đọc Traceback/i });
     await expect(d3Row).toContainText('100%');

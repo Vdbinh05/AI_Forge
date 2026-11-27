@@ -1,0 +1,77 @@
+{
+  "id": "lesson-eng-01",
+  "phaseId": "track-b",
+  "moduleId": "mod-track-b-english",
+  "titleVi": "English 01: Đọc Python Docs & Thông báo lỗi cơ bản",
+  "titleEn": "English 01: Reading Python Docs & Error Messages",
+  "estMinutes": 25,
+  "skillIds": [
+    "skill-eng-technical"
+  ],
+  "prerequisites": [
+    "assess-diag-00"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Đọc hiểu đúng cấu trúc câu mệnh lệnh ngắn gọn và các khối mô tả thông số (`Parameters`, `Returns`, `Raises`) trong tài liệu Python chính thức.",
+    "Dịch chính xác 6 thông báo lỗi Python nền tảng (`SyntaxError`, `IndentationError`, `NameError`, `TypeError`, `ValueError`, `IndexError`) mà không cần copy hỏi AI.",
+    "Phân biệt các cụm từ chỉ trạng thái trong docs: `optional`, `default`, `mutable`, `in-place`, `returns None`."
+  ],
+  "whyItMattersVi": "Sinh viên yếu tiếng Anh thường thấy dòng chữ đỏ tiếng Anh dài 5 dòng là sợ hãi và dán ngay cả đoạn vào ChatGPT. Thực chất mỗi thông báo lỗi Python chỉ lặp lại đúng ~15 mẫu câu tiếng Anh kỹ thuật cực kỳ đơn giản.",
+  "careerRelevanceVi": "FPT Jobs (`req-fpt-english`) và Google Technical Writing nhấn mạnh khả năng tự đọc tài liệu gốc và chẩn đoán lỗi tiếng Anh không cần dịch máy sai nghĩa.",
+  "quickRecallVi": "Ở `lesson-p01-01..03`, ta đã gặp `TypeError` và `ValueError` khi ép kiểu sai hoặc nối `str` với `int`.",
+  "everydayAnalogyVi": "Đọc thông báo lỗi Python bằng tiếng Anh giống như đọc biển báo giao thông: bạn không cần thuộc từ điển văn học 10.000 từ — chỉ cần nắm chắc 20 ký hiệu cố định (`unsupported operand`, `expected`, `not defined`, `out of range`) là đi được khắp mọi nơi.",
+  "technicalDefinitionVi": "**Python Docs & Error Message Anatomy**: Một tài liệu API chuẩn gồm: **Signature** (`func(x, key=None)`), **Summary** (động từ nguyên thể ngôi thứ hai như `'Return a shallow copy...'`), **Parameters / Returns / Raises**, và **Warning/Note** (đặc biệt cụm `'in place'` nghĩa là thay đổi trực tiếp đối tượng và thường trả về `None`).",
+  "stepByStepExplanationMarkdownVi": "### 1. Từ điển giải mã nhanh 6 thông báo lỗi phổ biến\n\n| Thông báo tiếng Anh | Nghĩa kỹ thuật chính xác (Tiếng Việt) |\n|---|---|\n| `NameError: name 'x' is not defined` | Chưa khai báo `x`, gõ sai chính tả tên biến, hoặc sai phạm vi (scope) |\n| `TypeError: 'list' object is not callable` | Bạn đang dùng dấu `()` gọi một biến `list` như hàm (ví dụ `arr(0)` thay vì `arr[0]`, hoặc đặt tên biến `list = [...]` đè lên hàm `list()`) |\n| `TypeError: unsupported operand type(s) for +: 'int' and 'str'` | Toán tử `+` không hỗ trợ cộng thẳng số nguyên với chuỗi |\n| `ValueError: invalid literal for int() with base 10: 'abc'` | Kiểu đúng là `str`, nhưng **giá trị** `'abc'` không đổi thành số nguyên được |\n| `IndexError: list index out of range` | Chỉ số truy cập vượt quá `0 .. len(lst)-1` |\n| `IndentationError: expected an indented block` | Thiếu thụt lề 4 dấu cách ngay sau dòng kết thúc bằng dấu `:` |\n\n### 2. Chú ý cụm từ `'in-place'` trong Docs\n\nKhi đọc thấy *`'Sort the list in place and return None'`*, điều đó có nghĩa là hàm sửa trực tiếp mảng gốc và **không** trả về mảng mới!",
+  "workedExampleMarkdownVi": "Giải mã dòng lỗi thật:\n`TypeError: can only concatenate str (not \"int\") to str`\n\n1. Loại lỗi: `TypeError` (lệch kiểu).\n2. Động từ chính: `concatenate` (nối chuỗi).\n3. Nghĩa: Chỉ nối được `str` với `str`, không nối được `int` -> Sửa bằng `f\"{s}{n}\"` hoặc `str(n)`.",
+  "runnableCodeExample": {
+    "titleVi": "Trình phân tích thông báo lỗi tiếng Anh sang chẩn đoán tiếng Việt (Python thuần)",
+    "language": "python",
+    "code": "ERROR_GUIDE = {\n    'not callable': 'Bạn đang dùng ngoặc tròn () với một đối tượng không phải hàm (hoặc lỡ đặt tên biến trùng tên hàm như list/sum).',\n    'out of range': 'Chỉ số truy cập vượt quá phạm vi độ dài của list/tuple.',\n    'invalid literal': 'Giá trị chuỗi đầu vào không đúng định dạng số để ép kiểu int()/float().',\n    'is not defined': 'Biến hoặc hàm chưa được khởi tạo hoặc bị gõ sai tên.',\n}\n\ndef diagnose_english_error(err_msg: str) -> str:\n    low = err_msg.lower()\n    for pattern, explanation in ERROR_GUIDE.items():\n        if pattern in low:\n            return explanation\n    return 'Hãy đọc dòng cuối cùng để xác định tên Exception và kiểu dữ liệu liên quan.'\n\nfor msg in [\n    \"TypeError: 'list' object is not callable\",\n    \"IndexError: list index out of range\",\n    \"ValueError: invalid literal for int() with base 10: '3.5'\",\n]:\n    print(msg, '=>', diagnose_english_error(msg))",
+    "lineExplanationsVi": [
+      "Dòng 1–6: Bảng ánh xạ các cụm từ khóa tiếng Anh cốt lõi sang nguyên nhân sửa lỗi cụ thể.",
+      "Dòng 8–13: Hàm quét thông điệp lỗi tiếng Anh (case-insensitive) để trích nhanh gợi ý hành động."
+    ],
+    "expectedOutput": "TypeError: 'list' object is not callable => Bạn đang dùng ngoặc tròn () với một đối tượng không phải hàm (hoặc lỡ đặt tên biến trùng tên hàm như list/sum).\nIndexError: list index out of range => Chỉ số truy cập vượt quá phạm vi độ dài của list/tuple.\nValueError: invalid literal for int() with base 10: '3.5' => Giá trị chuỗi đầu vào không đúng định dạng số để ép kiểu int()/float()."
+  },
+  "commonMisconceptionsVi": [
+    "Dịch `callable` thành 'có thể gọi điện' hoặc dịch `literal` thành 'văn học' thay vì nghĩa lập trình (`callable` = gọi được bằng `()`, `literal` = giá trị viết trực tiếp trong mã nguồn/chuỗi).",
+    "Bỏ qua chữ `(in place)` trong Python docs khiến dùng `x = arr.sort()` rồi bị `None`."
+  ],
+  "commonErrorsVi": [
+    "Chỉ đọc nửa đầu dòng lỗi mà không đọc tên biến/kiểu cụ thể nằm trong dấu nháy ở cuối câu.",
+    "Nhầm lẫn giữa `TypeError` (sai kiểu đối tượng) và `ValueError` (đúng kiểu nhưng giá trị bên trong không hợp lệ)."
+  ],
+  "debuggingInstructionsVi": "Mỗi khi gặp lỗi tiếng Anh mới, hãy tách câu đó thành 3 phần: `[Loại Exception]` + `[Động từ/Trạng thái]` + `[Kiểu hoặc Giá trị đang sai]`.",
+  "guidedPracticeExerciseId": "ex-eng-01-mcq-err-meaning",
+  "independentPracticeExerciseIds": [
+    "ex-eng-01-coldstart-err-parser"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-eng-01-1",
+      "questionVi": "Thông báo `TypeError: 'list' object is not callable` thường xảy ra khi nào?",
+      "optionsVi": [
+        "Gọi `my_list(0)` thay vì `my_list[0]`, hoặc đặt biến `list = [...]` đè lên hàm `list()`",
+        "Khi danh sách `my_list` bị rỗng không còn phần tử nào để thực hiện phép truy cập chỉ số",
+        "Khi thiếu dấu hai chấm `:` ở cuối dòng khai báo vòng lặp `for` hoặc câu lệnh điều kiện `if`",
+        "Khi tệp mã nguồn Python quên khai báo lệnh `import math` trước các phép toán số học"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "`callable` nghĩa là đối tượng có thể gọi hàm bằng `()`; dùng `()` trên một `list` sẽ gây ra lỗi này."
+    }
+  ],
+  "masteryGateRuleVi": "Dịch chuẩn nghĩa thông báo lỗi Python (L1) và viết hàm phân loại mã lỗi từ traceback (L5).",
+  "vocabularyKeys": [
+    "term-eng-traceback-reading",
+    "term-eng-api-signature",
+    "term-traceback"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-eng-google-tech-writing"
+  ],
+  "recommendedReviewActivityVi": "Mở thẻ đọc Track B Tuần 1 (`reading-w01`) trên trang `/english` và hoàn thành câu hỏi đọc hiểu + tóm tắt."
+}

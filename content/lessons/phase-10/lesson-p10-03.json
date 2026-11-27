@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p10-03",
+  "phaseId": "phase-10",
+  "moduleId": "mod-p10-detection-seg",
+  "titleVi": "Thước đo phân vùng: Mask IoU, Dice Coefficient & Boundary mAP",
+  "titleEn": "Segmentation Overlap Metrics: Mask IoU, Dice & mAP",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-cv-seg-tao"
+  ],
+  "prerequisites": [
+    "lesson-p10-02"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Cài đặt chính xác **Mask IoU**, **Dice Coefficient** và chứng minh được đồng nhất thức đại số $\\text{Dice} = \\frac{2\\,\\text{IoU}}{1 + \\text{IoU}}$.",
+    "Giải thích vì sao **Pixel Accuracy** thất bại hoàn toàn trên mặt nạ nhỏ (Accuracy Paradox) và cách xử lý ca biên cả hai mặt nạ cùng rỗng (`empty-empty`).",
+    "Hiểu khái niệm **Boundary IoU / Boundary mAP** đánh giá độ sắc nét đường biên thay vì chỉ đếm phần lõi bên trong mặt nạ."
+  ],
+  "whyItMattersVi": "Trong phân vùng vật thể hoặc lỗi bề mặt, vùng vật thể thường chỉ chiếm 2–5% ảnh. Một mô hình dự đoán toàn số `0` đạt Pixel Accuracy 96% nhưng IoU = `0.0`! Ngoài ra, Mask IoU truyền thống dễ đánh giá cao giả tạo các mô hình bị mờ nhòe đường viền trên vật thể lớn — đó là lý do **Boundary IoU/mAP** ra đời.",
+  "careerRelevanceVi": "Thước đo đánh giá cốt lõi cho cả NVIDIA TAO Segmentation lẫn các dự án CV thực tế (y tế, lỗi sản phẩm, xe tự lái).",
+  "quickRecallVi": "Ở `lesson-p10-01`, ta tính IoU trên hộp chữ nhật; giờ ta mở rộng lên tập hợp điểm ảnh mặt nạ nhị phân $A, B \\in \\{0, 1\\}^{H\\times W}$.",
+  "everydayAnalogyVi": "Hãy tưởng tượng tô màu một hình tròn: **Mask IoU** quan tâm tổng diện tích tô trùng khớp bên trong hình; **Boundary IoU** giống như người chấm thi kiểm tra xem nét bút của bạn có vẽ sắc nét sát viền mép hình hay bị lem ra ngoài đường viền!",
+  "technicalDefinitionVi": "**Mask Overlap & Boundary Metrics**: Với mặt nạ dự đoán $A$ và mặt nạ thật $B$:\n- $\\text{Mask IoU}(A, B) = \\frac{|A \\cap B|}{|A \\cup B|}$, $\\text{Dice}(A, B) = \\frac{2|A \\cap B|}{|A| + |B|} = \\frac{2\\,\\text{IoU}}{1 + \\text{IoU}}$.\n- **Boundary IoU (Cheng et al., CVPR 2021)**: Chỉ xét dải pixel nằm trong khoảng cách $d$ từ đường viền (ví dụ $d = 2\\%$ đường chéo ảnh): $\\text{Boundary IoU}(A, B) = \\frac{|(A_d \\cap A) \\cap (B_d \\cap B)|}{|(A_d \\cap A) \\cup (B_d \\cap B)|}$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Chứng minh $\\text{Dice} = \\frac{2\\,\\text{IoU}}{1 + \\text{IoU}}$\n\nĐặt $I = |A \\cap B|$, $U = |A \\cup B| = |A| + |B| - I$. Khi đó $|A| + |B| = U + I$, suy ra:\n$$\\text{Dice} = \\frac{2I}{U + I} = \\frac{2(I/U)}{1 + (I/U)} = \\frac{2\\,\\text{IoU}}{1 + \\text{IoU}}$$\nHệ quả: $\\text{Dice}$ **luôn lớn hơn hoặc bằng $\\text{IoU}$** (ví dụ $\\text{IoU} = 0.5 \\implies \\text{Dice} = 0.6667$). Vì vậy tuyệt đối không so sánh điểm Dice của mô hình này với điểm IoU của mô hình khác!\n\n### 2. Hai trường hợp biên bắt buộc xử lý\n\n1. **Cả dự đoán và nhãn đều rỗng ($|A|=0, |B|=0$)**: Cần quy ước nhất quán (trong đánh giá ảnh âm tính hoàn toàn không có vật thể, quy ước thường cho `1.0` nếu dự đoán đúng không có pixel nào; hoặc bỏ qua khi tính mIoU theo tập hợp toàn bộ ảnh — nhưng phải ghi rõ!). Trong công thức Soft Dice Loss, thêm hằng số làm mịn $\\epsilon = 10^{-6}$ ở cả tử và mẫu.\n2. **Boundary IoU nhạy hơn Mask IoU với lỗi viền**: Trên vật thể lớn ($200\\times 200$), sai lệch viền 2 pixel chỉ làm Mask IoU giảm 2%, nhưng có thể làm Boundary IoU tụt tới 25–40%!",
+  "workedExampleMarkdownVi": "Cho hai mặt nạ `2x2` (4 pixel): dự đoán `pred = [[1, 1], [0, 0]]`, nhãn `gt = [[1, 0], [1, 0]]`:\n\n- Giao $|A \\cap B| = 1$ (chỉ ô `(0,0)`).\n- $|A| = 2, |B| = 2 \\implies |A \\cup B| = 2 + 2 - 1 = 3$.\n- $\\text{Mask IoU} = 1/3 \\approx 0.3333$.\n- $\\text{Dice} = \\frac{2 \\cdot 1}{2 + 2} = 0.5$. Kiểm tra lại: $\\frac{2(1/3)}{1 + 1/3} = \\frac{2/3}{4/3} = 0.5$ — khớp tuyệt đối!",
+  "runnableCodeExample": {
+    "titleVi": "Tính Mask IoU, Dice, kiểm chứng đẳng thức và Boundary Strip IoU (NumPy)",
+    "language": "python",
+    "code": "import numpy as np\n\ndef mask_iou_and_dice(pred: np.ndarray, gt: np.ndarray) -> tuple[float, float]:\n    p = pred.astype(bool)\n    g = gt.astype(bool)\n    inter = int(np.logical_and(p, g).sum())\n    p_sum, g_sum = int(p.sum()), int(g.sum())\n    union = p_sum + g_sum - inter\n    if union == 0:\n        return 1.0, 1.0  # Cả 2 cùng rỗng (dự đoán đúng không có vật thể)\n    iou = inter / union\n    dice = (2.0 * inter) / (p_sum + g_sum)\n    return iou, dice\n\ndef extract_boundary_1px(mask: np.ndarray) -> np.ndarray:\n    m = mask.astype(bool)\n    h, w = m.shape\n    interior = m.copy()\n    padded = np.pad(m, 1, mode='constant', constant_values=False)\n    interior = (padded[:-2, 1:-1] & padded[2:, 1:-1] & padded[1:-1, :-2] & padded[1:-1, 2:] & m)\n    return m & (~interior)\n\npred = np.array([[1, 1, 1, 0], [1, 1, 1, 0], [1, 1, 0, 0], [0, 0, 0, 0]])\ngt   = np.array([[1, 1, 1, 0], [1, 1, 1, 0], [1, 1, 1, 0], [0, 0, 0, 0]])\niou, dice = mask_iou_and_dice(pred, gt)\nbound_iou, _ = mask_iou_and_dice(extract_boundary_1px(pred), extract_boundary_1px(gt))\nprint(f'Mask IoU={iou:.4f} | Dice={dice:.4f} | Formula check={2*iou/(1+iou):.4f}')\nprint(f'Boundary 1px IoU={bound_iou:.4f}')",
+    "lineExplanationsVi": [
+      "Dòng 9–12: Tính `inter`, `union`, xử lý rõ ràng trường hợp cả hai cùng rỗng (`union == 0`).",
+      "Dòng 15–21: Trích dải đường biên dày 1 pixel bằng phép ăn mòn 4-láng giềng (`mask & ~eroded(mask)`).",
+      "Dòng 25–28: Quan sát chỉ lệch 1 pixel ở góc làm `Mask IoU = 0.8889`, `Dice = 0.9412`, còn `Boundary 1px IoU = 0.8750`."
+    ],
+    "expectedOutput": "Mask IoU=0.8889 | Dice=0.9412 | Formula check=0.9412\nBoundary 1px IoU=0.8750"
+  },
+  "commonMisconceptionsVi": [
+    "So sánh trực tiếp điểm Dice của báo cáo A với điểm IoU của báo cáo B trong tổng quan tài liệu.",
+    "Dùng Pixel Accuracy để khen ngợi mô hình phân vùng khối u / vết nứt nhỏ."
+  ],
+  "commonErrorsVi": [
+    "`ZeroDivisionError` khi đánh giá ảnh không chứa vật thể và dự đoán cũng ra mặt nạ toàn `0`.",
+    "Tính trung bình `mean(iou_per_image)` thay vì gộp `sum(inter) / sum(union)` (hoặc ngược lại) mà không ghi rõ định nghĩa macro vs micro mIoU."
+  ],
+  "debuggingInstructionsVi": "Luôn test hàm metric với 4 ca: trùng khớp hoàn toàn (`1.0`), không giao (`0.0`), cùng rỗng (`1.0` hoặc `ignore`), và dự đoán toàn `0` khi có vật thể (`0.0`).",
+  "guidedPracticeExerciseId": "ex-p10-03-predict-dice",
+  "independentPracticeExerciseIds": [
+    "ex-p10-03-coldstart-boundary"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p10-03-1",
+      "questionVi": "Một mô hình phân vùng đạt `Mask IoU = 0.60`. Giá trị `Dice Coefficient` tương ứng trên cùng mặt nạ đó là bao nhiêu?",
+      "optionsVi": [
+        "$0.75$ ($\\frac{2 \\times 0.6}{1 + 0.6}$)",
+        "$0.45$ (bằng một nửa tổng độ phủ)",
+        "$0.30$ (bình phương hệ số chồng lấn)",
+        "$0.60$ (bằng đúng giá trị Mask IoU)"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "$\\text{Dice} = \\frac{2 \\cdot 0.6}{1.6} = \\frac{1.2}{1.6} = 0.75$."
+    }
+  ],
+  "masteryGateRuleVi": "Tính chuẩn chuyển đổi IoU <-> Dice (L2) và cài đặt được hàm Mask IoU + Boundary IoU trong Pyodide (L5).",
+  "vocabularyKeys": [
+    "term-iou-dice",
+    "term-p10-dice-boundary-map",
+    "term-p10-semantic-seg"
+  ],
+  "sourceIds": [
+    "src-seg-sam",
+    "src-data-numpy-learn"
+  ],
+  "recommendedReviewActivityVi": "Mở AI Lab 15 (`lab-15-segmentation-iou-dice`) và kéo hai mặt nạ lệch nhau dần để quan sát đường cong tách biệt giữa IoU và Dice."
+}

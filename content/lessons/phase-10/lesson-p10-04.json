@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p10-04",
+  "phaseId": "phase-10",
+  "moduleId": "mod-p10-sam-tao",
+  "titleVi": "Kiến trúc Segmentation: U-Net, Mask Decoder & Transformer Seg",
+  "titleEn": "Segmentation Models & Mask Decoders",
+  "estMinutes": 55,
+  "skillIds": [
+    "skill-cv-seg-tao"
+  ],
+  "prerequisites": [
+    "lesson-p10-03"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Giải thích cơ chế Encoder-Decoder và lý do **U-Net Skip Connections** bắt buộc để khôi phục độ phân giải chi tiết biên.",
+    "So sánh hai phương pháp tăng kích thước bản đồ đặc trưng (Upsampling): `Bilinear + Conv` vs `ConvTranspose2d` (lỗi bàn cờ - checkerboard artifacts).",
+    "Hiểu hướng chuyển dịch sang **Transformer Mask Decoder** (SegFormer / Mask2Former): giải mã song song $Q$ truy vấn mặt nạ qua Cross-Attention."
+  ],
+  "whyItMattersVi": "Nếu chỉ thu nhỏ ảnh dần như ResNet để phân loại rồi phóng to 1 phát $32\\times$ từ vector nhỏ xíu, mọi đường viền vật thể sẽ bị mờ nhòe hoàn toàn. Hiểu cách giữ đặc trưng đa tỷ lệ là nền tảng để hiểu SAM và các mô hình phân vùng TAO.",
+  "careerRelevanceVi": "Kiến thức kiến trúc cốt lõi cho phát triển mô hình Universal Segmentation (NVIDIA TAO) và CV y tế/công nghiệp.",
+  "quickRecallVi": "Ở Phase 6 (`lesson-p06-04`), các tầng Pooling/Stride giảm kích thước `(H, W)` xuống $1/32$ để tăng Receptive Field.",
+  "everydayAnalogyVi": "Hãy tưởng tượng bạn vẽ bản đồ thành phố: nếu chỉ nhìn từ vệ tinh (tầng sâu nhất của Encoder), bạn thấy cả thành phố nhưng không thấy rõ vỉa hè; **Skip Connection** giống như ghép thêm bản chụp cận cảnh từ drone (tầng nông của Encoder) vào đúng bước vẽ lại để giữ nét vỉa hè sắc sảo.",
+  "technicalDefinitionVi": "**Encoder-Decoder & Mask Decoders**:\n- **U-Net**: Kết hợp bản đồ đặc trưng nông độ phân giải cao $F_{\\text{enc}}^{(k)}$ với bản đồ sâu đã phóng to $U(F_{\\text{dec}}^{(k+1)})$ qua phép nối kênh (`torch.cat([...], dim=1)`) hoặc cộng (FPN).\n- **Mask2Former / Query-based Decoder**: Khởi tạo $Q$ embedding truy vấn học được (ví dụ $Q = 100$), cập nhật qua Cross-Attention với đặc trưng ảnh đa tỷ lệ, rồi tính tích vô hướng giữa mỗi query và bản đồ pixel độ phân giải cao $\\mathcal{M} = \\sigma(Q_{\\text{mask}} \\cdot F_{\\text{pixel}})$ để sinh đồng thời $Q$ mặt nạ!",
+  "stepByStepExplanationMarkdownVi": "### 1. Bẫy kích thước lẻ & Checkerboard Artifact\n\n- **Lệch 1 pixel khi nối Skip Connection**: Nếu ảnh đầu vào có chiều không chia hết cho $2^k$ (ví dụ `35x35`), tầng `MaxPool2d(2)` xuống `17x17`, phóng to $2\\times$ lên lại thành `34x34` — gọi `torch.cat([x_35, up_34], dim=1)` sẽ ném `RuntimeError`! Luôn kiểm tra chia hết hoặc dùng `F.interpolate(..., size=skip.shape[-2:])`.\n- **Checkerboard Artifact**: `nn.ConvTranspose2d` dễ tạo vân ô bàn cờ khi `kernel_size` không chia hết cho `stride`; giải pháp an toàn hơn là `nn.Upsample(scale_factor=2, mode='bilinear', align_corners=False)` + `nn.Conv2d(3x3)`.\n\n### 2. Từ Per-Pixel Classification sang Mask Classification\n\nU-Net dự đoán từng pixel độc lập; ngược lại, kiến trúc hiện đại (DETR/Mask2Former/SAM) dự đoán **tập các cặp (Mask nhị phân, Nhãn lớp)**, giải quyết thống nhất cả Semantic, Instance và Panoptic trong một kiến trúc.",
+  "workedExampleMarkdownVi": "Theo dõi shape qua Tiny U-Net nhận ảnh `(2, 3, 32, 32)`:\n\n1. `enc1`: `(2, 8, 32, 32)` -> lưu làm `skip1`.\n2. `pool` + `bottleneck`: `(2, 16, 16, 16)`.\n3. `upsample` -> `(2, 16, 32, 32)` -> `torch.cat([up, skip1], dim=1)` -> `(2, 24, 32, 32)` -> `dec_conv` -> `(2, num_classes, 32, 32)`.",
+  "runnableCodeExample": {
+    "titleVi": "Cài đặt Tiny U-Net có Skip Connection & Resize an toàn bằng PyTorch",
+    "language": "python",
+    "code": "import torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ntorch.manual_seed(0)\n\nclass TinyUNet(nn.Module):\n    def __init__(self, in_ch: int = 3, num_classes: int = 2):\n        super().__init__()\n        self.enc1 = nn.Sequential(nn.Conv2d(in_ch, 8, 3, padding=1), nn.ReLU())\n        self.pool = nn.MaxPool2d(2)\n        self.bottleneck = nn.Sequential(nn.Conv2d(8, 16, 3, padding=1), nn.ReLU())\n        self.dec_conv = nn.Sequential(nn.Conv2d(16 + 8, 8, 3, padding=1), nn.ReLU())\n        self.out_conv = nn.Conv2d(8, num_classes, 1)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        s1 = self.enc1(x)\n        b = self.bottleneck(self.pool(s1))\n        up = F.interpolate(b, size=s1.shape[-2:], mode='bilinear', align_corners=False)\n        d = self.dec_conv(torch.cat([up, s1], dim=1))\n        return self.out_conv(d)\n\nnet = TinyUNet(in_ch=3, num_classes=3)\nfor shape in [(2, 3, 32, 32), (1, 3, 35, 35)]:\n    out = net(torch.randn(*shape))\n    print(f'Input {shape} -> Output {tuple(out.shape)}')",
+    "lineExplanationsVi": [
+      "Dòng 19: Dùng `F.interpolate(..., size=s1.shape[-2:])` thay vì giả định `scale_factor=2` khớp kích thước chẵn, giúp chạy mượt cả ảnh `35x35` kích thước lẻ!",
+      "Dòng 20: Nối kênh `dim=1` (`16 + 8 = 24` kênh) rồi hợp nhất bằng tích chập `3x3`.",
+      "Dòng 24–26: Chứng minh kích thước đầu ra `(B, 3, H, W)` luôn trùng khít đầu vào."
+    ],
+    "expectedOutput": "Input (2, 3, 32, 32) -> Output (2, 3, 32, 32)\nInput (1, 3, 35, 35) -> Output (1, 3, 35, 35)"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng `ConvTranspose2d` luôn tốt hơn `Upsample + Conv2d` (thực tế `ConvTranspose2d` dễ sinh nhiễu ô bàn cờ).",
+    "Cố dùng `BCEWithLogitsLoss` với đầu ra 2 kênh lớp hoặc dùng `CrossEntropyLoss` với target `float32` chưa bỏ chiều kênh (`(B, H, W)` `int64` mới đúng!)."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeError: Sizes of tensors must match except in dimension 1` khi nối skip connection ở kích thước ảnh không chia hết cho $2^k$.",
+    "`RuntimeError: expected scalar type Long but found Float` ở `nn.CrossEntropyLoss()` cho segmentation."
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm thử mô hình segmentation với ít nhất 1 ảnh kích thước không chia hết cho 16 (như `35x35`) và kiểm tra `target.dtype == torch.long`, `target.shape == (B, H, W)`.",
+  "guidedPracticeExerciseId": "ex-p10-04-debug-unet-cat",
+  "independentPracticeExerciseIds": [
+    "ex-p10-04-coldstart-query-mask"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p10-04-1",
+      "questionVi": "Trong U-Net, tác dụng trực tiếp nhất của các đường nối tắt (Skip Connections) từ Encoder sang Decoder là gì?",
+      "optionsVi": [
+        "Giảm số lượng kênh màu của ảnh đầu vào từ ba kênh RGB xuống còn một kênh xám duy nhất",
+        "Thay thế hoàn toàn hàm mất mát Cross-Entropy lẫn Dice Loss trong suốt quá trình huấn luyện",
+        "Bỏ qua bước chuẩn hóa giá trị pixel đầu vào trước khi đưa qua tầng tích chập đầu tiên",
+        "Truyền thông tin không gian chi tiết cao trực tiếp cho Decoder khôi phục biên sắc nét"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Các tầng sâu Encoder mất chi tiết tọa độ biên sau nhiều lần downsampling; Skip Connections bù đắp lại chi tiết cục bộ đó."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa được lỗi lệch shape kích thước lẻ trong U-Net (L4) và cài đặt phép nhân dot-product query-pixel mask (L5).",
+  "vocabularyKeys": [
+    "term-p10-unet-decoder",
+    "term-p10-semantic-seg",
+    "term-p10-dice-boundary-map"
+  ],
+  "sourceIds": [
+    "src-seg-sam",
+    "src-dl-pytorch-tutorials"
+  ],
+  "recommendedReviewActivityVi": "Ghi nhớ quy tắc `F.interpolate(x, size=skip.shape[-2:])` để tránh bug size lẻ trong mọi mô hình Decoder."
+}

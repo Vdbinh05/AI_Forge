@@ -1,0 +1,81 @@
+{
+  "id": "lesson-p04-08",
+  "phaseId": "phase-04",
+  "moduleId": "mod-p04-eval-ensembles",
+  "titleVi": "Thước đo ML: Precision, Recall, F1, ROC-AUC & Dữ liệu lệch",
+  "titleEn": "Evaluation Metrics & Imbalanced Data",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-ml-eval-leakage"
+  ],
+  "prerequisites": [
+    "lesson-p04-04"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Giải thích được **Nghịch lý Accuracy (Accuracy Paradox)** trên dữ liệu mất cân bằng (ví dụ 99:1 hoặc 95:5).",
+    "Tính chính xác TP, FP, FN, TN, **Precision**, **Recall**, **F1-Score** và hiểu khi nào ưu tiên Precision hay Recall.",
+    "Phân biệt **ROC-AUC** và **PR-AUC** khi đánh giá mô hình trên dữ liệu lớp dương rất hiếm."
+  ],
+  "whyItMattersVi": "Trong phát hiện lỗi sản phẩm công nghiệp, gian lận tài chính hoặc y tế, lớp dương thường chỉ chiếm 0.5%–5%. Một kỹ sư chỉ nhìn `accuracy = 99%` sẽ triển khai nhầm một mô hình vô dụng luôn đoán 'bình thường'!",
+  "careerRelevanceVi": "Hỏi về Accuracy Paradox, Precision/Recall tradeoff và PR-AUC vs ROC-AUC xuất hiện trong hầu hết mọi buổi phỏng vấn FPT AI và NVIDIA CV.",
+  "quickRecallVi": "Nhớ lại Base-rate Fallacy ở `lesson-p03-05`: khi dương tính thật quá hiếm, số báo giả FP dễ làm méo nhận định nếu không tách riêng Precision và Recall.",
+  "everydayAnalogyVi": "Hệ thống báo cháy: thà báo nhầm vài lần (FP cao, Precision thấp hơn một chút) còn hơn bỏ sót dù chỉ 1 đám cháy thật (FN = 0, Recall = 100%). Ngược lại, bộ lọc spam email ưu tiên Precision cao để không vứt nhầm thư mời phỏng vấn vào thùng rác!",
+  "technicalDefinitionVi": "**Imbalanced Classification Metrics**:\n- $\\text{Precision} = \\frac{TP}{TP + FP}$, $\\text{Recall} = \\frac{TP}{TP + FN}$, $F_1 = \\frac{2 \\cdot \\text{Precision} \\cdot \\text{Recall}}{\\text{Precision} + \\text{Recall}}$.\n- **ROC-AUC**: trục $X = \\text{FPR} = \\frac{FP}{FP+TN}$, trục $Y = \\text{TPR} = \\text{Recall}$. Vì $TN$ quá lớn ở dữ liệu lệch, $\\text{FPR}$ vẫn nhỏ ngay cả khi $FP$ rất nhiều — khiến ROC-AUC cao giả tạo.\n- **PR-AUC**: trục $X = \\text{Recall}$, trục $Y = \\text{Precision}$, phản ánh trung thực ảnh hưởng của $FP$ lên lớp hiếm!",
+  "stepByStepExplanationMarkdownVi": "### 1. Ma trận nhầm lẫn & Xử lý chia cho 0\n- **TP**: Thật 1, đoán 1 | **FP**: Thật 0, đoán 1 (Báo nhầm)\n- **FN**: Thật 1, đoán 0 (Bỏ sót) | **TN**: Thật 0, đoán 0\nNếu mô hình không bao giờ đoán lớp 1 ($TP + FP = 0$), Precision không xác định (`0/0`); quy ước an toàn là `0.0` (tương ứng `zero_division=0` trong scikit-learn).\n\n### 2. Tại sao PR-AUC trung thực hơn ROC-AUC khi dữ liệu lệch 99:1?\nGiả sử có 100 ca bệnh và 9900 người khỏe. Nếu mô hình báo nhầm 990 người khỏe ($FP=990$), $\\text{FPR} = 990/9900 = 10\\%$ nhìn rất nhỏ trên ROC, nhưng Precision tụt thê thảm xuống chỉ còn $100 / (100+990) \\approx 9.2\\%$ trên đường cong PR!",
+  "workedExampleMarkdownVi": "Tập test có 99 ảnh đạt (`0`) và 1 ảnh lỗi (`1`).\n- **Mô hình ngây thơ luôn đoán `0`**: `TP=0, FP=0, FN=1, TN=99`.\n  - Accuracy = $(0+99)/100 = 99\\%$ (trông như xuất sắc!).\n  - Precision = `0.0`, Recall = `0 / (0+1) = 0.0`, F1 = `0.0` (lộ nguyên hình vô dụng!).",
+  "runnableCodeExample": {
+    "titleVi": "Minh họa Accuracy Paradox & Tính Precision, Recall, F1, PR-AUC trong NumPy",
+    "language": "python",
+    "code": "import numpy as np\n\ndef pr_metrics(y_true: np.ndarray, y_pred: np.ndarray):\n    tp = int(np.sum((y_true == 1) & (y_pred == 1)))\n    fp = int(np.sum((y_true == 0) & (y_pred == 1)))\n    fn = int(np.sum((y_true == 1) & (y_pred == 0)))\n    acc = float(np.mean(y_true == y_pred))\n    prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0\n    rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0\n    f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0\n    return acc, prec, rec, f1\n\ny_true = np.array([0] * 98 + [1, 1])\ndummy_pred = np.zeros_like(y_true)\ngood_pred = np.array([0] * 97 + [1, 1, 1])\nprint('Dummy (all 0):', [round(x, 3) for x in pr_metrics(y_true, dummy_pred)])\nprint('Model (caught 2/2, 1 FP):', [round(x, 3) for x in pr_metrics(y_true, good_pred)])",
+    "lineExplanationsVi": [
+      "Dòng 3–11: Tính an toàn TP/FP/FN, Accuracy, Precision, Recall, F1 kèm guard mẫu số 0.",
+      "Dòng 13–17: So sánh mô hình luôn đoán 0 (Accuracy `0.980` nhưng F1 `0.0`) với mô hình bắt đủ 2/2 ca lỗi kèm 1 FP (Accuracy `0.990`, Recall `1.0`, F1 `0.8`)."
+    ],
+    "expectedOutput": "Dummy (all 0): [0.98, 0.0, 0.0, 0.0]\nModel (caught 2/2, 1 FP): [0.99, 0.667, 1.0, 0.8]"
+  },
+  "commonMisconceptionsVi": [
+    "Dùng `accuracy` làm chỉ số duy nhất để chọn mô hình trên dữ liệu lệch lớp.",
+    "Tin tuyệt đối vào `ROC-AUC = 0.95` mà không kiểm tra `PR-AUC` khi lớp dương chỉ chiếm 1%."
+  ],
+  "commonErrorsVi": [
+    "Gặp `ZeroDivisionError` khi tính Precision hoặc F1 lúc mô hình chưa dự đoán được mẫu dương nào.",
+    "Hoán đổi vị trí `(y_true, y_pred)` hoặc lấy nhầm lớp `0` làm dương tính."
+  ],
+  "debuggingInstructionsVi": "Khi gặp bài toán phân loại, luôn in cả ma trận nhầm lẫn (TP, FP, FN, TN) và kiểm tra tần suất từng lớp bằng `np.bincount(y_true)` trước khi tin vào con số phần trăm.",
+  "guidedPracticeExerciseId": "ex-p04-08-mcq-paradox",
+  "independentPracticeExerciseIds": [
+    "ex-p04-08-pr-metrics",
+    "ex-p04-08-pr-auc"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p04-08-1",
+      "questionVi": "Khi lớp dương chỉ chiếm 1% dữ liệu, đường cong nào phản ánh trung thực hơn tác hại của các ca dương tính giả (FP)?",
+      "optionsVi": [
+        "Precision-Recall Curve (PR-AUC)",
+        "Accuracy Curve (độ chính xác tổng thể toàn tập)",
+        "Training Loss Curve (đồ thị hàm mất mát lúc học)",
+        "ROC Curve (ROC-AUC đo FPR trên toàn bộ lớp âm)"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Precision = TP/(TP+FP) không phụ thuộc vào TN khổng lồ nên PR-AUC phản ánh nhạy bén lượng báo nhầm FP."
+    }
+  ],
+  "masteryGateRuleVi": "Giải thích đúng Accuracy Paradox (`ex-p04-08-mcq-paradox`) và viết chuẩn cả Precision/Recall/F1 (`ex-p04-08-pr-metrics`) lẫn PR-AUC (`ex-p04-08-pr-auc`).",
+  "vocabularyKeys": [
+    "term-p04-accuracy-paradox",
+    "term-p04-precision-recall-f1",
+    "term-p04-pr-roc-auc"
+  ],
+  "sourceIds": [
+    "src-ml-sklearn-guide",
+    "src-ml-google-crash-course"
+  ],
+  "recommendedReviewActivityVi": "Mở `/labs/lab-11-confusion-matrix` để thử kéo thanh ngưỡng $\\tau$ và quan sát Precision đi ngược chiều Recall.",
+  "diagramMermaidOrSvgNote": "Bảng 2x2 Confusion Matrix + mũi tên cho thấy Threshold tăng -> Precision tăng, Recall giảm."
+}

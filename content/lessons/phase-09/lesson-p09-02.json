@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p09-02",
+  "phaseId": "phase-09",
+  "moduleId": "mod-p09-attention-vit",
+  "titleVi": "Self-Attention & Causal Masking từ đầu",
+  "titleEn": "Self-Attention & Causal Masking from Scratch",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-transformers-vlm"
+  ],
+  "prerequisites": [
+    "lesson-p09-01"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu sự khác nhau giữa **Bidirectional Self-Attention** (Encoder như BERT/ViT) và **Causal Masked Self-Attention** (Decoder như GPT/LLM).",
+    "Cài đặt chính xác **Causal Mask** bằng cách cộng `-inf` (hoặc `-1e9`) vào tam giác trên của ma trận logit **trước** khi qua `softmax`.",
+    "Phân tích chi phí bậc hai $O(T^2 \\cdot d)$ theo độ dài chuỗi $T$ về cả thời gian tính và bộ nhớ."
+  ],
+  "whyItMattersVi": "Lỗi đặt Causal Mask sai thứ tự — nhân `0` **sau** `softmax` mà quên chuẩn hóa lại, hoặc áp mask **sau** khi cộng giá trị — sẽ khiến mô hình ngôn ngữ nhìn trộm token tương lai khi train (`loss` giảm đẹp nhưng khi sinh văn bản thật thì hỏng hoàn toàn!).",
+  "careerRelevanceVi": "Mọi kiến trúc Transformer Decoder và VLM sinh văn bản (như LLaVA, Qwen-VL, TAO VLM) đều dùng Causal Self-Attention.",
+  "quickRecallVi": "Ở `lesson-p09-01`, $Q, K, V$ có thể đến từ hai nguồn khác nhau (Cross-Attention). Trong **Self-Attention**, cả $Q, K, V$ đều được chiếu tuyến tính từ **cùng một ma trận chuỗi đầu vào $X$**.",
+  "everydayAnalogyVi": "Causal Mask giống như tờ giấy che phần đáp án phía dưới khi bạn làm bài thi điền từ: tại từ thứ $i$, mô hình chỉ được phép nhìn lại các từ từ $0$ đến $i$, tuyệt đối bị bịt mắt với mọi từ từ $i+1$ trở đi.",
+  "technicalDefinitionVi": "**Masked Self-Attention**: Cho đầu vào $X \\in \\mathbb{R}^{T\\times d}$, tính $Q = X W_Q$, $K = X W_K$, $V = X W_V$. Với Causal Mask $M \\in \\{0, -\\infty\\}^{T\\times T}$ trong đó $M_{ij} = 0$ nếu $j \\le i$ và $M_{ij} = -\\infty$ nếu $j > i$:\n$$\\text{CausalAttn}(X) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}} + M\\right) V$$\nVì $e^{-\\infty} = 0$, mọi trọng số ở vùng $j > i$ bằng đúng $0$ và mỗi hàng vẫn có tổng đúng bằng $1$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Vì sao phải cộng `-inf` TRƯỚC `softmax`?\n\n- **Cách đúng**: `logits = logits.masked_fill(mask == 0, float('-inf'))` **rồi mới** gọi `softmax(logits)`. Khi đó $e^{-\\infty} = 0$ và mẫu số của `softmax` chỉ cộng các vị trí hợp lệ $j \\le i$, đảm bảo $\\sum_{j=0}^i w_{ij} = 1$.\n- **Cách sai kinh điển**: Tính `w = softmax(logits)` trước rồi làm `w = w * lower_tri_mask` -> hàng thứ $i$ không còn tổng bằng 1 mà nhỏ hơn 1 rất nhiều!\n\n### 2. Nút cổ chai $O(T^2)$ của Self-Attention\n\nMa trận tương đồng $QK^T$ có kích thước $T \\times T$: nếu tăng độ dài chuỗi (hoặc số patch ảnh) gấp 4 lần, bộ nhớ giữ ma trận attention tăng **$16\\times$**! Đây là lý do RTX 4060 8GB dễ bị OOM nếu đặt `max_seq_len` quá lớn mà không có FlashAttention/gradient checkpointing.",
+  "workedExampleMarkdownVi": "Cho $T = 3$ token, ma trận `logits = Q @ K.T / sqrt(d_k)` là `[[1.0, 2.0, 3.0], [1.0, 2.0, 3.0], [1.0, 2.0, 3.0]]`:\n\n- Hàng `i=0`: chỉ giữ `j=0` (`[1.0, -inf, -inf]`) -> `softmax` = `[1.0, 0.0, 0.0]`.\n- Hàng `i=1`: giữ `j=0, 1` (`[1.0, 2.0, -inf]`) -> `softmax` = `[0.2689, 0.7311, 0.0]`.\n- Hàng `i=2`: giữ cả 3 (`[1.0, 2.0, 3.0]`) -> `softmax` = `[0.0900, 0.2447, 0.6652]`.",
+  "runnableCodeExample": {
+    "titleVi": "Self-Attention & Causal Masking từ đầu kiểm chứng chống nhìn trộm tương lai (NumPy)",
+    "language": "python",
+    "code": "import numpy as np\n\ndef causal_self_attention(X: np.ndarray, W_q: np.ndarray, W_k: np.ndarray, W_v: np.ndarray) -> tuple[np.ndarray, np.ndarray]:\n    T, _ = X.shape\n    Q, K, V = X @ W_q, X @ W_k, X @ W_v\n    d_k = Q.shape[-1]\n    logits = (Q @ K.T) / np.sqrt(d_k)\n    future_mask = np.triu(np.ones((T, T), dtype=bool), k=1)\n    logits = np.where(future_mask, -1e9, logits)\n    shifted = logits - np.max(logits, axis=-1, keepdims=True)\n    exps = np.exp(shifted)\n    weights = exps / np.sum(exps, axis=-1, keepdims=True)\n    return weights @ V, weights\n\nrng = np.random.default_rng(42)\nX = rng.normal(size=(3, 4))\nW_q = rng.normal(size=(4, 4))\nW_k = rng.normal(size=(4, 4))\nW_v = rng.normal(size=(4, 4))\nout, w = causal_self_attention(X, W_q, W_k, W_v)\nprint('Upper triangle max weight:', round(float(np.max(np.triu(w, k=1))), 8))\nprint('Row sums:', [round(float(s), 6) for s in w.sum(axis=-1)])",
+    "lineExplanationsVi": [
+      "Dòng 5: Chiếu cùng đầu vào `X` qua 3 ma trận trọng số $W_Q, W_K, W_V$.",
+      "Dòng 8–9: Tạo mặt nạ tam giác trên nghiêm ngặt `k=1` (chỉ vị trí $j > i$) và gán `-1e9` **trước** `softmax`.",
+      "Dòng 21–22: Xác nhận toàn bộ trọng số tam giác trên bằng `0.0` và tổng mỗi hàng vẫn bằng `1.0`."
+    ],
+    "expectedOutput": "Upper triangle max weight: 0.0\nRow sums: [1.0, 1.0, 1.0]"
+  },
+  "commonMisconceptionsVi": [
+    "Nhân trọng số sau `softmax` với ma trận tam giác dưới thay vì che logit trước `softmax`.",
+    "Nhầm `k=0` trong `np.triu(..., k=0)` làm che luôn cả đường chéo chính (token tự nhìn chính mình bị thành `-inf`!). Phải dùng `k=1`."
+  ],
+  "commonErrorsVi": [
+    "`NaN` trong `softmax` nếu cả một hàng bị mask toàn bộ `-inf` (khi padding mask và causal mask giao nhau tạo hàng toàn `False`).",
+    "Lộ thông tin tương lai (future leakage) khi quên bật `is_causal=True` hoặc mask sai trục batch vs sequence."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra tính nhân quả bằng bài test nhiễu: sửa token cuối `X[-1] += 100.0`, sau đó kiểm tra `out[:-1]` (các bước trước) phải bất biến hoàn toàn (`np.allclose` giữ nguyên sai số `0`).",
+  "guidedPracticeExerciseId": "ex-p09-02-debug-causal-mask",
+  "independentPracticeExerciseIds": [
+    "ex-p09-02-coldstart-future-test"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p09-02-1",
+      "questionVi": "Cách kiểm tra tự động (unit test) nào chứng minh chắc chắn rằng tầng Causal Self-Attention không bị rò rỉ thông tin từ tương lai?",
+      "optionsVi": [
+        "Tăng số lượng epoch huấn luyện trên tập dữ liệu nhỏ xem loss có giảm không",
+        "Kiểm tra kích thước đầu ra `out.shape` trùng khớp hoàn toàn với `X.shape`",
+        "Thay đổi `X[-1]` và kiểm chứng các đầu ra trước đó `out[:-1]` không thay đổi",
+        "Tính giá trị trung bình các phần tử của ma trận chiếu trọng số $W_Q$ ban đầu"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Tính chất nhân quả nghiêm ngặt đòi hỏi đầu ra tại bước $t$ độc lập hoàn toàn với mọi đầu vào tại $j > t$."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa đúng lỗi mask sau softmax (L4) và viết được hàm/test kiểm tra bất biến không nhìn trộm tương lai (L5).",
+  "vocabularyKeys": [
+    "term-p09-self-attention",
+    "term-p09-qkv-scaling",
+    "term-attention"
+  ],
+  "sourceIds": [
+    "src-tfm-attention-paper",
+    "src-tfm-illustrated-transformer"
+  ],
+  "recommendedReviewActivityVi": "Tự viết bằng tay test bất biến nhân quả `X[-1] += 999` để nhớ mãi nguyên lý che trước softmax."
+}

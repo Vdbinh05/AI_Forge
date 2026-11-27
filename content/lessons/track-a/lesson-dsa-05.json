@@ -1,0 +1,78 @@
+{
+  "id": "lesson-dsa-05",
+  "phaseId": "track-a",
+  "moduleId": "mod-track-a-dsa",
+  "titleVi": "DSA 05: Đệ quy & Tìm kiếm nhị phân (Binary Search)",
+  "titleEn": "DSA 05: Recursion & Binary Search",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-dsa-complexity-linear"
+  ],
+  "prerequisites": [
+    "lesson-dsa-04"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Phân biệt hai thành phần bắt buộc của **Đệ quy & Backtracking**: Base Case (điều kiện dừng) và State Undo (hoàn tác trạng thái + sao chép `.copy()` khi lưu nghiệm!).",
+    "Nắm vững trần đệ quy mặc định của Python (`sys.getrecursionlimit() == 1000`) và khi nào cần chuyển sang vòng lặp stack.",
+    "Cài đặt **Binary Search** không lỗi off-by-one cho cả tìm chính xác, tìm biên trái (**Lower Bound**), và **Binary Search on Answer**."
+  ],
+  "whyItMattersVi": "Hai lỗi kinh điển nhất ở bài này là: (1) gọi `res.append(path)` trong Backtracking mà quên `path.copy()`, làm toàn bộ kết quả cuối cùng trở thành mảng rỗng `[ [], [], [] ]`, và (2) viết Binary Search bị vòng lặp vô tận khi còn 2 phần tử `[lo, hi]`!",
+  "careerRelevanceVi": "Binary Search on Answer và Backtracking sinh tổ hợp/hoán vị là kỹ năng chuẩn trong phỏng vấn kỹ sư AI/Software.",
+  "quickRecallVi": "Ở `lesson-p01-01`, phép `res.append(path)` chỉ lưu tham chiếu tới cùng object `path`; khi `path.pop()` chạy ở bước quay lui, danh sách bên trong `res` cũng bị rỗng theo!",
+  "everydayAnalogyVi": "**Backtracking** giống như đi khám phá mê cung bằng sợi chỉ Ariadne: bước vào ngã rẽ mới thì đặt dấu (`path.append`), chạm ngõ cụt hoặc tìm thấy kho báu thì **chụp ảnh lưu lại** (`path.copy()`) rồi rút chân quay lại ngã tư trước (`path.pop()`) để thử lối khác! Còn **Binary Search** là lật giữa cuốn từ điển $1{,}000$ trang để chặt đôi không gian tìm kiếm mỗi bước.",
+  "technicalDefinitionVi": "**Backtracking & Binary Search Invariants**:\n- **Backtracking**: Cây trạng thái chiều sâu $D$ với nhánh $b$; luôn lưu `result.append(path.copy())` tại lá và `path.pop()` sau lời gọi đệ quy.\n- **Binary Search (Closed Interval `[lo, hi]`)**: Với điều kiện đơn điệu `is_feasible(mid)`, luôn thu hẹp biên bằng `hi = mid - 1` hoặc `lo = mid + 1` (KHÔNG bao giờ gán `lo = mid` trên vòng lặp `lo <= hi`!) để bảo đảm kích thước đoạn giảm nghiêm ngặt và chấm dứt trong $\\lceil \\log_2 N \\rceil + 1$ bước.",
+  "stepByStepExplanationMarkdownVi": "### 1. Mẫu chuẩn Lower Bound (Tìm vị trí đầu tiên `nums[i] >= target`)\n\n```python\nlo, hi = 0, len(nums)  # Lưu ý hi = len(nums)!\nwhile lo < hi:\n    mid = lo + (hi - lo) // 2\n    if nums[mid] >= target:\n        hi = mid       # mid có thể là đáp án, giữ lại ở biên phải\n    else:\n        lo = mid + 1   # mid chắc chắn quá nhỏ, bỏ qua\nreturn lo\n```\nVì `mid = (lo + hi) // 2` luôn làm tròn xuống (`mid < hi` khi `lo < hi`), hai nhánh `hi = mid` và `lo = mid + 1` **không bao giờ kẹt lặp vô tận**!\n\n### 2. Bẫy `.copy()` trong Backtracking\n\nNếu viết `ans.append(path)` ở Base Case, khi hàm đệ quy kết thúc mọi `path.pop()` đã xóa sạch `path` về `[]` -> `ans` chứa toàn `[]`! Luôn viết `ans.append(path.copy())`.",
+  "workedExampleMarkdownVi": "Tìm biên trái cho `target = 4` trong `nums = [1, 4, 4, 6]`:\n\n1. `lo=0, hi=4`: `mid=2`, `nums[2]=4 >= 4` -> `hi=2`.\n2. `lo=0, hi=2`: `mid=1`, `nums[1]=4 >= 4` -> `hi=1`.\n3. `lo=0, hi=1`: `mid=0`, `nums[0]=1 < 4` -> `lo=1`.\n4. `lo == hi == 1` -> Dừng và trả về `1` (đúng chỉ số đầu tiên của số `4`)!",
+  "runnableCodeExample": {
+    "titleVi": "Backtracking sinh tập con (subsets) + Binary Search Lower Bound trong Python thuần",
+    "language": "python",
+    "code": "def subsets(nums: list[int]) -> list[list[int]]:\n    res: list[list[int]] = []\n    path: list[int] = []\n    def dfs(idx: int) -> None:\n        if idx == len(nums):\n            res.append(path.copy())\n            return\n        dfs(idx + 1)\n        path.append(nums[idx])\n        dfs(idx + 1)\n        path.pop()\n    dfs(0)\n    return res\n\ndef lower_bound(nums: list[int], target: int) -> int:\n    lo, hi = 0, len(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] >= target:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo\n\nprint('Subsets of [1,2]:', subsets([1, 2]))\nprint('Lower bound of 4 in [1,4,4,6]:', lower_bound([1, 4, 4, 6], 4))\nprint('Lower bound of 9 in [1,4,4,6]:', lower_bound([1, 4, 4, 6], 9))",
+    "lineExplanationsVi": [
+      "Dòng 6 & 11: Lưu bản sao `path.copy()` khi chạm lá và luôn hoàn tác `path.pop()` sau nhánh chọn phần tử.",
+      "Dòng 16–23: Cài đặt `lower_bound` chuẩn bất biến `[lo, hi)` (tương đương `std::lower_bound` C++ và `bisect.bisect_left` Python)."
+    ],
+    "expectedOutput": "Subsets of [1,2]: [[], [2], [1], [1, 2]]\nLower bound of 4 in [1,4,4,6]: 1\nLower bound of 9 in [1,4,4,6]: 4"
+  },
+  "commonMisconceptionsVi": [
+    "Quên `path.copy()` trong Backtracking dẫn đến kết quả toàn list rỗng.",
+    "Nghĩ Binary Search chỉ áp dụng để tìm một số có sẵn trong mảng (thực tế **Binary Search on Answer** giải quyết rất nhiều bài tối ưu ngưỡng, tốc độ, dung lượng!)."
+  ],
+  "commonErrorsVi": [
+    "Vòng lặp vô tận trong Binary Search khi đặt `lo = mid` với `mid = (lo + hi) // 2` trên 2 phần tử `[lo, lo+1]`.",
+    "`RecursionError: maximum recursion depth exceeded` khi gọi đệ quy sâu hơn 1000 tầng trên cây/đồ thị lệch (xử lý bằng chuyển sang vòng lặp hoặc `sys.setrecursionlimit` cẩn thận)."
+  ],
+  "debuggingInstructionsVi": "Chạy Binary Search với mảng độ dài `0`, `1`, `2` (`[5]`, `[5, 5]`) và target nhỏ hơn mọi phần tử / lớn hơn mọi phần tử để kiểm tra không treo vòng lặp.",
+  "guidedPracticeExerciseId": "ex-dsa-05-debug-backtrack-copy",
+  "independentPracticeExerciseIds": [
+    "ex-dsa-05-fill-bsearch",
+    "ex-dsa-05-coldstart-bs-answer"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-dsa-05-1",
+      "questionVi": "Nếu viết `res.append(path)` thay vì `res.append(path.copy())` trong hàm Backtracking chuẩn có `path.pop()`, kết quả trả về sẽ như thế nào?",
+      "optionsVi": [
+        "Trình thông dịch ném ra `MemoryError` ngay khi gọi `path.pop()` lần đầu",
+        "Mọi phần tử trong `res` trỏ về cùng `path`, nên kết quả sau cùng toàn `[]`",
+        "Chỉ phần tử đầu tiên của lời giải bị mất còn các phần tử sau vẫn giữ nguyên",
+        "Python tự động sao chép sâu mỗi `list` con tương tự `std::vector` trong C++"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Do Python gán tham chiếu object (`aliasing`), `res` lưu nhiều bản tham chiếu tới cùng 1 đối tượng `path` đã bị `pop()` hết."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa đúng lỗi aliasing trong Backtracking (L4) và cài đặt Binary Search on Answer (L5).",
+  "vocabularyKeys": [
+    "term-dsa-binary-search",
+    "term-dsa-recursion-backtrack",
+    "term-aliasing"
+  ],
+  "sourceIds": [
+    "src-dsa-visualgo",
+    "src-dsa-opendatastructures"
+  ],
+  "recommendedReviewActivityVi": "So sánh hàm `lower_bound` tự viết với `bisect.bisect_left` trong thư viện chuẩn Python."
+}

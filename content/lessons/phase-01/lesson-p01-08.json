@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p01-08",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-collections-funcs",
+  "titleVi": "Dictionary & Set (từ std::unordered_map)",
+  "titleEn": "Dictionaries & Sets",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-py-structures"
+  ],
+  "prerequisites": [
+    "lesson-p01-06"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Ánh xạ trực tiếp `std::unordered_map` sang `dict` và `std::unordered_set` sang `set` với tra cứu trung bình $O(1)$.",
+    "Dùng `.get(key, default)` và `dict.items()` an toàn thay vì `d[key]` gây `KeyError`.",
+    "Tránh bẫy `{}` tạo `dict` rỗng chứ KHÔNG phải `set` rỗng (phải viết `set()`).",
+    "Sử dụng các phép toán tập hợp (`&`, `|`, `-`) để phát hiện rò rỉ dữ liệu trùng ID giữa tập Train và Test."
+  ],
+  "whyItMattersVi": "Ánh xạ nhãn lớp (`label2id`), từ điển token (tokenizer), đếm tần suất từ và **kiểm tra giao nhau giữa `train_ids & test_ids` để chống Data Leakage** đều dựa hoàn toàn vào `dict` và `set` tốc độ $O(1)$.",
+  "careerRelevanceVi": "Mọi bài phỏng vấn Hash Map (Two Sum, Group Anagrams, Deduplication) và bài kiểm tra làm sạch dữ liệu AI đều chấm điểm cao cách dùng `dict`/`set` đúng độ phức tạp $O(N)$.",
+  "quickRecallVi": "Trong C++, truy cập `mp[missing_key]` trên `std::unordered_map` âm thầm chèn phần tử mặc định vào map; trong Python, `d[missing_key]` ném ngay `KeyError`.",
+  "everydayAnalogyVi": "`dict` giống danh bạ gắn tên khóa duy nhất với thông tin đi kèm; `set` giống thùng phiếu kiểm tra đã có tên chưa — hỏi `x in my_set` mất gần như cùng thời gian dù thùng có 10 hay 1 triệu phần tử.",
+  "technicalDefinitionVi": "**Hash Table Containers (`dict` & `set`)**: Từ Python 3.7+, `dict` bảo toàn thứ tự chèn khóa và đòi hỏi mọi khóa (cũng như phần tử của `set`) phải là **hashable**. Độ phức tạp trung bình của tìm kiếm/chèn/xóa là $O(1)$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Truy cập an toàn & Đếm tần suất\n\n- `counts[k] = counts.get(k, 0) + 1` là mẫu đếm chuẩn xác không gây `KeyError`.\n- Duyệt cả khóa và giá trị: `for k, v in counts.items():`.\n\n### 2. Bẫy `{}` rỗng và phép toán Tập hợp (`set`)\n\n- `empty_dict = {}` còn `empty_set = set()`.\n- Giao (`train & test`), Hợp (`a | b`), Hiệu (`a - b`): cực kỳ hữu ích để kiểm tra xem ảnh trong tập Validation/Test có bị trùng với tập Train không!",
+  "workedExampleMarkdownVi": "Kiểm tra rò rỉ ID giữa `train = [\"img1\", \"img2\", \"img3\"]` và `test = [\"img3\", \"img4\"]`:\n1. Đổi sang tập hợp: `s_train = set(train)`, `s_test = set(test)`.\n2. Giao hai tập: `overlap = s_train & s_test` -> `{\"img3\"}` trong thời gian $O(|train| + |test|)$ thay vì vòng lặp lồng $O(N \\cdot M)$.",
+  "runnableCodeExample": {
+    "titleVi": "Đếm nhãn bằng dict.get và kiểm tra trùng ID bằng set",
+    "language": "python",
+    "code": "labels = [\"cat\", \"dog\", \"cat\", \"bird\", \"dog\", \"cat\"]\nfreq = {}\nfor lb in labels:\n    freq[lb] = freq.get(lb, 0) + 1\nprint(\"Tần suất nhãn:\", freq)\n\ntrain_ids = {\"id_01\", \"id_02\", \"id_03\"}\nval_ids = {\"id_03\", \"id_04\"}\nleakage = train_ids & val_ids\nprint(\"Trùng lặp train/val:\", leakage, \"| Set rỗng đúng chuẩn:\", type(set()).__name__)",
+    "lineExplanationsVi": [
+      "Dòng 2–4: Dùng `freq.get(lb, 0)` tránh `KeyError` khi gặp nhãn lần đầu.",
+      "Dòng 9–10: Toán tử giao `&` phát hiện ngay `id_03` bị lọt sang cả hai tập."
+    ],
+    "expectedOutput": "Tần suất nhãn: {'cat': 3, 'dog': 2, 'bird': 1}\nTrùng lặp train/val: {'id_03'} | Set rỗng đúng chuẩn: set"
+  },
+  "commonMisconceptionsVi": [
+    "Viết `s = {}` rồi gọi `s.add(1)` gây `AttributeError: 'dict' object has no attribute 'add'`.",
+    "Dùng `list` làm khóa `dict` hoặc phần tử `set` (báo lỗi `unhashable type: 'list'`)."
+  ],
+  "commonErrorsVi": [
+    "`KeyError` khi truy cập `d[key]` mà chưa kiểm tra `if key in d:` hoặc `.get()`.",
+    "`RuntimeError: dictionary changed size during iteration` khi vừa lặp `for k in d:` vừa xóa phần tử khỏi `d`."
+  ],
+  "debuggingInstructionsVi": "Nếu gặp `KeyError`, in `print(list(d.keys()))` để đối chiếu tên khóa chính xác (chú ý dấu cách thừa hoặc chữ hoa/thường).",
+  "guidedPracticeExerciseId": "ex-p01-08-word-freq",
+  "independentPracticeExerciseIds": [
+    "ex-p01-08-set-diff"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p01-08-1",
+      "questionVi": "Biểu thức nào khởi tạo một **set rỗng** trong Python?",
+      "optionsVi": [
+        "`{}`",
+        "`[]`",
+        "`set()`",
+        "`()`"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "`{}` tạo `dict` rỗng để giữ tương thích cú pháp từ điển; muốn tạo set rỗng bắt buộc gọi `set()`."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt 100% test tại `ex-p01-08-word-freq` và `ex-p01-08-set-diff`.",
+  "vocabularyKeys": [
+    "term-p01-hashable",
+    "term-data-leakage"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-exercism"
+  ],
+  "recommendedReviewActivityVi": "Viết một hàm nhận hai danh sách ID train và test, trả về tập các ID bị rò rỉ trùng nhau bằng `set`.",
+  "diagramMermaidOrSvgNote": "Hash table O(1) lookup and set intersection diagram."
+}

@@ -1,0 +1,77 @@
+{
+  "id": "lesson-eng-12",
+  "phaseId": "track-b",
+  "moduleId": "mod-track-b-english",
+  "titleVi": "English 12: Giao tiếp phỏng vấn kỹ thuật & Tóm tắt dự án CV",
+  "titleEn": "English 12: Technical Interview & Project Summary",
+  "estMinutes": 25,
+  "skillIds": [
+    "skill-eng-technical"
+  ],
+  "prerequisites": [
+    "lesson-eng-11"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Trình bày súc tích một dự án AI/CV (như **Image Classifier**, **Visual Search**, hoặc **Grounded RAG**) bằng tiếng Anh theo khung **4 bước: Problem -> Approach & Hardware Constraint -> Tradeoff & Debugging -> Quantified Result**.",
+    "Trả lời mạch lạc các câu hỏi phỏng vấn kỹ thuật tiếng Anh về **Data Leakage**, **8GB VRAM limits**, và **Failure Analysis** mà không học vẹt sáo rỗng.",
+    "Viết được phần **Project Summary & Reproducibility** chuẩn mực trong `README.md` tiếng Anh."
+  ],
+  "whyItMattersVi": "Nhiều sinh viên Việt Nam làm dự án rất tốt nhưng khi phỏng vấn tiếng Anh tại FPT AI, NVIDIA hoặc Qualcomm chỉ nói được 2 câu rời rạc *'I used ResNet and got 92% accuracy'* — không nêu được bài toán là gì, gặp bug gì và xử lý phần cứng 8GB ra sao.",
+  "careerRelevanceVi": "Bài tổng kết hoàn thiện Track B trước khi thi `assess-eng-mastery` (Tuần 13) và chuẩn bị trực tiếp cho phỏng vấn thực tập.",
+  "quickRecallVi": "Ở `lesson-eng-08` và `lesson-eng-11`, ta đã rèn từ vựng Metrics, Limitations và văn phong khoa học; giờ ta biến chúng thành lời nói & README phỏng vấn tự tin.",
+  "everydayAnalogyVi": "Trả lời phỏng vấn dự án giống như kể lại một ca sửa lỗi thực thụ chứ không phải đọc danh sách thư viện: *'Bài toán gặp nút thắt gì -> Tôi chọn thiết kế nào vì giới hạn RTX 4060 8GB -> Tôi đã đo được đánh đổi và phát hiện lỗi gì -> Kết quả thực đo kèm con số cụ thể.'*",
+  "technicalDefinitionVi": "**Technical Project Pitch Framework (P-A-T-R)**:\n1. **Problem & Constraints**: Bài toán, dữ liệu, ràng buộc (như `Windows 11, RTX 4060 8GB VRAM, leak-free split`).\n2. **Approach**: Baseline đơn giản trước -> mô hình chính (`ResNet-18 + AMP fp16` / `CLIP + FAISS` / `Hybrid RAG + Citation Guard`).\n3. **Tradeoff & Debugging**: Đã đánh đổi gì (`Recall vs Latency`, `VRAM vs Batch Size`), phát hiện bug gì (`data leakage`, `aliasing`, `NHWC layout`).\n4. **Result & Next Step**: Metric định lượng (`macro-F1`, `Recall@5`, `Faithfulness`), lỗi còn tồn tại (`Limitations`).",
+  "stepByStepExplanationMarkdownVi": "### 1. Mẫu trả lời 45 giây cho Portfolio Project 1 (Image Classifier)\n\n- **Problem**: *'I built a leak-free image classifier running on a single 8GB RTX 4060 laptop GPU.'*\n- **Approach**: *'I enforced train-val-test splitting before any augmentation, started with a ResNet-18 baseline, and enabled fp16 mixed precision with batch size 16 to keep peak VRAM under 6.5 GB.'*\n- **Tradeoff & Error Analysis**: *'Comparing confusion matrices revealed misclassifications on low-light slices, so I documented those hard failure cases instead of tuning on the test set.'*\n- **Result**: *'The pipeline achieved 0.89 macro-F1 with 100% reproducible splits and automated pytest checks.'*\n\n### 2. Những câu KHÔNG NÊN nói khi phỏng vấn kỹ thuật\n\n- Tránh nói *'I just fine-tuned the model and got 99% accuracy'* (nghe thiếu chiều sâu và dễ bị nghi dính data leakage!).\n- Thay bằng *'To prevent leakage, I fitted preprocessing inside the training split and evaluated both macro-F1 and per-class recall.'*",
+  "workedExampleMarkdownVi": "Chuyển câu yếu sang câu phỏng vấn chuẩn P-A-T-R:\n\n- *Câu yếu*: `'My visual search project uses FAISS and CLIP and works great.'`\n- *Câu chuẩn*: `'In my Visual Search Engine, I extracted L2-normalized OpenCLIP ViT-B-32 embeddings in fp16 for 8GB VRAM, compared Exact FlatIP against FAISS IVF, and measured Recall@5 alongside p95 query latency.'*",
+  "runnableCodeExample": {
+    "titleVi": "Bộ chấm cấu trúc câu trả lời phỏng vấn P-A-T-R bằng tiếng Anh (Python thuần)",
+    "language": "python",
+    "code": "def evaluate_interview_pitch(pitch: str) -> dict[str, bool]:\n    low = pitch.lower()\n    return {\n        'has_problem_or_constraint': any(k in low for k in ('built', '8gb', 'constraint', 'latency', 'leak')),\n        'has_approach': any(k in low for k in ('baseline', 'resnet', 'faiss', 'clip', 'hybrid', 'lora', 'amp')),\n        'has_tradeoff_or_debug': any(k in low for k in ('tradeoff', 'trade-off', 'failure', 'error', 'instead of', 'prevent')),\n        'has_quantified_result': any(k in low for k in ('f1', 'recall', 'latency', 'ms', '%', 'iou', 'faithfulness')),\n    }\n\nweak = 'I used CLIP and FAISS and it works very well.'\nstrong = 'To prevent leakage under 8GB VRAM, I built a baseline ResNet-18 with AMP fp16, analyzed failure slices instead of tuning on test, and achieved 0.89 macro-F1.'\nprint('Weak pitch:', evaluate_interview_pitch(weak))\nprint('Strong pitch:', evaluate_interview_pitch(strong))",
+    "lineExplanationsVi": [
+      "Dòng 3–8: Kiểm tra đủ 4 trụ cột phỏng vấn kỹ thuật: Ràng buộc/Bài toán, Phương pháp/Baseline, Đánh đổi/Sửa lỗi, và Metric định lượng.",
+      "Dòng 12–13: Câu sáo rỗng thiếu ràng buộc, đánh đổi và con số; câu chuẩn phủ kín cả 4/4 trụ cột."
+    ],
+    "expectedOutput": "Weak pitch: {'has_problem_or_constraint': False, 'has_approach': True, 'has_tradeoff_or_debug': False, 'has_quantified_result': False}\nStrong pitch: {'has_problem_or_constraint': True, 'has_approach': True, 'has_tradeoff_or_debug': True, 'has_quantified_result': True}"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ phỏng vấn tiếng Anh phải dùng từ ngữ văn hoa phức tạp (thực chất câu ngắn, chủ động, dùng đúng thuật ngữ kỹ thuật như Google Technical Writing mới được đánh giá cao nhất!).",
+    "Giấu nhẹm các ca thất bại của dự án (ngược lại, trình bày rõ Error Analysis và Limitations chứng minh tư duy kỹ sư/nghiên cứu trưởng thành)."
+  ],
+  "commonErrorsVi": [
+    "Chỉ kể tên thư viện (`I used PyTorch, FastAPI, Docker`) mà không nói giải quyết bài toán gì hay đánh đổi thông số nào.",
+    "Quên kiểm tra ngữ pháp câu chủ động rõ chủ ngữ và thì quá khứ khi kể việc đã làm trong dự án."
+  ],
+  "debuggingInstructionsVi": "Viết ra giấy bản tóm tắt 4 câu P-A-T-R cho cả 3 Portfolio Projects của bạn, đọc to thành tiếng và bấm giờ giữ dưới 60 giây mỗi dự án.",
+  "guidedPracticeExerciseId": "ex-eng-12-mcq-interview-pitch",
+  "independentPracticeExerciseIds": [
+    "ex-eng-12-coldstart-pitch-linter"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-eng-12-1",
+      "questionVi": "Câu trả lời phỏng vấn tiếng Anh nào thể hiện tốt nhất tư duy kỹ sư AI chuyên nghiệp cho Portfolio Project?",
+      "optionsVi": [
+        "Khẳng định mô hình đạt độ chính xác tuyệt đối 100% trên mọi tập dữ liệu ảnh kiểm thử",
+        "Liệt kê thật nhiều tên kiến trúc model nổi tiếng gần đây mà không cần nêu số đo thực tế",
+        "Nêu rõ bài toán, ràng buộc 8GB VRAM, baseline sạch, phân tích ca lỗi và metric đo đạc",
+        "Tránh nhắc đến bất kỳ giới hạn hay lỗi thất bại nào đã gặp trong quá trình triển khai"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Phỏng vấn kỹ thuật tìm kiếm tư duy kiểm soát baseline, hiểu đánh đổi phần cứng và phân tích lỗi trung thực."
+    }
+  ],
+  "masteryGateRuleVi": "Chọn chuẩn câu phỏng vấn kỹ thuật tiếng Anh (L1) và viết trình kiểm tra 4 yếu tố P-A-T-R (L5).",
+  "vocabularyKeys": [
+    "term-eng-star-method",
+    "term-eng-benchmark-claim",
+    "term-eng-model-card"
+  ],
+  "sourceIds": [
+    "src-eng-google-tech-writing",
+    "src-tfm-vit-paper"
+  ],
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 12 (`reading-w12`) trên `/english`, tự viết bản tóm tắt tiếng Anh 4 câu cho dự án của bạn và thi `assess-eng-mastery`!"
+}

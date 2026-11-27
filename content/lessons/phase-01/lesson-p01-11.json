@@ -1,0 +1,77 @@
+{
+  "id": "lesson-p01-11",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-collections-funcs",
+  "titleVi": "Đọc/ghi tệp với with open, pathlib & JSON",
+  "titleEn": "File Handling, pathlib & JSON",
+  "estMinutes": 35,
+  "skillIds": [
+    "skill-py-structures"
+  ],
+  "prerequisites": [
+    "lesson-p01-10"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Sử dụng `with open(..., encoding=\"utf-8\")` tương đương cơ chế RAII của C++ để đóng tệp an toàn và hỗ trợ tiếng Việt có dấu.",
+    "Dùng `pathlib.Path` tạo đường dẫn đa nền tảng (`Windows 11` lẫn `Linux`) thay vì nối chuỗi bằng `/` hay `\\` thủ công.",
+    "Tuần tự hóa và giải mã cấu hình thí nghiệm với `json.dumps` / `json.loads` (`ensure_ascii=False`).",
+    "Phân biệt chế độ mở tệp `'r'`, `'w'` (ghi đè), `'a'` (nối thêm) để không vô tình xóa mất log thí nghiệm."
+  ],
+  "whyItMattersVi": "Trên Windows 11, nếu quên `encoding=\"utf-8\"` khi mở tệp có tiếng Việt, Python mặc định dùng bảng mã Windows `cp1252` dẫn tới `UnicodeDecodeError` hoặc lỗi chữ tiếng Việt. Mọi pipeline AI đều lưu cấu hình bằng JSON và duyệt thư mục dataset qua `pathlib.Path`.",
+  "careerRelevanceVi": "Mọi dự án AI/ML tái lập đều yêu cầu đọc/ghi JSON metrics, manifest dataset và tương thích đường dẫn Windows/Linux sạch sẽ.",
+  "quickRecallVi": "Ở C++, `std::ifstream` / `std::ofstream` tự giải phóng file descriptor trong destructor khi ra khỏi block. Python dùng Context Manager `with open(...) as f:` cho hành vi RAII tương tự.",
+  "everydayAnalogyVi": "`with open(...)` giống vào thư viện mượn phòng đọc có thẻ tự động: dù bạn học xong bình thường hay gặp sự cố bỏ ra ngoài gấp, cửa phòng vẫn tự động khóa và trả chìa an toàn.",
+  "technicalDefinitionVi": "**Context Manager & `pathlib.Path` & JSON**: Khối `with` gọi `__enter__` khi vào và luôn đảm bảo gọi `__exit__` (đóng file) khi rời khối. `Path` biểu diễn đường dẫn hướng đối tượng dùng toán tử `/` (`root / 'data' / 'train.json'`).",
+  "stepByStepExplanationMarkdownVi": "### 1. Bắt buộc ghi `encoding=\"utf-8\"` trên Windows 11\n\n```python\nfrom pathlib import Path\nimport json\n\nmetrics_path = Path(\"runs\") / \"exp01\" / \"metrics.json\"\n```\n\n### 2. Chuyển đổi JSON trong bộ nhớ vs trên đĩa\n\n- `json.dumps(obj, ensure_ascii=False, indent=2)` -> trả về `str` (chú ý `ensure_ascii=False` để không biến chữ tiếng Việt thành `\\u1ebf`).\n- `json.loads(json_str)` -> chuyển ngược thành `dict` / `list` Python.",
+  "workedExampleMarkdownVi": "Với dữ liệu `cfg = {\"model\": \"ResNet18\", \"note\": \"Độ chính xác\"}`:\n1. `raw = json.dumps(cfg, ensure_ascii=False)` giữ nguyên dấu tiếng Việt.\n2. `parsed = json.loads(raw)` khôi phục đúng `parsed[\"note\"] == \"Độ chính xác\"`.",
+  "runnableCodeExample": {
+    "titleVi": "Thao tác pathlib.PureWindowsPath và JSON tiếng Việt trong bộ nhớ",
+    "language": "python",
+    "code": "import json\nfrom pathlib import PureWindowsPath\n\nckpt = PureWindowsPath(\"D:/Code Web/StudyAI\") / \"checkpoints\" / \"best.pt\"\nprint(\"Đường dẫn:\", ckpt, \"| Tên file:\", ckpt.name, \"| Đuôi:\", ckpt.suffix)\n\nreport = {\"week\": 1, \"topic\": \"Phục hồi Python\", \"passed\": True}\npayload = json.dumps(report, ensure_ascii=False)\nprint(\"JSON:\", payload)\nrestored = json.loads(payload)\nprint(\"Đọc lại:\", restored[\"topic\"], restored[\"passed\"])",
+    "lineExplanationsVi": [
+      "Dòng 4: Toán tử `/` nối thư mục tự động theo chuẩn hệ điều hành.",
+      "Dòng 8–10: `ensure_ascii=False` giữ nguyên ký tự Unicode tiếng Việt trong JSON."
+    ],
+    "expectedOutput": "Đường dẫn: D:\\Code Web\\StudyAI\\checkpoints\\best.pt | Tên file: best.pt | Đuôi: .pt\nJSON: {\"week\": 1, \"topic\": \"Phục hồi Python\", \"passed\": true}\nĐọc lại: Phục hồi Python True"
+  },
+  "commonMisconceptionsVi": [
+    "Dùng `'D:\\data\\new'` trong chuỗi thường khiến `\\n` bị hiểu nhầm thành ký tự xuống dòng (phải dùng `Path(...)`, raw string `r\"D:\\data\"`, hoặc `'/'`).",
+    "Gọi `json.load(str)` thay vì `json.loads(str)` — `load` đọc từ file object, còn `loads` (load string) đọc từ chuỗi."
+  ],
+  "commonErrorsVi": [
+    "`UnicodeDecodeError: 'charmap' codec can't decode byte...` trên Windows do thiếu `encoding=\"utf-8\"` trong `open(...)`.",
+    "`json.JSONDecodeError` khi đọc tệp JSON rỗng hoặc thừa dấu phẩy cuối dòng."
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm tra `path.exists()` trước khi đọc tệp và kiểm tra chuỗi đầu vào không rỗng trước `json.loads(...)`.",
+  "guidedPracticeExerciseId": "ex-p01-11-json-summary",
+  "independentPracticeExerciseIds": [
+    "ex-p01-11-safe-path-join"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p01-11-1",
+      "questionVi": "Tham số nào trong `open(\"notes.txt\", \"r\", ...)` giúp tránh lỗi mã hóa tiếng Việt trên Windows 11?",
+      "optionsVi": [
+        "`ascii=True`",
+        "`encoding=\"utf-8\"`",
+        "`newline=\"\\n\"`",
+        "`mode=\"binary\"`"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Chỉ định tường minh `encoding=\"utf-8\"` giúp Windows không rơi về codepage mặc định cục bộ."
+    }
+  ],
+  "masteryGateRuleVi": "Hoàn thành độc lập `ex-p01-11-json-summary` và `ex-p01-11-safe-path-join`.",
+  "vocabularyKeys": [
+    "term-p01-context-manager"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-cs50p"
+  ],
+  "recommendedReviewActivityVi": "Viết một hàm nhận dict thí nghiệm, chuyển thành JSON giữ dấu tiếng Việt và parse ngược lại kiểm tra bằng `assert`.",
+  "diagramMermaidOrSvgNote": "Context manager lifecycle __enter__ -> body -> __exit__."
+}

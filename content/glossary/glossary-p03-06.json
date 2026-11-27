@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "term-p03-feature-vector",
+      "termEn": "Feature Vector",
+      "termVi": "Vector đặc trưng",
+      "category": "Mathematics",
+      "definitionVi": "Biểu diễn một mẫu dữ liệu (ảnh, văn bản, bảng số) thành một mảng số thực 1 chiều $\\mathbf{x} \\in \\mathbb{R}^d$, trong đó mỗi chiều tương ứng một thuộc tính đo được.",
+      "cppAnalogyVi": "Tương đương `std::array<double, D>` hoặc `std::vector<double>` nhưng hỗ trợ phép toán đại số trực tiếp qua NumPy `ndarray`.",
+      "exampleCode": "x = np.array([224.0, 0.85, 12.0])  # shape (3,)"
+    },
+    {
+      "id": "term-p03-matrix-multiplication",
+      "termEn": "Matrix Multiplication",
+      "termVi": "Phép nhân ma trận",
+      "category": "Mathematics",
+      "definitionVi": "Phép nhân $(m \\times k) @ (k \\times n) \\to (m \\times n)$ lấy tích vô hướng từng hàng ma trận trái với từng cột ma trận phải; khác hoàn toàn nhân từng phần tử `*` (Hadamard).",
+      "cppAnalogyVi": "Thay 3 vòng lặp `for (i, j, p)` trong C++ bằng một lệnh BLAS tối ưu `A @ B` trong NumPy.",
+      "exampleCode": "Y = X @ W + b  # (B, d_in) @ (d_in, d_out) -> (B, d_out)"
+    },
+    {
+      "id": "term-p03-linear-transformation",
+      "termEn": "Linear Transformation",
+      "termVi": "Phép biến đổi tuyến tính",
+      "category": "Mathematics",
+      "definitionVi": "Ánh xạ $T(\\mathbf{x}) = W\\mathbf{x}$ bảo toàn phép cộng và nhân vô hướng (xoay, co giãn, chiếu không gian), tạo thành phần cốt lõi của mọi tầng `Linear` trong mạng nơ-ron."
+    },
+    {
+      "id": "term-p03-l1-l2-norm",
+      "termEn": "L1 and L2 Norms",
+      "termVi": "Chuẩn L1 và Chuẩn L2",
+      "category": "Mathematics",
+      "definitionVi": "Chuẩn L1 ($\\|\\mathbf{x}\\|_1 = \\sum |x_i|$, khoảng cách Manhattan) đo tổng trị tuyệt đối; chuẩn L2 ($\\|\\mathbf{x}\\|_2 = \\sqrt{\\sum x_i^2}$, khoảng cách Euclid) đo độ dài hình học của vector.",
+      "exampleCode": "l1 = np.sum(np.abs(v)); l2 = np.linalg.norm(v)"
+    },
+    {
+      "id": "term-p03-matrix-rank",
+      "termEn": "Matrix Rank & Linear Independence",
+      "termVi": "Hạng ma trận & Độc lập tuyến tính",
+      "category": "Mathematics",
+      "definitionVi": "Hạng (rank) là số hàng hoặc cột độc lập tuyến tính tối đa của ma trận, cho biết số chiều thông tin thực sự không bị trùng lặp tổ hợp tuyến tính."
+    },
+    {
+      "id": "term-p03-svd",
+      "termEn": "SVD (Singular Value Decomposition)",
+      "termVi": "Phân rã giá trị kỳ dị SVD",
+      "category": "Mathematics",
+      "definitionVi": "Phân rã mọi ma trận thực $A = U\\Sigma V^T$, tách phép biến đổi thành xoay ($V^T$), co giãn theo trục trực giao ($\\Sigma$), rồi xoay ($U$). Là nền tảng của PCA, nén ma trận và LoRA."
+    },
+    {
+      "id": "term-p03-bayes-theorem",
+      "termEn": "Bayes' Theorem",
+      "termVi": "Định lý Bayes",
+      "category": "Mathematics",
+      "definitionVi": "Công thức cập nhật xác suất hậu nghiệm từ tiên nghiệm và bằng chứng quan sát: $P(H|E) = \\frac{P(E|H)P(H)}{P(E)}$. Cực kỳ quan trọng để tránh bẫy tỷ lệ nền (base-rate fallacy)."
+    },
+    {
+      "id": "term-p03-variance-covariance",
+      "termEn": "Variance & Covariance",
+      "termVi": "Phương sai & Hiệp phương sai",
+      "category": "Mathematics",
+      "definitionVi": "Phương sai $\\text{Var}(X) = \\mathbb{E}[(X-\\mu)^2]$ đo độ phân tán một biến; hiệp phương sai $\\text{Cov}(X,Y) = \\mathbb{E}[(X-\\mu_X)(Y-\\mu_Y)]$ đo mức độ hai biến cùng tăng/giảm tuyến tính."
+    },
+    {
+      "id": "term-p03-standardization",
+      "termEn": "Z-score Standardization",
+      "termVi": "Chuẩn hóa Z-score",
+      "category": "Mathematics",
+      "definitionVi": "Biến đổi đặc trưng về trung bình 0 và độ lệch chuẩn 1: $z = \\frac{x - \\mu}{\\sigma}$ (luôn kiểm tra $\\sigma > 0$ để tránh chia cho 0 với cột hằng số)."
+    },
+    {
+      "id": "term-p03-gradient",
+      "termEn": "Gradient Vector",
+      "termVi": "Vector Gradient",
+      "category": "Optimization",
+      "definitionVi": "Vector chứa tất cả đạo hàm riêng bậc một $\\nabla_\\theta L = [\\frac{\\partial L}{\\partial \\theta_1}, \\dots, \\frac{\\partial L}{\\partial \\theta_d}]^T$, luôn chỉ hướng hàm số tăng dốc nhất."
+    },
+    {
+      "id": "term-p03-chain-rule",
+      "termEn": "Chain Rule",
+      "termVi": "Quy tắc dây chuyền",
+      "category": "Optimization",
+      "definitionVi": "Quy tắc tính đạo hàm hàm hợp $\\frac{dL}{dx} = \\frac{dL}{dy}\\cdot\\frac{dy}{dx}$; là cơ chế toán học đứng sau thuật toán lan truyền ngược (Backpropagation)."
+    },
+    {
+      "id": "term-p03-learning-rate",
+      "termEn": "Learning Rate Divergence",
+      "termVi": "Tốc độ học & Hiện tượng phân kỳ",
+      "category": "Optimization",
+      "definitionVi": "Hệ số bước nhảy $\\eta$ trong Gradient Descent. Nếu $\\eta$ quá nhỏ, hội tụ chậm; nếu $\\eta$ vượt ngưỡng ổn định (ví dụ $\\eta > 1$ với $L(w)=w^2$), bước nhảy vọt quá đáy làm loss dao động và nổ thành `inf`/`NaN`."
+    },
+    {
+      "id": "term-p03-entropy-kl",
+      "termEn": "Entropy, Cross-Entropy & KL Divergence",
+      "termVi": "Entropy, Cross-Entropy & Phân kỳ KL",
+      "category": "Mathematics",
+      "definitionVi": "Entropy $H(P) = -\\sum p_i \\log p_i$ đo độ bất định của $P$; Cross-Entropy $H(P,Q) = -\\sum p_i \\log q_i$; $D_{KL}(P\\|Q) = H(P,Q) - H(P) \\ge 0$ đo mức lệch bất đối xứng khi dùng $Q$ xấp xỉ $P$."
+    },
+    {
+      "id": "term-p03-loss-function",
+      "termEn": "Loss Function (MSE, BCE, CE)",
+      "termVi": "Hàm mất mát (MSE, BCE, CE)",
+      "category": "Optimization",
+      "definitionVi": "Hàm đo sai số giữa dự đoán và nhãn thật để tối ưu hóa: MSE dùng cho hồi quy, Binary Cross-Entropy (BCE) cho phân loại nhị phân, Categorical Cross-Entropy (CE) cho đa lớp."
+    },
+    {
+      "id": "term-p03-softmax",
+      "termEn": "Numerically Stable Softmax",
+      "termVi": "Softmax ổn định số học",
+      "category": "Mathematics",
+      "definitionVi": "Hàm chuyển vector điểm thô (logits) $\\mathbf{z}$ thành phân phối xác suất: $\\text{softmax}(z_i) = \\frac{e^{z_i - m}}{\\sum_j e^{z_j - m}}$ với $m = \\max_j z_j$ để tránh tràn số `exp(1000) -> inf`."
+    },
+    {
+      "id": "term-p04-cross-validation",
+      "termEn": "Stratified K-Fold Cross-Validation",
+      "termVi": "Kiểm định chéo phân tầng K-Fold",
+      "category": "Machine Learning",
+      "definitionVi": "Chia tập huấn luyện thành $K$ phần (folds) giữ nguyên tỷ lệ các lớp ở mỗi fold; mô hình huấn luyện $K$ lần trên $K-1$ folds và đánh giá trên fold còn lại (bắt buộc bọc tiền xử lý trong `Pipeline`).",
+      "exampleCode": "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)"
+    },
+    {
+      "id": "term-p04-sklearn-pipeline",
+      "termEn": "Scikit-learn Pipeline",
+      "termVi": "Đường ống Pipeline chống rò rỉ dữ liệu",
+      "category": "Machine Learning",
+      "definitionVi": "Chuỗi tuần tự các bước biến đổi (`Scaler`, `Imputer`, `Encoder`) và mô hình cuối (`Estimator`), bảo đảm `.fit()` của mọi bước tiền xử lý chỉ chạy trên tập train (hoặc fold train của CV).",
+      "exampleCode": "pipe = Pipeline([('scaler', StandardScaler()), ('clf', LogisticRegression())])"
+    },
+    {
+      "id": "term-p04-linear-regression",
+      "termEn": "Linear Regression & R-squared",
+      "termVi": "Hồi quy tuyến tính & Hệ số xác định $R^2$",
+      "category": "Machine Learning",
+      "definitionVi": "Mô hình dự đoán giá trị liên tục $\\hat{y} = \\mathbf{w}^T\\mathbf{x} + b$ bằng cách tối thiểu hóa MSE; $R^2 = 1 - \\frac{\\sum(y_i - \\hat{y}_i)^2}{\\sum(y_i - \\bar{y})^2}$ đo phần phương sai được mô hình giải thích so với đoán trung bình."
+    },
+    {
+      "id": "term-p04-logistic-regression",
+      "termEn": "Logistic Regression & Decision Threshold",
+      "termVi": "Hồi quy Logistic & Ngưỡng quyết định",
+      "category": "Machine Learning",
+      "definitionVi": "Mô hình phân loại nhị phân đưa tổ hợp tuyến tính $z = \\mathbf{w}^T\\mathbf{x}+b$ qua hàm Sigmoid $\\sigma(z) = \\frac{1}{1+e^{-z}} \\in (0,1)$ để ước lượng $P(y=1|\\mathbf{x})$, rồi chuyển thành nhãn qua ngưỡng $\\tau$ (mặc định $0.5$, có thể chỉnh theo Precision/Recall)."
+    },
+    {
+      "id": "term-p04-kmeans-pca",
+      "termEn": "K-Means & PCA",
+      "termVi": "Phân cụm K-Means & Giảm chiều PCA",
+      "category": "Machine Learning",
+      "definitionVi": "Hai thuật toán học không giám sát: K-Means gom dữ liệu vào $K$ tâm cụm tối thiểu hóa khoảng cách L2 bình phương; PCA chiếu dữ liệu lên $k$ trục trực giao có phương sai lớn nhất (từ SVD của ma trận đã trừ trung bình trên tập train)."
+    },
+    {
+      "id": "term-p04-bias-variance",
+      "termEn": "Bias-Variance Tradeoff",
+      "termVi": "Đánh đổi Độ chệch - Phương sai",
+      "category": "Machine Learning",
+      "definitionVi": "Sai số tổng gồm Bias$^2$ (đơn giản quá mức gây Underfitting) + Variance (nhạy nhiễu mẫu train gây Overfitting) + nhiễu bất khả kháng. Mô hình phức tạp giảm Bias nhưng tăng Variance."
+    },
+    {
+      "id": "term-p04-regularization",
+      "termEn": "L1 (Lasso) & L2 (Ridge) Regularization",
+      "termVi": "Điều chuẩn L1 (Lasso) & L2 (Ridge)",
+      "category": "Machine Learning",
+      "definitionVi": "Cộng thêm thành phần phạt vào hàm mất mát: L2 ($\\lambda\\|\\mathbf{w}\\|_2^2$) ép trọng số nhỏ đều, L1 ($\\lambda\\|\\mathbf{w}\\|_1$) đẩy nhiều trọng số về đúng $0$ giúp chọn đặc trưng."
+    },
+    {
+      "id": "term-p04-accuracy-paradox",
+      "termEn": "Accuracy Paradox",
+      "termVi": "Nghịch lý Accuracy trên dữ liệu mất cân bằng",
+      "category": "Machine Learning",
+      "definitionVi": "Khi lớp thiểu số chiếm rất ít (ví dụ 1% lỗi, 99% bình thường), một mô hình vô dụng luôn đoán lớp đa số vẫn đạt Accuracy 99% nhưng Recall lớp lỗi bằng 0%."
+    },
+    {
+      "id": "term-p04-precision-recall-f1",
+      "termEn": "Precision, Recall & F1-Score",
+      "termVi": "Độ chính xác Precision, Độ phủ Recall & F1",
+      "category": "Machine Learning",
+      "definitionVi": "$\\text{Precision} = \\frac{TP}{TP + FP}$ (trong số báo dương tính, bao nhiêu % đúng); $\\text{Recall} = \\frac{TP}{TP + FN}$ (trong số dương tính thật, bắt được bao nhiêu %); $F_1 = \\frac{2PR}{P+R}$ là trung bình điều hòa."
+    },
+    {
+      "id": "term-p04-pr-roc-auc",
+      "termEn": "ROC-AUC vs PR-AUC",
+      "termVi": "Diện tích dưới đường cong ROC-AUC và PR-AUC",
+      "category": "Machine Learning",
+      "definitionVi": "ROC-AUC đo khả năng xếp hạng TPR vs FPR (có thể lạc quan quá mức khi lớp âm áp đảo); PR-AUC (Precision-Recall AUC) nhạy trực tiếp với dương tính giả trên lớp hiếm nên trung thực hơn cho dữ liệu lệch."
+    },
+    {
+      "id": "term-p04-ensemble-boosting",
+      "termEn": "Bagging (Random Forest) vs Boosting",
+      "termVi": "Học kết hợp Bagging & Gradient Boosting",
+      "category": "Machine Learning",
+      "definitionVi": "Random Forest huấn luyện nhiều cây song song trên mẫu bootstrap để giảm Variance; Gradient Boosting huấn luyện các cây tuần tự để sửa phần dư của cây trước nhằm giảm Bias."
+    },
+    {
+      "id": "term-p04-error-analysis",
+      "termEn": "Controlled Ablation & Error Analysis",
+      "termVi": "Thí nghiệm kiểm soát & Phân tích lỗi có hệ thống",
+      "category": "Machine Learning",
+      "definitionVi": "Quy trình thay đổi đúng một biến số mỗi lần thực nghiệm trên cùng tập chia và seed cố định, sau đó kiểm tra trực tiếp các mẫu sai nặng nhất theo từng phân nhóm (slice) để tìm nguyên nhân gốc."
+    },
+    {
+      "id": "term-p05-pytorch-tensor",
+      "termEn": "PyTorch Tensor & Device Placement",
+      "termVi": "Tensor PyTorch & Vị trí thiết bị (CPU/CUDA)",
+      "category": "Deep Learning",
+      "definitionVi": "Cấu trúc mảng đa chiều tương tự `ndarray` nhưng hỗ trợ chạy trên GPU CUDA và ghi vết đồ thị tính toán tự động (`requires_grad=True`). Mọi toán hạng trong cùng phép tính phải nằm trên cùng một `device` và tương thích `dtype`.",
+      "cppAnalogyVi": "Tương tự `ndarray` nhưng có thêm trường `device` (RAM vs VRAM GPU) và bộ nhớ con trỏ đồ thị đạo hàm.",
+      "exampleCode": "device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')\nx = torch.randn(4, 8, device=device)"
+    },
+    {
+      "id": "term-p05-autograd",
+      "termEn": "Autograd & Gradient Accumulation Trap",
+      "termVi": "Đạo hàm tự động Autograd & Bẫy cộng dồn Gradient",
+      "category": "Deep Learning",
+      "definitionVi": "Cơ chế ghi lại đồ thị động lúc forward và tự động tính đạo hàm khi gọi `.backward()`. PyTorch **cộng dồn** vào `.grad` mỗi lần gọi `.backward()`, nên bắt buộc gọi `optimizer.zero_grad(set_to_none=True)` ở đầu mỗi bước huấn luyện."
+    },
+    {
+      "id": "term-p05-mlp-activation",
+      "termEn": "MLP & Non-linear Activation (ReLU / GELU)",
+      "termVi": "Mạng nơ-ron đa tầng & Hàm kích hoạt phi tuyến",
+      "category": "Deep Learning",
+      "definitionVi": "Xếp chồng nhiều tầng biến đổi tuyến tính xen kẽ hàm phi tuyến như $\\text{ReLU}(z) = \\max(0, z)$ hay GELU. Nếu thiếu hàm phi tuyến, $W_2(W_1 x)$ sụp đổ thành một phép biến đổi tuyến tính đơn thuần."
+    },
+    {
+      "id": "term-p05-nn-module",
+      "termEn": "nn.Module & Logits",
+      "termVi": "Lớp cơ sở nn.Module & Đầu ra Logits",
+      "category": "Deep Learning",
+      "definitionVi": "Lớp cha chứa tham số (`nn.Parameter`) và tầng con của mọi mạng PyTorch. Trong phân loại, `forward()` nên trả về **logits thô** (chưa qua Softmax) để dùng trực tiếp với `nn.CrossEntropyLoss` ổn định số học."
+    },
+    {
+      "id": "term-p05-adamw-scheduler",
+      "termEn": "AdamW & Learning Rate Scheduler",
+      "termVi": "Bộ tối ưu AdamW & Lịch trình tốc độ học",
+      "category": "Deep Learning",
+      "definitionVi": "AdamW kết hợp Momentum + thích ứng theo từng tham số với Weight Decay tách biệt khỏi phần tử thích ứng; LR Scheduler (`CosineAnnealingLR`, `StepLR`) giảm dần learning rate cuối quá trình huấn luyện để hội tụ êm."
+    },
+    {
+      "id": "term-p05-dataloader-windows",
+      "termEn": "Dataset, DataLoader & Windows Spawn",
+      "termVi": "Dataset, DataLoader & Đa tiến trình spawn trên Windows 11",
+      "category": "Deep Learning",
+      "definitionVi": "`Dataset` định nghĩa `__len__` và `__getitem__` (nạp lười từng mẫu khỏi đĩa để không tràn 16GB RAM). Trên Windows 11 dùng `spawn`, `DataLoader(num_workers=2)` phải đặt trong `if __name__ == '__main__':`; khi debug hoặc tập nhỏ dùng `num_workers=0`."
+    },
+    {
+      "id": "term-p05-amp-fp16",
+      "termEn": "AMP (Automatic Mixed Precision fp16) & eval/no_grad",
+      "termVi": "Huấn luyện hỗn hợp fp16 (AMP) & Chế độ eval/no_grad",
+      "category": "Deep Learning",
+      "definitionVi": "`torch.amp.autocast('cuda')` + `GradScaler` chạy phép nhân ma trận/conv ở fp16 giúp giảm ~40% VRAM trên RTX 4060 8GB và tăng tốc Tensor Cores. Khi đánh giá, bắt buộc bật `model.eval()` và `with torch.no_grad():`."
+    },
+    {
+      "id": "term-p05-checkpointing",
+      "termEn": "Model Checkpointing & Gradient Accumulation",
+      "termVi": "Lưu Checkpoint & Tích lũy Gradient cho 8GB VRAM",
+      "category": "Deep Learning",
+      "definitionVi": "Lưu gói `{'epoch', 'model_state_dict', 'optimizer_state_dict', 'best_val'}` thay vì `torch.save(model)`. Gradient Accumulation chạy nhiều mini-batch nhỏ (ví dụ 8) rồi mới gọi `optimizer.step()` để đạt batch hiệu dụng lớn (32) mà không tràn 8GB VRAM."
+    },
+    {
+      "id": "term-p05-norm-dropout",
+      "termEn": "BatchNorm, LayerNorm & Dropout",
+      "termVi": "Chuẩn hóa BatchNorm/LayerNorm & Dropout",
+      "category": "Deep Learning",
+      "definitionVi": "BatchNorm chuẩn hóa theo chiều batch (phụ thuộc kích thước batch, dùng running stats khi `eval()`), LayerNorm chuẩn hóa theo chiều đặc trưng từng mẫu (chuẩn trong Transformer), Dropout tắt ngẫu nhiên tỷ lệ neuron $p$ lúc train để giảm đồng thích nghi."
+    },
+    {
+      "id": "term-p05-reproducibility",
+      "termEn": "Reproducibility Seeds & Gradient Clipping",
+      "termVi": "Tái lập kết quả (Seeds) & Cắt ngưỡng Gradient",
+      "category": "Deep Learning",
+      "definitionVi": "Cố định `random`, `numpy`, `torch.manual_seed` để thực nghiệm tái lập được; dùng `torch.nn.utils.clip_grad_norm_` cắt chuẩn L2 của gradient nhằm chặn bùng nổ gradient (exploding gradients / `NaN`)."
+    },
+    {
+      "id": "term-p06-hwc-chw",
+      "termEn": "HWC vs CHW Image Layout & RGB/BGR",
+      "termVi": "Bố cục kênh ảnh HWC vs CHW & RGB/BGR",
+      "category": "Computer Vision",
+      "definitionVi": "Ảnh đọc bằng PIL/NumPy có dạng `(H, W, C)` (`uint8` `0..255`); PyTorch `Conv2d` yêu cầu `(B, C, H, W)` (`float32` đã chuẩn hóa). Lưu ý OpenCV đọc kênh theo thứ tự `BGR`, khác `RGB` của PIL/TorchVision.",
+      "exampleCode": "img_chw = np.transpose(img_hwc, (2, 0, 1)).astype(np.float32) / 255.0"
+    },
+    {
+      "id": "term-p06-train-only-aug",
+      "termEn": "Train-Only Data Augmentation (TorchVision v2)",
+      "termVi": "Tăng cường dữ liệu chỉ trên tập Train",
+      "category": "Computer Vision",
+      "definitionVi": "Áp dụng biến đổi ngẫu nhiên (`RandomHorizontalFlip`, `RandomResizedCrop`, `ColorJitter`) **CHỈ trên tập train** để tăng tính đa dạng; tập val/test bắt buộc dùng chuỗi tiền xử lý tất định (`Resize -> CenterCrop -> Normalize`)."
+    },
+    {
+      "id": "term-p06-padding-stride",
+      "termEn": "Kernel, Padding & Stride Geometry",
+      "termVi": "Hình học Tích chập: Kernel, Padding & Stride",
+      "category": "Computer Vision",
+      "definitionVi": "Với ảnh vuông kích thước $H$, bộ lọc $K$, đệm viền $P$, bước nhảy $S$, kích thước đầu ra là $H_{\\text{out}} = \\lfloor \\frac{H + 2P - K}{S} \\rfloor + 1$. Với $K=3, S=1, P=1$ thì $H_{\\text{out}} = H$ (same padding)."
+    },
+    {
+      "id": "term-p06-pooling-rf",
+      "termEn": "Pooling & Receptive Field",
+      "termVi": "Tầng gộp (Pooling) & Vùng tiếp nhận",
+      "category": "Computer Vision",
+      "definitionVi": "`MaxPool2d`/`AvgPool2d` giảm kích thước không gian và tăng **Receptive Field** (vùng pixel gốc ảnh hưởng tới một phần tử feature map). `AdaptiveAvgPool2d((1, 1))` gộp mỗi kênh về 1 giá trị giúp CNN nhận ảnh nhiều kích thước."
+    },
+    {
+      "id": "term-p06-cnn-shape-test",
+      "termEn": "CNN Shape-Testing",
+      "termVi": "Kiểm chứng hình dạng từng tầng CNN",
+      "category": "Computer Vision",
+      "definitionVi": "Kỹ thuật truyền một tensor giả `torch.randn(B, 3, H, W)` qua từng khối `Conv -> BN -> Pool -> Head` để xác minh shape trước khi huấn luyện thật hoặc chuyển sang backbone lớn."
+    },
+    {
+      "id": "term-p06-residual-modern-cnn",
+      "termEn": "Residual Connection, Depthwise Separable & ConvNeXt",
+      "termVi": "Kết nối tắt Residual, Depthwise Conv & ConvNeXt",
+      "category": "Computer Vision",
+      "definitionVi": "ResNet dùng $y = F(x) + x$ giải quyết thoái hóa gradient ở mạng sâu; MobileNet dùng tích chập tách chiều (Depthwise + Pointwise) giảm mạnh FLOPs; ConvNeXt hiện đại hóa ResNet với kernel $7\\times 7$, LayerNorm và GELU."
+    },
+    {
+      "id": "term-p06-differential-lr",
+      "termEn": "Feature Extraction vs Differential Fine-Tuning",
+      "termVi": "Đóng băng Backbone & Fine-tuning tốc độ học phân tầng",
+      "category": "Computer Vision",
+      "definitionVi": "Giai đoạn 1 đóng băng backbone tiền huấn luyện (`requires_grad=False`) và chỉ train `head` mới; Giai đoạn 2 mở khóa các block cuối với learning rate nhỏ hơn ($10\\times$) so với head để không phá hỏng đặc trưng tổng quát."
+    },
+    {
+      "id": "term-p06-calibration-ece",
+      "termEn": "Confidence Calibration & ECE",
+      "termVi": "Hiệu chuẩn độ tự tin & Sai số ECE",
+      "category": "Computer Vision",
+      "definitionVi": "Mô hình được hiệu chuẩn tốt khi các mẫu dự đoán xác suất $p \\approx 0.8$ đúng thực tế khoảng $80\\%$. **ECE (Expected Calibration Error)** đo trung bình có trọng số độ lệch $|\\text{acc} - \\text{conf}|$ trên các khoảng xác suất."
+    },
+    {
+      "id": "term-p06-saliency-shortcut",
+      "termEn": "Input Saliency & Shortcut Learning",
+      "termVi": "Bản đồ độ nhạy Saliency & Học đường tắt",
+      "category": "Computer Vision",
+      "definitionVi": "Saliency map $\\left|\\frac{\\partial \\text{logit}_c}{\\partial x}\\right|$ cho biết vùng pixel nào ảnh hưởng mạnh nhất tới quyết định của CNN, giúp phát hiện lỗi **Shortcut Learning** (mạng nhìn vào nền/watermark thay vì vật thể)."
+    },
+    {
+      "id": "term-p06-inference-packaging",
+      "termEn": "Inference Pipeline Packaging",
+      "termVi": "Đóng gói Pipeline Suy luận & Kiểm tra Hợp đồng",
+      "category": "Computer Vision",
+      "definitionVi": "Gói triển khai an toàn phải lưu đồng bộ `model.state_dict()`, danh sách `class_names`, thông số tiền xử lý (`img_size`, `mean`, `std`), bật `model.eval()` và chạy trong `with torch.inference_mode():`."
+    }
+  ]
+}

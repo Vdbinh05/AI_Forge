@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p05-06",
+  "phaseId": "phase-05",
+  "moduleId": "mod-p05-dl-ops",
+  "titleVi": "Dataset, DataLoader & Tối ưu RAM trên Windows 11",
+  "titleEn": "Dataset, DataLoader & Windows 11 RAM Hygiene",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-dl-pytorch"
+  ],
+  "prerequisites": [
+    "lesson-p05-01"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Cài đặt đúng giao diện `torch.utils.data.Dataset` (`__len__`, `__getitem__`) theo cơ chế nạp lười (lazy loading) bảo vệ 16GB RAM.",
+    "Cấu hình `DataLoader` an toàn trên **Windows 11**: hiểu cơ chế `spawn`, `num_workers=0..2`, `if __name__ == '__main__':`, và `pin_memory`.",
+    "Phân biệt quy tắc `shuffle=True` cho `train_loader` vs `shuffle=False` cho `val_loader`/`test_loader`."
+  ],
+  "whyItMattersVi": "Trên Windows 11, nếu viết `DataLoader(..., num_workers=4)` ở top-level script mà thiếu `if __name__ == '__main__':`, Python sẽ sinh ra vô hạn tiến trình con và làm treo cứng máy 16GB RAM! Ngoài ra nạp toàn bộ tập ảnh vào một `list` trong `__init__` cũng dễ gây tràn RAM ngay lập tức.",
+  "careerRelevanceVi": "Tối ưu đường ống nạp dữ liệu (I/O bottleneck) trên máy trạm Windows/Linux là bài toán thực tế thường xuyên của kỹ sư CV.",
+  "quickRecallVi": "Ở Phase 1 (`lesson-p01-14`), bạn đã học class Python và dunder methods (`__len__`). `Dataset` chỉ là một class Python triển khai đúng 2 dunder methods `__len__` và `__getitem__`.",
+  "everydayAnalogyVi": "Nếu bạn nạp hết 50.000 ảnh vào RAM trong `__init__`, giống như mang toàn bộ 50.000 cuốn sách chất lên bàn học chật chội (16GB RAM). `Dataset` chuẩn chỉ giữ danh sách mã sách (đường dẫn file) và chỉ lấy đúng 1 cuốn khi `__getitem__(idx)` được gọi!",
+  "technicalDefinitionVi": "**Windows 11 Safe `Dataset` & `DataLoader`**:\n- `Dataset`: chỉ lưu metadata/paths trong `__init__`; đọc & decode ảnh trong `__getitem__(idx)`.\n- `DataLoader` trên Windows 11: Windows dùng `multiprocessing` kiểu `spawn` (nạp lại toàn bộ file script ở mỗi worker), nên khi `num_workers > 0` (khuyến nghị `0..2` cho 16GB RAM) **bắt buộc** đặt vòng chạy trong `if __name__ == '__main__':`. Dùng `num_workers=0` khi debug hoặc khi dữ liệu đã nằm sẵn trong RAM.",
+  "stepByStepExplanationMarkdownVi": "### 1. Quy chuẩn `DataLoader` cho Windows 11 + RTX 4060 (16GB RAM)\n- **Train**: `DataLoader(train_ds, batch_size=16, shuffle=True, num_workers=0, pin_memory=torch.cuda.is_available())`\n- **Val / Test**: `shuffle=False` (giữ thứ tự ổn định để phân tích lỗi và đối chiếu ID ảnh!), `drop_last=False` (không bỏ sót mẫu test nào).\n\n### 2. Tại sao chọn `num_workers=0..2` thay vì `8` hoặc `16`?\nMỗi worker trên Windows là một tiến trình Python riêng nhân bản bộ nhớ PyTorch (~300–600MB/worker); đặt `8` worker có thể ăn hết 5GB RAM trước khi kịp nạp ảnh!",
+  "workedExampleMarkdownVi": "Tính số batch trong 1 epoch cho `len(ds) = 10` mẫu, `batch_size = 4`:\n- `drop_last=False` (mặc định cho Val/Test): 3 batches kích thước `[4, 4, 2]`.\n- `drop_last=True` (đôi khi dùng cho Train nếu có BatchNorm với batch cuối chỉ còn 1 mẫu): 2 batches kích thước `[4, 4]`.",
+  "runnableCodeExample": {
+    "titleVi": "Tạo Custom Dataset & DataLoader an toàn Windows 11 (num_workers=0)",
+    "language": "python",
+    "code": "import torch\nfrom torch.utils.data import Dataset, DataLoader\n\nclass SyntheticFeatureDataset(Dataset):\n    def __init__(self, n_samples: int, dim: int):\n        self.n_samples = n_samples\n        self.dim = dim\n\n    def __len__(self) -> int:\n        return self.n_samples\n\n    def __getitem__(self, idx: int):\n        x = torch.full((self.dim,), float(idx))\n        y = idx % 2\n        return x, torch.tensor(y, dtype=torch.long)\n\nif __name__ == '__main__':\n    ds = SyntheticFeatureDataset(n_samples=7, dim=3)\n    loader = DataLoader(ds, batch_size=4, shuffle=False, num_workers=0)\n    shapes = [(tuple(xb.shape), tuple(yb.shape)) for xb, yb in loader]\n    print('Batches:', shapes)",
+    "lineExplanationsVi": [
+      "Dòng 4–15: `Dataset` tối giản lưu cấu hình nhẹ trong `__init__` và sinh/đọc mẫu trong `__getitem__`.",
+      "Dòng 17–21: Dùng `if __name__ == '__main__':` và `num_workers=0` (chuẩn an toàn Windows 11), `shuffle=False` cho ra 2 batch `(4, 3)` và `(3, 3)`."
+    ],
+    "expectedOutput": "Batches: [((4, 3), (4,)), ((3, 3), (3,))]"
+  },
+  "commonMisconceptionsVi": [
+    "Đặt `num_workers=8` trên Windows 11 16GB RAM sẽ chạy nhanh hơn — thực tế thường gây nghẽn `spawn`, tốn nhiều RAM và thậm chí chậm hơn `num_workers=0..2`.",
+    "Để `shuffle=True` ở `val_loader` / `test_loader` khiến không thể ánh xạ dự đoán ngược về tên file gốc khi phân tích lỗi."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeError: An attempt has been made to start a new process before the current process has finished its bootstrapping phase` trên Windows khi `num_workers > 0` mà thiếu `if __name__ == '__main__':`.",
+    "`TypeError: default_collate: batch must contain tensors...` khi `__getitem__` trả về kích thước ảnh khác nhau (quên Resize về cùng `(H, W)`)."
+  ],
+  "debuggingInstructionsVi": "Khi `DataLoader` bị treo hoặc lỗi đa tiến trình trên Windows, chuyển ngay về `num_workers=0` để cô lập xem lỗi nằm trong `__getitem__` hay ở worker multiprocessing.",
+  "guidedPracticeExerciseId": "ex-p05-06-mcq-windows",
+  "independentPracticeExerciseIds": [
+    "ex-p05-06-custom-dataset"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p05-06-1",
+      "questionVi": "Trên Windows 11 (16GB RAM), khi dùng `DataLoader(..., num_workers=2)`, yêu cầu nào là bắt buộc để tránh lỗi multiprocessing `spawn`?",
+      "optionsVi": [
+        "Bọc đoạn chạy DataLoader trong `if __name__ == '__main__':`",
+        "Đặt `shuffle=False` cho toàn bộ mọi tập dữ liệu kể cả Train",
+        "Tăng kích thước `batch_size` lên 512 để giảm số lần nạp từ ổ đĩa",
+        "Tắt GPU CUDA và ép toàn bộ tensor về bộ nhớ hệ thống RAM"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Windows dùng `spawn` để khởi tạo worker mới, nên thiếu `if __name__ == '__main__':` sẽ kích hoạt đệ quy tạo tiến trình vô hạn."
+    }
+  ],
+  "masteryGateRuleVi": "Nắm chắc quy tắc DataLoader Windows 11 (`ex-p05-06-mcq-windows`) và tự cài lớp `Dataset` chuẩn (`ex-p05-06-custom-dataset`).",
+  "vocabularyKeys": [
+    "term-p05-dataloader-windows",
+    "term-p05-pytorch-tensor"
+  ],
+  "sourceIds": [
+    "src-dl-pytorch-tutorials"
+  ],
+  "recommendedReviewActivityVi": "Kiểm tra script cá nhân xem mọi chỗ dùng `num_workers > 0` đã bọc trong `if __name__ == '__main__':` chưa.",
+  "diagramMermaidOrSvgNote": "Dataset (__getitem__ từng mẫu) -> DataLoader (gom batch, num_workers=0..2 trong __main__, pin_memory) -> GPU/CPU."
+}

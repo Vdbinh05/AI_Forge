@@ -1,22 +1,21 @@
+#!/usr/bin/env node
+/**
+ * AI Forge V2 — M3 Content Validation Suite (18 rules)
+ *
+ * Modes:
+ *   node scripts/validate-content/validate.mjs                 -> Full M3 strict check (all 125 lessons, 14 assessments, 100+ glossary, 12+ readings)
+ *   node scripts/validate-content/validate.mjs --phase02-only  -> Strict validation scoped to Phase 0-2 + shared graph/sources/career/UX before peer batches land
+ */
+
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const errors = [];
+const args = new Set(process.argv.slice(2));
+const PHASE02_ONLY = args.has('--phase02-only');
 
-function readJson(relPath) {
-  const full = path.join(ROOT, relPath);
-  if (!fs.existsSync(full)) {
-    errors.push(`Missing required file: ${relPath}`);
-    return null;
-  }
-  try {
-    return JSON.parse(fs.readFileSync(full, 'utf8'));
-  } catch (err) {
-    errors.push(`Invalid JSON in ${relPath}: ${err.message}`);
-    return null;
-  }
-}
+const errors = [];
+const warnings = [];
 
 const VALID_RUNTIMES = new Set([
   'PYODIDE_BROWSER',
@@ -25,30 +24,215 @@ const VALID_RUNTIMES = new Set([
   'LOCAL_WSL2_DOCKER',
 ]);
 
+const VALID_TRANSLATION_STATUS = new Set([
+  'ORIGINAL_ENGLISH',
+  'MACHINE_TRANSLATED',
+  'AI_TECHNICALLY_REVIEWED',
+  'VIETNAMESE_AUTHORED',
+]);
+
+const VALID_EXERCISE_LEVELS = new Set(['L1', 'L2', 'L3', 'L4', 'L5']);
+const VALID_EXERCISE_MODALITIES = new Set([
+  'MCQ',
+  'PREDICT_OUTPUT',
+  'FILL_BLANK',
+  'DEBUG_REPAIR',
+  'COLD_START',
+]);
+const CODING_MODALITIES = new Set(['FILL_BLANK', 'DEBUG_REPAIR', 'COLD_START']);
+const CHOICE_MODALITIES = new Set(['MCQ', 'PREDICT_OUTPUT']);
+
+const VALID_ASSESSMENT_TYPES = new Set([
+  'SINGLE_CHOICE',
+  'MULTI_SELECT',
+  'NUMERIC',
+  'RUBRIC_SELF_REVIEW',
+  'CODE_DEBUG',
+]);
+
+const KNOWN_APP_ROUTES = new Set([
+  '/',
+  '/onboarding',
+  '/roadmap',
+  '/learn',
+  '/practice',
+  '/assessments',
+  '/projects',
+  '/labs',
+  '/english',
+  '/career',
+  '/notes',
+  '/resources',
+  '/settings',
+]);
+
+const PLACEHOLDER_PATTERNS = [
+  /\bTODO\b/,
+  /\bTBD\b/,
+  /\bFIXME\b/i,
+  /\blorem ipsum\b/i,
+  /\bnội dung mẫu\b/i,
+  /\bcoming soon\b/i,
+  /\[\s*insert\s+[^\]]+\]/i,
+];
+
+const CHOICE_SPOILER_RE =
+  /(?:(?:đáp án|phương án|lựa chọn)\s*(?:đầu tiên|cuối cùng|thứ\s*\d+|\d+)|chọn\s*(?:đáp án|phương án|lựa chọn)\s*(?:đầu tiên|cuối cùng|thứ\s*\d+|\d+)|chọn\s+(?:đầu tiên|cuối cùng|thứ\s*\d+|\d+\s*(?:[.,)]|$)))/i;
+
+const singleChoiceBanks = {
+  exercisesByFile: new Map(),
+  exercisesAll: [],
+  quizChecksAll: [],
+  quizChecksPhase02: [],
+  assessmentsByFile: new Map(),
+  assessmentsAll: [],
+  readingsAll: [],
+};
+
+function recordChoiceIndex(bucket, idx) {
+  if (typeof idx === 'number' && idx >= 0) bucket.push(idx);
+}
+
+function checkIndexBias(indices, label) {
+  if (!Array.isArray(indices) || indices.length < 10) return;
+  const counts = new Map();
+  for (const idx of indices) counts.set(idx, (counts.get(idx) ?? 0) + 1);
+  for (const [idx, count] of counts.entries()) {
+    const ratio = count / indices.length;
+    if (ratio > 0.45) {
+      err(
+        `Option-index bias in ${label}: ${(ratio * 100).toFixed(1)}% (${count}/${indices.length}) correct answers at index ${idx} (max allowed 45%).`,
+      );
+    }
+  }
+}
+
+function checkKatexAsciiText(text, contextPath) {
+  if (typeof text !== 'string' || !text.includes('\\text{')) return;
+  const matches = text.match(/\\text\{[^}]*\}/g) ?? [];
+  for (const m of matches) {
+    if (/[^\x00-\x7F]/.test(m)) {
+      err(`KaTeX non-ASCII symbol inside \\text{...} (${m}) in ${contextPath}`);
+    }
+  }
+}
+
+function err(msg) {
+  errors.push(msg);
+}
+
+function warn(msg) {
+  warnings.push(msg);
+}
+
+function readJson(relPath, required = true) {
+  const full = path.join(ROOT, relPath);
+  if (!fs.existsSync(full)) {
+    if (required) err(`Missing required file: ${relPath}`);
+    return null;
+  }
+  try {
+    return JSON.parse(fs.readFileSync(full, 'utf8'));
+  } catch (e) {
+    err(`Invalid JSON in ${relPath}: ${e.message}`);
+    return null;
+  }
+}
+
+function scanPlaceholders(value, contextPath) {
+  if (typeof value === 'string') {
+    for (const pat of PLACEHOLDER_PATTERNS) {
+      if (pat.test(value)) {
+        err(`Forbidden placeholder/stub pattern (${pat}) found in ${contextPath}`);
+      }
+    }
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, idx) => scanPlaceholders(item, `${contextPath}[${idx}]`));
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const [k, v] of Object.entries(value)) {
+      scanPlaceholders(v, `${contextPath}.${k}`);
+    }
+  }
+}
+
+function checkInternalLinks(markdown, contextPath, validLessonIds, validExerciseIds) {
+  if (typeof markdown !== 'string' || !markdown.includes('](/')) return;
+  const linkRegex = /\[[^\]]+\]\((\/[^)\s]+)\)/g;
+  let match;
+  while ((match = linkRegex.exec(markdown)) !== null) {
+    const rawHref = match[1].split('#')[0].split('?')[0];
+    if (KNOWN_APP_ROUTES.has(rawHref)) continue;
+    if (rawHref.startsWith('/learn/')) {
+      const lid = rawHref.slice('/learn/'.length);
+      if (!validLessonIds.has(lid)) {
+        err(`Broken internal lesson link ${match[1]} in ${contextPath}`);
+      }
+      continue;
+    }
+    if (rawHref.startsWith('/practice/')) {
+      const exId = rawHref.slice('/practice/'.length);
+      if (validExerciseIds.size > 0 && !validExerciseIds.has(exId)) {
+        err(`Broken internal exercise link ${match[1]} in ${contextPath}`);
+      }
+      continue;
+    }
+    if (rawHref.startsWith('/assessments/') || rawHref.startsWith('/projects/')) {
+      continue;
+    }
+    err(`Unknown internal app link ${match[1]} in ${contextPath}`);
+  }
+}
+
+function sameStringSet(a = [], b = []) {
+  if (a.length !== b.length) return false;
+  const sb = new Set(b);
+  return a.every((x) => sb.has(x));
+}
+
+// --- Rule 1 & 3: CURRICULUM_GRAPH.json integrity + DAG cycle detection ---
 const graph = readJson('content/curriculum/CURRICULUM_GRAPH.json');
+const graphLessonsMap = new Map();
+const graphAssessmentsMap = new Map();
+const graphProjectsMap = new Map();
+const graphSkillsSet = new Set();
+const graphModulesMap = new Map();
+
 if (graph) {
-  const allNodes = [
-    ...(graph.nodes ?? []),
-    ...(graph.assessments ?? []),
-    ...(graph.projects ?? []),
-  ];
-  const nodeIds = new Set(allNodes.map((n) => n.id));
-  if (nodeIds.size !== allNodes.length) {
-    errors.push('Duplicate entity IDs found in CURRICULUM_GRAPH.json');
+  const lessons = graph.nodes ?? [];
+  const assessments = graph.assessments ?? [];
+  const projects = graph.projects ?? [];
+  const allNodes = [...lessons, ...assessments, ...projects];
+
+  for (const s of graph.skills ?? []) graphSkillsSet.add(s.id);
+  for (const m of graph.modules ?? []) graphModulesMap.set(m.id, m);
+
+  const seenIds = new Set();
+  for (const n of allNodes) {
+    if (seenIds.has(n.id)) {
+      err(`Duplicate entity ID in CURRICULUM_GRAPH.json: ${n.id}`);
+    }
+    seenIds.add(n.id);
   }
 
-  for (const l of graph.nodes ?? []) {
+  for (const l of lessons) {
+    graphLessonsMap.set(l.id, l);
     if (!VALID_RUNTIMES.has(l.executionRuntime)) {
-      errors.push(`Invalid executionRuntime on lesson ${l.id}: ${l.executionRuntime}`);
+      err(`Invalid executionRuntime on graph lesson ${l.id}: ${l.executionRuntime}`);
     }
   }
-  for (const p of graph.projects ?? []) {
+  for (const a of assessments) graphAssessmentsMap.set(a.id, a);
+  for (const p of projects) {
+    graphProjectsMap.set(p.id, p);
     if (!VALID_RUNTIMES.has(p.executionRuntime)) {
-      errors.push(`Invalid executionRuntime on project ${p.id}: ${p.executionRuntime}`);
+      err(`Invalid executionRuntime on project ${p.id}: ${p.executionRuntime}`);
     }
   }
 
-  // Acyclic DAG topological verification
+  // Acyclic DAG topological verification across all nodes
   const inDegree = new Map();
   const adj = new Map();
   for (const n of allNodes) {
@@ -57,8 +241,8 @@ if (graph) {
   }
   for (const n of allNodes) {
     for (const prereq of n.prerequisites ?? []) {
-      if (!nodeIds.has(prereq)) {
-        errors.push(`Missing prerequisite node ${prereq} referenced by ${n.id}`);
+      if (!seenIds.has(prereq)) {
+        err(`Missing prerequisite node ${prereq} referenced by ${n.id}`);
         continue;
       }
       adj.get(prereq).push(n.id);
@@ -80,101 +264,639 @@ if (graph) {
     }
   }
   if (visited !== allNodes.length) {
-    errors.push(`Cycle detected in CURRICULUM_GRAPH.json prerequisites (${visited}/${allNodes.length} visited)`);
+    err(`Cycle detected in CURRICULUM_GRAPH.json prerequisites (${visited}/${allNodes.length} visited)`);
   }
 }
 
+// --- Rule 12 (from checklist): WEEKLY_PLAN.json <= 420m/wk & reviewMinutes >= 25 ---
 const weekly = readJson('content/curriculum/WEEKLY_PLAN.json');
 if (weekly) {
   for (const w of weekly.weeks ?? []) {
     const sum = (w.activities ?? []).reduce((a, b) => a + b.minutes, 0);
     if (sum > 420) {
-      errors.push(`Week ${w.week} exceeds 420 minutes/week: ${sum}m`);
+      err(`Week ${w.week} exceeds 420 minutes/week budget: ${sum}m`);
     }
     if ((w.reviewMinutes ?? 0) < 25) {
-      errors.push(`Week ${w.week} reviewMinutes < 25: ${w.reviewMinutes}`);
+      err(`Week ${w.week} reviewMinutes < 25: ${w.reviewMinutes}`);
     }
-  }
-}
-
-const sources = readJson('content/resources/SOURCE_CATALOG.json');
-if (sources) {
-  if (!Array.isArray(sources.sources) || sources.sources.length < 30) {
-    errors.push('SOURCE_CATALOG.json has fewer than 30 entries');
-  }
-}
-
-const glossary = readJson('content/glossary/GLOSSARY.json');
-if (glossary && (!Array.isArray(glossary.entries) || glossary.entries.length < 20)) {
-  errors.push('GLOSSARY.json must have at least 20 bilingual entries');
-}
-
-const exercisesFile = readJson('content/exercises/phase-01-vertical.json');
-if (exercisesFile) {
-  for (const ex of exercisesFile.exercises ?? []) {
-    if (!Array.isArray(ex.hints) || ex.hints.length !== 6) {
-      errors.push(`Exercise ${ex.id} must have exactly 6 hint levels`);
+    for (const lid of w.lessonIds ?? []) {
+      if (!graphLessonsMap.has(lid)) {
+        err(`WEEKLY_PLAN.json week ${w.week} references unknown lessonId ${lid}`);
+      }
     }
-    if (!ex.referenceSolution) {
-      errors.push(`Exercise ${ex.id} missing referenceSolution`);
-    }
-  }
-}
-
-const lessonFiles = [
-  'content/lessons/phase-00/lesson-p00-01.json',
-  'content/lessons/phase-01/lesson-p01-01.json',
-  'content/lessons/phase-01/lesson-p01-02.json',
-  'content/lessons/phase-01/lesson-p01-03.json',
-];
-for (const lf of lessonFiles) {
-  const lesson = readJson(lf);
-  if (lesson) {
-    const requiredKeys = [
-      'id',
-      'titleVi',
-      'learningObjectivesVi',
-      'whyItMattersVi',
-      'careerRelevanceVi',
-      'quickRecallVi',
-      'everydayAnalogyVi',
-      'technicalDefinitionVi',
-      'stepByStepExplanationMarkdownVi',
-      'workedExampleMarkdownVi',
-      'runnableCodeExample',
-      'commonMisconceptionsVi',
-      'commonErrorsVi',
-      'debuggingInstructionsVi',
-      'guidedPracticeExerciseId',
-      'independentPracticeExerciseIds',
-      'quizChecks',
-      'masteryGateRuleVi',
-      'vocabularyKeys',
-      'sourceIds',
-      'recommendedReviewActivityVi',
-    ];
-    for (const k of requiredKeys) {
-      if (!lesson[k]) {
-        errors.push(`Lesson ${lf} missing required field: ${k}`);
+    for (const gid of w.gateIds ?? []) {
+      if (!graphAssessmentsMap.has(gid) && !graphProjectsMap.has(gid)) {
+        err(`WEEKLY_PLAN.json week ${w.week} references unknown gateId ${gid}`);
       }
     }
   }
 }
 
-const assessmentsFile = readJson('content/assessments/ASSESSMENTS.json');
-if (assessmentsFile) {
-  const ids = new Set((assessmentsFile.assessments ?? []).map((a) => a.id));
-  if (!ids.has('assess-diag-00') || !ids.has('assess-p01-mastery')) {
-    errors.push('ASSESSMENTS.json missing assess-diag-00 or assess-p01-mastery');
+// --- Rule 7: SOURCE_CATALOG.json ---
+const sourcesJson = readJson('content/resources/SOURCE_CATALOG.json');
+const validSourceIds = new Set();
+if (sourcesJson) {
+  if (!Array.isArray(sourcesJson.sources) || sourcesJson.sources.length < 30) {
+    err('SOURCE_CATALOG.json has fewer than 30 entries');
+  }
+  for (const s of sourcesJson.sources ?? []) {
+    if (validSourceIds.has(s.id)) err(`Duplicate source ID in SOURCE_CATALOG.json: ${s.id}`);
+    validSourceIds.add(s.id);
+    if (s.httpStatus !== 200) {
+      err(`Source ${s.id} does not have httpStatus === 200 (got ${s.httpStatus})`);
+    }
   }
 }
 
+// --- Rule 13: CAREER_SKILL_MATRIX.json cross-references ---
+const career = readJson('content/career/CAREER_SKILL_MATRIX.json');
+if (career && graph) {
+  for (const track of career.tracks ?? []) {
+    for (const req of track.requirements ?? []) {
+      for (const sid of req.skillIds ?? []) {
+        if (!graphSkillsSet.has(sid)) {
+          err(`CAREER_SKILL_MATRIX.json ${req.id} references unknown skillId ${sid}`);
+        }
+      }
+      for (const lid of req.lessonIds ?? []) {
+        if (!graphLessonsMap.has(lid)) {
+          err(`CAREER_SKILL_MATRIX.json ${req.id} references unknown lessonId ${lid}`);
+        }
+      }
+      for (const aid of req.assessmentIds ?? []) {
+        if (!graphAssessmentsMap.has(aid)) {
+          err(`CAREER_SKILL_MATRIX.json ${req.id} references unknown assessmentId ${aid}`);
+        }
+      }
+      for (const pid of req.projectIds ?? []) {
+        if (!graphProjectsMap.has(pid)) {
+          err(`CAREER_SKILL_MATRIX.json ${req.id} references unknown projectId ${pid}`);
+        }
+      }
+    }
+  }
+}
+
+// --- Rule 8: Combined Glossary entries ---
+const glossaryDir = path.join(ROOT, 'content', 'glossary');
+const glossaryTermsMap = new Map();
+if (!fs.existsSync(glossaryDir)) {
+  err('Missing content/glossary/ directory');
+} else {
+  const gFiles = fs.readdirSync(glossaryDir).filter((f) => f.endsWith('.json')).sort();
+  if (gFiles.length === 0) err('No JSON files in content/glossary/');
+  for (const gf of gFiles) {
+    const parsed = readJson(path.join('content/glossary', gf));
+    if (!parsed || !Array.isArray(parsed.entries)) {
+      err(`Glossary file content/glossary/${gf} missing entries array`);
+      continue;
+    }
+    for (const entry of parsed.entries) {
+      if (!entry.id || !entry.termEn || !entry.termVi || !entry.category || !entry.definitionVi) {
+        err(`Glossary entry incomplete in ${gf}: ${entry?.id ?? 'unknown'}`);
+        continue;
+      }
+      if (glossaryTermsMap.has(entry.id)) {
+        err(`Duplicate glossary term ID ${entry.id} in content/glossary/${gf}`);
+      }
+      glossaryTermsMap.set(entry.id, entry);
+      scanPlaceholders(entry, `content/glossary/${gf}#${entry.id}`);
+    }
+  }
+}
+const minGlossary = PHASE02_ONLY ? 40 : 100;
+if (glossaryTermsMap.size < minGlossary) {
+  err(
+    `Combined glossary count is ${glossaryTermsMap.size}, expected at least ${minGlossary} entries${PHASE02_ONLY ? ' (phase02-only mode)' : ''}.`,
+  );
+}
+
+// --- Rule 9 & 10: Exercises discovery & strict validation ---
+const exercisesDir = path.join(ROOT, 'content', 'exercises');
+const exercisesMap = new Map();
+const exercisesByLesson = new Map();
+if (!fs.existsSync(exercisesDir)) {
+  err('Missing content/exercises/ directory');
+} else {
+  const exFiles = fs.readdirSync(exercisesDir).filter((f) => f.endsWith('.json')).sort();
+  if (exFiles.length === 0) err('No exercise JSON files in content/exercises/');
+  for (const ef of exFiles) {
+    const rel = path.join('content/exercises', ef);
+    const parsed = readJson(rel);
+    if (!parsed || !Array.isArray(parsed.exercises)) {
+      err(`${rel} missing exercises array`);
+      continue;
+    }
+    for (const ex of parsed.exercises) {
+      if (!ex?.id) {
+        err(`Exercise missing id in ${rel}`);
+        continue;
+      }
+      if (exercisesMap.has(ex.id)) {
+        err(`Duplicate exercise ID ${ex.id} across exercise files (seen again in ${ef})`);
+        continue;
+      }
+      exercisesMap.set(ex.id, ex);
+      if (!exercisesByLesson.has(ex.lessonId)) exercisesByLesson.set(ex.lessonId, []);
+      exercisesByLesson.get(ex.lessonId).push(ex.id);
+
+      if (!graphLessonsMap.has(ex.lessonId)) {
+        err(`Exercise ${ex.id} (${ef}) references unknown lessonId ${ex.lessonId}`);
+      }
+      if (!Array.isArray(ex.skillIds) || ex.skillIds.length === 0) {
+        err(`Exercise ${ex.id} missing skillIds`);
+      } else {
+        for (const sid of ex.skillIds) {
+          if (!graphSkillsSet.has(sid)) {
+            err(`Exercise ${ex.id} references unknown skillId ${sid}`);
+          }
+        }
+      }
+      if (!VALID_EXERCISE_LEVELS.has(ex.level)) {
+        err(`Exercise ${ex.id} invalid level ${ex.level}`);
+      }
+      if (!VALID_EXERCISE_MODALITIES.has(ex.modality)) {
+        err(`Exercise ${ex.id} invalid modality ${ex.modality}`);
+      }
+      if (!VALID_RUNTIMES.has(ex.executionRuntime)) {
+        err(`Exercise ${ex.id} invalid executionRuntime ${ex.executionRuntime}`);
+      }
+      if (!ex.titleVi || !ex.promptMarkdownVi || !ex.referenceSolution || !ex.explanationVi) {
+        err(`Exercise ${ex.id} missing required text/solution fields`);
+      }
+      if (!Array.isArray(ex.hints) || ex.hints.length !== 6) {
+        err(`Exercise ${ex.id} must have exactly 6 hint levels (got ${ex.hints?.length ?? 0})`);
+      } else {
+        const isPhase02Ex = ef === 'phase-00-02.json' || ef === 'phase-01-vertical.json';
+        const uniqueHints = new Set();
+        ex.hints.forEach((h, idx) => {
+          if (h.level !== idx + 1 || !h.labelVi || !h.contentVi) {
+            err(`Exercise ${ex.id} hint[${idx}] invalid level/labelVi/contentVi`);
+          } else if (!PHASE02_ONLY || isPhase02Ex) {
+            const normHint = String(h.contentVi).trim();
+            uniqueHints.add(normHint);
+            const maxSpoilerIdx = CHOICE_MODALITIES.has(ex.modality) ? 4 : 3;
+            if (idx <= maxSpoilerIdx && CHOICE_SPOILER_RE.test(normHint)) {
+              err(`Exercise ${ex.id} hint L${idx + 1} leaks option index (${normHint})`);
+            }
+          }
+        });
+        if ((!PHASE02_ONLY || isPhase02Ex) && uniqueHints.size !== 6) {
+          err(`Exercise ${ex.id} has duplicate hints (${uniqueHints.size}/6 unique)`);
+        }
+      }
+      if (ex.negativeMutants !== undefined) {
+        if (
+          !Array.isArray(ex.negativeMutants) ||
+          ex.negativeMutants.some((m) => typeof m !== 'string' || m.trim().length === 0)
+        ) {
+          err(`Exercise ${ex.id} negativeMutants must be an array of non-empty strings`);
+        }
+      }
+      if (CODING_MODALITIES.has(ex.modality)) {
+        if (!Array.isArray(ex.testCases) || ex.testCases.length < 1) {
+          err(`Coding exercise ${ex.id} (${ex.modality}) must define at least 1 testCase`);
+        }
+        if (typeof ex.starterCode !== 'string' || ex.starterCode.trim().length === 0) {
+          err(`Coding exercise ${ex.id} (${ex.modality}) must provide non-empty starterCode`);
+        } else if (ex.starterCode.trim() === ex.referenceSolution.trim()) {
+          err(`Coding exercise ${ex.id} has identical starterCode and referenceSolution (no work left for learner)`);
+        }
+      }
+      if (CHOICE_MODALITIES.has(ex.modality)) {
+        if (!Array.isArray(ex.optionsVi) || ex.optionsVi.length < 2) {
+          err(`Choice exercise ${ex.id} (${ex.modality}) must provide >= 2 optionsVi`);
+        } else if (
+          typeof ex.correctOptionIndex !== 'number' ||
+          ex.correctOptionIndex < 0 ||
+          ex.correctOptionIndex >= ex.optionsVi.length
+        ) {
+          err(`Choice exercise ${ex.id} invalid correctOptionIndex ${ex.correctOptionIndex}`);
+        } else {
+          if (!singleChoiceBanks.exercisesByFile.has(ef)) {
+            singleChoiceBanks.exercisesByFile.set(ef, []);
+          }
+          recordChoiceIndex(singleChoiceBanks.exercisesByFile.get(ef), ex.correctOptionIndex);
+          recordChoiceIndex(singleChoiceBanks.exercisesAll, ex.correctOptionIndex);
+        }
+      }
+      scanPlaceholders(ex, `${rel}#${ex.id}`);
+    }
+  }
+}
+
+// --- Rule 1, 2, 4, 5, 6, 7, 8, 9: Lessons discovery & 27-point validation ---
+const lessonsRoot = path.join(ROOT, 'content', 'lessons');
+const authoredLessons = new Map();
+const validLessonIds = new Set(graphLessonsMap.keys());
+const validExerciseIds = new Set(exercisesMap.keys());
+
+if (!fs.existsSync(lessonsRoot)) {
+  err('Missing content/lessons/ directory');
+} else {
+  for (const sub of fs.readdirSync(lessonsRoot, { withFileTypes: true })) {
+    if (!sub.isDirectory()) continue;
+    const subDir = path.join(lessonsRoot, sub.name);
+    for (const file of fs.readdirSync(subDir).filter((f) => f.endsWith('.json')).sort()) {
+      const rel = path.join('content/lessons', sub.name, file);
+      const lesson = readJson(rel);
+      if (!lesson) continue;
+      if (!lesson.id) {
+        err(`Lesson file ${rel} missing id`);
+        continue;
+      }
+      if (authoredLessons.has(lesson.id)) {
+        err(`Duplicate lesson ID ${lesson.id} found in ${rel}`);
+        continue;
+      }
+      authoredLessons.set(lesson.id, { rel, lesson });
+    }
+  }
+}
+
+// Check coverage vs CURRICULUM_GRAPH.json
+if (PHASE02_ONLY) {
+  for (const [id, gNode] of graphLessonsMap.entries()) {
+    if (['phase-00', 'phase-01', 'phase-02'].includes(gNode.phaseId) && !authoredLessons.has(id)) {
+      err(`Phase 0-2 lesson missing on disk: ${id} (${gNode.phaseId})`);
+    }
+  }
+} else {
+  for (const id of graphLessonsMap.keys()) {
+    if (!authoredLessons.has(id)) {
+      err(`Lesson missing on disk (required in full M3 check): ${id}`);
+    }
+  }
+}
+for (const [id, entry] of authoredLessons.entries()) {
+  if (!graphLessonsMap.has(id)) {
+    err(`Authored lesson ${id} (${entry.rel}) is not declared in CURRICULUM_GRAPH.json`);
+  }
+}
+
+const REQUIRED_LESSON_STRING_FIELDS = [
+  'id',
+  'phaseId',
+  'moduleId',
+  'titleVi',
+  'titleEn',
+  'translationStatus',
+  'whyItMattersVi',
+  'careerRelevanceVi',
+  'quickRecallVi',
+  'everydayAnalogyVi',
+  'technicalDefinitionVi',
+  'stepByStepExplanationMarkdownVi',
+  'workedExampleMarkdownVi',
+  'debuggingInstructionsVi',
+  'guidedPracticeExerciseId',
+  'masteryGateRuleVi',
+  'recommendedReviewActivityVi',
+];
+
+const REQUIRED_LESSON_ARRAY_FIELDS = [
+  'skillIds',
+  'learningObjectivesVi',
+  'commonMisconceptionsVi',
+  'commonErrorsVi',
+  'independentPracticeExerciseIds',
+  'quizChecks',
+  'vocabularyKeys',
+  'sourceIds',
+];
+
+for (const [id, { rel, lesson }] of authoredLessons.entries()) {
+  const gNode = graphLessonsMap.get(id);
+
+  for (const field of REQUIRED_LESSON_STRING_FIELDS) {
+    if (typeof lesson[field] !== 'string' || lesson[field].trim().length === 0) {
+      err(`Lesson ${rel} missing or empty string field: ${field}`);
+    }
+  }
+  for (const field of REQUIRED_LESSON_ARRAY_FIELDS) {
+    if (!Array.isArray(lesson[field]) || lesson[field].length === 0) {
+      err(`Lesson ${rel} missing or empty array field: ${field}`);
+    }
+  }
+  if (!Array.isArray(lesson.prerequisites)) {
+    err(`Lesson ${rel} prerequisites must be an array`);
+  }
+  if (typeof lesson.estMinutes !== 'number' || lesson.estMinutes <= 0) {
+    err(`Lesson ${rel} estMinutes must be positive number`);
+  }
+  if (!VALID_RUNTIMES.has(lesson.executionRuntime)) {
+    err(`Lesson ${rel} invalid executionRuntime ${lesson.executionRuntime}`);
+  }
+
+  // Rule 5: Honest translationStatus
+  if (lesson.translationStatus === 'HUMAN_REVIEWED') {
+    err(`Lesson ${rel} falsely claims HUMAN_REVIEWED without verified human sign-off`);
+  } else if (!VALID_TRANSLATION_STATUS.has(lesson.translationStatus)) {
+    err(`Lesson ${rel} invalid translationStatus: ${lesson.translationStatus}`);
+  }
+
+  // Rule 2: Metadata parity with CURRICULUM_GRAPH.json
+  if (gNode) {
+    if (lesson.phaseId !== gNode.phaseId) {
+      err(`Lesson ${rel} phaseId (${lesson.phaseId}) != CURRICULUM_GRAPH (${gNode.phaseId})`);
+    }
+    if (lesson.moduleId !== gNode.moduleId) {
+      err(`Lesson ${rel} moduleId (${lesson.moduleId}) != CURRICULUM_GRAPH (${gNode.moduleId})`);
+    }
+    if (lesson.titleVi !== gNode.titleVi) {
+      err(`Lesson ${rel} titleVi mismatch with CURRICULUM_GRAPH`);
+    }
+    if (lesson.titleEn !== gNode.titleEn) {
+      err(`Lesson ${rel} titleEn mismatch with CURRICULUM_GRAPH`);
+    }
+    if (lesson.estMinutes !== gNode.estMinutes) {
+      err(`Lesson ${rel} estMinutes (${lesson.estMinutes}) != CURRICULUM_GRAPH (${gNode.estMinutes})`);
+    }
+    if (lesson.executionRuntime !== gNode.executionRuntime) {
+      err(`Lesson ${rel} executionRuntime (${lesson.executionRuntime}) != CURRICULUM_GRAPH (${gNode.executionRuntime})`);
+    }
+    if (!sameStringSet(lesson.skillIds ?? [], gNode.skillIds ?? [])) {
+      err(`Lesson ${rel} skillIds mismatch with CURRICULUM_GRAPH`);
+    }
+    if (!sameStringSet(lesson.prerequisites ?? [], gNode.prerequisites ?? [])) {
+      err(`Lesson ${rel} prerequisites mismatch with CURRICULUM_GRAPH`);
+    }
+  }
+
+  // runnableCodeExample checks
+  const rce = lesson.runnableCodeExample;
+  if (!rce || typeof rce !== 'object') {
+    err(`Lesson ${rel} missing runnableCodeExample`);
+  } else {
+    if (!rce.titleVi || !rce.language || !rce.code) {
+      err(`Lesson ${rel} runnableCodeExample missing titleVi/language/code`);
+    }
+    if (!Array.isArray(rce.lineExplanationsVi) || rce.lineExplanationsVi.length === 0) {
+      err(`Lesson ${rel} runnableCodeExample missing lineExplanationsVi`);
+    }
+    if (typeof rce.expectedOutput !== 'string') {
+      err(`Lesson ${rel} runnableCodeExample.expectedOutput must be string`);
+    }
+  }
+
+  // quizChecks checks
+  if (Array.isArray(lesson.quizChecks)) {
+    const qcIds = new Set();
+    for (const qc of lesson.quizChecks) {
+      if (!qc.id || !qc.questionVi || !Array.isArray(qc.optionsVi) || qc.optionsVi.length < 2 || !qc.explanationVi) {
+        err(`Lesson ${rel} quizCheck invalid: ${qc?.id ?? 'unknown'}`);
+      } else if (
+        typeof qc.correctIndex !== 'number' ||
+        qc.correctIndex < 0 ||
+        qc.correctIndex >= qc.optionsVi.length
+      ) {
+        err(`Lesson ${rel} quizCheck ${qc.id} has out-of-range correctIndex ${qc.correctIndex}`);
+      } else {
+        recordChoiceIndex(singleChoiceBanks.quizChecksAll, qc.correctIndex);
+        if (['phase-00', 'phase-01', 'phase-02'].includes(lesson.phaseId)) {
+          recordChoiceIndex(singleChoiceBanks.quizChecksPhase02, qc.correctIndex);
+        }
+      }
+      if (qc?.id) {
+        if (qcIds.has(qc.id)) err(`Lesson ${rel} duplicate quizCheck id ${qc.id}`);
+        qcIds.add(qc.id);
+      }
+    }
+  }
+
+  // sourceIds & vocabularyKeys cross-checks
+  for (const sid of lesson.sourceIds ?? []) {
+    if (!validSourceIds.has(sid)) {
+      err(`Lesson ${rel} references unknown sourceId ${sid}`);
+    }
+  }
+  for (const vk of lesson.vocabularyKeys ?? []) {
+    if (!glossaryTermsMap.has(vk)) {
+      // Allow peer phase glossary checks to report cleanly when --phase02-only isn't active
+      const isPhase02 = ['phase-00', 'phase-01', 'phase-02'].includes(lesson.phaseId);
+      if (!PHASE02_ONLY || isPhase02) {
+        err(`Lesson ${rel} references unknown vocabularyKey ${vk} (missing across content/glossary/*.json)`);
+      }
+    }
+  }
+
+  // Exercise references from lesson
+  if (lesson.guidedPracticeExerciseId) {
+    const ex = exercisesMap.get(lesson.guidedPracticeExerciseId);
+    if (!ex) {
+      err(`Lesson ${rel} guidedPracticeExerciseId ${lesson.guidedPracticeExerciseId} does not exist`);
+    } else if (ex.lessonId !== lesson.id) {
+      err(`Lesson ${rel} guidedPracticeExerciseId ${ex.id} belongs to ${ex.lessonId}, expected ${lesson.id}`);
+    }
+  }
+  for (const exId of lesson.independentPracticeExerciseIds ?? []) {
+    if (exId === lesson.guidedPracticeExerciseId) {
+      err(`Lesson ${rel} repeats ${exId} in both guided and independent exercise lists`);
+    }
+    const ex = exercisesMap.get(exId);
+    if (!ex) {
+      err(`Lesson ${rel} independentPracticeExerciseId ${exId} does not exist`);
+    } else if (ex.lessonId !== lesson.id) {
+      err(`Lesson ${rel} independentPracticeExerciseId ${ex.id} belongs to ${ex.lessonId}, expected ${lesson.id}`);
+    }
+  }
+
+  checkInternalLinks(lesson.stepByStepExplanationMarkdownVi, `${rel}.stepByStep`, validLessonIds, validExerciseIds);
+  checkInternalLinks(lesson.workedExampleMarkdownVi, `${rel}.workedExample`, validLessonIds, validExerciseIds);
+  if (!PHASE02_ONLY || ['phase-00', 'phase-01', 'phase-02'].includes(lesson.phaseId)) {
+    checkKatexAsciiText(lesson.technicalDefinitionVi, `${rel}.technicalDefinitionVi`);
+    checkKatexAsciiText(lesson.stepByStepExplanationMarkdownVi, `${rel}.stepByStep`);
+    checkKatexAsciiText(lesson.workedExampleMarkdownVi, `${rel}.workedExample`);
+  }
+  scanPlaceholders(lesson, rel);
+}
+
+// Also check internal links in exercises
+for (const [exId, ex] of exercisesMap.entries()) {
+  checkInternalLinks(ex.promptMarkdownVi, `exercise#${exId}.prompt`, validLessonIds, validExerciseIds);
+}
+
+// --- Rule 10 (assessments): Discover all content/assessments/*.json ---
+const assessDir = path.join(ROOT, 'content', 'assessments');
+const assessmentsMap = new Map();
+if (!fs.existsSync(assessDir)) {
+  err('Missing content/assessments/ directory');
+} else {
+  const aFiles = fs.readdirSync(assessDir).filter((f) => f.endsWith('.json')).sort((a, b) => {
+    if (a === 'ASSESSMENTS.json') return -1;
+    if (b === 'ASSESSMENTS.json') return 1;
+    return a.localeCompare(b);
+  });
+  for (const af of aFiles) {
+    const rel = path.join('content/assessments', af);
+    const parsed = readJson(rel);
+    if (!parsed || !Array.isArray(parsed.assessments)) {
+      err(`${rel} missing assessments array`);
+      continue;
+    }
+    for (const a of parsed.assessments) {
+      if (!a?.id) {
+        err(`Assessment missing id in ${rel}`);
+        continue;
+      }
+      if (assessmentsMap.has(a.id)) {
+        err(`Duplicate assessment ID ${a.id} in ${rel}`);
+        continue;
+      }
+      assessmentsMap.set(a.id, a);
+      if (!Array.isArray(a.questions) || a.questions.length < 3) {
+        err(`Assessment ${a.id} (${af}) must have at least 3 questions`);
+      }
+      const qIds = new Set();
+      for (const q of a.questions ?? []) {
+        if (!q.id || !q.domain || !VALID_ASSESSMENT_TYPES.has(q.type) || !q.promptMarkdownVi || !q.explanationVi) {
+          err(`Assessment ${a.id} question invalid: ${q?.id ?? 'unknown'}`);
+          continue;
+        }
+        if (qIds.has(q.id)) err(`Assessment ${a.id} duplicate question id ${q.id}`);
+        qIds.add(q.id);
+        if (q.type === 'SINGLE_CHOICE') {
+          if (!Array.isArray(q.optionsVi) || q.optionsVi.length < 2 || typeof q.correctIndex !== 'number' || q.correctIndex < 0 || q.correctIndex >= q.optionsVi.length) {
+            err(`Assessment ${a.id} SINGLE_CHOICE ${q.id} invalid optionsVi/correctIndex`);
+          } else {
+            if (!singleChoiceBanks.assessmentsByFile.has(af)) {
+              singleChoiceBanks.assessmentsByFile.set(af, []);
+            }
+            recordChoiceIndex(singleChoiceBanks.assessmentsByFile.get(af), q.correctIndex);
+            recordChoiceIndex(singleChoiceBanks.assessmentsAll, q.correctIndex);
+          }
+        } else if (q.type === 'MULTI_SELECT') {
+          if (!Array.isArray(q.optionsVi) || q.optionsVi.length < 2 || !Array.isArray(q.correctIndices) || q.correctIndices.length === 0) {
+            err(`Assessment ${a.id} MULTI_SELECT ${q.id} invalid optionsVi/correctIndices`);
+          }
+        } else if (q.type === 'NUMERIC') {
+          if (typeof q.numericAnswer !== 'number') {
+            err(`Assessment ${a.id} NUMERIC ${q.id} missing numericAnswer`);
+          }
+        } else if (q.type === 'RUBRIC_SELF_REVIEW') {
+          if (!Array.isArray(q.rubricChecklistVi) || q.rubricChecklistVi.length < 2) {
+            err(`Assessment ${a.id} RUBRIC_SELF_REVIEW ${q.id} needs >= 2 checklist items`);
+          }
+        } else if (q.type === 'CODE_DEBUG') {
+          if (!q.starterCode || !Array.isArray(q.testCases) || q.testCases.length < 1) {
+            err(`Assessment ${a.id} CODE_DEBUG ${q.id} missing starterCode or testCases`);
+          }
+          if ((!PHASE02_ONLY || af === 'ASSESSMENTS.json') && (typeof q.referenceSolution !== 'string' || q.referenceSolution.trim().length === 0)) {
+            err(`Assessment ${a.id} CODE_DEBUG ${q.id} missing referenceSolution`);
+          }
+        }
+      }
+      scanPlaceholders(a, `${rel}#${a.id}`);
+    }
+  }
+}
+
+const requiredAssessments = PHASE02_ONLY
+  ? ['assess-diag-00', 'assess-p01-mastery', 'assess-p02-mastery']
+  : Array.from(graphAssessmentsMap.keys());
+
+for (const aid of requiredAssessments) {
+  if (!assessmentsMap.has(aid)) {
+    err(`Missing required assessment implementation: ${aid}`);
+  }
+}
+
+const diag = assessmentsMap.get('assess-diag-00');
+if (diag) {
+  if ((diag.questions ?? []).length < 21) {
+    err(`assess-diag-00 must contain 21 items across 7 domains (found ${diag.questions?.length ?? 0})`);
+  }
+  const domains = new Set((diag.questions ?? []).map((q) => q.domain));
+  for (const reqDomain of [
+    'D1_CPP_LOGIC',
+    'D2_PY_SYNTAX',
+    'D3_CODE_REPAIR',
+    'D4_GIT_CLI',
+    'D5_MATH_AI',
+    'D6_ML_HYGIENE',
+    'D7_TECH_ENGLISH',
+  ]) {
+    if (!domains.has(reqDomain)) {
+      err(`assess-diag-00 missing diagnostic domain ${reqDomain}`);
+    }
+  }
+}
+
+// --- Rule 11: content/english/readings.json ---
+const readingsPath = 'content/english/readings.json';
+const readingsFullPath = path.join(ROOT, readingsPath);
+let readingCount = 0;
+if (!fs.existsSync(readingsFullPath)) {
+  if (!PHASE02_ONLY) {
+    err(`Missing required English reading bank: ${readingsPath}`);
+  } else {
+    warn(`English reading bank (${readingsPath}) not present yet (owned by peer builder-content-b).`);
+  }
+} else {
+  const readingsJson = readJson(readingsPath);
+  const readings = readingsJson?.readings ?? [];
+  readingCount = readings.length;
+  if (readings.length < 12) {
+    err(`${readingsPath} must have at least 12 weekly reading passages (found ${readings.length})`);
+  }
+  const seenReadingIds = new Set();
+  for (const r of readings) {
+    if (!r.id || !r.lessonId || !r.topicVi || !r.passageEn || !r.summaryPromptVi || !r.summaryRubricVi) {
+      err(`English reading incomplete in ${readingsPath}: ${r?.id ?? 'unknown'}`);
+      continue;
+    }
+    if (seenReadingIds.has(r.id)) err(`Duplicate reading id ${r.id} in ${readingsPath}`);
+    seenReadingIds.add(r.id);
+    if (!graphLessonsMap.has(r.lessonId)) {
+      err(`English reading ${r.id} references unknown lessonId ${r.lessonId}`);
+    }
+    if (!Array.isArray(r.vocabulary) || r.vocabulary.length < 3) {
+      err(`English reading ${r.id} needs >= 3 vocabulary items`);
+    }
+    if (!Array.isArray(r.comprehensionQuestions) || r.comprehensionQuestions.length < 2) {
+      err(`English reading ${r.id} needs >= 2 comprehensionQuestions`);
+    } else {
+      for (const q of r.comprehensionQuestions) {
+        if (!Array.isArray(q.optionsVi) || q.optionsVi.length < 2 || typeof q.correctIndex !== 'number' || q.correctIndex < 0 || q.correctIndex >= q.optionsVi.length) {
+          err(`English reading ${r.id} question ${q?.id} invalid optionsVi/correctIndex`);
+        } else {
+          recordChoiceIndex(singleChoiceBanks.readingsAll, q.correctIndex);
+        }
+      }
+    }
+    scanPlaceholders(r, `${readingsPath}#${r.id}`);
+  }
+}
+
+// --- Rule 18 (M3-VETO-01): Option-index distribution bias guard (> 45% per bank >= 10 items) ---
+for (const [fileName, indices] of singleChoiceBanks.exercisesByFile.entries()) {
+  if (PHASE02_ONLY && !['phase-00-02.json', 'phase-01-vertical.json'].includes(fileName)) continue;
+  checkIndexBias(indices, `content/exercises/${fileName}`);
+}
+for (const [fileName, indices] of singleChoiceBanks.assessmentsByFile.entries()) {
+  if (PHASE02_ONLY && fileName !== 'ASSESSMENTS.json') continue;
+  checkIndexBias(indices, `content/assessments/${fileName}`);
+}
+if (PHASE02_ONLY) {
+  checkIndexBias(singleChoiceBanks.quizChecksPhase02, 'Phase 0-2 lesson quizChecks');
+} else {
+  checkIndexBias(singleChoiceBanks.exercisesAll, 'All exercises MCQ/PREDICT_OUTPUT');
+  checkIndexBias(singleChoiceBanks.quizChecksAll, 'All lesson quizChecks');
+  checkIndexBias(singleChoiceBanks.assessmentsAll, 'All assessments SINGLE_CHOICE');
+  checkIndexBias(singleChoiceBanks.readingsAll, 'All English reading comprehension questions');
+}
+
+if (warnings.length > 0) {
+  console.log('Content validation warnings:');
+  for (const w of warnings) console.log(' - [warn]', w);
+}
+
 if (errors.length > 0) {
-  console.error('Content validation FAILED:');
+  console.error(`Content validation FAILED (${errors.length} errors):`);
   for (const e of errors) console.error(' -', e);
   process.exit(1);
 }
 
 console.log(
-  `Content validation PASSED: ${graph?.nodes?.length ?? 0} graph lessons, ${weekly?.weeks?.length ?? 0} weeks, ${sources?.sources?.length ?? 0} verified sources, ${exercisesFile?.exercises?.length ?? 0} vertical-slice exercises.`,
+  `Content validation PASSED (${PHASE02_ONLY ? 'phase02-only' : 'full-M3'}): ${authoredLessons.size}/${graphLessonsMap.size} lessons, ${exercisesMap.size} exercises, ${assessmentsMap.size}/${graphAssessmentsMap.size} assessments, ${glossaryTermsMap.size} glossary terms, ${readingCount} English readings, ${sourcesJson?.sources?.length ?? 0} verified sources, ${weekly?.weeks?.length ?? 0} weeks.`,
 );

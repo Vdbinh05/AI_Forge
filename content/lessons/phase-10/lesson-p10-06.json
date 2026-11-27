@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p10-06",
+  "phaseId": "phase-10",
+  "moduleId": "mod-p10-sam-tao",
+  "titleVi": "NVIDIA TAO Toolkit, TensorRT & WSL2/Docker trên Windows",
+  "titleEn": "NVIDIA TAO Toolkit & Efficient Inference (WSL2/Docker)",
+  "estMinutes": 55,
+  "skillIds": [
+    "skill-cv-seg-tao"
+  ],
+  "prerequisites": [
+    "lesson-p10-05"
+  ],
+  "executionRuntime": "LOCAL_WSL2_DOCKER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu vòng đời 4 bước của **NVIDIA TAO Toolkit**: Pretrained Model (NGC) -> Train/Adapt bằng YAML spec -> **Pruning + Retraining** -> Export **ONNX / TensorRT FP16/INT8**.",
+    "Nắm vững yêu cầu hạ tầng thực tế trên Windows 11: **NVIDIA TAO Toolkit container yêu cầu Linux hoặc Windows 11 WSL2 + Docker Desktop + NVIDIA Container Toolkit** (không cài chạy native trực tiếp bằng `pip` trên PowerShell Windows).",
+    "Đánh giá bài toán triển khai tốc độ cao bằng TensorRT trên GPU RTX 4060 8GB (latency, VRAM, FP16 vs INT8 calibration)."
+  ],
+  "whyItMattersVi": "Nhiều sinh viên Windows 11 mất cả ngày thử chạy lệnh `tao` thẳng trong PowerShell và gặp lỗi vì container TAO chạy trên Linux runtime (Docker + NVIDIA GPU passthrough). Nắm rõ yêu cầu WSL2/Docker và luồng Train-Prune-Export giúp bạn tiếp cận trực tiếp quy trình công nghiệp của NVIDIA.",
+  "careerRelevanceVi": "Yêu cầu cốt lõi của vị trí **NVIDIA AI Research Intern — TAO Multi-Modal Model Development** và các dự án triển khai edge/TensorRT.",
+  "quickRecallVi": "Ở `lesson-p09-08`, ta học cơ chế Quantization; TAO + TensorRT tự động hóa quá trình cắt tỉa trọng số (Pruning) và lượng tử hóa biên dịch kernel tối ưu riêng cho GPU NVIDIA.",
+  "everydayAnalogyVi": "Hãy coi PyTorch giống như bản thiết kế kiến trúc linh hoạt để thử nghiệm; còn **TAO + TensorRT** giống như dây chuyền công nghiệp đưa bản vẽ qua máy tỉa bớt phần thừa (`Pruning`), nén gọn vật liệu (`FP16/INT8`), rồi đúc thành động cơ chuyên dụng chạy hết công suất trên đúng con chip RTX 4060.",
+  "technicalDefinitionVi": "**NVIDIA TAO (Train, Adapt, Optimize) Workflow**:\n1. **Môi trường bắt buộc**: Linux Ubuntu hoặc Windows 11 **WSL2 + Docker + NVIDIA Container Toolkit** (`nvidia-smi` chạy được bên trong container Docker).\n2. **Cấu hình khai báo (Declarative Spec)**: Dùng tệp YAML chỉ định dataset, backbone (`dino`, `segformer`, `grounding_dino`), số GPU, mixed precision.\n3. **Chu trình Tối ưu**: `train` -> `prune` (cắt kênh trọng số dư thừa theo ngưỡng $L_1$/norm) -> `retrain` (hồi phục độ chính xác) -> `export` sang `.onnx` -> `trtexec` biên dịch `.engine` TensorRT (`--fp16` hoặc `--int8`).",
+  "stepByStepExplanationMarkdownVi": "### 1. Ranh giới môi trường Windows 11 (Rất quan trọng!)\n\n| Thành phần | Chạy được trên Windows PowerShell gốc? | Môi trường bắt buộc |\n|---|---|---|\n| **PyTorch / OpenCLIP / PEFT** | **Có** (`.venv` Python 3.13 + CUDA) | Windows 11 PowerShell gốc |\n| **NVIDIA TAO Toolkit Containers** | **Không** | **Linux hoặc Windows 11 WSL2 Ubuntu + Docker + NVIDIA Container Toolkit** |\n| **TensorRT (`trtexec` / `.engine`)** | Có bản Windows C++/Python, nhưng đồng bộ nhất qua TAO Docker trong WSL2 | WSL2 Docker hoặc TensorRT Windows SDK (không mang `.engine` từ máy này sang GPU kiến trúc khác!) |\n\n### 2. Quy tắc tối ưu trong file YAML TAO cho RTX 4060 8GB\n\n- Đặt `num_gpus: 1`, bật `precision: fp16` (hoặc `amp`), giảm `batch_size` (ví dụ `4–8` cho Detection/Segmentation) để không vượt 8GB VRAM.\n- **Không** chạy pruning quá tay (ví dụ giữ `pruning_threshold` vừa phải để tỉ lệ cắt ~30–50%) và **luôn bắt buộc bước `retrain`** sau `prune` để phục hồi mAP/mIoU!\n- Tệp `.engine` TensorRT phụ thuộc kiến trúc GPU cụ thể (ví dụ RTX 4060 Ada Lovelace `sm_89`), nên phải build `.engine` trên đúng dòng GPU đích.",
+  "workedExampleMarkdownVi": "Luồng lệnh kiểm tra trong Windows 11 WSL2 Ubuntu:\n\n1. Kiểm tra GPU passthrough vào Docker: `docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi`.\n2. Chạy huấn luyện qua spec YAML: `tao model segformer train -e /workspace/specs/train.yaml`.\n3. Xuất & kiểm thử độ trễ ONNX -> TensorRT FP16: `trtexec --onnx=model.onnx --saveEngine=model_fp16.engine --fp16`.",
+  "runnableCodeExample": {
+    "titleVi": "Kiểm tra thông số cấu hình Spec TAO & Tính toán tỷ lệ Pruning / TensorRT Speedup (Python thuần)",
+    "language": "python",
+    "code": "def validate_tao_spec(spec: dict) -> list[str]:\n    issues = []\n    if spec.get('runtime') != 'WSL2_DOCKER_GPU':\n        issues.append('TAO container yêu cầu Linux hoặc Windows 11 WSL2 + Docker + NVIDIA Container Toolkit')\n    if spec.get('vram_gb', 0) <= 8 and spec.get('batch_size', 16) > 8 and not spec.get('amp_fp16', False):\n        issues.append('batch_size > 8 không bật AMP fp16 rất dễ OOM trên RTX 4060 8GB')\n    if spec.get('pruned', False) and not spec.get('retrained_after_prune', False):\n        issues.append('Bắt buộc retrain sau khi prune để khôi phục độ chính xác mAP/mIoU')\n    return issues\n\ndef compute_prune_summary(orig_params_m: float, pruned_params_m: float, fp32_ms: float, trt_fp16_ms: float) -> dict:\n    reduction = 1.0 - (pruned_params_m / orig_params_m)\n    speedup = fp32_ms / trt_fp16_ms\n    return {\n        'param_reduction_pct': round(reduction * 100, 1),\n        'speedup_x': round(speedup, 2),\n    }\n\nbad_spec = {'runtime': 'POWERSHELL_NATIVE', 'vram_gb': 8, 'batch_size': 16, 'amp_fp16': False, 'pruned': True, 'retrained_after_prune': False}\ngood_spec = {'runtime': 'WSL2_DOCKER_GPU', 'vram_gb': 8, 'batch_size': 4, 'amp_fp16': True, 'pruned': True, 'retrained_after_prune': True}\nprint('Bad spec warnings:', len(validate_tao_spec(bad_spec)))\nprint('Good spec warnings:', validate_tao_spec(good_spec))\nprint('Bench summary:', compute_prune_summary(45.0, 27.0, 24.0, 7.5))",
+    "lineExplanationsVi": [
+      "Dòng 3–9: Kiểm tra 3 quy tắc sống còn khi dùng NVIDIA TAO trên máy Windows 11 + RTX 4060 8GB.",
+      "Dòng 11–17: Tính tỷ lệ giảm tham số sau Pruning và hệ số tăng tốc TensorRT FP16.",
+      "Dòng 21–23: Spec sai bị gắn đủ 3 cảnh báo; spec chuẩn WSL2+Docker+FP16+Retrain có 0 cảnh báo."
+    ],
+    "expectedOutput": "Bad spec warnings: 3\nGood spec warnings: []\nBench summary: {'param_reduction_pct': 40.0, 'speedup_x': 3.2}"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ chỉ cần gõ `pip install nvidia-tao` trên PowerShell Windows 11 là chạy huấn luyện GPU trực tiếp được.",
+    "Xuất model sau `prune` thẳng sang TensorRT mà bỏ qua bước `retrain` (làm mAP/mIoU sụt giảm nặng).",
+    "Mang file `.engine` TensorRT biên dịch trên RTX 4060 sang chạy trên máy chủ T4 hoặc A100."
+  ],
+  "commonErrorsVi": [
+    "`docker: Error response from daemon: could not select device driver \"\" with capabilities: [[gpu]]` do chưa cài NVIDIA Container Toolkit trong WSL2 Ubuntu.",
+    "Gắn nhầm đường dẫn ổ `D:\\...` kiểu Windows vào YAML spec bên trong container Linux (phải mount và dùng đường dẫn `/workspace/...`)."
+  ],
+  "debuggingInstructionsVi": "Chạy kiểm tra tầng hạ tầng theo thứ tự: (1) `nvidia-smi` trên Windows -> (2) `wsl` vào Ubuntu chạy `nvidia-smi` -> (3) `docker run --gpus all ... nvidia-smi` trước khi kéo image TAO.",
+  "guidedPracticeExerciseId": "ex-p10-06-mcq-tao-wsl2",
+  "independentPracticeExerciseIds": [
+    "ex-p10-06-coldstart-spec-check"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p10-06-1",
+      "questionVi": "Điều kiện hạ tầng nào ĐÚNG khi muốn chạy quy trình container của NVIDIA TAO Toolkit trên máy tính chạy Windows 11?",
+      "optionsVi": [
+        "Quy trình NVIDIA TAO Toolkit hoàn toàn không cần đến card đồ họa GPU NVIDIA hay trình điều khiển CUDA",
+        "Chỉ cần gõ lệnh `pip install nvidia-tao` trong PowerShell gốc Windows là khởi chạy được huấn luyện ngay",
+        "Cần WSL2 + Docker Desktop + NVIDIA Container Toolkit; không chạy container trên PowerShell gốc",
+        "Có thể chạy toàn bộ container huấn luyện NVIDIA TAO trực tiếp trong Pyodide WebAssembly trên trình duyệt"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Các container huấn luyện/tối ưu của NVIDIA TAO yêu cầu Linux container runtime với GPU passthrough qua NVIDIA Container Toolkit (trên Windows 11 dùng WSL2 + Docker)."
+    }
+  ],
+  "masteryGateRuleVi": "Xác định chuẩn yêu cầu WSL2/Docker & quy trình prune-retrain-export của TAO (L1) và cài đặt bộ kiểm spec YAML (L5).",
+  "vocabularyKeys": [
+    "term-p10-nvidia-tao",
+    "term-p08-docker-container",
+    "term-p09-kv-cache"
+  ],
+  "sourceIds": [
+    "src-seg-nvidia-tao",
+    "src-seg-nvidia-dev"
+  ],
+  "recommendedReviewActivityVi": "Ôn tập toàn bộ Phase 10 và kiểm tra cổng Mastery `assess-p10-mastery` trước khi bước vào Phase 11 Phương pháp Nghiên cứu."
+}

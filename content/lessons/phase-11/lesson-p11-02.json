@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p11-02",
+  "phaseId": "phase-11",
+  "moduleId": "mod-p11-research",
+  "titleVi": "Đặt câu hỏi nghiên cứu, Giả thuyết & Tổng quan tài liệu",
+  "titleEn": "Research Questions, Hypotheses & Literature Review",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-research-methods"
+  ],
+  "prerequisites": [
+    "lesson-p11-01"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Phân biệt rạch ròi một **bài tập kỹ thuật ứng dụng** (như *'chạy LoRA mặc định trên tập X'*) với một **câu hỏi nghiên cứu khoa học thật (Research Question)** có tính mới hoặc hiểu biết cơ chế.",
+    "Xây dựng được **Giả thuyết có thể kiểm chứng và bác bỏ (Falsifiable Hypothesis)** nêu rõ biến độc lập, cơ chế giả định, biến phụ thuộc và tiêu chí thất bại.",
+    "Tổng hợp **Tổng quan tài liệu (Literature Review)** theo hướng tổng hợp khoảng trống (gap synthesis), không liệt kê tóm tắt rời rạc kiểu 'Paper A làm X, Paper B làm Y'."
+  ],
+  "whyItMattersVi": "Rất nhiều sinh viên nộp đề tài nghiên cứu ghi: *'Nghiên cứu áp dụng LoRA để fine-tune VLM trên tập ảnh Y'* — hội đồng nghiên cứu hoặc interviewer của NVIDIA/Qualcomm sẽ đánh rớt ngay vì chạy một công cụ có sẵn (naive LoRA) không phải là câu hỏi nghiên cứu! Bạn phải đặt câu hỏi *Tại sao / Khi nào / Cơ chế nào*.",
+  "careerRelevanceVi": "Nền tảng sống còn để viết đề cương Research Extension (`proj-research-ext`), khóa luận tốt nghiệp và ứng tuyển Qualcomm AI Research Residency.",
+  "quickRecallVi": "Ở `lesson-p11-01`, bạn đã học cách phát hiện giới hạn/khoảng trống (gap) ở các paper hiện tại.",
+  "everydayAnalogyVi": "Nói *'Tôi lắp bánh xe mới vào xe đạp rồi chạy thử xem sao'* là việc lắp ráp kỹ thuật; còn đặt **Câu hỏi nghiên cứu** là hỏi: *'Khi mặt đường ướt (điều kiện miền), rãnh lốp hình chữ V có giảm khoảng cách phanh tốt hơn rãnh trơn ít nhất 15% không, và tại sao?'* — câu hỏi này nêu rõ giả thuyết, cơ chế vật lý và có thể bị bác bỏ bởi thực nghiệm!",
+  "technicalDefinitionVi": "**Falsifiable Research Question & Hypothesis**:\n- **Non-Research (Engineering Task)**: `'Áp dụng phương pháp M có sẵn lên bộ dữ liệu D.'` -> Không tạo tri thức tổng quát, không kiểm chứng giả thuyết cơ chế.\n- **Valid Research Question**: Chỉ rõ **(1) Hiện tượng/Khoảng trống**, **(2) Biến can thiệp/cơ chế**, **(3) Điều kiện kiểm soát**, và **(4) Tiêu chí bác bỏ (Falsification Criterion)**: nếu kết quả thực nghiệm cho hiệu số $\\Delta \\le 0$ hoặc trùng sai số chuẩn, ta sẵn sàng kết luận giả thuyết bị bác bỏ.",
+  "stepByStepExplanationMarkdownVi": "### 1. Phân biệt Ý tưởng Kỹ thuật vs Câu hỏi Nghiên cứu\n\n| Ý tưởng thô (Chưa đạt chuẩn nghiên cứu) | Câu hỏi Nghiên cứu thật (Có giả thuyết & tiêu chí bác bỏ) |\n|---|---|\n| `'Fine-tune CLIP bằng LoRA cho ảnh sản phẩm Việt Nam.'` *(Naive LoRA = bài tập kỹ thuật)* | `'Khi fine-tune CLIP trong ngân sách 8GB VRAM với nhiễu nhãn 15%, liệu thêm Loss phạt góc đối xứng hay chỉ chỉnh LoRA ở tầng Attention cuối giúp chống sụp đổ zero-shot (forgetting) tốt hơn trên lớp chưa thấy?'* |\n| `'Dùng SAM để cắt ảnh y tế.'` | `'Vì sao SAM zero-shot suy giảm Boundary IoU trên vùng tổn thương mờ biên, và việc cung cấp prompt hộp nhiễu $\\pm 10\\%$ ảnh hưởng ra sao so với Fine-tune Decoder nhẹ?'* |\n\n### 2. Tổng quan tài liệu (Literature Review) theo Ma trận Khoảng trống\n\nKhông viết liệt kê: *'Tác giả A làm X. Tác giả B làm Y.'* Hãy nhóm tài liệu thành **2–3 trục** (ví dụ: *Hiệu quả VRAM*, *Giữ tri thức Zero-shot*, *Độ sắc nét biên*) rồi chỉ thẳng ô trống giao nhau chưa được giải quyết triệt để!",
+  "workedExampleMarkdownVi": "Kiểm tra một giả thuyết cho Research Extension trên RTX 4060 8GB:\n\n- **Biến độc lập**: Thay `MLP Projector` bằng `Cross-Attention + Boundary Loss`.\n- **Kiểm soát**: Cố định cùng Vision Encoder (`ViT-B/16`), cùng số tham số trainable (~1.2M), cùng data split & 3 seeds.\n- **Giả thuyết**: Cải thiện `Boundary IoU` ít nhất `+0.03` trên vật thể nhỏ ($< 3\\%$ diện tích ảnh) mà không làm giảm quá `0.005` trên vật thể lớn.\n- **Tiêu chí bác bỏ**: Nếu chênh lệch trung bình 3 seed `< 0.01` hoặc nằm trong khoảng tin cậy 95% chứa `0`, **bác bỏ giả thuyết**!",
+  "runnableCodeExample": {
+    "titleVi": "Bộ kiểm tra chất lượng Câu hỏi Nghiên cứu & Chống ngụy biện 'Naive LoRA' (Python thuần)",
+    "language": "python",
+    "code": "def evaluate_research_proposal(proposal: dict) -> tuple[str, list[str]]:\n    reasons = []\n    rq = proposal.get('question', '').lower()\n    if proposal.get('claims_novelty_from_default_lora', False) or ('apply lora' in rq and not proposal.get('mechanism')):\n        reasons.append('KHÔNG ĐẠT: Chỉ áp dụng LoRA mặc định không phải đóng góp nghiên cứu mới.')\n    if not proposal.get('controlled_variables'):\n        reasons.append('THIẾU: Chưa nêu rõ biến kiểm soát (cùng split, cùng tham số/compute).')\n    if not proposal.get('falsification_criterion'):\n        reasons.append('THIẾU: Giả thuyết chưa có tiêu chí bác bỏ định lượng (falsifiable).')\n    verdict = 'VALID_RESEARCH_HYPOTHESIS' if not reasons else 'NEEDS_REFINEMENT'\n    return verdict, reasons\n\nnaive = {'question': 'Apply LoRA on dataset X', 'claims_novelty_from_default_lora': True}\nstrong = {\n    'question': 'Does boundary-weighted loss preserve Boundary IoU on small objects under 8GB LoRA budget?',\n    'mechanism': 'Boundary gradient weighting mitigates interior-pixel dominance',\n    'controlled_variables': ['same ViT-B/16', 'same trainable params', '3 seeds'],\n    'falsification_criterion': 'Reject if delta Boundary IoU <= 0 or 95% CI includes 0'\n}\nprint('Naive:', evaluate_research_proposal(naive))\nprint('Strong:', evaluate_research_proposal(strong))",
+    "lineExplanationsVi": [
+      "Dòng 4–5: Chặn thẳng các đề tài ngụy trang bài tập chạy LoRA mặc định thành nghiên cứu khoa học mới.",
+      "Dòng 6–9: Bắt buộc mọi đề xuất phải chỉ rõ biến kiểm soát và tiêu chí định lượng để bác bỏ giả thuyết.",
+      "Dòng 20–21: Đề xuất thiếu cơ chế/kiểm soát bị gắn `NEEDS_REFINEMENT`, đề xuất chặt chẽ đạt `VALID_RESEARCH_HYPOTHESIS`."
+    ],
+    "expectedOutput": "Naive: ('NEEDS_REFINEMENT', ['KHÔNG ĐẠT: Chỉ áp dụng LoRA mặc định không phải đóng góp nghiên cứu mới.', 'THIẾU: Chưa nêu rõ biến kiểm soát (cùng split, cùng tham số/compute).', 'THIẾU: Giả thuyết chưa có tiêu chí bác bỏ định lượng (falsifiable).'])\nStrong: ('VALID_RESEARCH_HYPOTHESIS', [])"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng chỉ cần áp dụng LoRA hoặc nối API một mô hình lớn lên tập dữ liệu mới là đã có đóng góp nghiên cứu khoa học (đó là công việc kỹ thuật/ứng dụng tốt, không phải research novelty!).",
+    "Đặt giả thuyết mơ hồ kiểu 'Phương pháp mới tốt hơn' mà không nêu rõ hơn ở chỉ số nào, điều kiện nào và khi nào bị coi là sai."
+  ],
+  "commonErrorsVi": [
+    "Viết mục Literature Review thành danh sách tóm tắt từng bài rời rạc mà không so sánh đối chiếu hoặc chỉ ra khoảng trống nghiên cứu.",
+    "Cố gắng giải quyết bài toán đòi hỏi huấn luyện 8xA100 trong đồ án sinh viên chỉ có 1 laptop RTX 4060 8GB thay vì chọn bài toán nghiên cứu sắc sảo vừa tầm phần cứng."
+  ],
+  "debuggingInstructionsVi": "Tự hỏi bản thân câu kiểm tra liêm chính: *'Nếu kết quả thí nghiệm cho thấy ý tưởng của mình KHÔNG cải thiện so với baseline công bằng, kết luận đó vẫn có giá trị khoa học để viết báo cáo không?'* Nếu có -> câu hỏi nghiên cứu của bạn được thiết kế đúng!",
+  "guidedPracticeExerciseId": "ex-p11-02-mcq-research-q",
+  "independentPracticeExerciseIds": [
+    "ex-p11-02-coldstart-rq-validator"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p11-02-1",
+      "questionVi": "Đề tài nào dưới đây phản ánh đúng bản chất của một **câu hỏi nghiên cứu AI thực thụ** chứ không phải chỉ là bài tập kỹ thuật thuần túy?",
+      "optionsVi": [
+        "Thử nghiệm nhiều seed khác nhau trên tập test đến khi tìm thấy một lần chạy có mIoU cao nhất",
+        "Chạy script `peft` LoRA mặc định trên tập ảnh phân loại rồi báo cáo accuracy như đóng góp mới",
+        "Thay đổi kiến trúc mô hình song song với đổi dữ liệu kiểm thử rồi khẳng định mô hình tốt hơn",
+        "Kiểm tra điều chuẩn cosine giúp giảm quên zero-shot khi fine-tune CLIP trong cùng ngân sách"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Nghiên cứu khoa học phải đặt giả thuyết về cơ chế nhân-quả, kiểm soát các biến gây nhiễu và có tiêu chí bác bỏ; chạy LoRA mặc định là thực hành kỹ thuật."
+    }
+  ],
+  "masteryGateRuleVi": "Phân biệt chuẩn nghiên cứu thật vs thực hành kỹ thuật (L1) và tự viết bộ kiểm tra hợp lệ đề xuất nghiên cứu (L5).",
+  "vocabularyKeys": [
+    "term-p11-research-question",
+    "term-p11-three-pass",
+    "term-p11-dataset-bias"
+  ],
+  "sourceIds": [
+    "src-tfm-attention-paper",
+    "src-tfm-vit-paper",
+    "src-ml-stanford-cs229"
+  ],
+  "recommendedReviewActivityVi": "Viết nháp 1 Câu hỏi Nghiên cứu + Tiêu chí bác bỏ cho dự án Research Extension dựa trên Project 1 hoặc Project 2 của bạn."
+}

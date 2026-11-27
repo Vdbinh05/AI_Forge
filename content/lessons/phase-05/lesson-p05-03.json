@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p05-03",
+  "phaseId": "phase-05",
+  "moduleId": "mod-p05-dl-core",
+  "titleVi": "Lan truyền xuôi (Forward Pass) & nn.Module",
+  "titleEn": "Forward Propagation & nn.Module",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-dl-pytorch"
+  ],
+  "prerequisites": [
+    "lesson-p05-02"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Kế thừa đúng chuẩn `nn.Module` (gọi `super().__init__()`, khai báo tầng trong `__init__`, viết luồng dữ liệu trong `forward`).",
+    "Theo dõi chính xác kích thước tensor qua từng tầng `(B, d_in) -> (B, H) -> (B, C)`.",
+    "Hiểu nguyên tắc trả về **logits thô** trong `forward()` để kết hợp chuẩn với `nn.CrossEntropyLoss()`."
+  ],
+  "whyItMattersVi": "Mọi kiến trúc từ MLP, ResNet tới ViT/CLIP trong PyTorch đều kế thừa `nn.Module`. Quên `super().__init__()` gây `AttributeError`, còn gắn nhầm `nn.Softmax` trước `CrossEntropyLoss` làm áp dụng Softmax 2 lần khiến mô hình hội tụ sai!",
+  "careerRelevanceVi": "Kỹ năng viết `nn.Module` sạch, rõ ràng, dễ kiểm tra shape và đếm tham số là yêu cầu tối thiểu tại mọi nhóm kỹ thuật DL/CV.",
+  "quickRecallVi": "Nhớ lại OOP Python từ Phase 1 (`class`, `__init__`, `self`) và ma trận Linear `X @ W.T + b` từ Phase 3 (`lesson-p03-02`): `nn.Linear(in_f, out_f)` tự động tạo `W` shape `(out_f, in_f)` và `b` shape `(out_f,)`.",
+  "everydayAnalogyVi": "`nn.Module` giống khung gầm mô-đun của một chiếc xe: bạn lắp các bộ phận (`nn.Linear`, `nn.ReLU`) trong `__init__` để hệ thống tự đăng ký và theo dõi toàn bộ trọng số, rồi nối dây truyền động trong `forward`.",
+  "technicalDefinitionVi": "**`nn.Module` Contract**:\n1. Luôn gọi `super().__init__()` đầu tiên trong `__init__` để PyTorch đăng ký các submodule và `nn.Parameter`.\n2. Luôn gọi mô hình bằng `logits = model(x)` (KHÔNG gọi trực tiếp `model.forward(x)` vì sẽ bỏ qua hooks của PyTorch).\n3. `nn.CrossEntropyLoss()` nội bộ đã tích hợp `LogSoftmax + NLLLoss`, nên đầu ra `forward()` PHẢI là logits thô (chưa qua Softmax).",
+  "stepByStepExplanationMarkdownVi": "### 1. Giải phẫu một lớp `nn.Module` chuẩn\n```python\nclass TinyMLP(nn.Module):\n    def __init__(self, in_dim: int, hidden: int, num_classes: int):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Linear(in_dim, hidden),\n            nn.ReLU(),\n            nn.Linear(hidden, num_classes),\n        )\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.net(x)  # trả về logits (B, num_classes)\n```\n\n### 2. Bẫy Double-Softmax với `nn.CrossEntropyLoss`\nNếu bạn thêm `nn.Softmax(dim=1)` ở cuối `self.net` rồi truyền vào `nn.CrossEntropyLoss()`, hàm loss sẽ lấy `log(softmax(softmax(z)))` — làm suy giảm mạnh biên độ gradient và tụt độ chính xác!",
+  "workedExampleMarkdownVi": "Đếm số tham số của `TinyMLP(in_dim=8, hidden=16, num_classes=3)`:\n- `Linear(8, 16)`: $8 \\times 16 + 16 = 144$ tham số.\n- `ReLU()`: `0` tham số học được.\n- `Linear(16, 3)`: $16 \\times 3 + 3 = 51$ tham số.\n- Tổng = `195` tham số (`sum(p.numel() for p in model.parameters())`).",
+  "runnableCodeExample": {
+    "titleVi": "Định nghĩa nn.Module, đếm tham số và kiểm tra Shape + CrossEntropyLoss",
+    "language": "python",
+    "code": "import torch\nimport torch.nn as nn\n\nclass TinyMLP(nn.Module):\n    def __init__(self, in_dim: int, hidden: int, num_classes: int):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Linear(in_dim, hidden),\n            nn.ReLU(),\n            nn.Linear(hidden, num_classes),\n        )\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.net(x)\n\ntorch.manual_seed(42)\nmodel = TinyMLP(8, 16, 3)\nx = torch.randn(4, 8)\nlogits = model(x)\ntargets = torch.tensor([0, 2, 1, 0])\nloss = nn.CrossEntropyLoss()(logits, targets)\nn_params = sum(p.numel() for p in model.parameters())\nprint('Logits shape:', tuple(logits.shape), '| Params:', n_params, '| Finite loss:', bool(torch.isfinite(loss)))",
+    "lineExplanationsVi": [
+      "Dòng 6–11: Gọi `super().__init__()` trước khi tạo `nn.Sequential` gồm 2 tầng tuyến tính và 1 tầng ReLU.",
+      "Dòng 14: Trả về `logits` thô, không gắn `Softmax`.",
+      "Dòng 19–23: Truyền `x` shape `(4, 8)` vào `model(x)` cho `logits` `(4, 3)` và kiểm tra tổng 195 tham số."
+    ],
+    "expectedOutput": "Logits shape: (4, 3) | Params: 195 | Finite loss: True"
+  },
+  "commonMisconceptionsVi": [
+    "Gắn `nn.Softmax(dim=-1)` ở cuối `forward()` rồi vẫn dùng `nn.CrossEntropyLoss()`.",
+    "Quên gọi `super().__init__()` trong lớp con kế thừa `nn.Module`."
+  ],
+  "commonErrorsVi": [
+    "`AttributeError: cannot assign module before Module.__init__() call` do quên `super().__init__()`.",
+    "`RuntimeError: mat1 and mat2 shapes cannot be multiplied` khi input chưa duỗi phẳng `(B, d_in)` hoặc sai `in_features`."
+  ],
+  "debuggingInstructionsVi": "Viết một bài smoke test ngay dưới lớp model: tạo `dummy = torch.randn(2, in_dim)` rồi `assert model(dummy).shape == (2, num_classes)`.",
+  "guidedPracticeExerciseId": "ex-p05-03-mcq-logits",
+  "independentPracticeExerciseIds": [
+    "ex-p05-03-build-module"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p05-03-1",
+      "questionVi": "Một tầng `nn.Linear(10, 5)` (mặc định `bias=True`) có tổng cộng bao nhiêu tham số học được?",
+      "optionsVi": [
+        "55",
+        "50",
+        "15",
+        "60"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Ma trận trọng số có $10 \\times 5 = 50$ tham số cộng với vector bias có $5$ tham số = $55$."
+    }
+  ],
+  "masteryGateRuleVi": "Trả lời đúng quy tắc logits (`ex-p05-03-mcq-logits`) và tự xây lớp `nn.Module` vượt qua smoke test (`ex-p05-03-build-module`).",
+  "vocabularyKeys": [
+    "term-p05-nn-module",
+    "term-p05-mlp-activation"
+  ],
+  "sourceIds": [
+    "src-dl-pytorch-tutorials",
+    "src-dl-d2l"
+  ],
+  "recommendedReviewActivityVi": "Tính nhẩm lại số tham số của `nn.Linear(784, 256)` rồi kiểm chứng bằng `sum(p.numel() for p in ...)`.",
+  "diagramMermaidOrSvgNote": "Khối `nn.Module`: super().__init__() đăng ký Parameter -> forward(x) trả logits thô -> CrossEntropyLoss."
+}

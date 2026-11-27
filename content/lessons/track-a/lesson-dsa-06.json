@@ -1,0 +1,76 @@
+{
+  "id": "lesson-dsa-06",
+  "phaseId": "track-a",
+  "moduleId": "mod-track-a-dsa",
+  "titleVi": "DSA 06: Thuật toán Sắp xếp & Heap / Top-K Retrieval",
+  "titleEn": "DSA 06: Sorting & Top-K Priority Queues",
+  "estMinutes": 35,
+  "skillIds": [
+    "skill-dsa-complexity-linear"
+  ],
+  "prerequisites": [
+    "lesson-dsa-05"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu cơ chế **Timsort** ($O(N\\log N)$ ổn định) qua `sorted(items, key=..., reverse=...)` và viết bộ so sánh đa tiêu chí bằng tuple key.",
+    "Sử dụng thành thạo `heapq` (Min-Heap) để tìm **Top-K** phần tử lớn nhất trong $O(N \\log K)$ thay vì sắp xếp toàn bộ $O(N \\log N)$.",
+    "Tránh lỗi kinh điển từ C++ `std::priority_queue`: `heapq` của Python là **Min-Heap** (không phải Max-Heap!) nên muốn làm Max-Heap phải đảo dấu `-score` hoặc duy trì Min-Heap kích thước $K$."
+  ],
+  "whyItMattersVi": "Khi lọc Top-5 kết quả tương đồng từ 100.000 ứng viên, duy trì Min-Heap kích thước $K=5$ chỉ tốn $\\log_2(5)$ mỗi bước và tốn đúng $O(K)$ bộ nhớ phụ — liên hệ trực tiếp với bài toán Top-K Retrieval ở Phase 7!",
+  "careerRelevanceVi": "Phỏng vấn FPT AI Engineer thường dùng bài Top-K Frequent Elements hoặc Merge K Sorted Lists để kiểm tra `heapq`.",
+  "quickRecallVi": "Ở C++, `std::priority_queue<int>` mặc định là Max-Heap; ngược lại, Python `heapq` mặc định luôn đẩy phần tử **NHỎ NHẤT** lên đỉnh `heap[0]`!",
+  "everydayAnalogyVi": "Muốn chọn 3 vận động viên chạy nhanh nhất từ 1.000 người mà không xếp hạng cả 1.000 người: bạn giữ một bục 3 người hiện tại (`Min-Heap` kích thước 3), luôn nhìn người **chậm nhất trong top 3** đứng ở cửa (`heap[0]`). Ai mới tới mà nhanh hơn người ở cửa thì đẩy người ở cửa ra và bước vào!",
+  "technicalDefinitionVi": "**Sorting Stability & Top-K Min-Heap**:\n- **Timsort**: Thuật toán lai Merge Sort + Insertion Sort dùng trong `list.sort()` và `sorted()`, độ phức tạp tệ nhất $O(N \\log N)$, **ổn định** (giữ nguyên thứ tự tương đối của các phần tử bằng khóa).\n- **Top-K Largest with Min-Heap**: Duy trì `heap` tối đa $K$ phần tử (`(score, item)`). Với mỗi phần tử, gọi `heapq.heappush(heap, item)` rồi nếu `len(heap) > K` thì `heapq.heappop(heap)` (tổng thời gian $O(N \\log K)$, bộ nhớ $O(K)$).",
+  "stepByStepExplanationMarkdownVi": "### 1. Sắp xếp đa khóa chuẩn Python\n\nMuốn sắp xếp danh sách thí nghiệm giảm dần theo `score`, nếu bằng nhau thì tăng dần theo `latency_ms`:\n`runs.sort(key=lambda r: (-r['score'], r['latency_ms']))`\nKhông cần viết hàm `cmp` dài dòng như C++!\n\n### 2. Bẫy so sánh tuple khi bằng điểm trong `heapq`\n\nNếu bạn đẩy tuple `(score, doc_dict)` vào `heapq` và có hai tài liệu trùng đúng `score`, Python sẽ so sánh tiếp phần tử thứ hai `doc_dict < other_dict` và ném ngay **`TypeError: '<' not supported between instances of 'dict' and 'dict'`**! Giải pháp: chèn một bộ đếm duy nhất hoặc `doc_id` làm khóa phụ phá vỡ thế hòa: `(score, doc_id, doc_dict)`!",
+  "workedExampleMarkdownVi": "Tìm Top-2 số lớn nhất trong `[3, 10, 5, 8, 2]` bằng Min-Heap:\n\n1. Đẩy `3` -> `[3]`; đẩy `10` -> `[3, 10]`.\n2. Đẩy `5` -> `[3, 5, 10]`, size > 2 nên pop nhỏ nhất `3` -> còn `[5, 10]`.\n3. Đẩy `8` -> `[5, 10, 8]`, pop `5` -> còn `[8, 10]`.\n4. Đẩy `2` -> `[2, 10, 8]`, pop `2` -> còn `[8, 10]`. Sắp xếp giảm dần -> `[10, 8]`!",
+  "runnableCodeExample": {
+    "titleVi": "Tìm Top-K bằng Min-Heap O(N log K) & Multi-key Sort trong Python thuần",
+    "language": "python",
+    "code": "import heapq\n\ndef top_k_candidates(scored_items: list[tuple[float, str]], k: int) -> list[tuple[float, str]]:\n    if k <= 0:\n        return []\n    min_heap: list[tuple[float, str]] = []\n    for score, doc_id in scored_items:\n        if len(min_heap) < k:\n            heapq.heappush(min_heap, (score, doc_id))\n        elif score > min_heap[0][0]:\n            heapq.heapreplace(min_heap, (score, doc_id))\n    return sorted(min_heap, key=lambda x: (-x[0], x[1]))\n\ncands = [(0.42, 'd1'), (0.91, 'd2'), (0.75, 'd3'), (0.91, 'd0'), (0.60, 'd4')]\nprint('Top-3:', top_k_candidates(cands, 3))",
+    "lineExplanationsVi": [
+      "Dòng 8–11: Giữ kích thước `min_heap` không vượt quá `k`; dùng `heapq.heapreplace` thay cho `push + pop` để chỉ cân bằng heap 1 lần.",
+      "Dòng 12: Sắp xếp `k` phần tử cuối cùng theo điểm giảm dần và `doc_id` tăng dần."
+    ],
+    "expectedOutput": "Top-3: [(0.91, 'd0'), (0.91, 'd2'), (0.75, 'd3')]"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng `heapq.heappop` trả về phần tử lớn nhất như `std::priority_queue` trong C++.",
+    "Quên rằng `list.sort()` sửa tại chỗ và trả về **`None`** (rất hay viết nhầm `x = arr.sort()` rồi bị `NoneType` error!)."
+  ],
+  "commonErrorsVi": [
+    "`TypeError: '<' not supported between instances of 'dict' and 'dict'` khi hai phần tử trong heap hòa điểm ở phần tử đầu của tuple.",
+    "Truyền `k = 0` khiến `min_heap[0]` báo `IndexError` nếu không kiểm tra biên `if k <= 0: return []`."
+  ],
+  "debuggingInstructionsVi": "Khi dùng `heapq` với đối tượng phức tạp, luôn dùng tuple `(priority, tie_breaker_int, payload)` để đảm bảo không bao giờ phải so sánh trực tiếp `payload`.",
+  "guidedPracticeExerciseId": "ex-dsa-06-predict-heap-sort",
+  "independentPracticeExerciseIds": [
+    "ex-dsa-06-coldstart-topk-freq"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-dsa-06-1",
+      "questionVi": "Lệnh `res = [3, 1, 2].sort()` gán giá trị gì cho biến `res` trong Python?",
+      "optionsVi": [
+        "`[3, 2, 1]`, vì danh sách gốc trước khi sắp xếp được giữ làm giá trị trả về",
+        "Ném `SyntaxError` vì không được phép gọi phương thức trực tiếp trên literal list",
+        "`None`, vì `.sort()` sắp xếp tại chỗ (dùng `sorted(...)` để nhận list mới)",
+        "`[1, 2, 3]`, vì phương thức `.sort()` vừa sắp xếp vừa trả về bản sao mới"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Theo quy ước Python, các phương thức biến đổi tại chỗ như `.sort()`, `.append()`, `.reverse()` trả về `None`."
+    }
+  ],
+  "masteryGateRuleVi": "Nắm vững `heapq` Min-Heap vs `.sort()` trả về `None` (L2) và tự viết bài toán Top-K Frequent bằng `heapq` (L5).",
+  "vocabularyKeys": [
+    "term-dsa-heap-topk",
+    "term-dsa-big-o"
+  ],
+  "sourceIds": [
+    "src-dsa-visualgo",
+    "src-dsa-opendatastructures"
+  ],
+  "recommendedReviewActivityVi": "Liên hệ lại `heapq` Top-K với `np.argpartition` ở bài `lesson-p07-03`."
+}

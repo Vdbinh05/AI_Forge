@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p06-02",
+  "phaseId": "phase-06",
+  "moduleId": "mod-p06-cv-conv",
+  "titleVi": "Tiền xử lý ảnh & Augmentation với TorchVision v2 (train-only)",
+  "titleEn": "Image Preprocessing & Train-Only Augmentation",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-cv-cnn-transfer"
+  ],
+  "prerequisites": [
+    "lesson-p06-01"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch",
+    "torchvision"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Xây dựng hai pipeline `torchvision.transforms.v2` tách biệt: **Train** (có Augmentation ngẫu nhiên) và **Val/Test** (tất định).",
+    "Áp dụng quy tắc vàng chống rò rỉ trong CV: chỉ tăng cường dữ liệu (Augmentation) **SAU khi chia** train/val/test và **CHỈ trên tập train**.",
+    "Nhận biết khi nào một phép Augmentation (như `RandomHorizontalFlip`) làm hỏng nhãn bài toán (ví dụ phân biệt chữ 'b' và 'd', hay tay trái/tay phải)."
+  ],
+  "whyItMattersVi": "Sinh viên mới làm CV rất hay phạm 2 lỗi: (1) nhân bản dữ liệu bằng Augmentation TRƯỚC khi `train_test_split` (khiến các bản biến thể của cùng 1 ảnh gốc rơi vào cả train và val — rò rỉ dữ liệu nặng!), và (2) bật `RandomHorizontalFlip` cho cả `val_loader` làm kết quả đánh giá nhảy loạn.",
+  "careerRelevanceVi": "Chuẩn hóa pipeline TorchVision v2 sạch, nhanh trên GPU/CPU là bước đầu tiên của mọi dự án phân loại ảnh và detection.",
+  "quickRecallVi": "Nhớ lại nguyên tắc chống Data Leakage từ `lesson-p04-01`: tập Validation và Test phải đại diện cho dữ liệu thực tế chưa từng thấy, không bị bóp méo ngẫu nhiên.",
+  "everydayAnalogyVi": "Train-only Augmentation giống cho vận động viên tập luyện dưới mưa gió, nắng gắt (`ColorJitter`, `Flip`) để nâng sức bền; nhưng khi vào phòng thi chấm điểm chính thức (`Val/Test`), phải chấm trên đề thi chuẩn nguyên bản (`Resize + CenterCrop`).",
+  "technicalDefinitionVi": "**TorchVision `transforms.v2` Pipelines**:\n- **Train transform**: `v2.Compose([v2.RandomResizedCrop(224), v2.RandomHorizontalFlip(p=0.5), v2.ColorJitter(0.2, 0.2), v2.ToDtype(torch.float32, scale=True), v2.Normalize(mean, std)])`.\n- **Eval transform**: `v2.Compose([v2.Resize(256), v2.CenterCrop(224), v2.ToDtype(torch.float32, scale=True), v2.Normalize(mean, std)])` (100% tất định).",
+  "stepByStepExplanationMarkdownVi": "### 1. Hai lỗi chí mạng khi dùng Augmentation\n- **Leakage trước split**: Augment 1 ảnh thành 5 ảnh rồi mới chia train/val $\\implies$ 4 bản sao vào train, 1 bản sao vào val $\\implies$ validation accuracy ảo!\n- **Lật nhãn sai (Label-breaking Augmentation)**: Không dùng `RandomHorizontalFlip` cho nhận dạng chữ số (`6` vs `9` nếu lật dọc), chữ cái (`b` vs `d`), hay biển báo rẽ trái/phải!\n\n### 2. Lợi thế của `torchvision.transforms.v2`\n`v2` nhanh hơn `v1`, xử lý thống nhất trên cả PIL Image lẫn `torch.Tensor` `(C, H, W)` (`uint8` $\\to$ `ToDtype(torch.float32, scale=True)` tự chia `255.0`).",
+  "workedExampleMarkdownVi": "Cho tensor ảnh `uint8` `(3, 64, 64)` đi qua `eval_tf` (`Resize(32)` + `ToDtype(float32, scale=True)` + `Normalize`):\n- Gọi `eval_tf(img)` 2 lần liên tiếp cho kết quả **trùng khít 100%** (`torch.equal == True`), trong khi `train_tf(img)` có `RandomHorizontalFlip(0.5)` thay đổi ngẫu nhiên.",
+  "runnableCodeExample": {
+    "titleVi": "Tách biệt Train Augmentation & Eval Deterministic Transform với TorchVision v2",
+    "language": "python",
+    "code": "import torch\nfrom torchvision.transforms import v2\n\ntorch.manual_seed(42)\nMEAN = [0.485, 0.456, 0.406]\nSTD = [0.229, 0.224, 0.225]\n\ntrain_tf = v2.Compose([\n    v2.RandomResizedCrop(32, scale=(0.8, 1.0), antialias=True),\n    v2.RandomHorizontalFlip(p=0.5),\n    v2.ToDtype(torch.float32, scale=True),\n    v2.Normalize(mean=MEAN, std=STD),\n])\neval_tf = v2.Compose([\n    v2.Resize((32, 32), antialias=True),\n    v2.ToDtype(torch.float32, scale=True),\n    v2.Normalize(mean=MEAN, std=STD),\n])\n\nimg = torch.randint(0, 256, (3, 40, 40), dtype=torch.uint8)\ne1, e2 = eval_tf(img), eval_tf(img)\nprint('Eval shape:', tuple(e1.shape), '| Deterministic:', bool(torch.equal(e1, e2)))",
+    "lineExplanationsVi": [
+      "Dòng 8–13: Pipeline Train có `RandomResizedCrop` và `RandomHorizontalFlip` giúp đa dạng hóa mẫu học.",
+      "Dòng 14–18: Pipeline Eval loại bỏ mọi yếu tố ngẫu nhiên, chỉ `Resize -> ToDtype(scale=True) -> Normalize`.",
+      "Dòng 20–22: Xác minh `eval_tf` cho cùng đầu ra `(3, 32, 32)` tuyệt đối ổn định qua các lần gọi."
+    ],
+    "expectedOutput": "Eval shape: (3, 32, 32) | Deterministic: True"
+  },
+  "commonMisconceptionsVi": [
+    "Áp dụng cùng một `transform` có `RandomHorizontalFlip` cho cả `train_dataset` và `val_dataset`.",
+    "Tăng cường ảnh ra ổ cứng trước khi chạy `train_test_split`."
+  ],
+  "commonErrorsVi": [
+    "Dùng `v2.ToDtype(torch.float32)` mà quên `scale=True` khiến pixel giữ nguyên dải `0.0..255.0` trước khi `Normalize`!",
+    "Dùng `Resize(32)` (một số nguyên) trên ảnh chữ nhật mà quên `CenterCrop(32)` khiến chiều cạnh dài vẫn > 32 và batch không ghép được trong `DataLoader`!"
+  ],
+  "debuggingInstructionsVi": "Kiểm tra nhanh bằng cách truyền cùng 1 ảnh qua `val_transform` 2 lần (`torch.equal(t1, t2)`) — bắt buộc phải `True`; và in `img_out.min(), img_out.max()` để kiểm tra đã `scale=True` và chuẩn hóa đúng dải `[-3, +3]` chưa.",
+  "guidedPracticeExerciseId": "ex-p06-02-mcq-aug",
+  "independentPracticeExerciseIds": [
+    "ex-p06-02-build-transforms"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p06-02-1",
+      "questionVi": "Trong bài toán phân loại chữ số viết tay `6` và `9`, phép Augmentation nào tuyệt đối **KHÔNG** nên bật?",
+      "optionsVi": [
+        "Thay đổi nhẹ độ sáng/độ tương phản (`ColorJitter` biên độ nhỏ)",
+        "Cắt dịch chuyển tịnh tiến nhẹ 2 pixel vẫn giữ nguyên nét chữ",
+        "Chuẩn hóa từng kênh màu theo trung bình và độ lệch chuẩn cố định",
+        "Xoay dọc/180 độ vì sẽ biến chữ số `6` thành chữ số `9`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Augmentation phải bảo toàn nhãn (label-preserving); lật 180 độ làm đổi hẳn bản chất lớp `6` thành `9`."
+    }
+  ],
+  "masteryGateRuleVi": "Nhận diện đúng bẫy Data Augmentation (`ex-p06-02-mcq-aug`) và tạo cặp transform train/eval chuẩn TorchVision v2 (`ex-p06-02-build-transforms`).",
+  "vocabularyKeys": [
+    "term-p06-train-only-aug",
+    "term-data-leakage"
+  ],
+  "sourceIds": [
+    "src-cv-torchvision-docs"
+  ],
+  "recommendedReviewActivityVi": "Ghi nhớ quy tắc: `Resize(256) -> CenterCrop(224)` vs `Resize((224, 224))` đều đưa ảnh về kích thước vuông cố định cho `DataLoader`.",
+  "diagramMermaidOrSvgNote": "Chia tập trước (Train | Val | Test) -> Train dùng Random Aug + Normalize; Val/Test dùng Deterministic Resize/Crop + Normalize."
+}

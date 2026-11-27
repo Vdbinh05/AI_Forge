@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p10-01",
+  "phaseId": "phase-10",
+  "moduleId": "mod-p10-detection-seg",
+  "titleVi": "Phát hiện vật thể, Bounding Boxes, Box IoU & NMS",
+  "titleEn": "Object Detection, Bounding Boxes, Box IoU & NMS",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-cv-seg-tao"
+  ],
+  "prerequisites": [
+    "assess-p09-mastery"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Phân biệt chuẩn tọa độ hộp giới hạn (`[x1, y1, x2, y2]` vs `[cx, cy, w, h]`) và cài đặt hàm **Box IoU** chuẩn xác.",
+    "Giải thích vì sao phải nắm vững **Box IoU trước khi học Non-Maximum Suppression (NMS)**.",
+    "Cài đặt thuật toán **NMS** theo từng lớp và giải thích ý nghĩa của **Detection mAP@0.5** vs **mAP@0.5:0.95**."
+  ],
+  "whyItMattersVi": "Mọi bộ phát hiện vật thể (YOLO, Faster R-CNN, DETR/DINO) đều sinh hàng nghìn hộp ứng viên trùng lặp quanh cùng một vật thể. Nếu viết sai công thức Box IoU (ví dụ thiếu `max(0, ...)` khi hai hộp không giao nhau), NMS và hàm đánh giá mAP sẽ sai hoàn toàn!",
+  "careerRelevanceVi": "Kiến thức cốt lõi bắt buộc cho Computer Vision Engineer tại FPT và nhóm Phát triển mô hình Vision/TAO tại NVIDIA.",
+  "quickRecallVi": "Ở Phase 6, mạng CNN phân loại 1 nhãn duy nhất cho toàn ảnh; ở Phase 10, ta định vị **nhiều vật thể** với tọa độ hộp và nhãn riêng.",
+  "everydayAnalogyVi": "Hãy tưởng tượng có 5 người cùng chỉ tay vẽ khung quanh 1 chiếc xe máy với điểm tự tin khác nhau. **Box IoU** đo xem hai khung vẽ chồng lên nhau bao nhiêu phần trăm. **NMS** giữ lại khung tự tin nhất và xóa tất cả các khung còn lại chồng lấn với nó quá ngưỡng (ví dụ IoU > 0.5) để mỗi chiếc xe chỉ còn 1 khung sạch sẽ.",
+  "technicalDefinitionVi": "**Bounding Box IoU & NMS**: Cho hai hộp $A = (x_1^A, y_1^A, x_2^A, y_2^A)$ và $B = (x_1^B, y_1^B, x_2^B, y_2^B)$:\n- Diện tích giao: $I = \\max(0, \\min(x_2^A, x_2^B) - \\max(x_1^A, x_1^B)) \\times \\max(0, \\min(y_2^A, y_2^B) - \\max(y_1^A, y_1^B))$.\n- Diện tích hợp: $U = \\text{Area}(A) + \\text{Area}(B) - I$.\n- $\\text{Box IoU}(A, B) = \\frac{I}{\\max(U, 10^{-12})} \\in [0, 1]$.\n**NMS** sắp xếp các hộp theo điểm tự tin giảm dần; mỗi lần chọn hộp cao nhất $b^*$, loại mọi hộp còn lại $b$ cùng lớp có $\\text{IoU}(b^*, b) > \\theta_{\\text{nms}}$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Học Box IoU TRƯỚC NMS\n\nKhông thể hiểu NMS nếu chưa tính được Box IoU vì tiêu chí triệt tiêu của NMS dựa 100% vào phép so sánh $\\text{Box IoU}(b^*, b) > \\theta_{\\text{nms}}$!\n\n### 2. Bẫy kinh điển khi tính Box IoU\n\n- **Quên kẹp `max(0, ...)`**: Khi hai hộp đứng tách rời nhau ($x_1^B > x_2^A$ và $y_1^B > y_2^A$), hiệu cả chiều ngang và chiều dọc đều **âm**; nếu không kẹp về `0`, âm $\\times$ âm = **dương** tạo ra diện tích giao ảo khổng lồ!\n- **Áp dụng NMS chung cho mọi lớp (class-agnostic)**: Hai vật thể khác lớp (ví dụ người ngồi trên xe máy) có hộp chồng nhau rất lớn — mặc định nên chạy NMS **riêng theo từng lớp** (`class_id`) để không xóa nhầm người hoặc xe!\n\n### 3. Detection mAP@0.5 vs mAP@0.5:0.95\n\n`AP@0.5` chỉ đòi hỏi hộp khớp tối thiểu $\\text{IoU} \\ge 0.5$ (lỏng); còn chuẩn COCO `mAP@0.5:0.95` lấy trung bình qua 10 ngưỡng từ $0.50$ tới $0.95$ bước $0.05$, thưởng mạnh các hộp định vị khít sát biên.",
+  "workedExampleMarkdownVi": "Tính Box IoU cho $A = [0, 0, 10, 10]$ (diện tích 100) và $B = [5, 5, 15, 15]$ (diện tích 100):\n\n1. Giao: $x_{\\text{left}} = \\max(0, 5) = 5$, $x_{\\text{right}} = \\min(10, 15) = 10 \\implies w = 5$. Tương tự $h = 5$. Vậy $I = 5 \\times 5 = 25$.\n2. Hợp: $U = 100 + 100 - 25 = 175$.\n3. $\\text{IoU} = 25 / 175 = 1/7 \\approx 0.1429$. Nếu ngưỡng NMS là `0.5`, hộp $B$ sẽ **không** bị xóa khỏi $A$.",
+  "runnableCodeExample": {
+    "titleVi": "Cài đặt Box IoU an toàn & Non-Maximum Suppression (NMS) bằng PyTorch",
+    "language": "python",
+    "code": "import torch\n\ndef box_iou_single(a: list[float], b: list[float]) -> float:\n    ix1 = max(a[0], b[0])\n    iy1 = max(a[1], b[1])\n    ix2 = min(a[2], b[2])\n    iy2 = min(a[3], b[3])\n    inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)\n    area_a = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])\n    area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])\n    union = area_a + area_b - inter\n    return inter / max(union, 1e-12)\n\ndef nms_python(boxes: torch.Tensor, scores: torch.Tensor, iou_thresh: float = 0.5) -> list[int]:\n    order = torch.argsort(scores, descending=True).tolist()\n    keep = []\n    while order:\n        cur = order.pop(0)\n        keep.append(cur)\n        cur_box = boxes[cur].tolist()\n        order = [idx for idx in order if box_iou_single(cur_box, boxes[idx].tolist()) <= iou_thresh]\n    return keep\n\nboxes = torch.tensor([[0.0, 0.0, 10.0, 10.0], [1.0, 1.0, 10.0, 10.0], [20.0, 20.0, 30.0, 30.0]])\nscores = torch.tensor([0.9, 0.75, 0.85])\nprint('Disjoint IoU:', round(box_iou_single(boxes[0].tolist(), boxes[2].tolist()), 4))\nprint('Overlap IoU:', round(box_iou_single(boxes[0].tolist(), boxes[1].tolist()), 4))\nprint('NMS kept indices:', nms_python(boxes, scores, iou_thresh=0.5))",
+    "lineExplanationsVi": [
+      "Dòng 8: `max(0.0, ...)` bắt buộc cho cả chiều rộng và chiều cao giao nhau để hộp tách rời luôn cho `inter = 0.0`.",
+      "Dòng 15–22: Sắp xếp theo `scores` giảm dần (`[0, 2, 1]`), giữ `0` (`0.9`), giữ `2` (`0.85`), loại `1` (`0.75`) vì IoU với hộp `0` bằng `0.81 > 0.5`.",
+      "Dòng 26–28: In kiểm chứng cả trường hợp tách rời (`0.0`), chồng lấn (`0.81`), và chỉ số NMS giữ lại."
+    ],
+    "expectedOutput": "Disjoint IoU: 0.0\nOverlap IoU: 0.81\nNMS kept indices: [0, 2]"
+  },
+  "commonMisconceptionsVi": [
+    "Quên `max(0.0, ...)` ở hiệu tọa độ giao nhau khiến hai hộp nằm chéo tách rời nhau cho diện tích giao dương!",
+    "Đặt ngưỡng `iou_thresh` của NMS quá nhỏ (ví dụ `0.1`) làm xóa nhầm hai vật thể đứng cạnh nhau thật (crowd occlusion)."
+  ],
+  "commonErrorsVi": [
+    "Truyền hộp dạng `[cx, cy, w, h]` trực tiếp vào hàm viết cho `[x1, y1, x2, y2]` mà không chuyển đổi hệ tọa độ.",
+    "Chạy NMS trước khi lọc ngưỡng tự tin `score > score_thresh` khiến thuật toán tốn $O(M^2)$ trên hàng vạn hộp rác."
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm tra 3 test đơn vị cho hàm `box_iou`: (1) hai hộp giống hệt nhau $\\implies 1.0$; (2) hai hộp tách rời góc chéo dưới-phải vs trên-trái $\\implies 0.0$; (3) hộp diện tích 0 $\\implies 0.0$ (không `ZeroDivisionError`).",
+  "guidedPracticeExerciseId": "ex-p10-01-debug-iou-neg",
+  "independentPracticeExerciseIds": [
+    "ex-p10-01-coldstart-nms"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p10-01-1",
+      "questionVi": "Tại sao phải viết `max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)` thay vì `max(0.0, (ix2 - ix1) * (iy2 - iy1))` khi tính diện tích giao hai hộp?",
+      "optionsVi": [
+        "Vì quy ước hộp chuẩn `[x1, y1, x2, y2]` luôn buộc tọa độ góc phải `x2` phải nhỏ hơn `x1`",
+        "Khi hai hộp rời nhau theo cả X lẫn Y, hai hiệu đều âm nên tích của chúng lại thành dương sai",
+        "Vì ngôn ngữ Python không cho phép thực hiện phép nhân giữa hai số thực dấu phẩy động mang dấu âm",
+        "Để trình biên dịch tự động chuyển phép tính diện tích giao hai hộp sang chạy song song trên GPU"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Âm nhân âm ra dương! Phải kẹp từng cạnh giao về tối thiểu `0.0` trước khi nhân lại."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa đúng bẫy âm nhân âm trong Box IoU (L4) và cài đặt thuật toán NMS chuẩn lớp (L5).",
+  "vocabularyKeys": [
+    "term-p10-box-iou",
+    "term-p10-nms",
+    "term-iou-dice"
+  ],
+  "sourceIds": [
+    "src-cv-stanford-cs231n",
+    "src-dl-pytorch-tutorials"
+  ],
+  "recommendedReviewActivityVi": "Vẽ 2 hộp tách rời ở góc phần tư thứ nhất và thứ ba trên giấy để tự kiểm chứng lại bẫy `(-dx) * (-dy) > 0`."
+}

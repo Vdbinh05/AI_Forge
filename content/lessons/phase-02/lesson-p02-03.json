@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p02-03",
+  "phaseId": "phase-02",
+  "moduleId": "mod-p02-tooling-git",
+  "titleVi": "Môi trường ảo .venv trên Python 3.13.2 & Quản lý gói",
+  "titleEn": "Virtual Environments & Dependency Management",
+  "estMinutes": 35,
+  "skillIds": [
+    "skill-git-cli"
+  ],
+  "prerequisites": [
+    "lesson-p02-01"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Tạo và kích hoạt `.venv` độc lập cho từng dự án trên Windows 11 PowerShell bằng Python `3.13.2`.",
+    "Tuyệt đối không cài gói toàn cục (`pip install` ngoài `.venv`) để tránh xung đột phiên bản giữa PyTorch, NumPy và thư viện khác.",
+    "Ghim phiên bản phụ thuộc bằng `requirements.txt` và hiểu vai trò tái lập môi trường.",
+    "Biết cách kiểm tra dung lượng RAM 16GB / ổ cứng trước khi cài đặt các gói nặng."
+  ],
+  "whyItMattersVi": "Cài đặt thẳng gói AI vào Python toàn cục trên Windows sớm muộn sẽ gây cảnh tượng dự án này nâng NumPy lên 2.x làm dự án kia sụp đổ. Cô lập mỗi dự án bằng `.venv` giúp hỏng một môi trường chỉ mất 5 giây xóa thư mục `.venv` làm lại.",
+  "careerRelevanceVi": "Môi trường tái lập (`requirements.txt` / `.venv`) là tiêu chí đánh giá kỷ luật kỹ thuật cơ bản trong mọi bài nộp dự án FPT / NVIDIA.",
+  "quickRecallVi": "Ở C++, mỗi project trỏ tới thư mục thư viện/CMake riêng để không đè bản `.dll`/`.lib` của nhau. Trong Python, `.venv` làm đúng nhiệm vụ cách ly thư mục `site-packages` đó.",
+  "everydayAnalogyVi": "Dùng Python toàn cục giống pha chung mọi loại hóa chất vào một cốc duy nhất; `.venv` là mỗi thí nghiệm có một ống nghiệm thủy tinh riêng sạch sẽ và dán nhãn rõ công thức.",
+  "technicalDefinitionVi": "**Isolated Virtual Environment (`venv`)**: Lệnh `python -m venv .venv` tạo thư mục chứa bản sao/liên kết `python.exe` và thư mục `Lib\\site-packages` riêng biệt. Kích hoạt qua `.\\.venv\\Scripts\\Activate.ps1` trên PowerShell hoặc gọi thẳng `.\\.venv\\Scripts\\python.exe -m pip install ...`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bộ lệnh chuẩn trên Windows 11 PowerShell\n\n```powershell\npython -m venv .venv; .\\.venv\\Scripts\\Activate.ps1; python -m pip install -U pip\n```\n\nLuôn dùng `python -m pip install ...` thay vì `pip install ...` để bảo đảm lệnh pip chạy **đúng bên trong trình thông dịch Python đang kích hoạt**.\n\n### 2. Đóng băng & Khôi phục gói\n\n- Tạo file danh sách gói: `python -m pip freeze > requirements.txt` (chỉ giữ các gói trực tiếp cần thiết khi làm dự án sạch).\n- Cài lại trên máy khác: `python -m pip install -r requirements.txt`.",
+  "workedExampleMarkdownVi": "Nếu một dự án cần `numpy==2.1.3` và `pytest==8.3.4`, bạn khai báo 2 dòng đó vào `requirements.txt`, kích hoạt `.venv` rồi chạy `python -m pip install -r requirements.txt` để máy nào cũng dựng đúng cùng phiên bản.",
+  "runnableCodeExample": {
+    "titleVi": "Phân tích và kiểm tra xung đột phiên bản trong requirements.txt giả lập",
+    "language": "python",
+    "code": "req_lines = [\"numpy==2.1.3\", \"pytest>=8.0,<9.0\", \"torch==2.6.0\"]\nparsed = {}\nfor line in req_lines:\n    for op in [\"==\", \">=\", \"<=\"]:\n        if op in line:\n            pkg, ver = line.split(op, 1)\n            parsed[pkg] = (op, ver)\n            break\nprint(\"Các gói đã ghim phiên bản:\", parsed)",
+    "lineExplanationsVi": [
+      "Dòng 1: Danh sách gói chuẩn nên chỉ định toán tử phiên bản rõ ràng (`==` hoặc khoảng hợp lệ).",
+      "Dòng 2–8: Tách tên gói và ràng buộc phiên bản để kiểm tra tính nhất quán."
+    ],
+    "expectedOutput": "Các gói đã ghim phiên bản: {'numpy': ('==', '2.1.3'), 'pytest': ('>=', '8.0,<9.0'), 'torch': ('==', '2.6.0')}"
+  },
+  "commonMisconceptionsVi": [
+    "Quên kích hoạt `.venv` sau khi mở cửa sổ Terminal mới rồi gõ `pip install` làm cài nhầm ra Python hệ thống.",
+    "Tưởng cài PyTorch CUDA trên máy Windows chưa có driver/CUDA tương thích chỉ cần `pip install torch` mặc định (mặc định PyPI trên một số cấu hình có thể kéo bản CPU nếu không chỉ định index CUDA đúng)."
+  ],
+  "commonErrorsVi": [
+    "`ModuleNotFoundError` ngay sau khi vừa cài gói bằng `pip install` — nguyên nhân 99% là `pip` thuộc Python khác với `python` đang chạy (`pip --version` vs `python -m pip --version`).",
+    "Lỗi hết ổ cứng hoặc xung đột gói do cài chục thư viện không dùng vào một `.venv`."
+  ],
+  "debuggingInstructionsVi": "Chạy `.\\.venv\\Scripts\\python.exe -m pip list` để kiểm tra danh sách gói thực sự nằm trong `.venv` hiện tại.",
+  "guidedPracticeExerciseId": "ex-p02-03-requirements-pin",
+  "independentPracticeExerciseIds": [
+    "ex-p02-03-venv-predict"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p02-03-1",
+      "questionVi": "Lệnh nào đảm bảo bạn cài thư viện vào ĐÚNG Python đang chọn và tránh cài nhầm sang bản Python khác?",
+      "optionsVi": [
+        "`pip install --user <package>`",
+        "`.\\.venv\\Scripts\\python.exe -m pip install <package>`",
+        "`sudo pip install <package>`",
+        "`python install <package>`"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Gọi `python -m pip` trực tiếp từ `.\\.venv\\Scripts\\python.exe` loại bỏ hoàn toàn sự sai lệch PATH giữa `pip` và `python`."
+    }
+  ],
+  "masteryGateRuleVi": "Hoàn thành `ex-p02-03-requirements-pin`, `ex-p02-03-venv-predict` và dựng sạch một `.venv` cục bộ thử nghiệm.",
+  "vocabularyKeys": [
+    "term-venv",
+    "term-p02-powershell"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-tool-mit-missing"
+  ],
+  "recommendedReviewActivityVi": "Ghi chú lại lệnh tạo và kích hoạt `.venv` trên Windows 11 PowerShell mà không nhìn tài liệu.",
+  "diagramMermaidOrSvgNote": "Global Python vs Project-isolated .venv site-packages."
+}

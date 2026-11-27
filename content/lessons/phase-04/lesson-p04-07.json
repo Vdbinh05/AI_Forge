@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p04-07",
+  "phaseId": "phase-04",
+  "moduleId": "mod-p04-eval-ensembles",
+  "titleVi": "Điều chuẩn (L1/L2 Regularization) & Early Stopping",
+  "titleEn": "Regularization (L1/L2) & Model Selection",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-ml-classical"
+  ],
+  "prerequisites": [
+    "lesson-p04-06"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu cơ chế phạt độ lớn trọng số của **L2 (Ridge)** và **L1 (Lasso)** để chống Overfitting.",
+    "Giải thích được vì sao L1 tạo trọng số thưa (nhiều hệ số bằng đúng 0) còn L2 làm mọi trọng số nhỏ đều.",
+    "Cài đặt hàm mất mát có L2 Regularization và logic **Early Stopping** dựa trên validation loss."
+  ],
+  "whyItMattersVi": "Điều chuẩn (Regularization) và Early Stopping là hai phanh an toàn chính giúp mô hình không học thuộc nhiễu. Trong PyTorch (Phase 5), `AdamW(weight_decay=...)` chính là điều chuẩn L2 tách biệt.",
+  "careerRelevanceVi": "Tối ưu hóa mô hình gọn nhẹ, loại bỏ đặc trưng thừa (L1) và tiết kiệm chi phí huấn luyện GPU bằng Early Stopping.",
+  "quickRecallVi": "Nhớ lại `lesson-p04-06`: khi đa thức bậc cao overfit, các hệ số $w_i$ thường phình to lên hàng trăm/hàng nghìn để uốn lượn qua từng điểm nhiễu.",
+  "everydayAnalogyVi": "Điều chuẩn giống đánh thuế theo kích thước hành lý khi leo núi: nếu muốn mang thêm một đặc trưng (trọng số $w_j$ lớn), đặc trưng đó phải chứng minh nó giảm được lỗi dự đoán đủ nhiều để bù tiền thuế $\\lambda$.",
+  "technicalDefinitionVi": "**L1/L2 Regularization & Early Stopping**:\n- **Ridge (L2)**: $\\mathcal{L}_{\\text{Ridge}} = \\mathcal{L}_{\\text{data}} + \\lambda \\sum_j w_j^2$, đạo hàm thêm $+ 2\\lambda w_j$ giúp co trọng số mượt.\n- **Lasso (L1)**: $\\mathcal{L}_{\\text{Lasso}} = \\mathcal{L}_{\\text{data}} + \\lambda \\sum_j |w_j|$, đẩy trọng số yếu về đúng $0$.\n- Lưu ý chuẩn: **KHÔNG** phạt hệ số tự do (bias $b$)! Chỉ phạt trọng số $\\mathbf{w}$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Vì sao không phạt Bias $b$ và cần chuẩn hóa trước L1/L2?\n- Bias $b$ chỉ dịch chuyển mức trung bình đầu ra nên phạt $b$ gây thiên lệch vô ích.\n- Phạt $\\lambda \\sum w_j^2$ đối xử bình đẳng với mọi $w_j$ **chỉ khi** các đặc trưng đã được chuẩn hóa cùng thang đo (`StandardScaler`).\n\n### 2. Cơ chế Early Stopping\nTheo dõi `val_loss` sau mỗi epoch: nếu `val_loss` không cải thiện (ít hơn `min_delta`) trong `patience` bước liên tiếp thì dừng sớm và nạp lại trọng số tốt nhất.",
+  "workedExampleMarkdownVi": "Cho $\\mathbf{w} = [2.0, -1.0, 0.5]$, $b = 10.0$, $\\lambda = 0.1$, lỗi dữ liệu $\\mathcal{L}_{\\text{data}} = 1.0$:\n- Phạt L2: $\\lambda (2^2 + (-1)^2 + 0.5^2) = 0.1 \\times 5.25 = 0.525 \\implies \\mathcal{L}_{\\text{Ridge}} = 1.525$.\n- Phạt L1: $\\lambda (|2| + |-1| + |0.5|) = 0.1 \\times 3.5 = 0.35 \\implies \\mathcal{L}_{\\text{Lasso}} = 1.35$.\n(Bias $b=10.0$ không bị đưa vào tổng phạt!).",
+  "runnableCodeExample": {
+    "titleVi": "Hồi quy Ridge (L2) thuần NumPy & Logic Early Stopping",
+    "language": "python",
+    "code": "import numpy as np\n\ndef ridge_loss_and_grad(X, y, w, b, lam):\n    err = (X @ w + b) - y\n    mse = float(np.mean(err ** 2))\n    loss = mse + lam * float(np.sum(w ** 2))\n    grad_w = (2.0 / len(X)) * (X.T @ err) + 2.0 * lam * w\n    grad_b = float((2.0 / len(X)) * np.sum(err))\n    return loss, grad_w, grad_b\n\nX = np.array([[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]])\ny = np.array([2.0, 4.0, 6.0])\nw = np.array([5.0, -3.0])\nloss, gw, gb = ridge_loss_and_grad(X, y, w, 0.0, lam=0.5)\nprint('Ridge loss:', round(loss, 4), '| grad_w:', np.round(gw, 4).tolist())",
+    "lineExplanationsVi": [
+      "Dòng 5–8: Cộng phạt L2 `lam * sum(w**2)` vào loss và `+ 2 * lam * w` vào `grad_w`, giữ nguyên `grad_b` không bị phạt.",
+      "Dòng 13–15: Tính thử trên trọng số `[5.0, -3.0]` để thấy lực kéo trọng số về 0."
+    ],
+    "expectedOutput": "Ridge loss: 17.0 | grad_w: [5.0, -3.0]"
+  },
+  "commonMisconceptionsVi": [
+    "Đưa cả bias $b$ vào hàm phạt L1/L2 làm mô hình dịch sai giá trị trung bình.",
+    "Chạy `Ridge`/`Lasso` trên đặc trưng chưa chuẩn hóa đơn vị (`StandardScaler` bên trong `Pipeline`)."
+  ],
+  "commonErrorsVi": [
+    "Dùng `np.linalg.norm(w)` (căn bậc 2 của L2 bình phương) trong hàm mất mát L2 thay vì `np.sum(w ** 2)` khiến đạo hàm bị lệch hẳn.",
+    "Khi Early Stopping kích hoạt, lại giữ trọng số ở epoch cuối cùng (đã bị overfit) thay vì lưu và khôi phục `best_weights` tại epoch có `val_loss` thấp nhất."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra trọng số không phạt bias bằng cách đặt thử `b = 100.0`: giá trị thành phần phạt $\\lambda \\sum w^2$ phải không đổi.",
+  "guidedPracticeExerciseId": "ex-p04-07-fill-ridge",
+  "independentPracticeExerciseIds": [
+    "ex-p04-07-early-stopping"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p04-07-1",
+      "questionVi": "Điều gì xảy ra nếu ta đặt hệ số điều chuẩn $\\lambda$ quá lớn (ví dụ $\\lambda = 10^6$)?",
+      "optionsVi": [
+        "Mô hình ghi nhớ nhiễu trong tập train và gây ra Overfitting",
+        "Pipeline tự động hội tụ nhanh hơn gấp nhiều lần khi tối ưu",
+        "Trọng số $\\mathbf{w}$ bị ép sát về 0, gây Underfitting",
+        "Hệ số chặn $b$ tăng vọt lên vô cực để bù trừ trọng số nhỏ"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "$\\lambda$ quá lớn làm trọng số $\\mathbf{w} \\to \\mathbf{0}$, mô hình chỉ còn dự đoán hằng số $b$, dẫn đến Underfitting."
+    }
+  ],
+  "masteryGateRuleVi": "Hoàn thiện hàm phạt Ridge (`ex-p04-07-fill-ridge`) và tự viết bộ theo dõi Early Stopping (`ex-p04-07-early-stopping`).",
+  "vocabularyKeys": [
+    "term-p04-regularization",
+    "term-p04-bias-variance"
+  ],
+  "sourceIds": [
+    "src-ml-stanford-cs229",
+    "src-ml-google-crash-course"
+  ],
+  "recommendedReviewActivityVi": "Ghi nhớ khác biệt thực dụng: L1 cho đặc trưng thưa (feature selection), L2 (`weight_decay`) giữ mọi trọng số mượt mà.",
+  "diagramMermaidOrSvgNote": "Hình học L1 vs L2: Hình thoi L1 cắt đồng mức loss tại góc trục (triệt tiêu w=0), hình tròn L2 thu nhỏ đều mọi chiều."
+}

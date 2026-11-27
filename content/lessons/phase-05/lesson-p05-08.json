@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p05-08",
+  "phaseId": "phase-05",
+  "moduleId": "mod-p05-dl-ops",
+  "titleVi": "Checkpointing, Early Stopping & Quản lý 8GB VRAM",
+  "titleEn": "Checkpoints & 8GB VRAM Management",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-dl-pytorch"
+  ],
+  "prerequisites": [
+    "lesson-p05-07"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Lưu và nạp lại **Checkpoint đầy đủ** (`model.state_dict()`, `optimizer.state_dict()`, `epoch`, `best_val`) bằng `torch.save` / `torch.load(..., weights_only=True)`.",
+    "Hiểu vì sao dùng `state_dict` thay vì lưu nguyên đối tượng `model` (`pickle`).",
+    "Áp dụng **Gradient Accumulation** và giới hạn `batch_size` (8–32) + AMP để chạy vừa khít **RTX 4060 8GB VRAM**."
+  ],
+  "whyItMattersVi": "Với laptop RTX 4060 8GB VRAM, mô hình lớn hoặc batch size 64 rất dễ gặp `CUDA OutOfMemoryError`. Gradient Accumulation + Checkpoint tốt nhất theo Validation giúp bạn huấn luyện tương đương batch size lớn mà không bị mất công sức nếu mất điện hay ngắt giữa chừng.",
+  "careerRelevanceVi": "Quản lý VRAM 8GB (chọn batch size, AMP, gradient accumulation, lưu/khôi phục checkpoint) là kỹ năng sinh tồn thực tế tại NVIDIA TAO / FPT AI.",
+  "quickRecallVi": "Nhớ lại `Early Stopping` ở `lesson-p04-07`: phải lưu lại bản sao trọng số tại epoch có validation tốt nhất, không bao giờ dùng trọng số epoch cuối nếu đã overfit.",
+  "everydayAnalogyVi": "Lưu `state_dict()` giống lưu bản thiết kế + số đo cài đặt của chiếc xe vào file JSON/từ điển thuần, thay vì cố nhét cả chiếc xe vào hộp (`torch.save(model)`) dễ hỏng ngay khi đổi thư mục code. Còn **Gradient Accumulation** giống việc chở 32 bao gạo bằng xe tải nhỏ 8 bao trong 4 chuyến rồi mới chốt sổ cộng dồn!",
+  "technicalDefinitionVi": "**Checkpointing & Gradient Accumulation**:\n- **Checkpoint chuẩn**: lưu `{'epoch': ep, 'model': model.state_dict(), 'optimizer': opt.state_dict(), 'best_metric': best}`.\n- **Gradient Accumulation**: chia batch logic $B_{\\text{eff}} = 32$ thành $K = 4$ micro-batch kích thước $8$, chia `loss / K` trước `.backward()`, và chỉ gọi `opt.step(); opt.zero_grad()` sau mỗi $K$ bước!",
+  "stepByStepExplanationMarkdownVi": "### 1. Tính toán ngân sách 8GB VRAM trên RTX 4060\n- VRAM = Weights + Optimizer states (AdamW tốn gấp 2x weights!) + Gradients + **Activations (tỷ lệ thuận `batch_size` và độ phân giải ảnh!)**.\n- Muốn giảm ngay 50% Activation VRAM: bật AMP `fp16`, giảm `batch_size` xuống `16` hoặc `8` kèm Gradient Accumulation `accum_steps=2..4`.\n\n### 2. Nạp checkpoint an toàn trên PyTorch 2.x\nDùng `ckpt = torch.load(path, map_location=device, weights_only=True)` rồi gọi `model.load_state_dict(ckpt['model'])`.",
+  "workedExampleMarkdownVi": "Muốn hiệu quả tương đương `batch_size = 32` nhưng GPU 8GB VRAM chỉ chứa nổi `micro_batch = 8`:\n1. Đặt `accum_steps = 32 // 8 = 4`.\n2. Ở mỗi trong 4 micro-batch: tính `scaled_loss = loss / 4` rồi `scaled_loss.backward()` (cộng dồn trung bình gradient).\n3. Sau bước thứ 4: gọi `opt.step()` và `opt.zero_grad(set_to_none=True)`.",
+  "runnableCodeExample": {
+    "titleVi": "Lưu/Nạp Checkpoint state_dict & Mô phỏng Gradient Accumulation trong PyTorch",
+    "language": "python",
+    "code": "import io\nimport torch\nimport torch.nn as nn\n\ntorch.manual_seed(42)\nmodel = nn.Linear(4, 2)\nopt = torch.optim.AdamW(model.parameters(), lr=1e-2)\n\n# Gradient accumulation 2 micro-batches\nopt.zero_grad(set_to_none=True)\nfor step in range(2):\n    loss = nn.CrossEntropyLoss()(model(torch.randn(4, 4)), torch.randint(0, 2, (4,)))\n    (loss / 2).backward()\nopt.step()\n\n# Save & reload state_dict in memory buffer\nbuf = io.BytesIO()\ntorch.save({'epoch': 1, 'model': model.state_dict(), 'best_val': 0.85}, buf)\nbuf.seek(0)\nckpt = torch.load(buf, map_location='cpu', weights_only=True)\nmodel2 = nn.Linear(4, 2)\nmodel2.load_state_dict(ckpt['model'])\nprint('Epoch:', ckpt['epoch'], '| Weights identical:', bool(torch.allclose(model.weight, model2.weight)))",
+    "lineExplanationsVi": [
+      "Dòng 10–14: Tích lũy gradient qua 2 micro-batch (chia `loss / 2` để giữ đúng scale trung bình) rồi mới gọi `opt.step()` một lần.",
+      "Dòng 17–23: Lưu từ điển `state_dict` + metadata vào buffer và nạp lại an toàn với `weights_only=True`, xác minh trọng số khớp 100%."
+    ],
+    "expectedOutput": "Epoch: 1 | Weights identical: True"
+  },
+  "commonMisconceptionsVi": [
+    "Lưu toàn bộ object mô hình bằng `torch.save(model, ...)` — sẽ lỗi ngay khi đổi cấu trúc file Python hoặc đường dẫn module.",
+    "Gọi `torch.cuda.empty_cache()` trong mỗi vòng lặp batch với hy vọng tăng VRAM tối đa — thực tế `empty_cache()` chỉ trả mảnh bộ nhớ cho OS và làm chậm huấn luyện, không thay thế được giảm `batch_size` hay bật AMP."
+  ],
+  "commonErrorsVi": [
+    "Quên chia `loss / accum_steps` khi tích lũy gradient khiến bước cập nhật lớn gấp `accum_steps` lần.",
+    "Quên gọi `opt.step()` cho phần batch lẻ cuối epoch nếu tổng số batch không chia hết cho `accum_steps`."
+  ],
+  "debuggingInstructionsVi": "Khi gặp `CUDA OutOfMemoryError`, giảm `batch_size` xuống một nửa (`32 -> 16 -> 8`), bật AMP `fp16`, kiểm tra xem trong vòng validation đã có `torch.no_grad()` chưa, và dùng `torch.cuda.max_memory_allocated()` để đo đỉnh VRAM thực tế.",
+  "guidedPracticeExerciseId": "ex-p05-08-mcq-vram",
+  "independentPracticeExerciseIds": [
+    "ex-p05-08-checkpoint-io"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p05-08-1",
+      "questionVi": "Khi sử dụng Gradient Accumulation với `accum_steps = 4` trên RTX 4060 8GB, cần làm gì trước `.backward()` trên mỗi micro-batch?",
+      "optionsVi": [
+        "Nhân `loss * 4` để phóng đại biên độ gradient cho từng bước nhỏ",
+        "Chia `loss / 4` để gradient cộng dồn giữ đúng trung bình",
+        "Gọi `opt.zero_grad()` ngay sau mỗi micro-batch trước khi tích lũy tiếp",
+        "Bỏ qua hoàn toàn hàm mất mát trên ba micro-batch đầu tiên trong chu kỳ"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Do `.backward()` cộng dồn đạo hàm, chia `loss / 4` cho 4 micro-batch cho tổng gradient đúng bằng trung bình trên `4 * micro_batch` mẫu."
+    }
+  ],
+  "masteryGateRuleVi": "Trả lời đúng giải pháp 8GB VRAM (`ex-p05-08-mcq-vram`) và viết hàm lưu/nạp checkpoint `state_dict` (`ex-p05-08-checkpoint-io`).",
+  "vocabularyKeys": [
+    "term-p05-checkpointing",
+    "term-p05-amp-fp16"
+  ],
+  "sourceIds": [
+    "src-dl-pytorch-tutorials",
+    "src-seg-nvidia-dev"
+  ],
+  "recommendedReviewActivityVi": "Ghi nhớ checklist xử lý CUDA OOM 4 bước: (1) kiểm tra `no_grad()` ở eval, (2) bật AMP fp16, (3) giảm `batch_size`, (4) bật Gradient Accumulation.",
+  "diagramMermaidOrSvgNote": "Micro-batch 8 x 4 bước (loss/4 -> backward) -> 1 lần opt.step() -> đạt batch hiệu dụng 32 trong 8GB VRAM."
+}

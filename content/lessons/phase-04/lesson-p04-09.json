@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p04-09",
+  "phaseId": "phase-04",
+  "moduleId": "mod-p04-eval-ensembles",
+  "titleVi": "Cây quyết định, Random Forest & Gradient Boosting",
+  "titleEn": "Decision Trees, Ensembles & Pipelines",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-ml-classical"
+  ],
+  "prerequisites": [
+    "lesson-p04-04",
+    "lesson-p04-08"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [
+    "numpy",
+    "scikit-learn"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu cách Cây quyết định (Decision Tree) chọn ngưỡng chia dựa trên độ bất thuần **Gini Impurity**.",
+    "Phân biệt hai họ Ensemble: **Random Forest** (Bagging giảm Variance) và **Gradient Boosting** (Boosting giảm Bias).",
+    "Áp dụng quy trình đánh giá bằng `StratifiedKFold` và chỉnh `max_depth` / `n_estimators` để tránh overfitting."
+  ],
+  "whyItMattersVi": "Trên dữ liệu bảng (Tabular Data), Random Forest và Gradient Boosting (`HistGradientBoosting` / XGBoost / LightGBM) thường đánh bại mạng MLP. Hiểu cơ chế Gini và khác biệt Bagging vs Boosting giúp bạn chọn đúng vũ khí cho từng bài toán.",
+  "careerRelevanceVi": "Rất hay gặp trong các dự án dữ liệu doanh nghiệp tại FPT AI và vòng phỏng vấn câu hỏi về Bias-Variance trên Tree Ensembles.",
+  "quickRecallVi": "Nhớ lại `lesson-p04-06`: Một cây quyết định sâu không giới hạn (`max_depth=None`) học thuộc từng điểm train -> High Variance (Overfitting).",
+  "everydayAnalogyVi": "Random Forest giống hội đồng 100 bác sĩ độc lập, mỗi người xem một phần dữ liệu/triệu chứng ngẫu nhiên rồi bỏ phiếu đa số để giảm sai số cá nhân. Gradient Boosting giống một đội tiếp sức: người sau chuyên tập trung sửa những ca bệnh mà người trước đoán sai.",
+  "technicalDefinitionVi": "**Gini Impurity & Tree Ensembles**:\n- Độ bất thuần Gini của một nút chứa tỷ lệ lớp $p_c$: $G = 1 - \\sum_c p_c^2$ ($G=0$ khi thuần nhất 100%, $G=0.5$ khi nhị phân 50/50).\n- **Random Forest (Bagging)**: kết hợp song song nhiều cây sâu ngẫu nhiên hóa đặc trưng (`max_features`) $\\implies$ giảm **Variance**.\n- **Gradient Boosting**: cộng tuần tự các cây nông (`max_depth=3..6`) khớp vào gradient âm (phần dư) của bước trước $\\implies$ giảm **Bias** (nhưng dễ overfit nếu quá nhiều cây với `lr` lớn).",
+  "stepByStepExplanationMarkdownVi": "### 1. Cây quyết định không cần chuẩn hóa thang đo (`StandardScaler`)\nVì cây chỉ so sánh ngưỡng $x_j \\le t$, phép co giãn đơn điệu không đổi thứ tự tách nhánh. Tuy nhiên vẫn nên bọc trong `Pipeline` nếu có `SimpleImputer` hoặc so sánh công bằng với Logistic Regression.\n\n### 2. So sánh nhanh Random Forest vs Gradient Boosting\n- **Random Forest**: ít nhạy siêu tham số, khó bị overfit khi tăng `n_estimators`, giảm Variance tốt.\n- **Gradient Boosting (`HistGradientBoostingClassifier`)**: thường đạt độ chính xác/F1 cao nhất trên bảng dữ liệu, cần điều chỉnh `learning_rate` nhỏ (`0.05-0.1`) kèm `max_iter` / `early_stopping=True`.",
+  "workedExampleMarkdownVi": "Tính Gini Impurity của một nút gồm 3 mẫu lớp 0 và 1 mẫu lớp 1 ($N=4$):\n- $p_0 = 3/4 = 0.75$, $p_1 = 1/4 = 0.25$.\n- $G = 1 - (0.75^2 + 0.25^2) = 1 - (0.5625 + 0.0625) = 0.375$.",
+  "runnableCodeExample": {
+    "titleVi": "So sánh Decision Tree, Random Forest & HistGradientBoosting với CV (Local .venv)",
+    "language": "python",
+    "code": "from sklearn.datasets import make_classification\nfrom sklearn.model_selection import StratifiedKFold, cross_val_score\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier\n\nX, y = make_classification(n_samples=300, n_features=10, weights=[0.8, 0.2], random_state=42)\ncv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)\nmodels = {\n    'Tree(depth=4)': DecisionTreeClassifier(max_depth=4, random_state=42),\n    'RandomForest': RandomForestClassifier(n_estimators=100, random_state=42),\n    'HistGB': HistGradientBoostingClassifier(max_depth=4, learning_rate=0.05, random_state=42),\n}\nfor name, clf in models.items():\n    f1 = cross_val_score(clf, X, y, cv=cv, scoring='f1').mean()\n    print(f'{name:<14} -> CV F1: {f1:.4f}')",
+    "lineExplanationsVi": [
+      "Dòng 8–12: Định nghĩa 3 mô hình đại diện: cây đơn giới hạn độ sâu, Random Forest (Bagging) và HistGradientBoosting (Boosting).",
+      "Dòng 13–15: Chạy cùng bộ `StratifiedKFold(5)` và `scoring='f1'` để so sánh công bằng trên dữ liệu lệch 80/20."
+    ],
+    "expectedOutput": "Tree(depth=4)  -> CV F1: <~0.75-0.85>\nRandomForest   -> CV F1: <~0.80-0.90>\nHistGB         -> CV F1: <~0.82-0.92>"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng rằng Random Forest và Gradient Boosting hoạt động giống hệt nhau — thực ra Bagging song song giảm Variance, còn Boosting tuần tự giảm Bias.",
+    "Để cây quyết định đơn lẻ không giới hạn `max_depth` dẫn đến 100% train accuracy và kém trên test."
+  ],
+  "commonErrorsVi": [
+    "Quên cố định `random_state=42` khiến mỗi lần chạy Random Forest ra một kết quả CV khác nhau.",
+    "Chọn `learning_rate` quá cao kèm `max_iter` lớn trong Boosting gây overfit."
+  ],
+  "debuggingInstructionsVi": "So sánh `train_f1` và `val_f1` của cây: nếu `train_f1 == 1.0` mà `val_f1` thấp hơn nhiều, hãy giảm `max_depth` hoặc tăng `min_samples_leaf`.",
+  "guidedPracticeExerciseId": "ex-p04-09-mcq-ensemble",
+  "independentPracticeExerciseIds": [
+    "ex-p04-09-gini-impurity"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p04-09-1",
+      "questionVi": "Cơ chế chính của Random Forest và Gradient Boosting khác nhau ở điểm nào?",
+      "optionsVi": [
+        "Random Forest huấn luyện từng cây nối tiếp nhau, còn Gradient Boosting chạy độc lập song song",
+        "Random Forest giảm Variance bằng cây song song; Boosting giảm Bias bằng cây nối tiếp",
+        "Cả hai thuật toán cây đều bắt buộc chuẩn hóa dữ liệu theo chuẩn L2 trước khi chia nhánh",
+        "Gradient Boosting chỉ áp dụng được cho bài toán hồi quy liên tục mà không phân loại được"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Bagging (Random Forest) lấy trung bình các cây độc lập để triệt tiêu phương sai; Boosting xây cây nối tiếp để giảm dần phần dư (Bias)."
+    }
+  ],
+  "masteryGateRuleVi": "Phân biệt đúng Bagging vs Boosting (`ex-p04-09-mcq-ensemble`) và tự viết hàm tính Gini Impurity (`ex-p04-09-gini-impurity`).",
+  "vocabularyKeys": [
+    "term-p04-ensemble-boosting",
+    "term-p04-bias-variance"
+  ],
+  "sourceIds": [
+    "src-ml-sklearn-guide"
+  ],
+  "recommendedReviewActivityVi": "Ghi tóm tắt 2 dòng so sánh khi nào chọn LogisticRegression baseline vs RandomForest vs HistGradientBoosting.",
+  "diagramMermaidOrSvgNote": "Hai sơ đồ nhánh: Song song bỏ phiếu (Random Forest) vs Chuỗi nối tiếp sửa phần dư (Gradient Boosting)."
+}

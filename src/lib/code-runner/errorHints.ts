@@ -62,7 +62,7 @@ const RULES: Array<{ pattern: RegExp; errorType: string; hintVi: string }> = [
     pattern: /AssertionError/i,
     errorType: 'AssertionError',
     hintVi:
-      'Kết quả trả về của hàm chưa khớp test case kiểm tra (AssertionError). Hãy đối chiếu kiểu trả về (`int` vs `float`, `None` vs `0`) và các trường hợp biên.',
+      'Kết quả kiểm tra chưa khớp test case (`AssertionError`). Hãy tự kiểm tra 2 điểm: (1) Nếu hàm thao tác `list` hoặc `dict`, bạn có vô tình sửa trực tiếp bản gốc qua tham chiếu (aliasing) thay vì `.copy()` trước không? (2) Giá trị & kiểu trả về (`int` vs `float`, `None` vs `0`) ở các ca biên.',
   },
   {
     pattern: /ModuleNotFoundError/i,

@@ -5,8 +5,12 @@
   "titleVi": "Kiểu dữ liệu cơ bản, ép kiểu & Input/Output",
   "titleEn": "Primitive Types, Casting & I/O",
   "estMinutes": 35,
-  "skillIds": ["skill-py-syntax"],
-  "prerequisites": ["lesson-p01-01"],
+  "skillIds": [
+    "skill-py-syntax"
+  ],
+  "prerequisites": [
+    "lesson-p01-01"
+  ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [],
   "translationStatus": "VIETNAMESE_AUTHORED",
@@ -45,24 +49,33 @@
   ],
   "debuggingInstructionsVi": "Luôn in `print(repr(x), type(x))` khi gặp `TypeError` hoặc `ValueError` ở đầu vào: `repr(x)` giúp phát hiện ngay dấu cách thừa, ký tự xuống dòng hoặc kiểu `str` ẩn giấu.",
   "guidedPracticeExerciseId": "ex-p01-02-fill-casting",
-  "independentPracticeExerciseIds": ["ex-p01-02-stdin-summary"],
+  "independentPracticeExerciseIds": [
+    "ex-p01-02-stdin-summary"
+  ],
   "quizChecks": [
     {
       "id": "qc-p01-02-1",
       "questionVi": "Giá trị của `bool(\"0\")` và `7 // 2` trong Python 3 lần lượt là gì?",
       "optionsVi": [
-        "`True` và `3`",
         "`False` và `3`",
+        "`True` và `3`",
         "`True` và `3.5`",
         "`False` và `3.5`"
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "explanationVi": "Chuỗi `\"0\"` không rỗng nên `bool(\"0\")` là `True`; toán tử `//` là chia nguyên nên `7 // 2` bằng `3`."
     }
   ],
   "masteryGateRuleVi": "Hoàn thành bài điền khuyết ép kiểu (`ex-p01-02-fill-casting`) và bài lập trình đọc `input()` (`ex-p01-02-stdin-summary`).",
-  "vocabularyKeys": ["term-type-casting", "term-f-string", "term-truthiness"],
-  "sourceIds": ["src-py-official-tutorial", "src-py-cs50p"],
+  "vocabularyKeys": [
+    "term-type-casting",
+    "term-f-string",
+    "term-truthiness"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-cs50p"
+  ],
   "recommendedReviewActivityVi": "Tự viết nhanh một ví dụ chuyển đổi chuỗi `\"0.0025\"` và `\"12\"` thành bảng tóm tắt bằng f-string mà không nhìn tài liệu.",
   "diagramMermaidOrSvgNote": "Luồng dữ liệu Input: keyboard str -> .strip() -> int()/float() -> tính toán -> f-string."
 }

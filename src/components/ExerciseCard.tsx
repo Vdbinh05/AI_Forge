@@ -12,24 +12,42 @@ import { MarkdownLesson } from '@/components/MarkdownLesson';
 export interface ExerciseCardProps {
   exercise: Exercise;
   examMode?: boolean;
+  lessonExerciseIds?: string[];
   onSolvedChange?: () => void;
 }
 
-export async function recordCodingAttemptToDb(attempt: CodingAttempt): Promise<void> {
+function inferGateAssessmentId(lessonId: string): string | null {
+  const match = lessonId.match(/^lesson-p(\d{2})-/);
+  if (match && match[1] && match[1] !== '00') {
+    return `assess-p${match[1]}-mastery`;
+  }
+  if (lessonId.startsWith('lesson-dsa-')) return 'assess-dsa-mastery';
+  if (lessonId.startsWith('lesson-eng-')) return 'assess-eng-mastery';
+  return null;
+}
+
+export async function recordCodingAttemptToDb(
+  attempt: CodingAttempt,
+  lessonExerciseIdsOverride?: string[],
+): Promise<void> {
   await db.codingAttempts.put(attempt);
-  const lessonExercises = getExercisesForLesson(attempt.lessonId);
-  const requiredExerciseIds = lessonExercises.map((ex) => ex.id);
+  const fallbackExercises = getExercisesForLesson(attempt.lessonId).map((ex) => ex.id);
+  const requiredExerciseIds =
+    lessonExerciseIdsOverride && lessonExerciseIdsOverride.length > 0
+      ? lessonExerciseIdsOverride
+      : fallbackExercises.length > 0
+        ? fallbackExercises
+        : [attempt.exerciseId];
   const existing = await db.lessonProgress.get(attempt.lessonId);
   const allAttemptsForLesson = await db.codingAttempts
     .where('lessonId')
     .equals(attempt.lessonId)
     .toArray();
 
-  // Check if any gate assessment covering this lesson's phase has been passed
   const assessmentResults = await db.assessmentResults.toArray();
-  const phasePrefix = attempt.lessonId.startsWith('lesson-p01') ? 'assess-p01-mastery' : null;
-  const passedGateAssessment = phasePrefix
-    ? assessmentResults.some((r) => r.assessmentId === phasePrefix && r.passed)
+  const gateId = inferGateAssessmentId(attempt.lessonId);
+  const passedGateAssessment = gateId
+    ? assessmentResults.some((r) => r.assessmentId === gateId && r.passed)
     : false;
 
   const updated = applyCodingAttemptToProgress({
@@ -43,7 +61,12 @@ export async function recordCodingAttemptToDb(attempt: CodingAttempt): Promise<v
   await db.lessonProgress.put(updated);
 }
 
-export function ExerciseCard({ exercise, examMode = false, onSolvedChange }: ExerciseCardProps) {
+export function ExerciseCard({
+  exercise,
+  examMode = false,
+  lessonExerciseIds,
+  onSolvedChange,
+}: ExerciseCardProps) {
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [mcqFeedback, setMcqFeedback] = useState<{
     checked: boolean;
@@ -74,7 +97,7 @@ export function ExerciseCard({ exercise, examMode = false, onSolvedChange }: Exe
       createdAt: new Date().toISOString(),
     };
 
-    await recordCodingAttemptToDb(attempt);
+    await recordCodingAttemptToDb(attempt, lessonExerciseIds);
     onSolvedChange?.();
   };
 
@@ -84,7 +107,9 @@ export function ExerciseCard({ exercise, examMode = false, onSolvedChange }: Exe
   return (
     <article className="surface-card p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-base font-semibold m-0">{exercise.titleVi}</h3>
+        <h3 className="text-base font-semibold m-0">
+          <MarkdownLesson inline content={exercise.titleVi} />
+        </h3>
         <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
           {exercise.level} · {exercise.modality} · ~{exercise.estMinutes} phút
         </span>
@@ -116,7 +141,7 @@ export function ExerciseCard({ exercise, examMode = false, onSolvedChange }: Exe
                   }}
                   className="mt-1"
                 />
-                <span>{opt}</span>
+                <MarkdownLesson inline content={opt} />
               </label>
             ))}
           </div>
@@ -152,7 +177,7 @@ export function ExerciseCard({ exercise, examMode = false, onSolvedChange }: Exe
                     : 'Chưa đúng — hãy trace lại từng dòng code.'}
                 </div>
                 <p className="text-xs m-0" style={{ color: 'var(--text-secondary)' }}>
-                  {exercise.explanationVi}
+                  <MarkdownLesson inline content={exercise.explanationVi} />
                 </p>
               </div>
             </div>
@@ -169,7 +194,7 @@ export function ExerciseCard({ exercise, examMode = false, onSolvedChange }: Exe
           exercise={exercise}
           examMode={examMode}
           onAttemptRecorded={async (attempt) => {
-            await recordCodingAttemptToDb(attempt);
+            await recordCodingAttemptToDb(attempt, lessonExerciseIds);
             onSolvedChange?.();
           }}
         />

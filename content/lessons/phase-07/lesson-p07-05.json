@@ -1,0 +1,81 @@
+{
+  "id": "lesson-p07-05",
+  "phaseId": "phase-07",
+  "moduleId": "mod-p07-retrieval",
+  "titleVi": "FAISS Indexing (faiss-cpu trên Windows 11)",
+  "titleEn": "Vector Indexing with FAISS",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-cv-retrieval-faiss"
+  ],
+  "prerequisites": [
+    "lesson-p07-04"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Phân biệt chính xác gói cài đặt `faiss-cpu` trên Windows 11 (pip) với `faiss-gpu` (chỉ hỗ trợ Linux/conda, không có wheel pip gốc trên Windows).",
+    "Sử dụng đúng bộ 4 lớp FAISS phổ biến: `IndexFlatL2`, `IndexFlatIP`, `IndexIVFFlat`, và `IndexHNSWFlat`.",
+    "Nhớ các quy tắc bắt buộc của FAISS: kiểu `np.float32` C-contiguous, gọi `faiss.normalize_L2()` trước `IndexFlatIP`, và gọi `index.train(xb)` trước `index.add(xb)` cho chỉ mục IVF."
+  ],
+  "whyItMattersVi": "Lỗi thường gặp nhất của sinh viên Windows 11 khi học FAISS là chạy `pip install faiss-gpu` bị thất bại hoàn toàn, hoặc dùng `IndexIVFFlat` mà quên gọi `.train()` dẫn đến lỗi crash/kết quả sai.",
+  "careerRelevanceVi": "FAISS là thư viện chuẩn công nghiệp được liệt kê trực tiếp trong yêu cầu hệ thống tìm kiếm vector tại FPT AI / Visual Search.",
+  "quickRecallVi": "Ở `lesson-p07-01` và `lesson-p07-04`, ta đã biết `Inner Product` trên vector chuẩn hóa $L_2$ chính là Cosine Similarity, và IVF cần học `nlist` tâm cụm trước khi nạp vector.",
+  "everydayAnalogyVi": "Dùng `IndexIVFFlat` giống như xây khu chợ theo sạp hàng: trước khi xếp hàng hóa vào kho (`index.add`), bạn phải phân chia sẵn ranh giới các khu (`index.train`) từ dữ liệu mẫu tiêu biểu; nếu bỏ qua bước quy hoạch (`train`), hệ thống không biết bỏ vector vào danh sách đảo nào.",
+  "technicalDefinitionVi": "**FAISS (Facebook AI Similarity Search)**: Thư viện C++ tối ưu SIMD/BLAS có wrapper Python. Trên Windows 11 `.venv` Python 3.13, cài bằng `pip install faiss-cpu`; `faiss-gpu` không phát hành qua PyPI cho Windows (chỉ dùng được trong Linux hoặc WSL2 qua conda/build nguồn). Mọi mảng đầu vào phải là `numpy.ndarray` dạng `float32`, 2 chiều `(N, d)`, liên tiếp bộ nhớ (`np.ascontiguousarray`).",
+  "stepByStepExplanationMarkdownVi": "### 1. Thực tế cài đặt Windows 11 vs Linux/WSL2\n\n| Môi trường | Gói FAISS | Lưu ý thực hành |\n|---|---|---|\n| **Windows 11 PowerShell `.venv`** | `pip install faiss-cpu` | Cài sạch, chạy SIMD AVX2 nhanh cho đến ~1M vector; `faiss-gpu` **không** có trên Windows pip |\n| **Linux / Windows WSL2 Ubuntu** | `conda install -c pytorch faiss-gpu` | Cần khi tìm kiếm batch lớn trên GPU; lưu ý VRAM 8GB RTX 4060 cũng giới hạn kích thước index GPU |\n\n### 2. Bảng quy ước API FAISS cốt lõi\n\n```python\nimport faiss, numpy as np\nxb = np.ascontiguousarray(embeddings, dtype=np.float32)\nfaiss.normalize_L2(xb)  # Sửa tại chỗ (in-place)!\n\n# 1) Exact Cosine Search\nflat_ip = faiss.IndexFlatIP(d)\nflat_ip.add(xb)\n\n# 2) IVF-Flat (BẮT BUỘC train trước khi add)\nquantizer = faiss.IndexFlatIP(d)\nivf = faiss.IndexIVFFlat(quantizer, d, nlist, faiss.METRIC_INNER_PRODUCT)\nivf.train(xb)\nivf.add(xb)\nivf.nprobe = 10\n\n# 3) HNSW\nhnsw = faiss.IndexHNSWFlat(d, 32, faiss.METRIC_INNER_PRODUCT)\nhnsw.hnsw.efConstruction = 64\nhnsw.add(xb)\nhnsw.hnsw.efSearch = 32\n```\n\n### 3. Hai bẫy ẩn hay gặp trong FAISS\n\n- `faiss.normalize_L2(x)` **thay đổi mảng `x` tại chỗ** (`in-place`): nếu cần giữ bản thô, hãy `.copy()` trước.\n- `IndexFlat` đánh ID tự động `0..N-1`; muốn gắn ID ảnh thật từ database (`img_10452`), bọc bằng `faiss.IndexIDMap(base_index)` và gọi `add_with_ids(xb, ids_int64)`.",
+  "workedExampleMarkdownVi": "Khi truy vấn `D, I = index.search(xq, k=5)` với `xq.shape == (2, 512)`:\n\n1. `D` có shape `(2, 5)` kiểu `float32` chứa độ tương đồng (với `METRIC_INNER_PRODUCT`, càng cao càng giống) hoặc bình phương $L_2$ (với `IndexFlatL2`, càng nhỏ càng giống).\n2. `I` có shape `(2, 5)` kiểu `int64` chứa ID của 5 ứng viên gần nhất; nếu kho có ít hơn `k` phần tử, phần tử dư có `I == -1`.",
+  "runnableCodeExample": {
+    "titleVi": "Mô phỏng cấu trúc IndexFlatIP & IndexIVFFlat chuẩn hợp đồng FAISS (chạy sạch bằng NumPy)",
+    "language": "python",
+    "code": "import numpy as np\n\nclass MiniFaissFlatIP:\n    def __init__(self, dim: int):\n        self.dim = dim\n        self.vectors = np.empty((0, dim), dtype=np.float32)\n\n    def add(self, xb: np.ndarray) -> None:\n        xb = np.ascontiguousarray(xb, dtype=np.float32)\n        assert xb.ndim == 2 and xb.shape[1] == self.dim\n        self.vectors = np.vstack([self.vectors, xb])\n\n    def search(self, xq: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:\n        scores = np.ascontiguousarray(xq, dtype=np.float32) @ self.vectors.T\n        idx = np.argsort(-scores, axis=1)[:, :k]\n        top_scores = np.take_along_axis(scores, idx, axis=1)\n        return top_scores, idx.astype(np.int64)\n\ndef normalize_l2_inplace(x: np.ndarray) -> None:\n    norms = np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-12)\n    x /= norms\n\nxb = np.array([[1.0, 0.0], [0.0, 1.0], [0.8, 0.6]], dtype=np.float32)\nxq = np.array([[0.9, 0.43589]], dtype=np.float32)\nnormalize_l2_inplace(xb)\nnormalize_l2_inplace(xq)\n\nindex = MiniFaissFlatIP(dim=2)\nindex.add(xb)\nD, I = index.search(xq, k=2)\nprint('IDs:', I.tolist(), '| Scores:', [[round(float(s), 4) for s in row] for row in D])",
+    "lineExplanationsVi": [
+      "Dòng 9–11: Ép đúng kiểu `np.float32`, C-contiguous và kiểm tra số chiều `dim` giống FAISS C++.",
+      "Dòng 19–21: Mô phỏng `faiss.normalize_L2(x)` sửa tại chỗ an toàn với ngưỡng `1e-12`.",
+      "Dòng 30–31: API `.search(xq, k)` trả về bộ `(D, I)` giống hệt hợp đồng `faiss-cpu`."
+    ],
+    "expectedOutput": "IDs: [[2, 0]] | Scores: [[0.9815, 0.9]]"
+  },
+  "commonMisconceptionsVi": [
+    "Cố cài `faiss-gpu` bằng `pip` trên Windows 11 rồi nghĩ máy mình bị lỗi CUDA.",
+    "Nghĩ `faiss.IndexFlatIP` tự động chuẩn hóa vector đầu vào giúp mình."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeError: Error in faiss::IndexIVFFlat::add_with_ids: is_trained` khi quên gọi `index.train(xb)` trước `index.add(xb)`.",
+    "`TypeError: in method 'Index_add', argument 3 of type 'float const *'` khi truyền mảng `float64` mặc định của NumPy thay vì `np.float32`."
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm tra 4 điều kiện trước khi gọi `index.add`: `(1) x.dtype == np.float32`, `(2) x.flags['C_CONTIGUOUS']`, `(3) index.is_trained is True`, `(4) np.allclose(np.linalg.norm(x, axis=1), 1.0)` nếu dùng IP làm Cosine.",
+  "guidedPracticeExerciseId": "ex-p07-05-mcq-windows-faiss",
+  "independentPracticeExerciseIds": [
+    "ex-p07-05-debug-faiss-contract"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p07-05-1",
+      "questionVi": "Trên Windows 11 PowerShell dùng `.venv` Python 3.13, lệnh cài đặt và cấu hình FAISS nào đúng thực tế?",
+      "optionsVi": [
+        "Truyền trực tiếp `float64` list vào `IndexIVFFlat.add()` mà không cần `.train()`",
+        "Cài `faiss-cpu` trong `.venv`; dùng `np.float32` và gọi `faiss.normalize_L2()` trước `IndexFlatIP`",
+        "Chạy `pip install faiss-gpu` trực tiếp trên PowerShell Windows 11",
+        "Dùng `IndexFlatL2` mà không chuẩn hóa vector khi mô hình huấn luyện bằng Cosine"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Windows 11 pip chỉ hỗ trợ `faiss-cpu`; đầu vào bắt buộc `float32`, và `IndexFlatIP` cần chuẩn hóa $L_2$ trước để tương đương Cosine."
+    }
+  ],
+  "masteryGateRuleVi": "Phân biệt đúng `faiss-cpu` Windows vs Linux `faiss-gpu` và sửa đúng các lỗi hợp đồng kiểu/chuẩn hóa/train ở bài L4.",
+  "vocabularyKeys": [
+    "term-faiss",
+    "term-p07-ivf-pq",
+    "term-p07-hnsw",
+    "term-p07-l2-normalization"
+  ],
+  "sourceIds": [
+    "src-vs-faiss",
+    "src-data-numpy-learn"
+  ],
+  "recommendedReviewActivityVi": "Ghi chép vào sổ tay 3 khác biệt giữa `IndexFlatIP`, `IndexIVFFlat`, và `IndexHNSWFlat`."
+}

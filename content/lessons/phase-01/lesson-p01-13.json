@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p01-13",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-oop-debug",
+  "titleVi": "Module, Package & Thư viện chuẩn Python",
+  "titleEn": "Modules, Imports & Standard Library",
+  "estMinutes": 30,
+  "skillIds": [
+    "skill-py-functions-oop"
+  ],
+  "prerequisites": [
+    "lesson-p01-11"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu cách `import`, `from x import y`, `import numpy as np` và vai trò bảo vệ `if __name__ == \"__main__\":`.",
+    "Khai thác bộ thư viện chuẩn cực mạnh cho AI/DSA: `collections` (`Counter`, `defaultdict`, `deque`), `math` (`isclose`, `sqrt`), `random`, `statistics`, `itertools`.",
+    "Tránh lỗi đặt tên file trùng tên thư viện (`random.py`, `math.py`) gây `AttributeError` khi import.",
+    "Hiểu vì sao Windows `multiprocessing` (PyTorch `DataLoader`) bắt buộc dùng `if __name__ == \"__main__\":`."
+  ],
+  "whyItMattersVi": "Nhiều sinh viên viết lại tay hàm đếm tần suất hoặc hàng đợi $O(N)$ từ đầu vì quên Python có sẵn `Counter` và `deque` viết bằng C. Đặc biệt trên **Windows 11**, thiếu `if __name__ == \"__main__\":` khi dùng PyTorch `DataLoader(num_workers > 0)` sẽ gây lỗi spawn vòng lặp vô hạn!",
+  "careerRelevanceVi": "Thành thạo thư viện chuẩn `collections`, `heapq`, `math` giúp viết code phỏng vấn DSA cực nhanh và tránh tái phát minh bánh xe.",
+  "quickRecallVi": "Ở C++, bạn dùng `#include <queue>`, `#include <cmath>`, và hàm bắt buộc `int main()`. Ở Python, mọi file `.py` đều là một module có biến `__name__`.",
+  "everydayAnalogyVi": "`if __name__ == \"__main__\":` giống công tắc phân biệt giữa 'bật chạy trực tiếp quyển sách hướng dẫn' với 'chỉ mượn một công thức bên trong để lắp vào máy khác'.",
+  "technicalDefinitionVi": "**Module Resolution & Standard Library**: Khi chạy trực tiếp `python app.py`, `__name__ == \"__main__\"`; khi file được `import` từ module khác, `__name__` mang tên module đó. `collections.deque` cung cấp `popleft()` đạt $O(1)$ (khác `list.pop(0)` $O(n)$), và `math.isclose` kiểm tra số thực chính xác.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bộ thư viện chuẩn hữu ích nhất cho C++ -> Python\n\n| C++ STL | Python Standard Library |\n|---|---|\n| `std::queue` / `std::deque` | `collections.deque` (`popleft()` $O(1)$) |\n| `std::priority_queue` | `heapq` (min-heap mặc định) |\n| `std::unordered_map` đếm | `collections.Counter` |\n| `cmath` / sai số thực | `math.isclose(a, b, rel_tol=1e-9)` |\n\n### 2. Bẫy đặt trùng tên file (`collections.py`, `torch.py`)\n\nPython tìm module trong thư mục hiện tại **trước** thư viện chuẩn. Nếu bạn đặt tên file là `random.py` rồi chạy `import random`, Python import chính file của bạn!",
+  "workedExampleMarkdownVi": "Cho danh sách dự đoán `preds = [\"cat\", \"dog\", \"cat\", \"cat\"]`:\n`counts = Counter(preds)` -> `Counter({'cat': 3, 'dog': 1})`, gọi `counts.most_common(1)` trả ngay `[('cat', 3)]` trong 1 dòng.",
+  "runnableCodeExample": {
+    "titleVi": "Counter, deque O(1) và math.isclose từ thư viện chuẩn",
+    "language": "python",
+    "code": "from collections import Counter, deque\nimport math\n\ncounts = Counter([\"cat\", \"dog\", \"cat\", \"bird\", \"cat\"])\nprint(\"Top 2 nhãn:\", counts.most_common(2))\n\nq = deque([\"batch1\", \"batch2\", \"batch3\"])\nfirst = q.popleft()\nprint(\"Pop đầu O(1):\", first, \"| Còn lại:\", list(q))\n\nprint(\"isclose(0.1+0.2, 0.3):\", math.isclose(0.1 + 0.2, 0.3))",
+    "lineExplanationsVi": [
+      "Dòng 4–5: `Counter` đếm tần suất và trích xuất top-k phần tử phổ biến nhất.",
+      "Dòng 7–9: `deque.popleft()` lấy phần tử đầu trong $O(1)$.",
+      "Dòng 11: `math.isclose` so sánh số thực chuẩn thay cho `==`."
+    ],
+    "expectedOutput": "Top 2 nhãn: [('cat', 3), ('dog', 1)]\nPop đầu O(1): batch1 | Còn lại: ['batch2', 'batch3']\nisclose(0.1+0.2, 0.3): True"
+  },
+  "commonMisconceptionsVi": [
+    "Đặt tên file test là `torch.py` hoặc `numpy.py` rồi thắc mắc vì sao `import torch` báo lỗi `has no attribute 'tensor'`.",
+    "Dùng `from module import *` làm lẫn lộn không gian tên toàn cục và khó trace nguồn gốc hàm."
+  ],
+  "commonErrorsVi": [
+    "`CircularImportError`: Hai file `a.py` và `b.py` import lẫn nhau ở cấp top-level.",
+    "`RuntimeError` trên Windows khi dùng `num_workers > 0` thiếu `if __name__ == \"__main__\":`."
+  ],
+  "debuggingInstructionsVi": "Nếu `import x` báo lỗi thuộc tính lạ, chạy `print(x.__file__)` để xem Python đang nạp đúng thư viện cài đặt hay lỡ nạp nhầm file cùng tên trong thư mục làm việc.",
+  "guidedPracticeExerciseId": "ex-p01-13-counter-stdlib",
+  "independentPracticeExerciseIds": [
+    "ex-p01-13-math-isclose"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p01-13-1",
+      "questionVi": "Cấu trúc chuẩn nào trong Python cung cấp `popleft()` đạt độ phức tạp $O(1)$ cho hàng đợi BFS?",
+      "optionsVi": [
+        "`list` với `.pop(0)`",
+        "`tuple`",
+        "`set`",
+        "`collections.deque`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "`deque` là hàng đợi hai đầu cài đặt bằng danh sách liên kết khối nên `popleft()` mất $O(1)$."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt 100% test tại `ex-p01-13-counter-stdlib` và `ex-p01-13-math-isclose`.",
+  "vocabularyKeys": [
+    "term-p01-dataclass"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-cs50p"
+  ],
+  "recommendedReviewActivityVi": "Dùng `collections.Counter` và `deque` giải nhanh bài đếm ký tự không tốn thêm hàm tự viết.",
+  "diagramMermaidOrSvgNote": "sys.path search order and __main__ entry guard."
+}

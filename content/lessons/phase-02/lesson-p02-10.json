@@ -1,0 +1,66 @@
+{
+  "id": "lesson-p02-10",
+  "phaseId": "phase-02",
+  "moduleId": "mod-p02-data-stack",
+  "titleVi": "HTTP, JSON Schema & REST API cơ bản",
+  "titleEn": "HTTP & REST API Basics",
+  "estMinutes": 35,
+  "skillIds": ["skill-sql-api"],
+  "prerequisites": ["lesson-p02-04"],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Phân biệt các phương thức HTTP (`GET`, `POST`, `PUT`, `DELETE`) và nhóm mã trạng thái (`2xx`, `4xx`, `5xx`).",
+    "Kiểm tra, xác thực cấu trúc dữ liệu đầu vào (JSON payload validation) ở ranh giới API suy luận AI.",
+    "Cài đặt timeout và xử lý lỗi mạng khi gọi API bên ngoài (tuyệt đối không chờ vô hạn treo tiến trình).",
+    "Hiểu mô hình Request -> Validation -> Inference -> Response để chuẩn bị làm FastAPI ở Phase 8 và Portfolio Project 3."
+  ],
+  "whyItMattersVi": "Một mô hình thị giác máy tính hoặc RAG chỉ thực sự dùng được trong doanh nghiệp (như FPT AI) khi đóng gói thành dịch vụ REST API có kiểm tra đầu vào chặt chẽ (trả HTTP `400`/`422` rõ ràng khi thiếu trường hoặc sai kiểu, không làm sập server `500`).",
+  "careerRelevanceVi": "Là cầu nối trực tiếp sang bài học FastAPI & Docker ở Phase 8 và yêu cầu dịch vụ suy luận thực tế.",
+  "quickRecallVi": "API giống hàm gọi qua mạng: thay vì truyền tham số `int`/`struct` trong bộ nhớ cùng một chương trình C++, client gửi văn bản JSON qua HTTP và nhận về mã trạng thái + JSON phản hồi.",
+  "everydayAnalogyVi": "HTTP `400 Bad Request` giống nhân viên lễ tân kiểm tra ngay ở quầy thấy bạn thiếu chữ ký nên trả hồ sơ hướng dẫn sửa tại chỗ; `500 Internal Error` là hồ sơ đã đi thẳng vào phòng kỹ thuật và làm sập máy in.",
+  "technicalDefinitionVi": "**HTTP Semantics & Boundary Validation**: Các mã phổ biến gồm `200 OK`, `400 Bad Request` (sai cú pháp), `404 Not Found`, `422 Unprocessable Entity` (đúng JSON nhưng sai ràng buộc dữ liệu), `500/503` (lỗi máy chủ). Mọi lời gọi HTTP client luôn phải đặt `timeout` (ví dụ `10s`).",
+  "stepByStepExplanationMarkdownVi": "### 1. Bộ mã trạng thái HTTP cốt lõi\n\n| Nhóm mã | Ý nghĩa | Hành động đúng của Client/API |\n|---|---|---|\n| `200 / 201` | Thành công / Đã tạo | Phân tích body JSON phản hồi |\n| `400 / 422` | Lỗi dữ liệu gửi lên | Không thử lại mù quáng; sửa payload theo thông báo lỗi |\n| `401 / 403` | Thiếu xác thực / Bị chặn quyền | Kiểm tra quyền/token hợp lệ |\n| `429 / 503` | Quá tải / Tạm gián đoạn | Chờ lùi theo cấp số nhân (exponential backoff) giới hạn lần thử |\n\n### 2. Kiểm tra ranh giới JSON trước khi suy luận\n\nTrước khi đưa ảnh/văn bản vào mô hình AI, kiểm tra khóa bắt buộc (`text`, `top_k`), kiểu dữ liệu (`isinstance(top_k, int)`), và chặn giá trị vô lý (`top_k <= 0` hoặc chuỗi quá dài).",
+  "workedExampleMarkdownVi": "Viết bộ kiểm tra payload `/predict` nhận chuỗi JSON: từ chối `400` nếu JSON hỏng, từ chối `422` nếu thiếu `query` hoặc `top_k` không nằm trong `1..20`, ngược lại trả `(200, validated_dict)`.",
+  "runnableCodeExample": {
+    "titleVi": "Mô phỏng Validation đầu vào REST API /predict bằng JSON thuần Python",
+    "language": "python",
+    "code": "import json\n\ndef handle_predict_request(raw_body: str) -> tuple[int, dict]:\n    try:\n        payload = json.loads(raw_body)\n    except json.JSONDecodeError:\n        return 400, {\"error\": \"JSON không hợp lệ\"}\n    if not isinstance(payload, dict) or not isinstance(payload.get(\"query\"), str) or not payload[\"query\"].strip():\n        return 422, {\"error\": \"Thiếu chuỗi 'query' hợp lệ\"}\n    top_k = payload.get(\"top_k\", 3)\n    if not isinstance(top_k, int) or isinstance(top_k, bool) or not (1 <= top_k <= 20):\n        return 422, {\"error\": \"'top_k' phải là số nguyên trong đoạn [1, 20]\"}\n    return 200, {\"query\": payload[\"query\"].strip(), \"top_k\": top_k}\n\nprint(handle_predict_request('{bad'))\nprint(handle_predict_request('{\"query\": \"\", \"top_k\": 5}'))\nprint(handle_predict_request('{\"query\": \"tim anh meo\", \"top_k\": 5}'))",
+    "lineExplanationsVi": [
+      "Dòng 4–7: Bắt `JSONDecodeError` trả về HTTP `400` gọn gàng thay vì sập server `500`.",
+      "Dòng 10–12: Chú ý `isinstance(True, int)` trong Python là `True`, nên luôn loại trừ `isinstance(top_k, bool)`!"
+    ],
+    "expectedOutput": "(400, {'error': 'JSON không hợp lệ'})\n(422, {'error': \"Thiếu chuỗi 'query' hợp lệ\"})\n(200, {'query': 'tim anh meo', 'top_k': 5})"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ `isinstance(True, int)` là `False` (thực tế `bool` kế thừa từ `int` trong Python!).",
+    "Gọi `requests.get(url)` hoặc `urllib.request.urlopen(url)` mà không truyền `timeout=...`, dễ làm tiến trình treo vĩnh viễn khi server kia không phản hồi."
+  ],
+  "commonErrorsVi": [
+    "`json.JSONDecodeError` khi đọc body phản hồi lỗi HTML (`502/503`) dưới dạng `.json()` mà chưa kiểm tra `status_code`.",
+    "Lộ traceback chi tiết nội bộ máy chủ ra ngoài API response cho client."
+  ],
+  "debuggingInstructionsVi": "Khi tích hợp API, luôn ghi log `status_code`, `content-type` trước khi parse JSON, và kiểm thử payload rỗng/sai kiểu ngay ở unit test.",
+  "guidedPracticeExerciseId": "ex-p02-10-json-payload",
+  "independentPracticeExerciseIds": ["ex-p02-10-http-status-route"],
+  "quizChecks": [
+    {
+      "id": "qc-p02-10-1",
+      "questionVi": "Nếu client gửi đúng JSON `{\"top_k\": -5}` lên API suy luận, server nên trả mã HTTP nào?",
+      "optionsVi": [
+        "`422 Unprocessable Entity` (hoặc `400` kèm mô tả lỗi trường dữ liệu)",
+        "`200 OK` rồi âm thầm đổi thành 1",
+        "`500 Internal Server Error`",
+        "`404 Not Found`"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Lỗi ràng buộc dữ liệu đầu vào thuộc nhóm `4xx` (`422` / `400`), tuyệt đối không làm sập server `500`."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt 100% test tại `ex-p02-10-json-payload` và `ex-p02-10-http-status-route` trước `mini-p02-data-cleaner`.",
+  "vocabularyKeys": ["term-p02-rest-json"],
+  "sourceIds": ["src-py-official-tutorial", "src-tool-mit-missing"],
+  "recommendedReviewActivityVi": "Ghi chú lại bẫy `isinstance(True, int) == True` và bảng 4 nhóm mã HTTP.",
+  "diagramMermaidOrSvgNote": "Client JSON -> Boundary Validator (400/422) -> Core Inference -> 200 Response."
+}

@@ -1,0 +1,81 @@
+{
+  "id": "lesson-p04-10",
+  "phaseId": "phase-04",
+  "moduleId": "mod-p04-eval-ensembles",
+  "titleVi": "Thiết kế thí nghiệm ML & Phân tích lỗi có hệ thống",
+  "titleEn": "Controlled ML Experiments & Error Analysis",
+  "estMinutes": 35,
+  "skillIds": [
+    "skill-ml-eval-leakage"
+  ],
+  "prerequisites": [
+    "lesson-p04-07",
+    "lesson-p04-09"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [
+    "numpy",
+    "scikit-learn"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Thiết kế thí nghiệm ML có kiểm soát: cố định dữ liệu chia + seed, thay đổi **một biến duy nhất** mỗi lần (Ablation).",
+    "Dựng Baseline đơn giản trước rồi mới nâng cấp mô hình và ghi nhật ký kết quả trung thực.",
+    "Thực hiện **Error Analysis theo từng phân nhóm (Slice Error Analysis)** để tìm nhóm mẫu yếu nhất thay vì đoán mò."
+  ],
+  "whyItMattersVi": "Sinh viên mới học AI hay đổi cùng lúc cả mô hình, siêu tham số, cách chia tập lẫn tiền xử lý rồi không biết cái gì làm mô hình tốt lên hay tệ đi. Kỹ luật thực nghiệm sạch chính là bước chuyển từ người chạy notebook sang kỹ sư ML/CV.",
+  "careerRelevanceVi": "Trọng tâm đánh giá ở vòng phỏng vấn kỹ sư AI tại FPT AI và nghiên cứu tại NVIDIA/Qualcomm (luôn hỏi 'Làm sao bạn biết cải tiến đó có ý nghĩa và mô hình đang sai ở đâu?').",
+  "quickRecallVi": "Nhớ lại tư duy kiểm thử trong C++: muốn tìm bug phải cô lập đúng một đầu vào thay đổi và giữ nguyên mọi thứ khác.",
+  "everydayAnalogyVi": "Nếu muốn biết món phở ngon hơn do đổi loại xương hay do thêm hoa hồi, bạn phải nấu hai nồi giữ nguyên mọi nguyên liệu khác và chỉ thay đổi đúng 1 thứ.",
+  "technicalDefinitionVi": "**Controlled ML Experiment & Error Analysis**:\n1. **Baseline**: Dùng mô hình đơn giản (`DummyClassifier` hoặc `LogisticRegression`) để lấy điểm sàn.\n2. **One-Variable-at-a-Time**: Mỗi run chỉ thay đổi 1 yếu tố (ví dụ bật `class_weight='balanced'`) trên cùng tập fold.\n3. **Slice Error Analysis**: Phân rã tập validation theo nhóm (ví dụ theo độ tuổi, vùng miền, độ sáng ảnh) để tính tỷ lệ sai riêng từng nhóm, ưu tiên sửa nhóm đóng góp nhiều lỗi nhất.",
+  "stepByStepExplanationMarkdownVi": "### 1. Nhật ký thực nghiệm tối thiểu (Experiment Log)\nMỗi lần thử nghiệm cần lưu lại bảng 5 cột: `run_id | thay_đổi_duy_nhất | seed | cv_f1_mean | ghi_chú_lỗi`.\n\n### 2. Phân tích lỗi định hướng cải tiến (Error Analysis)\nThay vì mù quáng thử thêm thuật toán mới, hãy lọc ra 20 mẫu validation có sai số lớn nhất (hoặc False Negative nguy hiểm nhất) và đếm xem chúng rơi vào phân nhóm (`slice`) nào!",
+  "workedExampleMarkdownVi": "Tổng Accuracy là 92%, nhưng khi tách thành 2 phân nhóm (`slice`):\n- Slice `ban_ngày` (800 mẫu): sai 16 mẫu $\\implies$ tỷ lệ lỗi **2.0%**.\n- Slice `ban_đêm` (200 mẫu): sai 64 mẫu $\\implies$ tỷ lệ lỗi **32.0%** (chiếm 80% tổng số lỗi!).\nKết luận hành động: thay vì thay kiến trúc mạng, bổ sung dữ liệu hoặc tăng cường ánh sáng ban đêm sẽ giải quyết trực diện 80% lỗi.",
+  "runnableCodeExample": {
+    "titleVi": "Thí nghiệm kiểm soát Baseline vs Balanced & Phân tích lỗi theo Slice (Local .venv)",
+    "language": "python",
+    "code": "import numpy as np\nfrom sklearn.datasets import make_classification\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import f1_score\n\nX, y = make_classification(n_samples=300, weights=[0.85, 0.15], random_state=42)\nX_tr, X_va, y_tr, y_va = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)\nfor cw in [None, 'balanced']:\n    pipe = Pipeline([('sc', StandardScaler()), ('clf', LogisticRegression(class_weight=cw, random_state=42))])\n    pipe.fit(X_tr, y_tr)\n    preds = pipe.predict(X_va)\n    print(f'class_weight={str(cw):<8} -> Val F1={f1_score(y_va, preds):.4f}')",
+    "lineExplanationsVi": [
+      "Dòng 10: Cố định một phép chia `X_tr, X_va` với `random_state=42` cho cả 2 thí nghiệm.",
+      "Dòng 11–15: Chỉ thay đổi duy nhất tham số `class_weight` (`None` vs `'balanced'`) để đo chính xác tác động lên Val F1."
+    ],
+    "expectedOutput": "class_weight=None     -> Val F1=<~0.65-0.80>\nclass_weight=balanced -> Val F1=<~0.60-0.80>"
+  },
+  "commonMisconceptionsVi": [
+    "Thay đổi 3–4 thứ cùng lúc (scaler + thuật toán + tập dữ liệu) rồi kết luận thuật toán mới tốt hơn.",
+    "Chạy thử trên một tập chia ngẫu nhiên mới mỗi lần khiến không thể so sánh công bằng giữa các lần chạy."
+  ],
+  "commonErrorsVi": [
+    "Thực hiện Error Analysis trên tập `test` rồi chỉnh lại mô hình — làm tập `test` biến thành `val` (Data Leakage gián tiếp!).",
+    "Không ghi lại `random_state` nên không tái lập được kết quả tốt nhất hôm trước."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra bảng nhật ký xem mỗi hàng kế tiếp nhau có chỉ khác nhau ĐÚNG 1 thay đổi và dùng chung một tập validation cố định hay không.",
+  "guidedPracticeExerciseId": "ex-p04-10-mcq-ablation",
+  "independentPracticeExerciseIds": [
+    "ex-p04-10-slice-error"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p04-10-1",
+      "questionVi": "Phân tích 50 mẫu sai để tìm nhóm lỗi phổ biến rồi điều chỉnh tiền xử lý phải thực hiện trên tập dữ liệu nào?",
+      "optionsVi": [
+        "Tập Test cuối cùng",
+        "Gộp cả Train và Test",
+        "Tập Validation",
+        "Không quan trọng"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Chỉ phân tích lỗi trên Validation (hoặc OOF predictions của CV); giữ tập Test hoàn toàn sạch cho báo cáo cuối."
+    }
+  ],
+  "masteryGateRuleVi": "Hiểu đúng nguyên tắc thực nghiệm kiểm soát (`ex-p04-10-mcq-ablation`) và viết hàm tìm phân nhóm lỗi nặng nhất (`ex-p04-10-slice-error`).",
+  "vocabularyKeys": [
+    "term-p04-error-analysis",
+    "term-data-leakage"
+  ],
+  "sourceIds": [
+    "src-ml-sklearn-guide",
+    "src-ml-google-crash-course"
+  ],
+  "recommendedReviewActivityVi": "Hoàn thành Mini-Project 4 (`mini-p04-sklearn-exp`) và làm cổng kiểm tra `assess-p04-mastery` tại `/assessments/assess-p04-mastery`.",
+  "diagramMermaidOrSvgNote": "Vòng lặp cải tiến sạch: Baseline -> Đo Val -> Slice Error Analysis -> Sửa 1 yếu tố -> Ghi Log -> Chỉ test cuối 1 lần."
+}

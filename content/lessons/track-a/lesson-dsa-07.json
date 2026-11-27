@@ -1,0 +1,76 @@
+{
+  "id": "lesson-dsa-07",
+  "phaseId": "track-a",
+  "moduleId": "mod-track-a-dsa",
+  "titleVi": "DSA 07: Cây nhị phân & Binary Search Tree",
+  "titleEn": "DSA 07: Trees & BST",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-dsa-trees-graphs-dp"
+  ],
+  "prerequisites": [
+    "lesson-dsa-06"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Cài đặt lớp `TreeNode` và thực hiện thành thạo 4 phép duyệt: **Preorder, Inorder, Postorder** (DFS) và **Level-Order** (BFS bằng `deque`).",
+    "Cài đặt thuật toán kiểm tra **Binary Search Tree (BST) hợp lệ** dùng cận `(low, high)` truyền xuống đệ quy.",
+    "Tránh bẫy kinh điển của BST: chỉ kiểm tra `node.left.val < node.val < node.right.val` tại nút con trực tiếp mà bỏ sót nút cháu vi phạm nút tổ tiên!"
+  ],
+  "whyItMattersVi": "Cây nhị phân và BST là bài kiểm tra tư duy đệ quy chia để trị kinh điển: mọi hàm trên cây đều giải bằng cách hỏi 'Nếu con trái và con phải trả về đáp án đúng cho cây con của chúng, nút hiện tại tổng hợp thế nào?'.",
+  "careerRelevanceVi": "Phỏng vấn FPT AI Engineer thường kiểm tra duyệt theo tầng (Level-order BFS), độ sâu tối đa, LCA hoặc xác thực tính hợp lệ của BST.",
+  "quickRecallVi": "Ở `lesson-dsa-04`, ta dùng `deque` làm hàng đợi; ở bài này `deque` chính là công cụ giúp duyệt cây theo từng tầng (Level-Order) trong $O(N)$.",
+  "everydayAnalogyVi": "Hãy tưởng tượng sơ đồ tổ chức công ty dạng cây: **Preorder** là sếp phát biểu trước rồi mới tới hai phòng ban; **Inorder** trên BST giống như đọc sổ tên nhân viên từ trái qua phải ra đúng thứ tự tăng dần; **Postorder** là hai phòng ban tổng hợp báo cáo lên trước rồi sếp mới chốt số liệu (tính chiều cao, xóa cây); **Level-Order** là đọc từng tầng từ ban giám đốc xuống trưởng phòng rồi tới nhân viên.",
+  "technicalDefinitionVi": "**Binary Tree & BST Invariant**:\nMột cây nhị phân là **BST** hợp lệ nếu với **mọi** nút $u$, toàn bộ giá trị ở cây con trái của $u$ đều nhỏ hơn nghiêm ngặt $u.\\text{val}$, và toàn bộ giá trị ở cây con phải của $u$ đều lớn hơn nghiêm ngặt $u.\\text{val}$. Điều kiện này tương đương hàm đệ quy `validate(node, low, high)` yêu cầu `low < node.val < high`, cập nhật `(low, node.val)` cho nhánh trái và `(node.val, high)` cho nhánh phải.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bẫy kiểm tra BST sai kinh điển\n\nXét cây: gốc `5`, con trái `1`, con phải `7`, nhưng con trái của `7` lại là **`3`**!\n- Tại `7`: `3 < 7` (tưởng đúng!).\n- Tại `5`: `1 < 5 < 7` (cũng tưởng đúng!).\n- Nhưng **`3` nằm bên cây con phải của `5` mà `3 < 5`** $\\implies$ **KHÔNG PHẢI BST**! Truyền cận `(low, high)` xuống từ gốc sẽ bắt ngay `validate(node=3, low=5, high=7)` trả về `False`.\n\n### 2. Duyệt theo tầng (Level-Order BFS) ghi theo từng tầng\n\nDùng `for _ in range(len(queue)):` ở đầu mỗi bước `while queue:` để gom gọn tất cả nút cùng độ sâu vào một list con trước khi chuyển xuống tầng dưới!",
+  "workedExampleMarkdownVi": "Duyệt Inorder (Trái -> Gốc -> Phải) trên BST `[2, 1, 3]`:\n\n1. Đi trái tới `1` (lá) -> ghi `1`.\n2. Quay về gốc `2` -> ghi `2`.\n3. Đi phải tới `3` (lá) -> ghi `3`.\nKết quả Inorder = `[1, 2, 3]` (tăng dần tuyệt đối!).",
+  "runnableCodeExample": {
+    "titleVi": "Duyệt cây Level-Order BFS + Kiểm tra BST hợp lệ dùng cận (low, high) (Python thuần)",
+    "language": "python",
+    "code": "from collections import deque\n\nclass TreeNode:\n    def __init__(self, val: int, left: 'TreeNode | None' = None, right: 'TreeNode | None' = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef is_valid_bst(node: TreeNode | None, low: float = float('-inf'), high: float = float('inf')) -> bool:\n    if node is None:\n        return True\n    if not (low < node.val < high):\n        return False\n    return is_valid_bst(node.left, low, node.val) and is_valid_bst(node.right, node.val, high)\n\ndef level_order(root: TreeNode | None) -> list[list[int]]:\n    if root is None:\n        return []\n    res: list[list[int]] = []\n    q = deque([root])\n    while q:\n        level: list[int] = []\n        for _ in range(len(q)):\n            cur = q.popleft()\n            level.append(cur.val)\n            if cur.left:\n                q.append(cur.left)\n            if cur.right:\n                q.append(cur.right)\n        res.append(level)\n    return res\n\nbad_bst = TreeNode(5, TreeNode(1), TreeNode(7, TreeNode(3), TreeNode(9)))\ngood_bst = TreeNode(5, TreeNode(1), TreeNode(7, TreeNode(6), TreeNode(9)))\nprint('Bad BST valid?:', is_valid_bst(bad_bst))\nprint('Good BST valid?:', is_valid_bst(good_bst))\nprint('Level order good BST:', level_order(good_bst))",
+    "lineExplanationsVi": [
+      "Dòng 9–14: Thu hẹp khoảng hợp lệ `(low, node.val)` sang trái và `(node.val, high)` sang phải nên bắt được nút `3` vi phạm nút ông `5`.",
+      "Dòng 22–30: Vòng `for _ in range(len(q))` đóng băng số lượng nút thuộc đúng tầng hiện tại trước khi nạp con của tầng sau."
+    ],
+    "expectedOutput": "Bad BST valid?: False\nGood BST valid?: True\nLevel order good BST: [[5], [1, 7], [6, 9]]"
+  },
+  "commonMisconceptionsVi": [
+    "Chỉ so sánh `node.left.val < node.val < node.right.val` để kiểm tra BST.",
+    "Dùng mảng mặc định `res=[]` làm tham số mặc định trong hàm đệ quy trên cây (bị dính bẫy mutable default tích lũy kết quả từ lần gọi trước!)."
+  ],
+  "commonErrorsVi": [
+    "`AttributeError: 'NoneType' object has no attribute 'val'` do quên base case `if node is None:`.",
+    "Quên đóng băng `level_size = len(q)` trước vòng `for` trong Level-Order BFS và lại viết `for _ in range(len(q))` theo nghĩa sai nếu dùng `while` không đúng."
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm thử hàm BST trên cây bẫy `[5, 1, 7, None, None, 3, 9]` (nút `3` ở cây con phải của `5`!) và cây rỗng `None`.",
+  "guidedPracticeExerciseId": "ex-dsa-07-debug-bst-bound",
+  "independentPracticeExerciseIds": [
+    "ex-dsa-07-coldstart-inorder-kth"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-dsa-07-1",
+      "questionVi": "Xét cây nhị phân có gốc `10`, con trái `5`, con phải `15`, và con trái của `15` là `8`. Cây này có phải BST hợp lệ không và vì sao?",
+      "optionsVi": [
+        "Không, vì `8` nằm ở cây con phải của gốc `10` nhưng `8 < 10`",
+        "Không xác định được nếu chưa biết phép duyệt hậu tự của toàn cây",
+        "Có, vì toàn bộ các nhánh của cây nhị phân này đều cân bằng độ sâu",
+        "Có, vì nút `8 < 15` ở nhánh trái và `5 < 10 < 15` tại nút gốc"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Mọi nút trong toàn bộ cây con phải của `10` bắt buộc phải lớn hơn `10`."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa đúng bug kiểm tra BST toàn cục (L4) và cài đặt tìm phần tử nhỏ thứ $K$ bằng Inorder (L5).",
+  "vocabularyKeys": [
+    "term-dsa-bst-traversal",
+    "term-dsa-recursion-backtrack"
+  ],
+  "sourceIds": [
+    "src-dsa-visualgo",
+    "src-dsa-opendatastructures"
+  ],
+  "recommendedReviewActivityVi": "Vẽ cây bẫy `[10, 5, 15, None, None, 8, 20]` và tự viết thứ tự duyệt Pre/In/Post/Level cho cây `[10, 5, 15]`."
+}

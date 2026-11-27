@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p09-08",
+  "phaseId": "phase-09",
+  "moduleId": "mod-p09-vlm-lora",
+  "titleVi": "Tối ưu hiệu suất mô hình: Quantization, Distillation & KV-Cache",
+  "titleEn": "Model Efficiency & Inference Optimization",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-transformers-vlm"
+  ],
+  "prerequisites": [
+    "lesson-p09-07"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Giải thích 3 trụ cột tối ưu suy luận: **Post-Training Quantization (INT8/FP8/INT4)**, **Knowledge Distillation (KL Divergence với nhiệt độ $T$)**, và **KV-Cache**.",
+    "Tính toán lượng VRAM tiêu thụ của **KV-Cache** theo số tầng $L$, số head $H_{\\text{kv}}$, độ dài $T$, và hiểu vì sao GQA (Grouped-Query Attention) cắt giảm mạnh KV-Cache.",
+    "Cài đặt lượng tử hóa đối xứng INT8 và phép giải lượng tử (dequantize) để đo sai số lượng tử hóa thực tế."
+  ],
+  "whyItMattersVi": "Huấn luyện xong một mô hình tốt chưa đủ nếu suy luận chậm 2 giây/ảnh hoặc cạn 8GB VRAM khi chuỗi hội thoại dài. Tối ưu suy luận quyết định khả năng đưa VLM/Vision vào thực tế biên và thời gian thực.",
+  "careerRelevanceVi": "Cầu nối trực tiếp tới NVIDIA TAO Pruning/Quantization & TensorRT (Phase 10) và dự án Research Extension (`proj-research-ext`).",
+  "quickRecallVi": "Ở `lesson-p09-02`, Self-Attention nhân $Q$ với $K, V$ của tất cả token đứng trước.",
+  "everydayAnalogyVi": "**KV-Cache** giống như giữ lại tờ giấy nháp tính sẵn của các chương trước khi viết tiếp một câu chuyện từng chữ một — bạn không cần đọc và tính lại $K, V$ của 500 chữ cũ mỗi khi viết thêm 1 chữ mới! Còn **Quantization** giống như làm tròn giá tiền từ số lẻ 8 chữ số thập phân sang số nguyên gần nhất để ghi vừa vặn trong sổ nhỏ.",
+  "technicalDefinitionVi": "**Inference Efficiency Pillars**:\n1. **Symmetric INT8 Quantization**: Chọn hệ số tỷ lệ $s = \\frac{\\max(|W|)}{127}$, lượng tử hóa $W_q = \\text{clamp}(\\text{round}(W / s), -127, 127) \\in \\mathbb{Z}_8$ và khôi phục $\\hat{W} = s \\cdot W_q$.\n2. **KV-Cache Memory**: Với mô hình $L$ tầng, $H_{\\text{kv}}$ đầu Key-Value (trong MHA $H_{\\text{kv}} = H$; trong GQA $H_{\\text{kv}} < H$), độ dài chuỗi $T$, batch $B$, kiểu `fp16` (2 bytes):\n$$\\text{Mem}_{\\text{KV}} = 2 \\times B \\times L \\times H_{\\text{kv}} \\times d_h \\times T \\times 2\\text{ bytes}$$\n3. **Knowledge Distillation**: Học sinh khớp phân phối xác suất mềm của giáo viên $\\text{KL}(\\text{softmax}(z_T / T) \\parallel \\text{softmax}(z_S / T)) \\cdot T^2$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Tính thử dung lượng KV-Cache\n\nGiả sử mô hình 28 tầng ($L=28$), $H_{\\text{kv}} = 4$ (GQA), $d_h = 128$, $B = 1$, $T = 4096$ tokens, `fp16` (2 bytes):\n$$2 \\times 1 \\times 28 \\times 4 \\times 128 \\times 4096 \\times 2 = 234{,}881{,}024\\text{ bytes} \\approx 224\\text{ MB}$$\nNếu không dùng GQA ($H_{\\text{kv}} = 32$) và $B = 8$, riêng KV-Cache nhảy vọt lên **14.3 GB** — nổ ngay RTX 4060 8GB!\n\n### 2. Per-Tensor vs Per-Channel Quantization\n\nNếu trong một hàng của ma trận trọng số có 1 giá trị ngoại lai (outlier) bằng `50.0` còn các hàng khác chỉ trong `[-0.5, 0.5]`, **Per-Tensor** sẽ ép toàn bộ ma trận dùng chung $s = 50/127$, làm mất sạch độ phân giải của các hàng nhỏ! **Per-Channel** tính riêng $s_c$ cho từng hàng/kênh đầu ra, giảm mạnh sai số mà chi phí thêm không đáng kể.",
+  "workedExampleMarkdownVi": "Cho vector trọng số hàng `w = [0.64, -1.27, 0.0, 0.32]`:\n\n1. `max_abs = 1.27`, suy ra `scale = 1.27 / 127 = 0.01`.\n2. `w_q = round(w / 0.01) = [64, -127, 0, 32]` (lưu bằng `int8`, chỉ tốn **4 bytes** thay vì 16 bytes `float32`!).\n3. Giải lượng tử $\\hat{w} = 0.01 \\times w_q = [0.64, -1.27, 0.0, 0.32]$ — sai số bằng `0.0`!",
+  "runnableCodeExample": {
+    "titleVi": "Lượng tử hóa đối xứng Per-Channel INT8 & Ước tính KV-Cache bằng PyTorch",
+    "language": "python",
+    "code": "import torch\n\ndef quantize_int8_per_row(w: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:\n    max_abs = w.abs().amax(dim=-1, keepdim=True).clamp(min=1e-8)\n    scale = max_abs / 127.0\n    q = torch.clamp(torch.round(w / scale), -127, 127).to(torch.int8)\n    return q, scale\n\ndef dequantize_int8(q: torch.Tensor, scale: torch.Tensor) -> torch.Tensor:\n    return q.float() * scale\n\ndef kv_cache_mb(B: int, L: int, H_kv: int, d_h: int, T: int, dtype_bytes: int = 2) -> float:\n    total_bytes = 2 * B * L * H_kv * d_h * T * dtype_bytes\n    return total_bytes / (1024 ** 2)\n\nw = torch.tensor([[0.64, -1.27, 0.0, 0.32], [0.10, -0.05, 0.20, -0.25]])\nq, sc = quantize_int8_per_row(w)\nw_hat = dequantize_int8(q, sc)\nmax_err = (w - w_hat).abs().max().item()\nprint('Quantized dtype:', q.dtype, '| Max recon error:', round(max_err, 6))\nprint('KV-Cache MB (L=28, H_kv=4, d_h=128, T=4096):', round(kv_cache_mb(1, 28, 4, 128, 4096), 2))",
+    "lineExplanationsVi": [
+      "Dòng 4–7: Tính `scale` riêng cho từng hàng (`dim=-1`), làm tròn và kẹp về `int8` (`[-127, 127]`).",
+      "Dòng 12–14: Công thức chuẩn tính dung lượng KV-Cache (hệ số `2` cho cặp Key và Value).",
+      "Dòng 20–21: Kiểm chứng sai số tái tạo thấp và mức tiêu thụ KV-Cache 224.0 MB."
+    ],
+    "expectedOutput": "Quantized dtype: torch.int8 | Max recon error: 0.000787\nKV-Cache MB (L=28, H_kv=4, d_h=128, T=4096): 224.0"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng rằng lượng tử hóa từ FP32 sang INT8 luôn làm mô hình chậm đi (trên phần cứng hỗ trợ INT8 Tensor Cores như RTX 4060 / TensorRT, suy luận có thể nhanh hơn 1.5–2.5x nhờ giảm băng thông bộ nhớ).",
+    "Quên rằng **KV-Cache tăng tuyến tính theo cả batch size $B$ và độ dài chuỗi $T$**, dễ gây OOM ở giai đoạn sinh dài dù trọng số model đã nén xuống 4-bit."
+  ],
+  "commonErrorsVi": [
+    "Chia cho `0` khi lượng tử hóa một kênh có tất cả trọng số bằng `0.0` (phải `.clamp(min=1e-8)`).",
+    "Quên nhân hệ số $T^2$ vào mất mát KL trong Knowledge Distillation khi dùng nhiệt độ cao $T > 1$ (làm độ lớn gradient từ thành phần teacher bị thu nhỏ $1/T^2$)."
+  ],
+  "debuggingInstructionsVi": "Luôn so sánh độ chính xác (`val accuracy` hoặc `perplexity`) của mô hình sau INT8 quantization với mô hình gốc FP16 trên tập hiệu chuẩn (calibration set) — nếu tụt quá 1–2%, chuyển từ Per-Tensor sang Per-Channel hoặc giữ các lớp nhạy cảm (như lớp đầu/cuối) ở FP16.",
+  "guidedPracticeExerciseId": "ex-p09-08-predict-kv-cache",
+  "independentPracticeExerciseIds": [
+    "ex-p09-08-coldstart-quantize"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p09-08-1",
+      "questionVi": "Tại sao Per-Channel INT8 Quantization thường chính xác hơn Per-Tensor INT8 Quantization khi ma trận trọng số có một vài kênh mang giá trị lớn (outliers)?",
+      "optionsVi": [
+        "Chế độ Per-Channel tự động chuyển toàn bộ trọng số mô hình sang chuẩn `float64`",
+        "Chế độ Per-Channel không cần thực hiện phép nhân với hệ số `scale` lúc suy luận",
+        "Chế độ Per-Channel chỉ lưu đúng 1 bit thông tin cho mỗi phần tử trọng số đầu ra",
+        "Mỗi kênh dùng `scale` riêng nên outlier ở 1 kênh không làm mất độ phân giải kênh khác"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Dùng một `scale` chung cho cả tensor sẽ khiến các kênh nhỏ bị làm tròn về gần 0 khi tồn tại outlier ở một kênh khác."
+    }
+  ],
+  "masteryGateRuleVi": "Tính đúng bộ nhớ KV-Cache (L2) và cài đặt hàm lượng tử hóa/giải lượng tử đối xứng INT8 an toàn biên 0 (L5).",
+  "vocabularyKeys": [
+    "term-p09-kv-cache",
+    "term-p09-qlora",
+    "term-lora"
+  ],
+  "sourceIds": [
+    "src-tfm-hf-peft",
+    "src-seg-nvidia-dev"
+  ],
+  "recommendedReviewActivityVi": "Ôn tập toàn bộ Phase 9 để sẵn sàng làm cổng Mastery `assess-p09-mastery` (Exam Mode)."
+}

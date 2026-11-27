@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p01-15",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-oop-debug",
+  "titleVi": "Đọc Traceback & Tự gỡ lỗi không phụ thuộc AI",
+  "titleEn": "Reading Tracebacks & Systematic Debugging",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-py-debug-test"
+  ],
+  "prerequisites": [
+    "lesson-p01-12",
+    "lesson-p01-14"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Áp dụng quy trình **4 bước đọc Traceback từ dưới lên** (`Exception Type` -> dòng gây lỗi cuối cùng -> ngược call stack lên mã của bạn).",
+    "Khoanh vùng nguyên nhân gốc (Root Cause) bằng giả thuyết + `print(repr(var), type(var))` thay vì dán ngay lỗi cho AI.",
+    "Phân biệt 6 lỗi cốt lõi của Python (`SyntaxError`, `NameError`, `TypeError`, `IndexError`, `KeyError`, `ValueError`).",
+    "Sửa các lỗi lồng ghép nhiều tầng hàm (call stack sâu) bằng tái hiện trên dữ liệu nhỏ."
+  ],
+  "whyItMattersVi": "Sự khác biệt lớn nhất giữa người phụ thuộc AI và kỹ sư AI độc lập là phản xạ khi gặp màn hình đỏ: người phụ thuộc dán cả traceback vào ChatGPT rồi hi vọng nó đoán đúng; người vững nghề đọc dòng cuối trong 5 giây và tự sửa dứt điểm.",
+  "careerRelevanceVi": "Trong môi trường thi/phỏng vấn trực tiếp hoặc debug mô hình trên RTX 4060 không có AI viết thay, tốc độ đọc traceback quyết định bạn có hoàn thành bài đúng giờ hay không.",
+  "quickRecallVi": "C++ báo lỗi biên dịch (từ trên xuống theo file `.cpp`), còn Python thường chạy tới dòng lỗi mới ném Traceback hiển thị call stack **từ khung ngoài vào khung trong (dòng lỗi nằm ở dưới cùng)**.",
+  "everydayAnalogyVi": "Đọc Traceback giống tìm nguyên nhân một vụ mất điện trong tòa nhà: đừng đọc danh sách tầng 1 từ trên xuống mà hãy nhìn ngay **dòng cuối cùng** ghi 'Cầu dao phòng 304 chập', rồi dò ngược lại ai vừa cắm thiết bị vào phòng đó.",
+  "technicalDefinitionVi": "**Bottom-Up Traceback Triage**: Khối `Traceback (most recent call last)` liệt kê các call frame từ `entry point` đến điểm ném ngoại lệ ở cuối. Dòng cuối cùng chứa `<ExceptionName>: <Message>` là bằng chứng chính xác nhất về kiểu lỗi và trạng thái sai.",
+  "stepByStepExplanationMarkdownVi": "### 1. Quy trình 4 bước tự gỡ lỗi không hỏi AI\n\n1. **Đọc dòng cuối trước**: Xác định loại lỗi (`TypeError`, `KeyError`, `IndexError`) và thông điệp tiếng Anh đi kèm.\n2. **Tìm frame gần nhất trong mã của bạn**: Bỏ qua khung thư viện bên thứ ba nếu lỗi đến từ dữ liệu bạn truyền vào.\n3. **Đặt 1 giả thuyết cụ thể** và kiểm tra bằng `print(repr(x), type(x), len(x))`.\n4. **Thu nhỏ test case** còn 2–3 phần tử rồi viết lại `assert` để không tái phạm.\n\n### 2. Giải mã nhanh hai mẫu lỗi hay gặp\n\n- `'NoneType' object is not subscriptable`: Một hàm trả về `None` (thường do quên `return` hoặc `list.sort()` sửa tại chỗ trả `None`!) mà bạn lại viết `res[0]`.\n- `KeyError: 'val_acc'`: Khóa không tồn tại trong dict — xem `list(d.keys())`.",
+  "workedExampleMarkdownVi": "Cho lỗi:\n```text\nFile \"train.py\", line 14, in get_top_score\n    return sorted_vals[0]\nTypeError: 'NoneType' object is not subscriptable\n```\nĐọc từ dưới lên: dòng 14 cố đánh chỉ số `[0]` trên `None` -> nhìn dòng trước đó thấy `sorted_vals = vals.sort()`! Vì `list.sort()` trả về `None`, sửa thành `sorted_vals = sorted(vals)` là hết lỗi.",
+  "runnableCodeExample": {
+    "titleVi": "So sánh bẫy list.sort() trả về None và dùng traceback thu nhỏ",
+    "language": "python",
+    "code": "def get_best_buggy(scores: list[float]):\n    ordered = scores.sort(reverse=True)  # Lỗi: .sort() trả về None!\n    return ordered\n\ndef get_best_fixed(scores: list[float]) -> float:\n    if not scores:\n        raise ValueError(\"Danh sách điểm không được rỗng\")\n    ordered = sorted(scores, reverse=True)\n    return ordered[0]\n\nprint(\"Buggy return:\", get_best_buggy([0.7, 0.9]))\nprint(\"Fixed return:\", get_best_fixed([0.7, 0.9]))",
+    "lineExplanationsVi": [
+      "Dòng 2: `scores.sort()` sắp xếp tại chỗ và trả về `None` — nếu viết `ordered[0]` sẽ gặp `TypeError: 'NoneType' object is not subscriptable`.",
+      "Dòng 8: `sorted(scores, reverse=True)` trả về list mới không phá hỏng bản gốc."
+    ],
+    "expectedOutput": "Buggy return: None\nFixed return: 0.9"
+  },
+  "commonMisconceptionsVi": [
+    "Đọc Traceback từ dòng đầu tiên ở trên cùng nên bối rối bởi các lớp khung gọi bên ngoài.",
+    "Nhầm `x.sort()` với `sorted(x)`, hoặc `x.append(y)` với biểu thức trả về list mới."
+  ],
+  "commonErrorsVi": [
+    "`TypeError: 'NoneType' object is not subscriptable` do gán kết quả của `.sort()`, `.append()`, hoặc hàm thiếu `return`.",
+    "`AttributeError: 'NoneType' object has no attribute ...` vì cùng nguyên nhân."
+  ],
+  "debuggingInstructionsVi": "Mỗi lần gặp `'NoneType'`, tra ngược ngay biến đó được gán từ lời gọi hàm nào ở 1–3 dòng phía trên.",
+  "guidedPracticeExerciseId": "ex-p01-15-debug-traceback",
+  "independentPracticeExerciseIds": [
+    "ex-p01-15-fix-nested-dict"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p01-15-1",
+      "questionVi": "Khi thấy `TypeError: 'NoneType' object is not subscriptable` ở dòng `return top[0]`, nguyên nhân khả dĩ nhất là gì?",
+      "optionsVi": [
+        "Danh sách `top` có quá nhiều phần tử",
+        "Biến `top` mang giá trị `None` (ví dụ lấy từ `vals.sort()` hoặc hàm quên `return`)",
+        "Trình thông dịch thiếu thư viện `numpy`",
+        "Chỉ số `0` bị âm"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Chỉ `None` mới mang kiểu `NoneType` không hỗ trợ truy cập `[0]`."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt 100% test tại `ex-p01-15-debug-traceback` và `ex-p01-15-fix-nested-dict`.",
+  "vocabularyKeys": [
+    "term-traceback"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-cs50p"
+  ],
+  "recommendedReviewActivityVi": "Tự liệt kê 3 phương thức `list` sửa tại chỗ trả về `None` (`append`, `sort`, `reverse`).",
+  "diagramMermaidOrSvgNote": "Bottom-up traceback call stack inspection."
+}

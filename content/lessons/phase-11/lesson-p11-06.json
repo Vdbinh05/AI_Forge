@@ -1,0 +1,77 @@
+{
+  "id": "lesson-p11-06",
+  "phaseId": "phase-11",
+  "moduleId": "mod-p11-research",
+  "titleVi": "Thiên lệch dữ liệu, Giới hạn, Đạo đức & Viết báo cáo học thuật",
+  "titleEn": "Dataset Bias, Limitations, Ethics & Academic Writing",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-research-methods"
+  ],
+  "prerequisites": [
+    "lesson-p11-05"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Nhận diện **Thiên lệch dữ liệu (Dataset Bias)** và **Tương quan giả (Spurious Correlations / Confounders)** trong bộ dữ liệu Thị giác máy tính & Đa phương thức.",
+    "Viết được mục **Limitations & Ethics** trung thực, chỉ rõ điều kiện ngoài phạm vi, giới hạn phần cứng/quy mô và rủi ro sai lệch nhóm thiểu số.",
+    "Cấu trúc một báo cáo/bài báo học thuật theo chuẩn **IMRaD** bằng ngôn ngữ khoa học khách quan, chính xác."
+  ],
+  "whyItMattersVi": "Một mô hình đạt 98% accuracy trên tập ảnh bệnh viện nhưng thực chất chỉ học đọc chữ nhãn ngày chụp ở góc ảnh ('Clever Hans effect') sẽ sụp đổ hoàn toàn khi đưa sang bệnh viện khác! Viết phần Limitations và Bias trung thực là tiêu chuẩn bắt buộc tại các hội nghị hàng đầu như NeurIPS/CVPR và phỏng vấn nghiên cứu Qualcomm/NVIDIA.",
+  "careerRelevanceVi": "Hoàn tất hành trang học thuật cho `proj-research-ext` và phỏng vấn Research Residency / Intern tại NVIDIA và Qualcomm.",
+  "quickRecallVi": "Ở `lesson-p11-05`, Error Analysis định lượng giúp ta tìm các nhóm mẫu thất bại; bài này mở rộng sang phân tích thiên lệch hệ thống và đạo đức nghiên cứu.",
+  "everydayAnalogyVi": "Hiệu ứng chú ngựa Clever Hans: chú ngựa tưởng biết làm toán nhưng thực ra chỉ nhìn nét mặt chủ nhân để dừng gõ móng chân! Trong CV, mô hình tưởng biết phân biệt 'chó sói vs chó husky' nhưng thực ra chỉ học xem nền ảnh có **tuyết trắng** hay không.",
+  "technicalDefinitionVi": "**Spurious Correlation & Scientific Integrity**:\n- **Confounder / Shortcut Learning**: Khi biến nhiễu nền $Z$ tương quan mạnh với nhãn $Y$ trên tập train ($P_{\\text{train}}(Y|Z) \\neq P_{\\text{test}}(Y|Z)$), mô hình tối thiểu hóa ERM dễ học đường tắt $Z \\to Y$ thay vì đặc trưng nhân quả $X_{\\text{obj}} \\to Y$.\n- **IMRaD + Limitations Structure**: Introduction (Context & Gap) -> Related Work (Synthesis) -> Method -> Experimental Setup & Results (Baselines, Ablations, Uncertainty) -> Error Analysis, Limitations & Ethics -> Conclusion.",
+  "stepByStepExplanationMarkdownVi": "### 1. Phát hiện & Kiểm tra Spurious Correlation\n\n- **Slice Evaluation**: Đừng chỉ nhìn điểm trung bình toàn tập! Hãy tách tập test theo nhóm con (`has_snow` vs `no_snow`, `day` vs `night`, `small_object` vs `large_object`). Nếu mô hình đạt `95%` khi có nền quen và tụt xuống `42%` khi đổi nền -> mô hình đang học đường tắt!\n- **Saliency / Grad-CAM / Occlusion Check**: Che vùng vật thể chính hoặc đổi nền để kiểm tra xem xác suất dự đoán có sụp đổ như kỳ vọng không.\n\n### 2. Bốn nội dung bắt buộc của mục Limitations & Ethics\n\n1. **Phạm vi dữ liệu & Ngôn ngữ**: Ví dụ tập dữ liệu chỉ chụp trong điều kiện ánh sáng phòng lab hoặc chỉ hỗ trợ tiếng Anh.\n2. **Ràng buộc phần cứng & Quy mô**: Trung thực nêu thí nghiệm chạy trên 1 GPU RTX 4060 8GB với batch nhỏ / mô hình tiny, chưa kiểm chứng trên quy mô 70B.\n3. **Bản quyền & Quyền riêng tư dữ liệu**: Kiểm tra giấy phép (MIT/Apache/CC-BY vs Non-Commercial), không sử dụng ảnh khuôn mặt/dữ liệu cá nhân chưa được phép.\n4. **Ngôn ngữ khoa học khách quan**: Tránh tuyệt đối từ ngữ phóng đại (`revolutionary`, `100% solved`, `proves beyond doubt`); dùng câu chuẩn xác có điều kiện (`under controlled 8GB VRAM constraints, our ablation suggests...`).",
+  "workedExampleMarkdownVi": "Kiểm tra phân tách nhóm con (Slice Evaluation) cho bộ phân loại 'Sói vs Husky':\n\n- Nhóm 1 (`Sói trên tuyết`, `Husky trên cỏ`, $n=180$): Accuracy = `96.1%`.\n- Nhóm 2 (`Sói trên cỏ`, `Husky trên tuyết` — nhóm đảo ngược đường tắt, $n=20$): Accuracy = **`35.0%`**!\nNếu chỉ báo cáo tổng hợp: $(180\\cdot 0.961 + 20\\cdot 0.35)/200 = 90.0\\%$, con số tổng đẹp `90%` che giấu hoàn toàn lỗ hổng mô hình đang nhìn nền tuyết thay vì nhận diện con vật!",
+  "runnableCodeExample": {
+    "titleVi": "Kiểm tra Slice Bias / Spurious Shortcut giữa nhóm thuận và nhóm nghịch (Python thuần)",
+    "language": "python",
+    "code": "def evaluate_slices(records: list[dict]) -> dict:\n    slices: dict[str, list[int]] = {}\n    all_correct = []\n    for r in records:\n        ok = int(r['pred'] == r['label'])\n        all_correct.append(ok)\n        slices.setdefault(r['slice'], []).append(ok)\n    slice_acc = {k: round(sum(v) / len(v), 4) for k, v in slices.items()}\n    gap = round(max(slice_acc.values()) - min(slice_acc.values()), 4)\n    return {\n        'overall_acc': round(sum(all_correct) / len(all_correct), 4),\n        'slice_acc': slice_acc,\n        'worst_group_acc': min(slice_acc.values()),\n        'bias_gap': gap,\n    }\n\ndata = [\n    *[{'slice': 'aligned_bg', 'pred': 1, 'label': 1} for _ in range(17)],\n    {'slice': 'aligned_bg', 'pred': 0, 'label': 1},\n    {'slice': 'counter_bg', 'pred': 1, 'label': 1},\n    {'slice': 'counter_bg', 'pred': 0, 'label': 1},\n    {'slice': 'counter_bg', 'pred': 0, 'label': 1},\n    {'slice': 'counter_bg', 'pred': 0, 'label': 1},\n]\nprint(evaluate_slices(data))",
+    "lineExplanationsVi": [
+      "Dòng 8–14: Tính đồng thời điểm tổng thể (`overall_acc`), điểm từng nhóm con (`slice_acc`), điểm nhóm yếu nhất (`worst_group_acc`) và khoảng cách thiên lệch (`bias_gap`).",
+      "Dòng 16–24: Trên 22 mẫu, điểm tổng `81.8%` che giấu sự thật rằng trên nhóm đảo ngược nền (`counter_bg`) mô hình chỉ đúng `25.0%`!"
+    ],
+    "expectedOutput": "{'overall_acc': 0.8182, 'slice_acc': {'aligned_bg': 0.9444, 'counter_bg': 0.25}, 'worst_group_acc': 0.25, 'bias_gap': 0.6944}"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng phần `Limitations` làm bài báo yếu đi (ngược lại, NeurIPS/EMNLP/CVPR trừ điểm rất nặng hoặc từ chối bài không có `Limitations` trung thực!).",
+    "Chỉ báo cáo `overall accuracy` mà không tách `worst-group accuracy` khi dữ liệu có biến nhiễu nền."
+  ],
+  "commonErrorsVi": [
+    "Dùng tập dữ liệu scraped không rõ license hoặc có PII nhạy cảm để công bố công khai.",
+    "Khẳng định 'mô hình không có thiên lệch' chỉ vì không đưa thuộc tính nhạy cảm (`gender`, `race`, `camera_id`) vào bảng đặc trưng (trong khi các đặc trưng khác vẫn mã hóa gián tiếp thuộc tính đó)."
+  ],
+  "debuggingInstructionsVi": "Luôn thêm bước `evaluate_slices` phân tách tối thiểu 3 trục metadata (kích thước vật thể, ánh sáng/nền, miền nguồn) vào script đánh giá cuối cùng của mọi dự án.",
+  "guidedPracticeExerciseId": "ex-p11-06-mcq-spurious",
+  "independentPracticeExerciseIds": [
+    "ex-p11-06-coldstart-slice-gap"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p11-06-1",
+      "questionVi": "Một mô hình phân loại ảnh đạt 93% tổng thể nhưng chỉ đạt 32% trên nhóm ảnh chụp ngoài trời thiếu tuyết (`worst-group accuracy`). Hiện tượng này gọi là gì và cách khắc phục báo cáo ra sao?",
+      "optionsVi": [
+        "Lỗi cú pháp biên dịch Python 3.13 khiến hàm đánh giá tính sai nhãn lớp trên dữ liệu ngoài trời",
+        "Chỉ cần đổi hàm mất mát phân loại sang hồi quy MSE để ép độ chính xác lên mức tuyệt đối 100%",
+        "Cần lọc bỏ nhóm ảnh thiếu tuyết ra khỏi tập kiểm thử test để giữ điểm trung bình ổn định",
+        "Tương quan giả (Spurious Correlation); cần báo cáo `worst-group accuracy` và sửa thiên lệch"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Chỉ số tổng cao che lấp thất bại trên nhóm nghịch đường tắt; khoa học trung thực đòi hỏi đo và báo cáo rõ `worst-group accuracy` và hướng xử lý."
+    }
+  ],
+  "masteryGateRuleVi": "Nhận diện đúng Spurious Correlation & Limitations trung thực (L1) và viết hàm kiểm tra Worst-Group Accuracy & Bias Gap (L5).",
+  "vocabularyKeys": [
+    "term-p11-dataset-bias",
+    "term-eng-benchmark-claim",
+    "term-eng-model-card"
+  ],
+  "sourceIds": [
+    "src-eng-google-tech-writing",
+    "src-ml-stanford-cs229"
+  ],
+  "recommendedReviewActivityVi": "Hoàn thành cổng Mastery Phase 11 (`assess-p11-mastery`) để mở khóa dự án Research Extension (`proj-research-ext`)."
+}

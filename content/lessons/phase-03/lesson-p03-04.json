@@ -1,0 +1,81 @@
+{
+  "id": "lesson-p03-04",
+  "phaseId": "phase-03",
+  "moduleId": "mod-p03-linalg",
+  "titleVi": "Độc lập tuyến tính, Rank, Phép chiếu & Trực giác SVD",
+  "titleEn": "Linear Independence, Rank, Projections & SVD",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-math-linalg"
+  ],
+  "prerequisites": [
+    "lesson-p03-02",
+    "lesson-p03-03"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Nhận biết các đặc trưng phụ thuộc tuyến tính (dư thừa) và ý nghĩa của hạng ma trận (`rank`).",
+    "Tính được phép chiếu trực giao của vector $\\mathbf{v}$ lên $\\mathbf{u}$ (cơ sở của PCA).",
+    "Hiểu trực giác phân rã SVD $A = U\\Sigma V^T$ và cách giữ $k$ thành phần lớn nhất để nén dữ liệu / LoRA."
+  ],
+  "whyItMattersVi": "Nếu hai cột đặc trưng tỷ lệ tuyến tính với nhau (ví dụ nhiệt độ °C và nhiệt độ °F gần collinear), ma trận trở nên suy biến (rank thấp). SVD giúp nhận diện số chiều thông tin thực sự và là nền tảng cho PCA (Phase 4) lẫn tinh chỉnh LoRA (Phase 9).",
+  "careerRelevanceVi": "NVIDIA Research và Qualcomm đều khai thác phân rã hạng thấp (Low-Rank SVD / LoRA) để nén mô hình thị giác và ngôn ngữ vừa bộ nhớ GPU 8GB hoặc thiết bị biên.",
+  "quickRecallVi": "Hệ phương trình 2 ẩn có 2 phương trình tỷ lệ nhau như $x+y=2$ và $2x+2y=4$ thực chất chỉ chứa 1 phương trình độc lập — đó là ma trận hạng 1.",
+  "everydayAnalogyVi": "Phép chiếu trực giao giống như bóng nắng chiếu vuông góc xuống mặt đất: giữ lại thành phần theo hướng mặt đất và bỏ qua phần thẳng đứng. SVD tìm ra các trục 'mặt đất' chứa nhiều biến thiên nhất để chiếu dữ liệu xuống.",
+  "technicalDefinitionVi": "**Projection, Rank & SVD**:\n- Phép chiếu trực giao của $\\mathbf{v}$ lên $\\mathbf{u} \\ne \\mathbf{0}$: $\\text{proj}_{\\mathbf{u}}(\\mathbf{v}) = \\frac{\\mathbf{v} \\cdot \\mathbf{u}}{\\mathbf{u} \\cdot \\mathbf{u}}\\mathbf{u}$.\n- **Rank** là số cột độc lập tuyến tính tối đa.\n- **SVD**: Mọi ma trận $A \\in \\mathbb{R}^{m\\times n}$ đều tách được thành $A = U\\Sigma V^T$, giữ lại $k$ giá trị kỳ dị lớn nhất cho xấp xỉ hạng-$k$ tối ưu theo sai số L2 (Frobenius).",
+  "stepByStepExplanationMarkdownVi": "### 1. Độc lập tuyến tính & Rank\n- Tập vector độc lập tuyến tính nếu không vector nào viết được thành tổ hợp tuyến tính của các vector còn lại.\n- Ví dụ $M = \\begin{bmatrix} 1 & 2 \\\\ 2 & 4 \\end{bmatrix}$: cột 2 bằng $2 \\times$ cột 1 nên $\\text{rank}(M) = 1 < 2$.\n\n### 2. Phép chiếu trực giao (Orthogonal Projection)\nPhần còn lại $\\mathbf{r} = \\mathbf{v} - \\text{proj}_{\\mathbf{u}}(\\mathbf{v})$ luôn vuông góc với $\\mathbf{u}$ ($\\mathbf{r} \\cdot \\mathbf{u} = 0$).\n\n### 3. Trực giác SVD: Xoay - Co giãn - Xoay\n$A = U \\Sigma V^T$: giữ $k$ cột đầu của $U$, $k$ giá trị kỳ dị đầu $\\sigma_1 \\ge \\dots \\ge \\sigma_k$ và $k$ hàng đầu của $V^T$ cho phép nén ma trận $m\\times n$ thành chỉ $k(m+n+1)$ tham số.",
+  "workedExampleMarkdownVi": "Chiếu $\\mathbf{v} = [3, 4]$ lên $\\mathbf{u} = [2, 0]$:\n1. $\\mathbf{v} \\cdot \\mathbf{u} = 3\\cdot 2 + 4\\cdot 0 = 6$.\n2. $\\mathbf{u} \\cdot \\mathbf{u} = 2^2 + 0^2 = 4$.\n3. $\\text{proj}_{\\mathbf{u}}(\\mathbf{v}) = \\frac{6}{4}[2, 0] = [3, 0]$.\nKiểm tra phần dư $\\mathbf{r} = [3, 4] - [3, 0] = [0, 4]$: $\\mathbf{r} \\cdot \\mathbf{u} = 0$ (vuông góc chuẩn!).",
+  "runnableCodeExample": {
+    "titleVi": "Rank, Phép chiếu trực giao và Nén hạng-1 bằng SVD",
+    "language": "python",
+    "code": "import numpy as np\n\nM = np.array([[1.0, 2.0], [2.0, 4.0]])\nprint('Rank of M:', np.linalg.matrix_rank(M))\n\nv = np.array([3.0, 4.0])\nu = np.array([2.0, 0.0])\nproj = (np.dot(v, u) / np.dot(u, u)) * u\nprint('Projection:', proj, '| Orthogonal check:', np.dot(v - proj, u))\n\nA = np.array([[3.0, 1.0], [1.0, 3.0]])\nU, s, Vt = np.linalg.svd(A, full_matrices=False)\nA_rank1 = np.outer(U[:, 0] * s[0], Vt[0, :])\nprint('Singular values:', s, '| Rank-1 norm err:', round(float(np.linalg.norm(A - A_rank1)), 4))",
+    "lineExplanationsVi": [
+      "Dòng 3–4: `np.linalg.matrix_rank(M)` trả về `1` vì hàng 2 gấp đôi hàng 1.",
+      "Dòng 6–9: Tính phép chiếu và kiểm tra tích vô hướng phần dư với `u` bằng `0.0`.",
+      "Dòng 11–14: Dùng `np.linalg.svd` tách `A` và tái tạo xấp xỉ hạng-1; sai số Frobenius đúng bằng giá trị kỳ dị bị bỏ $\\sigma_2 = 2.0$."
+    ],
+    "expectedOutput": "Rank of M: 1\nProjection: [3. 0.] | Orthogonal check: 0.0\nSingular values: [4. 2.] | Rank-1 norm err: 2.0"
+  },
+  "commonMisconceptionsVi": [
+    "Quên chia cho $\\mathbf{u} \\cdot \\mathbf{u} = \\|\\mathbf{u}\\|_2^2$ trong công thức phép chiếu khi $\\mathbf{u}$ chưa phải vector đơn vị.",
+    "Nhầm `Vt` do `np.linalg.svd` trả về là $V$ thay vì $V^T$ (chuyển vị sẵn)."
+  ],
+  "commonErrorsVi": [
+    "Chia cho 0 khi chiếu lên vector $\\mathbf{u} = \\mathbf{0}$.",
+    "Nhầm lẫn mảng 1D các giá trị kỳ dị `s` từ `np.linalg.svd` là ma trận đường chéo 2D — cần dùng `np.diag(s)` nếu muốn nhân ma trận trực tiếp."
+  ],
+  "debuggingInstructionsVi": "Khi tái tạo $A$ từ `U, s, Vt`, kiểm tra lại `np.allclose(A, (U * s) @ Vt)` trước khi cắt bớt $k$ thành phần.",
+  "guidedPracticeExerciseId": "ex-p03-04-predict-rank",
+  "independentPracticeExerciseIds": [
+    "ex-p03-04-projection"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p03-04-1",
+      "questionVi": "Nếu cột thứ 3 của ma trận $X$ luôn bằng tổng cột 1 và cột 2, hạng tối đa của $X$ kích thước $(100 \\times 3)$ là bao nhiêu?",
+      "optionsVi": [
+        "2",
+        "1",
+        "3",
+        "100"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Cột 3 phụ thuộc tuyến tính vào 2 cột đầu nên tối đa chỉ có 2 cột độc lập tuyến tính."
+    }
+  ],
+  "masteryGateRuleVi": "Dự đoán đúng rank (`ex-p03-04-predict-rank`) và viết hàm phép chiếu an toàn (`ex-p03-04-projection`).",
+  "vocabularyKeys": [
+    "term-p03-matrix-rank",
+    "term-p03-svd"
+  ],
+  "sourceIds": [
+    "src-math-mml-book",
+    "src-math-mit-ocw"
+  ],
+  "recommendedReviewActivityVi": "Ghi lại ý nghĩa 3 ma trận $U, \\Sigma, V^T$ và kiểm tra xem vì sao sai số xấp xỉ hạng-1 bằng đúng $\\sigma_2$.",
+  "diagramMermaidOrSvgNote": "Tam giác vuông phép chiếu $\\mathbf{v} = \\text{proj}_{\\mathbf{u}}(\\mathbf{v}) + \\mathbf{r}$ với $\\mathbf{r} \\perp \\mathbf{u}$."
+}

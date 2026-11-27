@@ -1,0 +1,77 @@
+{
+  "id": "lesson-dsa-10",
+  "phaseId": "track-a",
+  "moduleId": "mod-track-a-dsa",
+  "titleVi": "DSA 10: Quy hoạch động (Dynamic Programming) cơ bản",
+  "titleEn": "DSA 10: Basic Dynamic Programming",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-dsa-trees-graphs-dp"
+  ],
+  "prerequisites": [
+    "lesson-dsa-08"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Nhận biết hai điều kiện của **Quy hoạch động (DP)**: Bài toán con gối đầu (**Overlapping Subproblems**) và Cấu trúc con tối ưu (**Optimal Substructure**).",
+    "Chuyển đổi trơn tru giữa **Top-Down Memoization** (`dict` / `@lru_cache`) và **Bottom-Up Tabulation** (`dp[]`), kèm rút gọn không gian $O(N) \\to O(1)$ khi trạng thái chỉ phụ thuộc vài bước gần nhất.",
+    "Giải các bài toán DP cốt lõi: House Robber / Climbing Stairs, Coin Change (tối thiểu số đồng xu), và Longest Common Subsequence (LCS 2D)."
+  ],
+  "whyItMattersVi": "Không có DP, giải bài toán tìm tổ hợp đồng xu hay căn chỉnh chuỗi tốn thời gian hàm mũ $O(2^N)$. DP biến bài toán tưởng chừng bất khả thi thành $O(N)$ hoặc $O(N \\cdot M)$ — đồng thời tư duy DP cũng chính là nền tảng của Viterbi, Beam Search và tối ưu hóa trong AI.",
+  "careerRelevanceVi": "Hoàn tất Track A DSA (10 bài) để bước vào `assess-dsa-mastery` và tự tin giải các bài phỏng vấn FPT AI Engineer.",
+  "quickRecallVi": "Ở `lesson-dsa-05`, đệ quy chia bài toán thành các nhánh; khi các nhánh đó tính đi tính lại cùng một bài toán con giống hệt nhau (như `fib(3)` bị gọi hàng nghìn lần), DP lưu kết quả lại để mỗi bài toán con chỉ tính **đúng 1 lần**!",
+  "everydayAnalogyVi": "Hãy tưởng tượng bạn cần tính $1 + 1 + 1 + 1 + 1 = 5$, rồi ngay sau đó được hỏi $1 + 1 + 1 + 1 + 1 + 1 = ?$. Thay vì đếm lại từ đầu, bạn nhớ kết quả cũ `5` và cộng thêm `1 = 6`! Đó chính là cốt lõi của Quy hoạch động: **ghi nhớ đáp án quá khứ để xây đáp án tương lai**.",
+  "technicalDefinitionVi": "**Dynamic Programming Framework (4 bước)**:\n1. **Định nghĩa trạng thái**: `dp[i]` (hoặc `dp[i][j]`) mang ý nghĩa chính xác là gì?\n2. **Công thức chuyển trạng thái**: Liên hệ `dp[i]` với các trạng thái nhỏ hơn.\n3. **Trạng thái cơ sở (Base Cases)**: `dp[0]`, `dp[1]` hoặc hàng/cột `0`.\n4. **Thứ tự tính**: Bottom-Up đi từ bài toán nhỏ lên lớn sao cho mọi phụ thuộc đều đã có sẵn.",
+  "stepByStepExplanationMarkdownVi": "### 1. So sánh Top-Down Memoization vs Bottom-Up Tabulation\n\n| Tiêu chí | Top-Down (Memoization) | Bottom-Up (Tabulation) |\n|---|---|---|\n| Cách viết | Đệ quy + bảng nhớ `memo[state]` | Vòng lặp `for` điền bảng `dp` |\n| Ưu điểm | Chỉ tính các trạng thái thực sự chạm tới; gần suy nghĩ đệ quy | **Không sợ tràn stack 1000 tầng** của Python; dễ tối ưu RAM xuống $O(1)$ hoặc $O(M)$ |\n| Nhược điểm | Tốn call-stack; nhớ xóa/cô lập `memo` giữa các test case | Phải xác định đúng thứ tự vòng lặp |\n\n### 2. Hai lỗi phổ biến khi viết DP\n\n- **Coin Change**: Khởi tạo `dp = [float('inf')] * (amount + 1)` với `dp[0] = 0`; cuối cùng kiểm tra `dp[amount] != inf` để trả `-1` nếu không đổi được.\n- **Tối ưu không gian 1D -> $O(1)$**: Bài House Robber chỉ cần 2 biến `prev2, prev1` thay vì cả mảng `dp` dài $N$.",
+  "workedExampleMarkdownVi": "Bài toán **Coin Change** với `coins = [1, 3, 4]`, `amount = 6`:\n\n- Chú ý thuật toán Tham lam (Greedy) lấy `4 + 1 + 1` tốn **3 đồng xu** -> **SAI**!\n- DP Bottom-Up: `dp[0]=0, dp[1]=1, dp[2]=2, dp[3]=1, dp[4]=1, dp[5]=2 (4+1), dp[6] = min(dp[5]+1, dp[3]+1, dp[2]+1) = min(3, 2, 3) = 2` (chọn **`3 + 3`** chỉ tốn **2 đồng xu**!).",
+  "runnableCodeExample": {
+    "titleVi": "House Robber O(1) Space & Coin Change Bottom-Up DP (Python thuần)",
+    "language": "python",
+    "code": "def house_robber(nums: list[int]) -> int:\n    prev2, prev1 = 0, 0\n    for x in nums:\n        prev2, prev1 = prev1, max(prev1, prev2 + x)\n    return prev1\n\ndef coin_change(coins: list[int], amount: int) -> int:\n    INF = amount + 1\n    dp = [INF] * (amount + 1)\n    dp[0] = 0\n    for a in range(1, amount + 1):\n        for c in coins:\n            if a >= c and dp[a - c] + 1 < dp[a]:\n                dp[a] = dp[a - c] + 1\n    return dp[amount] if dp[amount] < INF else -1\n\nprint('House Robber [2,7,9,3,1]:', house_robber([2, 7, 9, 3, 1]))\nprint('Coin Change [1,3,4], amt=6:', coin_change([1, 3, 4], 6))\nprint('Coin Change impossible [2], amt=3:', coin_change([2], 3))",
+    "lineExplanationsVi": [
+      "Dòng 2–5: House Robber chỉ giữ 2 trạng thái liền trước (`prev2, prev1`) nên tốn $O(N)$ thời gian và $O(1)$ bộ nhớ.",
+      "Dòng 8–15: Dùng `INF = amount + 1` làm giá trị vô cực nguyên sạch sẽ (nhanh hơn `float('inf')`) và trả `-1` khi không tạo được `amount`."
+    ],
+    "expectedOutput": "House Robber [2,7,9,3,1]: 12\nCoin Change [1,3,4], amt=6: 2\nCoin Change impossible [2], amt=3: -1"
+  },
+  "commonMisconceptionsVi": [
+    "Dùng thuật toán Tham lam (Greedy) cho mọi bài toán tối ưu mà quên kiểm tra ví dụ phản chứng (như `coins=[1,3,4], amount=6`).",
+    "Nghĩ rằng mọi bài DP đều phải viết bằng đệ quy `@lru_cache` (với $N = 10{,}000$, đệ quy sẽ nổ `RecursionError` ngay trong Python!)."
+  ],
+  "commonErrorsVi": [
+    "Trả về `float('inf')` thay vì `-1` trong Coin Change khi không có nghiệm.",
+    "Tính sai thứ tự vòng lặp khi rút gọn mảng 2D thành 1D (ví dụ bài 0/1 Knapsack phải duyệt ngược sức chứa `w` từ lớn về nhỏ, còn Unbounded Knapsack/Coin Change duyệt xuôi từ nhỏ lên lớn!)."
+  ],
+  "debuggingInstructionsVi": "Luôn đối chiếu hàm DP Bottom-Up với hàm đệ quy thô không tối ưu trên 5 test đầu vào nhỏ (`N = 0..6`), sau đó in toàn bộ mảng `dp` để kiểm chứng từng ô.",
+  "guidedPracticeExerciseId": "ex-dsa-10-predict-coin-greedy",
+  "independentPracticeExerciseIds": [
+    "ex-dsa-10-coldstart-lcs"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-dsa-10-1",
+      "questionVi": "Tại sao với `coins = [1, 3, 4]` và `amount = 6`, thuật toán Tham lam (luôn chọn đồng lớn nhất `<=` số còn lại) lại thất bại?",
+      "optionsVi": [
+        "Thuật toán Tham lam luôn có độ phức tạp thời gian chậm hơn $O(N^2)$ trên tập nhỏ",
+        "Vì số tiền đích `amount = 6` là số chẵn nên Tham lam không thể dừng đúng số 0",
+        "Tham lam chọn `4 + 1 + 1` (3 xu) trong khi nghiệm tối ưu là `3 + 3` (2 xu)",
+        "Vì thuật toán Tham lam không tính được tổng `4 + 1 + 1` trên mảng đã sắp xếp"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Tính chất chọn tham lam không giữ được cấu trúc con tối ưu trên hệ mệnh giá `[1, 3, 4]`; DP xét mọi lựa chọn con nên tìm đúng `2` đồng."
+    }
+  ],
+  "masteryGateRuleVi": "Phân biệt chuẩn Greedy vs DP (L2) và tự viết hàm Longest Common Subsequence (LCS) 2D trong Python thuần (L5).",
+  "vocabularyKeys": [
+    "term-dsa-dp-memo",
+    "term-dsa-recursion-backtrack",
+    "term-dsa-big-o"
+  ],
+  "sourceIds": [
+    "src-dsa-opendatastructures",
+    "src-py-exercism"
+  ],
+  "recommendedReviewActivityVi": "Hoàn thành cổng Mastery Track A (`assess-dsa-mastery`) sau khi ôn tập toàn bộ 10 bài DSA!"
+}

@@ -277,10 +277,10 @@
         "10 Engineering & Data Foundations lessons + mini-project + exercises + assessment",
         "27-point template, C++ comparisons, 6-level hints, negative-tested exercises"
       ],
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "affected_files": ["content/lessons/phase-01/", "content/lessons/phase-02/", "content/exercises/", "content/assessments/"],
-      "evidence_references": [],
-      "attempts": 1,
+      "evidence_references": ["docs/overnight/evidence/CONTENT_VALIDATION_REPORT.md + PROFESSOR_REVIEW_02.md (APPROVED)"],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -294,10 +294,10 @@
         "10 Math for AI lessons + mini-project + manual/Python exercises + assessment",
         "10 Classical ML lessons (with data leakage & metrics) + mini-project + exercises + assessment"
       ],
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "affected_files": ["content/lessons/phase-03/", "content/lessons/phase-04/"],
-      "evidence_references": [],
-      "attempts": 1,
+      "evidence_references": ["docs/overnight/evidence/CONTENT_VALIDATION_REPORT.md + PROFESSOR_REVIEW_02.md (APPROVED)"],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -312,10 +312,10 @@
         "10 Computer Vision lessons + exercises + assessment",
         "Entire initial 12-week core learning path completely learnable"
       ],
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "affected_files": ["content/lessons/phase-05/", "content/lessons/phase-06/"],
-      "evidence_references": [],
-      "attempts": 1,
+      "evidence_references": ["docs/overnight/evidence/CONTENT_VALIDATION_REPORT.md + PROFESSOR_REVIEW_02.md (APPROVED)"],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -329,10 +329,10 @@
         "Phases 7-11 core lessons (~36 lessons) + exercises + assessments",
         "Track A DSA (10 lessons) + Track B Technical English (12+ weekly passages) + Bilingual Glossary (100+ terms)"
       ],
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "affected_files": ["content/lessons/", "content/english/", "content/glossary/"],
-      "evidence_references": [],
-      "attempts": 1,
+      "evidence_references": ["docs/overnight/evidence/CONTENT_VALIDATION_REPORT.md + PROFESSOR_REVIEW_02.md (APPROVED)"],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -347,15 +347,18 @@
         "Professor writes docs/overnight/reviews/PROFESSOR_REVIEW_02.md with honest coverage disclosure and fixes applied",
         "Git checkpoint committed"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": [
         "scripts/validate-content/validate.mjs",
         "scripts/check-examples/verify.py",
         "docs/overnight/evidence/CONTENT_VALIDATION_REPORT.md",
         "docs/overnight/reviews/PROFESSOR_REVIEW_02.md"
       ],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": [
+        "docs/overnight/reviews/PROFESSOR_REVIEW_02.md (Verdict: APPROVED)",
+        "docs/overnight/evidence/CONTENT_VALIDATION_REPORT.md (22/22 unit, 5/5 E2E, .venv + system verify.py PASS)"
+      ],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -370,10 +373,10 @@
         "5 phase mini-projects and university Research Extension blueprints implemented",
         "Python smoke tests verified by Tester"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "affected_files": ["projects/", "content/projects/", "src/features/projects/"],
       "evidence_references": [],
-      "attempts": 0,
+      "attempts": 1,
       "blockers": []
     },
     {
@@ -387,10 +390,10 @@
         "All 15 labs from Section 4.8 have interactive controls, pure math engines, live visuals, guided experiments, follow-up questions, and simulation labels",
         "Unit tests verify calculations against known mathematical inputs"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "affected_files": ["src/lib/labs/", "src/features/labs/"],
       "evidence_references": [],
-      "attempts": 0,
+      "attempts": 1,
       "blockers": []
     },
     {
@@ -405,7 +408,7 @@
         "CV, GitHub README, LinkedIn, and DSA/ML/CV/Research interview banks with rubrics",
         "Git checkpoint committed"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "affected_files": ["src/features/career/", "content/career/"],
       "evidence_references": [],
       "attempts": 0,

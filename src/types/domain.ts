@@ -194,6 +194,7 @@ export const ExerciseSchema = z.object({
   testCases: z.array(TestCaseSchema).default([]),
   hints: z.array(HintLevelSchema).length(6),
   referenceSolution: z.string().min(1),
+  negativeMutants: z.array(z.string()).optional(),
   explanationVi: z.string().min(1),
 });
 export type Exercise = z.infer<typeof ExerciseSchema>;
@@ -212,6 +213,7 @@ export const AssessmentQuestionSchema = z.object({
   numericTolerance: z.number().nonnegative().optional(),
   rubricChecklistVi: z.array(z.string()).optional(),
   starterCode: z.string().optional(),
+  referenceSolution: z.string().optional(),
   testCases: z.array(TestCaseSchema).optional(),
   explanationVi: z.string().min(1),
   points: z.number().positive().default(1),

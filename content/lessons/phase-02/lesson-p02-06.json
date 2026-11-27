@@ -1,0 +1,66 @@
+{
+  "id": "lesson-p02-06",
+  "phaseId": "phase-02",
+  "moduleId": "mod-p02-data-stack",
+  "titleVi": "Pandas: DataFrame, Lọc dữ liệu & GroupBy",
+  "titleEn": "Pandas DataFrames & Grouping",
+  "estMinutes": 40,
+  "skillIds": ["skill-data-numpy-pandas"],
+  "prerequisites": ["lesson-p02-05"],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": ["pandas", "numpy"],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Phân biệt DataFrame (bảng nhiều cột có tên & kiểu khác nhau) với `ndarray` đồng kiểu của NumPy.",
+    "Dùng `.loc[row_cond, cols]` (theo nhãn/điều kiện) vs `.iloc[row_idx, col_idx]` (theo chỉ số nguyên) đúng cách và tránh `SettingWithCopyWarning`.",
+    "Dùng boolean masking kết hợp `&` / `|` kèm ngoặc đơn `(df['score'] >= 0.8) & (df['split'] == 'val')`.",
+    "Tổng hợp phân bố lớp và thống kê nhóm bằng `groupby(...).agg(...)` và `.value_counts()`."
+  ],
+  "whyItMattersVi": "Trước khi đưa dữ liệu vào mô hình ML hay kiểm tra bộ ảnh có bị lệch lớp không (`99%` lớp 0 vs `1%` lớp 1), Pandas là công cụ kiểm tra và thống kê bảng manifest nhanh nhất.",
+  "careerRelevanceVi": "Phân tích dữ liệu khám phá (EDA) và kiểm tra chất lượng tập dữ liệu bảng/CSV là kỹ năng thường trực ở cả FPT AI và NVIDIA.",
+  "quickRecallVi": "Nếu NumPy tương đương ma trận số C++ đồng nhất, thì Pandas DataFrame giống bảng SQL/Excel trong RAM nơi cột `image_id` là chuỗi, cột `label` là số nguyên và cột `score` là số thực.",
+  "everydayAnalogyVi": "`.loc` giống tìm hàng trong sổ theo **Tên cột & Điều kiện**, còn `.iloc` giống đếm thẳng theo **Số thứ tự dòng/cột** bắt đầu từ 0.",
+  "technicalDefinitionVi": "**DataFrame Indexing & GroupBy Aggregation**: Truy cập điều kiện trong Pandas phải dùng `&` (AND), `|` (OR) trên từng Series bọc trong ngoặc đơn (không dùng từ khóa `and`/`or` vì chúng đánh giá toàn bộ Series thành chân trị đơn). Sửa dữ liệu nên viết `df.loc[mask, 'col'] = val` thay vì gán xâu chuỗi `df[mask]['col'] = val`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bẫy `and`/`or` và `SettingWithCopyWarning`\n\n```python\n# SAI: báo ValueError: The truth value of a Series is ambiguous\n# df[df['acc'] > 0.8 and df['split'] == 'val']\n\n# ĐÚNG:\nval_good = df.loc[(df['acc'] > 0.8) & (df['split'] == 'val'), ['model', 'acc']]\n```\n\n### 2. Tổng hợp theo nhóm với `groupby`\n\n`df.groupby('split')['label'].value_counts()` giúp kiểm tra tỷ lệ lớp giữa `train`, `val`, `test` có cân bằng hay không ngay trên PowerShell `.venv`.",
+  "workedExampleMarkdownVi": "Cho danh sách bản ghi CSV mô phỏng log thí nghiệm (`model`, `split`, `score`): lọc các dòng `split == 'val'`, rồi gom nhóm theo `model` tính điểm trung bình `sum(scores)/len(scores)`.",
+  "runnableCodeExample": {
+    "titleVi": "Mô phỏng logic lọc bảng và GroupBy trung bình bằng Python chuẩn (tương đương Pandas)",
+    "language": "python",
+    "code": "import csv\nimport io\nfrom collections import defaultdict\n\ncsv_text = \"model,split,score\\nresnet18,train,0.92\\nresnet18,val,0.84\\ncnn_tiny,val,0.79\\nresnet18,val,0.88\\n\"\nrows = list(csv.DictReader(io.StringIO(csv_text)))\n\nval_rows = [r for r in rows if r[\"split\"] == \"val\" and float(r[\"score\"]) >= 0.75]\ngroups = defaultdict(list)\nfor r in val_rows:\n    groups[r[\"model\"]].append(float(r[\"score\"]))\n\nsummary = {m: round(sum(vals) / len(vals), 4) for m, vals in groups.items()}\nprint(\"Điểm trung bình tập val theo model:\", summary)",
+    "lineExplanationsVi": [
+      "Dòng 6–8: Đọc bảng CSV và lọc điều kiện kép (tương đương `df[(df['split']=='val') & (df['score']>=0.75)]`).",
+      "Dòng 9–14: Gom nhóm theo `model` và tính trung bình (tương đương `df.groupby('model')['score'].mean()`)."
+    ],
+    "expectedOutput": "Điểm trung bình tập val theo model: {'resnet18': 0.86, 'cnn_tiny': 0.79}"
+  },
+  "commonMisconceptionsVi": [
+    "Dùng từ khóa `and`/`or` thay vì toán tử `&`/`|` khi lọc DataFrame.",
+    "Viết `df['a'][0] = 5` (chained indexing) khiến Pandas cảnh báo `SettingWithCopyWarning` và có thể không lưu thay đổi vào bảng gốc."
+  ],
+  "commonErrorsVi": [
+    "`ValueError: The truth value of a Series is ambiguous` khi dùng `and`/`or` hoặc quên ngoặc đơn quanh điều kiện so sánh.",
+    "`KeyError: 'col_name'` do tên cột trong CSV có khoảng trắng thừa ở đầu/cuối (`df.columns = df.columns.str.strip()`)."
+  ],
+  "debuggingInstructionsVi": "Luôn chạy `print(df.shape, df.dtypes, df.isna().sum())` đầu tiên khi nạp CSV bằng Pandas để phát hiện ngay cột bị hiểu sai thành `object` hoặc thiếu giá trị.",
+  "guidedPracticeExerciseId": "ex-p02-06-tabular-groupby",
+  "independentPracticeExerciseIds": ["ex-p02-06-filter-rows"],
+  "quizChecks": [
+    {
+      "id": "qc-p02-06-1",
+      "questionVi": "Cú pháp lọc nào đúng trong Pandas cho điều kiện `age >= 18` VÀ `passed == True`?",
+      "optionsVi": [
+        "`df.loc[(df['age'] >= 18) & (df['passed'] == True)]`",
+        "`df[df['age'] >= 18 and df['passed'] == True]`",
+        "`df[df['age'] >= 18 & df['passed'] == True]`",
+        "`df.iloc[df['age'] >= 18]`"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Phải dùng `&` và bọc từng điều kiện trong dấu ngoặc đơn để tránh lỗi ưu tiên toán tử bitwise trước so sánh."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt test `ex-p02-06-tabular-groupby` và `ex-p02-06-filter-rows`.",
+  "vocabularyKeys": ["term-p02-dataframe"],
+  "sourceIds": ["src-data-pandas-docs", "src-data-kaggle-learn"],
+  "recommendedReviewActivityVi": "Viết câu lệnh Pandas chuẩn kiểm tra số lượng mẫu thiếu (`isna().sum()`) và phân bố lớp theo cột `label`.",
+  "diagramMermaidOrSvgNote": "DataFrame loc/iloc indexing and split-apply-combine GroupBy."
+}

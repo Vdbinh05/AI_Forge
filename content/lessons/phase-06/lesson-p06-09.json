@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p06-09",
+  "phaseId": "phase-06",
+  "moduleId": "mod-p06-cv-transfer",
+  "titleVi": "Phân tích lỗi CV: Saliency, Hard Slices & Data Bugs",
+  "titleEn": "Computer Vision Error Analysis",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-cv-cnn-transfer"
+  ],
+  "prerequisites": [
+    "lesson-p06-08"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Tính được **Input Gradient Saliency Map** $\\left|\\frac{\\partial \\text{logit}_c}{\\partial x}\\right|$ trong PyTorch để kiểm tra mô hình đang nhìn vào đâu trên ảnh.",
+    "Phát hiện hiện tượng **Shortcut Learning** (học mẹo nền ảnh, watermark, ánh sáng) và các lỗi dữ liệu (nhãn sai, ảnh trùng giữa train/val).",
+    "Thực hiện phân tích **Hard Slices** (những nhóm ảnh mô hình sai nặng nhất) để cải thiện tập dữ liệu thay vì chỉ đổi model."
+  ],
+  "whyItMattersVi": "Một mô hình phân loại 'Sói' vs 'Chó Husky' đạt 95% Accuracy nhưng thực ra chỉ nhìn xem nền ảnh có tuyết trắng hay không! Không kiểm tra Saliency và ảnh sai (Hard Slices), mô hình sẽ sụp đổ hoàn toàn khi đưa ra thực tế.",
+  "careerRelevanceVi": "Fast.ai, FPT AI và các vòng review nghiên cứu tại NVIDIA đều yêu cầu bước phân tích trực quan xem mô hình có học đúng vùng đối tượng hay học đường tắt (spurious correlations).",
+  "quickRecallVi": "Nhớ lại `Autograd` ở `lesson-p05-01`: bình thường ta đặt `requires_grad=True` cho trọng số `w`, còn để vẽ Saliency Map, ta đóng băng trọng số, đặt `x.requires_grad_(True)` cho ảnh đầu vào và lấy `x.grad.abs()`!",
+  "everydayAnalogyVi": "Saliency Map giống đeo kính theo dõi ánh mắt của thí sinh khi nhìn bức ảnh: nếu thí sinh đoán 'bệnh phổi' nhưng ánh mắt lại chỉ nhìn chằm chằm vào dòng chữ mã bệnh viện ở góc trên bên phải bức X-quang, bạn phát hiện ngay lỗi học vẹt!",
+  "technicalDefinitionVi": "**Input Saliency & CV Error Analysis**:\n- **Gradient Saliency**: cho ảnh đầu vào $x$ `(1, C, H, W)` bật `x.requires_grad_(True)`, chạy `model.eval()`, tính `score = model(x)[0, pred_cls]; score.backward()`, rồi lấy cực đại qua kênh màu `saliency = x.grad.detach().abs().max(dim=1).values` shape `(1, H, W)`.\n- **Top-Losses / Hard Slices**: sắp xếp các mẫu validation theo cross-entropy loss giảm dần để kiểm tra trực tiếp 10–20 ca tệ nhất (thường lộ ra nhãn sai hoặc shortcut nền!).",
+  "stepByStepExplanationMarkdownVi": "### 1. Cách tính Input Saliency Map trong 6 dòng PyTorch\n1. Đặt `model.eval()`.\n2. Tạo `x_in = x.detach().clone().requires_grad_(True)`.\n3. Forward: `logits = model(x_in)`; chọn `target_score = logits[0, target_cls]`.\n4. `model.zero_grad()`; `target_score.backward()`.\n5. Lấy `sal = x_in.grad.abs().max(dim=1).values` (trên 1 ảnh -> `(1, H, W)`).\n\n### 2. Bốn loại lỗi hay lộ ra khi soi Top-Losses CV\n1. **Mislabeled data**: ảnh vốn gán sai nhãn trong dataset gốc.\n2. **Duplicate/Near-duplicate leakage**: ảnh gần giống hệt có mặt ở cả train và val.\n3. **Shortcut learning**: điểm sáng saliency tập trung ở phông nền/logo góc ảnh.\n4. **Hard slice**: ảnh mờ, ngược sáng, hoặc vật thể bị che khuất.",
+  "workedExampleMarkdownVi": "Giả sử ảnh `4x4` chỉ có trọng số tích chập lớn ở vùng nền góc trên `(0:2, 0:2)` thay vì vùng giữa `(1:3, 1:3)`.\nKhi tính `sal = x_in.grad.abs().max(dim=1).values`: tổng độ nhạy ở góc trên lớn áp đảo vùng giữa -> bằng chứng định lượng cho thấy mô hình đang bám vào góc nền!",
+  "runnableCodeExample": {
+    "titleVi": "Tính Input Gradient Saliency Map để kiểm tra vùng tập trung của CNN",
+    "language": "python",
+    "code": "import torch\nimport torch.nn as nn\n\ntorch.manual_seed(42)\ncnn = nn.Sequential(nn.Conv2d(3, 4, 3, padding=1), nn.ReLU(), nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(), nn.Linear(4, 2))\ncnn.eval()\n\nx = torch.randn(1, 3, 8, 8, requires_grad=True)\nlogits = cnn(x)\npred_cls = int(logits.argmax(dim=1).item())\nlogits[0, pred_cls].backward()\nsaliency = x.grad.detach().abs().max(dim=1).values\nprint('Pred class:', pred_cls, '| Saliency shape:', tuple(saliency.shape), '| Max > 0:', bool(saliency.max() > 0))",
+    "lineExplanationsVi": [
+      "Dòng 6–8: Đặt `cnn.eval()` và tạo tensor ảnh đầu vào bật `requires_grad=True`.",
+      "Dòng 10–12: Lan truyền ngược từ logit lớp dự đoán về tận pixel ảnh `x` và lấy `max` qua 3 kênh màu để thu bản đồ `(1, H, W)`."
+    ],
+    "expectedOutput": "Pred class: 0 | Saliency shape: (1, 8, 8) | Max > 0: True"
+  },
+  "commonMisconceptionsVi": [
+    "Quên đặt `x.requires_grad_(True)` khi tính Saliency dẫn đến `x.grad` bằng `None` và crash ở `x.grad.abs()`.",
+    "Thấy mô hình sai nhiều thì lập tức đổi sang mô hình to hơn thay vì mở xem 10 mẫu sai nặng nhất trên tập validation."
+  ],
+  "commonErrorsVi": [
+    "Còn bật `torch.no_grad()` khi gọi `compute_saliency` — sẽ không có đồ thị để gọi `.backward()`!",
+    "Quên `.detach()` hoặc giữ đồ thị qua nhiều ảnh làm tràn bộ nhớ RAM/VRAM khi chạy phân tích hàng trăm ảnh."
+  ],
+  "debuggingInstructionsVi": "Khi `x.grad is None` lúc tính saliency, kiểm tra ngay xem hàm đang bị bọc trong `with torch.no_grad():` hay quên gọi `x.requires_grad_(True)`.",
+  "guidedPracticeExerciseId": "ex-p06-09-mcq-shortcut",
+  "independentPracticeExerciseIds": [
+    "ex-p06-09-saliency-fn"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p06-09-1",
+      "questionVi": "Khi kiểm tra Saliency Map trên các ảnh bệnh viện X-quang, bạn thấy vùng sáng nhất luôn nằm ở tem chữ 'PORTABLE' ở góc ảnh thay vì lá phổi. Hiện tượng này gọi là gì?",
+      "optionsVi": [
+        "Underfitting do chọn tốc độ học ban đầu quá nhỏ",
+        "Regularization L2 quá mạnh làm triệt tiêu trọng số",
+        "Hiện tượng bão hòa đạo hàm sau khi cắt ngưỡng gradient",
+        "Shortcut Learning (học tương quan giả trên tem chữ)"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Mô hình bám vào chi tiết giả ở góc ảnh ('PORTABLE' thường chụp cho ca nặng) thay vì học đặc trưng y khoa của phổi."
+    }
+  ],
+  "masteryGateRuleVi": "Nhận diện đúng Shortcut Learning (`ex-p06-09-mcq-shortcut`) và viết hàm tính Saliency Map chuẩn shape (`ex-p06-09-saliency-fn`).",
+  "vocabularyKeys": [
+    "term-p06-saliency-shortcut",
+    "term-p04-error-analysis"
+  ],
+  "sourceIds": [
+    "src-cv-fastai",
+    "src-cv-stanford-cs231n"
+  ],
+  "recommendedReviewActivityVi": "Liệt kê 4 bước kiểm tra Error Analysis CV chuẩn bị cho Portfolio Project 1 (`proj-1-image-classifier`).",
+  "diagramMermaidOrSvgNote": "Ảnh x (requires_grad=True) -> CNN(eval) -> logit[c].backward() -> |x.grad|.max(dim=C) -> Heatmap (1,H,W)."
+}

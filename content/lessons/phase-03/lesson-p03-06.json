@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p03-06",
+  "phaseId": "phase-03",
+  "moduleId": "mod-p03-prob-calc",
+  "titleVi": "Phân phối, Kỳ vọng, Phương sai & Hiệp phương sai",
+  "titleEn": "Distributions, Variance & Covariance",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-math-prob-stats"
+  ],
+  "prerequisites": [
+    "lesson-p03-05"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Tính được kỳ vọng, phương sai, độ lệch chuẩn và chuẩn hóa Z-score trên mẫu số nhỏ.",
+    "Hiểu ý nghĩa dấu và độ lớn của hiệp phương sai (`Covariance`) giữa hai đặc trưng.",
+    "Giải thích được vì sao các thuật toán dùng khoảng cách và Gradient Descent cần chuẩn hóa về $\\mu = 0, \\sigma = 1$."
+  ],
+  "whyItMattersVi": "Nếu đặc trưng 1 nằm trong khoảng `[0, 1]` và đặc trưng 2 nằm trong `[0, 100000]`, gradient và khoảng cách sẽ bị đặc trưng 2 chi phối hoàn toàn. Phương sai và chuẩn hóa Z-score xuất hiện ở cả `StandardScaler` (Phase 4) lẫn `BatchNorm`/`LayerNorm` (Phase 5).",
+  "careerRelevanceVi": "Mọi pipeline tiền xử lý dữ liệu bảng (FPT AI) và các tầng chuẩn hóa trong mạng CNN/Transformer (NVIDIA/Qualcomm) đều dựa trên trung bình và phương sai của batch/feature.",
+  "quickRecallVi": "Tính trung bình và phương sai trong C++ cần 2 lần duyệt mảng (hoặc thuật toán Welford); NumPy cung cấp `np.mean`, `np.var`, `np.std` chạy nhanh ở tầng C.",
+  "everydayAnalogyVi": "Hai lớp có cùng điểm trung bình 7.0, nhưng lớp A toàn điểm 6.5–7.5 (phương sai nhỏ, đồng đều) còn lớp B nửa 2 điểm nửa 10 điểm (phương sai rất lớn).",
+  "technicalDefinitionVi": "**Expectation, Variance & Covariance**:\n- Kỳ vọng / Trung bình mẫu: $\\mu = \\frac{1}{N}\\sum_{i=1}^N x_i$.\n- Phương sai tổng thể ($ddof=0$): $\\sigma^2 = \\frac{1}{N}\\sum_{i=1}^N (x_i - \\mu)^2$, độ lệch chuẩn $\\sigma = \\sqrt{\\sigma^2}$.\n- Hiệp phương sai mẫu: $\\text{Cov}(X, Y) = \\frac{1}{N-1}\\sum (x_i - \\mu_X)(y_i - \\mu_Y)$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Phép biến đổi tuyến tính lên Mean và Variance\nNếu $Y = aX + b$ thì:\n$$\\mathbb{E}[aX + b] = a\\mathbb{E}[X] + b, \\quad \\text{Var}(aX + b) = a^2 \\text{Var}(X)$$\nCộng thêm hằng số $b$ chỉ dịch chuyển vị trí, **không làm thay đổi phương sai**!\n\n### 2. Z-score & Bẫy cột hằng số ($\\sigma = 0$)\nChuẩn hóa $z = \\frac{x - \\mu}{\\sigma}$. Nếu một đặc trưng có mọi phần tử bằng nhau thì $\\sigma = 0$; phải xử lý `std == 0` (trả về 0 thay vì `NaN`).",
+  "workedExampleMarkdownVi": "Cho $X = [2, 4, 4, 4, 5, 5, 7, 9]$ ($N=8$):\n1. $\\mu = (2+4+4+4+5+5+7+9)/8 = 40/8 = 5.0$.\n2. Bình phương độ lệch: $(2-5)^2 + 3(4-5)^2 + 2(5-5)^2 + (7-5)^2 + (9-5)^2 = 9 + 3 + 0 + 4 + 16 = 32$.\n3. $\\text{Var}(X) = 32 / 8 = 4.0 \\implies \\sigma = \\sqrt{4} = 2.0$.",
+  "runnableCodeExample": {
+    "titleVi": "Kỳ vọng, Phương sai, Chuẩn hóa Z-score & Ma trận Hiệp phương sai",
+    "language": "python",
+    "code": "import numpy as np\n\nx = np.array([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0])\nmu, sigma = x.mean(), x.std(ddof=0)\nz = (x - mu) / sigma\nprint(f'mean={mu:.1f}, std={sigma:.1f}, z_mean={z.mean():.1f}, z_std={z.std(ddof=0):.1f}')\n\nfeats = np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0], [4.0, 8.0]])\ncov = np.cov(feats, rowvar=False)\nprint('Cov(col0, col1):', round(float(cov[0, 1]), 4))",
+    "lineExplanationsVi": [
+      "Dòng 3–6: Tính trung bình, độ lệch chuẩn tổng thể (`ddof=0`) và kiểm tra mảng Z-score có `mean=0.0, std=1.0`.",
+      "Dòng 8–10: Dùng `rowvar=False` vì mỗi hàng là một mẫu dữ liệu và mỗi cột là một đặc trưng."
+    ],
+    "expectedOutput": "mean=5.0, std=2.0, z_mean=0.0, z_std=1.0\nCov(col0, col1): 3.3333"
+  },
+  "commonMisconceptionsVi": [
+    "Nhầm lẫn `ddof=0` (mặc định của `np.std`, chia $N$) với `ddof=1` (mặc định của `pandas.std` và `np.cov`, chia $N-1$).",
+    "Tưởng rằng cộng thêm 100 vào toàn bộ dữ liệu sẽ làm tăng phương sai."
+  ],
+  "commonErrorsVi": [
+    "Quên `rowvar=False` trong `np.cov(X)` khi `X` có dạng `(số_mẫu, số_đặc_trưng)` — kết quả ra ma trận $(N\\times N)$ khổng lồ thay vì $(d\\times d)$!",
+    "Chia cho `std == 0` trên cột hằng số sinh ra mảng `NaN`."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra kích thước ma trận hiệp phương sai (`cov.shape == (d, d)`) và kiểm tra `np.where(std == 0, 1.0, std)` trước khi chuẩn hóa.",
+  "guidedPracticeExerciseId": "ex-p03-06-predict-std",
+  "independentPracticeExerciseIds": [
+    "ex-p03-06-debug-cov"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p03-06-1",
+      "questionVi": "Cho biến ngẫu nhiên $X$ có $\\text{Var}(X) = 4$. Đặt $Y = 3X + 10$. Giá trị $\\text{Var}(Y)$ bằng bao nhiêu?",
+      "optionsVi": [
+        "12",
+        "36",
+        "22",
+        "46"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "$\\text{Var}(3X + 10) = 3^2 \\cdot \\text{Var}(X) = 9 \\times 4 = 36$. Hằng số $+10$ không đổi phương sai."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt cả 2 bài tập dự đoán phương sai (`ex-p03-06-predict-std`) và sửa lỗi chia 0 chuẩn hóa (`ex-p03-06-debug-cov`).",
+  "vocabularyKeys": [
+    "term-p03-variance-covariance",
+    "term-p03-standardization"
+  ],
+  "sourceIds": [
+    "src-math-3blue1brown",
+    "src-math-mml-book"
+  ],
+  "recommendedReviewActivityVi": "Tạo nhanh một cột toàn số `5.0` và cột tăng đều trong NumPy để thử hàm chuẩn hóa an toàn.",
+  "diagramMermaidOrSvgNote": "Đường cong chuông chuẩn hóa: dịch tâm về 0 ($-\\mu$) rồi co giãn độ rộng về 1 ($/\\sigma$)."
+}

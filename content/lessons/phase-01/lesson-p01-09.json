@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p01-09",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-collections-funcs",
+  "titleVi": "Hàm, Tham số mặc định & Bẫy Mutable Default",
+  "titleEn": "Functions, Arguments & Mutable Defaults",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-py-functions-oop"
+  ],
+  "prerequisites": [
+    "lesson-p01-08"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu cơ chế truyền tham số trong Python (**Call by Object Reference**): sửa đối tượng mutable bên trong hàm làm thay đổi bản gốc bên ngoài.",
+    "Nhận diện và khắc phục triệt để bẫy tham số mặc định khả biến (`def add(x, bag=[]):`).",
+    "Sử dụng tham số vị trí, từ khóa (`keyword arguments`), `*args` và `**kwargs` để cấu hình hàm sạch sẽ.",
+    "Viết `type hints` cơ bản (`-> float`, `list[int] | None`) giúp code rõ ý định như C++ nhưng vẫn giữ sự linh hoạt của Python."
+  ],
+  "whyItMattersVi": "Bẫy `def f(x, history=[]):` là câu hỏi kinh điển đánh trượt sinh viên C++ chuyển sang Python — dữ liệu của lần thí nghiệm 1 bất ngờ rò sang lần thí nghiệm 2 mà không báo lỗi. Ngoài ra PyTorch và scikit-learn sử dụng `**kwargs` và tham số từ khóa ở khắp mọi nơi.",
+  "careerRelevanceVi": "FPT AI và bài test Python trung cấp luôn kiểm tra bẫy mutable default argument và hành vi truyền tham chiếu đối tượng vào hàm.",
+  "quickRecallVi": "Trong C++, `void f(vector<int> v)` truyền theo giá trị (copy toàn bộ), còn `void f(vector<int>& v)` mới sửa bản gốc. Ở Python, mọi tham số đều truyền tham chiếu đối tượng.",
+  "everydayAnalogyVi": "Tham số mặc định `history=[]` giống việc đặt sẵn một chiếc thùng chung ở cửa lớp lúc xây trường: mọi học sinh không tự mang giỏ riêng đều ném đồ vào chung một chiếc thùng đó ngày này qua ngày khác.",
+  "technicalDefinitionVi": "**Function Binding Time & Call-by-Sharing**: Trong Python, các biểu thức giá trị mặc định của hàm chỉ được định giá **một lần duy nhất khi câu lệnh `def` được thực thi**, không phải mỗi lần hàm được gọi. Để tạo đối tượng rỗng mới mỗi lần gọi, hãy dùng sentinel `None`: `if history is None: history = []`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Sửa bẫy Mutable Default Argument\n\n```python\n# SAI:\ndef record_loss(val, log=[]):\n    log.append(val)\n    return log\n\n# ĐÚNG:\ndef record_loss(val, log=None):\n    if log is None:\n        log = []\n    log.append(val)\n    return log\n```\n\n### 2. Positional, Keyword, `*args` và `**kwargs`\n\n- Truyền theo từ khóa giúp đọc rõ nghĩa: `train(epochs=5, lr=1e-3)`.\n- `*args` gom các đối số vị trí dư thành `tuple`; `**kwargs` gom các đối số từ khóa dư thành `dict`.",
+  "workedExampleMarkdownVi": "Xét hàm lỗi `def append_tag(tag, tags=[]): tags.append(tag); return tags`:\n1. Gọi `append_tag(\"cv\")` lần 1 -> trả `[\"cv\"]`.\n2. Gọi `append_tag(\"nlp\")` lần 2 (không truyền `tags`) -> trả **`[\"cv\", \"nlp\"]`** vì cùng dùng object list mặc định lúc định nghĩa hàm!",
+  "runnableCodeExample": {
+    "titleVi": "Sửa bẫy Mutable Default và dùng *args / **kwargs",
+    "language": "python",
+    "code": "def append_safe(item, target=None):\n    if target is None:\n        target = []\n    target.append(item)\n    return target\n\nr1 = append_safe(\"step1\")\nr2 = append_safe(\"step2\")\nprint(\"An toàn -> r1:\", r1, \"| r2:\", r2)\n\ndef build_config(name, *metrics, **hparams):\n    print(f\"Model={name}, metrics={metrics}, hparams={hparams}\")\n\nbuild_config(\"ResNet18\", \"acc\", \"f1\", lr=0.001, amp=True)",
+    "lineExplanationsVi": [
+      "Dòng 1–4: Mẫu chuẩn `target=None` tạo danh sách mới bên trong thân hàm mỗi lần gọi.",
+      "Dòng 11–14: `*metrics` gom thành tuple `('acc', 'f1')`, `**hparams` gom thành dict `{'lr': 0.001, 'amp': True}`."
+    ],
+    "expectedOutput": "An toàn -> r1: ['step1'] | r2: ['step2']\nModel=ResNet18, metrics=('acc', 'f1'), hparams={'lr': 0.001, 'amp': True}"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng tham số mặc định `[]` hoặc `{}` được tạo mới lại ở mỗi lần gọi hàm.",
+    "Nghĩ type hint `def f(x: int) -> int:` sẽ tự ép kiểu hoặc chặn sai kiểu lúc chạy như C++ — thực tế Python chỉ dùng để kiểm tra tĩnh và đọc hiểu."
+  ],
+  "commonErrorsVi": [
+    "`SyntaxError: positional argument follows keyword argument` khi đặt đối số không tên sau đối số có tên.",
+    "`TypeError: ... got multiple values for argument` khi vừa truyền theo vị trí vừa truyền lại bằng tên."
+  ],
+  "debuggingInstructionsVi": "Khi thấy kết quả một hàm phụ thuộc bất thường vào lần gọi trước đó dù không dùng biến toàn cục, hãy kiểm tra ngay chữ ký `def` xem có giá trị mặc định khả biến (`[]`, `{}`) nào không.",
+  "guidedPracticeExerciseId": "ex-p01-09-fix-mutable-default",
+  "independentPracticeExerciseIds": [
+    "ex-p01-09-predict-default-trap"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p01-09-1",
+      "questionVi": "Vì sao không nên viết `def add_item(x, buf=[]):`?",
+      "optionsVi": [
+        "Python cấm truyền list làm tham số mặc định nên sẽ báo SyntaxError",
+        "Hàm sẽ chạy chậm hơn $O(N^2)$",
+        "Biến `buf` tự động biến thành tuple",
+        "List `[]` chỉ tạo 1 lần lúc định nghĩa hàm nên các lần gọi sau dùng chung cùng một list"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Tham số mặc định chỉ được đánh giá một lần tại thời điểm chạy khối `def`; phải dùng `buf=None`."
+    }
+  ],
+  "masteryGateRuleVi": "Hoàn thành `ex-p01-09-fix-mutable-default` và dự đoán đúng `ex-p01-09-predict-default-trap`.",
+  "vocabularyKeys": [
+    "term-p01-mutable-default",
+    "term-object-reference"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-cs50p"
+  ],
+  "recommendedReviewActivityVi": "Tự viết lại chữ ký hàm an toàn cho bộ gom log thí nghiệm bằng `None` sentinel.",
+  "diagramMermaidOrSvgNote": "Def-time default object allocation vs runtime None guard."
+}

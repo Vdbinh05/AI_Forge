@@ -1,0 +1,77 @@
+{
+  "id": "lesson-p01-16",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-oop-debug",
+  "titleVi": "Kiểm thử với assert/pytest & Chuẩn bị CLI Checkpoint",
+  "titleEn": "Basic Testing & CLI Checkpoint Prep",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-py-debug-test"
+  ],
+  "prerequisites": [
+    "lesson-p01-15"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Viết bộ kiểm thử tự động (`assert`, `pytest.approx` / `math.isclose`) kiểm tra cả trường hợp chuẩn, trường hợp biên (rỗng, 0, âm) và ngoại lệ.",
+    "Tổ chức mã nguồn sạch tách logic thuần túy (pure function) ra khỏi I/O để test dễ dàng cho `mini-p01-cli-tracker`.",
+    "Hiểu nguyên lý kiểm thử phản chứng (negative check): test tốt phải biết cách bắt lỗi khi code cố tình sai.",
+    "Chuẩn bị đầy đủ hành trang tự tin bước vào Mini-Project 1 và Cổng Mastery Phase 1 (Exam Mode)."
+  ],
+  "whyItMattersVi": "AI sinh code rất hay chạy được 1 ví dụ đẹp nhưng sụp đổ ở input rỗng `[]`, giá trị `0.0` hoặc âm. Viết test đơn vị bằng `pytest` ngay từ Phase 1 giúp bạn kiểm chứng code do chính mình viết mà không phải đoán mò.",
+  "careerRelevanceVi": "FPT AI / Backend AI Engineer và Research Engineering đều đòi hỏi khả năng viết pytest kiểm thử pipeline tiền xử lý dữ liệu và mô hình.",
+  "quickRecallVi": "Ở C++, bạn kiểm tra thuật toán bằng `assert(...)` hoặc bộ `main()` tự chế. Python nâng cấp thành framework `pytest` chạy mọi hàm bắt đầu bằng `test_*` chỉ với `assert` chuẩn.",
+  "everydayAnalogyVi": "Viết `test_*` giống bộ cân hiệu chuẩn gắn sẵn trên dây chuyền: mỗi khi bạn chỉnh sửa công thức, chỉ cần bấm chạy 1 giây là biết ngay mọi ca khó từ trước tới nay có còn đúng hết không.",
+  "technicalDefinitionVi": "**Unit Testing & Pure Logic Separation**: Hàm xử lý chính nên nhận đầu vào rõ ràng và trả về giá trị (tránh `input()`/`print()` dính cứng bên trong) để mỗi hàm `test_*()` gọi kiểm chứng bằng `assert` kết hợp `math.isclose` cho số thực.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bộ 4 nhóm test case không thể thiếu\n\n1. **Happy path**: Dữ liệu bình thường.\n2. **Edge cases (Biên)**: List rỗng `[]`, chỉ có 1 phần tử, `0`, `0.0`, số âm.\n3. **Immutability check**: Đảm bảo hàm không làm biến đổi bản gốc nếu không được phép.\n4. **Failure check**: Kiểm tra đầu vào sai có ném đúng `ValueError` không.\n\n### 2. Chạy `pytest` trên PowerShell Windows 11\n\n```powershell\n.\\.venv\\Scripts\\python.exe -m pytest -v\n```",
+  "workedExampleMarkdownVi": "Cho hàm tính trung bình có trọng số hoặc tính tóm tắt tuần học `summarize_sessions(minutes_list)`: tách thành hàm thuần túy nhận `list[int]`, trả về dict `{\"total\": ..., \"avg\": ..., \"within_budget\": ...}`, rồi viết 3 hàm `assert` kiểm tra list thường, list rỗng và vượt ngưỡng `420`.",
+  "runnableCodeExample": {
+    "titleVi": "Tách hàm thuần túy và tự viết bộ test assert ca biên cho CLI Tracker",
+    "language": "python",
+    "code": "import math\n\ndef summarize_week(minutes: list[int], ceiling: int = 420) -> dict:\n    if any(m < 0 for m in minutes):\n        raise ValueError(\"Phút học không được âm\")\n    total = sum(minutes)\n    avg = total / len(minutes) if minutes else 0.0\n    return {\"total\": total, \"avg\": avg, \"within_budget\": total <= ceiling}\n\ndef test_summarize_week():\n    r1 = summarize_week([60, 90, 120])\n    assert r1[\"total\"] == 270 and math.isclose(r1[\"avg\"], 90.0) and r1[\"within_budget\"] is True\n    r_empty = summarize_week([])\n    assert r_empty[\"total\"] == 0 and math.isclose(r_empty[\"avg\"], 0.0)\n    r_over = summarize_week([250, 200])\n    assert r_over[\"within_budget\"] is False\n    print(\"Tất cả unit assert đã đạt!\")\n\ntest_summarize_week()",
+    "lineExplanationsVi": [
+      "Dòng 3–8: Hàm `summarize_week` tách rời khỏi `print`/`input` nên test trực tiếp cực nhanh.",
+      "Dòng 10–17: Bao phủ ca thường, list rỗng, vượt trần và kiểm tra số thực bằng `math.isclose`."
+    ],
+    "expectedOutput": "Tất cả unit assert đã đạt!"
+  },
+  "commonMisconceptionsVi": [
+    "Chỉ viết 1 test với dữ liệu đẹp rồi tin tưởng hàm đã đúng hết mọi trường hợp.",
+    "Dùng `==` so sánh trực tiếp 2 số thực `float` thay cho `math.isclose` / `pytest.approx`."
+  ],
+  "commonErrorsVi": [
+    "`AssertionError` khi test phát hiện sai logic hoặc quên xử lý `len(items) == 0`.",
+    "Gắn chặt `input()` vào giữa hàm xử lý khiến không thể tự động hóa unit test."
+  ],
+  "debuggingInstructionsVi": "Khi một test thất bại, viết `assert actual == expected, f\"Got {actual!r}\"` để thấy ngay giá trị thực tế bị sai ở bước nào.",
+  "guidedPracticeExerciseId": "ex-p01-16-assert-suite",
+  "independentPracticeExerciseIds": [
+    "ex-p01-16-cli-checkpoint-core"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p01-16-1",
+      "questionVi": "Cách thiết kế nào giúp viết unit test / pytest dễ nhất cho Mini-Project 1?",
+      "optionsVi": [
+        "Đặt toàn bộ `input()` và logic vào một khối `while True:` duy nhất",
+        "Chỉ kiểm tra bằng mắt sau khi gõ bàn phím từng lần",
+        "Tách hàm tính toán thuần túy nhận tham số và `return` kết quả, tách riêng khỏi `input()`/`print()`",
+        "Bọc toàn bộ code bằng `except: pass`"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Pure function dễ kiểm thử bằng `assert` trên hàng loạt ca biên chỉ trong vài mili-giây."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt 100% test tại `ex-p01-16-assert-suite` và `ex-p01-16-cli-checkpoint-core` trước khi mở `mini-p01-cli-tracker`.",
+  "vocabularyKeys": [
+    "term-p01-assertion-pytest"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-cs50p"
+  ],
+  "recommendedReviewActivityVi": "Tự viết thêm một test kiểm tra `ValueError` khi đầu vào chứa số phút âm.",
+  "diagramMermaidOrSvgNote": "Pure core function surrounded by thin CLI I/O adapter and pytest suite."
+}

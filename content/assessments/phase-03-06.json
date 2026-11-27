@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 1,
+  "assessments": [
+    {
+      "id": "assess-p03-mastery",
+      "phaseId": "phase-03",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Phase 3: Toán cho AI",
+      "titleEn": "Phase 3 Mastery Assessment",
+      "descriptionVi": "Kiểm tra cổng Phase 3 (Exam Mode, ngưỡng đạt >= 80%): Đại số tuyến tính, Cosine vs L2 & zero-vector, Bayes, Gradient Descent & phân kỳ, Entropy/Loss.",
+      "estMinutes": 35,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": [
+        "skill-math-linalg",
+        "skill-math-prob-stats",
+        "skill-math-calculus-opt"
+      ],
+      "questions": [
+        {
+          "id": "p03-q1",
+          "domain": "MATH_COSINE_L2",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Cho hai embedding $\\mathbf{a} = [3, 4]$ và $\\mathbf{b} = [6, 8]$. Phát biểu nào đúng về độ tương đồng Cosine và khoảng cách Euclid L2 giữa $\\mathbf{a}$ và $\\mathbf{b}$?",
+          "optionsVi": [
+            "$\\cos(\\mathbf{a}, \\mathbf{b}) = 1.0$ và $L_2 = 0.0$ vì hai vector luôn có thứ tự tìm kiếm y hệt nhau",
+            "$\\cos(\\mathbf{a}, \\mathbf{b}) = 0.5$ và $L_2 = 5.0$ vì tích vô hướng phải chia thêm cho độ dài chuẩn L1",
+            "$\\cos(\\mathbf{a}, \\mathbf{b}) = 1.0$ và $L_2 = 5.0$ do hai vector cùng hướng nhưng khác độ dài",
+            "Cosine và L2 luôn cho cùng kết quả xếp hạng Top-K ngay cả khi các vector chưa chuẩn hóa L2"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "$\\mathbf{b} = 2\\mathbf{a}$ cùng hướng nên Cosine bằng $1.0$, nhưng độ dài lệch nhau nên $L_2 = \\sqrt{3^2+4^2} = 5.0$. Hai thước đo chỉ tương đương thứ tự khi đã L2-normalize.",
+          "points": 1
+        },
+        {
+          "id": "p03-q2",
+          "domain": "MATH_LINALG_SHAPES",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các khẳng định **ĐÚNG** về ma trận, SVD và phân kỳ KL:",
+          "optionsVi": [
+            "Tích ma trận $(16 \\times 64) @ (64 \\times 10)$ cho kết quả kích thước $(16 \\times 10)$",
+            "Trong NumPy, toán tử `A * B` thực hiện nhân ma trận chuẩn giống `A @ B`",
+            "Hạng (rank) của ma trận có hai hàng tỷ lệ nhau $[[1, 2], [2, 4]]$ bằng $1$",
+            "Phân kỳ $D_{KL}(P\\|Q)$ nói chung bất đối xứng ($D_{KL}(P\\|Q) \\ne D_{KL}(Q\\|P)$)"
+          ],
+          "correctIndices": [
+            0,
+            2,
+            3
+          ],
+          "explanationVi": "`A * B` là nhân từng phần tử (Hadamard), khác hoàn toàn nhân ma trận `@`; các mệnh đề còn lại đều đúng.",
+          "points": 1
+        },
+        {
+          "id": "p03-q3",
+          "domain": "MATH_DOT_NORM",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Tính tích vô hướng $\\mathbf{u} \\cdot \\mathbf{v}$ biết $\\mathbf{u} = [2, -3, 5]$ và $\\mathbf{v} = [4, 1, -2]$.",
+          "numericAnswer": -5,
+          "numericTolerance": 0,
+          "explanationVi": "$2(4) + (-3)(1) + 5(-2) = 8 - 3 - 10 = -5$.",
+          "points": 1
+        },
+        {
+          "id": "p03-q4",
+          "domain": "MATH_GD_DIVERGENCE",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Cho hàm mất mát $L(w) = w^2$ ($\\nabla L = 2w$), khởi tạo $w_0 = 2.0$ và đặt learning rate $\\eta = 1.5$. Sau **1 bước** cập nhật $w_1 = w_0 - \\eta \\cdot 2w_0$, giá trị của $w_1$ là bao nhiêu?",
+          "numericAnswer": -4,
+          "numericTolerance": 1e-06,
+          "explanationVi": "$w_1 = 2.0 - 1.5 \\times (2 \\times 2.0) = 2.0 - 6.0 = -4.0$ (biên độ tăng gấp đôi, dấu hiệu phân kỳ).",
+          "points": 1
+        },
+        {
+          "id": "p03-q5",
+          "domain": "MATH_BAYES",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Một camera AI kiểm tra bo mạch có 2% bo lỗi thực tế ($P(D)=0.02$), độ nhạy $P(+|D)=0.90$, báo nhầm $P(+|\\neg D)=0.10$. Khi máy báo `+`, tại sao xác suất thực sự bị lỗi $P(D|+)$ lại thấp hơn 20%?",
+          "optionsVi": [
+            "Lượng báo nhầm từ 98% bo tốt ($0.098$) lớn hơn lượng bắt đúng từ 2% bo lỗi ($0.018$)",
+            "Xác suất hậu nghiệm $P(D|+)$ luôn luôn bằng đúng tích của độ nhạy $P(+|D)$ và $P(+|\\neg D)$",
+            "Camera bỏ qua phép chuẩn hóa L2 nên khoảng cách Euclid làm lệch toàn bộ phân phối xác suất",
+            "Công thức Bayes yêu cầu hai biến cố $D$ và kết quả kiểm tra $+$ phải độc lập thống kê với nhau"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "$P(D|+) = \\frac{0.018}{0.018 + 0.098} \\approx 15.5\\%$ — hiện tượng Base-rate Fallacy khi lớp dương rất hiếm.",
+          "points": 1
+        },
+        {
+          "id": "p03-q6",
+          "domain": "MATH_OPT_EXPLAIN",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Tự giải thích ngắn bằng tiếng Việt: Vì sao khi tính `softmax(logits)` phải trừ đi `max(logits)` trước khi lấy `exp()`, và điều gì xảy ra nếu không kiểm tra vector không (`norm == 0`) trong Cosine Similarity?",
+          "rubricChecklistVi": [
+            "Giải thích trừ `max(logits)` giúp lũy thừa lớn nhất là $e^0 = 1$, tránh tràn `float64` (`exp(1000) -> inf/NaN`) mà không đổi kết quả do triệt tiêu ở tử và mẫu",
+            "Giải thích nếu vector có chuẩn L2 bằng 0 thì phép chia `0 / 0` sinh `NaN` làm hỏng xếp hạng tìm kiếm"
+          ],
+          "explanationVi": "Ổn định số học với Log-Sum-Exp/max-shift và bảo vệ zero-vector là hai nguyên tắc cốt lõi khi đưa toán vào code thực tế.",
+          "points": 1
+        },
+        {
+          "id": "p03-q7",
+          "domain": "MATH_CODE_COSINE",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Sửa hàm thuần Python `safe_cosine(a, b)` dưới đây để tính đúng Cosine Similarity giữa hai list số thực và trả về `0.0` (không chia cho 0) nếu một trong hai vector là vector không `[0, 0, ...]`.",
+          "starterCode": "import math\n\ndef safe_cosine(a: list[float], b: list[float]) -> float:\n    dot = sum(x * y for x, y in zip(a, b))\n    na = math.sqrt(sum(x * x for x in a))\n    nb = math.sqrt(sum(y * y for y in b))\n    return dot / (na * nb)\n",
+          "referenceSolution": "import math\n\ndef safe_cosine(a: list[float], b: list[float]) -> float:\n    dot = sum(x * y for x, y in zip(a, b))\n    na = math.sqrt(sum(x * x for x in a))\n    nb = math.sqrt(sum(y * y for y in b))\n    if na == 0.0 or nb == 0.0:\n        return 0.0\n    return dot / (na * nb)\n",
+          "testCases": [
+            {
+              "id": "p03-tc1",
+              "nameVi": "Hai vector cùng hướng trả 1.0",
+              "visibility": "VISIBLE",
+              "testCode": "assert abs(safe_cosine([3.0, 4.0], [6.0, 8.0]) - 1.0) < 1e-9"
+            },
+            {
+              "id": "p03-tc2",
+              "nameVi": "Zero-vector trả về 0.0 không lỗi ZeroDivisionError",
+              "visibility": "VISIBLE",
+              "testCode": "assert safe_cosine([0.0, 0.0], [1.0, 2.0]) == 0.0"
+            },
+            {
+              "id": "p03-tc3",
+              "nameVi": "Ngược hướng trả -1.0 và trực giao trả 0.0",
+              "visibility": "HIDDEN",
+              "testCode": "assert abs(safe_cosine([1.0, -2.0], [-2.0, 4.0]) + 1.0) < 1e-9 and abs(safe_cosine([1.0, 0.0], [0.0, 5.0])) < 1e-9"
+            }
+          ],
+          "explanationVi": "Cần kiểm tra `if na == 0.0 or nb == 0.0: return 0.0` trước khi thực hiện phép chia `dot / (na * nb)`.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "assess-p04-mastery",
+      "phaseId": "phase-04",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Phase 4: Classical ML",
+      "titleEn": "Phase 4 Mastery Assessment",
+      "descriptionVi": "Kiểm tra cổng Phase 4 (Exam Mode, ngưỡng đạt >= 80%): Chống Data Leakage, CV Pipeline, Accuracy Paradox, Precision/Recall/F1/PR-AUC, Regularization & Ensembles.",
+      "estMinutes": 35,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": [
+        "skill-ml-classical",
+        "skill-ml-eval-leakage"
+      ],
+      "questions": [
+        {
+          "id": "p04-q1",
+          "domain": "ML_LEAKAGE",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Bước làm nào sau đây tuân thủ **chống Data Leakage** nghiêm ngặt nhất khi chạy 5-Fold Cross-Validation trên bài toán dữ liệu bảng có giá trị thiếu?",
+          "optionsVi": [
+            "Điền `SimpleImputer(strategy='median')` trên toàn bộ bảng dữ liệu trước khi gọi `train_test_split`",
+            "Chạy SMOTE cân bằng lớp trên `X_train` trước rồi mới truyền vào hàm `cross_val_score`",
+            "Fit PCA trên toàn bộ tập `X` để giảm xuống 10 chiều chính trước khi tách tập huấn luyện và kiểm thử",
+            "Bọc `SimpleImputer` và `StandardScaler` trong `Pipeline` truyền vào `cross_val_score`"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Chỉ khi đặt mọi bước biến đổi (Imputer, Scaler, Encoder, SMOTE) vào trong `Pipeline`, các fold validation mới hoàn toàn độc lập.",
+          "points": 1
+        },
+        {
+          "id": "p04-q2",
+          "domain": "ML_METRICS_REG",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các nhận định đúng về thước đo đánh giá và điều chuẩn ML:",
+          "optionsVi": [
+            "Trong Hồi quy Ridge, ta phải đưa cả hệ số tự do `bias` vào tổng phạt L2",
+            "Trên dữ liệu 99% âm / 1% dương, Accuracy 99% có thể xảy ra khi Recall lớp dương = 0%",
+            "PR-AUC trung thực hơn ROC-AUC khi lớp dương rất hiếm vì nhạy trực tiếp với dương tính giả (FP)",
+            "Điều chuẩn L1 (Lasso) có xu hướng đẩy nhiều trọng số về đúng 0 hơn L2 (Ridge)"
+          ],
+          "correctIndices": [
+            1,
+            2,
+            3
+          ],
+          "explanationVi": "Không phạt `bias` trong L1/L2 Regularization; 3 nhận định còn lại đều chính xác.",
+          "points": 1
+        },
+        {
+          "id": "p04-q3",
+          "domain": "ML_F1_NUMERIC",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Một mô hình phát hiện ảnh lỗi thu được `TP = 40`, `FP = 10`, `FN = 60`, `TN = 890`. Hãy tính điểm **F1-score** (làm tròn 2 chữ số thập phân, ví dụ `0.53`).",
+          "numericAnswer": 0.53,
+          "numericTolerance": 0.01,
+          "explanationVi": "$P = 40/50 = 0.80$, $R = 40/100 = 0.40$, $F_1 = \\frac{2(0.8)(0.4)}{0.8+0.4} = \\frac{0.64}{1.2} \\approx 0.5333$.",
+          "points": 1
+        },
+        {
+          "id": "p04-q4",
+          "domain": "ML_BIAS_VAR",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Trên một bài toán có mức lỗi nền của chuyên gia là 2%, mô hình đạt `Train Error = 0.5%` và `Val Error = 21.0%`. Chẩn đoán nào đúng nhất?",
+          "optionsVi": [
+            "Underfitting do High Bias — cần tăng bậc đa thức để mô hình bám sát tập train hơn",
+            "Overfitting do High Variance — cần giảm độ phức tạp hoặc tăng điều chuẩn",
+            "Mô hình đã tổng quát hóa tốt nhưng cần loại bỏ điều chuẩn L2 để tăng thêm tốc độ học",
+            "Hiện tượng Data Leakage từ tập validation nên cần giảm số lượng mẫu huấn luyện xuống"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Khoảng cách cực lớn giữa Train Error (0.5%) và Val Error (21%) là dấu hiệu đặc trưng của High Variance (Overfitting).",
+          "points": 1
+        },
+        {
+          "id": "p04-q5",
+          "domain": "ML_ENSEMBLES",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Sự khác biệt cốt lõi giữa Random Forest và Gradient Boosting là gì?",
+          "optionsVi": [
+            "Random Forest bắt buộc chuẩn hóa `StandardScaler` trước khi tách nhánh, còn Gradient Boosting thì không",
+            "Random Forest luôn cho Bias thấp hơn Gradient Boosting trên mọi bộ dữ liệu bảng kích thước nhỏ",
+            "Random Forest dựng cây song song giảm Variance; Boosting dựng cây nối tiếp giảm Bias",
+            "Gradient Boosting huấn luyện các cây độc lập song song rồi lấy trung bình trọng số bằng Bagging"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Bagging (Random Forest) giảm Variance bằng bỏ phiếu độc lập; Boosting giảm Bias bằng cách sửa phần dư từng bước.",
+          "points": 1
+        },
+        {
+          "id": "p04-q6",
+          "domain": "ML_EXPLAIN_PARADOX",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Tự giải thích ngắn bằng tiếng Việt: Vì sao không bao giờ được gọi `StandardScaler().fit(X)` trước khi tách `train_test_split`, và vì sao không được dựa vào chỉ số Accuracy trên tập dữ liệu lệch 99:1?",
+          "rubricChecklistVi": [
+            "Nêu rõ `fit` trước khi tách tập làm thông số `mean`/`std` của `test` lọt vào quá trình huấn luyện (Data Leakage), khiến điểm kiểm thử lạc quan giả tạo",
+            "Nêu rõ nghịch lý Accuracy 99% khi luôn đoán lớp đa số nhưng Recall lớp thiểu số bằng 0%, cần thay bằng Precision/Recall/F1 và PR-AUC"
+          ],
+          "explanationVi": "Hai quy tắc vệ sinh dữ liệu và đánh giá này là ranh giới giữa mô hình thực chiến đáng tin và mô hình ảo.",
+          "points": 1
+        },
+        {
+          "id": "p04-q7",
+          "domain": "ML_CODE_LEAKAGE",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Hàm thuần Python `scale_split_safe(train_vals, val_vals)` đang bị lỗi Data Leakage (tính trung bình `mean` và độ lệch chuẩn `std` trên danh sách gộp `train_vals + val_vals`). Hãy sửa lại để chỉ fit `mean`/`std` trên `train_vals` (xử lý `std == 0` thành `1.0`) rồi trả về `(scaled_train, scaled_val)`.",
+          "starterCode": "import math\n\ndef scale_split_safe(train_vals: list[float], val_vals: list[float]):\n    combined = train_vals + val_vals\n    mean = sum(combined) / len(combined)\n    var = sum((x - mean) ** 2 for x in combined) / len(combined)\n    std = math.sqrt(var) or 1.0\n    return [(x - mean) / std for x in train_vals], [(x - mean) / std for x in val_vals]\n",
+          "referenceSolution": "import math\n\ndef scale_split_safe(train_vals: list[float], val_vals: list[float]):\n    mean = sum(train_vals) / len(train_vals)\n    var = sum((x - mean) ** 2 for x in train_vals) / len(train_vals)\n    std = math.sqrt(var) or 1.0\n    return [(x - mean) / std for x in train_vals], [(x - mean) / std for x in val_vals]\n",
+          "testCases": [
+            {
+              "id": "p04-tc1",
+              "nameVi": "Fit chỉ trên train_vals (10, 20, 30) -> mean=20",
+              "visibility": "VISIBLE",
+              "testCode": "tr, va = scale_split_safe([10.0, 20.0, 30.0], [100.0])\nassert abs(sum(tr)) < 1e-9 and abs(va[0] - (80.0 / math.sqrt(200.0 / 3.0))) < 1e-6"
+            },
+            {
+              "id": "p04-tc2",
+              "nameVi": "An toàn cột train hằng số (std == 0)",
+              "visibility": "HIDDEN",
+              "testCode": "tr, va = scale_split_safe([5.0, 5.0], [10.0])\nassert tr == [0.0, 0.0] and va == [5.0]"
+            }
+          ],
+          "explanationVi": "Chỉ tính `mean` và `std` từ `train_vals` giúp `val_vals` không thể rò rỉ điểm ngoại lai (`100.0`) vào bước chuẩn hóa.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "assess-p05-mastery",
+      "phaseId": "phase-05",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Phase 5: PyTorch Deep Learning",
+      "titleEn": "Phase 5 Mastery Assessment",
+      "descriptionVi": "Kiểm tra cổng Phase 5 (Exam Mode, ngưỡng đạt >= 80%): PyTorch Autograd, nn.Module/logits, Backprop, Optimizers, Windows DataLoader, AMP fp16, Checkpoint & 8GB VRAM.",
+      "estMinutes": 35,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "questions": [
+        {
+          "id": "p05-q1",
+          "domain": "DL_EVAL_LOOP",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Để đánh giá đúng mô hình PyTorch có `Dropout` và `BatchNorm` mà không làm tràn RTX 4060 8GB VRAM, cần gọi cặp lệnh nào?",
+          "optionsVi": [
+            "Gọi cả `model.eval()` lẫn `with torch.no_grad():`",
+            "Chỉ cần `with torch.no_grad():` vì nó tự động tắt luôn Dropout và BatchNorm",
+            "Chỉ cần `optimizer.zero_grad(set_to_none=True)` trước mỗi batch validation",
+            "Giữ nguyên `model.train()` và gọi `loss.backward()` sau mỗi lần dự đoán"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "`model.eval()` tắt Dropout và cố định running stats của BatchNorm, còn `torch.no_grad()` tắt lưu đồ thị gradient.",
+          "points": 1
+        },
+        {
+          "id": "p05-q2",
+          "domain": "DL_WINDOWS_VRAM",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các thực hành **ĐÚNG** cho PyTorch trên Windows 11 + RTX 4060 8GB VRAM / 16GB RAM:",
+          "optionsVi": [
+            "Khi dùng `DataLoader(num_workers=2)` trên Windows, phải bọc vòng chạy trong `if __name__ == '__main__':` do cơ chế `spawn`",
+            "Tầng cuối của mạng phân loại dùng `nn.CrossEntropyLoss()` phải trả về logits thô (không đặt `Softmax` trước đó)",
+            "Luôn nạp hết toàn bộ ảnh 30GB vào RAM trong `Dataset.__init__` để `num_workers=16` chạy nhanh hơn",
+            "Khi dùng Gradient Accumulation `K` bước, phải chia `loss / K` trước `.backward()`"
+          ],
+          "correctIndices": [
+            0,
+            1,
+            3
+          ],
+          "explanationVi": "Nạp hết dữ liệu lớn vào RAM cùng `num_workers=16` sẽ làm tràn 16GB RAM Windows 11 ngay lập tức.",
+          "points": 1
+        },
+        {
+          "id": "p05-q3",
+          "domain": "DL_PARAM_COUNT",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Một tầng `nn.Linear(12, 5)` (mặc định `bias=True`) có tổng cộng bao nhiêu tham số học được?",
+          "numericAnswer": 65,
+          "numericTolerance": 0,
+          "explanationVi": "$12 \\times 5 + 5 = 60 + 5 = 65$ tham số.",
+          "points": 1
+        },
+        {
+          "id": "p05-q4",
+          "domain": "DL_BACKPROP_SHAPE",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Cho $Y = X W + b$ với `X` shape `(16, 64)`, `W` shape `(64, 10)` và gradient từ trên xuống `dY` shape `(16, 10)`. Công thức đúng của `dW` là gì?",
+          "optionsVi": [
+            "`dY @ X` với kích thước thu được `(10, 64)`",
+            "`X @ dY` bằng phép nhân xuôi trực tiếp",
+            "`dY @ W.T` truyền ngược qua ma trận trọng số",
+            "`X.T @ dY` cho kích thước `(64, 10)`"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "`X.T` `(64, 16)` nhân `dY` `(16, 10)` cho `dW` shape `(64, 10)` khớp chính xác với `W`.",
+          "points": 1
+        },
+        {
+          "id": "p05-q5",
+          "domain": "DL_AMP_SCHED",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Trong vòng lặp sử dụng AMP `GradScaler` và `clip_grad_norm_`, thứ tự nào sau đây đúng kỹ thuật?",
+          "optionsVi": [
+            "`clip_grad_norm_` -> `scaler.scale(loss).backward()` -> `opt.step()` -> `scaler.update()`",
+            "`scaler.scale(loss).backward()` -> `scaler.unscale_(opt)` -> `clip_grad_norm_` -> `scaler.step(opt)` -> `scaler.update()`",
+            "`scheduler.step()` -> `optimizer.step()` -> `scaler.scale(loss).backward()` -> `opt.zero_grad()`",
+            "`scaler.scale(loss).backward()` -> `clip_grad_norm_` -> `opt.step()` (không cần gọi `unscale_` hay `scaler.update`)"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Phải `unscale_` trước khi cắt chuẩn gradient để `max_norm` áp đúng trên gradient thật chưa bị nhân hệ số scale fp16.",
+          "points": 1
+        },
+        {
+          "id": "p05-q6",
+          "domain": "DL_EXPLAIN_BUGS",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Tự giải thích ngắn bằng tiếng Việt: (1) Điều gì xảy ra khi quên `optimizer.zero_grad()`, và (2) Vì sao `BatchNorm` có thể báo lỗi nếu batch cuối ở tập train chỉ còn 1 mẫu?",
+          "rubricChecklistVi": [
+            "Giải thích PyTorch Autograd cộng dồn gradient vào `.grad` qua mỗi lần `.backward()`, nên quên `zero_grad()` làm gradient cộng tích lũy sai lệch",
+            "Giải thích `BatchNorm` tính phương sai trên batch lúc `train()`, khi `batch_size == 1` thì không thể chuẩn hóa (cần `drop_last=True` ở `train_loader` hoặc đổi sang `LayerNorm`/`GroupNorm`)"
+          ],
+          "explanationVi": "Đây là 2 lỗi vận hành kinh điển nhất khi viết training loop PyTorch từ đầu.",
+          "points": 1
+        },
+        {
+          "id": "p05-q7",
+          "domain": "DL_CODE_STABLE_SOFTMAX",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Sửa hàm thuần Python `stable_log_softmax_nll(logits, target_idx)` tính `-log(softmax(logits)[target_idx])` (Cross-Entropy cho 1 mẫu) sao cho không bị `OverflowError: math range error` khi `logits = [1000.0, 1001.0, 999.0]`.",
+          "starterCode": "import math\n\ndef stable_log_softmax_nll(logits: list[float], target_idx: int) -> float:\n    exps = [math.exp(z) for z in logits]\n    prob = exps[target_idx] / sum(exps)\n    return -math.log(prob)\n",
+          "referenceSolution": "import math\n\ndef stable_log_softmax_nll(logits: list[float], target_idx: int) -> float:\n    m = max(logits)\n    exps = [math.exp(z - m) for z in logits]\n    prob = exps[target_idx] / sum(exps)\n    return -math.log(prob)\n",
+          "testCases": [
+            {
+              "id": "p05-tc1",
+              "nameVi": "Logits thường [2.0, 1.0, 0.0], target=0",
+              "visibility": "VISIBLE",
+              "testCode": "assert abs(stable_log_softmax_nll([2.0, 1.0, 0.0], 0) - 0.40760596) < 1e-6"
+            },
+            {
+              "id": "p05-tc2",
+              "nameVi": "Logits cực lớn [1000, 1001, 999] không OverflowError",
+              "visibility": "VISIBLE",
+              "testCode": "val = stable_log_softmax_nll([1000.0, 1001.0, 999.0], 1)\nassert abs(val - stable_log_softmax_nll([1.0, 2.0, 0.0], 1)) < 1e-6"
+            },
+            {
+              "id": "p05-tc3",
+              "nameVi": "Logits rất âm [-1000, -1001] không ZeroDivisionError",
+              "visibility": "HIDDEN",
+              "testCode": "val = stable_log_softmax_nll([-1000.0, -1001.0], 0)\nassert abs(val - stable_log_softmax_nll([1.0, 0.0], 0)) < 1e-6"
+            }
+          ],
+          "explanationVi": "Trừ `m = max(logits)` trước khi tính `math.exp(z - m)` giữ hàm an toàn cả ở logits rất lớn lẫn rất âm.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "assess-p06-mastery",
+      "phaseId": "phase-06",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Phase 6: Computer Vision Core",
+      "titleEn": "Phase 6 Mastery Assessment",
+      "descriptionVi": "Kiểm tra cổng Phase 6 (Exam Mode, ngưỡng đạt >= 80%): HWC vs CHW, Train-only Augmentation, Conv2D/Pooling/Receptive Field, Small CNN shape-testing, ResNet/MobileNet/ConvNeXt, Transfer Learning, Calibration & Error Analysis.",
+      "estMinutes": 40,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "questions": [
+        {
+          "id": "p06-q1",
+          "domain": "CV_LAYOUT_AUG",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Sai lầm nào sau đây khiến độ chính xác kiểm thử CV sụp đổ âm thầm dù không báo lỗi cú pháp?",
+          "optionsVi": [
+            "Dùng `np.transpose(img_hwc, (2, 0, 1))` trước khi chuyển sang tensor PyTorch",
+            "Chỉ bật `RandomHorizontalFlip` cho `train_loader` và giữ cố định cho `val_loader`",
+            "Dùng `img_hwc.reshape(3, H, W)` để đổi trục sang bố cục kênh đầu",
+            "Chạy suy luận dưới `model.eval()` kết hợp với khối `with torch.inference_mode():`"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "`reshape` không hoán vị trục kênh mà cắt phẳng bộ nhớ làm xé trộn các kênh màu R, G, B vào nhau.",
+          "points": 1
+        },
+        {
+          "id": "p06-q2",
+          "domain": "CV_ARCH_TRANSFER",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các khẳng định **ĐÚNG** về kiến trúc CNN và Transfer Learning:",
+          "optionsVi": [
+            "Nên tự xây và kiểm thử shape một CNN nhỏ từ đầu trước khi dùng ResNet/MobileNet/ConvNeXt",
+            "`RandomHorizontalFlip` luôn an toàn cho mọi bài toán CV bao gồm phân biệt chữ 'b' và 'd'",
+            "Trong MobileNet, Depthwise Separable Convolution tách lọc không gian (`K x K`) khỏi trộn kênh (`1 x 1`) giúp giảm mạnh tham số",
+            "Khi Transfer Learning trên ResNet-18, phải đóng băng backbone TRƯỚC rồi mới gán tầng `model.fc = nn.Linear(...)` mới"
+          ],
+          "correctIndices": [
+            0,
+            2,
+            3
+          ],
+          "explanationVi": "Lật ngang biến chữ 'b' thành 'd' nên không dùng được tùy tiện; 3 lựa chọn còn lại đều chính xác.",
+          "points": 1
+        },
+        {
+          "id": "p06-q3",
+          "domain": "CV_CONV_GEOMETRY",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Ảnh kích thước $56 \\times 56$ đi qua tầng `Conv2d(32, 64, kernel_size=3, padding=1, stride=2)` sau đó qua `MaxPool2d(kernel_size=2, stride=2)`. Kích thước chiều cao/rộng cuối cùng bằng bao nhiêu?",
+          "numericAnswer": 14,
+          "numericTolerance": 0,
+          "explanationVi": "Sau `Conv2d`: $\\lfloor (56 + 2(1) - 3) / 2 \\rfloor + 1 = \\lfloor 55/2 \\rfloor + 1 = 27 + 1 = 28$. Sau `MaxPool2d(2, 2)`: $28 / 2 = 14$.",
+          "points": 1
+        },
+        {
+          "id": "p06-q4",
+          "domain": "CV_CALIBRATION",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Một mô hình phân loại ảnh có độ tự tin trung bình ở nhóm mẫu cao là `0.94`, nhưng độ chính xác thực tế chỉ là `0.68`. Cách khắc phục hậu xử lý không làm thay đổi Top-1 Accuracy là gì?",
+          "optionsVi": [
+            "Dùng Temperature Scaling chia logits cho hệ số $T > 1$ tinh chỉnh trên Validation",
+            "Chuyển mô hình từ `model.eval()` sang `model.train()` khi chạy suy luận trên tập kiểm thử",
+            "Nhân đôi toàn bộ vector `logits` trước khi tính `torch.softmax(logits, dim=1)`",
+            "Loại bỏ bớt các ảnh đúng khỏi tập Validation để kéo mức độ tự tin trung bình xuống"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Chia logits cho $T > 1$ làm mềm phân phối xác suất giúp giảm ECE mà giữ nguyên thứ tự `argmax` nên không đổi Top-1 Accuracy.",
+          "points": 1
+        },
+        {
+          "id": "p06-q5",
+          "domain": "CV_ERROR_ANALYSIS",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Khi kiểm tra Saliency Map, bạn phát hiện CNN quyết định nhãn dựa vào vùng logo góc ảnh thay vì vật thể chính. Đây là dấu hiệu của lỗi nào?",
+          "optionsVi": [
+            "Gradient Vanishing làm các tầng tích chập đầu không cập nhật được trọng số",
+            "Underfitting do `batch_size` quá nhỏ khiến mô hình không học đủ đặc trưng",
+            "Tràn số Softmax vì chưa trừ giá trị lớn nhất của vector logits đầu ra",
+            "Shortcut Learning do mô hình bám vào tương quan giả trên nền ảnh"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Shortcut Learning xảy ra khi mô hình bám vào tín hiệu phụ dễ đoán trong dữ liệu train thay vì đặc trưng thực của đối tượng.",
+          "points": 1
+        },
+        {
+          "id": "p06-q6",
+          "domain": "CV_EXPLAIN_PACKAGING",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Tự giải thích ngắn bằng tiếng Việt: Nêu 3 yêu cầu bắt buộc khi đóng gói một Image Classifier cho Portfolio Project 1 (về tiền xử lý, chế độ PyTorch lúc suy luận, và metadata đi kèm checkpoint).",
+          "rubricChecklistVi": [
+            "Dùng đúng `eval_transform` tất định (Resize/Crop + Normalize đúng `mean`/`std` lúc train, không bật Random Augmentation)",
+            "Luôn gọi `model.eval()` và `with torch.inference_mode():` (hoặc `no_grad`) trước khi suy luận",
+            "Lưu đồng bộ `state_dict`, danh sách `class_names` theo đúng chỉ số lớp và `img_size`"
+          ],
+          "explanationVi": "Ba yếu tố này bảo đảm mô hình chạy khớp 100% giữa môi trường đánh giá và suy luận độc lập.",
+          "points": 1
+        },
+        {
+          "id": "p06-q7",
+          "domain": "CV_CODE_SHAPE",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Sửa hàm thuần Python `conv_out_dim(h, kernel_size, padding, stride)` tính chiều ra của `Conv2d`. Đoạn code hiện tại cộng nhầm `padding` (chỉ 1 bên) thay vì `2 * padding` (cả 2 bên) và dùng `/` thay vì chia nguyên `//`.",
+          "starterCode": "def conv_out_dim(h: int, kernel_size: int, padding: int = 0, stride: int = 1) -> int:\n    return (h + padding - kernel_size) / stride + 1\n",
+          "referenceSolution": "def conv_out_dim(h: int, kernel_size: int, padding: int = 0, stride: int = 1) -> int:\n    return (h + 2 * padding - kernel_size) // stride + 1\n",
+          "testCases": [
+            {
+              "id": "p06-tc1",
+              "nameVi": "Same padding K=3, P=1, S=1 giữ nguyên H=32",
+              "visibility": "VISIBLE",
+              "testCode": "assert conv_out_dim(32, 3, 1, 1) == 32 and isinstance(conv_out_dim(32, 3, 1, 1), int)"
+            },
+            {
+              "id": "p06-tc2",
+              "nameVi": "Stride=2 trên H=56, K=3, P=1 cho đúng 28",
+              "visibility": "VISIBLE",
+              "testCode": "assert conv_out_dim(56, 3, 1, 2) == 28"
+            },
+            {
+              "id": "p06-tc3",
+              "nameVi": "H=64, K=5, P=2, S=2 cho 32; H=7, K=3, P=0, S=2 cho 3",
+              "visibility": "HIDDEN",
+              "testCode": "assert conv_out_dim(64, 5, 2, 2) == 32 and conv_out_dim(7, 3, 0, 2) == 3"
+            }
+          ],
+          "explanationVi": "Công thức hình học chuẩn của `Conv2d` là `(h + 2 * padding - kernel_size) // stride + 1` trả về kiểu `int`.",
+          "points": 1
+        }
+      ]
+    }
+  ]
+}

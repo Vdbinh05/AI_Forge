@@ -1,0 +1,785 @@
+{
+  "schemaVersion": 1,
+  "assessments": [
+    {
+      "id": "assess-p07-mastery",
+      "phaseId": "phase-07",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Phase 7: Embeddings, FAISS & Visual Retrieval",
+      "titleEn": "Phase 7 Mastery Assessment",
+      "descriptionVi": "Kiểm tra cổng Phase 7 (Exam Mode, đạt >= 80%): quan hệ Cosine vs L2 khi chuẩn hóa, cấu trúc FAISS trên Windows 11 (`faiss-cpu`), Milvus Lite vs WSL2/Docker, CLIP và tính toán Recall@K/mAP.",
+      "estMinutes": 45,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": [
+        "skill-cv-retrieval-faiss",
+        "skill-cv-clip-milvus"
+      ],
+      "questions": [
+        {
+          "id": "p07-q1",
+          "domain": "P7_COSINE_L2",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Với hai vector đã chuẩn hóa $L_2$ ($\\|\\hat{\\mathbf{q}}\\|_2 = \\|\\hat{\\mathbf{x}}\\|_2 = 1$), câu nào sau đây ĐÚNG về mối quan hệ giữa Cosine Similarity và khoảng cách Euclid $L_2$?",
+          "optionsVi": [
+            "Khoảng cách $L_2$ luôn đảo ngược thứ tự Top-K so với Cosine ngay cả sau chuẩn hóa",
+            "Phải chuẩn hóa Min-Max về đoạn [0, 1] từng chiều mới thu được thứ tự giống Cosine",
+            "Tích vô hướng giữa hai vector đơn vị chuẩn hóa luôn mang giá trị dương trên [0, 1]",
+            "Đẳng thức $\\|\\hat{\\mathbf{q}} - \\hat{\\mathbf{x}}\\|_2^2 = 2 - 2\\cos(\\theta)$ nên thứ tự Top-K trùng khít nhau"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Khai triển bình phương hiệu hai vector đơn vị cho $1 + 1 - 2(\\hat{\\mathbf{q}}\\cdot\\hat{\\mathbf{x}}) = 2 - 2\\cos(\\theta)$.",
+          "points": 1
+        },
+        {
+          "id": "p07-q2",
+          "domain": "P7_FAISS_MILVUS",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các phát biểu ĐÚNG về triển khai tìm kiếm vector trên Windows 11 (Python 3.13, 16GB RAM):",
+          "optionsVi": [
+            "Gói pip chính thức cho Windows 11 là `faiss-cpu`; `faiss-gpu` không phát hành qua pip gốc trên Windows",
+            "`IndexIVFFlat` bắt buộc phải gọi `.train(xb)` trước `.add(xb)`",
+            "Milvus Standalone đầy đủ (etcd + MinIO + Milvus) cần chạy qua Docker / Windows 11 WSL2, khác với Milvus Lite nhúng cục bộ",
+            "`IndexFlatIP` tự động chuẩn hóa $L_2$ mọi vector `float64` đầu vào"
+          ],
+          "correctIndices": [
+            0,
+            1,
+            2
+          ],
+          "explanationVi": "Chỉ mục FAISS nhận `float32`, `IndexFlatIP` không tự chuẩn hóa $L_2$ giúp người dùng; ba phát biểu còn lại đều chính xác.",
+          "points": 1
+        },
+        {
+          "id": "p07-q3",
+          "domain": "P7_EVAL_METRICS",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Cho 1 truy vấn có tập đúng `gt = {4, 9}` ($|G_q| = 2$) và danh sách dự đoán Top-4 là `[4, 1, 2, 9]`. Giá trị `AP@4` là bao nhiêu? (Nhập số thập phân chính xác, ví dụ `0.75`).",
+          "numericAnswer": 0.75,
+          "numericTolerance": 0.001,
+          "explanationVi": "Hạng 1 (`4`) đúng $\\implies 1/1 = 1.0$; hạng 4 (`9`) đúng $\\implies 2/4 = 0.5$. Trung bình $\\frac{1.0 + 0.5}{2} = 0.75$.",
+          "points": 1
+        },
+        {
+          "id": "p07-q4",
+          "domain": "P7_ANN_TRADEOFF",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Khi tinh chỉnh `IndexIVFFlat` cố định `nlist = 1024`, tăng `nprobe` từ `4` lên `32` gây ra thay đổi nào?",
+          "optionsVi": [
+            "Recall@K giảm mạnh trong khi dung lượng RAM của chỉ mục tăng thêm gấp tám lần",
+            "Recall@K tăng lên nhưng độ trễ truy vấn tăng theo vì phải quét nhiều cụm hơn",
+            "Bắt buộc phải gọi lại `index.train()` để phân cụm lại toàn bộ tâm Voronoi từ đầu",
+            "Độ trễ truy vấn giảm tám lần vì mỗi cụm chỉ còn giữ một phần nhỏ số vector"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "`nprobe` là tham số lúc truy vấn quyết định số cụm được tìm kiếm; tăng `nprobe` tăng Recall đổi lấy latency.",
+          "points": 1
+        },
+        {
+          "id": "p07-q5",
+          "domain": "P7_DESIGN_EXPLAIN",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Tự giải thích ngắn bằng tiếng Việt: Vì sao khi trích xuất embedding từ CNN/OpenCLIP trên RTX 4060 8GB cho 50.000 ảnh, ta bắt buộc phải dùng `model.eval()`, `torch.no_grad()` và chuyển `.cpu().numpy()` từng batch; đồng thời tại sao không đặt ngưỡng cứng `cosine >= 0.8` cho tìm kiếm Text-to-Image bằng CLIP?",
+          "rubricChecklistVi": [
+            "Giải thích `eval()` cố định BatchNorm/Dropout và `no_grad()` + `.cpu()` từng batch ngăn rò rỉ/OOM 8GB VRAM",
+            "Giải thích hiệu ứng CLIP modality gap khiến điểm Cosine thô cặp đúng thường chỉ quanh 0.22-0.35 nên cần xếp hạng tương đối"
+          ],
+          "explanationVi": "Hiểu cả ranh giới phần cứng RTX 4060 lẫn hành vi không gian biểu diễn đa phương thức của CLIP.",
+          "points": 1
+        },
+        {
+          "id": "p07-q6",
+          "domain": "P7_CODE_DEBUG",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Sửa hàm `cosine_topk_clean(qid, q_vec, bank, k)` (Python thuần): hàm hiện bị 2 lỗi — chia cho 0 khi gặp vector `[0.0, 0.0]` và quên loại bỏ chính `qid` (self-match) khỏi kết quả Top-K.",
+          "starterCode": "import math\n\ndef cosine_topk_clean(qid: int, q_vec: list[float], bank: list[list[float]], k: int) -> list[int]:\n    qn = math.sqrt(sum(x * x for x in q_vec))\n    scores = []\n    for idx, vec in enumerate(bank):\n        vn = math.sqrt(sum(x * x for x in vec))\n        sim = sum(a * b for a, b in zip(q_vec, vec)) / (qn * vn)\n        scores.append((sim, idx))\n    scores.sort(key=lambda x: (-x[0], x[1]))\n    return [idx for _, idx in scores[:k]]\n",
+          "referenceSolution": "import math\n\ndef cosine_topk_clean(qid: int, q_vec: list[float], bank: list[list[float]], k: int) -> list[int]:\n    qn = math.sqrt(sum(x * x for x in q_vec))\n    scores = []\n    for idx, vec in enumerate(bank):\n        if idx == qid:\n            continue\n        vn = math.sqrt(sum(x * x for x in vec))\n        sim = 0.0 if (qn < 1e-12 or vn < 1e-12) else sum(a * b for a, b in zip(q_vec, vec)) / (qn * vn)\n        scores.append((sim, idx))\n    scores.sort(key=lambda x: (-x[0], x[1]))\n    return [idx for _, idx in scores[:k]]\n",
+          "testCases": [
+            {
+              "id": "p07-c1",
+              "nameVi": "Loại bỏ chính qid và xếp hạng đúng",
+              "visibility": "VISIBLE",
+              "testCode": "assert cosine_topk_clean(0, [1.0, 0.0], [[1.0, 0.0], [0.8, 0.6], [0.0, 1.0]], 2) == [1, 2]"
+            },
+            {
+              "id": "p07-c2",
+              "nameVi": "An toàn trước vector 0 không ném ZeroDivisionError",
+              "visibility": "HIDDEN",
+              "testCode": "assert cosine_topk_clean(1, [1.0, 0.0], [[0.0, 0.0], [1.0, 0.0], [0.6, 0.8]], 2) == [2, 0]"
+            }
+          ],
+          "explanationVi": "Bỏ qua `idx == qid` và trả về `0.0` khi chuẩn nhỏ hơn `1e-12` để bảo đảm đánh giá truy xuất chính xác và không crash.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "assess-p08-mastery",
+      "phaseId": "phase-08",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Phase 8: RAG & AI Engineering",
+      "titleEn": "Phase 8 Mastery Assessment",
+      "descriptionVi": "Kiểm tra cổng Phase 8 (Exam Mode, đạt >= 80%): Chunking, Hybrid RRF + Reranking, Grounded Citations & Refusal, đánh giá Retrieval vs Faithfulness, FastAPI/Docker và Bảo mật AI.",
+      "estMinutes": 45,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": [
+        "skill-rag-engineering",
+        "skill-fastapi-docker"
+      ],
+      "questions": [
+        {
+          "id": "p08-q1",
+          "domain": "P8_HYBRID_RRF",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Cho hằng số RRF `k = 60`. Một tài liệu `docX` đứng hạng `1` trong danh sách BM25 và hạng `4` trong danh sách Dense. Điểm RRF của `docX` bằng bao nhiêu (làm tròn 4 chữ số thập phân)?",
+          "numericAnswer": 0.032,
+          "numericTolerance": 0.0005,
+          "explanationVi": "$\\frac{1}{60 + 1} + \\frac{1}{60 + 4} = \\frac{1}{61} + \\frac{1}{64} \\approx 0.01639 + 0.01563 = 0.03202$.",
+          "points": 1
+        },
+        {
+          "id": "p08-q2",
+          "domain": "P8_RAG_EVAL",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Kết quả kiểm thử RAG cho thấy `Retrieval Recall@5 = 0.94`, nhưng `Answer Faithfulness = 0.52` vì LLM hay chèn thêm thông số không có trong đoạn văn truy xuất. Biện pháp nào giải quyết đúng nút thắt?",
+          "optionsVi": [
+            "Tăng kích thước chunk lên 2.000 tokens để mỗi đoạn chứa đủ ngữ cảnh toàn bộ trang tài liệu gốc",
+            "Tăng tham số `nprobe` trong chỉ mục FAISS IVF lên gấp bốn lần để mở rộng phạm vi tìm kiếm cụm",
+            "Siết prompt bám ngữ cảnh, giảm temperature và bổ sung kiểm tra trích dẫn",
+            "Loại bỏ bước Cross-Encoder Reranking để giữ lại tất cả các ứng viên tiềm năng từ bộ lọc BM25"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Recall@5 = 0.94 chứng minh khâu truy xuất đã tìm đúng đoạn văn; vấn đề nằm ở khâu sinh không trung thực (Extrinsic Hallucination).",
+          "points": 1
+        },
+        {
+          "id": "p08-q3",
+          "domain": "P8_FASTAPI_DOCKER_SEC",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các thực hành ĐÚNG khi đóng gói và bảo vệ dịch vụ RAG bằng FastAPI + Docker:",
+          "optionsVi": [
+            "Khai báo endpoint gọi `faiss-cpu`/PyTorch đồng bộ bằng `def` thường và nạp index 1 lần qua `lifespan`",
+            "Đưa `.venv/`, `.git/`, `__pycache__/` vào `.dockerignore` và chạy container với non-root user",
+            "Coi tài liệu truy xuất từ kho ngoài là dữ liệu không đáng tin cậy để phòng chống Indirect Prompt Injection, và che PII trước khi ghi log",
+            "Ghi nguyên văn API key và email người dùng vào log JSON để dễ gỡ lỗi"
+          ],
+          "correctIndices": [
+            0,
+            1,
+            2
+          ],
+          "explanationVi": "Tuyệt đối không ghi PII hay secret key vào log; 3 lựa chọn đầu đều là chuẩn sản xuất an toàn.",
+          "points": 1
+        },
+        {
+          "id": "p08-q4",
+          "domain": "P8_CHUNKING",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Khi thiết kế bước Chunking cho mô hình embedding tiếng Anh/Việt có `max_seq_length = 256` tokens, rủi ro nào xảy ra nếu đặt `chunk_size = 600` từ?",
+          "optionsVi": [
+            "Phần cuối mỗi chunk vượt 256 tokens sẽ bị tokenizer cắt cụt im lặng trước khi mã hóa",
+            "Chỉ mục BM25 sẽ ném lỗi ValueError vì không lập chỉ mục được các chữ số trong văn bản",
+            "Mô hình embedding tự động mở rộng cửa sổ ngữ cảnh lên 4096 tokens để đọc trọn vẹn đoạn",
+            "Tham số overlap giữa các chunk sẽ tự động đặt lại về 0 khiến hai đầu đoạn bị mất liên kết"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Tokenizer cắt bỏ phần vượt quá `max_seq_length` mà không ném lỗi, làm mất thông tin quan trọng cuối đoạn.",
+          "points": 1
+        },
+        {
+          "id": "p08-q5",
+          "domain": "P8_GROUNDING_RUBRIC",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Tự giải thích ngắn bằng tiếng Việt: Mô tả 2 điều kiện bắt buộc để một hệ thống Grounded RAG quyết định trả lời thay vì từ chối (`Insufficient-Evidence Refusal`), và phân biệt ngắn gọn Direct vs Indirect Prompt Injection.",
+          "rubricChecklistVi": [
+            "Nêu đúng cổng điểm truy xuất/rerank >= ngưỡng tối thiểu VÀ mọi mã trích dẫn `[chunk_id]` phải tồn tại trong tập đã truy xuất",
+            "Phân biệt Direct (từ prompt người dùng) với Indirect Prompt Injection (chỉ thị độc hại giấu trong tài liệu RAG)"
+          ],
+          "explanationVi": "Nắm chắc hợp đồng chống ảo giác và cách ly đầu vào không đáng tin cậy.",
+          "points": 1
+        },
+        {
+          "id": "p08-q6",
+          "domain": "P8_CODE_DEBUG",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Sửa hàm `grounded_check(answer, valid_ids, max_score, min_score)` dưới đây để chặn cả 2 lỗi: (1) quên từ chối khi `max_score < min_score`, và (2) bỏ sót mã trích dẫn giả `[id]` không nằm trong `valid_ids` hoặc trả lời không có bất kỳ trích dẫn nào.",
+          "starterCode": "import re\n\ndef grounded_check(answer: str, valid_ids: set[str], max_score: float, min_score: float = 0.5) -> bool:\n    cited = re.findall(r'\\[([^\\[\\]]+)\\]', answer)\n    return len(cited) > 0\n",
+          "referenceSolution": "import re\n\ndef grounded_check(answer: str, valid_ids: set[str], max_score: float, min_score: float = 0.5) -> bool:\n    if max_score < min_score:\n        return False\n    cited = re.findall(r'\\[([^\\[\\]]+)\\]', answer)\n    return len(cited) > 0 and all(cid in valid_ids for cid in cited)\n",
+          "testCases": [
+            {
+              "id": "p08-c1",
+              "nameVi": "Đủ điểm và trích dẫn hợp lệ -> True",
+              "visibility": "VISIBLE",
+              "testCode": "assert grounded_check('OK [d1#c0].', {'d1#c0'}, 0.8, 0.5) is True"
+            },
+            {
+              "id": "p08-c2",
+              "nameVi": "Thiếu điểm hoặc có citation giả -> False",
+              "visibility": "HIDDEN",
+              "testCode": "assert grounded_check('OK [d1#c0].', {'d1#c0'}, 0.2, 0.5) is False and grounded_check('OK [fake#9].', {'d1#c0'}, 0.9, 0.5) is False and grounded_check('No cite.', {'d1#c0'}, 0.9, 0.5) is False"
+            }
+          ],
+          "explanationVi": "Kiểm tra `max_score >= min_score`, `len(cited) > 0` và mọi ID trích dẫn thuộc `valid_ids`.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "assess-p09-mastery",
+      "phaseId": "phase-09",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Phase 9: Transformers, ViT, VLMs & LoRA",
+      "titleEn": "Phase 9 Mastery Assessment",
+      "descriptionVi": "Kiểm tra cổng Phase 9 (Exam Mode, đạt >= 80%): Scaled Dot-Product Attention $\\sqrt{d_k}$, Causal Masking, MHA `.view/.transpose`, ViT patches, CLIP InfoNCE, LoRA/QLoRA trên 8GB VRAM và KV-Cache.",
+      "estMinutes": 45,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": [
+        "skill-transformers-vlm"
+      ],
+      "questions": [
+        {
+          "id": "p09-q1",
+          "domain": "P9_ATTENTION",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Tại sao trong Scaled Dot-Product Attention ta chia $QK^T$ cho $\\sqrt{d_k}$ trước khi áp dụng `softmax`?",
+          "optionsVi": [
+            "Giảm độ phức tạp ma trận Self-Attention từ bậc hai $O(T^2)$ xuống tuyến tính $O(T)$",
+            "Loại bỏ nhu cầu nhân với ma trận $V$ sau bước softmax nên tiết kiệm nửa số phép tính",
+            "Ép toàn bộ trọng số ma trận chiếu $W_Q, W_K$ về kiểu số nguyên INT8 khi huấn luyện",
+            "Giữ phương sai logit quanh 1, ngăn softmax rơi vào bão hòa khiến gradient tiến về 0"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Tích vô hướng hai vector chuẩn hóa $N(0,1)$ chiều $d_k$ có phương sai bằng $d_k$; chia $\\sqrt{d_k}$ đưa độ lệch chuẩn về $1$.",
+          "points": 1
+        },
+        {
+          "id": "p09-q2",
+          "domain": "P9_VIT_TOKENS",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Một ảnh kích thước `256 x 256` đưa vào Vision Transformer với `patch_size = 16` và thêm `1` `[CLS]` token. Tổng số token trong chuỗi đầu vào của Encoder bằng bao nhiêu?",
+          "numericAnswer": 257,
+          "numericTolerance": 0,
+          "explanationVi": "$(256 / 16)^2 + 1 = 16^2 + 1 = 256 + 1 = 257$ tokens.",
+          "points": 1
+        },
+        {
+          "id": "p09-q3",
+          "domain": "P9_MHA_LORA_CLIP",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các phát biểu ĐÚNG về triển khai Transformers / CLIP / LoRA:",
+          "optionsVi": [
+            "Để tách `(B, T, D)` thành `(B, h, T, d_k)`, phải viết `x.view(B, T, h, d_k).transpose(1, 2)` chứ không gọi thẳng `x.view(B, h, T, d_k)`",
+            "Trong Causal Self-Attention, phải gán `-inf` vào tam giác trên nghiêm ngặt (`j > i`) **trước** khi qua `softmax`",
+            "Trong LoRA, $W_0$ bị đóng băng (`requires_grad=False`), $B$ khởi tạo bằng $0$ và $A$ khởi tạo ngẫu nhiên Gaussian",
+            "Trong CLIP InfoNCE, luôn khởi tạo `A=0, B=0` cho mọi tầng Attention"
+          ],
+          "correctIndices": [
+            0,
+            1,
+            2
+          ],
+          "explanationVi": "Ba phát biểu đầu đúng tuyệt đối; khởi tạo cả `A=0` và `B=0` sẽ triệt tiêu gradient của LoRA.",
+          "points": 1
+        },
+        {
+          "id": "p09-q4",
+          "domain": "P9_KVCACHE",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Tác dụng chính của **KV-Cache** khi sinh văn bản/mô tả ảnh tự hồi quy (autoregressive decoding) trong VLM/LLM là gì?",
+          "optionsVi": [
+            "Nhân đôi số lượng mảnh ảnh (patches) trích xuất từ Vision Encoder trước khi đưa vào lõi LLM",
+            "Lưu lại $K, V$ của token trước để bước sinh sau chỉ tính trên $O(T)$",
+            "Loại bỏ hoàn toàn lớp Positional Encoding trong kiến trúc Decoder của mô hình ngôn ngữ lớn",
+            "Nén toàn bộ trọng số tầng Linear từ chuẩn FP16 xuống còn 1-bit nhị phân lúc suy luận mô hình"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "KV-Cache đổi bộ nhớ lấy thời gian tính toán khi giải mã tuần tự.",
+          "points": 1
+        },
+        {
+          "id": "p09-q5",
+          "domain": "P9_VRAM_RUBRIC",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Tự giải thích ngắn bằng tiếng Việt: Tại sao Full Fine-Tuning mô hình 3B tham số làm nổ RTX 4060 8GB VRAM, trong khi QLoRA 4-bit + LoRA `r=8` lại chạy được?",
+          "rubricChecklistVi": [
+            "Chỉ rõ Full Fine-Tuning tốn VRAM khổng lồ cho Gradient và đặc biệt là 2 trạng thái Optimizer AdamW (`m, v` FP32 ~ 4x số tham số)",
+            "Giải thích QLoRA lượng tử hóa trọng số đóng băng $W_0$ xuống 4-bit NF4 và chỉ tính gradient/AdamW cho lượng tham số rất nhỏ của $A, B$"
+          ],
+          "explanationVi": "Nắm vững phân tích bộ nhớ trọng số + gradient + optimizer states + activation trên 8GB VRAM.",
+          "points": 1
+        },
+        {
+          "id": "p09-q6",
+          "domain": "P9_CODE_DEBUG",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Sửa hàm `causal_attention_scores(scores)` (Python thuần 2D `T x T`): hàm hiện dùng mặt nạ sai trục (`j < i` thay vì `j > i`) và quên trừ max trước `math.exp` + không trả về hàng tổng bằng `1.0`.",
+          "starterCode": "import math\n\ndef causal_attention_weights(scores: list[list[float]]) -> list[list[float]]:\n    T = len(scores)\n    out = []\n    for i in range(T):\n        row = [math.exp(scores[i][j]) if j >= i else 0.0 for j in range(T)]\n        s = sum(row)\n        out.append([v / s for v in row])\n    return out\n",
+          "referenceSolution": "import math\n\ndef causal_attention_weights(scores: list[list[float]]) -> list[list[float]]:\n    T = len(scores)\n    out = []\n    for i in range(T):\n        valid = scores[i][: i + 1]\n        m = max(valid)\n        exps = [math.exp(v - m) for v in valid]\n        s = sum(exps)\n        out.append([v / s for v in exps] + [0.0] * (T - i - 1))\n    return out\n",
+          "testCases": [
+            {
+              "id": "p09-c1",
+              "nameVi": "Vị trí tương lai (j > i) bằng 0.0 và quá khứ/hiện tại (j <= i) tổng bằng 1.0",
+              "visibility": "VISIBLE",
+              "testCode": "w = causal_attention_weights([[1.0, 5.0, 9.0], [2.0, 2.0, 8.0], [0.0, 0.0, 0.0]])\nassert abs(w[0][0] - 1.0) < 1e-6 and w[0][1] == 0.0 and abs(w[1][0] - 0.5) < 1e-6 and abs(sum(w[2]) - 1.0) < 1e-6"
+            },
+            {
+              "id": "p09-c2",
+              "nameVi": "Ổn định số khi điểm logit lớn (500.0)",
+              "visibility": "HIDDEN",
+              "testCode": "w = causal_attention_weights([[500.0, 999.0], [500.0, 500.0]])\nassert abs(w[0][0] - 1.0) < 1e-6 and abs(w[1][0] - 0.5) < 1e-6"
+            }
+          ],
+          "explanationVi": "Che các phần tử `j > i` về `0.0` (tương đương `-inf` trước `exp`) và trừ `max` của các phần tử hợp lệ `j <= i` trước khi gọi `math.exp`.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "assess-p10-mastery",
+      "phaseId": "phase-10",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Phase 10: Detection, Segmentation, SAM & NVIDIA TAO",
+      "titleEn": "Phase 10 Mastery Assessment",
+      "descriptionVi": "Kiểm tra cổng Phase 10 (Exam Mode, đạt >= 80%): Box IoU trước NMS, Semantic/Instance/Panoptic, Mask IoU/Dice/Boundary mAP, U-Net, SAM và yêu cầu WSL2/Docker của NVIDIA TAO Toolkit.",
+      "estMinutes": 45,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": [
+        "skill-cv-seg-tao"
+      ],
+      "questions": [
+        {
+          "id": "p10-q1",
+          "domain": "P10_METRICS",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Một mô hình phân vùng đạt `Mask IoU = 0.50` trên một ảnh mẫu. Giá trị `Dice Coefficient` trên đúng ảnh mẫu đó là bao nhiêu (làm tròn 4 chữ số thập phân)?",
+          "numericAnswer": 0.6667,
+          "numericTolerance": 0.001,
+          "explanationVi": "$\\text{Dice} = \\frac{2\\,\\text{IoU}}{1 + \\text{IoU}} = \\frac{2 \\times 0.5}{1.5} = \\frac{2}{3} \\approx 0.6667$.",
+          "points": 1
+        },
+        {
+          "id": "p10-q2",
+          "domain": "P10_SEG_TYPES",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Bài toán nào gán cho **mọi pixel** trong ảnh một cặp `(class_id, instance_id)` cho cả vật thể đếm được (`Things`) lẫn vùng nền liên tục (`Stuff`) mà không cho phép hai mặt nạ chồng lấn lên cùng một pixel?",
+          "optionsVi": [
+            "Instance Segmentation",
+            "Object Detection NMS",
+            "Panoptic Segmentation",
+            "Semantic Segmentation"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Panoptic Segmentation phân hoạch toàn ảnh thành cặp `(class, instance_id)` cho cả Things và Stuff.",
+          "points": 1
+        },
+        {
+          "id": "p10-q3",
+          "domain": "P10_SAM_TAO",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các phát biểu ĐÚNG về **SAM** và **NVIDIA TAO Toolkit**:",
+          "optionsVi": [
+            "SAM tách Image Encoder (chạy 1 lần cache mỗi ảnh) khỏi Prompt Encoder + Mask Decoder (xuất 3 mặt nạ đa nghĩa kèm IoU dự đoán)",
+            "Container NVIDIA TAO Toolkit trên máy Windows 11 yêu cầu **WSL2 + Docker + NVIDIA Container Toolkit** (không chạy native bằng pip PowerShell)",
+            "Trong quy trình TAO, sau bước tỉa thưa (`prune`) bắt buộc phải chạy `retrain` để hồi phục độ chính xác trước khi xuất TensorRT",
+            "SAM tự động xuất ra tên lớp ngữ nghĩa (`car`, `person`) mà không cần mô hình phân loại hoặc detector kèm theo"
+          ],
+          "correctIndices": [
+            0,
+            1,
+            2
+          ],
+          "explanationVi": "SAM chỉ xuất mặt nạ promptable chứ không gán tên lớp ngữ nghĩa; 3 phát biểu đầu chính xác hoàn toàn.",
+          "points": 1
+        },
+        {
+          "id": "p10-q4",
+          "domain": "P10_UNET_BOUNDARY",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Khi gặp lỗi `Sizes of tensors must match except in dimension 1` ở đường nối tắt (Skip Connection) của U-Net trên ảnh kích thước lẻ (như `35x35`), cách xử lý đúng là gì?",
+          "optionsVi": [
+            "Truyền `size=skip.shape[-2:]` vào `F.interpolate` để khớp chiều nhánh `skip`",
+            "Thay toàn bộ hàm kích hoạt `ReLU` trong khối tích chập bằng hàm `Sigmoid` để giữ shape",
+            "Loại bỏ toàn bộ các đường nối tắt Skip Connections khỏi nhánh giải mã Decoder của U-Net",
+            "Thay trục ghép từ `dim=1` sang `dim=0` trong lệnh `torch.cat([up, skip])` khi nối feature"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Truyền `size=skip.shape[-2:]` khớp từng pixel với bản đồ đặc trưng nhánh encoder trước khi `torch.cat`.",
+          "points": 1
+        },
+        {
+          "id": "p10-q5",
+          "domain": "P10_IOU_NMS_RUBRIC",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Tự giải thích ngắn bằng tiếng Việt: Vì sao Box IoU phải được học trước NMS, và vì sao Pixel Accuracy đánh lừa người đánh giá trong bài toán phân vùng lỗi bề mặt chiếm 2% diện tích ảnh (cần thay bằng Mask IoU / Dice / Boundary IoU)?",
+          "rubricChecklistVi": [
+            "Nêu rõ NMS quyết định xóa hộp trùng dựa trên phép so sánh `Box IoU > iou_thresh`",
+            "Giải thích Accuracy Paradox (dự đoán toàn nền 0 đạt 98% Pixel Accuracy nhưng IoU = 0) và vai trò của Dice/Boundary IoU"
+          ],
+          "explanationVi": "Hiểu sâu bản chất thước đo Detection & Segmentation giúp đánh giá mô hình CV trung thực.",
+          "points": 1
+        },
+        {
+          "id": "p10-q6",
+          "domain": "P10_CODE_DEBUG",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Sửa hàm `iou_and_dice_safe(pred_flat, gt_flat)` (Python thuần nhận hai list `0/1`) đang mắc lỗi: trả sai `ZeroDivisionError` khi cả hai mặt nạ rỗng, và tính sai tử số của Dice (quên nhân `2`).",
+          "starterCode": "def iou_and_dice_safe(pred_flat: list[int], gt_flat: list[int]) -> tuple[float, float]:\n    inter = sum(1 for p, g in zip(pred_flat, gt_flat) if p == 1 and g == 1)\n    ps, gs = sum(pred_flat), sum(gt_flat)\n    union = ps + gs - inter\n    return inter / union, inter / (ps + gs)\n",
+          "referenceSolution": "def iou_and_dice_safe(pred_flat: list[int], gt_flat: list[int]) -> tuple[float, float]:\n    inter = sum(1 for p, g in zip(pred_flat, gt_flat) if p == 1 and g == 1)\n    ps, gs = sum(pred_flat), sum(gt_flat)\n    union = ps + gs - inter\n    if union == 0:\n        return 1.0, 1.0\n    return inter / union, (2.0 * inter) / (ps + gs)\n",
+          "testCases": [
+            {
+              "id": "p10-c1",
+              "nameVi": "Tính đúng IoU và Dice cho mặt nạ giao nhau",
+              "visibility": "VISIBLE",
+              "testCode": "iou, dice = iou_and_dice_safe([1, 1, 0, 0], [1, 0, 1, 0])\nassert abs(iou - 1/3) < 1e-6 and abs(dice - 0.5) < 1e-6"
+            },
+            {
+              "id": "p10-c2",
+              "nameVi": "Xử lý an toàn cả hai mặt nạ rỗng trả về (1.0, 1.0)",
+              "visibility": "HIDDEN",
+              "testCode": "assert iou_and_dice_safe([0, 0], [0, 0]) == (1.0, 1.0)"
+            }
+          ],
+          "explanationVi": "Xử lý biên `union == 0 -> (1.0, 1.0)` và dùng `2.0 * inter / (ps + gs)` cho Dice.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "assess-p11-mastery",
+      "phaseId": "phase-11",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Phase 11: Phương pháp Nghiên cứu AI",
+      "titleEn": "Phase 11 Mastery Assessment",
+      "descriptionVi": "Kiểm tra cổng Phase 11 (Exam Mode, đạt >= 80%): Đọc bài báo 3 lượt, Câu hỏi nghiên cứu thực thụ vs Naive LoRA, Fair Baselines, Ablations, Độ bất định thống kê & Bootstrap, và Spurious Bias / Limitations.",
+      "estMinutes": 45,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": [
+        "skill-research-methods"
+      ],
+      "questions": [
+        {
+          "id": "p11-q1",
+          "domain": "P11_RESEARCH_Q",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Đâu là dấu hiệu phân biệt một **câu hỏi nghiên cứu AI thực thụ** với một **bài tập kỹ thuật ứng dụng** (như chạy LoRA mặc định)?",
+          "optionsVi": [
+            "Chọn mô hình càng nhiều tham số càng tốt mà không cần dựng đường cơ sở Baseline để đối chiếu",
+            "Chạy thử nghiệm nhiều lần rồi giữ lại duy nhất kết quả của lần có random seed đạt điểm cao nhất",
+            "Chỉ áp dụng thư viện có sẵn lên một tập dữ liệu mới rồi báo cáo accuracy đạt 94% trên tập val",
+            "Có cơ chế giả định, biến kiểm soát công bằng và tiêu chí bác bỏ giả thuyết"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Nghiên cứu khoa học đòi hỏi giả thuyết có thể bị bác bỏ, biến kiểm soát rõ ràng và hiểu cơ chế.",
+          "points": 1
+        },
+        {
+          "id": "p11-q2",
+          "domain": "P11_EXP_RIGOR",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các nguyên tắc BẮT BUỘC trong thiết kế thực nghiệm và thống kê nghiên cứu:",
+          "optionsVi": [
+            "Dùng chung tệp train/val/test split cố định và ngân sách tinh chỉnh công bằng trên `val` cho cả Baseline lẫn Proposed",
+            "Chạy Ablation Study tắt/bật từng thành phần đơn lẻ một để đo đóng góp biên thực sự",
+            "Báo cáo trung bình $\\pm$ độ lệch chuẩn qua $\\ge 3$ seeds hoặc khoảng tin cậy 95% (Bootstrap) thay vì chọn 1 lần chạy may mắn nhất",
+            "Chọn checkpoint báo cáo dựa trên điểm cao nhất trên tập `test`"
+          ],
+          "correctIndices": [
+            0,
+            1,
+            2
+          ],
+          "explanationVi": "Chọn checkpoint dựa trên tập `test` là lỗi data leakage nghiêm trọng; 3 nguyên tắc đầu là bắt buộc.",
+          "points": 1
+        },
+        {
+          "id": "p11-q3",
+          "domain": "P11_ABLATION",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Bảng Ablation đo `Val mIoU`: `Baseline = 0.720`, `+A = 0.750`, `+B = 0.735`, `Full(A+B) = 0.775`. Đóng góp biên của `A` khi đã có `B` (`Full - (+B)`) là bao nhiêu?",
+          "numericAnswer": 0.04,
+          "numericTolerance": 0.0005,
+          "explanationVi": "$0.775 - 0.735 = 0.040$.",
+          "points": 1
+        },
+        {
+          "id": "p11-q4",
+          "domain": "P11_BIAS",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Một mô hình đạt `overall accuracy = 94%`, nhưng trên nhóm ảnh đảo ngược nền (`counter_bg`) chỉ đạt `38%`. Đây là dấu hiệu của vấn đề gì?",
+          "optionsVi": [
+            "Bộ sinh số ngẫu nhiên seed đã được cố định hoàn toàn qua các lần đánh giá lặp lại",
+            "Tương quan giả (Spurious Correlation) khi mô hình dựa vào nền thay vì vật thể chính",
+            "Tài liệu Model Card mô tả dữ liệu quá dài so với số lượng ảnh kiểm thử thực tế",
+            "Nghiên cứu Ablation đã đạt đủ bằng chứng có ý nghĩa thống kê ở ngưỡng tin cậy 95%"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Chênh lệch lớn giữa `overall` và `worst-group` là bằng chứng mô hình bám vào biến nhiễu nền.",
+          "points": 1
+        },
+        {
+          "id": "p11-q5",
+          "domain": "P11_LIMITATIONS_RUBRIC",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Tự viết ngắn gọn bằng tiếng Việt: Giải thích vì sao một báo cáo nghiên cứu trung thực trên RTX 4060 8GB bắt buộc phải có mục `Limitations` và `Error Analysis` thay vì chỉ khoe 2 bức ảnh dự đoán đẹp?",
+          "rubricChecklistVi": [
+            "Chỉ ra Error Analysis định lượng phân loại nguyên nhân thất bại tránh thiên vị chọn lọc (cherry-picking)",
+            "Giải thích mục Limitations giúp xác định phạm vi áp dụng hợp lệ (quy mô phần cứng 8GB, kích thước dữ liệu, bias) và định hướng công việc tiếp theo"
+          ],
+          "explanationVi": "Trung thực khoa học về giới hạn và thất bại tạo nên uy tín của nhà nghiên cứu.",
+          "points": 1
+        },
+        {
+          "id": "p11-q6",
+          "domain": "P11_CODE_DEBUG",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Sửa hàm `mean_and_sample_std(vals)` (Python thuần) đang mắc 2 lỗi: chia cho `N` thay vì `N - 1` (sai độ lệch chuẩn mẫu cho số seed nhỏ như 3 seeds) và thiếu kiểm tra khi `len(vals) < 2`.",
+          "starterCode": "import math\n\ndef mean_and_sample_std(vals: list[float]) -> tuple[float, float]:\n    m = sum(vals) / len(vals)\n    var = sum((x - m) ** 2 for x in vals) / len(vals)\n    return round(m, 4), round(math.sqrt(var), 4)\n",
+          "referenceSolution": "import math\n\ndef mean_and_sample_std(vals: list[float]) -> tuple[float, float]:\n    if not vals:\n        return 0.0, 0.0\n    m = sum(vals) / len(vals)\n    if len(vals) < 2:\n        return round(m, 4), 0.0\n    var = sum((x - m) ** 2 for x in vals) / (len(vals) - 1)\n    return round(m, 4), round(math.sqrt(var), 4)\n",
+          "testCases": [
+            {
+              "id": "p11-c1",
+              "nameVi": "Tính chuẩn độ lệch chuẩn mẫu (N - 1) cho 3 seeds [0.80, 0.82, 0.84]",
+              "visibility": "VISIBLE",
+              "testCode": "assert mean_and_sample_std([0.80, 0.82, 0.84]) == (0.82, 0.02)"
+            },
+            {
+              "id": "p11-c2",
+              "nameVi": "An toàn khi chỉ có 1 phần tử trả về std = 0.0",
+              "visibility": "HIDDEN",
+              "testCode": "assert mean_and_sample_std([0.85]) == (0.85, 0.0)"
+            }
+          ],
+          "explanationVi": "Dùng mẫu số `len(vals) - 1` (`ddof=1`) khi `len(vals) >= 2` và trả về `0.0` nếu chỉ có 1 mẫu.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "assess-dsa-mastery",
+      "phaseId": "track-a",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Track A: Cấu trúc dữ liệu & Giải thuật Python",
+      "titleEn": "Track A DSA Mastery Assessment",
+      "descriptionVi": "Kiểm tra cổng Track A DSA (Exam Mode, đạt >= 80%): Big-O ẩn của Python, Sliding Window, Hash Map Prefix Sum, Monotonic Stack / `deque`, Binary Search, `heapq`, BST, Graphs BFS/Topo và DP.",
+      "estMinutes": 40,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": [
+        "skill-dsa-complexity-linear",
+        "skill-dsa-trees-graphs-dp"
+      ],
+      "questions": [
+        {
+          "id": "dsa-q1",
+          "domain": "DSA_COMPLEXITY",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Cấu trúc nào của thư viện chuẩn Python cho phép thực hiện `append` ở cuối và `popleft` ở đầu hàng đợi với độ phức tạp $O(1)$ cho BFS?",
+          "optionsVi": [
+            "`list` với `.pop(0)` và `.append()`",
+            "`tuple` bất biến nối ghép từng phần",
+            "`collections.deque` (hàng đợi hai đầu)",
+            "`heapq` với `.pop(0)` trên mảng động"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "`list.pop(0)` tốn $O(N)$ dịch chuyển; `collections.deque` là hàng đợi hai đầu tốn $O(1)$ ở cả hai đầu.",
+          "points": 1
+        },
+        {
+          "id": "dsa-q2",
+          "domain": "DSA_TREES_GRAPHS",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các phát biểu ĐÚNG trong giải thuật Python:",
+          "optionsVi": [
+            "Phép duyệt Inorder trên cây Binary Search Tree (BST) hợp lệ cho dãy giá trị tăng dần",
+            "Trong thuật toán Kahn Topological Sort cho $V$ đỉnh, đồ thị có chu trình khi và chỉ khi độ dài thứ tự topo cuối cùng nhỏ hơn $V$",
+            "Trong Backtracking dùng `path` chung, phải gọi `res.append(path.copy())` thay vì `res.append(path)`",
+            "`heapq` trong Python mặc định là Max-Heap giống `std::priority_queue` của C++"
+          ],
+          "correctIndices": [
+            0,
+            1,
+            2
+          ],
+          "explanationVi": "`heapq` của Python là Min-Heap, trái ngược với `std::priority_queue` của C++; ba phát biểu đầu hoàn toàn chính xác.",
+          "points": 1
+        },
+        {
+          "id": "dsa-q3",
+          "domain": "DSA_DP",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Cho bài toán **House Robber** trên dãy nhà có giá trị `[3, 8, 2, 7, 1]` (không được lấy hai nhà kề nhau). Tổng giá trị lớn nhất có thể thu được là bao nhiêu?",
+          "numericAnswer": 15,
+          "numericTolerance": 0,
+          "explanationVi": "Chọn nhà `8` (chỉ số 1) và nhà `7` (chỉ số 3): $8 + 7 = 15$ (tốt hơn $3 + 2 + 1 = 6$ hoặc $3 + 7 = 10$).",
+          "points": 1
+        },
+        {
+          "id": "dsa-q4",
+          "domain": "DSA_SLIDING_WINDOW",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Cho mảng có cả số âm và số dương `[2, -3, 4, -1, 2]`. Muốn đếm số đoạn con liên tiếp có tổng bằng `K = 3` trong $O(N)$, nên dùng kỹ thuật nào?",
+          "optionsVi": [
+            "Prefix Sum kết hợp Hash Map (`prefix_counts = {0: 1}`)",
+            "Sliding Window hai con trỏ thu hẹp khi `sum > K`",
+            "Binary Search trực tiếp trên mảng chưa sắp xếp",
+            "Sắp xếp lại mảng rồi dùng Two Pointers"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Khi có số âm, tổng đoạn con không còn đơn điệu theo độ dài nên Sliding Window sai; bắt buộc dùng Prefix Sum + Hash Map.",
+          "points": 1
+        },
+        {
+          "id": "dsa-q5",
+          "domain": "DSA_DIJKSTRA_RUBRIC",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Tự giải thích ngắn bằng tiếng Việt: Vì sao khi cài Dijkstra bằng `heapq` trong Python cần kiểm tra dòng `if d > dist[u]: continue`, và điều kiện nào của trọng số cạnh khiến Dijkstra bị sai?",
+          "rubricChecklistVi": [
+            "Giải thích `heapq` không hỗ trợ `decrease_key` nên có thể chứa các bản ghi cũ lỗi thời với khoảng cách `d > dist[u]` cần bỏ qua",
+            "Nêu rõ Dijkstra giả định mọi cạnh không âm (`w >= 0`); khi có cạnh trọng số âm Dijkstra có thể chọn nhầm đường không tối ưu"
+          ],
+          "explanationVi": "Hiểu sâu bất biến của `heapq` và điều kiện đúng đắn của Dijkstra.",
+          "points": 1
+        },
+        {
+          "id": "dsa-q6",
+          "domain": "DSA_CODE_DEBUG",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Sửa hàm `max_profit_window(prices)` (Python thuần) tìm lợi nhuận lớn nhất khi mua 1 ngày và bán ở 1 ngày sau đó (`O(N)`): code hiện tại khởi tạo `min_price = 0` khiến mọi giá cổ phiếu dương đều không cập nhật được `min_price`!",
+          "starterCode": "def max_profit_window(prices: list[int]) -> int:\n    min_price = 0\n    best = 0\n    for p in prices:\n        if p < min_price:\n            min_price = p\n        else:\n            best = max(best, p - min_price)\n    return best\n",
+          "referenceSolution": "def max_profit_window(prices: list[int]) -> int:\n    min_price = float('inf')\n    best = 0\n    for p in prices:\n        if p < min_price:\n            min_price = p\n        else:\n            best = max(best, p - min_price)\n    return int(best)\n",
+          "testCases": [
+            {
+              "id": "dsa-c1",
+              "nameVi": "[7, 2, 5, 1, 6, 4] -> mua 1 bán 6 lãi 5 (chỉ có [7] -> 0)",
+              "visibility": "VISIBLE",
+              "testCode": "assert max_profit_window([7, 2, 5, 1, 6, 4]) == 5"
+            },
+            {
+              "id": "dsa-c2",
+              "nameVi": "Giá tăng dần từ 2 [2, 5, 10] -> lãi 8 (không phải 10!) và mảng giảm [9, 5, 1] -> 0",
+              "visibility": "HIDDEN",
+              "testCode": "assert max_profit_window([2, 5, 10]) == 8 and max_profit_window([9, 5, 1]) == 0 and max_profit_window([]) == 0"
+            }
+          ],
+          "explanationVi": "Khởi tạo `min_price = float('inf')` để phần tử đầu tiên (ví dụ `2`) luôn trở thành mức giá thấp nhất ban đầu.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "assess-eng-mastery",
+      "phaseId": "track-b",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Track B: Tiếng Anh kỹ thuật cho AI",
+      "titleEn": "Track B Technical English Assessment",
+      "descriptionVi": "Kiểm tra cổng Track B (Exam Mode, đạt >= 80%): Đọc Traceback từ dưới lên, API Signature (`view vs copy`, `/`, `*`), Toán & Optimization tiếng Anh, Scikit-learn leakage docs, PyTorch errors, và Paper Abstract / Interview Pitch.",
+      "estMinutes": 30,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "questions": [
+        {
+          "id": "eng-q1",
+          "domain": "ENG_PYTORCH_ERROR",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Thông báo lỗi PyTorch tiếng Anh: `RuntimeError: Given groups=1, weight of size [16, 3, 3, 3], expected input[8, 128, 128, 3] to have 3 channels, but got 128 channels instead`. Nguyên nhân trực tiếp là gì?",
+          "optionsVi": [
+            "Batch ảnh đầu vào có chiều cao không chia hết cho 16 nên tầng Conv2d báo lệch số kênh",
+            "Tệp trọng số mô hình được nạp mà không truyền tham số an toàn `weights_only=True` vào hàm",
+            "GPU RTX 4060 đã cạn bộ nhớ VRAM 8GB nên PyTorch tự động cắt bớt trục kênh xuống còn 3",
+            "Tensor ở bố cục `(B, H, W, C)`, cần gọi `.permute(0, 3, 1, 2)` sang `(B, C, H, W)`"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "`Conv2d` kỳ vọng kênh màu ở trục 1 (`(B, 3, H, W)`); `[8, 128, 128, 3]` là dạng NHWC.",
+          "points": 1
+        },
+        {
+          "id": "eng-q2",
+          "domain": "ENG_DOCS_VOCAB",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các cách hiểu ĐÚNG về thuật ngữ trong tài liệu Python / NumPy / PyTorch / GitHub:",
+          "optionsVi": [
+            "Cụm `'Sort the list in place'` nghĩa là sửa trực tiếp mảng gốc và thường trả về `None`",
+            "`Returns a view` trong NumPy nghĩa là mảng trả về chia sẻ chung buffer bộ nhớ với mảng gốc",
+            "`weights_only=True` trong `torch.load` ngăn thực thi mã độc pickle khi tải tệp trọng số",
+            "`Breaking change` trong Changelog nghĩa là thay đổi nhỏ hoàn toàn tương thích ngược với code cũ"
+          ],
+          "correctIndices": [
+            0,
+            1,
+            2
+          ],
+          "explanationVi": "`Breaking change` là thay đổi làm gãy khả năng tương thích ngược với mã cũ; 3 mục đầu hoàn toàn chính xác.",
+          "points": 1
+        },
+        {
+          "id": "eng-q3",
+          "domain": "ENG_MATH_NOTATION",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Câu `'Compute the gradient of the cross-entropy loss with respect to the projection matrix W, given input batch X'` mô tả phép toán nào?",
+          "optionsVi": [
+            "Đạo hàm của ma trận trọng số theo đầu vào $\\nabla_X W$",
+            "Đạo hàm $\\nabla_W \\mathcal{L}_{\\text{CE}}$ khi biết batch $X$",
+            "Xác suất có điều kiện $P(W \\mid \\text{CE})$ của trọng số",
+            "Tích phân bất định của ma trận $W$ theo hàm mất mát"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "`gradient of A with respect to W` = $\\nabla_W A$; `given X` = với đầu vào $X$ đã biết.",
+          "points": 1
+        },
+        {
+          "id": "eng-q4",
+          "domain": "ENG_TRACEBACK_FRAME",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Một traceback có 5 khung theo thứ tự từ trên xuống: Frame 1 (`main.py`), Frame 2 (`pipeline.py`), Frame 3 (`trainer.py`), Frame 4 (`.venv/lib/site-packages/torch/nn/linear.py`), Frame 5 (`.venv/lib/site-packages/torch/nn/functional.py`), kết thúc ở dòng 6 là `RuntimeError`. Khung hàm số mấy (1..5) là khung gần lỗi nhất thuộc mã nguồn dự án của bạn?",
+          "numericAnswer": 3,
+          "numericTolerance": 0,
+          "explanationVi": "Đọc từ dưới lên bỏ qua Frame 5 và Frame 4 (thuộc `site-packages/torch`), khung đầu tiên thuộc code dự án là **Frame 3** (`trainer.py`).",
+          "points": 1
+        },
+        {
+          "id": "eng-q5",
+          "domain": "ENG_ABSTRACT_INTERVIEW",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Viết bằng tiếng Anh 2–3 câu ngắn tóm tắt một bài học kỹ thuật hoặc đánh đổi phần cứng từ dự án của bạn theo mẫu `Problem/Constraint -> Action -> Quantified Result`.",
+          "rubricChecklistVi": [
+            "Có ít nhất 1 ràng buộc hoặc vấn đề cụ thể bằng tiếng Anh rõ ràng (như `8GB VRAM`, `data leakage`, `p95 latency`)",
+            "Có hành động kỹ thuật chủ động và kết quả/đánh đổi định lượng bằng tiếng Anh chuẩn xác"
+          ],
+          "explanationVi": "Rèn kỹ năng giao tiếp phỏng vấn ngắn gọn, trung thực bằng tiếng Anh kỹ thuật.",
+          "points": 1
+        },
+        {
+          "id": "eng-q6",
+          "domain": "ENG_CODE_DEBUG",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Sửa hàm `extract_error_summary(tb_text)` (Python thuần): hàm hiện đang lấy nhầm dòng đầu (`'Traceback (most recent call last):'`) thay vì dòng Exception ở cuối cùng và không bỏ qua các dòng trống ở cuối.",
+          "starterCode": "def extract_error_summary(tb_text: str) -> str:\n    lines = tb_text.splitlines()\n    return lines[0].strip()\n",
+          "referenceSolution": "def extract_error_summary(tb_text: str) -> str:\n    lines = [ln.strip() for ln in tb_text.splitlines() if ln.strip()]\n    return lines[-1] if lines else ''\n",
+          "testCases": [
+            {
+              "id": "eng-c1",
+              "nameVi": "Trả về dòng Exception cuối cùng dù có dòng trống ở cuối",
+              "visibility": "VISIBLE",
+              "testCode": "tb = 'Traceback (most recent call last):\\n  File \"a.py\", line 2\\nValueError: bad shape\\n\\n'\nassert extract_error_summary(tb) == 'ValueError: bad shape'"
+            },
+            {
+              "id": "eng-c2",
+              "nameVi": "Chuỗi rỗng trả về ''",
+              "visibility": "HIDDEN",
+              "testCode": "assert extract_error_summary('   \\n  ') == ''"
+            }
+          ],
+          "explanationVi": "Lọc các dòng không rỗng sau `.strip()` rồi lấy phần tử cuối `lines[-1]` theo quy tắc Bottom-Up.",
+          "points": 1
+        }
+      ]
+    }
+  ]
+}

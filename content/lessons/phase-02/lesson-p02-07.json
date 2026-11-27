@@ -1,0 +1,81 @@
+{
+  "id": "lesson-p02-07",
+  "phaseId": "phase-02",
+  "moduleId": "mod-p02-data-stack",
+  "titleVi": "Trực quan hóa dữ liệu & Loss Curve với Matplotlib",
+  "titleEn": "Matplotlib Visualization",
+  "estMinutes": 35,
+  "skillIds": [
+    "skill-data-numpy-pandas"
+  ],
+  "prerequisites": [
+    "lesson-p02-05"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [
+    "matplotlib",
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Phân biệt giao diện hướng đối tượng chuẩn (`fig, ax = plt.subplots()`) với API trạng thái toàn cục `plt.plot()`.",
+    "Vẽ và đọc chính xác biểu đồ **Train vs Validation Loss Curve** để phát hiện Underfitting, Overfitting và Divergence.",
+    "Đặt đầy đủ tiêu đề, nhãn trục (`xlabel`, `ylabel`), `legend()` và lưu ảnh nét bằng `fig.savefig(..., dpi=150)` mà không treo tiến trình headless.",
+    "Biết sử dụng `plt.close(fig)` để tránh rò rỉ bộ nhớ 16GB RAM khi vẽ nhiều biểu đồ trong vòng lặp đánh giá."
+  ],
+  "whyItMattersVi": "Một con số Accuracy cuối cùng không nói lên mô hình đang học ổn hay đang quá khớp từ epoch 4. Biểu đồ `train_loss` vs `val_loss` là kính chiếu hậu giúp bạn chẩn đoán đúng bệnh của mô hình ML/PyTorch.",
+  "careerRelevanceVi": "Báo cáo thực nghiệm tại NVIDIA / FPT AI luôn yêu cầu biểu đồ training curve, confusion matrix và error histogram rõ nhãn, tái lập được.",
+  "quickRecallVi": "Giống việc in bảng giá trị từng bước ở C++, vẽ đồ thị biến thiên loss và validation metric theo epoch giúp nhìn ra ngay xu hướng hội tụ hay phân kỳ.",
+  "everydayAnalogyVi": "Đọc loss cuối cùng giống chỉ nhìn cân nặng cuối tháng; nhìn biểu đồ Train vs Val Loss giống theo dõi biểu đồ nhịp tim suốt buổi chạy để biết phút nào bắt đầu kiệt sức (overfit).",
+  "technicalDefinitionVi": "**Figure/Axes OO API & Loss Curve Diagnostics**: Khi `train_loss` giảm sâu nhưng `val_loss` quay đầu đi lên theo epoch (`val_loss - train_loss` tăng lớn), mô hình rơi vào **Overfitting**; khi cả hai đều đứng yên ở mức cao là **Underfitting**; khi loss tăng vọt hoặc thành `NaN` là **Divergence**.",
+  "stepByStepExplanationMarkdownVi": "### 1. Mẫu code Matplotlib an toàn trên Windows 11 (Headless / Script)\n\n```python\nimport matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(6, 4))\nax.plot(epochs, train_losses, label=\"Train Loss\")\nax.plot(epochs, val_losses, label=\"Validation Loss\")\nax.set_xlabel(\"Epoch\")\nax.set_ylabel(\"Loss\")\nax.set_title(\"Theo dõi Train vs Val Loss\")\nax.legend()\nfig.savefig(\"runs/loss_curve.png\", dpi=150, bbox_inches=\"tight\")\nplt.close(fig)\n```\n\n### 2. Chẩn đoán 3 tình huống kinh điển\n\n- **Hội tụ tốt**: Cả `train_loss` và `val_loss` giảm dần rồi tiệm cận sát nhau.\n- **Overfitting**: `train_loss` tiếp tục giảm còn `val_loss` tạo chữ U đi lên -> cần lưu checkpoint tại `argmin(val_loss)`.\n- **Treo cửa sổ `plt.show()`**: Trong script tự động, không gọi `plt.show()` vì sẽ chặn chương trình mãi mãi chờ đóng cửa sổ GUI!",
+  "workedExampleMarkdownVi": "Cho `train = [0.9, 0.5, 0.25, 0.08]` và `val = [0.95, 0.54, 0.36, 0.62]`: epoch tốt nhất để lưu checkpoint là epoch index `2` (epoch thứ 3, `val_loss = 0.36` thấp nhất trước khi val_loss bật tăng lên `0.62` do overfit).",
+  "runnableCodeExample": {
+    "titleVi": "Tự động phát hiện Overfitting và tìm Best Epoch từ Train/Val Loss",
+    "language": "python",
+    "code": "def diagnose_curves(train_losses: list[float], val_losses: list[float]) -> dict:\n    best_idx = min(range(len(val_losses)), key=lambda i: val_losses[i])\n    gap_final = val_losses[-1] - train_losses[-1]\n    overfitting = best_idx < len(val_losses) - 1 and val_losses[-1] > val_losses[best_idx] * 1.1\n    return {\n        \"best_epoch\": best_idx + 1,\n        \"best_val_loss\": val_losses[best_idx],\n        \"final_gap\": round(gap_final, 4),\n        \"overfitting_detected\": overfitting,\n    }\n\nprint(diagnose_curves([0.9, 0.5, 0.22, 0.05], [0.92, 0.55, 0.35, 0.58]))",
+    "lineExplanationsVi": [
+      "Dòng 2: Tìm chỉ số epoch có `val_loss` cực tiểu (`argmin`).",
+      "Dòng 4: Nếu sau mốc tốt nhất mà `val_loss` tăng > 10% trong khi `train_loss` vẫn giảm -> cảnh báo Overfitting."
+    ],
+    "expectedOutput": "{'best_epoch': 3, 'best_val_loss': 0.35, 'final_gap': 0.53, 'overfitting_detected': True}"
+  },
+  "commonMisconceptionsVi": [
+    "Gọi `plt.show()` trong script tự động hoặc tạo hàng trăm figure mà quên `plt.close(fig)` làm tràn RAM.",
+    "Chọn checkpoint ở epoch cuối cùng thay vì epoch có `val_loss` / metric kiểm định tốt nhất."
+  ],
+  "commonErrorsVi": [
+    "`UserWarning: Matplotlib is currently using agg, which is a non-GUI backend` (bình thường và tốt cho server/CLI: dùng `fig.savefig()`).",
+    "Vẽ `train` và `val` khác độ dài trục X gây `ValueError: x and y must have same first dimension`."
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm tra `len(epochs) == len(train_losses) == len(val_losses)` và in `best_epoch = np.argmin(val_losses) + 1` cùng với đồ thị.",
+  "guidedPracticeExerciseId": "ex-p02-07-loss-trend",
+  "independentPracticeExerciseIds": [
+    "ex-p02-07-early-stop-check"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p02-07-1",
+      "questionVi": "Khi nhìn biểu đồ thấy `train_loss` giảm liên tục về `0.03` còn `val_loss` giảm đến epoch 4 (`0.28`) rồi tăng lên `0.55` ở epoch 8, điều gì đang xảy ra?",
+      "optionsVi": [
+        "Underfitting; cần huấn luyện thêm 50 epoch nữa",
+        "Overfitting từ sau epoch 4; cần giữ checkpoint tại epoch 4 và tăng điều chuẩn/dữ liệu",
+        "Learning rate quá nhỏ nên chưa bắt đầu học",
+        "Lỗi phần cứng GPU RTX 4060"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Khoảng cách `val_loss - train_loss` nới rộng và `val_loss` đi lên là dấu hiệu kinh điển của Overfitting."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt 100% test tại `ex-p02-07-loss-trend` và `ex-p02-07-early-stop-check`.",
+  "vocabularyKeys": [
+    "term-p02-loss-curve",
+    "term-overfitting"
+  ],
+  "sourceIds": [
+    "src-data-numpy-learn",
+    "src-data-kaggle-learn"
+  ],
+  "recommendedReviewActivityVi": "Vẽ 1 biểu đồ `fig, ax = plt.subplots()` lưu file PNG bằng `.venv` cục bộ và nhớ đóng bằng `plt.close(fig)`.",
+  "diagramMermaidOrSvgNote": "Train vs Validation loss curves showing underfitting, sweet-spot checkpoint, and overfitting."
+}

@@ -1,0 +1,93 @@
+{
+  "id": "lesson-p03-01",
+  "phaseId": "phase-03",
+  "moduleId": "mod-p03-linalg",
+  "titleVi": "Vector, Không gian đặc trưng & Ý nghĩa hình học",
+  "titleEn": "Vectors & Feature Spaces",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-math-linalg"
+  ],
+  "prerequisites": [
+    "assess-p02-mastery"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Chuyển đổi trực giác mũi tên hình học sang vector đặc trưng $\\mathbf{x} \\in \\mathbb{R}^d$ trong NumPy `ndarray`.",
+    "Thực hiện đúng phép cộng vector, nhân vô hướng và kiểm tra shape `(d,)` vs `(d, 1)` để tránh bẫy broadcasting.",
+    "Liên hệ tọa độ vector với biểu diễn pixel ảnh và embedding trong học máy."
+  ],
+  "whyItMattersVi": "Mọi đầu vào của AI — từ ảnh RGB, bảng dữ liệu sinh viên đến vector embedding văn bản — đều là các điểm trong không gian vector. Nếu nhầm shape `(3,)` với `(3, 1)` ở NumPy, phép cộng vector sẽ âm thầm phát sinh ma trận $3\\times 3$ sai hoàn toàn về mặt toán học.",
+  "careerRelevanceVi": "Các bài toán Visual Search tại FPT AI hay biểu diễn đặc trưng ảnh tại NVIDIA đều thao tác trực tiếp trên không gian vector $\\mathbb{R}^d$ (thường $d = 512$ hoặc $768$).",
+  "quickRecallVi": "Trong C++, một điểm 3D có thể lưu bằng `std::array<double, 3> x = {1.0, 2.0, 3.0};` và phải viết vòng `for` để cộng hai vector. NumPy thực hiện việc này trong một biểu thức vector hóa `u + v`.",
+  "everydayAnalogyVi": "Vector giống một toa thuốc gồm các chỉ số cố định `[Nhịp tim, Huyết áp, Nhiệt độ]`: hai bệnh nhân có các chỉ số gần nhau sẽ nằm gần nhau như hai điểm láng giềng trên bản đồ 3D.",
+  "technicalDefinitionVi": "**Vector & Feature Space (Không gian đặc trưng)**: Một vector $\\mathbf{x} = [x_1, x_2, \\dots, x_d]^T \\in \\mathbb{R}^d$ vừa biểu diễn độ dời hình học từ gốc tọa độ, vừa biểu diễn một mẫu dữ liệu gồm $d$ đặc trưng số. Tổ hợp tuyến tính của hai vector là $\\alpha\\mathbf{u} + \\beta\\mathbf{v}$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Trực giác hình học & Không gian đặc trưng\n- Ở 2D, vector $\\mathbf{v} = [3, 2]^T$ nghĩa là đi sang phải 3 bước, đi lên 2 bước.\n- Trong AI, một mẫu ảnh nhỏ $2\\times 2$ xám có 4 pixel trở thành một vector trong $\\mathbb{R}^4$.\n\n### 2. Phép toán cơ bản & Tính chất\n$$\\mathbf{u} + \\mathbf{v} = [u_1 + v_1, \\dots, u_d + v_d]^T, \\quad c\\mathbf{u} = [cu_1, \\dots, cu_d]^T$$\n- Hai vector chỉ cộng/trừ được khi có **cùng số chiều $d$**.\n\n### 3. Bẫy shape `(d,)` vs `(d, 1)` trong NumPy\nTrong NumPy, `a = np.array([1.0, 2.0, 3.0])` có `shape == (3,)` (vector 1D), còn `b = a.reshape(3, 1)` có `shape == (3, 1)` (ma trận cột 2D). Cộng `a + b` kích hoạt **broadcasting** tạo ra ma trận $(3, 3)$ thay vì vector $(3,)$!",
+  "workedExampleMarkdownVi": "Cho hai vector đặc trưng của hai ảnh: $\\mathbf{u} = [2, 1, -1]$, $\\mathbf{v} = [1, 3, 2]$.\n\nTính tổ hợp tuyến tính $\\mathbf{z} = 0.5\\mathbf{u} + 2\\mathbf{v}$ bằng tay:\n1. $0.5\\mathbf{u} = [1.0, 0.5, -0.5]$\n2. $2\\mathbf{v} = [2.0, 6.0, 4.0]$\n3. $\\mathbf{z} = [1.0+2.0, 0.5+6.0, -0.5+4.0] = [3.0, 6.5, 3.5]$.",
+  "runnableCodeExample": {
+    "titleVi": "Phép toán Vector đặc trưng & Kiểm tra shape NumPy",
+    "language": "python",
+    "code": "import numpy as np\n\nu = np.array([2.0, 1.0, -1.0])\nv = np.array([1.0, 3.0, 2.0])\nz = 0.5 * u + 2.0 * v\nprint('z:', z, '| shape:', z.shape)\n\n# Minh họa bẫy broadcasting (3,) + (3, 1)\ncol = v.reshape(3, 1)\ntrap = u + col\nprint('trap shape (broadcasting):', trap.shape)",
+    "lineExplanationsVi": [
+      "Dòng 3–5: Tính tổ hợp tuyến tính $0.5\\mathbf{u} + 2\\mathbf{v}$ trực tiếp không cần vòng lặp.",
+      "Dòng 6: In giá trị `[3.  6.5 3.5]` và xác nhận `shape == (3,)`.",
+      "Dòng 9–11: Ép `col` thành `(3, 1)` rồi cộng `u` để thấy NumPy tự mở rộng thành `(3, 3)` — lỗi hay gặp khi quên `assert u.shape == v.shape`."
+    ],
+    "expectedOutput": "z: [3.  6.5 3.5] | shape: (3,)\ntrap shape (broadcasting): (3, 3)"
+  },
+  "commonMisconceptionsVi": [
+    "Nhầm lẫn vector 1D `(3,)` với vector cột 2D `(3, 1)` dẫn đến lỗi broadcasting ra ma trận `(3, 3)`.",
+    "Tưởng rằng các chiều trong vector đặc trưng bắt buộc phải có cùng đơn vị vật lý (thực tế chiều 1 có thể là diện tích $m^2$, chiều 2 là số phòng — nên về sau cần chuẩn hóa)."
+  ],
+  "commonErrorsVi": [
+    "`ValueError: operands could not be broadcast together with shapes (3,) (4,)` khi hai vector khác số chiều.",
+    "Quên kiểm tra `shape` trước khi cộng hai mảng trả về từ các bước tiền xử lý khác nhau."
+  ],
+  "debuggingInstructionsVi": "Luôn in `print(arr.shape, arr.dtype)` trước các phép cộng vector hoặc viết `assert u.ndim == 1 and u.shape == v.shape` trong hàm tính toán.",
+  "guidedPracticeExerciseId": "ex-p03-01-predict-shape",
+  "independentPracticeExerciseIds": [
+    "ex-p03-01-linear-combo"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p03-01-1",
+      "questionVi": "Cho `u = np.array([1, 2, 3])` (shape `(3,)`) và `v = np.array([[10], [20], [30]])` (shape `(3, 1)`). `u + v` có shape gì?",
+      "optionsVi": [
+        "`(3,)`",
+        "`(3, 1)`",
+        "Báo lỗi `ValueError`",
+        "`(3, 3)`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Broadcasting căn phải: `(1, 3)` và `(3, 1)` giãn thành `(3, 3)`."
+    },
+    {
+      "id": "qc-p03-01-2",
+      "questionVi": "Trong một hệ thống phân loại ảnh xám $28 \\times 28$ được duỗi phẳng (flatten), mỗi ảnh là một điểm nằm trong không gian nào?",
+      "optionsVi": [
+        "$\\mathbb{R}^{784}$",
+        "$\\mathbb{R}^{28}$ (chỉ tính chiều rộng ảnh)",
+        "$\\mathbb{R}^{56}$ (cộng hai cạnh $28 + 28$)",
+        "$\\mathbb{R}^{2}$ (chỉ lưu kích thước ma trận)"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "$28 \\times 28 = 784$ pixel, mỗi pixel là một tọa độ nên vector nằm trong $\\mathbb{R}^{784}$."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt cả 2 bài tập dự đoán shape (`ex-p03-01-predict-shape`) và viết hàm tổ hợp tuyến tính (`ex-p03-01-linear-combo`).",
+  "vocabularyKeys": [
+    "term-vectorization",
+    "term-p03-feature-vector"
+  ],
+  "sourceIds": [
+    "src-data-numpy-learn",
+    "src-math-mml-book",
+    "src-math-3blue1brown"
+  ],
+  "recommendedReviewActivityVi": "Mở `/labs/lab-01-vector-cosine` (nếu có) hoặc tự thử cộng 2 vector 2D trên giấy rồi đối chiếu bằng NumPy.",
+  "diagramMermaidOrSvgNote": "Sơ đồ mũi tên 2D cộng theo quy tắc hình bình hành -> chuyển sang mảng 1D `(d,)` biểu diễn mẫu dữ liệu."
+}

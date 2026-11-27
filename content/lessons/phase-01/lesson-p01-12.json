@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p01-12",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-oop-debug",
+  "titleVi": "Ngoại lệ (try/except/finally) & Xử lý lỗi an toàn",
+  "titleEn": "Exceptions & Error Handling",
+  "estMinutes": 35,
+  "skillIds": [
+    "skill-py-debug-test"
+  ],
+  "prerequisites": [
+    "lesson-p01-09"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Áp dụng cấu trúc `try / except / else / finally` đúng mục đích cho từng nhánh.",
+    "Chỉ bắt đúng loại ngoại lệ dự kiến (`ValueError`, `KeyError`, `ZeroDivisionError`), tuyệt đối tránh `except:` trần nuốt hết lỗi.",
+    "Chủ động phát ngoại lệ `raise ValueError(...)` sớm (fail-fast) khi nhận siêu tham số sai miền như `lr <= 0`.",
+    "Hiểu triết lý EAFP của Python so với kiểm tra trước LBYL trong C."
+  ],
+  "whyItMattersVi": "Pipeline huấn luyện AI xử lý hàng ngàn ảnh hỏng hoặc chuỗi cấu hình lỗi từ người dùng. Dùng `except:` trần che giấu bug biến lỗi thành kết quả sai im lặng; ngược lại, ném `ValueError` rõ ràng giúp phát hiện sai sót ngay ở dòng đầu tiên.",
+  "careerRelevanceVi": "FPT AI / FastAPI engineering đặt nặng khả năng kiểm tra đầu vào an toàn và xử lý ngoại lệ không che giấu lỗi hệ thống.",
+  "quickRecallVi": "Trong C++, `try { ... } catch (const std::exception& e)` thường chỉ dùng ở phần hiếm gặp, còn nhiều hàm trả về mã lỗi `-1`. Trong Python, ném ngoại lệ là cơ chế chính thống.",
+  "everydayAnalogyVi": "Bắt đúng loại `ValueError` giống đặt lưới hứng đúng quả bóng hỏng trên dây chuyền phân loại; còn viết `except:` trần chẳng khác nào nhắm mắt ném mọi trục trặc (kể cả mất điện hay cháy dây) vào sọt rác không ai hay biết.",
+  "technicalDefinitionVi": "**Exception Handling & Fail-Fast Validation**: Khối `try` chạy mã có rủi ro; `except ErrorType as err` chỉ chạy khi khớp lỗi đó; `else` chạy khi `try` KHÔNG có lỗi; `finally` luôn chạy mọi lúc (kể cả khi `return` hoặc lỗi xảy ra). Lệnh `raise` chủ động báo lỗi có ngữ cảnh.",
+  "stepByStepExplanationMarkdownVi": "### 1. Vai trò từng nhánh `try / except / else / finally`\n\n1. `try`: chỉ bọc đoạn code nhỏ dễ phát sinh lỗi (ví dụ `int(raw)`).\n2. `except ValueError as exc`: bắt đúng lỗi dữ liệu.\n3. `else`: chạy tiếp phần tính toán khi chuyển đổi thành công.\n4. `finally`: đóng tài nguyên hoặc ghi nhận kết thúc.\n\n### 2. Chống mẫu xấu `except:` / `except Exception: pass`\n\nBắt mọi ngoại lệ rồi bỏ qua (`pass`) thậm chí bắt nhầm `KeyboardInterrupt` hoặc che giấu `NameError` đánh máy sai tên biến!",
+  "workedExampleMarkdownVi": "Hàm `parse_positive_int(raw)`: cố `val = int(raw.strip())` trong `try`, nếu `ValueError` trả về `None`; trong `else`, kiểm tra `if val <= 0: raise ValueError(\"Phải là số dương\")`.",
+  "runnableCodeExample": {
+    "titleVi": "Xử lý ngoại lệ có chọn lọc và chủ động raise ValueError",
+    "language": "python",
+    "code": "def parse_epochs(raw: str) -> int:\n    try:\n        val = int(raw.strip())\n    except ValueError as exc:\n        raise ValueError(f\"Số epoch không hợp lệ: {raw!r}\") from exc\n    if val <= 0:\n        raise ValueError(f\"Số epoch phải > 0, nhận {val}\")\n    return val\n\nfor sample in [\"10\", \"0\", \"abc\"]:\n    try:\n        print(sample, \"->\", parse_epochs(sample))\n    except ValueError as err:\n        print(sample, \"bị từ chối ->\", err)",
+    "lineExplanationsVi": [
+      "Dòng 2–5: Bắt riêng `ValueError` khi ép `int()` và ném lại thông báo tiếng Việt kèm nguyên nhân gốc (`from exc`).",
+      "Dòng 6–7: Fail-fast khi `val <= 0`."
+    ],
+    "expectedOutput": "10 -> 10\n0 bị từ chối -> Số epoch phải > 0, nhận 0\nabc bị từ chối -> Số epoch không hợp lệ: 'abc'"
+  },
+  "commonMisconceptionsVi": [
+    "Viết `try: ... except: return None` bao trùm 50 dòng code — khi viết sai tên biến (`NameError`), hàm trả về `None` khiến debug cực khổ.",
+    "Quên `finally` vẫn chạy ngay cả khi bên trong `try` đã gọi `return`."
+  ],
+  "commonErrorsVi": [
+    "Ghi đè ngoại lệ gốc bằng thông báo mới thiếu `from exc`.",
+    "Quên kiểm tra mẫu số `0` trước khi tính `Precision`/`Accuracy` gây `ZeroDivisionError`."
+  ],
+  "debuggingInstructionsVi": "Nếu chương trình chạy im lặng nhưng ra kết quả `None` bất thường, tìm ngay mọi khối `except` trong code xem có chỗ nào đang nuốt lỗi mà không in hoặc raise lại không.",
+  "guidedPracticeExerciseId": "ex-p01-12-safe-parse",
+  "independentPracticeExerciseIds": [
+    "ex-p01-12-custom-validation"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p01-12-1",
+      "questionVi": "Khối nào trong `try / except / else / finally` chỉ chạy khi phần `try` thực thi thành công hoàn toàn?",
+      "optionsVi": [
+        "`finally`",
+        "`except`",
+        "`else`",
+        "Không có khối nào"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Nhánh `else` chạy khi `try` không ném ngoại lệ; còn `finally` chạy trong mọi trường hợp."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt 100% test tại `ex-p01-12-safe-parse` và `ex-p01-12-custom-validation`.",
+  "vocabularyKeys": [
+    "term-p01-exception",
+    "term-traceback"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-cs50p"
+  ],
+  "recommendedReviewActivityVi": "Tự viết hàm `safe_divide(a, b)` trả `None` nếu `b == 0` và ném `TypeError` nếu nhận chuỗi.",
+  "diagramMermaidOrSvgNote": "try -> except / else -> finally control flow."
+}

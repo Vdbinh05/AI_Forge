@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p02-09",
+  "phaseId": "phase-02",
+  "moduleId": "mod-p02-data-stack",
+  "titleVi": "SQL cơ bản cho Dữ liệu & AI (SQLite)",
+  "titleEn": "SQL Basics for Data & AI",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-sql-api"
+  ],
+  "prerequisites": [
+    "lesson-p02-06"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "sqlite3"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Thiết kế truy vấn `SELECT`, `WHERE`, `ORDER BY`, `GROUP BY` và `LEFT JOIN` bằng thư viện chuẩn `sqlite3` ngay trong Python.",
+    "Hiểu sự khác biệt sống còn giữa `COUNT(*)` và `COUNT(col)` khi kết hợp `LEFT JOIN` để không đếm nhầm dòng NULL thành `1`.",
+    "Luôn dùng truy vấn tham số hóa (`?` kèm tuple `(val,)`) thay vì f-string để chặn triệt để lỗi SQL Injection và lỗi ký tự đặc biệt."
+  ],
+  "whyItMattersVi": "Metadata của hàng triệu ảnh, nhật ký thí nghiệm (experiment logs), hay bộ lọc trước trong Vector DB như Milvus đều dựa trên tư duy quan hệ SQL (`WHERE`, `JOIN`, `GROUP BY`). Nắm chắc SQLite giúp bạn tổ chức bộ dữ liệu nội bộ gọn gàng mà chưa cần cài PostgreSQL nặng nề.",
+  "careerRelevanceVi": "Hầu hết bài kiểm tra kỹ thuật Data/AI Engineering Intern đều yêu cầu viết thành thạo `LEFT JOIN` + `GROUP BY` và biết cách chống SQL Injection khi gọi từ Python.",
+  "quickRecallVi": "Khi đếm số ảnh của mỗi nhãn từ hai bảng `labels` và `images`, nếu dùng `INNER JOIN`, nhãn chưa có ảnh sẽ biến mất hoàn toàn; muốn giữ lại nhãn có `0` ảnh bắt buộc dùng `LEFT JOIN` + `COUNT(i.id)`.",
+  "everydayAnalogyVi": "Bảng `labels` giống danh sách lớp, bảng `images` giống danh sách bài tập đã nộp. `LEFT JOIN` đảm bảo sinh viên chưa nộp bài nào vẫn có tên trên bảng điểm với số bài `0`, thay vì bị xóa tên khỏi lớp.",
+  "technicalDefinitionVi": "**Parameterized SQLite Query & Relational Aggregation**: Trong Python `sqlite3`, truy vấn `conn.execute(sql, params)` truyền `params` dưới dạng tuple tách biệt khỏi câu lệnh SQL (engine SQLite tự escape kiểu dữ liệu). Phép `A LEFT JOIN B ON ...` giữ mọi hàng của `A`, điền `NULL` cho các cột của `B` nếu không khớp, do đó `COUNT(B.col)` bỏ qua `NULL` và trả về `0` chính xác.",
+  "stepByStepExplanationMarkdownVi": "### 1. Truy vấn tham số hóa (`?` placeholder)\n\n- **SAI (nguy hiểm)**: `f\"SELECT * FROM runs WHERE name = '{user_input}'\"` -> hỏng ngay nếu `user_input` chứa dấu `'` hoặc payload tấn công `' OR 1=1 --`.\n- **ĐÚNG**: `conn.execute(\"SELECT name FROM runs WHERE acc >= ?\", (min_acc,))`.\n- Lưu ý bẫy cú pháp Python: `(min_acc)` không phải tuple một phần tử mà chỉ là ngoặc nhóm toán học! Phải có dấu phẩy cuối: **`(min_acc,)`**.\n\n### 2. Kết bảng `LEFT JOIN` và gom nhóm `GROUP BY`\n\n1. `SELECT l.name, COUNT(i.id) AS total`: đếm trên cột khóa của bảng bên phải (`i.id`), **không dùng `COUNT(*)`** vì hàng có `NULL` bên phải vẫn bị `COUNT(*)` tính là `1`.\n2. `FROM labels l LEFT JOIN images i ON l.id = i.label_id`: giữ mọi nhãn từ `labels`.\n3. `GROUP BY l.id, l.name`: gom từng nhóm nhãn theo khóa chính.",
+  "workedExampleMarkdownVi": "Cho 2 nhãn `labels`: `(1, 'cat')`, `(2, 'dog')` và 2 ảnh đều gán `label_id = 1`:\n1. `LEFT JOIN` tạo ra 3 hàng tạm: `('cat', 10)`, `('cat', 11)`, `('dog', NULL)`.\n2. `GROUP BY l.id, l.name` gộp nhóm `'cat'` thành `COUNT(i.id) = 2` và nhóm `'dog'` thành `COUNT(NULL) = 0`.\n3. Kết quả thu được `{'cat': 2, 'dog': 0}` chính xác tuyệt đối.",
+  "runnableCodeExample": {
+    "titleVi": "Thực hành SQLite in-memory: tạo bảng, truy vấn tham số hóa và LEFT JOIN",
+    "language": "python",
+    "code": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE labels(id INTEGER PRIMARY KEY, name TEXT)\")\nconn.execute(\"CREATE TABLE images(id INTEGER PRIMARY KEY, label_id INTEGER, split TEXT)\")\nconn.executemany(\"INSERT INTO labels VALUES (?, ?)\", [(1, \"cat\"), (2, \"dog\"), (3, \"bird\")])\nconn.executemany(\n    \"INSERT INTO images VALUES (?, ?, ?)\",\n    [(101, 1, \"train\"), (102, 1, \"val\"), (103, 2, \"train\")],\n)\n\n# LEFT JOIN giữ lại cả 'bird' có 0 ảnh!\nquery = \"\"\"\nSELECT l.name, COUNT(i.id) AS cnt\nFROM labels l\nLEFT JOIN images i ON l.id = i.label_id AND i.split = ?\nGROUP BY l.id, l.name\nORDER BY l.id ASC\n\"\"\"\ntrain_counts = dict(conn.execute(query, (\"train\",)).fetchall())\nprint(\"So anh tap train theo nhan:\", train_counts)",
+    "lineExplanationsVi": [
+      "Dòng 3–9: Khởi tạo CSDL SQLite ngay trong RAM (`:memory:`) không cần tạo file rời, chèn bảng `labels` và `images` bằng `executemany`.",
+      "Dòng 14–16: Đặt điều kiện lọc `i.split = ?` ngay trong mệnh đề `ON` của `LEFT JOIN` (nếu đặt ở `WHERE`, nhãn `bird` hoặc `cat` có 0 ảnh train sẽ bị lọc mất!).",
+      "Dòng 19: Truyền tuple 1 phần tử `(\"train\",)` thay vì f-string."
+    ],
+    "expectedOutput": "So anh tap train theo nhan: {'cat': 1, 'dog': 1, 'bird': 0}"
+  },
+  "commonMisconceptionsVi": [
+    "Lầm tưởng `COUNT(*)` trong `LEFT JOIN` trả `0` khi không có dòng khớp bên phải (thực tế trả `1` vì hàng NULL vẫn tồn tại sau join!).",
+    "Đặt điều kiện lọc bảng bên phải (`i.split = 'train'`) vào `WHERE` thay vì `ON`, vô tình biến `LEFT JOIN` thành `INNER JOIN`.",
+    "Quên dấu phẩy trong tuple 1 phần tử `(val,)` khi gọi `conn.execute(sql, (val,))` dẫn đến `ProgrammingError: parameters are of unsupported type`."
+  ],
+  "commonErrorsVi": [
+    "`sqlite3.ProgrammingError`: truyền `(x)` thay vì `(x,)` cho tham số đơn.",
+    "`sqlite3.OperationalError: near ... syntax error` do nối chuỗi f-string chứa dấu nháy đơn hoặc thiếu khoảng trắng khi ghép SQL."
+  ],
+  "debuggingInstructionsVi": "Khi truy vấn `LEFT JOIN` ra thiếu dòng có giá trị `0`, hãy kiểm tra 2 điểm: (1) có lỡ dùng `COUNT(*)` thay cho `COUNT(b.id)` không? (2) có đặt điều kiện của bảng phải `b` trong `WHERE` thay vì trong `ON` không?",
+  "guidedPracticeExerciseId": "ex-p02-09-sqlite-query",
+  "independentPracticeExerciseIds": [
+    "ex-p02-09-sqlite-agg"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p02-09-1",
+      "questionVi": "Khi dùng `LEFT JOIN` giữa `labels` và `images` để đếm cả nhãn chưa có ảnh, biểu thức nào đúng?",
+      "optionsVi": [
+        "`COUNT(*)` vì nó luôn trả `0` khi bảng phải trống",
+        "`SUM(images.id)` để đếm số lượng dòng",
+        "Đổi sang `INNER JOIN` cho nhanh hơn",
+        "`COUNT(images.id)` vì `COUNT(col)` bỏ qua giá trị `NULL`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "`COUNT(images.id)` trả `0` khi không có dòng `images` khớp (`images.id` là `NULL`), còn `COUNT(*)` đếm cả dòng `NULL` thành `1`."
+    }
+  ],
+  "masteryGateRuleVi": "Pass 100% test ở `ex-p02-09-sqlite-query` và `ex-p02-09-sqlite-agg`.",
+  "vocabularyKeys": [
+    "term-p02-sqlite"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-tool-mit-missing"
+  ],
+  "recommendedReviewActivityVi": "Mở trình chạy Python thực nghiệm trên trình duyệt và thử di chuyển `AND i.split = ?` từ `ON` xuống `WHERE` để quan sát `'bird'` biến mất ra sao.",
+  "diagramMermaidOrSvgNote": "labels (A) LEFT JOIN images (B) ON A.id = B.label_id -> COUNT(B.id) giữ nhãn 0 ảnh."
+}

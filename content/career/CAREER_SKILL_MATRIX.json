@@ -170,7 +170,7 @@
           "why_it_matters": "Research interns run rigorous ablations, evaluate accuracy/robustness/scalability, and write clear technical docs and code reviews.",
           "skillIds": ["skill-research-methods", "skill-eng-technical"],
           "lessonIds": ["lesson-p11-01", "lesson-p11-03", "lesson-p11-04", "lesson-p11-05", "lesson-p11-06"],
-          "assessmentIds": ["assess-p11-mastery"],
+          "assessmentIds": ["assess-p11-mastery", "assess-eng-mastery"],
           "projectIds": ["proj-research-ext"],
           "portfolio_evidence": "University Research Extension proposal + ablation table + uncertainty/error analysis report.",
           "source_url": "https://jobs.nvidia.com/careers/job/893396530651",

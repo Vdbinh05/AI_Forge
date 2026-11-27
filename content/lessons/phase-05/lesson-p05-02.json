@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p05-02",
+  "phaseId": "phase-05",
+  "moduleId": "mod-p05-dl-core",
+  "titleVi": "Mạng nơ-ron đa tầng (MLP) & Hàm kích hoạt",
+  "titleEn": "Multilayer Perceptrons & Activations",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-dl-pytorch"
+  ],
+  "prerequisites": [
+    "lesson-p05-01"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Chứng minh được vì sao mạng nhiều tầng **không có hàm kích hoạt phi tuyến** chỉ tương đương một tầng tuyến tính duy nhất.",
+    "Hiểu công thức, đạo hàm và ưu/nhược điểm của **ReLU**, **LeakyReLU/GELU**, **Sigmoid** và **Softmax**.",
+    "Cài đặt tầng MLP 2 lớp thuần NumPy thực hiện phân loại phi tuyến (như bài toán XOR)."
+  ],
+  "whyItMattersVi": "MLP là cấu trúc khối cơ bản xuất hiện không chỉ ở mạng tabular mà còn ở mọi phần đầu phân loại (Classification Head) của CNN và khối FFN bên trong Transformer.",
+  "careerRelevanceVi": "Phỏng vấn Deep Learning thường hỏi: 'Tại sao cần ReLU?' và 'Hiện tượng Dying ReLU là gì, giải quyết bằng GELU/LeakyReLU ra sao?'",
+  "quickRecallVi": "Nhớ lại `lesson-p03-02` và `lesson-p04-03`: Một tầng Linear tính $X W + b$. Nếu nối hai tầng tuyến tính không có hàm kích hoạt ở giữa: $(X W_1) W_2 = X (W_1 W_2) = X W_{\\text{merged}}$ — vẫn chỉ vẽ được đường thẳng!",
+  "everydayAnalogyVi": "Các tầng tuyến tính chỉ biết xoay và kéo giãn tờ giấy phẳng; hàm kích hoạt phi tuyến (`ReLU`) giống nếp gấp tờ giấy cho phép mạng uốn cong ranh giới phân tách các điểm đan xen kiểu XOR.",
+  "technicalDefinitionVi": "**Multilayer Perceptron (MLP)**:\n$$\\mathbf{h} = \\phi(X W_1 + \\mathbf{b}_1), \\quad \\hat{\\mathbf{z}} = \\mathbf{h} W_2 + \\mathbf{b}_2$$\nvới $\\phi$ là hàm phi tuyến như $\\text{ReLU}(x) = \\max(0, x)$ hoặc $\\text{LeakyReLU}(x) = \\max(\\alpha x, x)$ ($\\alpha = 0.01$). Lưu ý không đặt ReLU ngay sau tầng đầu ra hồi quy hoặc logits nếu đầu ra cần giá trị âm.",
+  "stepByStepExplanationMarkdownVi": "### 1. Hiện tượng Sụp đổ Tuyến tính (Linear Collapse)\nKhông có $\\phi$, $2$ hay $100$ tầng tuyến tính liên tiếp vẫn không thể giải được bài toán XOR `(0,0)->0, (1,1)->0, (0,1)->1, (1,0)->1`.\n\n### 2. So sánh nhanh 3 hàm kích hoạt phổ biến\n- **ReLU**: nhanh, tránh bão hòa ở vùng dương ($x > 0$ có đạo hàm bằng `1`), nhưng nếu nhiều neuron bị kẹt $x < 0$ sẽ 'chết' (gradient $= 0$).\n- **LeakyReLU / GELU**: cho độ dốc nhỏ khác 0 ở phần âm (GELU mượt mà, chuẩn của ViT/LLM).\n- **Sigmoid/Tanh**: dùng ở cổng/xác suất nhị phân, dễ bão hòa làm triệt tiêu gradient nếu xếp nhiều tầng sâu.",
+  "workedExampleMarkdownVi": "Cho $\\mathbf{x} = [1.0, -2.0]$, $W_1 = [[1, -1], [1, 1]]$, $b_1 = [0, 0]$:\n1. Tiền kích hoạt: $z_1 = [1\\cdot 1 + (-2)\\cdot 1, 1\\cdot(-1) + (-2)\\cdot 1] = [-1.0, -3.0]$ -> nếu dùng ReLU cả 2 neuron tắt thành `[0, 0]`!\n2. Nếu $W_1$ cho $z_1 = [2.0, -1.5]$: $\\text{ReLU}(z_1) = [2.0, 0.0]$, còn $\\text{LeakyReLU}_{0.1}(z_1) = [2.0, -0.15]$.",
+  "runnableCodeExample": {
+    "titleVi": "Mạng MLP 2 lớp giải bài toán XOR bằng trọng số tường minh trong NumPy",
+    "language": "python",
+    "code": "import numpy as np\n\ndef relu(z: np.ndarray) -> np.ndarray:\n    return np.maximum(0.0, z)\n\nX = np.array([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])\nW1 = np.array([[1.0, 1.0], [1.0, 1.0]])\nb1 = np.array([0.0, -1.0])\nW2 = np.array([[1.0], [-2.0]])\nb2 = np.array([0.0])\n\nhidden = relu(X @ W1 + b1)\nout = (hidden @ W2 + b2).ravel()\nprint('Hidden:\\n', hidden)\nprint('XOR output:', out.tolist())",
+    "lineExplanationsVi": [
+      "Dòng 3–4: Hàm kích hoạt ReLU thuần NumPy `np.maximum(0.0, z)`.",
+      "Dòng 6–13: Trọng số 2 tầng cụ thể biến 4 điểm XOR (không tách tuyến tính được) thành `[0.0, 1.0, 1.0, 0.0]` chính xác tuyệt đối nhờ nếp gấp ReLU ở `hidden`."
+    ],
+    "expectedOutput": "Hidden:\n [[0. 0.]\n [1. 0.]\n [1. 0.]\n [2. 1.]]\nXOR output: [0.0, 1.0, 1.0, 0.0]"
+  },
+  "commonMisconceptionsVi": [
+    "Đặt ReLU sau tầng đầu ra cuối cùng của mạng hồi quy hoặc logits phân loại — làm toàn bộ giá trị âm bị cắt mất thành 0!",
+    "Nghĩ rằng thêm càng nhiều tầng Linear (không có ReLU) mạng càng học được hàm phi tuyến phức tạp hơn."
+  ],
+  "commonErrorsVi": [
+    "Dùng `max(0, z)` (hàm Python) trên mảng NumPy gây `ValueError: The truth value of an array...` thay vì `np.maximum(0.0, z)`.",
+    "Viết nhầm `np.max(0.0, z)` (tìm cực đại dọc theo trục 0) thay vì `np.maximum(0.0, z)` (so sánh từng phần tử)."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra tỷ lệ phần tử bằng 0 sau ReLU: nếu gần 100% đầu ra `hidden == 0`, có thể learning rate quá lớn đã đẩy bias xuống quá âm (Dying ReLU).",
+  "guidedPracticeExerciseId": "ex-p05-02-mcq-collapse",
+  "independentPracticeExerciseIds": [
+    "ex-p05-02-mlp-forward"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p05-02-1",
+      "questionVi": "Vì sao không nên dùng `np.max(0, z)` để cài ReLU trong NumPy?",
+      "optionsVi": [
+        "Hàm kích hoạt ReLU chỉ định nghĩa cho các mảng có toàn phần tử dương",
+        "`np.max` chỉ hoạt động trên GPU còn NumPy chạy thuần trên CPU chính",
+        "`np.max` nhận tham số thứ 2 là `axis`, cần dùng `np.maximum(0.0, z)`",
+        "`np.max` tự động ép kiểu đầu ra thành số nguyên mất hết phần thập phân"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "`np.maximum(0.0, z)` so sánh từng phần tử với `0.0`, còn `np.max` tìm giá trị lớn nhất theo trục."
+    }
+  ],
+  "masteryGateRuleVi": "Trả lời đúng bài tập Linear Collapse (`ex-p05-02-mcq-collapse`) và tự viết hàm `mlp_forward` bằng NumPy (`ex-p05-02-mlp-forward`).",
+  "vocabularyKeys": [
+    "term-p05-mlp-activation"
+  ],
+  "sourceIds": [
+    "src-dl-d2l",
+    "src-math-3blue1brown"
+  ],
+  "recommendedReviewActivityVi": "Mở `/labs/lab-07-nn-forward` để thử bật/tắt phi tuyến tính và quan sát sự thay đổi của không gian ẩn.",
+  "diagramMermaidOrSvgNote": "Luồng MLP 2 tầng: Input (B, d_in) -> Linear1 -> ReLU (gấp không gian) -> Linear2 -> Logits (B, C)."
+}

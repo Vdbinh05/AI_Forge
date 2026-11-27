@@ -1,15 +1,20 @@
-'use client';
-
-import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { VERTICAL_EXERCISES } from '@/lib/content/curriculum';
+import {
+  loadExerciseByIdServer,
+  loadExercisesForLessonServer,
+} from '@/lib/content/serverContent';
 import { ExerciseCard } from '@/components/ExerciseCard';
 
-export default function PracticeExerciseDetailPage() {
-  const params = useParams<{ exerciseId: string }>();
-  const exerciseId = params?.exerciseId ?? '';
-  const exercise = VERTICAL_EXERCISES.find((ex) => ex.id === exerciseId);
+export const dynamic = 'force-dynamic';
+
+export default async function PracticeExerciseDetailPage({
+  params,
+}: {
+  params: Promise<{ exerciseId: string }>;
+}) {
+  const { exerciseId } = await params;
+  const exercise = loadExerciseByIdServer(exerciseId);
 
   if (!exercise) {
     return (
@@ -23,18 +28,28 @@ export default function PracticeExerciseDetailPage() {
     );
   }
 
+  const siblingIds = loadExercisesForLessonServer(exercise.lessonId).map((ex) => ex.id);
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link href="/practice" className="text-xs font-medium no-underline hover:underline" style={{ color: 'var(--accent)' }}>
+        <Link
+          href="/practice"
+          className="text-xs font-medium no-underline hover:underline"
+          style={{ color: 'var(--accent)' }}
+        >
           ← Quay lại danh sách luyện tập
         </Link>
-        <Link href={`/learn/${exercise.lessonId}`} className="text-xs font-medium no-underline hover:underline" style={{ color: 'var(--accent)' }}>
+        <Link
+          href={`/learn/${exercise.lessonId}`}
+          className="text-xs font-medium no-underline hover:underline"
+          style={{ color: 'var(--accent)' }}
+        >
           Xem lại lý thuyết bài {exercise.lessonId} →
         </Link>
       </div>
 
-      <ExerciseCard exercise={exercise} />
+      <ExerciseCard exercise={exercise} lessonExerciseIds={siblingIds} />
     </div>
   );
 }

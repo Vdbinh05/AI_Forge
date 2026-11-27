@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p06-06",
+  "phaseId": "phase-06",
+  "moduleId": "mod-p06-cv-transfer",
+  "titleVi": "Kiến trúc CNN hiện đại: ResNet, MobileNet & ConvNeXt-Tiny",
+  "titleEn": "Modern CNN Architectures (ResNet, MobileNet, ConvNeXt-Tiny)",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-cv-cnn-transfer"
+  ],
+  "prerequisites": [
+    "lesson-p06-05"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch",
+    "torchvision"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Giải thích được kết nối tắt (**Residual Skip Connection** $y = F(x) + x$) của **ResNet** giải quyết vấn đề thoái hóa khi mạng sâu hơn.",
+    "Hiểu **Depthwise Separable Convolution** trong **MobileNetV3-Small** và thiết kế **ConvNeXt-Tiny** (kernel $7\\times 7$, LayerNorm, GELU).",
+    "So sánh chi phí tham số và VRAM của ResNet-18, MobileNetV3-Small và ConvNeXt-Tiny để chọn đúng backbone cho RTX 4060 8GB / thiết bị biên."
+  ],
+  "whyItMattersVi": "Sau khi đã tự tay dựng và shape-test `SmallCNN` ở `p06-05`, bạn mới đủ nền tảng hiểu vì sao các kiến trúc công nghiệp lại được thiết kế như vậy và chọn backbone phù hợp với ngân sách 8GB VRAM (tránh nạp nhầm ConvNeXt-Large hay ViT-Huge gây OOM!).",
+  "careerRelevanceVi": "FPT AI (nhúng mobile/edge dùng MobileNetV3), NVIDIA TAO (chọn backbone ResNet/ConvNeXt), và Qualcomm Research (hiệu năng mô hình gọn nhẹ trên NPU/edge).",
+  "quickRecallVi": "Nhớ lại `lesson-p06-05`: xếp chồng thêm nhiều khối Conv thẳng băng không phải lúc nào cũng học tốt hơn vì gradient suy giảm khi truyền qua hàng chục tầng.",
+  "everydayAnalogyVi": "ResNet giống xây cầu vượt nối thẳng từ tầng trước sang tầng sau: nhánh phụ $F(x)$ chỉ cần học phần 'chỉnh sửa nhỏ' (residual) cộng thêm vào tín hiệu gốc $x$, nên mạng 50 tầng không bao giờ học tệ hơn mạng 18 tầng!",
+  "technicalDefinitionVi": "**ResNet, MobileNet & ConvNeXt**:\n- **Residual Block**: $y = F(x) + x$ (nếu số kênh hoặc kích thước thay đổi ở nhánh $F$, dùng phép chiếu `1x1 Conv` có stride tương ứng ở nhánh tắt).\n- **MobileNet**: tách `Conv 3x3` ($C_{\\text{in}} \\cdot C_{\\text{out}} \\cdot 9$) thành `Depthwise Conv 3x3` ($C_{\\text{in}} \\cdot 9$) + `Pointwise 1x1` ($C_{\\text{in}} \\cdot C_{\\text{out}}$), giảm phép tính ~8–9 lần.\n- **ConvNeXt-Tiny**: kết hợp ý tưởng Transformer (LayerNorm, GELU, Inverted Bottleneck, kernel `7x7` depthwise) vào khung CNN thuần.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng chọn Backbone cho RTX 4060 8GB VRAM\n| Kiến trúc | Số tham số (ước lượng) | Thế mạnh | Gợi ý `batch_size` (224px, AMP) |\n|---|---|---|---|\n| `MobileNetV3-Small` | ~2.5M | Siêu nhẹ, độ trễ cực thấp (edge/mobile) | `32`–`64` |\n| `ResNet-18` | ~11.7M | Baseline ổn định, dễ debug nhất | `32` |\n| `ConvNeXt-Tiny` | ~28.6M | Độ chính xác rất cao, hiện đại | `16`–`32` |\n\n### 2. Thực hành cài đặt Residual Block tối thiểu\nKhi `in_ch == out_ch` và `stride == 1`, `return F.relu(self.branch(x) + x)`. Khi `in_ch != out_ch`, nhánh shortcut dùng `nn.Conv2d(in_ch, out_ch, 1, bias=False)` để cộng được hai tensor cùng shape!",
+  "workedExampleMarkdownVi": "So sánh số tham số cho lớp `C_in=64 -> C_out=128`, kernel `3x3` (không bias):\n- **Conv thường**: $64 \\times 128 \\times 9 = 73,728$ tham số.\n- **Depthwise Separable (MobileNet)**: Depthwise $(64 \\times 1 \\times 9 = 576)$ + Pointwise $(64 \\times 128 \\times 1 = 8,192) = 8,768$ tham số (**nhẹ hơn ~8.4 lần!**).",
+  "runnableCodeExample": {
+    "titleVi": "Viết Residual Block chuẩn & So sánh tham số ResNet-18 vs MobileNetV3-Small",
+    "language": "python",
+    "code": "import torch\nimport torch.nn as nn\nimport torchvision.models as models\n\nclass ResBlock(nn.Module):\n    def __init__(self, ch: int):\n        super().__init__()\n        self.f = nn.Sequential(\n            nn.Conv2d(ch, ch, 3, padding=1, bias=False), nn.BatchNorm2d(ch), nn.ReLU(),\n            nn.Conv2d(ch, ch, 3, padding=1, bias=False), nn.BatchNorm2d(ch),\n        )\n    def forward(self, x):\n        return torch.relu(self.f(x) + x)\n\nx = torch.randn(2, 16, 32, 32)\nprint('ResBlock out:', tuple(ResBlock(16)(x).shape))\nfor name, fn in [('MobileNetV3-Small', models.mobilenet_v3_small), ('ResNet-18', models.resnet18), ('ConvNeXt-Tiny', models.convnext_tiny)]:\n    m = fn(weights=None, num_classes=5)  # weights=None để kiểm tra offline; Transfer Learning dùng weights='DEFAULT'\n    n_m = sum(p.numel() for p in m.parameters()) / 1e6\n    print(f'{name:<18}: {n_m:.2f}M params')",
+    "lineExplanationsVi": [
+      "Dòng 5–13: Cài đặt trực tiếp một `ResBlock` với phép cộng `self.f(x) + x`.",
+      "Dòng 17–20: Khởi tạo 3 kiến trúc từ `torchvision.models` (`weights=None` để không tải file lớn lúc test offline) và đếm số triệu tham số thực tế."
+    ],
+    "expectedOutput": "ResBlock out: (2, 16, 32, 32)\nMobileNetV3-Small : 1.52M params\nResNet-18         : 11.18M params\nConvNeXt-Tiny     : 27.82M params"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng rằng ResNet nối (concatenate) các kênh lại (`torch.cat`) — thực ra ResNet **cộng từng phần tử** (`f(x) + x`), còn DenseNet mới dùng `cat`.",
+    "Nghĩ rằng `ConvNeXt-Tiny` chạy nhẹ như `MobileNet` — thực tế nó nặng gấp ~18 lần `MobileNetV3-Small` (27.82M vs 1.52M tham số)."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeError: The size of tensor a (32) must match the size of tensor b (16)` khi cộng `self.f(x) + x` ở block đổi số kênh/stride mà quên thêm tầng chiếu `1x1 Conv` vào nhánh tắt.",
+    "Tải `weights='DEFAULT'` trong môi trường offline không internet gây lỗi kết nối nếu chưa cache weights."
+  ],
+  "debuggingInstructionsVi": "Khi sửa nhánh residual có thay đổi số kênh hoặc `stride=2`, in cả `fx.shape` và `shortcut(x).shape` ngay trước dấu `+` để khẳng định khớp cả 4 chiều `(B, C, H, W)`.",
+  "guidedPracticeExerciseId": "ex-p06-06-mcq-arch",
+  "independentPracticeExerciseIds": [
+    "ex-p06-06-resblock-proj"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p06-06-1",
+      "questionVi": "Cơ chế chính giúp Depthwise Separable Convolution trong MobileNet tiết kiệm gấp ~8–9 lần số tham số và phép tính là gì?",
+      "optionsVi": [
+        "Tách lọc không gian từng kênh khỏi bước trộn liên kênh $1\\times 1$",
+        "Loại bỏ toàn bộ các hàm kích hoạt phi tuyến ReLU giữa các khối",
+        "Thay toàn bộ bằng tầng tích chập kích thước lớn $11\\times 11$",
+        "Chỉ giữ lại xử lý duy nhất trên ảnh mức xám một kênh đầu vào"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Thay vì nhân đồng thời $C_{\\text{in}} \\times C_{\\text{out}} \\times K^2$, tách làm 2 bước giảm xuống $C_{\\text{in}} K^2 + C_{\\text{in}} C_{\\text{out}}$."
+    }
+  ],
+  "masteryGateRuleVi": "Hiểu đúng thiết kế 3 kiến trúc (`ex-p06-06-mcq-arch`) và tự cài `ResBlockProjection` hỗ trợ đổi số kênh + stride (`ex-p06-06-resblock-proj`).",
+  "vocabularyKeys": [
+    "term-p06-residual-modern-cnn"
+  ],
+  "sourceIds": [
+    "src-cv-stanford-cs231n",
+    "src-dl-d2l",
+    "src-cv-torchvision-docs"
+  ],
+  "recommendedReviewActivityVi": "Ghi nhớ số triệu tham số thực tế: MobileNetV3-Small (~1.5M) < ResNet-18 (~11.2M) < ConvNeXt-Tiny (~27.8M).",
+  "diagramMermaidOrSvgNote": "ResBlock: x -> [Conv3x3->BN->ReLU->Conv3x3->BN] + (Identity hoặc 1x1 Proj) -> ReLU."
+}

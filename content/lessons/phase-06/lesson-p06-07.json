@@ -1,0 +1,82 @@
+{
+  "id": "lesson-p06-07",
+  "phaseId": "phase-06",
+  "moduleId": "mod-p06-cv-transfer",
+  "titleVi": "Transfer Learning & Fine-tuning trên GPU 8GB VRAM",
+  "titleEn": "Transfer Learning & Fine-Tuning",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-cv-cnn-transfer"
+  ],
+  "prerequisites": [
+    "lesson-p06-02",
+    "lesson-p06-06"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch",
+    "torchvision"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Thay thế chuẩn xác tầng phân loại đầu ra (`model.fc` ở ResNet, `model.classifier[-1]` ở MobileNet/ConvNeXt) cho số lớp bài toán mới.",
+    "Thực hiện quy trình Transfer Learning 2 giai đoạn: (1) đóng băng backbone train head (Linear Probe), (2) mở khóa top blocks với **Differential Learning Rate**.",
+    "Cấu hình nhóm tham số `AdamW` với LR thấp cho backbone và LR cao hơn cho head trong giới hạn **RTX 4060 8GB VRAM**."
+  ],
+  "whyItMattersVi": "Với tập dữ liệu vừa và nhỏ (vài trăm đến vài nghìn ảnh), train CNN từ đầu dễ overfit, trong khi fine-tuning toàn bộ backbone với LR lớn ngay lập tức sẽ phá hủy các bộ lọc đặc trưng đã học từ ImageNet!",
+  "careerRelevanceVi": "95% dự án phân loại ảnh công nghiệp tại FPT AI và NVIDIA TAO đều bắt đầu từ Transfer Learning với backbone tiền huấn luyện.",
+  "quickRecallVi": "Nhớ lại `lesson-p05-05` (AdamW param_groups) và `lesson-p06-06` (ResNet-18): bạn chỉ cần gán `requires_grad = False` để đóng băng phần thân, và truyền list `param_groups` khác nhau vào `AdamW`.",
+  "everydayAnalogyVi": "Transfer Learning giống tuyển một nhiếp ảnh gia lành nghề đã quen nhận diện ánh sáng, đường nét, hình khối (backbone ImageNet) và chỉ hướng dẫn nhanh trong 1 buổi cách phân biệt 5 loại lỗi bảng mạch mới (Classification Head).",
+  "technicalDefinitionVi": "**Two-Stage Transfer Learning**:\n1. **Feature Extraction (Linear Probe)**: Đặt `param.requires_grad = False` cho toàn bộ backbone; thay `model.fc = nn.Linear(in_f, num_classes)`; chỉ truyền tham số `requires_grad=True` vào optimizer.\n2. **Fine-Tuning**: Mở khóa một phần/toàn bộ backbone với **Differential LR** (`backbone_lr = 1e-4`, `head_lr = 1e-3`), kèm AMP `fp16` và `batch_size = 16..32`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Kiểm tra tên tầng đầu ra của từng họ TorchVision\n- **ResNet-18**: `in_f = m.fc.in_features`; `m.fc = nn.Linear(in_f, C)`.\n- **MobileNetV3 / ConvNeXt**: thuộc tính đầu ra là `m.classifier[-1]`!\n\n### 2. Chú ý `BatchNorm` khi đóng băng backbone\nNếu đóng băng toàn bộ backbone (`requires_grad=False`), khi truyền batch nhỏ hoặc đánh giá đặc trưng, nên chú ý trạng thái `BatchNorm` hoặc mở khóa cùng lúc ở giai đoạn 2 với LR nhỏ.",
+  "workedExampleMarkdownVi": "Thay đầu ra `ResNet-18` (512 chiều đặc trưng cuối) cho bài toán 4 lớp và đóng băng phần thân:\n- Trước thay thế: `11,689,512` tham số (1000 lớp).\n- Sau khi đóng băng thân và gán `fc = Linear(512, 4)`: chỉ còn `512 * 4 + 4 = 2,052` tham số trainable (chỉ **0.018%** tổng tham số -> siêu nhanh và khó overfit!).",
+  "runnableCodeExample": {
+    "titleVi": "Đóng băng Backbone ResNet-18, thay Head & Differential LR Param Groups",
+    "language": "python",
+    "code": "import torch\nimport torch.nn as nn\nimport torchvision.models as models\n\n# Dùng weights=None để test nhanh offline; thực tế dùng ResNet18_Weights.DEFAULT\nmodel = models.resnet18(weights=None)\nfor p in model.parameters():\n    p.requires_grad = False\n\nin_f = model.fc.in_features\nmodel.fc = nn.Linear(in_f, 4)\ntrainable_stage1 = sum(p.numel() for p in model.parameters() if p.requires_grad)\nprint('Stage 1 trainable params:', trainable_stage1)\n\n# Stage 2: Mở khóa layer4 với differential LR\nfor p in model.layer4.parameters():\n    p.requires_grad = True\nopt = torch.optim.AdamW([\n    {'params': model.layer4.parameters(), 'lr': 1e-4},\n    {'params': model.fc.parameters(), 'lr': 1e-3},\n], weight_decay=1e-2)\nout = model(torch.randn(2, 3, 224, 224))\nprint('Stage 2 param groups:', len(opt.param_groups), '| Out shape:', tuple(out.shape))",
+    "lineExplanationsVi": [
+      "Dòng 6–11: Đóng băng toàn bộ ResNet-18 và thay tầng `model.fc` thành `Linear(512, 4)` — chỉ `2,052` tham số được huấn luyện ở Stage 1.",
+      "Dòng 16–21: Mở khóa khối `layer4` với `lr=1e-4` (nhỏ hơn 10 lần so với `head` `1e-3`) bằng `param_groups` của `AdamW`."
+    ],
+    "expectedOutput": "Stage 1 trainable params: 2052\nStage 2 param groups: 2 | Out shape: (2, 4)"
+  },
+  "commonMisconceptionsVi": [
+    "Truyền toàn bộ `model.parameters()` với cùng một `lr=1e-2` lớn lúc mới thay đầu ra — gây phá hỏng trọng số tiền huấn luyện.",
+    "Tải `models.resnet18(weights='DEFAULT')` rồi quên kiểm tra chuẩn hóa `mean/std` khớp ImageNet trong transform."
+  ],
+  "commonErrorsVi": [
+    "`AttributeError: 'MobileNetV3' object has no attribute 'fc'` do nhầm tên thuộc tính (ResNet dùng `.fc`, MobileNet/ConvNeXt dùng `.classifier[-1]`).",
+    "Đặt `requires_grad = False` xong rồi quên gán `model.fc = nn.Linear(...)` (hoặc đặt nhầm thứ tự đóng băng SAU khi tạo `fc` làm đóng băng luôn cả `fc` mới!)."
+  ],
+  "debuggingInstructionsVi": "Luôn in `sum(p.numel() for p in model.parameters() if p.requires_grad)` ngay sau khi đóng băng và thay head — con số này phải > 0 và khớp đúng với tầng bạn muốn train!",
+  "guidedPracticeExerciseId": "ex-p06-07-debug-freeze",
+  "independentPracticeExerciseIds": [
+    "ex-p06-07-diff-lr"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p06-07-1",
+      "questionVi": "Nếu bạn tạo `model.fc = nn.Linear(512, 4)` **TRƯỚC** vòng lặp `for p in model.parameters(): p.requires_grad = False`, chuyện gì xảy ra?",
+      "optionsVi": [
+        "Mô hình vẫn huấn luyện bình thường vì PyTorch tự mở khóa cho lớp cuối",
+        "PyTorch tự động khôi phục lại đạo hàm ngay khi gọi `optimizer.step()`",
+        "Tầng `model.fc` mới cũng bị đóng băng `requires_grad=False`",
+        "Tốc độ lan truyền ngược tăng gấp đôi nhờ bỏ qua lớp đầu ra này"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Thay `model.fc` phải thực hiện SAU khi đóng băng toàn bộ mô hình gốc (hoặc bật lại `requires_grad=True` cho `fc`)."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa thứ tự đóng băng Transfer Learning (`ex-p06-07-debug-freeze`) và cấu hình Differential LR (`ex-p06-07-diff-lr`).",
+  "vocabularyKeys": [
+    "term-transfer-learning",
+    "term-p06-differential-lr"
+  ],
+  "sourceIds": [
+    "src-dl-pytorch-tutorials",
+    "src-cv-fastai",
+    "src-cv-torchvision-docs"
+  ],
+  "recommendedReviewActivityVi": "Ghi nhớ tên đầu ra: ResNet -> `.fc`, MobileNetV3 / ConvNeXt -> `.classifier[-1]`.",
+  "diagramMermaidOrSvgNote": "Stage 1: Freeze Backbone + Train Head (lr=1e-3) -> Stage 2: Unfreeze Top Block (lr=1e-4) + Head (lr=1e-3)."
+}

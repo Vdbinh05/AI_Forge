@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p10-02",
+  "phaseId": "phase-10",
+  "moduleId": "mod-p10-detection-seg",
+  "titleVi": "Phân vùng Semantic, Instance & Panoptic Segmentation",
+  "titleEn": "Semantic, Instance & Panoptic Segmentation",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-cv-seg-tao"
+  ],
+  "prerequisites": [
+    "lesson-p10-01"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Phân biệt rạch ròi 3 bài toán phân vùng ảnh: **Semantic Segmentation**, **Instance Segmentation**, và **Panoptic Segmentation**.",
+    "Hiểu khái niệm **Stuff** (vùng nền vô định hình không đếm được như bầu trời, đường, cỏ) và **Things** (vật thể đếm được như xe, người).",
+    "Biết định dạng đầu ra tensor/mask của từng bài toán và chỉ số đánh giá tương ứng (**mIoU**, **Mask AP**, **Panoptic Quality PQ**)."
+  ],
+  "whyItMattersVi": "NVIDIA tuyển thực tập sinh TAO Research nhấn mạnh đích danh **Universal Segmentation Systems (Semantic / Instance / Panoptic)**. Nếu bạn nhầm định dạng đầu ra giữa Semantic (1 bản đồ `H x W` các lớp) và Instance (tập các mặt nạ nhị phân tách biệt từng cá thể), bạn sẽ đọc sai paper và viết sai pipeline đánh giá.",
+  "careerRelevanceVi": "Phù hợp trực tiếp cho mục tiêu Target B (`NVIDIA AI Research Intern — TAO Multi-Modal Model Development`) và các bài toán kiểm tra lỗi công nghiệp/xe tự lái.",
+  "quickRecallVi": "Ở `lesson-p10-01`, Object Detection chỉ vẽ hình chữ nhật thô bao quanh vật thể (`Things`); Segmentation định vị chính xác từng điểm ảnh (pixel-level).",
+  "everydayAnalogyVi": "Nhìn bức ảnh bãi đỗ xe: **Semantic** tô mọi chiếc xe cùng một màu xanh lá (không phân biệt xe 1 hay xe 2) và tô mặt đường màu xám. **Instance** tách riêng 'Xe #1', 'Xe #2', 'Xe #3' thành từng miếng dán tách biệt nhưng bỏ qua mặt đường. **Panoptic** vừa tô mặt đường/bầu trời (`Stuff`) vừa đánh số từng chiếc xe (`Things`) — không bỏ sót bất kỳ điểm ảnh nào!",
+  "technicalDefinitionVi": "**Three Segmentation Paradigms**:\n1. **Semantic Segmentation**: Ánh xạ mỗi pixel $p$ tới một nhãn lớp $c_p \\in \\{0, \\dots, C-1\\}$ (tensor `(H, W)`). Không phân biệt cá thể cùng lớp.\n2. **Instance Segmentation**: Xuất tập các thực thể có thứ tự/độ tự tin $\\{(m_k, c_k, s_k)\\}$ với $m_k \\in \\{0, 1\\}^{H\\times W}$ chỉ cho các lớp đếm được (**Things**).\n3. **Panoptic Segmentation**: Gán cho mọi pixel một cặp $(c_p, z_p)$ gồm nhãn lớp $c_p$ và ID cá thể $z_p$ cho cả **Things** và **Stuff** (đánh giá bằng $\\text{PQ} = \\text{SQ} \\times \\text{RQ}$).",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng so sánh Semantic vs Instance vs Panoptic\n\n| Đặc điểm | Semantic | Instance | Panoptic |\n|---|---|---|---| \n| Phân biệt 2 vật thể cùng lớp? | **Không** (gộp chung 1 ID lớp) | **Có** (`car_1`, `car_2`) | **Có** (cho lớp Things) |\n| Có phân vùng nền (`sky`, `road` - Stuff)? | **Có** | **Không** | **Có** |\n| Một pixel có thể thuộc 2 mask? | Không (1 lớp/pixel) | Có thể chồng lấn trước hậu xử lý | **Không** (phân hoạch không giao nhau toàn ảnh) |\n| Thước đo chính | **mIoU** | **Mask mAP** | **PQ (Panoptic Quality)** |\n\n### 2. Ý nghĩa công thức Panoptic Quality (PQ)\n\n$$\\text{PQ} = \\underbrace{\\frac{\\sum_{(p, g) \\in \\text{TP}} \\text{IoU}(p, g)}{|\\text{TP}|}}_{\\text{Segmentation Quality (SQ)}} \\times \\underbrace{\\frac{|\\text{TP}|}{|\\text{TP}| + \\frac{1}{2}|\\text{FP}| + \\frac{1}{2}|\\text{FN}|}}_{\\text{Recognition Quality (RQ / F1)}}$$\nMột cặp vùng dự đoán–thật được tính là `TP` trong Panoptic nếu và chỉ nếu cùng lớp và $\\text{IoU} > 0.5$ (do tính phân hoạch không chồng lấn, mỗi vùng thật có tối đa 1 vùng dự đoán đạt $\\text{IoU} > 0.5$!).",
+  "workedExampleMarkdownVi": "Cho ảnh `2x3` chứa đường (`Stuff`, lớp `0`), xe 1 (`Things`, lớp `1`), xe 2 (`Things`, lớp `1`):\n\n- **Semantic Map**: `[[0, 0, 0], [1, 0, 1]]` -> thấy 2 điểm ảnh lớp `1`, không biết đó là 1 hay 2 chiếc xe.\n- **Instance Masks**: `[Mask(car1: (1,0)), Mask(car2: (1,2))]` -> biết có 2 xe riêng, nhưng không có nhãn cho đường.\n- **Panoptic Map `(class, inst)`**: `[[(0,0), (0,0), (0,0)], [(1,1), (0,0), (1,2)]]` -> bao phủ 100% pixel cả đường lẫn từng xe!",
+  "runnableCodeExample": {
+    "titleVi": "Tạo bản đồ Panoptic từ Semantic Stuff + Instance Things và đếm thực thể (PyTorch)",
+    "language": "python",
+    "code": "import torch\n\n# Bản đồ ảnh 4x4: Stuff (0=background, 1=road), Things (2=car)\nsemantic_stuff = torch.tensor([\n    [0, 0, 0, 0],\n    [0, 0, 0, 0],\n    [1, 1, 1, 1],\n    [1, 1, 1, 1],\n])\n\n# 2 instance mặt nạ xe hơi lớp 2\ninst_masks = torch.tensor([\n    [[0, 0, 0, 0], [1, 1, 0, 0], [1, 1, 0, 0], [0, 0, 0, 0]],\n    [[0, 0, 0, 0], [0, 0, 1, 1], [0, 0, 1, 1], [0, 0, 0, 0]],\n], dtype=torch.bool)\n\npanoptic_cls = semantic_stuff.clone()\npanoptic_id = torch.zeros_like(semantic_stuff)\nfor idx, m in enumerate(inst_masks, start=1):\n    panoptic_cls[m] = 2\n    panoptic_id[m] = idx\n\nprint('Panoptic classes:\\n', panoptic_cls)\nprint('Panoptic instance IDs:\\n', panoptic_id)\nprint('Unique car instances:', int(panoptic_id.max().item()))",
+    "lineExplanationsVi": [
+      "Dòng 17–21: Khởi tạo lớp nền (`Stuff`), sau đó ghi đè các thực thể (`Things`) với mã lớp `2` và `instance_id` riêng biệt (`1`, `2`).",
+      "Dòng 23–25: Bản đồ Panoptic vừa biết pixel nào là `road` (lớp 1, inst 0), vừa phân biệt rạch ròi xe `1` và xe `2`."
+    ],
+    "expectedOutput": "Panoptic classes:\n tensor([[0, 0, 0, 0],\n        [2, 2, 2, 2],\n        [2, 2, 2, 2],\n        [1, 1, 1, 1]])\nPanoptic instance IDs:\n tensor([[0, 0, 0, 0],\n        [1, 1, 2, 2],\n        [1, 1, 2, 2],\n        [0, 0, 0, 0]])\nUnique car instances: 2"
+  },
+  "commonMisconceptionsVi": [
+    "Nhầm lẫn dùng Semantic Segmentation để đếm số lượng vật thể đang đứng sát nhau (không đếm được vì hai vật thể sát nhau bị gộp thành một vùng liên thông!).",
+    "Tưởng Panoptic Segmentation cho phép 1 điểm ảnh có đồng thời 2 nhãn chồng lấn như kết quả thô của Mask R-CNN (Panoptic bắt buộc gán duy nhất 1 cặp `(class, id)` cho mỗi pixel)."
+  ],
+  "commonErrorsVi": [
+    "Dùng sai hàm loss `CrossEntropyLoss` với nhãn toàn ảnh chưa gán `ignore_index=255` cho các pixel vùng biên chưa gán nhãn.",
+    "Tính trung bình IoU gộp chung pixel nền chiếm 95% ảnh mà không tách mIoU từng lớp (`mean over classes`), làm che mờ chất lượng tệ hại trên các lớp vật thể nhỏ."
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm tra tập giá trị duy nhất `torch.unique(target_mask)` trước khi huấn luyện — phát hiện ngay lỗi trộn nhãn `255` (ignore) hoặc lỗi chuyển đổi ảnh nhãn RGB sang chỉ số lớp.",
+  "guidedPracticeExerciseId": "ex-p10-02-mcq-seg-types",
+  "independentPracticeExerciseIds": [
+    "ex-p10-02-coldstart-panoptic-merge"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p10-02-1",
+      "questionVi": "Một nhà máy cần vừa xác định vùng mặt băng chuyền (Stuff) vừa đếm chính xác từng linh kiện riêng lẻ ngay cả khi hai linh kiện chạm mép nhau (Things). Bài toán nào phù hợp nhất?",
+      "optionsVi": [
+        "Bài toán phân loại ảnh toàn cục (Image Classification) đa nhãn",
+        "Tìm kiếm láng giềng gần nhất Exact kNN trên vector đặc trưng CLIP",
+        "Panoptic Segmentation (gồm Stuff nền và Instance từng linh kiện)",
+        "Chỉ dùng Semantic Segmentation 2 lớp (nền băng chuyền và lớp linh kiện)"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Semantic Segmentation gộp hai linh kiện chạm nhau thành 1 mảng; cần Instance/Panoptic để tách riêng từng cá thể."
+    }
+  ],
+  "masteryGateRuleVi": "Phân biệt chuẩn Semantic/Instance/Panoptic (L1) và viết được hàm hợp nhất Panoptic map (L5).",
+  "vocabularyKeys": [
+    "term-p10-semantic-seg",
+    "term-p10-instance-seg",
+    "term-p10-panoptic-seg"
+  ],
+  "sourceIds": [
+    "src-seg-sam",
+    "src-cv-stanford-cs231n"
+  ],
+  "recommendedReviewActivityVi": "Tóm tắt 3 dòng phân biệt Stuff vs Things kèm chỉ số đánh giá tương ứng cho mỗi bài toán."
+}

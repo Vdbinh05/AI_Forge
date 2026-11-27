@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p09-05",
+  "phaseId": "phase-09",
+  "moduleId": "mod-p09-vlm-lora",
+  "titleVi": "Học tương phản (Contrastive Learning) & Nội bộ CLIP",
+  "titleEn": "Contrastive Learning & CLIP Internals",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-transformers-vlm"
+  ],
+  "prerequisites": [
+    "lesson-p09-04"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Viết công thức và cài đặt hàm mất mát tương phản đối xứng **Symmetric InfoNCE** của CLIP trên ma trận độ tương đồng $B \\times B$.",
+    "Giải thích vai trò của hệ số nhiệt độ $\\tau$ (`logit_scale = exp(t)` giới hạn tối đa `100.0`), chuẩn hóa $L_2$, và các cặp âm trong batch (in-batch negatives).",
+    "Hiểu giới hạn phần cứng RTX 4060 8GB VRAM khi batch size $B$ lớn trong Contrastive Learning và chiến lược khắc phục (gradient accumulation / SigLIP)."
+  ],
+  "whyItMattersVi": "Contrastive Learning là chìa khóa giúp CLIP học ngữ nghĩa ảnh-chữ mở rộng mà không cần nhãn cố định. Tuy nhiên, hàm mất mát InfoNCE phụ thuộc trực tiếp vào số cặp âm trong batch ($B - 1$), tạo thách thức lớn về bộ nhớ trên GPU 8GB.",
+  "careerRelevanceVi": "Nền tảng thiết yếu cho Visual Search (Phase 7) và phát triển mô hình đa phương thức (NVIDIA TAO Multi-Modal).",
+  "quickRecallVi": "Ở `lesson-p07-07`, ta đã dùng CLIP đã train sẵn để tìm ảnh; ở bài này ta tìm hiểu CLIP học được không gian chung đó như thế nào.",
+  "everydayAnalogyVi": "Hãy tưởng tượng trò chơi ghép thẻ bài trên bàn gồm $B$ bức ảnh và $B$ dòng mô tả đúng của chúng: trên bàn có $B^2$ cặp ghép có thể, trong đó đúng $B$ cặp nằm trên **đường chéo chính** là đúng (`positive`), còn $B^2 - B$ cặp lệch hàng là sai (`negative`). InfoNCE thưởng cho điểm trên đường chéo thật cao và ép mọi ô ngoài đường chéo xuống thấp!",
+  "technicalDefinitionVi": "**Symmetric InfoNCE (CLIP Loss)**: Cho $B$ cặp ảnh–văn bản đã chuẩn hóa $L_2$ $(\\hat{\\mathbf{u}}_i, \\hat{\\mathbf{v}}_i)_{i=1}^B$, xây dựng ma trận logit $S \\in \\mathbb{R}^{B\\times B}$ với $S_{ij} = \\exp(\\tau)(\\hat{\\mathbf{u}}_i \\cdot \\hat{\\mathbf{v}}_j)$. Nhãn đích là vector chỉ số đường chéo $\\mathbf{y} = [0, 1, \\dots, B-1]$:\n$$\\mathcal{L}_{\\text{CLIP}} = \\frac{1}{2}\\left(\\text{CE}(S, \\mathbf{y}) + \\text{CE}(S^T, \\mathbf{y})\\right)$$",
+  "stepByStepExplanationMarkdownVi": "### 1. Hai chiều đối xứng của CLIP Loss\n\n- `loss_i2t = CrossEntropy(logits, labels)`: Cho 1 ảnh $i$, chọn đúng caption $i$ trong $B$ caption.\n- `loss_t2i = CrossEntropy(logits.T, labels)`: Cho 1 caption $j$, chọn đúng ảnh $j$ trong $B$ ảnh.\n- Tổng loss = `0.5 * (loss_i2t + loss_t2i)`.\n\n### 2. Vai trò của nhiệt độ `logit_scale` & Ngưỡng kẹp `100.0`\n\nVì cosine chuẩn hóa bị kẹp trong `[-1, 1]`, nếu không nhân thêm `scale = exp(t)` (khởi tạo `~14.3` tức $1/0.07$), `CrossEntropy` sẽ không thể đẩy xác suất lên gần `1.0`! Tuy nhiên, nếu `scale` tăng không kiểm soát trong quá trình train, gradient sẽ nổ — paper CLIP gốc **kẹp tối đa `logit_scale <= ln(100)`** (`scale <= 100.0`).\n\n### 3. Thực tế RTX 4060 8GB VRAM\n\nOpenAI CLIP gốc dùng `batch_size = 32,768` trên hàng trăm GPU! Trên RTX 4060 8GB, bạn chỉ chạy được `batch_size = 16..64` với `fp16` + gradient checkpointing — vì thế với bài toán thực tế, ta **fine-tune CLIP bằng LoRA hoặc thay bằng SigLIP / mini-batch có hard negatives** chứ không thể train CLIP từ đầu trên 1 laptop.",
+  "workedExampleMarkdownVi": "Với `B = 2`, `scale = 10.0`, ma trận cosine `C = [[0.8, 0.1], [0.2, 0.9]]`:\n\n1. `logits = 10 * C = [[8.0, 1.0], [2.0, 9.0]]`, `labels = [0, 1]`.\n2. Hàng 0 `loss_i2t`: $-\\ln\\frac{e^8}{e^8 + e^1} = \\ln(1 + e^{-7}) \\approx 0.00091$.\n3. Cột 0 (`logits.T` hàng 0 = `[8.0, 2.0]`): $\\ln(1 + e^{-6}) \\approx 0.00248$.",
+  "runnableCodeExample": {
+    "titleVi": "Cài đặt CLIP Symmetric InfoNCE Loss chuẩn PyTorch",
+    "language": "python",
+    "code": "import math\nimport torch\nimport torch.nn.functional as F\n\ndef clip_infonce_loss(img_emb: torch.Tensor, txt_emb: torch.Tensor, logit_scale: torch.Tensor) -> torch.Tensor:\n    img_u = F.normalize(img_emb, p=2, dim=-1)\n    txt_u = F.normalize(txt_emb, p=2, dim=-1)\n    scale = logit_scale.exp().clamp(max=100.0)\n    logits = scale * (img_u @ txt_u.T)\n    labels = torch.arange(logits.size(0), device=logits.device)\n    loss_i2t = F.cross_entropy(logits, labels)\n    loss_t2i = F.cross_entropy(logits.T, labels)\n    return 0.5 * (loss_i2t + loss_t2i)\n\n# Cặp khớp trên đường chéo chính có độ tương đồng cao hơn ngoài đường chéo\nimg = torch.tensor([[1.0, 0.0], [0.0, 1.0]])\ntxt_good = torch.tensor([[0.95, 0.31], [0.1, 0.99]])\ntxt_bad = torch.tensor([[0.0, 1.0], [1.0, 0.0]])\nscale_param = torch.tensor(math.log(10.0))\n\nprint('Good alignment loss:', round(clip_infonce_loss(img, txt_good, scale_param).item(), 4))\nprint('Swapped bad loss:', round(clip_infonce_loss(img, txt_bad, scale_param).item(), 4))",
+    "lineExplanationsVi": [
+      "Dòng 6–8: Chuẩn hóa $L_2$ hai luồng và kẹp hệ số nhiệt độ $\\exp(\\tau) \\le 100.0$ đúng theo paper CLIP.",
+      "Dòng 9–12: Tính đối xứng cả hai chiều Image-to-Text (`logits`) và Text-to-Image (`logits.T`) với nhãn đường chéo `0..B-1`.",
+      "Dòng 21–22: Xác nhận khi khớp đúng đường chéo loss rất thấp (`0.0008`), còn khi đảo cặp loss tăng vọt (`10.0`)."
+    ],
+    "expectedOutput": "Good alignment loss: 0.0008\nSwapped bad loss: 10.0"
+  },
+  "commonMisconceptionsVi": [
+    "Quên chuẩn hóa $L_2$ cho `img_emb` và `txt_emb` trước khi nhân `img @ txt.T`, khiến mô hình học cách phóng đại độ dài vector thay vì căn chỉnh góc.",
+    "Chỉ tính một chiều `loss_i2t` mà quên `loss_t2i` (mất tính đối xứng cho tìm kiếm 2 chiều)."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeError: expected scalar type Long` nếu tạo `labels` kiểu `float` thay vì `torch.arange(..., dtype=torch.long)`.",
+    "Quên `.clamp(max=100.0)` cho `logit_scale.exp()`, làm gradient nổ ở các bước train sau."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra nhanh hàm InfoNCE trên ma trận đơn vị `I`: tại `scale = 1/0.07`, loss ban đầu cho cặp ngẫu nhiên $B$ mẫu phải xấp xỉ $\\ln(B)$ (ví dụ $B=16 \\implies \\ln(16) \\approx 2.77$). Nếu khác xa $\\ln(B)$, kiểm tra lại chuẩn hóa và labels!",
+  "guidedPracticeExerciseId": "ex-p09-05-mcq-infonce",
+  "independentPracticeExerciseIds": [
+    "ex-p09-05-debug-clip-loss"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p09-05-1",
+      "questionVi": "Trong CLIP InfoNCE với batch size $B$, tập các mẫu âm (negatives) cho bức ảnh thứ $i$ đến từ đâu?",
+      "optionsVi": [
+        "Các pixel nền của chính bức ảnh $i$",
+        "$B - 1$ đoạn văn bản khác trong cùng mini-batch (in-batch negatives)",
+        "Toàn bộ 1 triệu câu trên ổ đĩa cùng lúc",
+        "Chỉ 1 câu mô tả ngẫu nhiên từ tập validation"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Mọi phần tử $j \\neq i$ trên hàng $i$ của ma trận $B \\times B$ đóng vai trò làm mẫu âm trong cùng batch."
+    }
+  ],
+  "masteryGateRuleVi": "Giải thích đúng cơ chế in-batch negatives & logit_scale (L1) và sửa sạch lỗi đối xứng/chuẩn hóa trong InfoNCE (L4).",
+  "vocabularyKeys": [
+    "term-p09-infonce",
+    "term-p07-clip",
+    "term-p07-l2-normalization"
+  ],
+  "sourceIds": [
+    "src-vs-openai-clip",
+    "src-vs-open-clip"
+  ],
+  "recommendedReviewActivityVi": "Ghi chép lại giá trị kiểm tra sanity check $\\text{Loss}_0 \\approx \\ln(B)$ cho bài toán Contrastive Learning."
+}

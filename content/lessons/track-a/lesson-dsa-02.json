@@ -1,0 +1,77 @@
+{
+  "id": "lesson-dsa-02",
+  "phaseId": "track-a",
+  "moduleId": "mod-track-a-dsa",
+  "titleVi": "DSA 02: Mảng, Chuỗi, Two Pointers & Sliding Window",
+  "titleEn": "DSA 02: Arrays, Strings & Two Pointers",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-dsa-complexity-linear"
+  ],
+  "prerequisites": [
+    "lesson-dsa-01",
+    "lesson-p01-06"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Áp dụng mẫu **Two Pointers** (hai con trỏ cùng chiều hoặc đối xứng hai đầu) để xử lý mảng đã sắp xếp, đảo chuỗi/xóa phần tử tại chỗ với $O(1)$ bộ nhớ phụ.",
+    "Cài đặt **Sliding Window** kích thước cố định và biến đổi để tìm đoạn con liên tiếp tối ưu trong $O(N)$.",
+    "Tránh bẫy bất biến của `str` Python (dùng `list` ký tự + `''.join()` thay vì gán `s[i] = ...` như C++ `std::string`)."
+  ],
+  "whyItMattersVi": "Two Pointers và Sliding Window là hai mẫu bài xuất hiện thường xuyên nhất trong các bài test sàng lọc kỹ sư phần mềm & AI vì chúng ép bạn rút gọn vòng lặp $O(N^2)$ xuống $O(N)$ chỉ dùng 2 chỉ số.",
+  "careerRelevanceVi": "Phỏng vấn thực tập FPT AI Engineer và các bài kiểm tra lập trình HackerRank/LeetCode mức cơ bản–trung bình.",
+  "quickRecallVi": "Ở `lesson-dsa-01`, ta thấy vòng lặp lồng nhau duyệt mọi đoạn con `[i..j]` tốn $O(N^2)$.",
+  "everydayAnalogyVi": "Sliding Window giống như nhìn đoàn tàu chạy qua một khung cửa sổ: khi tàu tiến lên 1 toa, bạn **không** đếm lại toàn bộ 10 toa trong khung mà chỉ cộng thêm toa mới bước vào ở mép phải và trừ đi toa vừa rời khỏi mép trái!",
+  "technicalDefinitionVi": "**Two Pointers & Sliding Window**:\n- **Opposite Ends**: Đặt `l = 0, r = n - 1` trên mảng đơn điệu; mỗi bước chắc chắn tăng `l` hoặc giảm `r` nên tổng số bước tối đa là $N$.\n- **Variable Sliding Window**: Duy trì đoạn `[left..right]` thỏa mãn bất biến hợp lệ; `right` tiến từng bước từ `0` đến `n-1`, khi vi phạm thì kéo `left` tiến lên cho tới khi hợp lệ trở lại — tổng bước di chuyển của cả `left` và `right` tối đa là $2N = O(N)$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bẫy C++ `std::string` vs Python `str`\n\nTrong C++, `s[0] = 'A';` hợp lệ vì `std::string` khả biến. Trong Python, `str` là **bất biến (`TypeError: 'str' object does not support item assignment`)**! Khi cần sửa ký tự theo Two Pointers, đổi sang `chars = list(s)` rồi cuối cùng trả về `''.join(chars)`.\n\n### 2. Khung mẫu Variable Sliding Window\n\n```python\nleft = 0\nbest = 0\nfor right in range(len(nums)):\n    # 1. Nạp nums[right] vào trạng thái cửa sổ\n    while window_is_invalid():\n        # 2. Loại nums[left] khỏi trạng thái cửa sổ\n        left += 1\n    # 3. Cập nhật kết quả tốt nhất trên [left..right]\n```",
+  "workedExampleMarkdownVi": "Tìm độ dài đoạn con dài nhất không chứa ký tự lặp trong `s = \"abca\"`:\n\n1. `right=0 ('a')`: window `{'a'}`, `best=1`.\n2. `right=1 ('b')`: window `{'a','b'}`, `best=2`.\n3. `right=2 ('c')`: window `{'a','b','c'}`, `best=3`.\n4. `right=3 ('a')`: `'a'` bị lặp! Kéo `left` từ `0 -> 1` (xóa `'a'` cũ) -> window còn `['b','c','a']`, độ dài `3`.",
+  "runnableCodeExample": {
+    "titleVi": "Sliding Window dài nhất không lặp & Two Pointers Two-Sum trên mảng tăng dần (Python thuần)",
+    "language": "python",
+    "code": "def longest_unique_substring(s: str) -> int:\n    last_seen: dict[str, int] = {}\n    left = 0\n    best = 0\n    for right, ch in enumerate(s):\n        if ch in last_seen and last_seen[ch] >= left:\n            left = last_seen[ch] + 1\n        last_seen[ch] = right\n        best = max(best, right - left + 1)\n    return best\n\ndef two_sum_sorted(nums: list[int], target: int) -> tuple[int, int] | None:\n    l, r = 0, len(nums) - 1\n    while l < r:\n        s = nums[l] + nums[r]\n        if s == target:\n            return (l, r)\n        if s < target:\n            l += 1\n        else:\n            r -= 1\n    return None\n\nprint('Longest unique len:', longest_unique_substring('abcbdaac'))\nprint('Two sum sorted:', two_sum_sorted([1, 3, 5, 8, 12], 13))",
+    "lineExplanationsVi": [
+      "Dòng 6–7: Điều kiện `last_seen[ch] >= left` cực kỳ quan trọng để `left` chỉ tiến về phía trước, không bao giờ nhảy lùi lại ký tự cũ nằm ngoài cửa sổ!",
+      "Dòng 13–22: Hai con trỏ đối đầu hội tụ trong tối đa $N$ bước với bộ nhớ $O(1)$."
+    ],
+    "expectedOutput": "Longest unique len: 4\nTwo sum sorted: (0, 4)"
+  },
+  "commonMisconceptionsVi": [
+    "Quên kiểm tra `last_seen[ch] >= left` khi nhảy `left`, khiến `left` nhảy lùi ngược về quá khứ khi gặp lại ký tự đã bị đẩy khỏi cửa sổ!",
+    "Áp dụng Two Pointers đối xứng lên mảng CHƯA sắp xếp."
+  ],
+  "commonErrorsVi": [
+    "`TypeError: 'str' object does not support item assignment` khi cố hoán đổi ký tự trực tiếp trên `str` Python.",
+    "`IndexError` ở mảng rỗng (`len(nums) == 0`) hoặc điều kiện `while l <= r` khi cần 2 chỉ số phân biệt (`l < r`)."
+  ],
+  "debuggingInstructionsVi": "In ra `(left, right, s[left:right+1])` ở mỗi vòng lặp trên chuỗi ngắn `'abba'` — chuỗi `'abba'` là test kinh điển bắt ngay lỗi quên kiểm tra `>= left`!",
+  "guidedPracticeExerciseId": "ex-dsa-02-debug-abba-window",
+  "independentPracticeExerciseIds": [
+    "ex-dsa-02-coldstart-max-subarray-k"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-dsa-02-1",
+      "questionVi": "Với chuỗi `'abba'`, nếu viết `left = last_seen[ch] + 1` mà **quên** điều kiện `and last_seen[ch] >= left`, điều gì xảy ra tại `right = 3` (`ch = 'a'`)?",
+      "optionsVi": [
+        "Trình thông dịch Python ném ngoại lệ `KeyError` ngay tại vòng lặp thứ ba",
+        "Con trỏ `left` giữ nguyên ở `2` nhờ bảng băm tự bỏ qua khóa cũ",
+        "`left` đang ở `2` nhảy lùi sai về `1` (làm nhận nhầm chuỗi `'bba'`)",
+        "Hàm vẫn trả về kết quả đúng bằng `2` nhưng sai chỉ số `right` ở cuối"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Tại `right=2` (`'b'`), `left` đã tiến lên `2`; khi gặp `'a'` ở `right=3`, `last_seen['a'] = 0 < left`, nếu không kiểm tra `>= left` thì `left` lùi về `1` gây sai hoàn toàn."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa đúng bẫy `'abba'` trong Sliding Window (L4) và tự cài đặt bài toán Sliding Window chuẩn $O(N)$ (L5).",
+  "vocabularyKeys": [
+    "term-dsa-sliding-window",
+    "term-dsa-big-o"
+  ],
+  "sourceIds": [
+    "src-dsa-opendatastructures",
+    "src-py-exercism"
+  ],
+  "recommendedReviewActivityVi": "Tự trace bằng tay chuỗi `'abba'` và `'dvdf'` để khắc sâu bất biến `left` đơn điệu tăng."
+}

@@ -97,6 +97,7 @@ export interface AssessmentQuestionSpec {
   numericTolerance?: number;
   rubricChecklistVi?: string[];
   starterCode?: string;
+  referenceSolution?: string;
   testCases?: Array<{
     id: string;
     nameVi: string;

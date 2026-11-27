@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p06-05",
+  "phaseId": "phase-06",
+  "moduleId": "mod-p06-cv-conv",
+  "titleVi": "Xây dựng CNN nhỏ từ đầu & Kiểm chứng shape từng tầng",
+  "titleEn": "Building & Shape-Testing a Small CNN from Scratch",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-cv-cnn-transfer"
+  ],
+  "prerequisites": [
+    "lesson-p06-04"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Xây dựng hoàn chỉnh một mạng CNN nhỏ từ đầu trong PyTorch (`Conv2d -> BatchNorm2d -> ReLU -> MaxPool2d -> AdaptiveAvgPool2d -> Linear`).",
+    "Thực hiện **Shape-Testing từng khối** bằng tensor giả trước khi đưa vào huấn luyện.",
+    "Kiểm tra số lượng tham số và khả năng Overfit 1 batch ảnh nhỏ để xác nhận kiến trúc hợp lệ."
+  ],
+  "whyItMattersVi": "Đây là bước bắt buộc TRƯỚC KHI đụng tới ResNet/MobileNet/ConvNeXt (`lesson-p06-06`): tự tay dựng và test shape một Small CNN giúp bạn không bao giờ bị choáng ngợp hay mất phương hướng khi lỗi shape xảy ra ở các backbone lớn.",
+  "careerRelevanceVi": "Kỹ năng tự thiết kế khối CNN gọn nhẹ và kiểm thử shape từng tầng rất quan trọng khi tối ưu mô hình nhẹ cho thiết bị biên (Qualcomm / NVIDIA).",
+  "quickRecallVi": "Ghép toàn bộ kiến thức từ `p05-03` (`nn.Module`), `p05-09` (`BatchNorm2d`), `p06-03` (`Conv2d`) và `p06-04` (`MaxPool2d + AdaptiveAvgPool2d`) lại thành một mạng CNN thực thụ!",
+  "everydayAnalogyVi": "Trước khi lái siêu xe (ResNet/ConvNeXt), bạn phải tự lắp và chạy thử một chiếc xe go-kart đơn giản từ khung sườn, động cơ nhỏ và kiểm tra từng khớp nối có khớp kích thước hay không.",
+  "technicalDefinitionVi": "**Small CNN Architecture & Shape-Testing**:\nKhối trích xuất chuẩn (`ConvBlock`): `nn.Conv2d(c_in, c_out, kernel_size=3, padding=1, bias=False)` $\\to$ `nn.BatchNorm2d(c_out)` $\\to$ `nn.ReLU(inplace=True)` $\\to$ `nn.MaxPool2d(2)`.\nSau 2–3 khối, dùng `nn.AdaptiveAvgPool2d((1, 1))`, `torch.flatten(x, 1)` và `nn.Linear(last_channels, num_classes)`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Theo dõi Shape qua từng khối với ảnh `(B=4, 3, 64, 64)`\n- Block 1 (`3 -> 16`, `MaxPool(2)`): `(4, 16, 32, 32)`\n- Block 2 (`16 -> 32`, `MaxPool(2)`): `(4, 32, 16, 16)`\n- `AdaptiveAvgPool2d((1, 1))`: `(4, 32, 1, 1)`\n- `torch.flatten(x, 1)`: `(4, 32)` $\\to$ `Linear(32, 5)`: `(4, 5)`.\n\n### 2. Lợi ích của `AdaptiveAvgPool2d((1, 1))`\nNgay cả khi truyền ảnh `(4, 3, 128, 128)` hay `(4, 3, 96, 96)`, mạng `SmallCNN` vẫn chạy trơn tru mà không cần đổi kích thước `Linear`!",
+  "workedExampleMarkdownVi": "Kiểm tra tổng tham số của `SmallCNN(num_classes=5)`:\n- `Conv(3->16, 3x3, no bias)`: $3\\cdot 16\\cdot 9 = 432$ + BN16 ($32$) = $464$.\n- `Conv(16->32, 3x3, no bias)`: $16\\cdot 32\\cdot 9 = 4608$ + BN32 ($64$) = $4672$.\n- `Linear(32->5)`: $32\\cdot 5 + 5 = 165$.\n- Tổng = chỉ `5,301` tham số — cực kỳ nhẹ!",
+  "runnableCodeExample": {
+    "titleVi": "Xây dựng SmallCNN từ đầu & Shape-Test từng khối trong PyTorch",
+    "language": "python",
+    "code": "import torch\nimport torch.nn as nn\n\nclass SmallCNN(nn.Module):\n    def __init__(self, num_classes: int = 5):\n        super().__init__()\n        self.block1 = nn.Sequential(\n            nn.Conv2d(3, 16, kernel_size=3, padding=1, bias=False),\n            nn.BatchNorm2d(16), nn.ReLU(inplace=True), nn.MaxPool2d(2),\n        )\n        self.block2 = nn.Sequential(\n            nn.Conv2d(16, 32, kernel_size=3, padding=1, bias=False),\n            nn.BatchNorm2d(32), nn.ReLU(inplace=True), nn.MaxPool2d(2),\n        )\n        self.pool = nn.AdaptiveAvgPool2d((1, 1))\n        self.head = nn.Linear(32, num_classes)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        x = self.block1(x)\n        x = self.block2(x)\n        x = torch.flatten(self.pool(x), 1)\n        return self.head(x)\n\nmodel = SmallCNN(num_classes=5)\nx64 = torch.randn(4, 3, 64, 64)\nx96 = torch.randn(2, 3, 96, 96)\nassert model(x64).shape == (4, 5) and model(x96).shape == (2, 5)\nprint('Params:', sum(p.numel() for p in model.parameters()), '| Shapes OK:', tuple(model(x64).shape), tuple(model(x96).shape))",
+    "lineExplanationsVi": [
+      "Dòng 7–14: Hai khối Conv chuẩn `Conv2d(bias=False) -> BatchNorm2d -> ReLU -> MaxPool2d(2)`.",
+      "Dòng 15–22: Dùng `AdaptiveAvgPool2d((1, 1))` + `torch.flatten(x, 1)` để đầu ra không phụ thuộc kích thước `(H, W)` đầu vào.",
+      "Dòng 27–28: Shape-test cả hai độ phân giải `64x64` và `96x96` đều ra đúng `(B, 5)` với chỉ `5,301` tham số."
+    ],
+    "expectedOutput": "Params: 5301 | Shapes OK: (4, 5) (2, 5)"
+  },
+  "commonMisconceptionsVi": [
+    "Quên `torch.flatten(x, 1)` sau `AdaptiveAvgPool2d((1, 1))` khiến truyền nhầm tensor 4D `(B, 32, 1, 1)` vào `nn.Linear(32, 5)` gây lỗi shape.",
+    "Dùng `torch.flatten(x)` (mặc định `start_dim=0`) làm sụp đổ luôn chiều batch `B` thành vector 1D!"
+  ],
+  "commonErrorsVi": [
+    "`RuntimeError: mat1 and mat2 shapes cannot be multiplied (128x1 and 32x5)` do quên `start_dim=1` trong `torch.flatten(x, 1)` hoặc quên `flatten`.",
+    "Khai báo nhầm `in_channels` ở `block2` khác `out_channels` của `block1`."
+  ],
+  "debuggingInstructionsVi": "In shape trung gian sau `self.block1(x)`, `self.block2(x)` và `self.pool(x)` trong thử nghiệm với `torch.randn(2, 3, 64, 64)` để định vị ngay tầng nào bị lệch kênh hoặc lệch chiều.",
+  "guidedPracticeExerciseId": "ex-p06-05-predict-cnn",
+  "independentPracticeExerciseIds": [
+    "ex-p06-05-build-small-cnn"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p06-05-1",
+      "questionVi": "Sau `nn.AdaptiveAvgPool2d((1, 1))`, tensor có shape `(8, 64, 1, 1)`. Lệnh nào đổi đúng sang `(8, 64)` để truyền vào `nn.Linear(64, 10)`?",
+      "optionsVi": [
+        "`torch.flatten(x)` (duỗi gộp cả trục batch)",
+        "`x.transpose(0, 1)` (đổi trục batch và kênh)",
+        "`nn.ReLU()(x)` (áp dụng hàm kích hoạt tuyến tính)",
+        "`torch.flatten(x, 1)`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "`torch.flatten(x, 1)` giữ nguyên trục batch 0 (`8`) và gộp từ trục 1 trở đi (`64 * 1 * 1 = 64`)."
+    }
+  ],
+  "masteryGateRuleVi": "Dự đoán chuẩn shape/tham số (`ex-p06-05-predict-cnn`) và tự xây hoàn chỉnh `SmallCNN` vượt qua shape-test đa phân giải (`ex-p06-05-build-small-cnn`).",
+  "vocabularyKeys": [
+    "term-p06-cnn-shape-test",
+    "term-p06-pooling-rf"
+  ],
+  "sourceIds": [
+    "src-cv-stanford-cs231n",
+    "src-dl-d2l"
+  ],
+  "recommendedReviewActivityVi": "Thử thêm một `block3` (`32 -> 64`) vào `SmallCNN` trên máy cá nhân và kiểm tra xem tổng tham số tăng thêm bao nhiêu.",
+  "diagramMermaidOrSvgNote": "SmallCNN: (B,3,64,64) -> Block1(16) -> (B,16,32,32) -> Block2(32) -> (B,32,16,16) -> GAP -> (B,32) -> Linear -> (B,C)."
+}

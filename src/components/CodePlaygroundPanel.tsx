@@ -311,7 +311,9 @@ export function CodePlaygroundPanel({
               <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <div className="font-semibold text-xs mb-0.5">Gợi ý đọc lỗi tiếng Việt</div>
-                <div className="text-xs">{result.errorHintVi}</div>
+                <div className="text-xs">
+                  <MarkdownLesson inline content={result.errorHintVi} />
+                </div>
               </div>
             </div>
           )}

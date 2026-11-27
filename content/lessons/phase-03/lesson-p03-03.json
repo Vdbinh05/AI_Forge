@@ -1,0 +1,82 @@
+{
+  "id": "lesson-p03-03",
+  "phaseId": "phase-03",
+  "moduleId": "mod-p03-linalg",
+  "titleVi": "Dot Product, Chuẩn L1/L2 & Độ tương đồng Cosine",
+  "titleEn": "Dot Product, Norms & Cosine Similarity",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-math-linalg"
+  ],
+  "prerequisites": [
+    "lesson-p03-01"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Tính được tích vô hướng (Dot Product), chuẩn L1 và chuẩn L2 trên vector số nhỏ bằng tay và bằng NumPy.",
+    "Phân biệt rạch ròi Cosine Similarity và Khoảng cách L2: khi nào cho thứ hạng giống nhau (vector đã L2-normalize) và khi nào khác hẳn.",
+    "Xử lý an toàn trường hợp biên **vector không** (`zero-vector`: $\\|\\mathbf{a}\\|_2 = 0$) để tránh lỗi chia cho 0 (`NaN`)."
+  ],
+  "whyItMattersVi": "Trong hệ thống tìm kiếm ảnh (Visual Search) và RAG, sai lầm kinh điển là dùng L2 trên vector chưa chuẩn hóa hoặc để vector 0 gây ra `NaN` làm sập toàn bộ bảng xếp hạng top-K.",
+  "careerRelevanceVi": "FPT AI (Visual Search / FAISS) và các bài phỏng vấn ML/RAG luôn hỏi sự khác biệt giữa `IndexFlatL2` và `IndexFlatIP` (Inner Product / Cosine trên vector đã chuẩn hóa L2).",
+  "quickRecallVi": "Dot product $\\sum a_i b_i$ quen thuộc như vòng `for` tích lũy trong C++; chuẩn L2 chính là định lý Pytago $\\sqrt{\\sum x_i^2}$ mở rộng ra $d$ chiều.",
+  "everydayAnalogyVi": "Hai bài viết về cùng chủ đề 'Mèo' (một bài ngắn 100 từ, một bài dài 1000 từ lặp từ khóa): khoảng cách L2 thấy chúng rất xa nhau vì độ dài khác nhau, nhưng góc **Cosine** giữa chúng lại gần như trùng khít ($\\cos\\theta \\approx 1$).",
+  "technicalDefinitionVi": "**Cosine Similarity vs L2 Distance**:\n- Chuẩn L1: $\\|\\mathbf{x}\\|_1 = \\sum |x_i|$; Chuẩn L2: $\\|\\mathbf{x}\\|_2 = \\sqrt{\\sum x_i^2}$.\n- Độ tương đồng Cosine: $\\cos(\\mathbf{a}, \\mathbf{b}) = \\frac{\\mathbf{a} \\cdot \\mathbf{b}}{\\|\\mathbf{a}\\|_2 \\|\\mathbf{b}\\|_2} \\in [-1, 1]$ (chỉ xác định khi $\\|\\mathbf{a}\\|_2 > 0$ và $\\|\\mathbf{b}\\|_2 > 0$).\n- Nếu đã **L2-normalize** ($\\hat{\\mathbf{a}} = \\mathbf{a}/\\|\\mathbf{a}\\|_2$), ta có hằng đẳng thức: $\\|\\hat{\\mathbf{a}} - \\hat{\\mathbf{b}}\\|_2^2 = 2 - 2\\cos(\\hat{\\mathbf{a}}, \\hat{\\mathbf{b}})$, nên xếp hạng theo Cosine giảm dần và L2 tăng dần cho **cùng một thứ tự**.",
+  "stepByStepExplanationMarkdownVi": "### 1. Cosine vs L2: Khi nào giống, khi nào khác?\n- **Chưa chuẩn hóa**: $\\mathbf{a} = [3, 4]$ và $\\mathbf{b} = [6, 8]$ cùng hướng nên $\\cos(\\mathbf{a}, \\mathbf{b}) = 1.0$, nhưng khoảng cách L2 là $\\|\\mathbf{a}-\\mathbf{b}\\|_2 = 5.0$!\n- **Đã L2-normalize** ($\\|\\hat{\\mathbf{x}}\\|_2 = 1$): khoảng cách L2 bình phương tỷ lệ nghịch đơn điệu với tích vô hướng $\\hat{\\mathbf{a}} \\cdot \\hat{\\mathbf{b}} = \\cos\\theta$, do đó Top-K khớp nhau hoàn toàn.\n\n### 2. Trường hợp biên Vector Không (`Zero-Vector Edge Case`)\nNếu $\\mathbf{a} = [0, 0]$ (ví dụ vùng ảnh đen hoàn toàn hoặc văn bản không có từ trong từ điển), $\\|\\mathbf{a}\\|_2 = 0$. Phép chia `dot / (norm_a * norm_b)` sinh ra `0.0 / 0.0 = NaN`! Phải luôn kiểm tra `if norm_a == 0.0 or norm_b == 0.0: return 0.0` (hoặc ném `ValueError` tùy hợp đồng API).",
+  "workedExampleMarkdownVi": "Cho $\\mathbf{a} = [3, 4]$, $\\mathbf{b} = [6, 8]$, $\\mathbf{c} = [4, -3]$, và $\\mathbf{z} = [0, 0]$:\n1. $\\|\\mathbf{a}\\|_1 = |3|+|4| = 7$, $\\|\\mathbf{a}\\|_2 = \\sqrt{3^2 + 4^2} = 5$.\n2. $\\|\\mathbf{b}\\|_2 = \\sqrt{36 + 64} = 10$.\n3. $\\cos(\\mathbf{a}, \\mathbf{b}) = \\frac{3\\cdot 6 + 4\\cdot 8}{5 \\cdot 10} = \\frac{50}{50} = 1.0$, còn $L_2(\\mathbf{a}, \\mathbf{b}) = \\sqrt{(3-6)^2+(4-8)^2} = 5.0$.\n4. $\\mathbf{a} \\cdot \\mathbf{c} = 12 - 12 = 0 \\implies$ trực giao ($\\cos = 0$).\n5. $\\cos(\\mathbf{a}, \\mathbf{z})$: do $\\|\\mathbf{z}\\|_2 = 0$, hàm an toàn trả về `0.0` thay vì `NaN`.",
+  "runnableCodeExample": {
+    "titleVi": "Cosine vs L2 trước/sau chuẩn hóa và xử lý Zero-Vector",
+    "language": "python",
+    "code": "import numpy as np\n\ndef safe_cosine(a: np.ndarray, b: np.ndarray) -> float:\n    na = float(np.linalg.norm(a))\n    nb = float(np.linalg.norm(b))\n    if na == 0.0 or nb == 0.0:\n        return 0.0\n    return float(np.dot(a, b) / (na * nb))\n\na = np.array([3.0, 4.0])\nb = np.array([6.0, 8.0])\nz = np.array([0.0, 0.0])\nprint('Cosine(a, b):', safe_cosine(a, b), '| L2(a, b):', np.linalg.norm(a - b))\nprint('Cosine(a, zero):', safe_cosine(a, z))\n\na_hat, b_hat = a / np.linalg.norm(a), b / np.linalg.norm(b)\nprint('Sau L2-norm -> L2^2:', round(float(np.sum((a_hat - b_hat) ** 2)), 6), '| 2-2cos:', round(2 - 2 * safe_cosine(a, b), 6))",
+    "lineExplanationsVi": [
+      "Dòng 3–8: Kiểm tra `na == 0.0 or nb == 0.0` trước khi chia để chặn đứng `NaN` do zero-vector.",
+      "Dòng 13: Cho thấy $\\mathbf{a}$ và $\\mathbf{b}=2\\mathbf{a}$ có Cosine bằng `1.0` nhưng L2 bằng `5.0`.",
+      "Dòng 16–17: Chứng minh trên vector đã L2-normalize thì $\\|\\hat{a}-\\hat{b}\\|_2^2 = 2 - 2\\cos(\\theta)$."
+    ],
+    "expectedOutput": "Cosine(a, b): 1.0 | L2(a, b): 5.0\nCosine(a, zero): 0.0\nSau L2-norm -> L2^2: 0.0 | 2-2cos: 0.0"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng L2 và Cosine luôn xếp hạng giống hệt nhau ngay cả khi chưa L2-normalize các embedding.",
+    "Chỉ cộng `1e-12` vào mẫu số mà quên rằng vector `[0, 0]` cho tích vô hướng `0` (trả `0.0`), hoặc nếu tự chuẩn hóa `v / norm` khi `norm == 0` vẫn sinh ra `NaN` nếu không chặn trước."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeWarning: invalid value encountered in scalar divide` trả về `nan` khi gặp vector toàn số 0.",
+    "Dùng `np.linalg.norm(a, ord=2)` trên ma trận 2D mà quên truyền `axis=1` làm tính norm toàn bộ batch thay vì từng hàng."
+  ],
+  "debuggingInstructionsVi": "Khi thấy `NaN` xuất hiện trong ma trận tương đồng, kiểm tra ngay `np.any(np.linalg.norm(X, axis=1) == 0)` để tìm vector 0.",
+  "guidedPracticeExerciseId": "ex-p03-03-debug-cosine-zero",
+  "independentPracticeExerciseIds": [
+    "ex-p03-03-l2-norm-rank"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p03-03-1",
+      "questionVi": "Điều kiện để tìm kiếm hàng xóm gần nhất theo khoảng cách L2 và Cosine cho **cùng thứ tự xếp hạng** là gì?",
+      "optionsVi": [
+        "Mọi vector đều có cùng số chiều $d$ và không chứa phần tử 0",
+        "Tất cả tọa độ của mọi vector đều mang giá trị thực dương",
+        "Các vector đều đã chuẩn hóa L2 ($\\|\\mathbf{x}\\|_2 = 1$)",
+        "Khoảng cách giữa các cặp điểm đều được đo theo chuẩn L1"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Chỉ khi $\\|\\hat{\\mathbf{a}}\\|_2 = \\|\\hat{\\mathbf{b}}\\|_2 = 1$ thì $\\|\\hat{\\mathbf{a}}-\\hat{\\mathbf{b}}\\|_2^2 = 2 - 2\\cos\\theta$, tức thứ tự L2 tăng dần trùng với Cosine giảm dần."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa thành công bẫy zero-vector (`ex-p03-03-debug-cosine-zero`) và tự viết hàm xếp hạng chuẩn hóa L2 (`ex-p03-03-l2-norm-rank`).",
+  "vocabularyKeys": [
+    "term-dot-product",
+    "term-cosine-similarity",
+    "term-p03-l1-l2-norm"
+  ],
+  "sourceIds": [
+    "src-math-3blue1brown",
+    "src-math-mml-book",
+    "src-data-numpy-learn"
+  ],
+  "recommendedReviewActivityVi": "Ghi nhớ công thức $\\|\\hat{\\mathbf{a}} - \\hat{\\mathbf{b}}\\|_2^2 = 2 - 2\\cos\\theta$ và kiểm tra lại xem tại sao thiếu L2-norm làm hai thước đo lệch nhau.",
+  "diagramMermaidOrSvgNote": "Hình tròn đơn vị (L2=1): khoảng cách dây cung L2 tỷ lệ đơn điệu với góc $\\theta$ của Cosine."
+}

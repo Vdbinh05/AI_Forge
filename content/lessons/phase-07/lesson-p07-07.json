@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p07-07",
+  "phaseId": "phase-07",
+  "moduleId": "mod-p07-clip-eval",
+  "titleVi": "CLIP & OpenCLIP cho Tìm kiếm ảnh bằng văn bản",
+  "titleEn": "CLIP & OpenCLIP Cross-Modal Search",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-cv-clip-milvus"
+  ],
+  "prerequisites": [
+    "lesson-p07-02"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Giải thích kiến trúc Dual Encoder của CLIP / OpenCLIP ánh xạ ảnh và văn bản vào cùng không gian embedding chuẩn hóa $L_2$.",
+    "Thực hiện tìm kiếm đa phương thức (Text-to-Image và Image-to-Image) không cần gán nhãn trước (Zero-Shot Cross-Modal Search).",
+    "Vận hành mô hình CLIP nhỏ (`ViT-B-32`) an toàn trên RTX 4060 8GB VRAM bằng `fp16` và Prompt Ensembling."
+  ],
+  "whyItMattersVi": "Các mạng CNN phân loại trên ImageNet chỉ nhận diện được 1.000 nhãn cố định. CLIP/OpenCLIP mở khóa tìm kiếm ảnh bằng mô tả tự do bằng tiếng Anh/tiếng Việt (sau khi dịch hoặc dùng mô hình đa ngữ) mà không cần huấn luyện lại từ đầu.",
+  "careerRelevanceVi": "Cả FPT Computer Vision (hệ thống tìm kiếm ảnh / GenAI) và NVIDIA TAO Multi-Modal đều yêu cầu nắm chắc kiến trúc CLIP / OpenCLIP.",
+  "quickRecallVi": "Ở `lesson-p07-02`, ta chỉ có 1 Image Encoder biến ảnh thành vector. Ở bài này, ta ghép thêm 1 Text Encoder đồng bộ không gian vector với ảnh.",
+  "everydayAnalogyVi": "Image Encoder là phiên dịch viên chuyển bức ảnh sang 'ngôn ngữ tọa độ 512 số'; Text Encoder là phiên dịch viên thứ hai chuyển câu mô tả sang **chính cùng hệ tọa độ 512 số đó**. Khi hai phiên dịch viên được huấn luyện cùng nhau, ảnh 'con mèo đang ngủ' và câu `'a sleeping cat'` đứng ngay cạnh nhau.",
+  "technicalDefinitionVi": "**CLIP / OpenCLIP Cross-Modal Alignment**: Gồm bộ mã hóa ảnh $f_I(x)$ (ViT hoặc ResNet) và bộ mã hóa văn bản $f_T(t)$ (Transformer), chiếu về cùng chiều $d$ và chuẩn hóa $L_2$: $\\mathbf{u} = \\text{norm}(W_I f_I(x))$, $\\mathbf{v} = \\text{norm}(W_T f_T(t))$. Điểm khớp giữa văn bản và ảnh là tích vô hướng nhân nhiệt độ $s = \\exp(\\tau) (\\mathbf{u}\\cdot\\mathbf{v})$ (xếp hạng chỉ phụ thuộc $\\mathbf{u}\\cdot\\mathbf{v}$ vì $\\exp(\\tau) > 0$).",
+  "stepByStepExplanationMarkdownVi": "### 1. Quy trình tìm kiếm ảnh bằng văn bản (Text-to-Image)\n\n1. **Offline Indexing**: Chạy Image Encoder qua toàn bộ kho ảnh với `torch.no_grad()` + `fp16`, chuẩn hóa $L_2$, lưu vào chỉ mục FAISS `IndexFlatIP`.\n2. **Online Query**: Nhận chuỗi truy vấn `\"red sneaker on concrete floor\"` (nếu cần cải thiện độ chính xác zero-shot, dùng mẫu prompt như `\"a photo of {query}\"`), chạy qua Text Encoder mất < 15ms trên RTX 4060, chuẩn hóa $L_2$, truy vấn FAISS.\n\n### 2. Vì sao ưu tiên OpenCLIP trên RTX 4060 8GB?\n\n- `open_clip` (MIT license) hỗ trợ nhiều trọng số hiện đại hơn (`ViT-B-32`, `ViT-B-16`, `SigLIP`, bản đa ngữ `xlm-roberta`), dễ bật `precision='fp16'` (~600MB VRAM cho `ViT-B-32`, thoải mái trong 8GB VRAM).\n- **Lưu ý độ dài văn bản**: CLIP chuẩn cắt ngắn ở tối đa `77` token! Câu mô tả dài quá 77 token sẽ bị cắt phần đuôi âm thầm.\n\n### 3. Prompt Engineering cho Visual Search\n\nCâu cụt `'cat'` thường cho vector kém ổn định hơn câu hoàn chỉnh `'a photo of a cat'` vì dữ liệu huấn luyện CLIP là chú thích ảnh (image captions).",
+  "workedExampleMarkdownVi": "Giả sử kho có 3 ảnh đã nhúng thành vector 2D chuẩn hóa: `img_cat = [0.98, 0.20]`, `img_car = [0.10, 0.99]`, `img_dog = [0.92, 0.39]`.\n\nKhi Text Encoder biến câu `'a photo of a dog'` thành `txt = [0.90, 0.436]`:\n- `score(cat) = 0.98*0.90 + 0.20*0.436 = 0.969` (chú ý loài vật khá gần nhau!)\n- `score(dog) = 0.92*0.90 + 0.39*0.436 = 0.998` -> Xếp hạng #1 là `img_dog`, #2 là `img_cat`, #3 là `img_car` (`0.522`).",
+  "runnableCodeExample": {
+    "titleVi": "Mô phỏng Dual Encoder CLIP Image-Text Retrieval bằng PyTorch (CPU/CUDA)",
+    "language": "python",
+    "code": "import torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ntorch.manual_seed(0)\n\nclass MiniDualEncoder(nn.Module):\n    def __init__(self, img_in: int = 8, txt_in: int = 6, embed_dim: int = 4):\n        super().__init__()\n        self.img_proj = nn.Linear(img_in, embed_dim, bias=False)\n        self.txt_proj = nn.Linear(txt_in, embed_dim, bias=False)\n\n    def encode_image(self, x: torch.Tensor) -> torch.Tensor:\n        return F.normalize(self.img_proj(x), p=2, dim=-1)\n\n    def encode_text(self, t: torch.Tensor) -> torch.Tensor:\n        return F.normalize(self.txt_proj(t), p=2, dim=-1)\n\nmodel = MiniDualEncoder()\nmodel.eval()\n\nimg_feats = torch.randn(5, 8)\ntxt_query = torch.randn(1, 6)\nwith torch.no_grad():\n    img_emb = model.encode_image(img_feats)\n    txt_emb = model.encode_text(txt_query)\n    sims = (txt_emb @ img_emb.T).squeeze(0)\n    top_vals, top_idx = torch.topk(sims, k=3)\n\nprint('Top-3 image indices:', top_idx.tolist())\nprint('Top-3 cosine sims:', [round(v, 4) for v in top_vals.tolist()])",
+    "lineExplanationsVi": [
+      "Dòng 13–17: Cả `encode_image` và `encode_text` đều chiếu về cùng `embed_dim` rồi chuẩn hóa $L_2$.",
+      "Dòng 27: Phép nhân `txt_emb @ img_emb.T` tính ngay ma trận điểm Cosine đa phương thức giữa văn bản và kho ảnh.",
+      "Dòng 28: `torch.topk` lấy ra 3 ảnh khớp ngữ nghĩa nhất."
+    ],
+    "expectedOutput": "Top-3 image indices: [0, 1, 4]\nTop-3 cosine sims: [0.8828, -0.3453, -0.3493]"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng rằng CLIP hiểu tự động tốt các thuật ngữ tiếng Việt chuyên ngành mà không cần dùng bản đa ngữ (như `xlm-roberta`) hoặc dịch sang tiếng Anh.",
+    "Nghĩ điểm Cosine thô `0.28` của CLIP là 'kém' (thực tế do hiệu ứng modality gap, điểm Cosine đúng của cặp ảnh-chữ CLIP thường chỉ dao động quanh `0.22–0.35`, điều quan trọng là **thứ tự xếp hạng tương đối**!)."
+  ],
+  "commonErrorsVi": [
+    "Dùng ImageNet mean/std để tiền xử lý ảnh thay vì mean/std riêng của CLIP/OpenCLIP (`(0.48145, 0.45782, 0.40821)`), làm tụt mạnh độ chính xác truy xuất.",
+    "Quên đặt `model.eval()` hoặc truyền câu dài quá `77` tokens mà không cảnh báo bị cắt cụt."
+  ],
+  "debuggingInstructionsVi": "Luôn dùng đúng bộ `preprocess` trả về từ `open_clip.create_model_and_transforms(...)`, không tự viết lại Normalize sai thông số. Khi kiểm tra truy vấn, in điểm top-5 so sánh chênh lệch margin giữa ảnh đúng và ảnh sai thay vì chỉ nhìn ngưỡng tuyệt đối `0.5`.",
+  "guidedPracticeExerciseId": "ex-p07-07-mcq-clip-gap",
+  "independentPracticeExerciseIds": [
+    "ex-p07-07-fill-crossmodal"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p07-07-1",
+      "questionVi": "Điều gì xảy ra nếu ta đặt ngưỡng cứng `cosine_score >= 0.8` để lọc kết quả Text-to-Image trong OpenCLIP gốc?",
+      "optionsVi": [
+        "Phần lớn cặp ảnh–chữ đúng bị loại bỏ vì điểm Cosine CLIP chỉ quanh `0.20–0.38`",
+        "Mô hình CLIP tự động mở rộng cửa sổ văn bản từ 77 lên tới 4096 tokens đầu vào",
+        "Tốc độ tìm kiếm tăng gấp mười lần nhờ loại bỏ hết các phép tính khoảng cách gần",
+        "Mọi bức ảnh hoàn toàn không liên quan đều nhận mức điểm tương đồng từ `0.90` trở lên"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Do modality gap trong không gian biểu diễn chung CLIP, cặp ảnh-text khớp đúng thường chỉ đạt cosine ~0.25–0.35; phải chuẩn hóa hoặc dùng phân phối điểm tương đối / softmax theo tập ứng viên."
+    }
+  ],
+  "masteryGateRuleVi": "Hiểu đúng cơ chế Dual Encoder & modality gap (L1) và hoàn thiện code tính ma trận điểm đa phương thức (L3).",
+  "vocabularyKeys": [
+    "term-p07-clip",
+    "term-p07-l2-normalization",
+    "term-cosine-similarity"
+  ],
+  "sourceIds": [
+    "src-vs-openai-clip",
+    "src-vs-open-clip"
+  ],
+  "recommendedReviewActivityVi": "Ghi lại thông số `preprocess` chuẩn của OpenCLIP và giới hạn 77 tokens để dùng cho Portfolio Project 2."
+}

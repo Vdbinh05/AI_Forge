@@ -1,0 +1,76 @@
+{
+  "id": "lesson-eng-03",
+  "phaseId": "track-b",
+  "moduleId": "mod-track-b-english",
+  "titleVi": "English 03: Đọc GitHub README, Issues & Changelogs",
+  "titleEn": "English 03: Reading GitHub READMEs & Issues",
+  "estMinutes": 20,
+  "skillIds": [
+    "skill-eng-technical"
+  ],
+  "prerequisites": [
+    "lesson-eng-02"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Đọc lướt nhanh cấu trúc một **GitHub README** chuẩn (`Prerequisites`, `Installation`, `Quickstart`, `Limitations`, `License`).",
+    "Hiểu thuật ngữ trên **GitHub Issues & Changelogs**: `reproduce`, `minimal reproducible example (MRE)`, `breaking change`, `workaround`, `deprecated`, `pinned commit`.",
+    "Nhận biết cảnh báo tương thích Windows 11 / CUDA / Python version ẩn trong mục Issues và Changelogs trước khi `pip install`."
+  ],
+  "whyItMattersVi": "Nhiều sinh viên làm theo một repo GitHub cũ rồi kẹt hàng giờ vì không đọc mục `Breaking Changes` trong Changelog hoặc bỏ qua một dòng ghi chú `Linux only — Windows users see Issue #42` trong README.",
+  "careerRelevanceVi": "Kỹ năng đọc repo nguồn mở (FAISS, OpenCLIP, SAM, PEFT) để tìm đúng bản vá tương thích Windows 11 và Python 3.13.",
+  "quickRecallVi": "Ở `lesson-p02-02`, ta đã học Git branch/merge; ở bài này ta rèn đọc hiểu tiếng Anh trên GitHub trước khi tích hợp bất kỳ thư viện nào.",
+  "everydayAnalogyVi": "Đọc README và CHANGELOG giống như đọc hướng dẫn lắp ráp và tem cảnh báo điện áp (`220V vs 110V`) trước khi cắm thiết bị mới vào ổ điện: mất 2 phút đọc trước nhưng cứu bạn khỏi cháy máy (hỏng `.venv`).",
+  "technicalDefinitionVi": "**GitHub Docs & Issue Literacy**:\n- **SemVer & Breaking Changes**: Định dạng `MAJOR.MINOR.PATCH` (`v2.0.0` thường chứa `Breaking Change` làm gãy code v1).\n- **MRE (Minimal Reproducible Example)**: Đoạn code ngắn gọn nhất đủ tái tạo bug (không đính kèm cả repo 50MB!).\n- **Workaround vs Root Fix**: Giải pháp tạm thời để chạy được (`workaround`) vs bản sửa lỗi triệt để ở gốc.",
+  "stepByStepExplanationMarkdownVi": "### 1. Từ vựng vàng trong GitHub Issues & Changelogs\n\n| Cụm từ tiếng Anh | Ý nghĩa thực tế khi cài đặt dự án |\n|---|---|\n| **`Breaking change`** | Thay đổi làm code viết cho phiên bản cũ bị lỗi — phải kiểm tra phiên bản trong `requirements.txt` |\n| **`Workaround`** | Cách lách/khắc phục tạm thời (ví dụ đặt `num_workers=0` trên Windows) |\n| **`Cannot reproduce` / `Works on my machine`** | Người bảo trì không tái hiện được lỗi vì bạn thiếu thông tin OS/CUDA/Python version |\n| **`Deprecated`** | Vẫn chạy được hiện tại nhưng sẽ bị xóa ở bản lớn tiếp theo |\n| **`Pinned version`** | Khóa cứng số phiên bản (`torch==2.5.1`) hoặc mã commit (`f5c9b4a`) để bảo đảm tái lập |\n\n### 2. Checklist 60 giây trước khi clone một repo AI\n\nKiểm tra 4 dòng: (1) `License` (MIT/Apache vs Non-Commercial), (2) `Python & CUDA requirement`, (3) `OS support` (Windows native hay đòi hỏi Linux/Docker), (4) ngày commit gần nhất.",
+  "workedExampleMarkdownVi": "Đọc đoạn Changelog thực tế:\n`v0.14.0 — BREAKING: Removed deprecated 'use_cuda' flag; pass device='cuda' instead. Windows wheels require Python <= 3.13.`\n\n- Tác động: Code cũ gọi `Model(use_cuda=True)` sẽ ném `TypeError: unexpected keyword argument 'use_cuda'`.\n- Hành động: Sửa thành `Model(device='cuda')`.",
+  "runnableCodeExample": {
+    "titleVi": "Trích xuất thông tin License, Breaking Changes & Windows Warning từ README/Changelog (Python thuần)",
+    "language": "python",
+    "code": "def scan_readme_warnings(text: str) -> list[str]:\n    alerts = []\n    low = text.lower()\n    if 'breaking' in low or 'removed' in low:\n        alerts.append('Có BREAKING CHANGE: cần kiểm tra phiên bản và tham số API cũ.')\n    if 'linux only' in low or 'wsl2' in low or 'docker' in low:\n        alerts.append('Yêu cầu Linux/WSL2/Docker: không chạy thẳng bằng pip trên PowerShell Windows.')\n    if 'deprecated' in low:\n        alerts.append('Có API DEPRECATED: nên nâng cấp sang cú pháp mới.')\n    return alerts\n\nchangelog = 'v2.0: BREAKING - removed old api; Linux only container build via Docker; legacy flag deprecated.'\nfor a in scan_readme_warnings(changelog):\n    print('-', a)",
+    "lineExplanationsVi": [
+      "Dòng 3–9: Quét 3 dấu hiệu rủi ro lớn nhất trong README/Changelog (`breaking/removed`, `linux only/wsl2/docker`, `deprecated`).",
+      "Dòng 12–14: Xuất danh sách cảnh báo tiếng Việt rõ ràng từ chuỗi mô tả tiếng Anh."
+    ],
+    "expectedOutput": "- Có BREAKING CHANGE: cần kiểm tra phiên bản và tham số API cũ.\n- Yêu cầu Linux/WSL2/Docker: không chạy thẳng bằng pip trên PowerShell Windows.\n- Có API DEPRECATED: nên nâng cấp sang cú pháp mới."
+  },
+  "commonMisconceptionsVi": [
+    "Nhầm `Workaround` nghĩa là lỗi đã được sửa triệt để trong thư viện gốc.",
+    "Cài đặt bất chấp mà không kiểm tra dòng `OS requirements` (nhiều repo CV mặc định viết cho Ubuntu/Bash)."
+  ],
+  "commonErrorsVi": [
+    "Nâng cấp thư viện chính mà không đọc phần `Breaking Changes` trong Release Notes, dẫn đến `ImportError` hoặc `TypeError` hàng loạt.",
+    "Mở GitHub Issue chỉ viết `'it does not work'` mà không kèm traceback, phiên bản OS/Python/PyTorch và MRE."
+  ],
+  "debuggingInstructionsVi": "Khi lỗi chỉ xảy ra sau `pip install --upgrade`, mở tab `Releases` trên GitHub của gói đó và `Ctrl+F` hai từ khóa `Breaking` và `Deprecated`.",
+  "guidedPracticeExerciseId": "ex-eng-03-mcq-github-terms",
+  "independentPracticeExerciseIds": [
+    "ex-eng-03-coldstart-semver-check"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-eng-03-1",
+      "questionVi": "Trong một GitHub Issue, cụm từ **`MRE (Minimal Reproducible Example)`** yêu cầu người báo lỗi cung cấp thứ gì?",
+      "optionsVi": [
+        "Toàn bộ thư mục môi trường ảo `.venv` được nén lại thành một tệp tin ZIP dung lượng lớn",
+        "Đoạn code ngắn gọn, tự chạy được và tối thiểu nhất giúp tái tạo đúng lỗi",
+        "Bản dịch sang tiếng Việt đầy đủ của toàn bộ tài liệu hướng dẫn cài đặt `README.md`",
+        "Ảnh chụp màn hình cửa sổ dòng lệnh thông báo lỗi nhưng không gửi kèm đoạn mã nguồn"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "MRE là đoạn code tối giản không phụ thuộc dữ liệu riêng tư để lập trình viên có thể chạy lại và tái tạo lỗi ngay."
+    }
+  ],
+  "masteryGateRuleVi": "Hiểu chuẩn thuật ngữ GitHub README/Issues (L1) và viết trình kiểm tra tương thích SemVer/Changelog (L5).",
+  "vocabularyKeys": [
+    "term-eng-api-signature",
+    "term-eng-traceback-reading"
+  ],
+  "sourceIds": [
+    "src-tool-pro-git",
+    "src-eng-google-tech-writing"
+  ],
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 3 (`reading-w03`) trên `/english` và tóm tắt một GitHub Issue mẫu bằng 2 câu."
+}

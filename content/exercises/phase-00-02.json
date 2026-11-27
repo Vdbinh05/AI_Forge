@@ -1,0 +1,2939 @@
+{
+  "schemaVersion": 1,
+  "exercises": [
+    {
+      "id": "ex-p01-04-zip-enumerate",
+      "lessonId": "lesson-p01-04",
+      "skillIds": [
+        "skill-py-syntax"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Ghép tên mô hình và điểm bằng enumerate + zip",
+      "promptMarkdownVi": "Hoàn thiện hàm `format_ranked(names, scores)` trả về danh sách chuỗi dạng `\"1. model: 0.90\"` đánh số từ `1`.",
+      "estMinutes": 6,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def format_ranked(names: list[str], scores: list[float]) -> list[str]:\n    out = []\n    for idx, (name, sc) in ___(zip(names, scores), start=1):\n        out.append(f\"{idx}. {name}: {sc:.2f}\")\n    return out\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Đánh số bắt đầu từ 1",
+          "visibility": "VISIBLE",
+          "testCode": "assert format_ranked(['a', 'b'], [0.9, 0.8]) == ['1. a: 0.90', '2. b: 0.80']"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Danh sách rỗng trả về []",
+          "visibility": "HIDDEN",
+          "testCode": "assert format_ranked([], []) == []"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Cần ghép `names` với `scores` bằng `zip` rồi bọc ngoài bằng hàm đánh số thứ tự."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "`enumerate(iterable, start=1)` sinh cặp `(chỉ_số, phần_tử)` bắt đầu từ 1."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Lớp bọc đánh số tự động trên một iterable có sẵn trong Python nhận thêm tham số `start=1`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "lặp qua enumerate(zip(names, scores), start=1)."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`for idx, (name, sc) in enumerate(zip(names, scores), start=1):`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef format_ranked(names: list[str], scores: list[float]) -> list[str]:\n    out = []\n    for idx, (name, sc) in enumerate(zip(names, scores), start=1):\n        out.append(f\"{idx}. {name}: {sc:.2f}\")\n    return out\n```"
+        }
+      ],
+      "referenceSolution": "def format_ranked(names: list[str], scores: list[float]) -> list[str]:\n    out = []\n    for idx, (name, sc) in enumerate(zip(names, scores), start=1):\n        out.append(f\"{idx}. {name}: {sc:.2f}\")\n    return out\n",
+      "explanationVi": "Kết hợp `enumerate(..., start=1)` và `zip(...)` loại bỏ hoàn toàn biến đếm chỉ số thủ công dễ sai như C++."
+    },
+    {
+      "id": "ex-p01-04-predict-range",
+      "lessonId": "lesson-p01-04",
+      "skillIds": [
+        "skill-py-syntax"
+      ],
+      "level": "L2",
+      "modality": "PREDICT_OUTPUT",
+      "titleVi": "Dự đoán output: range bước âm & zip khác độ dài",
+      "promptMarkdownVi": "Dự đoán kết quả in ra của đoạn Python:\n```python\na = list(range(6, 1, -2))\nb = list(zip([10, 20, 30], ['x', 'y']))\nprint(a, len(b))\n```",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "optionsVi": [
+        "`[6, 4, 2, 0] 3`",
+        "`[6, 4, 2] 2`",
+        "`[6, 4] 2`",
+        "`[6, 4, 2] 3`"
+      ],
+      "correctOptionIndex": 1,
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Tính riêng hai giá trị `a` và `len(b)`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "`range(6, 1, -2)` dừng trước `1`; `zip` dừng theo list ngắn nhất."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "`6, 4, 2` đều `> 1` còn `0 <= 1` nên dừng ở `2`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "`a = [6, 4, 2]`, `b` dài `2`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "List có 3 phần tử và độ dài `b` bằng `2`."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng là `[6, 4, 2] 2`."
+        }
+      ],
+      "referenceSolution": "[6, 4, 2] 2",
+      "explanationVi": "`range(6, 1, -2)` sinh `[6, 4, 2]` (dừng trước `1`), còn `zip` dừng theo chuỗi độ dài `2`."
+    },
+    {
+      "id": "ex-p01-05-slicing-clean",
+      "lessonId": "lesson-p01-05",
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Chuẩn hóa tên nhãn và kiểm tra đối xứng bằng slicing",
+      "promptMarkdownVi": "Hoàn thiện `is_clean_palindrome(text)` trả về `True` nếu sau khi bỏ khoảng trắng đầu/cuối và đưa về chữ thường, chuỗi xuôi và đảo ngược giống nhau.",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def is_clean_palindrome(text: str) -> bool:\n    clean = text.___().lower()\n    return clean == clean[___]\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Nhận diện chuỗi đối xứng bỏ khoảng trắng và hoa/thường",
+          "visibility": "VISIBLE",
+          "testCode": "assert is_clean_palindrome('  Level ') is True"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Chuỗi không đối xứng trả False",
+          "visibility": "HIDDEN",
+          "testCode": "assert is_clean_palindrome('python') is False"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Cắt khoảng trắng 2 đầu chuỗi rồi so sánh với bản đảo ngược."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Nhớ chuẩn hóa chữ thường và loại bỏ khoảng trắng hai đầu chuỗi trước khi so sánh đối xứng."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Dùng phương thức làm sạch khoảng trắng đầu/cuối và phép cắt đảo ngược bước `-1` trên chuỗi."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "clean = text.strip().lower(); trả clean == clean[::-1]."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`clean = text.strip().lower()` và `clean[::-1]`."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef is_clean_palindrome(text: str) -> bool:\n    clean = text.strip().lower()\n    return clean == clean[::-1]\n```"
+        }
+      ],
+      "referenceSolution": "def is_clean_palindrome(text: str) -> bool:\n    clean = text.strip().lower()\n    return clean == clean[::-1]\n",
+      "explanationVi": "`.strip()` cắt dấu cách và `[::-1]` tạo chuỗi đảo ngược trong một biểu thức."
+    },
+    {
+      "id": "ex-p01-05-log-parser",
+      "lessonId": "lesson-p01-05",
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Tách chuỗi log huấn luyện và ghép nhãn bằng join",
+      "promptMarkdownVi": "Viết hàm `extract_metric(line: str) -> str` nhận chuỗi dạng `\"  model=CNN | acc=0.875  \"` và trả về `\"CNN:87.5%\"`.",
+      "estMinutes": 8,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def extract_metric(line: str) -> str:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Chuỗi log chuẩn",
+          "visibility": "VISIBLE",
+          "testCode": "assert extract_metric('  model=CNN | acc=0.875  ') == 'CNN:87.5%'"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Làm tròn 1 chữ số thập phân",
+          "visibility": "HIDDEN",
+          "testCode": "assert extract_metric('model=ResNet|acc=0.9124') == 'ResNet:91.2%'"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Tách hai phần qua dấu `|`, sau đó tách từng phần qua dấu `=`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Nhân giá trị `acc` với 100 rồi định dạng `{pct:.1f}%`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Tách chuỗi theo dấu phân cách `|` rồi với mỗi mảnh tách tiếp qua `=` để lấy tên model và chỉ số."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "model = left.split('=')[1].strip(); pct = float(right.split('=')[1]) * 100."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return f\"{model}:{pct:.1f}%\"`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef extract_metric(line: str) -> str:\n    left, right = [p.strip() for p in line.split(\"|\")]\n    model = left.split(\"=\")[1].strip()\n    acc = float(right.split(\"=\")[1].strip())\n    return f\"{model}:{acc * 100:.1f}%\"\n```"
+        }
+      ],
+      "referenceSolution": "def extract_metric(line: str) -> str:\n    left, right = [p.strip() for p in line.split(\"|\")]\n    model = left.split(\"=\")[1].strip()\n    acc = float(right.split(\"=\")[1].strip())\n    return f\"{model}:{acc * 100:.1f}%\"\n",
+      "explanationVi": "Kết hợp `.strip()`, `.split()` và f-string làm tròn 1 chữ số phần trăm."
+    },
+    {
+      "id": "ex-p01-06-predict-copy",
+      "lessonId": "lesson-p01-06",
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "level": "L2",
+      "modality": "PREDICT_OUTPUT",
+      "titleVi": "Dự đoán output: Bẫy Shallow Copy trên list lồng nhau",
+      "promptMarkdownVi": "Chạy nhẩm trong đầu đoạn mã:\n```python\na = [[1, 2], [3, 4]]\nb = a.copy()\nb[0].append(9)\nprint(a[0][-1], a is b, a[0] is b[0])\n```",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "optionsVi": [
+        "`2 False False`",
+        "`9 True True`",
+        "`9 False True`",
+        "`2 False True`"
+      ],
+      "correctOptionIndex": 2,
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Kiểm tra ảnh hưởng của `a.copy()` lên phần tử list con bên trong."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "`.copy()` là sao chép nông: list ngoài tách biệt (`False`), nhưng list con vẫn trỏ chung (`True`)."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "`b[0].append(9)` sửa trực tiếp object `[1, 2]` chung với `a[0]`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "`a[0]` thành `[1, 2, 9]`, `a is b` là `False`, `a[0] is b[0]` là `True`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "Phần tử cuối `a[0]` là `9`."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng là `9 False True`."
+        }
+      ],
+      "referenceSolution": "9 False True",
+      "explanationVi": "`.copy()` tạo vỏ list mới (`a is b == False`) nhưng vẫn dùng chung list con `a[0] is b[0] == True`."
+    },
+    {
+      "id": "ex-p01-06-matrix-deepcopy",
+      "lessonId": "lesson-p01-06",
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "level": "L4",
+      "modality": "DEBUG_REPAIR",
+      "titleVi": "Sửa lỗi ma trận chia sẻ hàng và hàm nhân bản batch",
+      "promptMarkdownVi": "Hàm `make_grid(rows, cols)` hiện dùng `[[0] * cols] * rows` nên sửa ô `(0, 0)` làm thay đổi cả cột 0. Hãy sửa lại bằng list comprehension.",
+      "estMinutes": 6,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def make_grid(rows: int, cols: int) -> list[list[int]]:\n    return [[0] * cols] * rows\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Sửa hàng 0 không làm đổi hàng 1",
+          "visibility": "VISIBLE",
+          "testCode": "g = make_grid(2, 3); g[0][0] = 5; assert g[1][0] == 0 and g[0][0] == 5"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Kích thước đúng rows x cols",
+          "visibility": "HIDDEN",
+          "testCode": "g = make_grid(3, 2); assert len(g) == 3 and len(g[2]) == 2"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Mỗi hàng phải là một đối tượng `list` độc lập."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Nhân list `[row] * rows` sao chép cùng tham chiếu hàng."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Khởi tạo từng hàng như một đối tượng `list` mới độc lập thay vì nhân bản tham chiếu bằng phép `* rows`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Với mỗi r từ 0..rows-1, tạo một `[0] * cols` mới."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return [[0] * cols for _ in range(rows)]`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef make_grid(rows: int, cols: int) -> list[list[int]]:\n    return [[0] * cols for _ in range(rows)]\n```"
+        }
+      ],
+      "referenceSolution": "def make_grid(rows: int, cols: int) -> list[list[int]]:\n    return [[0] * cols for _ in range(rows)]\n",
+      "explanationVi": "Comprehension cấp phát từng hàng mới độc lập, loại bỏ lỗi aliasing hàng.",
+      "negativeMutants": [
+        "def create_zero_matrix(rows: int, cols: int) -> list[list[int]]:\n    return [[0] * cols] * rows\n"
+      ]
+    },
+    {
+      "id": "ex-p01-07-tuple-swap",
+      "lessonId": "lesson-p01-07",
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Giải nén bounding box và hoán đổi tọa độ bằng tuple",
+      "promptMarkdownVi": "Hoàn thiện `box_size(bbox)` nhận tuple 4 số `(x1, y1, x2, y2)` và trả về tuple `(width, height)` với `max(0, ...)`.",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def box_size(bbox: tuple[int, int, int, int]) -> tuple[int, int]:\n    x1, y1, x2, y2 = ___\n    return max(0, x2 - x1), max(0, ___)\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tính width, height bbox hợp lệ",
+          "visibility": "VISIBLE",
+          "testCode": "assert box_size((10, 20, 50, 80)) == (40, 60)"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Tọa độ nghịch trả về 0",
+          "visibility": "HIDDEN",
+          "testCode": "assert box_size((50, 20, 10, 20)) == (0, 0)"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Giải nén 4 phần tử từ `bbox` rồi tính hiệu theo từng trục."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Tuple 4 tọa độ cho phép giải nén trực tiếp 4 biến một lượt thay vì truy cập theo chỉ số rời rạc."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Tính hiệu tọa độ trục hoành và trục tung rồi kẹp không âm cho trường hợp hộp tọa độ không hợp lệ."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "trả về (max(0, x2-x1), max(0, y2-y1))."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`x1, y1, x2, y2 = bbox` và `max(0, y2 - y1)`."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef box_size(bbox: tuple[int, int, int, int]) -> tuple[int, int]:\n    x1, y1, x2, y2 = bbox\n    return max(0, x2 - x1), max(0, y2 - y1)\n```"
+        }
+      ],
+      "referenceSolution": "def box_size(bbox: tuple[int, int, int, int]) -> tuple[int, int]:\n    x1, y1, x2, y2 = bbox\n    return max(0, x2 - x1), max(0, y2 - y1)\n",
+      "explanationVi": "Unpacking tuple trực tiếp giữ code xử lý tọa độ rõ ràng và bất biến."
+    },
+    {
+      "id": "ex-p01-07-dict-key-tuple",
+      "lessonId": "lesson-p01-07",
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Tạo Tuple 1 phần tử và đếm tọa độ lưới",
+      "promptMarkdownVi": "Viết hàm `count_unique_coords(coords: list[list[int]]) -> int` nhận danh sách tọa độ `[r, c]` (dạng `list`) và trả về số tọa độ duy nhất không trùng lặp.",
+      "estMinutes": 7,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def count_unique_coords(coords: list[list[int]]) -> int:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Chuyển [r, c] thành tuple để đưa vào set",
+          "visibility": "VISIBLE",
+          "testCode": "assert count_unique_coords([[0, 1], [1, 0], [0, 1]]) == 2"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Danh sách rỗng trả về 0",
+          "visibility": "HIDDEN",
+          "testCode": "assert count_unique_coords([]) == 0"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Không thể đặt trực tiếp `list[int]` vào `set` vì `list` không hashable."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Kiểu dữ liệu đưa vào `set` bắt buộc phải bất biến (hashable) như `tuple`, không thể là `list`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Chuyển đổi từng cặp tọa độ sang dạng bất biến trước khi thu thập các điểm duy nhất."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "trả về len({tuple(p) for p in coords})."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return len({tuple(p) for p in coords})`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef count_unique_coords(coords: list[list[int]]) -> int:\n    return len({tuple(p) for p in coords})\n```"
+        }
+      ],
+      "referenceSolution": "def count_unique_coords(coords: list[list[int]]) -> int:\n    return len({tuple(p) for p in coords})\n",
+      "explanationVi": "Chuyển `list` sang `tuple` giúp đối tượng trở nên hashable để khử trùng trong $O(N)$."
+    },
+    {
+      "id": "ex-p01-08-word-freq",
+      "lessonId": "lesson-p01-08",
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Đếm tần suất nhãn an toàn bằng dict.get()",
+      "promptMarkdownVi": "Hoàn thiện hàm `count_labels(labels)` trả về `dict` đếm số lần xuất hiện của từng nhãn không gây `KeyError`.",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def count_labels(labels: list[str]) -> dict[str, int]:\n    counts: dict[str, int] = {}\n    for lb in labels:\n        counts[lb] = counts.___(lb, 0) + 1\n    return counts\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Đếm đúng nhiều nhãn",
+          "visibility": "VISIBLE",
+          "testCode": "assert count_labels(['cat', 'dog', 'cat']) == {'cat': 2, 'dog': 1}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Danh sách rỗng trả về {}",
+          "visibility": "HIDDEN",
+          "testCode": "assert count_labels([]) == {}"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Lấy số đếm hiện tại (mặc định 0 nếu chưa có) rồi cộng 1."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Phương thức `.get(key, default)` của `dict` trả về `default` nếu thiếu khóa."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Tra cứu số đếm hiện tại kèm giá trị mặc định `0` bằng phương thức an toàn của `dict` thay vì kiểm tra `if in` thủ công."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "counts[lb] = counts.get(lb, 0) + 1."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`counts.get(lb, 0) + 1`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef count_labels(labels: list[str]) -> dict[str, int]:\n    counts: dict[str, int] = {}\n    for lb in labels:\n        counts[lb] = counts.get(lb, 0) + 1\n    return counts\n```"
+        }
+      ],
+      "referenceSolution": "def count_labels(labels: list[str]) -> dict[str, int]:\n    counts: dict[str, int] = {}\n    for lb in labels:\n        counts[lb] = counts.get(lb, 0) + 1\n    return counts\n",
+      "explanationVi": "`counts.get(lb, 0)` thay thế gọn pattern kiểm tra `if lb not in counts:` trong $O(1)$."
+    },
+    {
+      "id": "ex-p01-08-set-diff",
+      "lessonId": "lesson-p01-08",
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Phát hiện rò rỉ dữ liệu trùng ID giữa tập Train và Test bằng Set",
+      "promptMarkdownVi": "Viết hàm `find_split_leakage(train_ids: list[str], test_ids: list[str]) -> list[str]` trả về danh sách các ID xuất hiện ở cả hai tập, sắp xếp theo thứ tự bảng chữ cái.",
+      "estMinutes": 7,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def find_split_leakage(train_ids: list[str], test_ids: list[str]) -> list[str]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tìm đúng các ID trùng và sort",
+          "visibility": "VISIBLE",
+          "testCode": "assert find_split_leakage(['id3', 'id1', 'id2'], ['id2', 'id4', 'id1']) == ['id1', 'id2']"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Không rò rỉ trả về []",
+          "visibility": "HIDDEN",
+          "testCode": "assert find_split_leakage(['a'], ['b']) == []"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Tìm phần giao của hai tập hợp rồi sắp xếp."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Dùng `set(train_ids) & set(test_ids)` để đạt $O(N)$."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Truyền kết quả giao vào `sorted(...)`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "trả sorted(set(train_ids) & set(test_ids))."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return sorted(set(train_ids) & set(test_ids))`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef find_split_leakage(train_ids: list[str], test_ids: list[str]) -> list[str]:\n    return sorted(set(train_ids) & set(test_ids))\n```"
+        }
+      ],
+      "referenceSolution": "def find_split_leakage(train_ids: list[str], test_ids: list[str]) -> list[str]:\n    return sorted(set(train_ids) & set(test_ids))\n",
+      "explanationVi": "Dùng phép giao tập hợp `&` tìm trùng lặp cực nhanh trước khi huấn luyện mô hình ML."
+    },
+    {
+      "id": "ex-p01-09-fix-mutable-default",
+      "lessonId": "lesson-p01-09",
+      "skillIds": [
+        "skill-py-functions-oop"
+      ],
+      "level": "L4",
+      "modality": "DEBUG_REPAIR",
+      "titleVi": "Sửa bẫy Mutable Default Argument trong bộ ghi nhận metric",
+      "promptMarkdownVi": "Hàm `log_step(loss, history=[])` hiện làm kết quả hai lần thí nghiệm bị dính vào nhau. Hãy sửa lại dùng sentinel `None` (vẫn cho phép truyền `history` nếu người gọi muốn nối tiếp).",
+      "estMinutes": 6,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def log_step(loss: float, history: list[float] = []) -> list[float]:\n    history.append(loss)\n    return history\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Hai lần gọi mặc định độc lập nhau",
+          "visibility": "VISIBLE",
+          "testCode": "assert log_step(0.5) == [0.5] and log_step(0.3) == [0.3]"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Truyền list sẵn vẫn nối tiếp đúng",
+          "visibility": "HIDDEN",
+          "testCode": "buf = [0.9]; assert log_step(0.4, buf) == [0.9, 0.4]"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Không dùng `history = []` làm giá trị mặc định trong chữ ký hàm."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Trong Python, tham số mặc định dạng khả biến được tạo một lần lúc định nghĩa hàm; nên dùng sentinel `None` rồi cấp phát danh sách mới bên trong thân hàm."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Đổi giá trị mặc định của `history` sang `None`, kiểm tra thiếu tham số để khởi tạo danh sách mới trước khi `.append(loss)`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "nếu history is None thì history = []; history.append(loss); return history."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`def log_step(loss: float, history=None): if history is None: history = []`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef log_step(loss: float, history: list[float] | None = None) -> list[float]:\n    if history is None:\n        history = []\n    history.append(loss)\n    return history\n```"
+        }
+      ],
+      "referenceSolution": "def log_step(loss: float, history: list[float] | None = None) -> list[float]:\n    if history is None:\n        history = []\n    history.append(loss)\n    return history\n",
+      "explanationVi": "Dùng `None` sentinel giúp tạo list mới mỗi lần gọi không truyền đối số.",
+      "negativeMutants": [
+        "def log_step(loss: float, history: list[float] = []) -> list[float]:\n    history.append(loss)\n    return history\n"
+      ]
+    },
+    {
+      "id": "ex-p01-09-predict-default-trap",
+      "lessonId": "lesson-p01-09",
+      "skillIds": [
+        "skill-py-functions-oop"
+      ],
+      "level": "L2",
+      "modality": "PREDICT_OUTPUT",
+      "titleVi": "Dự đoán output: Hàm có mutable default arg",
+      "promptMarkdownVi": "Kết quả in ra là gì?\n```python\ndef push(x, acc=[]):\n    acc.append(x)\n    return acc\nprint(push(10), push(20, []), push(30))\n```",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "optionsVi": [
+        "`[10] [20] [30]`",
+        "`[10] [20] [10, 30]`",
+        "`[10, 20, 30] [20] [10, 20, 30]`",
+        "`[10, 30] [20] [10, 30]`"
+      ],
+      "correctOptionIndex": 3,
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Chú ý `print(...)` đánh giá các đối số trước khi in và `push(10)` với `push(30)` trả về cùng một object list!"
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "`push(20, [])` dùng list riêng nên không chạm vào list mặc định."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Sau cả 3 lời gọi, list mặc định chứa `[10, 30]`, và giá trị trả về của lời gọi 1 và 3 đều trỏ vào chính list đó!"
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Cả phần tử 1 và 3 trong print đều in `[10, 30]`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "Vì hai tham chiếu cùng trỏ 1 object khi `print` chạy sau khi đánh giá đủ 3 lời gọi."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng là `[10, 30] [20] [10, 30]`."
+        }
+      ],
+      "referenceSolution": "[10, 30] [20] [10, 30]",
+      "explanationVi": "Các đối số hàm `print` được tính trước khi in; lời gọi 1 và 3 trả về tham chiếu tới cùng object mặc định lúc này đã là `[10, 30]`."
+    },
+    {
+      "id": "ex-p01-10-list-comp",
+      "lessonId": "lesson-p01-10",
+      "skillIds": [
+        "skill-py-functions-oop"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Viết List Comprehension lọc và bình phương số dương",
+      "promptMarkdownVi": "Hoàn thiện `square_positives(nums)` trả về danh sách bình phương các số `> 0`.",
+      "estMinutes": 4,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def square_positives(nums: list[int]) -> list[int]:\n    return [___ for x in nums if ___]\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Lọc đúng số dương",
+          "visibility": "VISIBLE",
+          "testCode": "assert square_positives([-3, 0, 2, 4]) == [4, 16]"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Toàn âm trả []",
+          "visibility": "HIDDEN",
+          "testCode": "assert square_positives([-1, -5]) == []"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Bài toán cần vừa bình phương từng phần tử vừa giữ lại những số thực sự dương."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Cú pháp `[expr for x in xs if cond]`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Đặt biểu thức bình phương ở đầu comprehension và điều kiện lọc số dương ở nhánh `if` cuối."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "[x*x với mọi x thuộc nums sao cho x > 0]."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return [x * x for x in nums if x > 0]`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef square_positives(nums: list[int]) -> list[int]:\n    return [x * x for x in nums if x > 0]\n```"
+        }
+      ],
+      "referenceSolution": "def square_positives(nums: list[int]) -> list[int]:\n    return [x * x for x in nums if x > 0]\n",
+      "explanationVi": "List comprehension gọn hơn và tránh được vòng lặp `append`."
+    },
+    {
+      "id": "ex-p01-10-dict-comp-filter",
+      "lessonId": "lesson-p01-10",
+      "skillIds": [
+        "skill-py-functions-oop"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Sắp xếp & lọc bảng điểm bằng lambda và Dict Comprehension",
+      "promptMarkdownVi": "Viết `top_passed_names(scores: dict[str, float], threshold: float) -> list[str]` lọc các môn có điểm `>= threshold` và trả về danh sách tên môn sắp xếp giảm dần theo điểm.",
+      "estMinutes": 8,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def top_passed_names(scores: dict[str, float], threshold: float) -> list[str]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Lọc ngưỡng 0.8 và sắp giảm dần",
+          "visibility": "VISIBLE",
+          "testCode": "assert top_passed_names({'a': 0.7, 'b': 0.95, 'c': 0.82}, 0.8) == ['b', 'c']"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Không có môn đạt trả []",
+          "visibility": "HIDDEN",
+          "testCode": "assert top_passed_names({'a': 0.5}, 0.8) == []"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Duyệt `.items()`, lọc `score >= threshold`, sắp xếp giảm dần theo `score` rồi lấy tên."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "`sorted(items, key=lambda kv: kv[1], reverse=True)`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Lọc trước hoặc lọc bằng comprehension sau khi sắp."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "passed = [(k, v) for k, v in scores.items() if v >= threshold]; return [k for k, _ in sorted(...)]."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`sorted([(k, v) for k, v in scores.items() if v >= threshold], key=lambda item: item[1], reverse=True)`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef top_passed_names(scores: dict[str, float], threshold: float) -> list[str]:\n    passed = [(k, v) for k, v in scores.items() if v >= threshold]\n    ordered = sorted(passed, key=lambda item: item[1], reverse=True)\n    return [k for k, _ in ordered]\n```"
+        }
+      ],
+      "referenceSolution": "def top_passed_names(scores: dict[str, float], threshold: float) -> list[str]:\n    passed = [(k, v) for k, v in scores.items() if v >= threshold]\n    ordered = sorted(passed, key=lambda item: item[1], reverse=True)\n    return [k for k, _ in ordered]\n",
+      "explanationVi": "Kết hợp List Comprehension và `sorted(..., key=lambda ..., reverse=True)` giúp lọc và xếp hạng sạch sẽ.",
+      "negativeMutants": [
+        "def filter_and_sort(scores: dict[str, float], threshold: float) -> list[str]:\n    return [k for k, v in scores.items() if v >= threshold]\n"
+      ]
+    },
+    {
+      "id": "ex-p01-11-json-summary",
+      "lessonId": "lesson-p01-11",
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Tuần tự hóa JSON giữ nguyên chữ tiếng Việt",
+      "promptMarkdownVi": "Hoàn thiện hàm `encode_report(data: dict) -> str` chuyển `dict` thành chuỗi JSON không biến tiếng Việt thành ký tự `\\uXXXX`.",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "import json\n\ndef encode_report(data: dict) -> str:\n    return json.dumps(data, ensure_ascii=___)\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Giữ nguyên tiếng Việt trong chuỗi JSON",
+          "visibility": "VISIBLE",
+          "testCode": "out = encode_report({'ten': 'Phục hồi'}); assert 'Phục hồi' in out and json.loads(out)['ten'] == 'Phục hồi'"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Xử lý số và boolean hợp lệ",
+          "visibility": "HIDDEN",
+          "testCode": "assert json.loads(encode_report({'ok': True, 'n': 3})) == {'ok': True, 'n': 3}"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Mặc định `json.dumps` đặt `ensure_ascii=True`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Tham số `ensure_ascii` của `json.dumps` điều khiển việc escape ký tự Unicode sang mã `\\uXXXX`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Tắt chế độ ép sang mã ASCII để giữ nguyên dấu tiếng Việt UTF-8 trong chuỗi JSON."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "return json.dumps(data, ensure_ascii=False)."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`ensure_ascii=False`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nimport json\ndef encode_report(data: dict) -> str:\n    return json.dumps(data, ensure_ascii=False)\n```"
+        }
+      ],
+      "referenceSolution": "import json\ndef encode_report(data: dict) -> str:\n    return json.dumps(data, ensure_ascii=False)\n",
+      "explanationVi": "`ensure_ascii=False` giúp file JSON cấu hình và ghi chú tiếng Việt đọc được trực tiếp."
+    },
+    {
+      "id": "ex-p01-11-safe-path-join",
+      "lessonId": "lesson-p01-11",
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Nối đường dẫn đa nền tảng bằng pathlib.PurePosixPath",
+      "promptMarkdownVi": "Viết `build_checkpoint_path(root: str, exp_name: str, epoch: int) -> str` sử dụng `PurePosixPath` trả về đường dẫn chuẩn `<root>/<exp_name>/epoch_<epoch>.pt`.",
+      "estMinutes": 6,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "from pathlib import PurePosixPath\n\ndef build_checkpoint_path(root: str, exp_name: str, epoch: int) -> str:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Nối đúng đường dẫn dù root có / dư ở cuối",
+          "visibility": "VISIBLE",
+          "testCode": "assert build_checkpoint_path('runs/', 'exp01', 5) == 'runs/exp01/epoch_5.pt'"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Đặt tên chuẩn",
+          "visibility": "HIDDEN",
+          "testCode": "assert build_checkpoint_path('ckpt', 'vit', 12) == 'ckpt/vit/epoch_12.pt'"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Tạo `PurePosixPath(root)` rồi nối bằng toán tử `/`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Lớp đường dẫn hướng đối tượng trong `pathlib` nạp toán tử `/` để ghép thư mục không dư dấu gạch chéo."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Tạo đối tượng đường dẫn POSIX từ `root`, nối tiếp `exp_name` và tên tệp checkpoint, rồi chuyển về chuỗi."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "trả str(PurePosixPath(root) / exp_name / f'epoch_{epoch}.pt')."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return str(PurePosixPath(root) / exp_name / f\"epoch_{epoch}.pt\")`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nfrom pathlib import PurePosixPath\ndef build_checkpoint_path(root: str, exp_name: str, epoch: int) -> str:\n    return str(PurePosixPath(root) / exp_name / f\"epoch_{epoch}.pt\")\n```"
+        }
+      ],
+      "referenceSolution": "from pathlib import PurePosixPath\ndef build_checkpoint_path(root: str, exp_name: str, epoch: int) -> str:\n    return str(PurePosixPath(root) / exp_name / f\"epoch_{epoch}.pt\")\n",
+      "explanationVi": "Dùng `pathlib` tránh được lỗi thiếu hoặc thừa dấu `/` khi ghép chuỗi đường dẫn."
+    },
+    {
+      "id": "ex-p01-12-safe-parse",
+      "lessonId": "lesson-p01-12",
+      "skillIds": [
+        "skill-py-debug-test"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Bắt ngoại lệ chọn lọc khi ép kiểu chuỗi số",
+      "promptMarkdownVi": "Hoàn thiện `safe_int(raw: str, default: int = 0) -> int` chỉ bắt `ValueError` khi chuỗi không hợp lệ.",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def safe_int(raw: str, default: int = 0) -> int:\n    try:\n        return int(raw.strip())\n    except ___:\n        return default\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Chuỗi hợp lệ ép đúng",
+          "visibility": "VISIBLE",
+          "testCode": "assert safe_int(' 42 ') == 42"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Chuỗi chữ trả default",
+          "visibility": "HIDDEN",
+          "testCode": "assert safe_int('abc', -1) == -1"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Khi `int('abc')` thất bại, Python ném ngoại lệ gì?"
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Không viết `except:` trần — dùng `ValueError`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Bắt đúng lớp ngoại lệ chuyển đổi giá trị không hợp lệ từ `int(...)` trong nhánh `except`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "try ép int; except ValueError thì trả default."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`except ValueError:`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef safe_int(raw: str, default: int = 0) -> int:\n    try:\n        return int(raw.strip())\n    except ValueError:\n        return default\n```"
+        }
+      ],
+      "referenceSolution": "def safe_int(raw: str, default: int = 0) -> int:\n    try:\n        return int(raw.strip())\n    except ValueError:\n        return default\n",
+      "explanationVi": "Chỉ bắt `ValueError` giúp các lỗi lập trình khác như `TypeError` (nếu truyền `None`) không bị nuốt nhầm."
+    },
+    {
+      "id": "ex-p01-12-custom-validation",
+      "lessonId": "lesson-p01-12",
+      "skillIds": [
+        "skill-py-debug-test"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Xác thực siêu tham số và chủ động raise ValueError",
+      "promptMarkdownVi": "Viết `validate_split_ratios(train_r: float, val_r: float, test_r: float) -> bool`: ném `ValueError` nếu bất kỳ tỷ lệ nào `<= 0` hoặc tổng ba tỷ lệ không nằm sát `1.0` (sai số `> 1e-6`); hợp lệ trả `True`.",
+      "estMinutes": 8,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def validate_split_ratios(train_r: float, val_r: float, test_r: float) -> bool:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tỷ lệ 0.7 / 0.15 / 0.15 hợp lệ",
+          "visibility": "VISIBLE",
+          "testCode": "assert validate_split_ratios(0.7, 0.15, 0.15) is True"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Tổng khác 1 hoặc số <= 0 ném ValueError",
+          "visibility": "HIDDEN",
+          "testCode": "ok = False\ntry:\n    validate_split_ratios(0.8, 0.3, 0.0)\nexcept ValueError:\n    ok = True\nassert ok"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Cả ba tỷ lệ phải dương và tổng của chúng phải khớp `1.0` trong dung sai dấu phẩy động."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Dùng `raise ValueError(...)` sớm khi vi phạm."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Kiểm tra điều kiện vi phạm trước rồi ném `ValueError` sớm, sau cùng mới trả về `True`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "nếu có r <= 0 hoặc abs(sum - 1.0) > 1e-6 thì raise ValueError; trả True."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`if train_r <= 0 or val_r <= 0 or test_r <= 0 or abs((train_r + val_r + test_r) - 1.0) > 1e-6: raise ValueError(...)`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef validate_split_ratios(train_r: float, val_r: float, test_r: float) -> bool:\n    if train_r <= 0 or val_r <= 0 or test_r <= 0:\n        raise ValueError(\"Tỷ lệ chia phải > 0\")\n    if abs((train_r + val_r + test_r) - 1.0) > 1e-6:\n        raise ValueError(\"Tổng tỷ lệ phải bằng 1.0\")\n    return True\n```"
+        }
+      ],
+      "referenceSolution": "def validate_split_ratios(train_r: float, val_r: float, test_r: float) -> bool:\n    if train_r <= 0 or val_r <= 0 or test_r <= 0:\n        raise ValueError(\"Tỷ lệ chia phải > 0\")\n    if abs((train_r + val_r + test_r) - 1.0) > 1e-6:\n        raise ValueError(\"Tổng tỷ lệ phải bằng 1.0\")\n    return True\n",
+      "explanationVi": "Fail-fast bằng `ValueError` chặn sớm cấu hình split sai trước khi chạy huấn luyện tốn thời gian.",
+      "negativeMutants": [
+        "def validate_splits(train_r: float, val_r: float, test_r: float) -> bool:\n    return abs((train_r + val_r + test_r) - 1.0) <= 1e-6\n"
+      ]
+    },
+    {
+      "id": "ex-p01-13-counter-stdlib",
+      "lessonId": "lesson-p01-13",
+      "skillIds": [
+        "skill-py-functions-oop"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Tìm nhãn xuất hiện nhiều nhất bằng collections.Counter",
+      "promptMarkdownVi": "Hoàn thiện hàm `most_frequent_label(labels)` dùng `Counter` trả về tên nhãn phổ biến nhất (trả `None` nếu list rỗng).",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "from collections import Counter\n\ndef most_frequent_label(labels: list[str]) -> str | None:\n    if not labels:\n        return None\n    return Counter(labels).___(1)[0][0]\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tìm nhãn phổ biến nhất",
+          "visibility": "VISIBLE",
+          "testCode": "assert most_frequent_label(['a', 'b', 'a']) == 'a'"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Rỗng trả về None",
+          "visibility": "HIDDEN",
+          "testCode": "assert most_frequent_label([]) is None"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Phương thức nào của `Counter` trả danh sách top `k` cặp `(item, count)`?"
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Lớp `Counter` cung cấp sẵn phương thức thống kê `k` phần tử xuất hiện nhiều nhất giảm dần."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Gọi phương thức lấy top `1` phần tử phổ biến nhất của `Counter` để hoàn thành biểu thức."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Counter(labels).most_common(1)[0][0]."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`Counter(labels).most_common(1)[0][0]`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nfrom collections import Counter\ndef most_frequent_label(labels: list[str]) -> str | None:\n    if not labels:\n        return None\n    return Counter(labels).most_common(1)[0][0]\n```"
+        }
+      ],
+      "referenceSolution": "from collections import Counter\ndef most_frequent_label(labels: list[str]) -> str | None:\n    if not labels:\n        return None\n    return Counter(labels).most_common(1)[0][0]\n",
+      "explanationVi": "`Counter.most_common(1)` lấy ngay phần tử tần suất cao nhất với vài ký tự."
+    },
+    {
+      "id": "ex-p01-13-math-isclose",
+      "lessonId": "lesson-p01-13",
+      "skillIds": [
+        "skill-py-functions-oop"
+      ],
+      "level": "L4",
+      "modality": "DEBUG_REPAIR",
+      "titleVi": "Sửa lỗi so sánh số thực `==` bằng math.isclose",
+      "promptMarkdownVi": "Hàm `probs_sum_to_one(probs)` hiện dùng `== 1.0` nên dễ sai vì sai số dấu phẩy động (ví dụ `[0.1, 0.2, 0.7]` hoặc `[0.3333333, 0.6666667]`). Hãy sửa dùng `math.isclose(..., abs_tol=1e-6)`.",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "import math\n\ndef probs_sum_to_one(probs: list[float]) -> bool:\n    return sum(probs) == 1.0\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Xử lý sai số dấu phẩy động",
+          "visibility": "VISIBLE",
+          "testCode": "assert probs_sum_to_one([0.1, 0.2, 0.3, 0.4]) is True"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Sai lệch lớn vẫn trả False",
+          "visibility": "HIDDEN",
+          "testCode": "assert probs_sum_to_one([0.1, 0.2, 0.69]) is False and probs_sum_to_one([0.3333333, 0.3333333, 0.3333333]) is True"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Tổng `[0.3333333, 0.3333333, 0.3333333]` là `0.9999999 != 1.0`, nhưng về xác suất là hợp lệ trong sai số `1e-6`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "`math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-6)` kiểm tra xấp xỉ."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Thay phép so sánh bằng tuyệt đối `== 1.0` bằng hàm so sánh xấp xỉ có sai số `1e-6` trong module `math`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "return math.isclose(sum(probs), 1.0, abs_tol=1e-6)."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return math.isclose(sum(probs), 1.0, abs_tol=1e-6)`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nimport math\ndef probs_sum_to_one(probs: list[float]) -> bool:\n    return math.isclose(sum(probs), 1.0, abs_tol=1e-6)\n```"
+        }
+      ],
+      "referenceSolution": "import math\ndef probs_sum_to_one(probs: list[float]) -> bool:\n    return math.isclose(sum(probs), 1.0, abs_tol=1e-6)\n",
+      "explanationVi": "Cộng các xác suất làm tròn như `[0.3333333, 0.3333333, 0.3333333]` cho `0.9999999 != 1.0`; `math.isclose` giải quyết triệt để sai số IEEE-754.",
+      "negativeMutants": [
+        "def probs_sum_to_one(probs: list[float]) -> bool:\n    return sum(probs) == 1.0\n"
+      ]
+    },
+    {
+      "id": "ex-p01-14-dataclass-config",
+      "lessonId": "lesson-p01-14",
+      "skillIds": [
+        "skill-py-functions-oop"
+      ],
+      "level": "L4",
+      "modality": "DEBUG_REPAIR",
+      "titleVi": "Sửa bẫy Class Attribute dùng chung trong OOP Python",
+      "promptMarkdownVi": "Lớp `MetricsHistory` đặt `values = []` làm thuộc tính lớp nên hai đối tượng khác nhau bị trộn chung dữ liệu. Hãy chuyển sang thuộc tính thực thể trong `__init__`.",
+      "estMinutes": 6,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "class MetricsHistory:\n    values = []\n    def add(self, v: float):\n        self.values.append(v)\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Hai thực thể tách biệt danh sách values",
+          "visibility": "VISIBLE",
+          "testCode": "m1 = MetricsHistory(); m2 = MetricsHistory(); m1.add(0.8); assert m1.values == [0.8] and m2.values == []"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Thêm nhiều lần đúng",
+          "visibility": "HIDDEN",
+          "testCode": "m = MetricsHistory(); m.add(0.5); m.add(0.7); assert m.values == [0.5, 0.7]"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Mỗi instance cần sở hữu một danh sách riêng thay vì dùng chung một danh sách gắn ở cấp lớp."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Thuộc tính khai báo ngoài `__init__` được dùng chung cho mọi instance."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Chuyển khai báo danh sách rỗng từ thân lớp vào bên trong phương thức khởi tạo cho từng đối tượng."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "def __init__(self): self.values = []."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`def __init__(self): self.values: list[float] = []`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nclass MetricsHistory:\n    def __init__(self):\n        self.values: list[float] = []\n    def add(self, v: float):\n        self.values.append(v)\n```"
+        }
+      ],
+      "referenceSolution": "class MetricsHistory:\n    def __init__(self):\n        self.values: list[float] = []\n    def add(self, v: float):\n        self.values.append(v)\n",
+      "explanationVi": "Mỗi đối tượng phải khởi tạo cấu trúc mutable riêng trong `__init__(self)`.",
+      "negativeMutants": [
+        "class MetricBuffer:\n    values: list[float] = []\n    def add(self, x: float) -> None:\n        self.values.append(x)\n"
+      ]
+    },
+    {
+      "id": "ex-p01-14-tracker-class",
+      "lessonId": "lesson-p01-14",
+      "skillIds": [
+        "skill-py-functions-oop"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Tự viết lớp MiniDataset với __len__ và __getitem__",
+      "promptMarkdownVi": "Viết lớp `SampleDataset` nhận `samples: list[int]` trong `__init__` (sao chép bản gốc an toàn), hỗ trợ `len(ds)` và truy cập chỉ số `ds[i]`.",
+      "estMinutes": 8,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "class SampleDataset:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Hỗ trợ len() và indexing",
+          "visibility": "VISIBLE",
+          "testCode": "ds = SampleDataset([10, 20, 30]); assert len(ds) == 3 and ds[1] == 20"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Không bị aliasing nếu list truyền vào thay đổi sau đó",
+          "visibility": "HIDDEN",
+          "testCode": "raw = [1, 2]; ds = SampleDataset(raw); raw.append(99); assert len(ds) == 2"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Cần 3 phương thức: `__init__`, `__len__`, `__getitem__`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Tạo bản sao nông của danh sách truyền vào khi khởi tạo để thao tác ngoài lớp không làm hỏng trạng thái nội bộ."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Cài đặt đủ ba giao thức dunder: lưu bản sao trong `__init__`, trả độ dài trong `__len__` và chỉ mục trong `__getitem__`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "class SampleDataset với init, len, getitem."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`def __len__(self) -> int: return len(self._samples)`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nclass SampleDataset:\n    def __init__(self, samples: list[int]):\n        self._samples = samples.copy()\n    def __len__(self) -> int:\n        return len(self._samples)\n    def __getitem__(self, idx: int) -> int:\n        return self._samples[idx]\n```"
+        }
+      ],
+      "referenceSolution": "class SampleDataset:\n    def __init__(self, samples: list[int]):\n        self._samples = samples.copy()\n    def __len__(self) -> int:\n        return len(self._samples)\n    def __getitem__(self, idx: int) -> int:\n        return self._samples[idx]\n",
+      "explanationVi": "Cài `__len__` và `__getitem__` giúp đối tượng hoạt động như chuẩn `Dataset` của PyTorch.",
+      "negativeMutants": [
+        "class SampleDataset:\n    def __init__(self, samples: list[int]) -> None:\n        self._samples = samples\n    def __len__(self) -> int:\n        return len(self._samples)\n    def __getitem__(self, idx: int) -> int:\n        return self._samples[idx]\n"
+      ]
+    },
+    {
+      "id": "ex-p01-15-debug-traceback",
+      "lessonId": "lesson-p01-15",
+      "skillIds": [
+        "skill-py-debug-test"
+      ],
+      "level": "L4",
+      "modality": "DEBUG_REPAIR",
+      "titleVi": "Gỡ lỗi `NoneType is not subscriptable` từ list.sort()",
+      "promptMarkdownVi": "Hàm `top_two(nums)` hiện báo `TypeError: 'NoneType' object is not subscriptable` vì gọi `.sort()`. Hãy sửa sao cho trả về 2 số lớn nhất mà không làm thay đổi list gốc.",
+      "estMinutes": 6,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def top_two(nums: list[int]) -> list[int]:\n    ordered = nums.sort(reverse=True)\n    return ordered[:2]\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Trả về 2 số lớn nhất không gây NoneType error",
+          "visibility": "VISIBLE",
+          "testCode": "assert top_two([3, 1, 5, 2]) == [5, 3]"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Không làm biến đổi list đầu vào",
+          "visibility": "HIDDEN",
+          "testCode": "orig = [1, 4, 2]; assert top_two(orig) == [4, 2] and orig == [1, 4, 2]"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Phương thức `.sort()` trả về `None` và sắp xếp tại chỗ."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Hàm chuẩn `sorted(nums, reverse=True)` trả về list mới đã sắp."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Thay phương thức sắp xếp tại chỗ bằng hàm chuẩn trả về một danh sách mới đã sắp giảm dần."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "ordered = sorted(nums, reverse=True); return ordered[:2]."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`ordered = sorted(nums, reverse=True)`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef top_two(nums: list[int]) -> list[int]:\n    ordered = sorted(nums, reverse=True)\n    return ordered[:2]\n```"
+        }
+      ],
+      "referenceSolution": "def top_two(nums: list[int]) -> list[int]:\n    ordered = sorted(nums, reverse=True)\n    return ordered[:2]\n",
+      "explanationVi": "Dùng `sorted()` vừa tránh `NoneType` error vừa giữ nguyên list gốc.",
+      "negativeMutants": [
+        "def top_two(nums: list[int]) -> list[int]:\n    ordered = nums.sort(reverse=True)\n    return ordered[:2]\n"
+      ]
+    },
+    {
+      "id": "ex-p01-15-fix-nested-dict",
+      "lessonId": "lesson-p01-15",
+      "skillIds": [
+        "skill-py-debug-test"
+      ],
+      "level": "L4",
+      "modality": "DEBUG_REPAIR",
+      "titleVi": "Sửa lỗi KeyError & IndexError trong truy xuất cấu hình lồng",
+      "promptMarkdownVi": "Hàm `get_first_lr(cfg)` thường xuyên ném `KeyError` hoặc `IndexError` khi thiếu khóa `'optimizers'` hoặc list rỗng. Hãy sửa an toàn trả `0.001` khi thiếu.",
+      "estMinutes": 7,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def get_first_lr(cfg: dict) -> float:\n    return cfg[\"optimizers\"][0][\"lr\"]\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Đọc đúng khi cấu trúc đủ",
+          "visibility": "VISIBLE",
+          "testCode": "assert get_first_lr({'optimizers': [{'lr': 0.01}]}) == 0.01"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Thiếu khóa hoặc list rỗng trả 0.001",
+          "visibility": "HIDDEN",
+          "testCode": "assert get_first_lr({}) == 0.001 and get_first_lr({'optimizers': []}) == 0.001 and get_first_lr({'optimizers': [{}]}) == 0.001"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Kiểm tra tuần tự từng khóa và độ dài list."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Dùng `.get(\"optimizers\", [])` và kiểm tra `not opts`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Lấy danh sách `optimizers` an toàn trước; nếu thiếu hoặc rỗng thì trả về `0.001`, ngược lại mới đọc `lr` của phần tử đầu."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "opts = cfg.get('optimizers'); nếu không có opts thì trả 0.001."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`opts = cfg.get(\"optimizers\") or []; if not opts: return 0.001`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef get_first_lr(cfg: dict) -> float:\n    opts = cfg.get(\"optimizers\") or []\n    if not opts:\n        return 0.001\n    return float(opts[0].get(\"lr\", 0.001))\n```"
+        }
+      ],
+      "referenceSolution": "def get_first_lr(cfg: dict) -> float:\n    opts = cfg.get(\"optimizers\") or []\n    if not opts:\n        return 0.001\n    return float(opts[0].get(\"lr\", 0.001))\n",
+      "explanationVi": "Dùng `.get(...)` kèm kiểm tra rỗng loại bỏ cả `KeyError` và `IndexError`."
+    },
+    {
+      "id": "ex-p01-16-assert-suite",
+      "lessonId": "lesson-p01-16",
+      "skillIds": [
+        "skill-py-debug-test"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Hoàn thiện hàm chuẩn bị test ca biên & chia cho 0",
+      "promptMarkdownVi": "Hoàn thiện `compute_precision(tp: int, fp: int) -> float` tính `tp / (tp + fp)`, trả về `0.0` khi `tp + fp == 0`.",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def compute_precision(tp: int, fp: int) -> float:\n    denom = ___\n    if denom == 0:\n        return 0.0\n    return tp / ___\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tính đúng precision thông thường",
+          "visibility": "VISIBLE",
+          "testCode": "assert abs(compute_precision(3, 1) - 0.75) < 1e-9"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Mẫu bằng 0 không gây ZeroDivisionError",
+          "visibility": "HIDDEN",
+          "testCode": "assert compute_precision(0, 0) == 0.0"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Mẫu số của Precision là tổng tất cả dự đoán dương tính (đúng lẫn nhầm)."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Luôn bảo vệ mẫu số 0 trong các chỉ số ML."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Gán mẫu số bằng tổng dương dự đoán, bảo vệ trường hợp chia cho 0 rồi tính tỷ lệ."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "denom = tp + fp; if denom == 0 return 0.0; return tp / denom."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`denom = tp + fp` và `return tp / denom`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef compute_precision(tp: int, fp: int) -> float:\n    denom = tp + fp\n    if denom == 0:\n        return 0.0\n    return tp / denom\n```"
+        }
+      ],
+      "referenceSolution": "def compute_precision(tp: int, fp: int) -> float:\n    denom = tp + fp\n    if denom == 0:\n        return 0.0\n    return tp / denom\n",
+      "explanationVi": "Tách `denom` và xử lý biên `0` giúp hàm an toàn khi mô hình không dự đoán mẫu dương nào.",
+      "negativeMutants": [
+        "def precision_score(tp: int, fp: int) -> float:\n    return tp / (tp + fp)\n"
+      ]
+    },
+    {
+      "id": "ex-p01-16-cli-checkpoint-core",
+      "lessonId": "lesson-p01-16",
+      "skillIds": [
+        "skill-py-debug-test"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Lõi CLI Study Tracker (Mini-Project 1 Checkpoint)",
+      "promptMarkdownVi": "Viết hàm `tally_study_logs(entries: list[tuple[str, int]], budget: int = 420) -> dict`: nhận danh sách `(topic, minutes)`, trả về `{\"total\": int, \"remaining\": int, \"by_topic\": dict[str, int]}`. Nếu có `minutes < 0`, ném `ValueError`.",
+      "estMinutes": 10,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def tally_study_logs(entries: list[tuple[str, int]], budget: int = 420) -> dict:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Cộng dồn nhiều phiên cùng chủ đề",
+          "visibility": "VISIBLE",
+          "testCode": "res = tally_study_logs([('py', 40), ('cpp', 30), ('py', 50)]); assert res == {'total': 120, 'remaining': 300, 'by_topic': {'py': 90, 'cpp': 30}}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Vượt budget kẹp remaining về 0 và từ chối số âm",
+          "visibility": "HIDDEN",
+          "testCode": "assert tally_study_logs([('dl', 500)])['remaining'] == 0\nraised = False\ntry:\n    tally_study_logs([('x', -5)])\nexcept ValueError:\n    raised = True\nassert raised"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Duyệt qua từng cặp `(topic, mins)`, kiểm tra `mins < 0`, cộng vào `total` và `by_topic`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Dùng `by_topic.get(topic, 0) + mins` và `max(0, budget - total)`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Nếu `mins < 0`: `raise ValueError(...)`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "for topic, mins in entries: validate; accumulate; return dict."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`by_topic[topic] = by_topic.get(topic, 0) + mins`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef tally_study_logs(entries: list[tuple[str, int]], budget: int = 420) -> dict:\n    total = 0\n    by_topic: dict[str, int] = {}\n    for topic, mins in entries:\n        if mins < 0:\n            raise ValueError(\"Phút học không được âm\")\n        total += mins\n        by_topic[topic] = by_topic.get(topic, 0) + mins\n    return {\"total\": total, \"remaining\": max(0, budget - total), \"by_topic\": by_topic}\n```"
+        }
+      ],
+      "referenceSolution": "def tally_study_logs(entries: list[tuple[str, int]], budget: int = 420) -> dict:\n    total = 0\n    by_topic: dict[str, int] = {}\n    for topic, mins in entries:\n        if mins < 0:\n            raise ValueError(\"Phút học không được âm\")\n        total += mins\n        by_topic[topic] = by_topic.get(topic, 0) + mins\n    return {\"total\": total, \"remaining\": max(0, budget - total), \"by_topic\": by_topic}\n",
+      "explanationVi": "Tổng hợp sạch sẽ vòng lặp tuple unpacking, `dict.get()`, kẹp ngưỡng `max(0, ...)` và fail-fast `ValueError`.",
+      "negativeMutants": [
+        "def summarize_study_log(entries: list[tuple[str, int]], budget: int = 420) -> dict:\n    total = 0\n    by_topic = {}\n    for topic, mins in entries:\n        total += mins\n        by_topic[topic] = by_topic.get(topic, 0) + mins\n    return {'total': total, 'remaining': max(0, budget - total), 'by_topic': by_topic}\n"
+      ]
+    },
+    {
+      "id": "ex-p02-01-powershell-sep",
+      "lessonId": "lesson-p02-01",
+      "skillIds": [
+        "skill-git-cli"
+      ],
+      "level": "L1",
+      "modality": "MCQ",
+      "titleVi": "Chọn lệnh PowerShell Windows 11 đúng để tạo và kích hoạt .venv",
+      "promptMarkdownVi": "Cặp lệnh nào chạy đúng trên Windows 11 PowerShell 5.1?",
+      "estMinutes": 4,
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "requiredPackages": [],
+      "optionsVi": [
+        "`python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1`",
+        "`python -m venv .venv && source .venv/bin/activate`",
+        "`venv create .venv && .\\.venv\\bin\\activate`",
+        "`pip install virtualenv && source .venv`"
+      ],
+      "correctOptionIndex": 0,
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Kiểm tra dấu phân cách lệnh và đường dẫn script kích hoạt của Windows."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Windows đặt script kích hoạt ở `.venv\\Scripts\\Activate.ps1` và PowerShell dùng `;`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Loại các lệnh có `source` và `bin/activate`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Tạo `.venv` trước `;` kích hoạt `Scripts\\Activate.ps1`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "Phương án đúng nối lệnh `python -m venv .venv` với script `Scripts\\Activate.ps1` bằng dấu `;` thay vì `&&`."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng là `python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1`."
+        }
+      ],
+      "referenceSolution": "python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1",
+      "explanationVi": "Windows PowerShell dùng `;` và thư mục `Scripts\\Activate.ps1`."
+    },
+    {
+      "id": "ex-p02-01-venv-path-check",
+      "lessonId": "lesson-p02-01",
+      "skillIds": [
+        "skill-git-cli"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Kiểm tra đường dẫn python.exe có đang chạy trong .venv hay không",
+      "promptMarkdownVi": "Hoàn thiện `is_venv_executable(exec_path: str) -> bool` trả `True` nếu chuỗi đường dẫn chứa segment `.venv` (không phân biệt `/` hay `\\` và chữ hoa/thường).",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def is_venv_executable(exec_path: str) -> bool:\n    parts = exec_path.replace(\"\\\\\", \"/\").lower().split(___)\n    return \".venv\" in ___\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Nhận diện đường dẫn Windows .venv",
+          "visibility": "VISIBLE",
+          "testCode": "assert is_venv_executable(r'D:\\Code Web\\StudyAI\\.venv\\Scripts\\python.exe') is True"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Từ chối Python toàn cục",
+          "visibility": "HIDDEN",
+          "testCode": "assert is_venv_executable(r'C:\\Python313\\python.exe') is False"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Chuẩn hóa dấu gạch chéo rồi tách thành từng đoạn thư mục."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "`.split('/')` tách theo dấu gạch xuôi sau khi `.replace('\\\\', '/')`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Kiểm tra thành phần thư mục `'.venv'` có nằm trong danh sách các đoạn sau khi tách chuỗi hay không."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "parts = ...split('/'); return '.venv' in parts."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`split(\"/\")` và `return \".venv\" in parts`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef is_venv_executable(exec_path: str) -> bool:\n    parts = exec_path.replace(\"\\\\\", \"/\").lower().split(\"/\")\n    return \".venv\" in parts\n```"
+        }
+      ],
+      "referenceSolution": "def is_venv_executable(exec_path: str) -> bool:\n    parts = exec_path.replace(\"\\\\\", \"/\").lower().split(\"/\")\n    return \".venv\" in parts\n",
+      "explanationVi": "Kiểm tra segment thư mục tránh nhầm với file như `.venv_notes.txt`."
+    },
+    {
+      "id": "ex-p02-02-gitignore-rules",
+      "lessonId": "lesson-p02-02",
+      "skillIds": [
+        "skill-git-cli"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Bộ lọc tệp an toàn trước khi commit Git",
+      "promptMarkdownVi": "Hoàn thiện `filter_safe_git_files(paths: list[str]) -> list[str]` loại bỏ mọi đường dẫn thuộc `.venv/` hoặc có đuôi `.pt`, `.env`.",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def filter_safe_git_files(paths: list[str]) -> list[str]:\n    return [\n        p for p in paths\n        if not p.startswith(\".venv/\") and not p.___((\".pt\", \".env\"))\n    ]\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Loại .venv và trọng số .pt/.env",
+          "visibility": "VISIBLE",
+          "testCode": "assert filter_safe_git_files(['src/a.py', '.venv/x', 'model.pt', '.env']) == ['src/a.py']"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Giữ README và requirements.txt",
+          "visibility": "HIDDEN",
+          "testCode": "assert filter_safe_git_files(['README.md', 'requirements.txt']) == ['README.md', 'requirements.txt']"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Dùng phương thức kiểm tra phần đuôi chuỗi của Python."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "`str.endswith(tuple_of_suffixes)` kiểm tra nhiều đuôi cùng lúc."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Gọi đúng phương thức kiểm tra hậu tố của chuỗi để loại bỏ tệp checkpoint và tệp biến môi trường."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "not p.startswith('.venv/') and not p.endswith(('.pt', '.env'))."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`p.endswith((\".pt\", \".env\"))`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef filter_safe_git_files(paths: list[str]) -> list[str]:\n    return [\n        p for p in paths\n        if not p.startswith(\".venv/\") and not p.endswith((\".pt\", \".env\"))\n    ]\n```"
+        }
+      ],
+      "referenceSolution": "def filter_safe_git_files(paths: list[str]) -> list[str]:\n    return [\n        p for p in paths\n        if not p.startswith(\".venv/\") and not p.endswith((\".pt\", \".env\"))\n    ]\n",
+      "explanationVi": "`endswith(('.pt', '.env'))` kiểm tra sạch các tệp không nên commit."
+    },
+    {
+      "id": "ex-p02-02-branch-conflict",
+      "lessonId": "lesson-p02-02",
+      "skillIds": [
+        "skill-git-cli"
+      ],
+      "level": "L1",
+      "modality": "MCQ",
+      "titleVi": "Xử lý khi lỡ commit thư mục `.venv/` trước khi tạo `.gitignore`",
+      "promptMarkdownVi": "Nếu bạn đã lỡ `git add .venv` và `git commit`, sau đó mới thêm `.venv/` vào `.gitignore`, cần chạy thêm lệnh nào để Git ngừng theo dõi `.venv/` nhưng vẫn giữ nguyên thư mục trên ổ đĩa?",
+      "estMinutes": 4,
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "requiredPackages": [],
+      "optionsVi": [
+        "`git clean -fd .venv`",
+        "`git push --force`",
+        "`git rm -r --cached .venv` rồi commit",
+        "Không cần làm gì, `.gitignore` tự xóa file đã commit"
+      ],
+      "correctOptionIndex": 2,
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "`.gitignore` chỉ chặn file chưa theo dõi; cần gỡ khỏi Git index mà không xóa khỏi ổ đĩa."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Cờ `--cached` xóa khỏi staging/index nhưng giữ nguyên file cục bộ."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Cần dùng cờ xóa khỏi vùng staging/Git index mà vẫn bảo toàn nguyên vẹn thư mục `.venv` trên ổ đĩa cục bộ."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Quy trình gồm 2 bước: gỡ `.venv` khỏi chỉ mục theo dõi của Git rồi commit cập nhật."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "Tìm lệnh `git rm` có cờ giữ lại file cục bộ trong cây thư mục rồi commit lại lịch sử."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng là `git rm -r --cached .venv` rồi commit."
+        }
+      ],
+      "referenceSolution": "git rm -r --cached .venv",
+      "explanationVi": "`--cached` gỡ tệp khỏi chỉ mục theo dõi của Git mà không xóa `.venv` trên ổ đĩa."
+    },
+    {
+      "id": "ex-p02-03-requirements-pin",
+      "lessonId": "lesson-p02-03",
+      "skillIds": [
+        "skill-git-cli"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Kiểm tra file requirements.txt đã ghim phiên bản hay chưa",
+      "promptMarkdownVi": "Hoàn thiện `unpinned_packages(lines: list[str]) -> list[str]` trả về tên các gói chưa chỉ định rõ toán tử phiên bản (`==`, `>=`, `<=`, `~=`).",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def unpinned_packages(lines: list[str]) -> list[str]:\n    ops = (\"==\", \">=\", \"<=\", \"~=\")\n    out = []\n    for raw in lines:\n        s = raw.strip()\n        if not s or s.startswith(\"#\"):\n            continue\n        if not any(op in s for op in ___):\n            out.append(s)\n    return out\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Phát hiện gói quên ghim phiên bản",
+          "visibility": "VISIBLE",
+          "testCode": "assert unpinned_packages(['numpy==2.1.0', 'pandas', '# note', 'torch>=2.5']) == ['pandas']"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Tất cả đã ghim trả []",
+          "visibility": "HIDDEN",
+          "testCode": "assert unpinned_packages(['pytest==8.0']) == []"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Kiểm tra xem chuỗi gói có chứa toán tử nào trong tuple `ops` không."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Hàm `any(...)` kết hợp biểu thức sinh kiểm tra liệu ít nhất một toán tử phiên bản có xuất hiện trong chuỗi không."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Duyệt qua danh sách toán tử ghim phiên bản đã khai báo sẵn để phát hiện dòng nào chưa khóa phiên bản."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "if not any(op in s for op in ops): append s."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`if not any(op in s for op in ops):`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef unpinned_packages(lines: list[str]) -> list[str]:\n    ops = (\"==\", \">=\", \"<=\", \"~=\")\n    out = []\n    for raw in lines:\n        s = raw.strip()\n        if not s or s.startswith(\"#\"):\n            continue\n        if not any(op in s for op in ops):\n            out.append(s)\n    return out\n```"
+        }
+      ],
+      "referenceSolution": "def unpinned_packages(lines: list[str]) -> list[str]:\n    ops = (\"==\", \">=\", \"<=\", \"~=\")\n    out = []\n    for raw in lines:\n        s = raw.strip()\n        if not s or s.startswith(\"#\"):\n            continue\n        if not any(op in s for op in ops):\n            out.append(s)\n    return out\n",
+      "explanationVi": "Ghim phiên bản giúp tránh tình huống thư viện tự nâng phiên bản làm gãy code cũ."
+    },
+    {
+      "id": "ex-p02-03-venv-predict",
+      "lessonId": "lesson-p02-03",
+      "skillIds": [
+        "skill-git-cli"
+      ],
+      "level": "L2",
+      "modality": "PREDICT_OUTPUT",
+      "titleVi": "Dự đoán nguyên nhân lỗi ModuleNotFoundError sau pip install",
+      "promptMarkdownVi": "Bạn tạo `.venv` trong `D:\\Code Web\\StudyAI`, mở terminal mới (CHƯA kích hoạt `.venv`), gõ `pip install numpy`, rồi sau đó kích hoạt `.venv` và chạy `python -c \"import numpy\"` thì báo `ModuleNotFoundError: No module named 'numpy'`. Nguyên nhân chính xác là gì?",
+      "estMinutes": 4,
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "requiredPackages": [],
+      "optionsVi": [
+        "`numpy` không hỗ trợ cài đặt trên Windows 11 khi dùng phiên bản Python mới",
+        "Bạn đã cài nhầm `numpy` vào Python toàn cục bên ngoài nên trong `.venv` không thấy",
+        "Thư mục `.venv` đã tự động xóa sạch mọi gói mỗi lần đóng cửa sổ PowerShell",
+        "Phải đổi tên biến môi trường `PATH` hệ thống rồi khởi động lại máy trước khi chạy"
+      ],
+      "correctOptionIndex": 1,
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "So sánh môi trường lúc chạy `pip install` với môi trường lúc chạy `python`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Khi chưa activate `.venv`, `pip` thuộc về Python toàn cục chứ không phải `.venv`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Kiểm tra sự lệch pha giữa nơi `pip` ghi tệp thư viện và trình thông dịch bên trong môi trường ảo."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "pip ngoài PATH ghi vào hệ thống; Python trong `.venv` tìm gói trong `.venv\\Lib\\site-packages`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "Nguyên nhân xuất phát từ việc chạy `pip` toàn cục thay vì gọi qua trình thông dịch `.venv`."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng: đã cài nhầm vào Python toàn cục."
+        }
+      ],
+      "referenceSolution": "Cài nhầm vào Python toàn cục bên ngoài .venv",
+      "explanationVi": "`.venv` cô lập `site-packages` nên không thấy các gói cài ngoài Python toàn cục."
+    },
+    {
+      "id": "ex-p02-04-config-loader",
+      "lessonId": "lesson-p02-04",
+      "skillIds": [
+        "skill-git-cli"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Nạp và xác thực Config JSON ở đầu thí nghiệm",
+      "promptMarkdownVi": "Hoàn thiện `load_run_config(raw: str) -> dict` giải mã chuỗi JSON và kiểm tra có đủ `'seed'` (int) và `'lr' > 0`, nếu không ném `ValueError`.",
+      "estMinutes": 6,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "import json\n\ndef load_run_config(raw: str) -> dict:\n    cfg = json.___(raw)\n    if \"seed\" not in cfg or float(cfg.get(\"lr\", 0)) <= 0:\n        raise ValueError(\"Cấu hình không hợp lệ\")\n    return cfg\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Nạp JSON hợp lệ",
+          "visibility": "VISIBLE",
+          "testCode": "assert load_run_config('{\"seed\": 42, \"lr\": 0.001}')['seed'] == 42"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Từ chối lr <= 0",
+          "visibility": "HIDDEN",
+          "testCode": "err = False\ntry:\n    load_run_config('{\"seed\": 1, \"lr\": 0}')\nexcept ValueError:\n    err = True\nassert err"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Giải mã chuỗi JSON sang dict Python."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Module `json` dùng hàm giải mã từ chuỗi văn bản (khác với hàm đọc trực tiếp từ file object)."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Gọi đúng hàm chuyển đổi từ chuỗi JSON sang từ điển Python."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "cfg = json.loads(raw)."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`cfg = json.loads(raw)`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nimport json\ndef load_run_config(raw: str) -> dict:\n    cfg = json.loads(raw)\n    if \"seed\" not in cfg or float(cfg.get(\"lr\", 0)) <= 0:\n        raise ValueError(\"Cấu hình không hợp lệ\")\n    return cfg\n```"
+        }
+      ],
+      "referenceSolution": "import json\ndef load_run_config(raw: str) -> dict:\n    cfg = json.loads(raw)\n    if \"seed\" not in cfg or float(cfg.get(\"lr\", 0)) <= 0:\n        raise ValueError(\"Cấu hình không hợp lệ\")\n    return cfg\n",
+      "explanationVi": "`json.loads()` kết hợp kiểm tra miền `lr > 0` ngay điểm vào giúp tái lập sạch."
+    },
+    {
+      "id": "ex-p02-04-structured-log",
+      "lessonId": "lesson-p02-04",
+      "skillIds": [
+        "skill-git-cli"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Định dạng dòng log thí nghiệm tái lập",
+      "promptMarkdownVi": "Viết `format_exp_log(level: str, epoch: int, loss: float) -> str` trả về chuỗi chuẩn `\"[<LEVEL_UPPER>] epoch=<epoch:02d> loss=<loss:.4f>\"` (ví dụ `\"[INFO] epoch=03 loss=0.1250\"`).",
+      "estMinutes": 6,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def format_exp_log(level: str, epoch: int, loss: float) -> str:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Format đúng chuẩn 2 chữ số epoch và 4 chữ số loss",
+          "visibility": "VISIBLE",
+          "testCode": "assert format_exp_log('info', 3, 0.125) == '[INFO] epoch=03 loss=0.1250'"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Level warning chữ hoa",
+          "visibility": "HIDDEN",
+          "testCode": "assert format_exp_log('warning', 12, 1.5) == '[WARNING] epoch=12 loss=1.5000'"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Đổi `level.upper()`, format `{epoch:02d}` và `{loss:.4f}`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "`:02d` chèn số 0 đầu cho số có 1 chữ số."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Trả về một f-string."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "f'[{level.upper()}] epoch={epoch:02d} loss={loss:.4f}'."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return f\"[{level.upper()}] epoch={epoch:02d} loss={loss:.4f}\"`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef format_exp_log(level: str, epoch: int, loss: float) -> str:\n    return f\"[{level.upper()}] epoch={epoch:02d} loss={loss:.4f}\"\n```"
+        }
+      ],
+      "referenceSolution": "def format_exp_log(level: str, epoch: int, loss: float) -> str:\n    return f\"[{level.upper()}] epoch={epoch:02d} loss={loss:.4f}\"\n",
+      "explanationVi": "Dòng log chuẩn mực giúp so sánh các lần chạy qua nhiều epoch dễ dàng."
+    },
+    {
+      "id": "ex-p02-05-numpy-broadcast",
+      "lessonId": "lesson-p02-05",
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Chuẩn hóa từng hàng ma trận bằng NumPy Broadcasting",
+      "promptMarkdownVi": "Hoàn thiện `subtract_row_means(mat: np.ndarray) -> np.ndarray` trừ đi trung bình **theo từng hàng** (`axis=1`) dùng broadcasting mà không viết vòng lặp.",
+      "estMinutes": 7,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "starterCode": "import numpy as np\n\ndef subtract_row_means(mat: np.ndarray) -> np.ndarray:\n    row_means = mat.mean(axis=1, keepdims=___)\n    return mat - ___\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Trừ đúng trung bình từng hàng trên ma trận (2, 3)",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np; out = subtract_row_means(np.array([[2.0, 4.0, 6.0], [10.0, 10.0, 10.0]])); assert np.allclose(out, [[-2.0, 0.0, 2.0], [0.0, 0.0, 0.0]])"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Tổng mỗi hàng sau khi trừ xấp xỉ 0",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np; out = subtract_row_means(np.array([[1.0, 5.0], [3.0, 9.0], [2.0, 4.0]])); assert np.allclose(out.sum(axis=1), [0.0, 0.0, 0.0])"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Nếu thiếu `keepdims=True`, `mat.mean(axis=1)` có shape `(N,)` không trừ được vào `(N, D)`!"
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "`keepdims=True` giữ shape `(N, 1)` để broadcast sang `(N, D)`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Bật giữ chiều để trung bình từng hàng có shape `(N, 1)` tương thích broadcasting trước khi trừ khỏi ma trận."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "row_means = mat.mean(axis=1, keepdims=True); return mat - row_means."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`mat.mean(axis=1, keepdims=True)`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nimport numpy as np\ndef subtract_row_means(mat: np.ndarray) -> np.ndarray:\n    row_means = mat.mean(axis=1, keepdims=True)\n    return mat - row_means\n```"
+        }
+      ],
+      "referenceSolution": "import numpy as np\ndef subtract_row_means(mat: np.ndarray) -> np.ndarray:\n    row_means = mat.mean(axis=1, keepdims=True)\n    return mat - row_means\n",
+      "explanationVi": "`keepdims=True` giữ chiều `1` tại trục đã thu gọn, tránh lỗi lệch chiều khi trừ theo hàng."
+    },
+    {
+      "id": "ex-p02-05-numpy-cosine",
+      "lessonId": "lesson-p02-05",
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Tính Cosine Similarity bằng NumPy có bảo vệ vector không",
+      "promptMarkdownVi": "Viết hàm `cosine_sim(a: np.ndarray, b: np.ndarray) -> float` trả về `float(np.dot(a, b) / (||a|| * ||b||))`, nếu một trong hai vector có chuẩn bằng `0` thì trả `0.0`.",
+      "estMinutes": 8,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "starterCode": "import numpy as np\n\ndef cosine_sim(a: np.ndarray, b: np.ndarray) -> float:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Hai vector vuông góc cho 0.0 và cùng hướng cho 1.0",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np; assert abs(cosine_sim(np.array([3.0, 0.0]), np.array([5.0, 0.0])) - 1.0) < 1e-6 and abs(cosine_sim(np.array([1.0, 0.0]), np.array([0.0, 2.0]))) < 1e-6"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Vector 0 trả về 0.0 không bị NaN",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np; assert cosine_sim(np.zeros(3), np.array([1.0, 2.0, 3.0])) == 0.0"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Tính chuẩn L2 bằng `np.linalg.norm` và kiểm tra trước khi chia."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Bảo vệ trường hợp một trong hai vector là vector 0 để tránh phép chia `0/0` sinh `NaN`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Tính tích vô hướng chia cho tích hai chuẩn L2 sau khi đã kiểm tra mẫu số khác 0."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "na = np.linalg.norm(a); nb = np.linalg.norm(b); guard zero; dot / (na * nb)."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`if na == 0.0 or nb == 0.0: return 0.0`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nimport numpy as np\ndef cosine_sim(a: np.ndarray, b: np.ndarray) -> float:\n    na = float(np.linalg.norm(a))\n    nb = float(np.linalg.norm(b))\n    if na == 0.0 or nb == 0.0:\n        return 0.0\n    return float(np.dot(a, b) / (na * nb))\n```"
+        }
+      ],
+      "referenceSolution": "import numpy as np\ndef cosine_sim(a: np.ndarray, b: np.ndarray) -> float:\n    na = float(np.linalg.norm(a))\n    nb = float(np.linalg.norm(b))\n    if na == 0.0 or nb == 0.0:\n        return 0.0\n    return float(np.dot(a, b) / (na * nb))\n",
+      "explanationVi": "Kiểm tra vector không ngăn `ZeroDivisionError` / `nan` trong tìm kiếm embedding.",
+      "negativeMutants": [
+        "import numpy as np\ndef cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:\n    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))\n"
+      ]
+    },
+    {
+      "id": "ex-p02-05-predict-shape",
+      "lessonId": "lesson-p02-05",
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "level": "L2",
+      "modality": "PREDICT_OUTPUT",
+      "titleVi": "Dự đoán output: NumPy View vs Copy khi slicing",
+      "promptMarkdownVi": "Kết quả in ra của đoạn mã NumPy sau là gì?\n```python\nimport numpy as np\narr = np.array([10, 20, 30, 40])\nsub = arr[1:3]\nsub[0] = 99\nprint(arr[1], sub.shape)\n```",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "optionsVi": [
+        "`20 (2,)`",
+        "`99 (4,)`",
+        "`20 (3,)`",
+        "`99 (2,)`"
+      ],
+      "correctOptionIndex": 3,
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Slicing trên `ndarray` tạo bản sao hay View?"
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Khác `list` Python, slice của `ndarray` là View trỏ thẳng vào vùng nhớ `arr`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "`sub[0]` chính là `arr[1]`, và `arr[1:3]` có 2 phần tử."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "`arr[1]` đổi thành `99`; `sub.shape == (2,)`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "Giá trị là `99` và shape `(2,)`."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng là `99 (2,)`."
+        }
+      ],
+      "referenceSolution": "99 (2,)",
+      "explanationVi": "Cắt lát `ndarray` luôn trả về View chia sẻ bộ nhớ gốc (trừ khi gọi `.copy()`)."
+    },
+    {
+      "id": "ex-p02-06-tabular-groupby",
+      "lessonId": "lesson-p02-06",
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Thống kê phân bố nhãn theo tập Train/Val (GroupBy)",
+      "promptMarkdownVi": "Viết hàm `count_by_split_label(rows: list[dict]) -> dict[tuple[str, str], int]` nhận danh sách dict có khóa `'split'` và `'label'` rồi trả về bảng đếm theo từng cặp `(split, label)`.",
+      "estMinutes": 7,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def count_by_split_label(rows: list[dict]) -> dict[tuple[str, str], int]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Đếm đúng theo (split, label)",
+          "visibility": "VISIBLE",
+          "testCode": "rows = [{'split': 'train', 'label': 'cat'}, {'split': 'train', 'label': 'cat'}, {'split': 'val', 'label': 'dog'}]; assert count_by_split_label(rows) == {('train', 'cat'): 2, ('val', 'dog'): 1}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Bảng rỗng trả {}",
+          "visibility": "HIDDEN",
+          "testCode": "assert count_by_split_label([]) == {}"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Dùng tuple `(r['split'], r['label'])` làm khóa đếm trong `dict`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "`tuple` hai chuỗi là hashable."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Tạo khóa tuple gồm `(split, label)` và cộng dồn số lần xuất hiện vào bộ đếm từng nhóm."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "for r in rows: tăng bộ đếm key."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`key = (r[\"split\"], r[\"label\"]); counts[key] = counts.get(key, 0) + 1`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef count_by_split_label(rows: list[dict]) -> dict[tuple[str, str], int]:\n    counts: dict[tuple[str, str], int] = {}\n    for r in rows:\n        key = (r[\"split\"], r[\"label\"])\n        counts[key] = counts.get(key, 0) + 1\n    return counts\n```"
+        }
+      ],
+      "referenceSolution": "def count_by_split_label(rows: list[dict]) -> dict[tuple[str, str], int]:\n    counts: dict[tuple[str, str], int] = {}\n    for r in rows:\n        key = (r[\"split\"], r[\"label\"])\n        counts[key] = counts.get(key, 0) + 1\n    return counts\n",
+      "explanationVi": "Logic groupby đa khóa giúp phát hiện lệch tỷ lệ lớp giữa `train` và `val`."
+    },
+    {
+      "id": "ex-p02-06-filter-rows",
+      "lessonId": "lesson-p02-06",
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "level": "L1",
+      "modality": "MCQ",
+      "titleVi": "Chọn cú pháp lọc và gán cột an toàn trong Pandas",
+      "promptMarkdownVi": "Cú pháp Pandas nào vừa tránh `ValueError: truth value is ambiguous` vừa tránh `SettingWithCopyWarning` khi gán `flag = 1` cho các hàng thỏa điều kiện kép?",
+      "estMinutes": 4,
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "requiredPackages": [
+        "pandas"
+      ],
+      "optionsVi": [
+        "`df[(df['score'] >= 0.8) and (df['valid'] == True)]['flag'] = 1`",
+        "`df[df['score'] >= 0.8 & df['valid'] == True]['flag'] = 1`",
+        "`df.loc[(df['score'] >= 0.8) & (df['valid'] == True), 'flag'] = 1`",
+        "`df.loc[(df['score'] >= 0.8) or (df['valid'] == True), 'flag'] = 1`"
+      ],
+      "correctOptionIndex": 2,
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Cần cả `&` kèm ngoặc đơn VÀ `.loc[row_mask, col] = val`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Chained indexing `df[...]['flag'] = 1` gây cảnh báo SettingWithCopyWarning."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Loại bỏ các biểu thức dùng `and`/`or` Python thuần hoặc thiếu ngoặc đơn quanh từng điều kiện so sánh."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Dùng toán tử bitwise `&`, bọc từng điều kiện trong ngoặc và gán bằng `.loc[mask, cột]`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "Chỉ giữ lại phương án thỏa mãn đồng thời toán tử `&` có ngoặc và phép gán một bước qua `.loc`."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng là `df.loc[(df['score'] >= 0.8) & (df['valid'] == True), 'flag'] = 1`."
+        }
+      ],
+      "referenceSolution": "df.loc[(df['score'] >= 0.8) & (df['valid'] == True), 'flag'] = 1",
+      "explanationVi": "Dùng `.loc[mask, col]` gán trực tiếp trên DataFrame gốc với ngoặc đơn quanh điều kiện `&`."
+    },
+    {
+      "id": "ex-p02-07-loss-trend",
+      "lessonId": "lesson-p02-07",
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Tìm Best Epoch từ đường cong Validation Loss",
+      "promptMarkdownVi": "Viết `best_checkpoint_epoch(val_losses: list[float]) -> int` trả về số thứ tự epoch (đánh số từ `1`) có `val_loss` nhỏ nhất (nếu hòa lấy epoch sớm hơn).",
+      "estMinutes": 6,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def best_checkpoint_epoch(val_losses: list[float]) -> int:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tìm đúng epoch tối ưu trước khi overfit",
+          "visibility": "VISIBLE",
+          "testCode": "assert best_checkpoint_epoch([0.85, 0.52, 0.31, 0.44, 0.60]) == 3"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Hòa lấy epoch sớm hơn và rỗng raise ValueError",
+          "visibility": "HIDDEN",
+          "testCode": "assert best_checkpoint_epoch([0.4, 0.2, 0.2]) == 2\nr = False\ntry:\n    best_checkpoint_epoch([])\nexcept ValueError:\n    r = True\nassert r"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Tìm chỉ số đầu tiên có giá trị nhỏ nhất trong `val_losses` rồi cộng `1`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Đừng quên bảo vệ đầu vào rỗng bằng ngoại lệ `ValueError` trước khi quét tìm cực tiểu."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Quét tìm vị trí đầu tiên đạt giá trị `val_loss` nhỏ nhất rồi cộng `1` để đổi sang số thứ tự epoch 1-based."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "guard empty; argmin + 1."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return min(range(len(val_losses)), key=lambda i: val_losses[i]) + 1`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef best_checkpoint_epoch(val_losses: list[float]) -> int:\n    if not val_losses:\n        raise ValueError(\"Danh sách val_losses rỗng\")\n    return min(range(len(val_losses)), key=lambda i: val_losses[i]) + 1\n```"
+        }
+      ],
+      "referenceSolution": "def best_checkpoint_epoch(val_losses: list[float]) -> int:\n    if not val_losses:\n        raise ValueError(\"Danh sách val_losses rỗng\")\n    return min(range(len(val_losses)), key=lambda i: val_losses[i]) + 1\n",
+      "explanationVi": "`min(range(...), key=...)` chọn chỉ số nhỏ nhất đầu tiên khi có hai giá trị bằng nhau.",
+      "negativeMutants": [
+        "def best_epoch(val_losses: list[float]) -> int:\n    return min(range(len(val_losses)), key=lambda i: val_losses[i])\n"
+      ]
+    },
+    {
+      "id": "ex-p02-07-early-stop-check",
+      "lessonId": "lesson-p02-07",
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "level": "L2",
+      "modality": "PREDICT_OUTPUT",
+      "titleVi": "Đọc chẩn đoán từ biểu đồ Train/Val Loss Curve",
+      "promptMarkdownVi": "Quan sát số liệu 5 epoch sau:\n- `train_loss`: `[0.95, 0.94, 0.93, 0.92, 0.92]`\n- `val_loss`: `[0.96, 0.95, 0.94, 0.94, 0.94]`\nChẩn đoán đúng nhất là gì?",
+      "estMinutes": 4,
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "requiredPackages": [],
+      "optionsVi": [
+        "Underfitting (High Bias): mô hình quá đơn giản nên chưa học được quy luật từ cả hai tập",
+        "Overfitting (High Variance): mô hình học thuộc lòng tập train và kém ở tập validation",
+        "Data Leakage: thông tin từ tập test lọt sang làm điểm validation cao bất thường",
+        "Exploding Gradient: giá trị trọng số tăng vô hạn ngay sau vài batch đầu tiên"
+      ],
+      "correctOptionIndex": 0,
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Nhìn mức tuyệt đối của CẢ hai đường loss."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Cả `train_loss` lẫn `val_loss` đều kẹt rất cao và gần nhau -> Underfitting."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Không xuất hiện khoảng cách lớn giữa train và val, nên loại trừ hiện tượng học thuộc lòng (Overfitting)."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Cả lỗi huấn luyện lẫn lỗi kiểm định đều cao tương đương nhau -> mô hình còn thiếu năng lực biểu diễn."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "Đối chiếu tình trạng hai đường loss cùng cao để chọn đúng tên gọi thuật ngữ trong Học máy."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng: Underfitting."
+        }
+      ],
+      "referenceSolution": "Underfitting",
+      "explanationVi": "Cả loss train lẫn val đều đứng yên ở mức cao (~0.92–0.96) cho thấy mô hình chưa khớp nổi dữ liệu huấn luyện (Underfitting)."
+    },
+    {
+      "id": "ex-p02-08-scale-no-leak",
+      "lessonId": "lesson-p02-08",
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "level": "L4",
+      "modality": "DEBUG_REPAIR",
+      "titleVi": "Sửa lỗi Data Leakage khi chuẩn hóa Z-score giữa Train và Test",
+      "promptMarkdownVi": "Hàm `scale_features(x_train, x_test)` hiện đang gộp cả `x_train` và `x_test` để tính `mu, sigma`, gây rò rỉ dữ liệu nghiêm trọng! Hãy sửa lại để CHỈ tính thống kê từ `x_train` (và tránh chia 0 khi `sigma == 0`).",
+      "estMinutes": 7,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "starterCode": "import numpy as np\n\ndef scale_features(x_train: np.ndarray, x_test: np.ndarray) -> tuple[np.ndarray, np.ndarray]:\n    combined = np.vstack([x_train, x_test])\n    mu = combined.mean(axis=0)\n    sigma = combined.std(axis=0)\n    return (x_train - mu) / sigma, (x_test - mu) / sigma\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Thay đổi x_test KHÔNG được làm thay đổi x_train đã chuẩn hóa",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np; tr = np.array([[0.0], [2.0]]); t1 = np.array([[4.0]]); t2 = np.array([[1000.0]]); z1, _ = scale_features(tr, t1); z2, _ = scale_features(tr, t2); assert np.allclose(z1, z2) and np.allclose(z1, [[-1.0], [1.0]])"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Cột hằng số không bị NaN",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np; tr = np.array([[5.0], [5.0]]); te = np.array([[7.0]]); ztr, zte = scale_features(tr, te); assert not np.isnan(ztr).any() and not np.isnan(zte).any()"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Loại bỏ bước gộp dữ liệu test vào trước khi chuẩn hóa để tập train hoàn toàn độc lập."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Dùng `np.where(sigma == 0, 1.0, sigma)` bảo vệ cột có độ lệch chuẩn bằng 0."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Chỉ ước lượng trung bình và độ lệch chuẩn từ `x_train`, đồng thời thay thế độ lệch chuẩn 0 thành `1.0` trước khi chia."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "fit trên x_train -> transform cho x_train và x_test."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`mu = x_train.mean(axis=0); raw_std = x_train.std(axis=0); sigma = np.where(raw_std == 0, 1.0, raw_std)`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nimport numpy as np\ndef scale_features(x_train: np.ndarray, x_test: np.ndarray) -> tuple[np.ndarray, np.ndarray]:\n    mu = x_train.mean(axis=0)\n    raw_std = x_train.std(axis=0)\n    sigma = np.where(raw_std == 0, 1.0, raw_std)\n    return (x_train - mu) / sigma, (x_test - mu) / sigma\n```"
+        }
+      ],
+      "referenceSolution": "import numpy as np\ndef scale_features(x_train: np.ndarray, x_test: np.ndarray) -> tuple[np.ndarray, np.ndarray]:\n    mu = x_train.mean(axis=0)\n    raw_std = x_train.std(axis=0)\n    sigma = np.where(raw_std == 0, 1.0, raw_std)\n    return (x_train - mu) / sigma, (x_test - mu) / sigma\n",
+      "explanationVi": "Chỉ tính `mu`, `sigma` từ `x_train` bảo đảm bất biến hoàn toàn trước phân bố tập `x_test`.",
+      "negativeMutants": [
+        "import numpy as np\ndef safe_standardize(x_train: np.ndarray, x_test: np.ndarray):\n    all_x = np.vstack([x_train, x_test])\n    mu = all_x.mean(axis=0)\n    sigma = np.where(all_x.std(axis=0) == 0, 1.0, all_x.std(axis=0))\n    return (x_train - mu) / sigma, (x_test - mu) / sigma\n",
+        "import numpy as np\ndef safe_standardize(x_train: np.ndarray, x_test: np.ndarray):\n    mu = x_train.mean(axis=0)\n    sigma = x_train.std(axis=0)\n    return (x_train - mu) / sigma, (x_test - mu) / sigma\n"
+      ]
+    },
+    {
+      "id": "ex-p02-08-mcq-leak-trap",
+      "lessonId": "lesson-p02-08",
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "level": "L1",
+      "modality": "MCQ",
+      "titleVi": "Nhận diện lỗi rò rỉ dữ liệu khi điền giá trị thiếu (Imputation)",
+      "promptMarkdownVi": "Một tập CSV có 1.000 dòng, 50 dòng bị thiếu cột `income`. Bạn tính `median_income = df['income'].median()` trước rồi điền vào cả bảng, sau đó mới gọi `train_test_split`. Điều này vi phạm nguyên tắc gì?",
+      "estMinutes": 4,
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "requiredPackages": [],
+      "optionsVi": [
+        "Memory Overflow vì cột `age` chứa số thực làm tràn dung lượng bộ nhớ RAM hệ thống",
+        "Data Leakage vì giá trị trung vị đã mang thông tin phân bố của tập test vào tập train",
+        "SyntaxError vì thư viện pandas không hỗ trợ hàm `.median()` trước bước tách tập",
+        "Deadlock vì thao tác điền khuyết khóa tệp CSV khiến `train_test_split` không đọc được"
+      ],
+      "correctOptionIndex": 1,
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Mọi phép tính thống kê (`mean`, `median`, `std`) phụ thuộc vào giá trị các mẫu đều mang thông tin phân bố."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Phải chia tập trước, sau đó mới fit bộ điền khuyết (`SimpleImputer`) trên `train`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Xác định xem thống kê điền khuyết được học trước hay sau ranh giới tách tập dữ liệu."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Tính thống kê trước split -> thông tin tập kiểm thử rò rỉ gián tiếp sang tập huấn luyện."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "Tìm phương án gọi đúng tên lỗi phương pháp luận xảy ra khi nhìn thấy phân bố tập test sớm."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng là Data Leakage do tính trung vị trước khi tách train/test."
+        }
+      ],
+      "referenceSolution": "Gây Data Leakage vì median đã sử dụng thông tin từ tập Test",
+      "explanationVi": "Imputation và Scaling luôn phải thực hiện sau bước tách tập hoặc bên trong `Pipeline` từng fold."
+    },
+    {
+      "id": "ex-p02-09-sqlite-query",
+      "lessonId": "lesson-p02-09",
+      "skillIds": [
+        "skill-sql-api"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Truy vấn SQLite tham số hóa an toàn với `?`",
+      "promptMarkdownVi": "Hoàn thiện hàm `find_high_runs(conn, min_acc: float)` truy vấn danh sách `name` trong bảng `runs(name TEXT, acc REAL)` thỏa `acc >= min_acc`, sắp xếp theo `name` tăng dần dùng tham số `?`.",
+      "estMinutes": 6,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "sqlite3"
+      ],
+      "starterCode": "import sqlite3\n\ndef find_high_runs(conn: sqlite3.Connection, min_acc: float) -> list[str]:\n    rows = conn.execute(\n        \"SELECT name FROM runs WHERE acc >= ___ ORDER BY name ASC\",\n        (___),\n    ).fetchall()\n    return [r[0] for r in rows]\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Truy vấn lọc đúng theo ngưỡng min_acc",
+          "visibility": "VISIBLE",
+          "testCode": "import sqlite3; c = sqlite3.connect(':memory:'); c.execute('CREATE TABLE runs(name TEXT, acc REAL)'); c.executemany('INSERT INTO runs VALUES (?,?)', [('m2', 0.9), ('m1', 0.85), ('m3', 0.5)]); assert find_high_runs(c, 0.8) == ['m1', 'm2']"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Ngưỡng cao trả []",
+          "visibility": "HIDDEN",
+          "testCode": "import sqlite3; c = sqlite3.connect(':memory:'); c.execute('CREATE TABLE runs(name TEXT, acc REAL)'); c.execute('INSERT INTO runs VALUES (\"m1\", 0.7)'); assert find_high_runs(c, 0.95) == []"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Chú ý truyền tuple 1 phần tử cho `conn.execute`!"
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Trong Python `(min_acc)` không phải tuple — phải viết `(min_acc,)`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Dùng placeholder chuẩn của SQLite cho giá trị so sánh và truyền tham số dưới dạng tuple một phần tử."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "WHERE acc >= ? với tham số (min_acc,)."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`\"SELECT name FROM runs WHERE acc >= ? ORDER BY name ASC\", (min_acc,)`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nimport sqlite3\ndef find_high_runs(conn: sqlite3.Connection, min_acc: float) -> list[str]:\n    rows = conn.execute(\n        \"SELECT name FROM runs WHERE acc >= ? ORDER BY name ASC\",\n        (min_acc,),\n    ).fetchall()\n    return [r[0] for r in rows]\n```"
+        }
+      ],
+      "referenceSolution": "import sqlite3\ndef find_high_runs(conn: sqlite3.Connection, min_acc: float) -> list[str]:\n    rows = conn.execute(\n        \"SELECT name FROM runs WHERE acc >= ? ORDER BY name ASC\",\n        (min_acc,),\n    ).fetchall()\n    return [r[0] for r in rows]\n",
+      "explanationVi": "Dùng `?` kèm tuple `(min_acc,)` chống SQL injection và tránh lỗi cú pháp số."
+    },
+    {
+      "id": "ex-p02-09-sqlite-agg",
+      "lessonId": "lesson-p02-09",
+      "skillIds": [
+        "skill-sql-api"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "JOIN và GROUP BY thống kê ảnh theo nhãn trên SQLite",
+      "promptMarkdownVi": "Cho sẵn 2 bảng `labels(id INT, name TEXT)` và `images(id INT, label_id INT)`. Viết hàm `count_images_per_label(conn) -> dict[str, int]` trả về từ điển `{tên_nhãn: số_ảnh}` bằng `LEFT JOIN` và `GROUP BY` (nhãn chưa có ảnh vẫn hiện `0`).",
+      "estMinutes": 9,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "sqlite3"
+      ],
+      "starterCode": "import sqlite3\n\ndef count_images_per_label(conn: sqlite3.Connection) -> dict[str, int]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Đếm đúng gồm cả nhãn 0 ảnh qua LEFT JOIN",
+          "visibility": "VISIBLE",
+          "testCode": "import sqlite3; c = sqlite3.connect(':memory:'); c.execute('CREATE TABLE labels(id INT, name TEXT)'); c.execute('CREATE TABLE images(id INT, label_id INT)'); c.executemany('INSERT INTO labels VALUES (?,?)', [(1,'cat'),(2,'dog')]); c.executemany('INSERT INTO images VALUES (?,?)', [(10,1),(11,1)]); assert count_images_per_label(c) == {'cat': 2, 'dog': 0}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Bảng trống trả {}",
+          "visibility": "HIDDEN",
+          "testCode": "import sqlite3; c = sqlite3.connect(':memory:'); c.execute('CREATE TABLE labels(id INT, name TEXT)'); c.execute('CREATE TABLE images(id INT, label_id INT)'); assert count_images_per_label(c) == {}"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Nếu dùng `INNER JOIN`, nhãn `dog` chưa có ảnh sẽ bị biến mất!"
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Dùng `LEFT JOIN images i ON l.id = i.label_id` và `COUNT(i.id)` (đếm cột `i.id` khác NULL, không dùng `COUNT(*)`!)."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Kết nối hai bảng bằng `LEFT JOIN` giữ lại toàn bộ nhãn và đếm trên khóa ảnh thay vì đếm mọi dòng."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Chạy SELECT LEFT JOIN GROUP BY rồi chuyển sang `{name: cnt}`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return {name: cnt for name, cnt in rows}`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nimport sqlite3\ndef count_images_per_label(conn: sqlite3.Connection) -> dict[str, int]:\n    rows = conn.execute(\n        \"SELECT l.name, COUNT(i.id) FROM labels l LEFT JOIN images i ON l.id = i.label_id GROUP BY l.id, l.name\"\n    ).fetchall()\n    return {name: cnt for name, cnt in rows}\n```"
+        }
+      ],
+      "referenceSolution": "import sqlite3\ndef count_images_per_label(conn: sqlite3.Connection) -> dict[str, int]:\n    rows = conn.execute(\n        \"SELECT l.name, COUNT(i.id) FROM labels l LEFT JOIN images i ON l.id = i.label_id GROUP BY l.id, l.name\"\n    ).fetchall()\n    return {name: cnt for name, cnt in rows}\n",
+      "explanationVi": "Kết hợp `LEFT JOIN` và `COUNT(i.id)` giữ nguyên các nhãn có 0 ảnh.",
+      "negativeMutants": [
+        "import sqlite3\ndef count_images_per_label(conn: sqlite3.Connection) -> dict[str, int]:\n    rows = conn.execute('SELECT l.name, COUNT(*) FROM labels l INNER JOIN images i ON l.id = i.label_id GROUP BY l.id, l.name').fetchall()\n    return {name: cnt for name, cnt in rows}\n",
+        "import sqlite3\ndef count_images_per_label(conn: sqlite3.Connection) -> dict[str, int]:\n    rows = conn.execute('SELECT l.name, COUNT(*) FROM labels l LEFT JOIN images i ON l.id = i.label_id GROUP BY l.id, l.name').fetchall()\n    return {name: cnt for name, cnt in rows}\n"
+      ]
+    },
+    {
+      "id": "ex-p02-10-json-payload",
+      "lessonId": "lesson-p02-10",
+      "skillIds": [
+        "skill-sql-api"
+      ],
+      "level": "L4",
+      "modality": "DEBUG_REPAIR",
+      "titleVi": "Sửa lỗi bẫy `bool` là lớp con của `int` khi kiểm tra JSON REST API",
+      "promptMarkdownVi": "Hàm `validate_top_k(val)` hiện cho phép truyền `True` vào làm `top_k` vì trong Python `isinstance(True, int)` là `True`! Hãy sửa sao cho chỉ nhận số nguyên thật sự (`1 <= val <= 50`) và từ chối `bool`.",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def validate_top_k(val) -> bool:\n    return isinstance(val, int) and 1 <= val <= 50\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Số nguyên [1, 50] hợp lệ",
+          "visibility": "VISIBLE",
+          "testCode": "assert validate_top_k(5) is True and validate_top_k(0) is False"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Từ chối giá trị boolean True/False",
+          "visibility": "HIDDEN",
+          "testCode": "assert validate_top_k(True) is False and validate_top_k(False) is False and validate_top_k('5') is False"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "`True == 1` nên `isinstance(True, int)` và `1 <= True <= 50` đều trả `True`!"
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Thêm điều kiện `not isinstance(val, bool)`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Chặn rõ ràng kiểu boolean trước khi kiểm tra khoảng số nguyên hợp lệ `[1, 50]`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Loại trừ `bool` trước khi kiểm tra `int`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`not isinstance(val, bool) and isinstance(val, int)`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef validate_top_k(val) -> bool:\n    return not isinstance(val, bool) and isinstance(val, int) and 1 <= val <= 50\n```"
+        }
+      ],
+      "referenceSolution": "def validate_top_k(val) -> bool:\n    return not isinstance(val, bool) and isinstance(val, int) and 1 <= val <= 50\n",
+      "explanationVi": "Loại trừ `isinstance(val, bool)` tránh nhận nhầm boolean từ JSON payload như số nguyên `1`.",
+      "negativeMutants": [
+        "def validate_top_k(val) -> bool:\n    return isinstance(val, int) and 1 <= val <= 50\n"
+      ]
+    },
+    {
+      "id": "ex-p02-10-http-status-route",
+      "lessonId": "lesson-p02-10",
+      "skillIds": [
+        "skill-sql-api"
+      ],
+      "level": "L1",
+      "modality": "MCQ",
+      "titleVi": "Phân biệt lỗi Client (4xx) vs Server (5xx) và Timeout API",
+      "promptMarkdownVi": "Khi dịch vụ RAG Python của bạn gọi sang một server bên ngoài bị phản hồi `400 Bad Request` (sai tham số JSON), ứng dụng của bạn nên xử lý thế nào?",
+      "estMinutes": 4,
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "requiredPackages": [],
+      "optionsVi": [
+        "Thử lại liên tục không giới hạn số lần trong vòng `while True` để chờ server tự sửa",
+        "Bỏ qua mã trạng thái HTTP và gọi thẳng `.json()` như thể yêu cầu đã thành công `200`",
+        "Đặt `timeout=None` cho phiên kết nối để client chờ phản hồi vô thời hạn khi mạng chậm",
+        "Ghi log lỗi schema payload và dừng retry ngay vì gửi lại y nguyên vẫn nhận mã `400`"
+      ],
+      "correctOptionIndex": 3,
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Lỗi `400` là lỗi dữ liệu không hợp lệ từ phía client gửi."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Chỉ retry có giới hạn ở lỗi tạm thời như `429` hoặc `503`, không retry lỗi `400`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Phân biệt lỗi dữ liệu đầu vào cố định từ phía gửi (`4xx`) với lỗi quá tải tạm thời (`429`/`503`)."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Mã `400` nghĩa là payload gửi đi bị sai quy chuẩn — gửi lặp lại nguyên trạng vẫn thất bại."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "Tìm cách xử lý dứt điểm lỗi dữ liệu client thay vì lặp vô ích hay treo kết nối."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng: ghi log và sửa payload thay vì retry mù quáng."
+        }
+      ],
+      "referenceSolution": "Dừng retry khi gặp 400 Bad Request và sửa payload",
+      "explanationVi": "`400`/`422` là lỗi xác thực đầu vào; gửi lại y nguyên sẽ luôn nhận cùng lỗi."
+    }
+  ]
+}

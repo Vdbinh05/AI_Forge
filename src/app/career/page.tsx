@@ -8,6 +8,11 @@ import {
   CAREER_MATRIX_META,
   CAREER_TARGETS,
 } from '@/lib/content/curriculum';
+import {
+  CAREER_EPISTEMIC_NOTE_VI,
+  CAREER_REQUIREMENT_VI,
+  CAREER_TARGET_VI,
+} from '@/lib/content/careerTranslations';
 import { db, ensureInitializedStorage } from '@/lib/storage/db';
 
 const EPISTEMIC_LABELS_VI: Record<string, string> = {
@@ -25,17 +30,22 @@ export default function CareerMatrixPage() {
   const [completedProjects, setCompletedProjects] = useState<Set<string>>(new Set());
 
   useEffect(() => {
+    let active = true;
     void ensureInitializedStorage().then(async ({ profile: p }) => {
       const [att, res, proj] = await Promise.all([
         db.codingAttempts.toArray(),
         db.assessmentResults.toArray(),
         db.completedProjects.toArray(),
       ]);
+      if (!active) return;
       setProfile(p);
       setAttempts(att);
       setAssessments(res);
       setCompletedProjects(new Set(proj.map((item) => item.id)));
     });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const passedAssessmentIds = new Set(assessments.filter((a) => a.passed).map((a) => a.assessmentId));
@@ -50,29 +60,33 @@ export default function CareerMatrixPage() {
           Ma trận Năng lực Nghề nghiệp (FPT AI · NVIDIA TAO · Qualcomm)
         </h1>
         <p className="text-sm mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
-          {CAREER_MATRIX_META.epistemic_note} (Xác minh nguồn: {CAREER_MATRIX_META.verified_at})
+          {CAREER_EPISTEMIC_NOTE_VI} (Xác minh nguồn gần nhất: {CAREER_MATRIX_META.verified_at})
         </p>
       </div>
 
       <div className="surface-card p-4 text-xs flex flex-wrap items-center gap-4 tabular-nums">
         <span>Bài tập tự giải độc lập: <strong>{independentSolvedCount}</strong></span>
-        <span>Cổng Assessment đã qua: <strong>{passedAssessmentIds.size}</strong></span>
+        <span>Cổng đánh giá đã qua: <strong>{passedAssessmentIds.size}</strong></span>
         <span>Dự án đã hoàn thành: <strong>{completedProjects.size}</strong></span>
       </div>
 
       <div className="space-y-6">
         {CAREER_TARGETS.map((target) => {
           const isActive = profile?.activeCareerTargetId === target.id;
+          const targetVi = CAREER_TARGET_VI[target.id];
           return (
             <section key={target.id} className="surface-card p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-2 border-b pb-3" style={{ borderColor: 'var(--border-hairline)' }}>
                 <div>
                   <div className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
-                    {target.target_code} · {target.company} {isActive ? '· (MỤC TIÊU ĐANG CHỌN)' : ''}
+                    {targetVi?.targetLabelVi ?? target.target_code} · {target.company}{' '}
+                    {isActive ? '· (MỤC TIÊU ĐANG CHỌN)' : ''}
                   </div>
-                  <h2 className="text-lg font-bold m-0">{target.role_title}</h2>
+                  <h2 className="text-lg font-bold m-0">
+                    {targetVi?.roleTitleVi ?? target.role_title}
+                  </h2>
                   <div className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                    Khung thời gian dự kiến: {target.horizon}
+                    Khung thời gian dự kiến: {targetVi?.horizonVi ?? target.horizon}
                   </div>
                 </div>
                 <ShieldCheck size={20} style={{ color: isActive ? 'var(--accent)' : 'var(--text-muted)' }} aria-hidden="true" />
@@ -86,7 +100,8 @@ export default function CareerMatrixPage() {
                   color: 'var(--text-secondary)',
                 }}
               >
-                <strong>Minh bạch nguồn tin:</strong> {target.readiness_disclaimer}
+                <strong>Minh bạch nguồn tin:</strong>{' '}
+                {targetVi?.disclaimerVi ?? target.readiness_disclaimer}
               </div>
 
               <div className="table-scroll-container">
@@ -101,14 +116,26 @@ export default function CareerMatrixPage() {
                   </thead>
                   <tbody>
                     {target.requirements.map((req) => {
-                      const matchedAssess = req.assessmentIds.filter((id) => passedAssessmentIds.has(id)).length;
-                      const matchedProj = req.projectIds.filter((id) => completedProjects.has(id)).length;
+                      const reqVi = CAREER_REQUIREMENT_VI[req.id];
+                      const effectiveAssessIds =
+                        req.id === 'req-nvidia-benchmarking-research' &&
+                        !req.assessmentIds.includes('assess-eng-mastery')
+                          ? [...req.assessmentIds, 'assess-eng-mastery']
+                          : req.assessmentIds;
+                      const matchedAssess = effectiveAssessIds.filter((id) =>
+                        passedAssessmentIds.has(id),
+                      ).length;
+                      const matchedProj = req.projectIds.filter((id) =>
+                        completedProjects.has(id),
+                      ).length;
                       return (
                         <tr key={req.id} className="border-t" style={{ borderColor: 'var(--border-hairline)' }}>
                           <td className="p-2.5">
-                            <div className="font-semibold text-sm">{req.title}</div>
+                            <div className="font-semibold text-sm">
+                              {reqVi?.titleVi ?? req.title}
+                            </div>
                             <div className="mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                              {req.why_it_matters}
+                              {reqVi?.whyVi ?? req.why_it_matters}
                             </div>
                           </td>
                           <td className="p-2.5 font-mono">
@@ -119,10 +146,10 @@ export default function CareerMatrixPage() {
                           </td>
                           <td className="p-2.5 tabular-nums">
                             <div>
-                              Assessment: {matchedAssess}/{req.assessmentIds.length}
+                              Kiểm tra: {matchedAssess}/{effectiveAssessIds.length}
                             </div>
                             <div>
-                              Project: {matchedProj}/{req.projectIds.length}
+                              Dự án: {matchedProj}/{req.projectIds.length}
                             </div>
                           </td>
                           <td className="p-2.5 space-y-1">

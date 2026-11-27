@@ -1,0 +1,81 @@
+{
+  "id": "lesson-p05-01",
+  "phaseId": "phase-05",
+  "moduleId": "mod-p05-dl-core",
+  "titleVi": "PyTorch Tensors, RTX 4060 CUDA & Autograd",
+  "titleEn": "PyTorch Tensors, CUDA & Autograd",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-dl-pytorch"
+  ],
+  "prerequisites": [
+    "assess-p03-mastery",
+    "assess-p04-mastery"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Khởi tạo `torch.Tensor`, kiểm tra `shape`, `dtype` (`float32` vs `int64`) và chuyển an toàn giữa `cpu` và `cuda` (RTX 4060).",
+    "Hiểu cơ chế **Autograd** (`requires_grad=True`, `.backward()`, `.grad`) và tính chất cộng dồn gradient của PyTorch.",
+    "Khắc phục đúng lỗi cộng dồn `.grad` bằng `.zero_()` hoặc `optimizer.zero_grad(set_to_none=True)`."
+  ],
+  "whyItMattersVi": "Đây là bài đầu tiên chuyển từ NumPy sang PyTorch: 2 lỗi khiến người mới mất hàng giờ debug nhất là đặt hai tensor trên hai thiết bị khác nhau (`cpu` vs `cuda:0`) và quên xóa `.grad` khiến gradient cộng dồn sai sau mỗi bước.",
+  "careerRelevanceVi": "Mọi vị trí kỹ sư DL/CV tại FPT AI, NVIDIA và nghiên cứu AI đều yêu cầu làm chủ tensor, autograd và quản lý bộ nhớ GPU.",
+  "quickRecallVi": "Nhớ lại `ndarray` ở Phase 2–3: `torch.Tensor` có gần như cùng API (`shape`, `@`, broadcasting) nhưng chạy được trên nhân CUDA và mang theo đồ thị đạo hàm tự động.",
+  "everydayAnalogyVi": "Autograd giống chiếc máy quay hành trình gắn trên mọi phép tính: ở lượt đi (forward), nó ghi lại từng phép cộng/nhân; khi gọi `.backward()`, nó tua ngược cuộn băng để tính đạo hàm qua Chain Rule.",
+  "technicalDefinitionVi": "**PyTorch Tensor & Autograd**: Tensor có `requires_grad=True` ghi vết các phép toán vào đồ thị động (DAG). Gọi `loss.backward()` (trên đại lượng vô hướng) tính $\\frac{\\partial \\text{loss}}{\\partial w}$ và **cộng vào** `w.grad`. Để giải phóng đồ thị khi không cần đạo hàm (đánh giá/suy luận), bọc trong `with torch.no_grad():`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Code viết chuẩn chạy được cả CPU lẫn RTX 4060 CUDA\nLuôn khai báo `device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')` thay vì gõ cứng `.cuda()` (sẽ sập trên máy không có GPU).\n\n### 2. Bẫy cộng dồn `.grad` của Autograd\nNếu gọi `loss.backward()` 2 lần liên tiếp mà không gọi `w.grad.zero_()`, giá trị `w.grad` sẽ thành `g1 + g2` thay vì `g2`! Đây là tính năng có chủ đích (dùng cho Gradient Accumulation), nhưng là lỗi chí mạng nếu bạn quên reset.",
+  "workedExampleMarkdownVi": "Cho $w = 3.0$ (`requires_grad=True`), $y = w^2 + 2w$:\n1. Đạo hàm giải tích: $\\frac{dy}{dw} = 2w + 2 = 2(3) + 2 = 8.0$.\n2. Lần 1 `y.backward()`: `w.grad` bằng `8.0`.\n3. Nếu KHÔNG xóa `w.grad.zero_()` mà tính lại `y.backward()`: `w.grad` nhảy thành `16.0` (sai nếu đang bước tối ưu bình thường!).",
+  "runnableCodeExample": {
+    "titleVi": "Tensor, Device an toàn & Minh họa bẫy cộng dồn Autograd (Local .venv)",
+    "language": "python",
+    "code": "import torch\n\ndevice = torch.device('cuda' if torch.cuda.is_available() else 'cpu')\nw = torch.tensor([3.0], device=device, requires_grad=True)\n\nfor step in range(2):\n    y = (w ** 2 + 2.0 * w).sum()\n    y.backward()\n    print(f'Step {step} without zero_(): grad={float(w.grad[0]):.1f}')\n\nw.grad.zero_()\n(w ** 2 + 2.0 * w).sum().backward()\nprint(f'After zero_(): grad={float(w.grad[0]):.1f}')",
+    "lineExplanationsVi": [
+      "Dòng 3–4: Khởi tạo thiết bị linh hoạt CPU/CUDA và tensor `float32` bật `requires_grad=True`.",
+      "Dòng 6–9: Cho thấy nếu không xóa gradient, `w.grad` bị cộng dồn từ `8.0` thành `16.0`.",
+      "Dòng 11–13: Gọi `w.grad.zero_()` đưa gradient về 0 trước khi `.backward()` lại cho đúng `8.0`."
+    ],
+    "expectedOutput": "Step 0 without zero_(): grad=8.0\nStep 1 without zero_(): grad=16.0\nAfter zero_(): grad=8.0"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng `loss.backward()` tự động ghi đè `.grad` cũ bằng giá trị mới — thực tế PyTorch luôn CỘNG DỒN vào `.grad`.",
+    "Gọi `.backward()` trên vector nhiều phần tử mà không `.sum()` hoặc `.mean()` để rút về vô hướng."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!`",
+    "`RuntimeError: Trying to backward through the graph a second time` khi tính backward 2 lần trên cùng một biến đồ thị chưa giải phóng."
+  ],
+  "debuggingInstructionsVi": "Khi gặp lỗi device hoặc dtype, in ngay `print(x.device, x.dtype, x.shape, w.device, w.dtype)` ngay trước dòng báo lỗi.",
+  "guidedPracticeExerciseId": "ex-p05-01-predict-grad",
+  "independentPracticeExerciseIds": [
+    "ex-p05-01-debug-zero-grad"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p05-01-1",
+      "questionVi": "Điều gì xảy ra nếu trong vòng lặp huấn luyện PyTorch ta quên gọi `optimizer.zero_grad()`?",
+      "optionsVi": [
+        "PyTorch ném lỗi cú pháp ngay ở dòng gọi `.backward()` tiếp theo",
+        "Trọng số mô hình tự động đóng băng và không cập nhật thêm",
+        "Quá trình tính toán tự động chuyển từ GPU sang CPU an toàn",
+        "Gradient các batch bị cộng dồn liên tiếp vào `.grad`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Autograd cộng dồn đạo hàm vào `.grad` sau mỗi lần `.backward()`, nên quên `zero_grad()` làm bước cập nhật bị sai lệch nghiêm trọng."
+    }
+  ],
+  "masteryGateRuleVi": "Dự đoán đúng hiệu ứng cộng dồn grad (`ex-p05-01-predict-grad`) và sửa bước tối ưu PyTorch (`ex-p05-01-debug-zero-grad`).",
+  "vocabularyKeys": [
+    "term-p05-pytorch-tensor",
+    "term-p05-autograd"
+  ],
+  "sourceIds": [
+    "src-dl-pytorch-tutorials",
+    "src-dl-d2l"
+  ],
+  "recommendedReviewActivityVi": "Ghi nhớ cặp từ khóa: `device` khớp nhau, `dtype=float32` cho trọng số, `int64` cho nhãn lớp `CrossEntropyLoss`, và luôn `zero_grad()`.",
+  "diagramMermaidOrSvgNote": "Đồ thị tính toán động: Forward tạo nhánh từ leaf tensor -> backward() cộng đạo hàm vào .grad -> zero_grad() xóa sạch."
+}

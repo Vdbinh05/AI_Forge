@@ -7,6 +7,7 @@ import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { getProjectSpec } from '@/lib/content/curriculum';
 import { db, ensureInitializedStorage } from '@/lib/storage/db';
 import { RuntimeNotice } from '@/components/RuntimeNotice';
+import { MarkdownLesson } from '@/components/MarkdownLesson';
 
 export default function ProjectDetailPage() {
   const params = useParams<{ projectId: string }>();
@@ -56,7 +57,7 @@ export default function ProjectDetailPage() {
           </Link>
           <h1 className="text-2xl font-bold tracking-tight mt-1 m-0">{project.titleVi}</h1>
           <p className="text-sm mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
-            {project.summaryVi}
+            <MarkdownLesson content={project.summaryVi} inline />
           </p>
         </div>
 
@@ -71,7 +72,7 @@ export default function ProjectDetailPage() {
       <section className="surface-card p-5 space-y-2 text-sm">
         <h2 className="text-base font-semibold m-0">Cấu hình & Lưu ý phần cứng Windows 11</h2>
         <p className="m-0" style={{ color: 'var(--text-secondary)' }}>
-          {project.hardwareNotesVi}
+          <MarkdownLesson content={project.hardwareNotesVi} inline />
         </p>
       </section>
 
@@ -82,7 +83,7 @@ export default function ProjectDetailPage() {
             <div key={m.id} className="surface-subtle p-3.5 space-y-1.5 text-sm">
               <div className="font-semibold">{m.titleVi}</div>
               <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                Sản phẩm cần có: {m.deliverableVi}
+                Sản phẩm cần có: <MarkdownLesson content={m.deliverableVi} inline />
               </div>
               <pre className="rounded border p-2 font-mono text-xs overflow-x-auto m-0" style={{ backgroundColor: 'var(--bg-code)', borderColor: 'var(--border-hairline)' }}>
                 {m.verificationCommand}
@@ -96,7 +97,9 @@ export default function ProjectDetailPage() {
         <h2 className="text-base font-semibold m-0">Tiêu chí tự nghiệm thu (Rubric)</h2>
         <ul className="m-0 pl-5 space-y-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
           {project.rubricVi.map((r, i) => (
-            <li key={i}>{r}</li>
+            <li key={i}>
+              <MarkdownLesson content={r} inline />
+            </li>
           ))}
         </ul>
       </section>

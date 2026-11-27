@@ -1,0 +1,77 @@
+{
+  "id": "lesson-eng-09",
+  "phaseId": "track-b",
+  "moduleId": "mod-track-b-english",
+  "titleVi": "English 09: Đọc PyTorch Tutorials & Lỗi CUDA/Shape",
+  "titleEn": "English 09: PyTorch Tutorials & CUDA Errors",
+  "estMinutes": 25,
+  "skillIds": [
+    "skill-eng-technical"
+  ],
+  "prerequisites": [
+    "lesson-eng-08"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Đọc hiểu tài liệu chính thức của **PyTorch Tutorials** (`autograd`, `requires_grad`, `in-place operations`, `contiguous`, `device placement`).",
+    "Giải mã nhanh 5 thông báo lỗi kinh điển của PyTorch / CUDA bằng tiếng Anh: Shape Mismatch (`mat1 and mat2 shapes cannot be multiplied`), Device Mismatch (`cpu` vs `cuda:0`), Dtype Mismatch (`Half` vs `Float`), OOM (`CUDA out of memory`), và In-place Autograd error.",
+    "Xác định đúng hướng sửa từng lỗi chỉ từ dòng thông báo tiếng Anh."
+  ],
+  "whyItMattersVi": "Khi chuyển từ Pyodide sang viết code PyTorch trên RTX 4060 8GB, 90% thời gian vướng lỗi của sinh viên đến từ việc đọc nhầm các thông báo lỗi shape `(B, C, H, W)`, thiết bị (`cuda:0` vs `cpu`) hoặc kiểu dữ liệu (`Half` vs `Float`).",
+  "careerRelevanceVi": "Kỹ năng sống còn cho mọi lập trình viên PyTorch ở FPT, NVIDIA và Qualcomm.",
+  "quickRecallVi": "Ở Phase 5 (`lesson-p05-01..04`), ta làm quen với Tensor, Autograd và thiết bị CUDA; giờ ta rèn tốc độ đọc thông báo lỗi PyTorch tiếng Anh.",
+  "everydayAnalogyVi": "Thông báo lỗi của PyTorch luôn nói cực kỳ thẳng thắn như một bác sĩ báo kết quả xét nghiệm: nó chỉ đích danh *bên trái đang ở kích thước nào (`mat1: 16x64`), bên phải kích thước nào (`mat2: 32x10`), hay tay trái cầm vật ở `cpu` còn tay phải ở `cuda:0`*!",
+  "technicalDefinitionVi": "**PyTorch Runtime Error Taxonomy**:\n1. `RuntimeError: mat1 and mat2 shapes cannot be multiplied (AxB and CxD)`: $B \\neq C$ -> lệch chiều nối ma trận (thường quên `flatten` hoặc tính sai `in_features` sau Conv/Pool).\n2. `RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!`: Quên gọi `.to(device)` cho input, label hoặc một module phụ.\n3. `RuntimeError: CUDA out of memory. Tried to allocate ...`: Vượt trần 8GB VRAM -> giảm `batch_size`, bật `autocast`, kiểm tra `torch.no_grad()` khi eval.\n4. `RuntimeError: expected scalar type Half but found Float`: Lẫn `float16` và `float32` ngoài phạm vi `autocast`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng giải mã 5 lỗi PyTorch tức thì\n\n| Thông báo lỗi PyTorch | Nguyên nhân & Cách sửa ngay |\n|---|---|\n| `Expected input batch_size (16) to match target batch_size (32)` | Số mẫu đầu vào và nhãn không khớp (thường do `view`/`reshape` làm gộp hoặc đổi chiều batch) |\n| `mat1 and mat2 shapes cannot be multiplied (8x128 and 64x10)` | `in_features` của `nn.Linear` đang là `64` trong khi tensor phẳng thực tế có `128` cột |\n| `Expected all tensors to be on the same device... cuda:0 and cpu` | Có biến chưa `.to(device)` (hay gặp nhất là tạo tensor mới bên trong `forward()` mà quên `device=x.device`) |\n| `CUDA out of memory. Tried to allocate 512.00 MiB` | Hết 8GB VRAM RTX 4060 -> hạ `batch_size`, kiểm tra quên `no_grad()` hoặc giữ lịch sử tensor loss (`total_loss += loss` thay vì `loss.item()`!) |\n| `one of the variables needed for gradient computation has been modified by an inplace operation` | Gọi `x += 1` hoặc `relu_(x)` tại chỗ lên tensor đang cần cho `backward()` |\n\n### 2. Bẫy `total_loss += loss` gây rò rỉ VRAM!\n\nViết `total_loss += loss` giữ lại toàn bộ đồ thị tính toán của hàng trăm batch cho tới cuối epoch, làm bộ nhớ phình to và nổ `CUDA out of memory`! Luôn viết **`total_loss += loss.item()`**.",
+  "workedExampleMarkdownVi": "Giải mã lỗi thật:\n`RuntimeError: Given groups=1, weight of size [32, 3, 3, 3], expected input[16, 224, 224, 3] to have 3 channels, but got 224 channels instead`\n\n1. PyTorch kỳ vọng `(B, C, H, W)` với `C = 3` ở trục 1.\n2. Đầu vào đang ở dạng **`[16, 224, 224, 3]` (NHWC)** nên trục 1 bị đọc nhầm thành `224 channels`!\n3. Sửa: `.permute(0, 3, 1, 2)` sang NCHW.",
+  "runnableCodeExample": {
+    "titleVi": "Bộ chẩn đoán tự động thông báo lỗi PyTorch/CUDA sang hành động sửa (Python thuần)",
+    "language": "python",
+    "code": "def diagnose_pytorch_error(err: str) -> str:\n    low = err.lower()\n    if 'same device' in low:\n        return 'DEVICE_MISMATCH: Đưa mọi tensor và model sang cùng device (.to(device)) hoặc dùng device=x.device.'\n    if 'cuda out of memory' in low:\n        return 'VRAM_OOM_8GB: Giảm batch_size, bật AMP fp16, dùng loss.item() và torch.no_grad() lúc eval.'\n    if 'cannot be multiplied' in low:\n        return 'SHAPE_MISMATCH: Kiểm tra số chiều phẳng trước Linear (in_features) hoặc phép transpose.'\n    if 'channels, but got' in low:\n        return 'LAYOUT_NHWC_TRAP: Ảnh đang là (B, H, W, C), cần permute(0, 3, 1, 2) sang (B, C, H, W).'\n    if 'inplace operation' in low:\n        return 'INPLACE_AUTOGRAD: Thay x += ... / relu_() bằng phép tạo tensor mới x = x + ...'\n    return 'UNKNOWN_TORCH_ERROR'\n\nerrors = [\n    'RuntimeError: Expected all tensors to be on the same device, but found cuda:0 and cpu!',\n    'RuntimeError: expected input[8, 224, 224, 3] to have 3 channels, but got 224 channels instead',\n    'RuntimeError: CUDA out of memory. Tried to allocate 768.00 MiB',\n]\nfor e in errors:\n    print(diagnose_pytorch_error(e))",
+    "lineExplanationsVi": [
+      "Dòng 3–13: Phân loại 5 thông báo lỗi kinh điển của PyTorch bằng đúng các từ khóa trong thông điệp gốc.",
+      "Dòng 16–22: Kiểm tra lỗi lệch device, nhầm thứ tự kênh HWC vs CHW và tràn 8GB VRAM."
+    ],
+    "expectedOutput": "DEVICE_MISMATCH: Đưa mọi tensor và model sang cùng device (.to(device)) hoặc dùng device=x.device.\nLAYOUT_NHWC_TRAP: Ảnh đang là (B, H, W, C), cần permute(0, 3, 1, 2) sang (B, C, H, W).\nVRAM_OOM_8GB: Giảm batch_size, bật AMP fp16, dùng loss.item() và torch.no_grad() lúc eval."
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng `to(device)` hoạt động tại chỗ cho Tensor giống như cho `nn.Module` (`model.to(device)` sửa tại chỗ, nhưng **`x = x.to(device)`** bắt buộc phải gán lại biến mới vì Tensor tạo bản sao sang device khác!).",
+    "Nghĩ lỗi `expected input to have 3 channels, but got 224 channels` là do ảnh hỏng (thực ra là ảnh đang ở dạng HWC thay vì CHW!)."
+  ],
+  "commonErrorsVi": [
+    "Quên gán lại `x = x.to(device)` khi viết mỗi `x.to(device)`.",
+    "Cộng dồn tensor `loss` có `grad_fn` vào biến đếm epoch gây rò rỉ VRAM."
+  ],
+  "debuggingInstructionsVi": "Mỗi khi gặp `RuntimeError` trong PyTorch, đọc theo mẫu 3 từ khóa: `(1) device? (cuda vs cpu)`, `(2) shape? ([B, C, H, W])`, `(3) dtype? (Float vs Half vs Long)`.",
+  "guidedPracticeExerciseId": "ex-eng-09-mcq-nhwc-error",
+  "independentPracticeExerciseIds": [
+    "ex-eng-09-coldstart-torch-err"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-eng-09-1",
+      "questionVi": "Thông báo `RuntimeError: expected input[4, 224, 224, 3] to have 3 channels, but got 224 channels instead` chỉ ra lỗi gì?",
+      "optionsVi": [
+        "Tensor ở thứ tự `(B, H, W, C)` thay vì `(B, C, H, W)` mà `Conv2d` yêu cầu",
+        "GPU RTX 4060 đã dùng hết toàn bộ 8GB bộ nhớ VRAM trong lượt truyền xuôi",
+        "Ảnh đầu vào bị thiếu kênh độ trong suốt alpha thứ tư trước lúc nạp batch",
+        "Vòng lặp huấn luyện quên chưa gọi lệnh `optimizer.zero_grad()` trước đó"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "PyTorch `Conv2d` đọc trục thứ 1 (`224`) làm số kênh màu; cần đổi sang `(4, 3, 224, 224)` bằng `.permute(0, 3, 1, 2)`."
+    }
+  ],
+  "masteryGateRuleVi": "Giải mã chuẩn lỗi layout/device/OOM của PyTorch (L1) và viết bộ phân loại traceback PyTorch (L5).",
+  "vocabularyKeys": [
+    "term-eng-traceback-reading",
+    "term-backpropagation",
+    "term-convolution"
+  ],
+  "sourceIds": [
+    "src-dl-pytorch-tutorials",
+    "src-eng-google-tech-writing"
+  ],
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 9 (`reading-w09`) trên `/english` về lỗi CUDA/Shape trong PyTorch."
+}

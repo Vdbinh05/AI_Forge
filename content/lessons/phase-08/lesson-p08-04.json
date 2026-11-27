@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p08-04",
+  "phaseId": "phase-08",
+  "moduleId": "mod-p08-rag-core",
+  "titleVi": "Sinh câu trả lời có trích dẫn (Citations) & Giảm ảo giác",
+  "titleEn": "Grounded Generation, Citations & Hallucination",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-rag-engineering"
+  ],
+  "prerequisites": [
+    "lesson-p08-03"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Thiết kế hợp đồng sinh văn bản có căn cứ (**Grounded Generation**) bắt buộc gắn trích dẫn `[doc_id#chunk_id]` cho mọi khẳng định thực tế.",
+    "Cài đặt cơ chế **từ chối khi thiếu bằng chứng (Insufficient-Evidence Refusal)** dựa trên ngưỡng điểm truy xuất/rerank và kiểm tra độ phủ chứng cứ.",
+    "Phân loại và phòng ngừa hai dạng ảo giác (Hallucination) phổ biến trong RAG: **Intrinsic** (mâu thuẫn với context) và **Extrinsic** (bịa thêm thông tin ngoài context)."
+  ],
+  "whyItMattersVi": "Một hệ thống RAG biết nói 'Tài liệu hiện có không đủ thông tin để kết luận câu hỏi này' đáng tin cậy gấp trăm lần một chatbot bịa đặt số liệu sản phẩm trơn tru rồi gắn bừa một mã trích dẫn không liên quan.",
+  "careerRelevanceVi": "FPT AI Engineer Intern (RAG Systems) luôn đánh giá cao kỹ năng xây dựng guardrails trích dẫn, kiểm tra tính xác thực của citation và chính sách từ chối trả lời an toàn.",
+  "quickRecallVi": "Ở `lesson-p08-02` và `lesson-p08-03`, mỗi chunk mang định danh duy nhất `chunk_id` và đi kèm điểm rerank/similarity.",
+  "everydayAnalogyVi": "Hãy coi LLM như một luật sư tranh tụng chỉ được phép nói dựa trên hồ sơ vụ án đặt trên bàn: mọi câu khẳng định đều phải chỉ rõ 'theo trang X, mục Y' (`[doc#c2]`); nếu trong hồ sơ không có trang nào nhắc đến chi tiết luật sư cần, luật sư bắt buộc phải trả lời 'Hồ sơ không cung cấp dữ kiện này' chứ không được tự bịa.",
+  "technicalDefinitionVi": "**Grounded RAG & Refusal Policy**: Cho tập ngữ cảnh truy xuất $C = \\{(c_j, s_j)\\}_{j=1}^K$ và ngưỡng tin cậy $\\tau_{\\text{min}}$:\n1. **Retrieval Gate**: Nếu $\\max_j s_j < \\tau_{\\text{min}}$ hoặc $C = \\emptyset$, trả về thông báo từ chối chuẩn (`status=\"INSUFFICIENT_EVIDENCE\"`).\n2. **Citation Verification**: Mọi câu khẳng định $a_i$ trong câu trả lời phải chứa ít nhất một mã trích dẫn $[c_j]$ tồn tại trong tập $C$ đã cấp (chống citation giả mạo).",
+  "stepByStepExplanationMarkdownVi": "### 1. Hai dạng ảo giác cần phân biệt trong RAG\n\n- **Intrinsic Hallucination**: Văn bản sinh ra nói *ngược* lại hoặc bóp méo số liệu ngay trong ngữ cảnh (ví dụ context ghi `8GB VRAM`, LLM viết `16GB VRAM`).\n- **Extrinsic Hallucination**: LLM tự lấy kiến thức bên ngoài lúc pre-train chèn vào (dù có thể đúng ngoài đời nhưng **không được chứng minh** bởi kho tài liệu nội bộ).\n\n### 2. Hợp đồng Grounded Prompt & Citation Verifier\n\n1. Đánh nhãn từng đoạn ngữ cảnh trong prompt: `[doc-gpu#c0] ...`, `[doc-rag#c3] ...`.\n2. Ra lệnh rõ trong System Prompt: *Chỉ trả lời dựa trên các đoạn `[...]` bên trên; mọi câu chứa dữ kiện phải kết thúc bằng `[chunk_id]`; nếu thiếu bằng chứng, trả lời chính xác cụm từ từ chối.*\n3. Viết bộ hậu kiểm (post-validator) bằng regex trích các thẻ `[...]` trong câu trả lời: nếu phát hiện mã `[...]` không có trong `retrieved_ids` -> gắn cờ lỗi hoặc ép từ chối!",
+  "workedExampleMarkdownVi": "Giả sử `retrieved = [{'id': 'doc1#c0', 'score': 0.82}, {'id': 'doc2#c1', 'score': 0.71}]` với ngưỡng `tau = 0.45`:\n\n- **Case A (Đủ bằng chứng)**: Câu trả lời `'RTX 4060 có 8GB VRAM [doc1#c0].'` -> `max_score = 0.82 >= 0.45` và `'doc1#c0'` thuộc tập đã truy xuất -> **Hợp lệ**.\n- **Case B (Citation giả)**: Câu trả lời `'Dùng 12GB VRAM [doc9#c4].'` -> `'doc9#c4'` KHÔNG có trong `retrieved` -> **Chặn ảo giác**.\n- **Case C (Thiếu bằng chứng)**: Truy vấn `'Giá cổ phiếu hôm nay?'` có `max_score = 0.18 < 0.45` -> **Từ chối trước khi gọi LLM**.",
+  "runnableCodeExample": {
+    "titleVi": "Bộ kiểm tra Grounded Citation & Refusal Gate bằng Python thuần",
+    "language": "python",
+    "code": "import re\n\nREFUSAL_MSG = 'Không đủ bằng chứng trong tài liệu đã truy xuất để trả lời câu hỏi này.'\n\ndef verify_grounded_answer(answer: str, retrieved_chunks: list[dict], min_score: float = 0.45) -> dict:\n    if not retrieved_chunks or max(c['score'] for c in retrieved_chunks) < min_score:\n        return {'status': 'REFUSED', 'answer': REFUSAL_MSG, 'invalid_citations': []}\n    valid_ids = {c['chunk_id'] for c in retrieved_chunks}\n    cited = re.findall(r'\\[([a-zA-Z0-9_#-]+)\\]', answer)\n    invalid = [cid for cid in cited if cid not in valid_ids]\n    if not cited or invalid:\n        return {'status': 'FAILED_GROUNDING', 'answer': REFUSAL_MSG, 'invalid_citations': invalid}\n    return {'status': 'GROUNDED', 'answer': answer, 'citations': sorted(set(cited))}\n\nchunks = [{'chunk_id': 'doc1#c0', 'score': 0.81}, {'chunk_id': 'doc2#c1', 'score': 0.64}]\nprint('Case 1:', verify_grounded_answer('RTX 4060 có 8GB VRAM [doc1#c0].', chunks))\nprint('Case 2:', verify_grounded_answer('Chạy trên TPU [doc9#c2].', chunks))\nprint('Case 3:', verify_grounded_answer('Bất kỳ', [{'chunk_id': 'doc1#c0', 'score': 0.12}]))",
+    "lineExplanationsVi": [
+      "Dòng 6–7: Cổng chặn đầu vào (Retrieval Gate): nếu điểm cao nhất dưới `min_score`, từ chối ngay không cho sinh bừa.",
+      "Dòng 9–12: Trích xuất tất cả thẻ `[chunk_id]` bằng regex; nếu không có trích dẫn nào hoặc có trích dẫn giả (`not in valid_ids`), từ chối câu trả lời.",
+      "Dòng 16–18: Kiểm chứng đủ cả 3 tình huống: hợp lệ, citation giả, và thiếu bằng chứng."
+    ],
+    "expectedOutput": "Case 1: {'status': 'GROUNDED', 'answer': 'RTX 4060 có 8GB VRAM [doc1#c0].', 'citations': ['doc1#c0']}\nCase 2: {'status': 'FAILED_GROUNDING', 'answer': 'Không đủ bằng chứng trong tài liệu đã truy xuất để trả lời câu hỏi này.', 'invalid_citations': ['doc9#c2']}\nCase 3: {'status': 'REFUSED', 'answer': 'Không đủ bằng chứng trong tài liệu đã truy xuất để trả lời câu hỏi này.', 'invalid_citations': []}"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng chỉ cần viết dòng 'Don't hallucinate' trong prompt là LLM không bao giờ bịa đặt.",
+    "Chấp nhận câu trả lời có `[doc1#c0]` ở cuối đoạn mà không kiểm tra xem ID đó có thực sự được truy xuất trong lượt này hay không."
+  ],
+  "commonErrorsVi": [
+    "Đặt ngưỡng `min_score` quá cao cho Cosine chưa chuẩn hóa hoặc áp dụng nhầm thang điểm Cosine cho RRF/Cross-Encoder logits.",
+    "Bắt buộc LLM trả lời mọi câu hỏi ngay cả khi câu hỏi nằm ngoài miền tài liệu (out-of-domain)."
+  ],
+  "debuggingInstructionsVi": "Xây một bộ 10 câu hỏi 'bẫy không thể trả lời' (unanswerable queries) — hệ thống đạt chuẩn phải trả về `REFUSED` tối thiểu 9/10 câu thay vì đoán mò.",
+  "guidedPracticeExerciseId": "ex-p08-04-mcq-hallucination",
+  "independentPracticeExerciseIds": [
+    "ex-p08-04-coldstart-citation-guard"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p08-04-1",
+      "questionVi": "Khi kiểm tra một câu trả lời RAG, tình huống nào bắt buộc phải từ chối (`REFUSED`) hoặc gắn cờ lỗi?",
+      "optionsVi": [
+        "Kho vector tài liệu chứa nhiều hơn một trăm đoạn chunk được đánh chỉ mục sẵn sàng",
+        "Câu trả lời trích dẫn chính xác hai đoạn chunk nằm trong danh sách vừa truy xuất",
+        "Câu trả lời sử dụng cấu trúc ngữ pháp câu bị động khi tổng hợp đoạn văn trích dẫn",
+        "Điểm truy xuất dưới ngưỡng hoặc câu trả lời dùng mã `[id]` không có trong ngữ cảnh"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Thiếu bằng chứng từ khâu truy xuất hoặc bịa ra ID trích dẫn không tồn tại đều vi phạm tính có căn cứ (groundedness)."
+    }
+  ],
+  "masteryGateRuleVi": "Phân biệt đúng loại ảo giác (L1) và viết thành công bộ kiểm tra trích dẫn & từ chối thiếu bằng chứng (L5).",
+  "vocabularyKeys": [
+    "term-p08-grounded-citation",
+    "term-p08-hallucination",
+    "term-rag"
+  ],
+  "sourceIds": [
+    "src-vs-sbert",
+    "src-tfm-hf-learn"
+  ],
+  "recommendedReviewActivityVi": "Ghi chép bộ 10 câu hỏi kiểm thử unanswerable để dùng cho bước đánh giá Portfolio Project 3."
+}

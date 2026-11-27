@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p07-01",
+  "phaseId": "phase-07",
+  "moduleId": "mod-p07-retrieval",
+  "titleVi": "Biểu diễn Vector, Cosine Similarity vs L2 Distance",
+  "titleEn": "Vector Representations, Cosine & Euclidean Distances",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-cv-retrieval-faiss"
+  ],
+  "prerequisites": [
+    "assess-p06-mastery"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Phân biệt chính xác ý nghĩa hình học và công thức của tích vô hướng (Dot Product), Cosine Similarity và khoảng cách Euclid ($L_2$).",
+    "Chứng minh được mối liên hệ đơn điệu $\\|\\hat{\\mathbf{q}} - \\hat{\\mathbf{x}}\\|_2^2 = 2 - 2(\\hat{\\mathbf{q}} \\cdot \\hat{\\mathbf{x}})$ khi và chỉ khi vector đã chuẩn hóa $L_2$.",
+    "Xử lý an toàn trường hợp biên vector 0 ($\\|\\mathbf{x}\\|_2 = 0$) bằng $\\epsilon = 10^{-12}$ để tránh chia cho 0 (`NaN`).",
+    "Nhận biết khi nào Cosine và $L_2$ cho thứ tự xếp hạng khác nhau trên embedding chưa chuẩn hóa."
+  ],
+  "whyItMattersVi": "Trong các hệ thống tìm kiếm ảnh và RAG, sinh viên rất hay nhầm lẫn dùng `IndexFlatL2` cho embedding chưa chuẩn hóa trong khi mô hình được huấn luyện với Cosine Similarity — khiến kết quả top-K bị sai lệch theo độ dài vector thay vì ngữ nghĩa.",
+  "careerRelevanceVi": "Đây là câu hỏi phỏng vấn cốt lõi cho vị trí AI Engineer Intern tại FPT (Visual Search / Landmark72) khi kiểm tra hiểu biết nền tảng về không gian vector và chỉ mục FAISS.",
+  "quickRecallVi": "Ở Phase 3 (`lesson-p03-03`), ta đã học chuẩn $L_2$: $\\|\\mathbf{x}\\|_2 = \\sqrt{\\sum_i x_i^2}$ và $\\cos(\\theta) = \\frac{\\mathbf{a}\\cdot\\mathbf{b}}{\\|\\mathbf{a}\\|_2\\|\\mathbf{b}\\|_2}$.",
+  "everydayAnalogyVi": "Hãy tưởng tượng hai mũi tên chỉ hướng trên la bàn: Cosine Similarity chỉ hỏi 'hai mũi tên có cùng hướng Đông-Bắc không?', bất chấp mũi tên nào dài hay ngắn; còn khoảng cách $L_2$ đo khoảng cách giữa hai đầu mũi tên — chỉ khi cả hai mũi tên được cắt dài đúng 1 mét (chuẩn hóa $L_2$), khoảng cách hai đầu mũi tên mới tương ứng 1-1 với góc lệch.",
+  "technicalDefinitionVi": "**Cosine Similarity & $L_2$ Equivalence on Unit Sphere**: Với hai vector khác 0 $\\mathbf{q}, \\mathbf{x} \\in \\mathbb{R}^d$, độ tương đồng Cosine là $\\cos(\\theta) = \\frac{\\mathbf{q}\\cdot\\mathbf{x}}{\\|\\mathbf{q}\\|_2\\|\\mathbf{x}\\|_2} \\in [-1, 1]$, còn bình phương khoảng cách Euclid là $\\|\\mathbf{q}-\\mathbf{x}\\|_2^2 = \\|\\mathbf{q}\\|_2^2 + \\|\\mathbf{x}\\|_2^2 - 2(\\mathbf{q}\\cdot\\mathbf{x})$. Khi chuẩn hóa đơn vị $\\hat{\\mathbf{q}} = \\mathbf{q}/\\max(\\|\\mathbf{q}\\|_2, \\epsilon)$ và $\\hat{\\mathbf{x}} = \\mathbf{x}/\\max(\\|\\mathbf{x}\\|_2, \\epsilon)$ với chuẩn bằng 1, ta có $\\|\\hat{\\mathbf{q}} - \\hat{\\mathbf{x}}\\|_2^2 = 2 - 2\\cos(\\theta)$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Khi nào Cosine và $L_2$ cho kết quả xếp hạng giống nhau?\n\n| Điều kiện vector | Cosine Similarity | $L_2$ Distance | Thứ tự Top-K có trùng nhau? |\n|---|---|---|---|\n| Đã chuẩn hóa $L_2$ ($\\|\\mathbf{v}\\|_2 = 1$) | $\\hat{\\mathbf{q}} \\cdot \\hat{\\mathbf{x}}$ (lớn nhất tốt nhất) | $\\sqrt{2 - 2(\\hat{\\mathbf{q}}\\cdot\\hat{\\mathbf{x}})}$ (nhỏ nhất tốt nhất) | **Có** (đơn điệu ngược chiều hoàn toàn) |\n| Chưa chuẩn hóa ($\\|\\mathbf{v}\\|_2$ khác nhau) | Bất biến theo tỷ lệ dương $\\alpha \\mathbf{x}$ | Nhạy mạnh với độ lớn $\\|\\mathbf{x}\\|_2$ | **Không** (vector ngắn có thể gần hơn dù lệch góc) |\n\n### 2. Chứng minh từng bước\n\nVới $\\|\\hat{\\mathbf{q}}\\|_2 = 1$ và $\\|\\hat{\\mathbf{x}}\\|_2 = 1$:\n$$\\|\\hat{\\mathbf{q}} - \\hat{\\mathbf{x}}\\|_2^2 = (\\hat{\\mathbf{q}} - \\hat{\\mathbf{x}})\\cdot(\\hat{\\mathbf{q}} - \\hat{\\mathbf{x}}) = \\|\\hat{\\mathbf{q}}\\|_2^2 + \\|\\hat{\\mathbf{x}}\\|_2^2 - 2(\\hat{\\mathbf{q}}\\cdot\\hat{\\mathbf{x}}) = 2 - 2\\cos(\\theta)$$\nVì $f(s) = \\sqrt{2 - 2s}$ nghịch biến ngặt trên $[-1, 1]$, cực tiểu hóa $L_2$ trên mặt cầu đơn vị tương đương tuyệt đối với cực đại hóa Inner Product (`IP`) và Cosine!\n\n### 3. Bẫy vector 0 (Zero-Vector Edge Case)\n\nNếu ảnh bị đen hoàn toàn hoặc vector lỗi toàn số `0.0`, $\\|\\mathbf{x}\\|_2 = 0$. Phép chia trực tiếp `x / norm` sẽ sinh `ZeroDivisionError` hoặc `NaN` làm hỏng toàn bộ chỉ mục FAISS. Luôn kẹp mẫu số bằng `max(norm, 1e-12)`.",
+  "workedExampleMarkdownVi": "Cho truy vấn $\\mathbf{q} = [1, 0]$, ứng viên $\\mathbf{a} = [10, 0]$ (cùng hướng $0^\\circ$ nhưng dài gấp 10) và $\\mathbf{b} = [1, 1]$ (lệch $45^\\circ$):\n\n1. **Trước chuẩn hóa $L_2$**:\n   - $\\cos(\\mathbf{q}, \\mathbf{a}) = 1.0$, $\\cos(\\mathbf{q}, \\mathbf{b}) = \\frac{1}{\\sqrt{2}} \\approx 0.707$ -> Cosine chọn **$\\mathbf{a}$**.\n   - $d_2(\\mathbf{q}, \\mathbf{a}) = 9.0$, $d_2(\\mathbf{q}, \\mathbf{b}) = 1.0$ -> $L_2$ lại chọn **$\\mathbf{b}$**! Hai thước đo **mâu thuẫn**.\n2. **Sau chuẩn hóa $L_2$**: $\\hat{\\mathbf{q}}=[1,0]$, $\\hat{\\mathbf{a}}=[1,0]$, $\\hat{\\mathbf{b}}=[0.707, 0.707]$:\n   - $\\|\\hat{\\mathbf{q}}-\\hat{\\mathbf{a}}\\|_2^2 = 0$, $\\|\\hat{\\mathbf{q}}-\\hat{\\mathbf{b}}\\|_2^2 = 2 - 2(0.707) = 0.586$ -> Cả Cosine và $L_2$ cùng chọn **$\\hat{\\mathbf{a}}$**.",
+  "runnableCodeExample": {
+    "titleVi": "So sánh xếp hạng Cosine vs L2 trước và sau chuẩn hóa L2 (Python thuần)",
+    "language": "python",
+    "code": "import math\n\ndef l2_norm(v: list[float]) -> float:\n    return math.sqrt(sum(x * x for x in v))\n\ndef normalize(v: list[float], eps: float = 1e-12) -> list[float]:\n    n = max(l2_norm(v), eps)\n    return [x / n for x in v]\n\ndef cosine_sim(a: list[float], b: list[float]) -> float:\n    na, nb = l2_norm(a), l2_norm(b)\n    if na < 1e-12 or nb < 1e-12:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (na * nb)\n\ndef l2_dist_sq(a: list[float], b: list[float]) -> float:\n    return sum((x - y) ** 2 for x, y in zip(a, b))\n\nq = [1.0, 0.0]\ndocs = {'A': [10.0, 0.0], 'B': [1.0, 1.0]}\n\nraw_cos_top = max(docs, key=lambda k: cosine_sim(q, docs[k]))\nraw_l2_top = min(docs, key=lambda k: l2_dist_sq(q, docs[k]))\n\nq_hat = normalize(q)\nhat_docs = {k: normalize(v) for k, v in docs.items()}\nnorm_l2_top = min(hat_docs, key=lambda k: l2_dist_sq(q_hat, hat_docs[k]))\ndiff_identity = abs(l2_dist_sq(q_hat, hat_docs['B']) - (2.0 - 2.0 * cosine_sim(q_hat, hat_docs['B'])))\n\nprint(f'Raw Cosine top: {raw_cos_top} | Raw L2 top: {raw_l2_top}')\nprint(f'Normalized L2 top: {norm_l2_top} | Identity error: {diff_identity:.2e}')\nprint(f'Zero vector guard: {normalize([0.0, 0.0])}')",
+    "lineExplanationsVi": [
+      "Dòng 6–8: Chuẩn hóa $L_2$ kẹp mẫu số tối thiểu `1e-12` để vector `[0.0, 0.0]` không gây lỗi chia 0.",
+      "Dòng 21–22: Trước chuẩn hóa, Cosine chọn `'A'` (cùng hướng) nhưng $L_2$ chọn `'B'` (ngắn hơn).",
+      "Dòng 24–27: Sau chuẩn hóa $L_2$, cả hai chọn `'A'` và kiểm chứng đẳng thức $d_2^2 = 2 - 2\\cos(\\theta)$ khớp tới sai số dấu phẩy động (`0.00e+00`)."
+    ],
+    "expectedOutput": "Raw Cosine top: A | Raw L2 top: B\nNormalized L2 top: A | Identity error: 0.00e+00\nZero vector guard: [0.0, 0.0]"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng rằng Cosine Similarity và khoảng cách Euclid $L_2$ luôn cho cùng kết quả top-K trên mọi embedding thô.",
+    "Dùng chuẩn hóa min-max `[0, 1]` thay vì chuẩn hóa đơn vị $L_2$ khiến tích vô hướng không còn bằng Cosine."
+  ],
+  "commonErrorsVi": [
+    "`ZeroDivisionError` hoặc `nan` trong ma trận tương đồng khi gặp vector đặc trưng toàn số 0.",
+    "Quên chuẩn hóa vector truy vấn `q` trong khi đã chuẩn hóa vector kho ảnh `X` (hoặc ngược lại)."
+  ],
+  "debuggingInstructionsVi": "In ra `min(norms), max(norms)` của tập embedding kho và truy vấn. Nếu các chuẩn không xấp xỉ `1.0` (sai lệch `> 1e-5`), bạn đã quên bước `F.normalize` hoặc `faiss.normalize_L2`.",
+  "guidedPracticeExerciseId": "ex-p07-01-fill-l2norm",
+  "independentPracticeExerciseIds": [
+    "ex-p07-01-coldstart-equiv"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p07-01-1",
+      "questionVi": "Khi mọi vector kho ảnh và vector truy vấn đều có chuẩn $L_2$ bằng $1$, đẳng thức nào đúng?",
+      "optionsVi": [
+        "Không có liên hệ cố định giữa $L_2$ và Cosine",
+        "$\\|\\hat{\\mathbf{q}} - \\hat{\\mathbf{x}}\\|_2^2 = 2 - 2\\cos(\\theta)$",
+        "$\\|\\hat{\\mathbf{q}} - \\hat{\\mathbf{x}}\\|_2^2 = 1 - \\cos(\\theta)$",
+        "$\\|\\hat{\\mathbf{q}} - \\hat{\\mathbf{x}}\\|_2^2 = 2 + 2\\cos(\\theta)$"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Khai triển bình phương hiệu cho $\\|\\hat{\\mathbf{q}}\\|_2^2 + \\|\\hat{\\mathbf{x}}\\|_2^2 - 2\\hat{\\mathbf{q}}\\cdot\\hat{\\mathbf{x}} = 1 + 1 - 2\\cos(\\theta)$."
+    }
+  ],
+  "masteryGateRuleVi": "Hoàn thành cả bài điền khuyết chuẩn hóa L2 và bài tự viết hàm kiểm tra thứ tự Cosine vs L2 trong Pyodide.",
+  "vocabularyKeys": [
+    "term-cosine-similarity",
+    "term-p07-l2-normalization",
+    "term-p07-euclidean-distance"
+  ],
+  "sourceIds": [
+    "src-math-mml-book",
+    "src-data-numpy-learn"
+  ],
+  "recommendedReviewActivityVi": "Mở AI Lab 01 (`lab-01-vectors-cosine`) và thử kéo độ dài một vector từ 1 lên 5 để quan sát sự thay đổi của $L_2$ so với Cosine."
+}

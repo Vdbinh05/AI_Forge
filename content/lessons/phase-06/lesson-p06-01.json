@@ -1,0 +1,77 @@
+{
+  "id": "lesson-p06-01",
+  "phaseId": "phase-06",
+  "moduleId": "mod-p06-cv-conv",
+  "titleVi": "Biểu diễn ảnh số: Pixel, RGB, HWC vs CHW & dtype",
+  "titleEn": "Image Representation: Pixels, Channels & Layouts",
+  "estMinutes": 35,
+  "skillIds": [
+    "skill-cv-cnn-transfer"
+  ],
+  "prerequisites": [
+    "assess-p05-mastery"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Chuyển đổi chuẩn xác giữa bố cục ảnh NumPy `(H, W, C)` (`uint8` `0..255`) và tensor PyTorch `(C, H, W)` (`float32` `[0, 1]`).",
+    "Nhận biết và sửa bẫy đảo kênh màu `BGR` (OpenCV) vs `RGB` (PIL / TorchVision) và chuẩn hóa ImageNet.",
+    "Tính được kích thước bộ nhớ RAM/VRAM của một batch ảnh RGB theo độ phân giải và `dtype`."
+  ],
+  "whyItMattersVi": "90% lỗi im lặng ở bước đầu CV (mô hình mất độ chính xác 15–30% dù code chạy không báo lỗi!) đến từ việc đưa nhầm ảnh `0..255` chưa chia `255.0`, đảo nhầm `BGR/RGB`, hoặc dùng `.reshape(3, H, W)` thay cho `.transpose(2, 0, 1)` làm xé nát cấu trúc không gian của ảnh!",
+  "careerRelevanceVi": "Mọi bài toán CV ở FPT AI và NVIDIA TAO đều yêu cầu kiểm soát tuyệt đối shape `(B, C, H, W)`, hệ màu RGB và khoảng giá trị đầu vào.",
+  "quickRecallVi": "Nhớ lại `ndarray` ở Phase 2–3: `reshape` chỉ đọc lại bộ nhớ theo thứ tự tuyến tính cũ (làm trộn lẫn pixel RGB!), còn `transpose(2, 0, 1)` (hoặc `permute(2, 0, 1)`) mới tráo đúng trục kênh về đầu.",
+  "everydayAnalogyVi": "Một bức ảnh màu như cuốn sách có 3 tờ phim màu (Đỏ, Xanh lá, Xanh dương) xếp chồng. Dùng `.transpose(2, 0, 1)` là tách đúng 3 tờ phim thành 3 lớp riêng; dùng nhầm `.reshape(3, H, W)` giống cắt vụn cả 3 tờ trộn lẫn vào nhau!",
+  "technicalDefinitionVi": "**Image Layout & Normalization**:\n- Ảnh RGB chuẩn NumPy/PIL: shape `(H, W, 3)`, `dtype=uint8` trong `[0, 255]`.\n- Tensor cho PyTorch `Conv2d`: shape `(B, 3, H, W)`, `dtype=float32`.\n- Chuẩn hóa chuẩn ImageNet: $x_{\\text{norm}} = \\frac{(x / 255.0) - \\mu}{\\sigma}$ theo từng kênh với $\\mu = [0.485, 0.456, 0.406]$, $\\sigma = [0.229, 0.224, 0.225]$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bẫy `.reshape(3, H, W)` vs `.transpose(2, 0, 1)`\nTrên ảnh `H=2, W=2, C=3`, pixel `(0,0)` có `[R0, G0, B0]`. Nếu gọi `.transpose(2, 0, 1)`, kênh `0` chứa toàn bộ `[R0, R1, R2, R3]`. Nếu gọi `.reshape(3, 2, 2)`, kênh `0` lại chứa `[R0, G0, B0, R1]` — phá hủy hoàn toàn bức ảnh!\n\n### 2. Chuyển đổi chuẩn RGB vs BGR\nNếu đọc ảnh bằng OpenCV (`cv2.imread`), bắt buộc đảo kênh `img[:, :, ::-1]` (hoặc `cv2.cvtColor(..., cv2.COLOR_BGR2RGB)`) trước khi đưa vào mô hình huấn luyện trên RGB.",
+  "workedExampleMarkdownVi": "Tính dung lượng 1 batch `32` ảnh `RGB` kích thước `224 x 224` ở `float32` (4 bytes/phần tử):\n1. Số phần tử = $32 \\times 3 \\times 224 \\times 224 = 4,816,896$.\n2. Dung lượng = $4,816,896 \\times 4 \\approx 19.27\\text{ MB}$ (chưa tính các tầng feature map trung gian lớn gấp hàng chục lần trong VRAM!).",
+  "runnableCodeExample": {
+    "titleVi": "Chuyển đổi HWC uint8 -> CHW float32 và chứng minh sai khác của reshape",
+    "language": "python",
+    "code": "import numpy as np\n\nimg_hwc = np.array([\n    [[255, 0, 0], [255, 0, 0]],\n    [[255, 0, 0], [255, 0, 0]],\n], dtype=np.uint8)  # 2x2 toàn màu Đỏ (R=255, G=0, B=0)\n\nchw_good = np.transpose(img_hwc, (2, 0, 1)).astype(np.float32) / 255.0\nchw_bad = img_hwc.reshape(3, 2, 2).astype(np.float32) / 255.0\nprint('transpose R-channel mean:', float(chw_good[0].mean()), '| G:', float(chw_good[1].mean()))\nprint('reshape   R-channel mean:', float(chw_bad[0].mean()), '| G:', float(chw_bad[1].mean()))",
+    "lineExplanationsVi": [
+      "Dòng 3–6: Tạo ảnh `2x2` thuần đỏ (`R=255, G=0, B=0`) ở định dạng `HWC uint8`.",
+      "Dòng 8–9: So sánh `transpose(2, 0, 1)` (đúng: kênh R=1.0, G=0.0) với `reshape(3, 2, 2)` (sai bét: trộn kênh R sang cả G!)."
+    ],
+    "expectedOutput": "transpose R-channel mean: 1.0 | G: 0.0\nreshape   R-channel mean: 0.5 | G: 0.25"
+  },
+  "commonMisconceptionsVi": [
+    "Dùng `img.reshape(3, H, W)` để đổi từ `HWC` sang `CHW` — làm xáo trộn giá trị các kênh màu vào nhau.",
+    "Đưa thẳng `uint8` `[0, 255]` vào tầng `Conv2d` mà quên chia `255.0` hoặc chuẩn hóa."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeError: expected scalar type Float but found Byte` khi quên chuyển `.astype(np.float32) / 255.0`.",
+    "Đưa ảnh `BGR` từ OpenCV vào mô hình tiền huấn luyện ImageNet (`RGB`) làm giảm chất lượng dự đoán đáng kể."
+  ],
+  "debuggingInstructionsVi": "Khi độ chính xác mô hình ảnh thấp bất thường dù training loss giảm tốt, kiểm tra 3 thứ đầu tiên: kênh màu có bị ngược `BGR/RGB` không, giá trị pixel trước mạng có đúng `mean/std` không, và `CHW` có dùng đúng `permute/transpose` không.",
+  "guidedPracticeExerciseId": "ex-p06-01-predict-reshape",
+  "independentPracticeExerciseIds": [
+    "ex-p06-01-hwc-to-chw"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p06-01-1",
+      "questionVi": "Cho ảnh `img` có shape `(224, 224, 3)`. Lệnh NumPy nào chuyển sang `(3, 224, 224)` mà giữ nguyên đúng 3 kênh màu R, G, B tách biệt?",
+      "optionsVi": [
+        "`np.transpose(img, (2, 0, 1))`",
+        "`img.reshape(3, 224, 224).copy()`",
+        "`img.flatten()` (duỗi thẳng)",
+        "`np.transpose(img, (1, 0, 2))` (đảo H và W)"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Trục `2` là kênh C; `transpose(img, (2, 0, 1))` đưa trục 2 lên đầu trước H (0) và W (1) mà không trộn pixel."
+    }
+  ],
+  "masteryGateRuleVi": "Nhận diện đúng bẫy reshape (`ex-p06-01-predict-reshape`) và tự viết hàm chuẩn hóa `hwc_to_chw_norm` (`ex-p06-01-hwc-to-chw`).",
+  "vocabularyKeys": [
+    "term-p06-hwc-chw"
+  ],
+  "sourceIds": [
+    "src-cv-stanford-cs231n"
+  ],
+  "recommendedReviewActivityVi": "Mở `/labs/lab-08-image-pixels` để quan sát trực tiếp giá trị R, G, B trên lưới pixel và tác động của chuẩn hóa.",
+  "diagramMermaidOrSvgNote": "HWC uint8 [0..255] -> transpose(2,0,1) -> float32 / 255.0 -> Normalize(mean, std) -> CHW."
+}

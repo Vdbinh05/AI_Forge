@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p01-04",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-syntax-control",
+  "titleVi": "Vòng lặp for/while, range, enumerate & zip",
+  "titleEn": "Loops, range, enumerate & zip (from C++ for)",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-py-syntax"
+  ],
+  "prerequisites": [
+    "lesson-p01-03"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Chuyển đổi trôi chảy từ vòng `for (int i = 0; i < n; i++)` của C++ sang `for item in items` và `enumerate(items)` của Python.",
+    "Sử dụng `range(start, stop, step)` với quy tắc nửa mở `[start, stop)` kể cả khi bước nhảy âm.",
+    "Dùng `zip(a, b)` để duyệt song song nhiều chuỗi cùng độ dài và biết `zip` dừng ở chuỗi ngắn nhất.",
+    "Biết khi nào cần `while` và cách dùng `break`/`continue` an toàn không tạo vòng lặp vô hạn."
+  ],
+  "whyItMattersVi": "Lập trình viên C++ mới quay lại Python thường viết `for i in range(len(arr)): x = arr[i]` cho mọi bài toán, vừa rườm rà vừa dễ sai lệch chỉ số (off-by-one). Trong AI/PyTorch, vòng lặp training batch và duyệt cặp `(image, label)` dùng `enumerate` và `zip` liên tục.",
+  "careerRelevanceVi": "Viết vòng lặp Python chuẩn mực (Pythonic) giúp code xử lý dữ liệu và bài phỏng vấn thuật toán gọn gàng, ít bug chỉ số hơn hẳn cách viết dịch thô từ C++.",
+  "quickRecallVi": "Ở C++, `for (int i = 0; i < v.size(); ++i)` gắn chặt biến đếm `i` vào truy cập mảng. Trong Python, bạn có thể lặp trực tiếp qua từng phần tử mà không cần biến chỉ số trung gian.",
+  "everydayAnalogyVi": "`for x in items` giống như cầm từng quyển sách trên giá đưa cho bạn xem, còn `enumerate(items)` giống người thủ thư vừa đưa sách vừa đọc to số thứ tự; `zip(a, b)` giống kéo hai hàng răng khóa kéo khớp từng đôi một.",
+  "technicalDefinitionVi": "**Iterator Protocol (`for ... in`, `range`, `enumerate`, `zip`)**: Vòng lặp `for` của Python lấy lần lượt từng phần tử từ một **Iterable**. `range(start, stop, step)` sinh dãy số nguyên theo kiểu lười ($O(1)$ bộ nhớ), `enumerate` bọc thêm bộ đếm từ `start=0`, và `zip` ghép tuple theo vị trí.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng chuyển đổi vòng lặp C++ -> Python\n\n| Mục đích | C++ | Python 3.13 |\n|---|---|---|\n| Duyệt theo giá trị | `for (const auto& x : v)` | `for x in v:` |\n| Duyệt kèm chỉ số | `for (int i=0; i<n; ++i)` | `for i, x in enumerate(v):` |\n| Duyệt lùi | `for (int i=n-1; i>=0; --i)` | `for i in range(n - 1, -1, -1):` |\n| Ghép 2 mảng song song | Dùng chung chỉ số `i` | `for a, b in zip(xs, ys):` |\n\n### 2. Quy tắc nửa mở của `range(start, stop, step)`\n\nGiá trị `stop` **không bao giờ được bao gồm**. Với `range(5, 0, -2)`, dãy sinh ra là `5, 3, 1` (dừng trước `0`).\n\n### 3. Cảnh báo sửa danh sách khi đang lặp\n\nKhông xóa phần tử khỏi `list` trực tiếp bên trong `for x in items:` — việc dịch chỉ số khiến Python bỏ sót phần tử kế tiếp. Hãy tạo list mới hoặc duyệt trên bản sao.",
+  "workedExampleMarkdownVi": "Cho `scores = [0.65, 0.82]` và `names = [\"baseline\", \"tuned\"]`:\n1. `list(zip(names, scores))` tạo `[('baseline', 0.65), ('tuned', 0.82)]`.\n2. `for idx, (name, sc) in enumerate(zip(names, scores), start=1):` in ra dòng `1: baseline=0.65` và `2: tuned=0.82` với tổng cộng $O(n)$ bước và bộ nhớ phụ $O(1)$.",
+  "runnableCodeExample": {
+    "titleVi": "So sánh range bước âm, enumerate và zip trong theo dõi epoch",
+    "language": "python",
+    "code": "epochs = [1, 2, 3]\ntrain_losses = [0.85, 0.52, 0.31]\nval_losses = [0.88, 0.55, 0.40]\n\nfor idx, (ep, tr, va) in enumerate(zip(epochs, train_losses, val_losses), start=1):\n    print(f\"Bước {idx} | Epoch {ep}: train={tr:.2f}, val={va:.2f}\")\n\ncountdown = list(range(5, 0, -2))\nprint(\"Đếm ngược:\", countdown)",
+    "lineExplanationsVi": [
+      "Dòng 5: Kết hợp `enumerate(..., start=1)` và `zip(...)` để giải nén trực tiếp chỉ số và bộ 3 giá trị mỗi epoch.",
+      "Dòng 8: `range(5, 0, -2)` sinh dãy `[5, 3, 1]` dừng trước mốc `0`."
+    ],
+    "expectedOutput": "Bước 1 | Epoch 1: train=0.85, val=0.88\nBước 2 | Epoch 2: train=0.52, val=0.55\nBước 3 | Epoch 3: train=0.31, val=0.40\nĐếm ngược: [5, 3, 1]"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng `range(1, 5)` chạy từ 1 đến 5 (thực tế dừng ở 4).",
+    "Nghĩ `zip` sẽ báo lỗi nếu hai list khác độ dài — thực tế `zip` âm thầm dừng ở list ngắn hơn trừ khi truyền `strict=True` (Python 3.10+)."
+  ],
+  "commonErrorsVi": [
+    "`ValueError: not enough values to unpack` khi viết `for i, x in items:` mà quên gọi `enumerate(items)`.",
+    "Vòng lặp `while` quên tăng biến điều kiện gây treo chương trình (cần nút **Dừng** Web Worker)."
+  ],
+  "debuggingInstructionsVi": "Nếu vòng lặp lặp sai số lần hoặc thiếu phần tử cuối, hãy in `print(list(range(...)))` với dãy nhỏ (`n=5`) hoặc kiểm tra `len(a), len(b)` trước khi gọi `zip`.",
+  "guidedPracticeExerciseId": "ex-p01-04-zip-enumerate",
+  "independentPracticeExerciseIds": [
+    "ex-p01-04-predict-range"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p01-04-1",
+      "questionVi": "Kết quả của `list(range(6, 1, -2))` là gì?",
+      "optionsVi": [
+        "`[6, 4, 2, 0]`",
+        "`[5, 3, 1]`",
+        "`[6, 4, 2]`",
+        "`[]`"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Bắt đầu tại `6`, mỗi bước giảm `2`, dừng trước mốc `1` nên nhận `[6, 4, 2]`."
+    }
+  ],
+  "masteryGateRuleVi": "Giải độc lập `ex-p01-04-zip-enumerate` và `ex-p01-04-predict-range` không xem lời giải L6.",
+  "vocabularyKeys": [
+    "term-p01-enumerate-zip",
+    "term-p01-slicing"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-exercism"
+  ],
+  "recommendedReviewActivityVi": "Tự viết lại một vòng lặp C++ đếm lùi kèm 2 mảng song song bằng `enumerate(zip(...))` trong Playground.",
+  "diagramMermaidOrSvgNote": "C++ index loop i=0..n-1 vs Python enumerate/zip tuple unpacking."
+}

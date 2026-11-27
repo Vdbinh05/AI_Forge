@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p10-05",
+  "phaseId": "phase-10",
+  "moduleId": "mod-p10-sam-tao",
+  "titleVi": "Segment Anything (SAM): Promptable Masks & Zero-Shot",
+  "titleEn": "Segment Anything (SAM) Architecture",
+  "estMinutes": 55,
+  "skillIds": [
+    "skill-cv-seg-tao"
+  ],
+  "prerequisites": [
+    "lesson-p10-04"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Giải thích kiến trúc 3 khối của **Segment Anything Model (SAM)**: Image Encoder (ViT nặng chạy 1 lần), Prompt Encoder (điểm/hộp/mask), và Mask Decoder nhẹ.",
+    "Hiểu cơ chế xuất **3 mặt nạ đa nghĩa (multi-mask ambiguity)** kèm điểm **IoU dự đoán** trong ~50ms mỗi prompt.",
+    "Nhận biết giới hạn thực tế của SAM (không có nhãn ngữ nghĩa lớp, VRAM của ViT-H vs MobileSAM/ViT-B trên RTX 4060 8GB)."
+  ],
+  "whyItMattersVi": "SAM đã cách mạng hóa bài toán gán nhãn và phân vùng zero-shot: thay vì phải thu thập 10.000 ảnh gán nhãn tay, kỹ sư có thể dùng bounding box từ detector làm prompt cho SAM sinh mask tự động, nhưng phải hiểu ranh giới đâu là việc SAM làm tốt và đâu là điểm yếu.",
+  "careerRelevanceVi": "SAM là hình mẫu của Promptable Vision Foundation Model được nhắc tới trực tiếp trong hệ sinh thái NVIDIA TAO & Universal Segmentation.",
+  "quickRecallVi": "Ở `lesson-p10-04`, ta học Mask Decoder dùng query; SAM kết hợp chính ý tưởng đó với **Prompt Tokens** (tọa độ click chuột / bounding box).",
+  "everydayAnalogyVi": "Image Encoder của SAM đọc bức ảnh một lần như tạo sẵn bản đồ kho báu chi tiết (`image_embedding`). Sau đó mỗi lần bạn chạm tay chỉ điểm hoặc khoanh hộp (Prompt), Mask Decoder chỉ việc đọc nhanh trên bản đồ đã cache đó để cắt ra đúng vật thể trong nháy mắt!",
+  "technicalDefinitionVi": "**Segment Anything Architecture (Kirillov et al., ICCV 2023)**:\n1. **Image Encoder (MAE ViT)**: Chiếm >95% FLOPs, chạy **1 lần duy nhất cho mỗi ảnh**, xuất tensor đặc trưng không gian $(B, 256, 64, 64)$.\n2. **Prompt Encoder**: Mã hóa điểm `(x, y, label in {0, 1})` (với Fourier positional encoding), hộp `[x1, y1, x2, y2]`, hoặc mask thô.\n3. **Lightweight Mask Decoder**: Transformer 2 chiều cập nhật cả Prompt Tokens lẫn Image Embedding rồi xuất `3` mặt nạ (đại diện cho cấp độ toàn bộ / bộ phận / chi tiết con) cùng 3 điểm `iou_pred`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Vì sao SAM xuất tới 3 mặt nạ cho 1 điểm click?\n\nNếu bạn click 1 điểm lên chiếc túi áo sơ mi: bạn muốn cắt riêng **cái túi**, hay **cả chiếc áo**, hay **toàn bộ người mặc áo**? Câu trả lời vốn mơ hồ (ambiguous)! Xuất 3 mặt nạ theo 3 độ phân giải ngữ nghĩa cùng `iou_predictions` giải quyết tính đa nghĩa này (trừ khi truyền hộp giới hạn rõ ràng, khi đó `multimask_output=False` chỉ lấy 1 mask tốt nhất).\n\n### 2. Thực tế VRAM RTX 4060 8GB & Giới hạn của SAM\n\n- `SAM ViT-H` (636M params) ở `fp32` chiếm ~2.6GB chỉ riêng trọng số + ~3–4GB activation — rất sát trần 8GB. Trên RTX 4060 nên dùng `fp16` (`autocast`) hoặc **SAM ViT-B** / **MobileSAM** / **SAM 2 Tiny**.\n- **Điểm yếu cần biết**: SAM gốc **không dự đoán tên lớp ngữ nghĩa** (`'car'`, `'dog'`) — nó chỉ biết 'đây là 1 vật thể'! Muốn có nhãn lớp phải ghép Detector/CLIP ở trước hoặc sau SAM.",
+  "workedExampleMarkdownVi": "Quy trình tương tác thực tế cho 1 ảnh có 10 vật thể:\n\n1. Gọi `predictor.set_image(img)` **1 lần** ($\\approx 45\\text{ ms}$ cho ViT-B trên GPU): lưu `(1, 256, 64, 64)`.\n2. Gọi `predictor.predict(point_coords=...)` cho từng điểm trong 10 vật thể: mỗi lần chỉ chạy Mask Decoder (~4M params) tốn $\\approx 5\\text{ ms}$! Tổng thời gian cho 10 mask chỉ $\\approx 95\\text{ ms}$ thay vì $450\\text{ ms}$.",
+  "runnableCodeExample": {
+    "titleVi": "Mô phỏng Promptable Mask Decoder kiểu SAM (2-way Cross-Attn + 3-Mask IoU Head) bằng PyTorch",
+    "language": "python",
+    "code": "import torch\nimport torch.nn as nn\n\ntorch.manual_seed(9)\n\nclass MiniSAMMaskDecoder(nn.Module):\n    def __init__(self, dim: int = 16, num_masks: int = 3):\n        super().__init__()\n        self.mask_tokens = nn.Parameter(torch.randn(1, num_masks, dim) * 0.25)\n        self.cross_attn = nn.MultiheadAttention(dim, num_heads=4, batch_first=True)\n        self.iou_head = nn.Linear(dim, 1)\n\n    def forward(self, img_embed: torch.Tensor, prompt_tokens: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:\n        # img_embed: (B, dim, H, W), prompt_tokens: (B, P, dim)\n        B, D, H, W = img_embed.shape\n        img_flat = img_embed.flatten(2).transpose(1, 2)  # (B, H*W, D)\n        tokens = torch.cat([self.mask_tokens.expand(B, -1, -1), prompt_tokens], dim=1)\n        attn_out, _ = self.cross_attn(tokens, img_flat, img_flat, need_weights=False)\n        updated = tokens + attn_out\n        mask_out = updated[:, :3, :]  # (B, 3, D)\n        masks = torch.einsum('bmd,bdhw->bmhw', mask_out, img_embed)\n        iou_preds = torch.sigmoid(self.iou_head(mask_out)).squeeze(-1)\n        return masks, iou_preds\n\ndecoder = MiniSAMMaskDecoder(dim=16)\nimg_emb = torch.randn(1, 16, 8, 8)   # Cache 1 lần cho cả ảnh\nprompt = torch.randn(1, 2, 16)     # Ví dụ 1 điểm click + 1 nhãn\nmasks, ious = decoder(img_emb, prompt)\nprint('Masks shape:', tuple(masks.shape), '| IoU preds shape:', tuple(ious.shape))\nprint('Predicted IoU scores:', [round(v, 4) for v in ious[0].tolist()])",
+    "lineExplanationsVi": [
+      "Dòng 16–20: Nối 3 `mask_tokens` với `prompt_tokens`, cho Cross-Attention nhìn vào bản đồ đặc trưng ảnh `img_flat` đã cache sẵn.",
+      "Dòng 20: Nhân `einsum` sinh đồng thời `3` mặt nạ không gian `(B, 3, H, W)`.",
+      "Dòng 21: Dự đoán 3 điểm tin cậy `iou_preds` trong `[0, 1]` để người dùng/hệ thống chọn mask tốt nhất."
+    ],
+    "expectedOutput": "Masks shape: (1, 3, 8, 8) | IoU preds shape: (1, 3)\nPredicted IoU scores: [0.4545, 0.4837, 0.4676]"
+  },
+  "commonMisconceptionsVi": [
+    "Gọi lại `set_image(img)` trước mỗi lần click chuột trên cùng một bức ảnh làm tốc độ chậm đi 10–20 lần.",
+    "Tưởng SAM là mô hình phân loại đối tượng (nó không trả ra tên lớp ngữ nghĩa, chỉ trả về mặt nạ vùng)."
+  ],
+  "commonErrorsVi": [
+    "Truyền ảnh thứ tự kênh BGR của OpenCV (`cv2.imread`) vào SAM mà quên chuyển sang RGB (`cv2.cvtColor(..., cv2.COLOR_BGR2RGB)`).",
+    "Quên ánh xạ ngược tọa độ prompt `(x, y)` khi ảnh gốc bị resize sang cạnh dài `1024` của SAM."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra pipeline SAM bằng 2 bước: (1) xác nhận `img.shape` là RGB `uint8` và `set_image` chỉ chạy 1 lần mỗi ảnh; (2) trực quan hóa cả 3 mask kèm `iou_scores` xem prompt point có nằm đúng vị trí tương đối trên ảnh sau resize không.",
+  "guidedPracticeExerciseId": "ex-p10-05-mcq-sam-arch",
+  "independentPracticeExerciseIds": [
+    "ex-p10-05-fill-sam-cache"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p10-05-1",
+      "questionVi": "Trên cùng 1 ảnh cần tách 20 vật thể bằng 20 bounding box prompt khác nhau, cách dùng SAM đúng hiệu năng nhất là gì?",
+      "optionsVi": [
+        "Xóa bỏ hoàn toàn khối Mask Decoder để giảm mức tiêu thụ VRAM trên GPU RTX 4060",
+        "Chạy Image Encoder 1 lần (`set_image`) rồi chạy Prompt/Mask Decoder cho 20 box",
+        "Chạy lại Image Encoder ViT đầy đủ 20 lần tương ứng với 20 hộp bounding box riêng lẻ",
+        "Cắt ảnh gốc thành 20 ảnh nhỏ rời rạc rồi chạy Image Encoder đủ 20 lượt xử lý mới"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Image Encoder chiếm hơn 95% chi phí tính toán và độc lập với prompt; chạy 1 lần rồi tái sử dụng embedding là thiết kế cốt lõi của SAM."
+    }
+  ],
+  "masteryGateRuleVi": "Hiểu chuẩn thiết kế tách Image Encoder / Mask Decoder và giới hạn zero-shot của SAM (L1) và hoàn thành logic cache embedding (L3).",
+  "vocabularyKeys": [
+    "term-p10-sam",
+    "term-p10-unet-decoder",
+    "term-p09-vit-patch"
+  ],
+  "sourceIds": [
+    "src-seg-sam",
+    "src-cv-stanford-cs231n"
+  ],
+  "recommendedReviewActivityVi": "Ghi chú lại quy trình kết hợp `Detector (Box) -> SAM (Mask)` để tự động gán nhãn phân vùng cho dữ liệu riêng."
+}

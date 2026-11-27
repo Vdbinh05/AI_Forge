@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Compass, Play } from 'lucide-react';
 import type { DiagnosticResult, UserProfile } from '@/types/domain';
@@ -42,6 +42,7 @@ export default function OnboardingPage() {
     useState<DiagnosticResult['aiHabitSelfReport']>('frequent');
   const [result, setResult] = useState<DiagnosticResult | null>(null);
   const [saving, setSaving] = useState(false);
+  const resultSectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -121,6 +122,16 @@ export default function OnboardingPage() {
       });
       setProfile(updatedProfile);
       setResult(computed);
+      requestAnimationFrame(() => {
+        const prefersReduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        resultSectionRef.current?.scrollIntoView({
+          behavior: prefersReduced ? 'auto' : 'smooth',
+          block: 'start',
+        });
+        resultSectionRef.current?.focus({ preventScroll: true });
+      });
     } finally {
       setSaving(false);
     }
@@ -145,6 +156,8 @@ export default function OnboardingPage() {
 
       {result && (
         <section
+          ref={resultSectionRef}
+          tabIndex={-1}
           aria-label="Kết quả chẩn đoán đầu vào"
           className="surface-card p-5 space-y-4"
         >
@@ -289,7 +302,7 @@ export default function OnboardingPage() {
                       onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: idx }))}
                       className="mt-1"
                     />
-                    <span>{opt}</span>
+                    <MarkdownLesson inline content={opt} />
                   </label>
                 ))}
               </div>

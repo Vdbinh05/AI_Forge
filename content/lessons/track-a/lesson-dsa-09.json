@@ -1,0 +1,77 @@
+{
+  "id": "lesson-dsa-09",
+  "phaseId": "track-a",
+  "moduleId": "mod-track-a-dsa",
+  "titleVi": "DSA 09: Sắp xếp Topo (DAG) & Đường đi ngắn nhất",
+  "titleEn": "DSA 09: Topological Sort & Shortest Paths",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-dsa-trees-graphs-dp"
+  ],
+  "prerequisites": [
+    "lesson-dsa-08"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Cài đặt thuật toán **Kahn (Topological Sort bằng BFS + In-degree)** trên đồ thị có hướng không chu trình (**DAG**) để xác định thứ tự phụ thuộc hợp lệ (như chính `CURRICULUM_GRAPH.json` của AI Forge!).",
+    "Phát hiện chu trình phụ thuộc trong đồ thị có hướng bằng điều kiện `len(topo_order) != num_nodes`.",
+    "Cài đặt thuật toán **Dijkstra** với `heapq` tìm đường đi ngắn nhất có trọng số không âm trong $O((V + E) \\log V)$, kèm xử lý **stale heap entries** (`if d > dist[u]: continue`)."
+  ],
+  "whyItMattersVi": "Topological Sort không chỉ là bài phỏng vấn kinh điển (`Course Schedule I & II`) mà còn chính là động cơ kiểm tra tính hợp lệ DAG của `CURRICULUM_GRAPH.json` trong hệ thống AI Forge V2! Còn Dijkstra là thuật toán nền tảng định tuyến có trọng số.",
+  "careerRelevanceVi": "Phỏng vấn FPT AI Engineer và nền tảng xây dựng Pipeline DAG / Dependency Scheduler.",
+  "quickRecallVi": "Ở `lesson-dsa-08`, BFS tìm đường ngắn nhất khi mọi cạnh đều có trọng số bằng `1`. Khi cạnh có trọng số dương khác nhau (`w >= 0`), ta thay `deque` bằng Min-Heap (`Dijkstra`).",
+  "everydayAnalogyVi": "**Topological Sort (Kahn)** giống như đăng ký tín chỉ đại học: môn nào không có môn tiên quyết (`in_degree == 0`) thì được học ngay; học xong môn đó thì gạch bớt 1 điều kiện tiên quyết của các môn mở sau nó (`in_degree[v] -= 1`) — nếu cuối kỳ vẫn còn môn chưa mở được thì chắc chắn môn học bị kẹt vòng tròn phụ thuộc (`cycle`)!",
+  "technicalDefinitionVi": "**Kahn's Topological Sort & Dijkstra's Algorithm**:\n- **Kahn's Algorithm**: Tính `in_degree[v]` cho mọi đỉnh. Đưa các đỉnh `in_degree == 0` vào `deque`. Mỗi lần lấy `u` ra, thêm vào `order`, giảm `in_degree[v]` của mọi `u -> v`; nếu `in_degree[v] == 0` thì đưa `v` vào `deque`. Có chu trình $\\iff |\\text{order}| < |V|$.\n- **Dijkstra ($w \\ge 0$)**: Dùng `heapq` lưu `(d, u)`. Khi rút `(d, u)`: nếu `d > dist[u]` thì bỏ qua ngay (bản ghi cũ đã lỗi thời); ngược lại thư giãn mọi cạnh `(u, v, w)`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Kiểm tra DAG trong AI Forge V2\n\nNếu `lesson-p01-02` yêu cầu `lesson-p01-01`, cạnh trong DAG là `lesson-p01-01 -> lesson-p01-02` (`in_degree['lesson-p01-02'] += 1`). Bạn đã thấy chính thuật toán Kahn này chạy trong `scripts/validate-content/validate.mjs`!\n\n### 2. Hai lỗi phổ biến khi viết Dijkstra bằng `heapq`\n\n1. **Chạy Dijkstra trên đồ thị có cạnh âm**: Dijkstra giả định khoảng cách luôn đơn điệu không giảm khi mở rộng; cạnh âm làm giả định này sụp đổ (khi đó phải dùng Bellman-Ford).\n2. **Quên bỏ qua mục cũ (`if d > dist[u]: continue`)**: Vì Python `heapq` không có hàm `decrease_key`, ta đẩy thêm cặp `(new_d, v)` mới vào heap. Nếu không bỏ qua cặp cũ có `d > dist[u]`, thuật toán sẽ chạy chậm lại rất nhiều trên đồ thị dày!",
+  "workedExampleMarkdownVi": "Cho 3 khóa học `[0 -> 1, 0 -> 2, 1 -> 2]`:\n\n1. `in_degree = {0: 0, 1: 1, 2: 2}`; `q = deque([0])`.\n2. Pop `0`: `order=[0]`, giảm `in_degree[1]=0` (vào `q`), `in_degree[2]=1`.\n3. Pop `1`: `order=[0, 1]`, giảm `in_degree[2]=0` (vào `q`).\n4. Pop `2`: `order=[0, 1, 2]`. Vì `len(order) == 3`, không có chu trình!",
+  "runnableCodeExample": {
+    "titleVi": "Kahn Topological Sort (phát hiện Cycle) & Dijkstra Shortest Path bằng Python thuần",
+    "language": "python",
+    "code": "import heapq\nfrom collections import deque\n\ndef topo_sort_kahn(num_nodes: int, edges: list[tuple[int, int]]) -> list[int]:\n    adj: list[list[int]] = [[] for _ in range(num_nodes)]\n    in_deg = [0] * num_nodes\n    for u, v in edges:\n        adj[u].append(v)\n        in_deg[v] += 1\n    q = deque([i for i in range(num_nodes) if in_deg[i] == 0])\n    order = []\n    while q:\n        u = q.popleft()\n        order.append(u)\n        for v in adj[u]:\n            in_deg[v] -= 1\n            if in_deg[v] == 0:\n                q.append(v)\n    return order if len(order) == num_nodes else []\n\ndef dijkstra(num_nodes: int, edges: list[tuple[int, int, int]], src: int) -> list[float]:\n    adj: list[list[tuple[int, int]]] = [[] for _ in range(num_nodes)]\n    for u, v, w in edges:\n        adj[u].append((v, w))\n    dist = [float('inf')] * num_nodes\n    dist[src] = 0\n    pq: list[tuple[int, int]] = [(0, src)]\n    while pq:\n        d, u = heapq.heappop(pq)\n        if d > dist[u]:\n            continue\n        for v, w in adj[u]:\n            nd = d + w\n            if nd < dist[v]:\n                dist[v] = nd\n                heapq.heappush(pq, (nd, v))\n    return dist\n\nprint('Topo DAG:', topo_sort_kahn(4, [(0, 1), (0, 2), (1, 3), (2, 3)]))\nprint('Topo Cycle:', topo_sort_kahn(2, [(0, 1), (1, 0)]))\nprint('Dijkstra from 0:', dijkstra(4, [(0, 1, 4), (0, 2, 1), (2, 1, 2), (1, 3, 1)], 0))",
+    "lineExplanationsVi": [
+      "Dòng 19: Trả về `[]` ngay nếu `len(order) != num_nodes` (dấu hiệu tồn tại chu trình phụ thuộc).",
+      "Dòng 30–31: Bỏ qua các phần tử cũ trong heap đã bị vượt qua bởi đường đi ngắn hơn trước đó (`d > dist[u]`)."
+    ],
+    "expectedOutput": "Topo DAG: [0, 1, 2, 3]\nTopo Cycle: []\nDijkstra from 0: [0, 3, 1, 4]"
+  },
+  "commonMisconceptionsVi": [
+    "Nhầm chiều cạnh `u -> v` khi đọc bài toán môn tiên quyết `[course, prereq]` (cạnh phải đi từ `prereq -> course` để `prereq` đứng trước!).",
+    "Dùng Dijkstra cho đồ thị có cạnh trọng số âm."
+  ],
+  "commonErrorsVi": [
+    "Quên kiểm tra `len(order) == num_nodes` nên trả về danh sách thiếu nút khi đồ thị có chu trình.",
+    "Quên dòng `if d > dist[u]: continue` trong Dijkstra."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra Kahn's Algorithm trên 2 đồ thị: 1 DAG hình kim cương `[(0,1),(0,2),(1,3),(2,3)]` và 1 đồ thị có thành phần rời rạc chứa chu trình `[(0,1),(1,2),(2,1)]`.",
+  "guidedPracticeExerciseId": "ex-dsa-09-debug-kahn-dir",
+  "independentPracticeExerciseIds": [
+    "ex-dsa-09-coldstart-dijkstra"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-dsa-09-1",
+      "questionVi": "Trong thuật toán Kahn sắp xếp Topo cho đồ thị có $V$ đỉnh, dấu hiệu chắc chắn khẳng định đồ thị chứa ít nhất một chu trình (cycle) là gì?",
+      "optionsVi": [
+        "Có nhiều hơn một đỉnh mang bậc vào `in_degree == 0` ngay tại bước khởi tạo",
+        "Khi hàng đợi rỗng, số đỉnh đã đưa vào `order` nhỏ hơn $V$ (`len(order) < V`)",
+        "Hàng đợi ban đầu lúc xuất phát chỉ chứa duy nhất một đỉnh có bậc vào bằng 0",
+        "Độ dài đường đi dài nhất trong đồ thị có hướng lớn hơn ngưỡng giá trị hai"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Các đỉnh nằm trong hoặc phụ thuộc vào chu trình không bao giờ giảm được `in_degree` về `0` để vào hàng đợi."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa đúng chiều cạnh tiên quyết & kiểm tra cycle trong Kahn (L4) và cài đặt Dijkstra chuẩn $O((V+E)\\log V)$ (L5).",
+  "vocabularyKeys": [
+    "term-dsa-topo-dijkstra",
+    "term-dsa-graph-bfs-dfs",
+    "term-dsa-heap-topk"
+  ],
+  "sourceIds": [
+    "src-dsa-visualgo",
+    "src-dsa-opendatastructures"
+  ],
+  "recommendedReviewActivityVi": "So sánh hàm Kahn vừa viết với đoạn kiểm tra DAG trong `CURRICULUM_GRAPH.json`."
+}

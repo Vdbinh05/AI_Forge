@@ -1,0 +1,66 @@
+{
+  "id": "lesson-p01-14",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-oop-debug",
+  "titleVi": "OOP cơ bản: Class, self, __init__ & @dataclass",
+  "titleEn": "Basic OOP & Dataclasses (from C++ classes)",
+  "estMinutes": 50,
+  "skillIds": ["skill-py-functions-oop"],
+  "prerequisites": ["lesson-p01-13"],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Ánh xạ `this` C++ sang tham số tường minh `self` và constructor sang `__init__(self, ...)` của Python.",
+    "Phân biệt thuộc tính thực thể (`self.name` trong `__init__`) với thuộc tính lớp (class attribute dùng chung — dễ gây bẫy chia sẻ mutable state!).",
+    "Dùng `@dataclass` (kèm `field(default_factory=list)`) để mô hình hóa cấu hình thí nghiệm và bản ghi gọn gàng.",
+    "Cài đặt các phương thức đặc biệt (dunder) như `__len__`, `__repr__` cho đối tượng giống PyTorch `Dataset`."
+  ],
+  "whyItMattersVi": "Mọi mô hình PyTorch (`nn.Module`) và bộ nạp dữ liệu (`Dataset` có `__len__` và `__getitem__`) đều là Class Python! Quên truyền `self` vào phương thức hoặc đặt `items = []` ở cấp Class thay vì trong `__init__` là hai lỗi OOP hay gặp nhất khi chuyển từ C++.",
+  "careerRelevanceVi": "Hiểu `__len__`, `__getitem__`, `super().__init__()` và `@dataclass` là điều kiện bắt buộc để viết PyTorch Model/Dataset sạch sẽ.",
+  "quickRecallVi": "Ở C++, con trỏ `this` ẩn đi trong chữ ký phương thức và các trường dữ liệu khai báo ở thân `class`. Ở Python, `self` phải viết tường minh ở vị trí đầu tiên và thuộc tính thực thể gán trên `self.` bên trong `__init__`.",
+  "everydayAnalogyVi": "Class attribute giống bảng thông báo chung treo ngoài hành lang (mọi căn hộ đều nhìn chung một bảng); Instance attribute (`self.x`) giống sổ nhật ký riêng trong từng căn hộ.",
+  "technicalDefinitionVi": "**Explicit `self` & `@dataclass`**: Khi gọi `obj.method(x)`, Python thực chất gọi `ClassName.method(obj, x)`. Decorator `@dataclass` tự sinh `__init__`, `__repr__` và `__eq__`; mọi trường mutable mặc định bắt buộc dùng `field(default_factory=list)`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bẫy thuộc tính lớp (Class Attribute Trap)\n\n```python\nclass BadDataset:\n    samples = []  # DÙNG CHUNG cho MỌI thực thể!\n\nclass GoodDataset:\n    def __init__(self):\n        self.samples = []  # Tách riêng từng đối tượng\n```\n\n### 2. `@dataclass` cho Config AI\n\nDùng `@dataclass` với `field(default_factory=list)` giúp tránh bẫy mutable default ở cấp lớp và tự động in đẹp khi debug.",
+  "workedExampleMarkdownVi": "Tạo `@dataclass class TrainConfig`: chứa `model_name: str`, `epochs: int`, `tags: list[str] = field(default_factory=list)` và phương thức `summary() -> str`; khởi tạo 2 config độc lập không bị trộn `tags`.",
+  "runnableCodeExample": {
+    "titleVi": "Class Dataset với __len__/__repr__ và @dataclass với default_factory",
+    "language": "python",
+    "code": "from dataclasses import dataclass, field\n\n@dataclass\nclass ExpConfig:\n    name: str\n    epochs: int = 5\n    tags: list[str] = field(default_factory=list)\n\nc1 = ExpConfig(\"baseline\")\nc2 = ExpConfig(\"augmented\")\nc1.tags.append(\"fp16\")\nprint(\"c1:\", c1)\nprint(\"c2:\", c2)\n\nclass MiniDataset:\n    def __init__(self, items: list[int]):\n        self._items = items.copy()\n    def __len__(self) -> int:\n        return len(self._items)\n    def __getitem__(self, idx: int) -> int:\n        return self._items[idx]\n\nds = MiniDataset([10, 20, 30])\nprint(\"len(ds):\", len(ds), \"| ds[1]:\", ds[1])",
+    "lineExplanationsVi": [
+      "Dòng 3–7: `@dataclass` dùng `field(default_factory=list)` tạo danh sách `tags` riêng cho mỗi instance.",
+      "Dòng 15–21: Cài đặt `__len__` và `__getitem__` giống đúng chuẩn `torch.utils.data.Dataset`."
+    ],
+    "expectedOutput": "c1: ExpConfig(name='baseline', epochs=5, tags=['fp16'])\nc2: ExpConfig(name='augmented', epochs=5, tags=[])\nlen(ds): 3 | ds[1]: 20"
+  },
+  "commonMisconceptionsVi": [
+    "Khai báo `self.data = []` ngay dưới dòng `class MyModel:` thay vì trong `__init__`.",
+    "Quên `self` ở tham số đầu tiên của phương thức gây `TypeError: method() takes 1 positional argument but 2 were given`."
+  ],
+  "commonErrorsVi": [
+    "`ValueError: mutable default <class 'list'> for field ... is not allowed: use default_factory` khi dùng `@dataclass` với `= []`.",
+    "`AttributeError: '...' object has no attribute '...'` do quên gán `self.attr = ...` trong `__init__`."
+  ],
+  "debuggingInstructionsVi": "Nếu `len(obj)` hoặc `obj[0]` báo `TypeError`, kiểm tra class đã cài `__len__` và `__getitem__` hay chưa; nếu hai đối tượng dùng chung list, kiểm tra nó có bị đặt làm thuộc tính lớp không.",
+  "guidedPracticeExerciseId": "ex-p01-14-dataclass-config",
+  "independentPracticeExerciseIds": ["ex-p01-14-tracker-class"],
+  "quizChecks": [
+    {
+      "id": "qc-p01-14-1",
+      "questionVi": "Trong `@dataclass`, cách khai báo trường `losses: list[float]` có mặc định danh sách rỗng nào là đúng?",
+      "optionsVi": [
+        "`losses: list[float] = field(default_factory=list)`",
+        "`losses: list[float] = []`",
+        "`losses: list[float] = list()`",
+        "Đặt `losses = []` ngoài hàm `__init__`"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Python `@dataclass` chủ động chặn `= []` và yêu cầu dùng `field(default_factory=list)` để mỗi thực thể có list riêng."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt 100% test tại `ex-p01-14-dataclass-config` và `ex-p01-14-tracker-class`.",
+  "vocabularyKeys": ["term-p01-dataclass", "term-p01-mutable-default"],
+  "sourceIds": ["src-py-official-tutorial", "src-py-cs50p"],
+  "recommendedReviewActivityVi": "Tự viết một lớp `BatchBuffer` có `__init__`, `add()`, `__len__()` mà không nhìn mẫu.",
+  "diagramMermaidOrSvgNote": "Class blueprint vs distinct instance heaps."
+}

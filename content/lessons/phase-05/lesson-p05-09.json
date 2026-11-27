@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p05-09",
+  "phaseId": "phase-05",
+  "moduleId": "mod-p05-dl-ops",
+  "titleVi": "Khởi tạo trọng số, BatchNorm/LayerNorm & Dropout",
+  "titleEn": "Initialization, Normalization & Dropout",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-dl-pytorch"
+  ],
+  "prerequisites": [
+    "lesson-p05-07"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu vai trò khởi tạo trọng số (Kaiming/He cho ReLU, Xavier/Glorot) giúp bảo toàn phương sai tín hiệu qua các tầng sâu.",
+    "Phân biệt hành vi lúc `train()` và `eval()` của **BatchNorm** (`batch_size=1` trap!) và **LayerNorm**.",
+    "Nắm đúng cơ chế **Dropout** (tắt neuron ngẫu nhiên và chia tỷ lệ `1/(1-p)` lúc train; tắt hoàn toàn lúc `eval()`)."
+  ],
+  "whyItMattersVi": "Khởi tạo trọng số quá lớn hoặc quá nhỏ khiến gradient nổ hoặc tắt ngấm ngay ở epoch 1. Ngoài ra, quên `BatchNorm` yêu cầu `batch_size >= 2` lúc train sẽ làm PyTorch ném `ValueError` ngay giữa chừng nếu batch cuối chỉ còn 1 mẫu!",
+  "careerRelevanceVi": "Thiết kế khối chuẩn của CNN (`Conv -> BatchNorm -> ReLU`) và Transformer (`LayerNorm -> Attention -> Dropout`) trong các dự án CV/VLM.",
+  "quickRecallVi": "Nhớ lại `Z-score Standardization` từ Phase 3 (`lesson-p03-06`): BatchNorm và LayerNorm thực chất áp dụng chính công thức $(x - \\mu)/\\sqrt{\\sigma^2 + \\epsilon}$ ngay bên trong mạng nơ-ron!",
+  "everydayAnalogyVi": "Khởi tạo trọng số giống chỉnh âm lượng mic vừa phải trước khi nói qua 20 cái loa nối tiếp: chỉnh quá nhỏ thì qua 5 loa mất hẳn tiếng (vanishing), chỉnh quá to thì hú rít vỡ loa (exploding). BatchNorm đóng vai trò bộ cân bằng âm lượng tự động giữa mỗi tầng.",
+  "technicalDefinitionVi": "**Init, Normalization & Dropout**:\n- **Kaiming (He) Init**: $\\text{Var}(W) = \\frac{2}{n_{in}}$ bù cho việc ReLU cắt mất nửa âm.\n- **BatchNorm**: chuẩn hóa trên chiều `(N, H, W)` theo từng channel lúc train, dùng `running_mean`/`running_var` lúc `eval()`. Lỗi `ValueError` nếu `batch_size == 1` trong lúc `train()`!\n- **LayerNorm**: chuẩn hóa từng mẫu độc lập theo chiều đặc trưng cuối (`D`), hoạt động tốt kể cả `batch_size == 1`.\n- **Dropout(p)**: lúc train tắt ngẫu nhiên với xác suất $p$ và nhân $1/(1-p)$ (inverted dropout); lúc `eval()` giữ nguyên tất cả ($y = x$).",
+  "stepByStepExplanationMarkdownVi": "### 1. So sánh BatchNorm vs LayerNorm\n| Tiêu chí | BatchNorm | LayerNorm |\n|---|---|---|\n| Chuẩn hóa theo | Toàn batch (từng kênh) | Từng mẫu riêng lẻ (toàn bộ kênh/chiều) |\n| Nhạy `batch_size` nhỏ | **Rất nhạy** (lỗi nếu `B=1` lúc train) | **Không nhạy** (chạy tốt từ `B=1`) |\n| Thường dùng ở | CNN (ResNet) | Transformer, ViT, LLM |\n\n### 2. Khởi tạo Kaiming & Quy tắc đặt `bias=False` trước BatchNorm\nNếu `Conv2d` hoặc `Linear` đi ngay trước `BatchNorm`, bias của tầng trước sẽ bị phép trừ trung bình của BatchNorm triệt tiêu hoàn toàn, nên có thể đặt `bias=False` để gọn hơn.",
+  "workedExampleMarkdownVi": "Cho vector `x = torch.ones(1, 4)` đi qua `nn.Dropout(p=0.5)`:\n- Khi `model.train()`: khoảng một nửa phần tử thành `0.0`, nửa còn lại được nhân `1 / (1 - 0.5) = 2.0` để kỳ vọng tổng giữ nguyên bằng `4.0`!\n- Khi `model.eval()`: toàn bộ vector giữ nguyên `[1.0, 1.0, 1.0, 1.0]`.",
+  "runnableCodeExample": {
+    "titleVi": "Kiểm chứng Inverted Dropout, BatchNorm (B=1 trap) & Kaiming Init",
+    "language": "python",
+    "code": "import torch\nimport torch.nn as nn\n\ntorch.manual_seed(42)\ndrop = nn.Dropout(p=0.5)\nx = torch.ones(1, 6)\ndrop.train()\nprint('Dropout train:', drop(x).tolist())\ndrop.eval()\nprint('Dropout eval :', drop(x).tolist())\n\nln = nn.LayerNorm(4)\nprint('LayerNorm B=1 train ok:', ln(torch.tensor([[1.0, 2.0, 3.0, 4.0]])).shape)\nlin = nn.Linear(64, 32)\nnn.init.kaiming_normal_(lin.weight, nonlinearity='relu')\nprint('Kaiming std ~ sqrt(2/64)=0.1768:', round(float(lin.weight.detach().std()), 4))",
+    "lineExplanationsVi": [
+      "Dòng 7–10: Cho thấy `Dropout(0.5)` nhân đôi giá trị giữ lại (`2.0`) lúc `train()`, và trả nguyên `1.0` lúc `eval()`.",
+      "Dòng 12–13: `LayerNorm` chạy an toàn ngay cả với `batch_size = 1` ở chế độ `train()`.",
+      "Dòng 14–16: Áp dụng Kaiming normal init cho tầng trước ReLU và kiểm tra độ lệch chuẩn khớp lý thuyết $\\sqrt{2/64} \\approx 0.1768$."
+    ],
+    "expectedOutput": "Dropout train: [[2.0, 2.0, 2.0, 2.0, 0.0, 2.0]]\nDropout eval : [[1.0, 1.0, 1.0, 1.0, 1.0, 1.0]]\nLayerNorm B=1 train ok: torch.Size([1, 4])\nKaiming std ~ sqrt(2/64)=0.1768: 0.1772"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng rằng Dropout chỉ giảm kích hoạt mà không nhân hệ số `1/(1-p)` lúc train.",
+    "Dùng `BatchNorm` khi mô hình phải train với `batch_size = 1` (như ảnh y tế/segmentation phân giải cao) mà không chuyển sang `LayerNorm`/`GroupNorm`."
+  ],
+  "commonErrorsVi": [
+    "`ValueError: Expected more than 1 value per channel when training` khi batch cuối của `DataLoader` chỉ còn đúng 1 mẫu đi qua `BatchNorm1d`/`BatchNorm2d` lúc `train()` (sửa bằng `drop_last=True` ở `train_loader`).",
+    "Đặt Dropout quá cao (`0.8`) hoặc đặt ngay trước tầng đầu ra cuối làm mất thông tin phân loại."
+  ],
+  "debuggingInstructionsVi": "Khi gặp `Expected more than 1 value per channel when training`, kiểm tra ngay xem `train_loader` có batch cuối kích thước `1` không (`len(ds) % batch_size == 1`) và thêm `drop_last=True` cho riêng `train_loader`.",
+  "guidedPracticeExerciseId": "ex-p05-09-predict-dropout",
+  "independentPracticeExerciseIds": [
+    "ex-p05-09-debug-bn-bs1"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p05-09-1",
+      "questionVi": "Khi train mạng có `BatchNorm2d` với `len(train_ds) = 65` và `batch_size = 16`, điều gì xảy ra ở batch cuối cùng của epoch?",
+      "optionsVi": [
+        "BatchNorm tự động xử lý an toàn mà không phát sinh ngoại lệ",
+        "PyTorch tự động chuyển sang dùng `LayerNorm` cho riêng batch lẻ đó",
+        "Batch cuối chỉ có 1 mẫu làm `BatchNorm2d` ở `train()` báo lỗi",
+        "Tốc độ tính toán trên GPU tăng gấp đôi nhờ giảm kích thước tensor"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "$65 = 4 \\times 16 + 1$: batch cuối chỉ có 1 mẫu làm phương sai batch bằng 0; đặt `drop_last=True` cho `train_loader` (hoặc dùng `GroupNorm`/`LayerNorm`) sẽ khắc phục triệt để."
+    }
+  ],
+  "masteryGateRuleVi": "Dự đoán đúng đầu ra Dropout (`ex-p05-09-predict-dropout`) và khắc phục lỗi BatchNorm batch cuối `1` mẫu (`ex-p05-09-debug-bn-bs1`).",
+  "vocabularyKeys": [
+    "term-p05-norm-dropout"
+  ],
+  "sourceIds": [
+    "src-dl-d2l",
+    "src-dl-pytorch-tutorials"
+  ],
+  "recommendedReviewActivityVi": "Ghi nhớ bảng BatchNorm vs LayerNorm và lý do đặt `drop_last=True` riêng cho `train_loader`.",
+  "diagramMermaidOrSvgNote": "Chuỗi chuẩn hóa & điều chuẩn: Linear/Conv -> BatchNorm (theo batch) hoặc LayerNorm (theo mẫu) -> ReLU -> Dropout."
+}

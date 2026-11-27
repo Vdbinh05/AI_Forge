@@ -1,0 +1,76 @@
+{
+  "id": "lesson-dsa-01",
+  "phaseId": "track-a",
+  "moduleId": "mod-track-a-dsa",
+  "titleVi": "DSA 01: Độ phức tạp Big-O & Phân tích bộ nhớ",
+  "titleEn": "DSA 01: Big-O Complexity",
+  "estMinutes": 35,
+  "skillIds": [
+    "skill-dsa-complexity-linear"
+  ],
+  "prerequisites": [
+    "lesson-p01-04"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Phân tích độ phức tạp thời gian $O(1), O(\\log N), O(N), O(N\\log N), O(N^2)$ và độ phức tạp bộ nhớ $S(N)$ cho mã Python.",
+    "Nhận biết chi phí ẩn của các cấu trúc Python: `list.append()` ($O(1)$ amortized) vs `list.insert(0, x)` ($O(N)$), `x in list` ($O(N)$) vs `x in set` ($O(1)$), và nối chuỗi `s += c` trong vòng lặp ($O(N^2)$ nếu không tối ưu).",
+    "Ước tính trần kích thước đầu vào $N$ chạy kịp trong 1 giây (~$10^7$ phép tính Python thuần)."
+  ],
+  "whyItMattersVi": "Rất nhiều sinh viên C++ dịch code sang Python rồi viết `if x in seen_list:` hoặc `arr.pop(0)` bên trong vòng lặp `for`, biến thuật toán $O(N)$ thành $O(N^2)$ và bị Time Limit Exceeded khi $N = 100{,}000$.",
+  "careerRelevanceVi": "Mọi vòng phỏng vấn thuật toán cho thực tập sinh FPT AI Engineer đều hỏi trực tiếp độ phức tạp thời gian, bộ nhớ và chi phí thao tác trên `list`/`dict`/`set`.",
+  "quickRecallVi": "Trong C++, `std::vector::push_back` tốn $O(1)$ amortized còn chèn đầu mảng tốn $O(N)$; Python `list` hoạt động y hệt mảng động đó.",
+  "everydayAnalogyVi": "Tìm một tên trong danh bạ điện thoại chưa sắp xếp (`x in list`) giống như đọc từng dòng từ trang 1 ($O(N)$). Tra trong bảng băm (`x in set`) giống như mở đúng ngăn tủ có gắn thẻ chữ cái đầu ($O(1)$).",
+  "technicalDefinitionVi": "**Asymptotic Big-O & Python Cost Model**: Ký hiệu $T(n) = O(f(n))$ biểu thị cận trên tiệm cận của số phép toán cơ bản khi $n \\to \\infty$. Trong Python 3, `list` là mảng con trỏ liên tiếp (`insert(0)`/`pop(0)` tốn $O(n)$), `str` là bất biến (nối nhiều phần dùng `''.join(parts)` tốn $O(n)$), còn `dict`/`set` dùng bảng băm mở cho tra cứu trung bình $O(1)$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng đối chiếu chi phí ẩn C++ STL vs Python 3\n\n| Thao tác | C++ STL | Python 3 | Độ phức tạp |\n|---|---|---|---|\n| Thêm cuối mảng | `vec.push_back(x)` | `lst.append(x)` | $O(1)$ amortized |\n| Xóa/chèn đầu mảng | `vec.erase(vec.begin())` | `lst.pop(0)` / `lst.insert(0, x)` | **$O(N)$** (dịch chuyển toàn bộ!) |\n| Tra cứu thành viên | `unordered_set::count(x)` | `x in my_set` | $O(1)$ trung bình |\n| Tra cứu trong mảng | `std::find(vec...)` | `x in my_list` | **$O(N)$** |\n| Nối chuỗi $N$ lần | `s += c;` (mutable) | `''.join(parts)` (thay cho `s += c`) | $O(N)$ |\n\n### 2. Quy tắc nhẩm nhanh giới hạn $N$ (Python thuần)\n\n- $N \\le 10^3$: $O(N^2)$ vẫn chạy mượt.\n- $N \\le 10^5$: bắt buộc $O(N \\log N)$ hoặc $O(N)$.\n- $N \\ge 10^6$: ưu tiên $O(N)$ hoặc $O(\\log N)$ và chuyển qua NumPy khi xử lý số học.",
+  "workedExampleMarkdownVi": "Đoạn code tìm số phần tử chung giữa hai mảng $A, B$ dài $N = 10{,}000$:\n\n1. Cách ngây thơ `[x for x in A if x in B]`: mỗi phần tử `x` quét tuyến tính $B$ $\\implies O(N^2) \\approx 10^8$ bước (chậm hàng giây!).\n2. Cách tối ưu: `b_set = set(B); [x for x in A if x in b_set]` $\\implies O(|B| + |A|) = O(N)$ (chạy trong vài mili-giây!).",
+  "runnableCodeExample": {
+    "titleVi": "So sánh số phép so sánh của tìm giao O(N^2) vs O(N) trong Python thuần",
+    "language": "python",
+    "code": "def intersect_count_quadratic(a: list[int], b: list[int]) -> tuple[int, int]:\n    ops = 0\n    count = 0\n    for x in a:\n        for y in b:\n            ops += 1\n            if x == y:\n                count += 1\n                break\n    return count, ops\n\ndef intersect_count_linear(a: list[int], b: list[int]) -> tuple[int, int]:\n    b_set = set(b)\n    ops = len(b)\n    count = 0\n    for x in a:\n        ops += 1\n        if x in b_set:\n            count += 1\n    return count, ops\n\na = list(range(200))\nb = list(range(150, 350))\nprint('O(N^2):', intersect_count_quadratic(a, b))\nprint('O(N):  ', intersect_count_linear(a, b))",
+    "lineExplanationsVi": [
+      "Dòng 4–9: Duyệt lồng nhau $O(|A| \\cdot |B|)$ tốn tới `31,275` phép so sánh chỉ với $N=200$.",
+      "Dòng 12–19: Đưa `b` vào `set` trước rồi tra cứu $O(1)$ chỉ tốn `400` bước — giảm gần 80 lần chỉ với $N=200$!"
+    ],
+    "expectedOutput": "O(N^2): (50, 31275)\nO(N):   (50, 400)"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng `x in my_list` cũng nhanh $O(1)$ như `x in my_set`.",
+    "Quên rằng `list[a:b]` sao chép ra mảng mới độ dài $b - a$, nên cắt slice trong vòng lặp `while` có thể đẩy độ phức tạp lên $O(N^2)$ cả thời gian lẫn bộ nhớ!"
+  ],
+  "commonErrorsVi": [
+    "Dùng `arr.pop(0)` làm hàng đợi BFS khiến thuật toán đồ thị chậm $O(V^2)$ thay vì dùng `collections.deque.popleft()` ($O(1)$).",
+    "Truyền biến `n` vào đệ quy mà không cộng thêm bộ nhớ stack frame $O(n)$ vào Space Complexity."
+  ],
+  "debuggingInstructionsVi": "Đếm biến `ops` bên trong vòng lặp sâu nhất trên kích thước $N=100$ và $N=400$: nếu `ops` tăng $16\\times$ khi $N$ tăng $4\\times$, code của bạn đang là $O(N^2)$.",
+  "guidedPracticeExerciseId": "ex-dsa-01-mcq-bigo",
+  "independentPracticeExerciseIds": [
+    "ex-dsa-01-coldstart-linear-dup"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-dsa-01-1",
+      "questionVi": "Độ phức tạp thời gian của đoạn code `res = 0; while arr: res += arr.pop(0)` với `arr` là `list` dài $N$ là bao nhiêu?",
+      "optionsVi": [
+        "$O(N)$ vì vòng lặp `while` chỉ thực hiện đúng $N$ lần lấy phần tử",
+        "$O(N^2)$ vì `pop(0)` trên `list` phải dịch trái mọi phần tử",
+        "$O(1)$ vì truy cập chỉ số đầu tiên của mảng là tức thời",
+        "$O(\\log N)$ vì Python tự chia đôi danh sách bên dưới bộ nhớ"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Lần lượt dịch $N-1, N-2, \\dots, 0$ phần tử cho tổng $\\frac{N(N-1)}{2} = O(N^2)$."
+    }
+  ],
+  "masteryGateRuleVi": "Xác định đúng độ phức tạp ẩn của các cấu trúc Python (L1) và viết hàm kiểm tra trùng lặp/giao trong $O(N)$ (L5).",
+  "vocabularyKeys": [
+    "term-dsa-big-o",
+    "term-dsa-hash-table"
+  ],
+  "sourceIds": [
+    "src-dsa-opendatastructures",
+    "src-py-official-tutorial"
+  ],
+  "recommendedReviewActivityVi": "Rà lại bảng so sánh $O(N)$ vs $O(1)$ của `list`, `deque`, `set`, `dict` trước khi làm bài DSA 02."
+}

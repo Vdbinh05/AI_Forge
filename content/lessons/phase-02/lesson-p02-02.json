@@ -1,0 +1,66 @@
+{
+  "id": "lesson-p02-02",
+  "phaseId": "phase-02",
+  "moduleId": "mod-p02-tooling-git",
+  "titleVi": "Git & GitHub: Branch, Merge & .gitignore cho dự án AI",
+  "titleEn": "Git, Branching & AI .gitignore",
+  "estMinutes": 40,
+  "skillIds": ["skill-git-cli"],
+  "prerequisites": ["lesson-p02-01"],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Thực hiện thành thạo quy trình Git sạch: `git status`, tạo nhánh `git switch -c feat/...`, `git add`, `git commit`, `git merge`.",
+    "Viết `.gitignore` chuẩn cho dự án AI/ML để không bao giờ commit `.venv/`, dataset thô, `__pycache__/`, hay checkpoint `.pt`/`.onnx` nặng hàng trăm MB.",
+    "Biết cách đọc và giải quyết xung đột merge (`<<<<<<<`, `=======`, `>>>>>>>`) an toàn không làm hỏng code.",
+    "Hiểu vì sao không push khóa API hay dữ liệu cá nhân lên GitHub công khai."
+  ],
+  "whyItMattersVi": "Lỡ `git add .` đẩy cả thư mục `.venv/` hoặc file trọng số model 500MB lên GitHub là lỗi kinh điển khiến repo nặng hàng gigabyte bị GitHub từ chối push và mất điểm chuyên nghiệp trong mắt nhà tuyển dụng FPT / NVIDIA.",
+  "careerRelevanceVi": "Portfolio dự án sạch (mã nguồn gọn, `.gitignore` chuẩn, lịch sử commit rõ ràng từng bước thực nghiệm) là thứ đầu tiên kỹ sư tuyển dụng mở xem.",
+  "quickRecallVi": "Nếu bạn đã từng dùng `git clone` hoặc `git commit`, hãy nhớ Git theo dõi ảnh chụp (snapshot) từng phiên bản theo nhánh; nhánh `main` luôn phải chạy được và kiểm thử xanh.",
+  "everydayAnalogyVi": "`.gitignore` giống danh sách đồ nặng không mang lên máy bay (túi áo khoác `.venv`, thùng ảnh dataset, cục tạ checkpoint `.pt`): bạn để chúng ở máy cá nhân và chỉ đưa công thức nấu ăn gọn nhẹ (`.py`, `requirements.txt`, `README.md`) vào hành lý xách tay Git.",
+  "technicalDefinitionVi": "**Version Control Branching & `.gitignore`**: Git tính hash cho mọi tệp được theo dõi; `.gitignore` chặn các mẫu đường dẫn chưa theo dõi (`untracked`) trước khi `git add`. Nếu tệp đã lỡ commit trước đó, phải gỡ khỏi index bằng `git rm -r --cached <path>`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Mẫu `.gitignore` tối thiểu cho mọi dự án AI Python\n\n```gitignore\n.venv/\n__pycache__/\n*.pyc\n.env\ndata/raw/\ncheckpoints/\n*.pt\n*.pth\n*.onnx\n```\n\n### 2. Tách nhánh làm thí nghiệm\n\n1. `git switch -c exp/resnet18-baseline`\n2. Viết code + test nhỏ gọn.\n3. Kiểm tra `git status` và `git diff` trước khi `git commit` — tuyệt đối không `git add .` mù quáng.\n\n### 3. Xử lý khi gặp Merge Conflict\n\nMở tệp có thẻ `<<<<<<< HEAD`, chọn phiên bản đúng (kết hợp cả hai nếu cần), xóa hết thẻ đánh dấu, chạy lại unit test rồi mới `git commit`.",
+  "workedExampleMarkdownVi": "Giả sử `git status` hiện đồng thời `src/train.py`, `.venv/Lib/...`, và `weights/model.pt`:\n1. Thêm `.venv/` và `*.pt` vào `.gitignore`.\n2. Chạy lại `git status` -> chỉ còn `src/train.py` và `.gitignore`, lúc này mới `git add src/train.py .gitignore`.",
+  "runnableCodeExample": {
+    "titleVi": "Kiểm tra bộ lọc mẫu .gitignore bằng Python pathlib/fnmatch",
+    "language": "python",
+    "code": "import fnmatch\n\nignore_patterns = [\".venv/*\", \"__pycache__/*\", \"*.pt\", \"*.env\", \"data/raw/*\"]\nfiles = [\"src/train.py\", \".venv/Scripts/python.exe\", \"checkpoints/best.pt\", \"README.md\", \"data/raw/img1.jpg\"]\n\ntracked = [\n    f for f in files\n    if not any(fnmatch.fnmatch(f, pat) or f.startswith(pat.rstrip(\"*\")) for pat in ignore_patterns)\n]\nprint(\"Các tệp sạch được phép commit:\", tracked)",
+    "lineExplanationsVi": [
+      "Dòng 3: Danh sách quy tắc loại trừ tệp nặng và biến môi trường bí mật.",
+      "Dòng 6–9: Lọc chỉ giữ lại mã nguồn và tài liệu sạch."
+    ],
+    "expectedOutput": "Các tệp sạch được phép commit: ['src/train.py', 'README.md']"
+  },
+  "commonMisconceptionsVi": [
+    "Thêm `.venv/` vào `.gitignore` sau khi đã lỡ commit `.venv/` rồi thì nghĩ Git tự xóa nó khỏi repo (phải chạy `git rm -r --cached .venv`).",
+    "Dùng `git push --force` lên nhánh chung khi chưa hiểu hậu quả ghi đè lịch sử."
+  ],
+  "commonErrorsVi": [
+    "`remote: error: File ... exceeds GitHub's file size limit of 100.00 MB` do commit checkpoint `.pt` hoặc file dataset `.zip`.",
+    "Để sót dấu `<<<<<<< HEAD` trong file Python sau merge gây `SyntaxError`."
+  ],
+  "debuggingInstructionsVi": "Luôn chạy `git status` và `git diff --cached --stat` trước khi gõ `git commit` để nhìn kích thước và danh sách tệp sắp đưa vào lịch sử.",
+  "guidedPracticeExerciseId": "ex-p02-02-gitignore-rules",
+  "independentPracticeExerciseIds": ["ex-p02-02-branch-conflict"],
+  "quizChecks": [
+    {
+      "id": "qc-p02-02-1",
+      "questionVi": "Những mục nào BẮT BUỘC phải đưa vào `.gitignore` của dự án AI/CV?",
+      "optionsVi": [
+        "`.venv/`, trọng số mô hình `*.pt`, dữ liệu thô lớn và tệp bí mật `.env`",
+        "Các tệp mã nguồn `src/*.py` và bộ test `tests/*.py`",
+        "`README.md` và `requirements.txt`",
+        "File cấu hình `.gitignore` chính nó"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Chỉ lưu code, test, cấu hình tái lập (`requirements.txt`) và tài liệu vào Git; loại trừ môi trường `.venv/`, bí mật `.env` và file nặng."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt test tại `ex-p02-02-gitignore-rules` và `ex-p02-02-branch-conflict`.",
+  "vocabularyKeys": ["term-p02-git-branch"],
+  "sourceIds": ["src-tool-pro-git", "src-tool-mit-missing"],
+  "recommendedReviewActivityVi": "Kiểm tra `.gitignore` trong một thư mục dự án nhỏ và thử tạo nhánh nhánh phụ rồi gộp về `main`.",
+  "diagramMermaidOrSvgNote": "Working tree -> Staging area -> Branch commit history."
+}

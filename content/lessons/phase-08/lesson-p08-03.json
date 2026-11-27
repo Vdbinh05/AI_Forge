@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p08-03",
+  "phaseId": "phase-08",
+  "moduleId": "mod-p08-rag-core",
+  "titleVi": "Hybrid Retrieval (BM25 + Dense) & Cross-Encoder Reranking",
+  "titleEn": "Hybrid Retrieval & Reranking",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-rag-engineering"
+  ],
+  "prerequisites": [
+    "lesson-p08-02"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Giải thích vì sao **Dense Vector Search** đơn lẻ hay trượt các mã lỗi/tên hàm chính xác và cần **BM25 (Sparse Lexical)** bổ trợ.",
+    "Cài đặt thuật toán hợp nhất xếp hạng **Reciprocal Rank Fusion (RRF)** không cần chuẩn hóa thang điểm giữa BM25 và Dense.",
+    "Hiểu kiến trúc 2 tầng: Bi-Encoder + BM25 (tìm ứng viên top-30 nhanh) -> **Cross-Encoder Reranker** (chấm lại chính xác top-5)."
+  ],
+  "whyItMattersVi": "Nếu người dùng tìm `'ERR_OUT_OF_MEMORY 0x8007'` hoặc tên hàm `'compute_dice_loss'`, mô hình Dense Embedding thường xếp hạng thấp vì chưa từng thấy mã định danh hiếm này; ngược lại, BM25 thuần lại trượt các câu đồng nghĩa ('tràn bộ nhớ GPU'). Hybrid + Reranking giải quyết cả hai mặt.",
+  "careerRelevanceVi": "FPT AI / Enterprise RAG hầu như luôn sử dụng Hybrid Search (BM25 + Dense) kết hợp Cross-Encoder Reranker để vượt qua bài kiểm tra truy xuất thực tế.",
+  "quickRecallVi": "Ở `lesson-p08-01`, Bi-Encoder tính vector độc lập; ở `lesson-p07-05`, FAISS tìm vector dày đặc nhanh nhưng không tra từ khóa chính xác hiệu quả bằng chỉ mục đảo BM25.",
+  "everydayAnalogyVi": "**BM25** giống như `Ctrl+F` thông minh tìm đúng mặt chữ hiếm gặp; **Dense Vector** giống người thủ thư hiểu nghĩa đồng nghĩa; **RRF** là trọng tài kết hợp danh sách top của cả hai; và **Cross-Encoder** là chuyên gia đọc kỹ 20 trang ứng viên hàng đầu để chấm điểm từng chữ một trước khi chốt top 5.",
+  "technicalDefinitionVi": "**Hybrid Retrieval & RRF**: Kết hợp danh sách xếp hạng từ bộ tìm thưa (BM25) và bộ tìm mật (Dense Cosine) qua công thức Reciprocal Rank Fusion:\n$$\\text{RRF}(d) = \\sum_{r \\in \\{\\text{BM25}, \\text{Dense}\\}} \\frac{1}{k + \\text{rank}_r(d)}$$\nvới $k=60$ (thường dùng để giảm nhạy cảm với chênh lệch hạng đầu) và $\\text{rank}_r(d) \\in \\{1, 2, \\dots\\}$. Sau đó Cross-Encoder $f_{\\text{cross}}(q, d)$ chấm lại top-$M$ ứng viên.",
+  "stepByStepExplanationMarkdownVi": "### 1. Vì sao RRF tốt hơn cộng trực tiếp điểm BM25 + Cosine?\n\n- Điểm Cosine nằm trong `[-1, 1]`, còn điểm BM25 không bị chặn trên (có thể là `4.2` hoặc `28.7`). Cộng thẳng `bm25 + cosine` sẽ để BM25 nuốt chửng Cosine!\n- **RRF** chỉ dùng **thứ hạng** (`1, 2, 3...`) nên hoàn toàn bất biến thang đo (scale-invariant) và không cần tune trọng số phức tạp lúc khởi đầu.\n\n### 2. Kiến trúc 2 giai đoạn (Retrieve & Rerank)\n\n| Giai đoạn | Mô hình | Số lượng xử lý | Độ trễ ước lượng (CPU/GPU) |\n|---|---|---|---|\n| **Stage 1 (Recall)** | BM25 + FAISS Dense + RRF | Toàn kho $10^4$–$10^6$ chunks -> Top `20–50` | `5–25 ms` |\n| **Stage 2 (Precision)** | Cross-Encoder (`bge-reranker` / `ms-marco-MiniLM`) | Chấm `20–50` cặp `[q, doc]` -> Top `5` | `30–120 ms` |",
+  "workedExampleMarkdownVi": "Với $k = 60$ và 2 danh sách top-3:\n\n- BM25: `['docA', 'docB', 'docC']`\n- Dense: `['docB', 'docD', 'docA']`\nTính điểm RRF:\n- `docA`: hạng 1 ở BM25 + hạng 3 ở Dense = $\\frac{1}{61} + \\frac{1}{63} \\approx 0.01639 + 0.01587 = 0.03226$\n- `docB`: hạng 2 ở BM25 + hạng 1 ở Dense = $\\frac{1}{62} + \\frac{1}{61} \\approx 0.01613 + 0.01639 = 0.03252$ -> **`docB` đứng #1** nhờ ổn định cao ở cả hai kênh!",
+  "runnableCodeExample": {
+    "titleVi": "Hợp nhất BM25 và Dense bằng Reciprocal Rank Fusion (RRF) (Python thuần)",
+    "language": "python",
+    "code": "def reciprocal_rank_fusion(ranked_lists: list[list[str]], k: int = 60) -> list[tuple[str, float]]:\n    scores: dict[str, float] = {}\n    for ranking in ranked_lists:\n        for rank, doc_id in enumerate(ranking, start=1):\n            scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)\n    return sorted(scores.items(), key=lambda x: (-x[1], x[0]))\n\nbm25_top = ['docA', 'docB', 'docC']\ndense_top = ['docB', 'docD', 'docA']\nfused = reciprocal_rank_fusion([bm25_top, dense_top], k=60)\nfor doc_id, sc in fused:\n    print(f'{doc_id}: {sc:.6f}')",
+    "lineExplanationsVi": [
+      "Dòng 3–5: Duyệt từng danh sách xếp hạng, bắt đầu hạng `1` (`start=1`), cộng dồn `1 / (k + rank)`.",
+      "Dòng 6: Sắp xếp giảm dần theo điểm RRF (và theo `doc_id` tăng dần nếu hòa điểm để kết quả tất định 100%).",
+      "Dòng 10–12: `docB` đạt hạng #1 (`0.032522`), `docA` hạng #2 (`0.032266`)."
+    ],
+    "expectedOutput": "docB: 0.032522\ndocA: 0.032266\ndocD: 0.016129\ndocC: 0.015873"
+  },
+  "commonMisconceptionsVi": [
+    "Cộng trực tiếp điểm BM25 thô với Cosine Similarity thô khiến tín hiệu từ khóa lấn át hoàn toàn embedding.",
+    "Chạy Cross-Encoder trên toàn bộ 10.000 chunk cho mỗi truy vấn khiến API mất hàng chục giây mới trả lời."
+  ],
+  "commonErrorsVi": [
+    "Quên xử lý trùng lặp `doc_id` trong một danh sách hoặc dùng `rank` bắt đầu từ `0` không thống nhất.",
+    "Đặt `k` quá nhỏ (như `k=0`) gây nhạy cảm thái quá với chênh lệch hạng #1 vs #2."
+  ],
+  "debuggingInstructionsVi": "In ra đóng góp riêng của từng kênh (`bm25_rank`, `dense_rank`, `rrf_score`, `rerank_score`) cho top-10 ứng viên để phát hiện xem kênh nào đang kéo tài liệu nhiễu lên đầu.",
+  "guidedPracticeExerciseId": "ex-p08-03-mcq-hybrid",
+  "independentPracticeExerciseIds": [
+    "ex-p08-03-coldstart-rrf"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p08-03-1",
+      "questionVi": "Vì sao không thể dùng Cross-Encoder thay thế hoàn toàn Bi-Encoder/FAISS cho bước tìm kiếm trên toàn kho 500.000 đoạn văn?",
+      "optionsVi": [
+        "Không lưu sẵn embedding được; phải chạy Transformer trên từng cặp `(query, doc)`",
+        "Kiến trúc Cross-Encoder chỉ hỗ trợ đối chiếu dữ liệu ảnh mà không xử lý văn bản",
+        "Mô hình Cross-Encoder hoàn toàn không đọc hiểu được ngữ cảnh câu hỏi của người dùng",
+        "Thư viện Cross-Encoder hiện tại không tương thích với môi trường Python 3.13 mới"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Cross-Encoder cần chú ý chéo trực tiếp giữa `query` và `doc`, nên chi phí mỗi truy vấn là $O(N)$ lần chạy Transformer — chỉ khả thi cho bước rerank top-20..50."
+    }
+  ],
+  "masteryGateRuleVi": "Giải thích đúng vai trò Hybrid + Reranking (L1) và tự viết thuật toán RRF có xử lý trùng lặp (L5).",
+  "vocabularyKeys": [
+    "term-p08-bm25",
+    "term-p08-hybrid-rrf",
+    "term-p08-reranking"
+  ],
+  "sourceIds": [
+    "src-vs-sbert",
+    "src-vs-milvus"
+  ],
+  "recommendedReviewActivityVi": "Tự vẽ sơ đồ pipeline 2 tầng (BM25 + FAISS -> RRF -> Cross-Encoder -> Top 5) cho Portfolio Project 3."
+}

@@ -1,0 +1,81 @@
+{
+  "id": "lesson-p09-01",
+  "phaseId": "phase-09",
+  "moduleId": "mod-p09-attention-vit",
+  "titleVi": "Cơ chế Attention: Query, Key, Value & Chia tỷ lệ sqrt(d_k)",
+  "titleEn": "Attention Mechanism & Scaled Dot-Product",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-transformers-vlm"
+  ],
+  "prerequisites": [
+    "assess-p08-mastery"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Viết và giải thích được công thức **Scaled Dot-Product Attention**: $\\text{Attention}(Q, K, V) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V$.",
+    "Chứng minh vì sao khi $q_i, k_i \\sim \\mathcal{N}(0, 1)$ độc lập thì $\\text{Var}(q \\cdot k) = d_k$, và vì sao phải chia cho $\\sqrt{d_k}$ để tránh bão hòa `softmax`.",
+    "Tính chính xác kích thước tensor đầu vào/đầu ra và áp dụng `softmax` ổn định số (trừ `max`) bằng NumPy."
+  ],
+  "whyItMattersVi": "Nếu bỏ hệ số chia $\\sqrt{d_k}$ khi $d_k = 64$ hoặc $128$, giá trị tích vô hướng $QK^T$ sẽ phình lớn bất thường, đẩy `softmax` về dạng một-nóng cực đoan (one-hot) khiến gradient lan truyền ngược biến mất gần như bằng $0$.",
+  "careerRelevanceVi": "Cả NVIDIA (TAO Multi-Modal / Transformers) và Qualcomm AI Research đều coi đạo hàm, ý nghĩa Q/K/V và lý do chia $\\sqrt{d_k}$ là câu hỏi kiểm tra kiến thức nền tảng bắt buộc.",
+  "quickRecallVi": "Ở Phase 7 (`lesson-p07-01`), ta dùng tích vô hướng $\\mathbf{q}\\cdot\\mathbf{k}$ để đo độ tương đồng giữa hai vector; Attention chính là phép truy xuất mềm (soft retrieval) dựa trên tích vô hướng giữa mọi cặp token!",
+  "everydayAnalogyVi": "Hãy tưởng tượng bạn tìm kiếm trong từ điển mềm: **Query ($Q$)** là câu hỏi bạn đang cầm trên tay, **Key ($K$)** là tiêu đề dán trên từng ngăn tủ tài liệu, và **Value ($V$)** là nội dung bên trong ngăn tủ đó. Bạn so khớp $Q$ với mọi $K$ để chia tỷ lệ phần trăm chú ý (qua `softmax`), rồi trộn các nội dung $V$ theo đúng trọng số đó.",
+  "technicalDefinitionVi": "**Scaled Dot-Product Attention**: Cho ma trận truy vấn $Q \\in \\mathbb{R}^{T_q \\times d_k}$, khóa $K \\in \\mathbb{R}^{T_k \\times d_k}$, và giá trị $V \\in \\mathbb{R}^{T_k \\times d_v}$:\n$$\\text{Attention}(Q, K, V) = \\text{softmax}_{\\text{row}}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right) V \\in \\mathbb{R}^{T_q \\times d_v}$$\nNhân với $\\frac{1}{\\sqrt{d_k}}$ đưa phương sai của logit về $1$ khi các thành phần của $Q, K$ có trung bình $0$, phương sai $1$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Chứng minh toán học hệ số $\\sqrt{d_k}$\n\nGiả sử các phần tử của vector $q, k \\in \\mathbb{R}^{d_k}$ độc lập, kỳ vọng $0$ và phương sai $1$. Khi đó tích vô hướng $s = \\sum_{i=1}^{d_k} q_i k_i$ có:\n- $\\mathbb{E}[s] = \\sum_{i=1}^{d_k} \\mathbb{E}[q_i]\\mathbb{E}[k_i] = 0$.\n- $\\text{Var}(s) = \\sum_{i=1}^{d_k} \\text{Var}(q_i k_i) = d_k \\cdot 1 = d_k$, suy ra độ lệch chuẩn là $\\sqrt{d_k}$!\nKhi $d_k = 64$, giá trị $s$ dễ vọt lên $\\pm 16..24$, làm `softmax` đẩy một vị trí lên $0.999999$ và các vị trí khác về $0$, khiến đạo hàm $\\frac{\\partial \\text{softmax}}{\\partial s} \\approx 0$. Chia cho $\\sqrt{d_k}$ đưa độ lệch chuẩn về lại $1$!\n\n### 2. Theo dõi Shape từng bước\n\n1. $Q$ shape `(T_q, d_k)` $\\times$ $K^T$ shape `(d_k, T_k)` $\\to$ điểm thô `scores` shape **`(T_q, T_k)`**.\n2. Chia `scores / sqrt(d_k)`, áp dụng `softmax` theo trục cuối (`axis=-1`) sao cho mỗi hàng có tổng bằng `1.0`.\n3. Nhân ma trận trọng số `(T_q, T_k)` với $V$ `(T_k, d_v)` $\\to$ đầu ra **`(T_q, d_v)`**.",
+  "workedExampleMarkdownVi": "Cho $T_q = 2, T_k = 2, d_k = 4$ (nên $\\sqrt{d_k} = 2$):\n- $Q = [[2, 0, 0, 0], [0, 2, 0, 0]]$, $K = [[2, 0, 0, 0], [0, 2, 0, 0]]$, $V = [[10, 0], [0, 20]]$.\n1. $QK^T = [[4, 0], [0, 4]]$.\n2. Chia $\\sqrt{4} = 2$: `scaled = [[2, 0], [0, 2]]`.\n3. `softmax` hàng 0: $\\frac{e^2}{e^2 + 1} \\approx 0.8808$ và $\\frac{1}{e^2 + 1} \\approx 0.1192$.\n4. Đầu ra hàng 0: $0.8808\\cdot[10, 0] + 0.1192\\cdot[0, 20] = [8.808, 2.384]$.",
+  "runnableCodeExample": {
+    "titleVi": "Cài đặt Scaled Dot-Product Attention & Kiểm chứng phương sai sqrt(d_k) (NumPy)",
+    "language": "python",
+    "code": "import numpy as np\n\ndef stable_softmax(x: np.ndarray) -> np.ndarray:\n    shifted = x - np.max(x, axis=-1, keepdims=True)\n    exps = np.exp(shifted)\n    return exps / np.sum(exps, axis=-1, keepdims=True)\n\ndef scaled_dot_product_attention(Q: np.ndarray, K: np.ndarray, V: np.ndarray) -> tuple[np.ndarray, np.ndarray]:\n    d_k = Q.shape[-1]\n    logits = (Q @ K.T) / np.sqrt(d_k)\n    weights = stable_softmax(logits)\n    return weights @ V, weights\n\nQ = np.array([[2.0, 0.0, 0.0, 0.0], [0.0, 2.0, 0.0, 0.0]])\nK = np.array([[2.0, 0.0, 0.0, 0.0], [0.0, 2.0, 0.0, 0.0]])\nV = np.array([[10.0, 0.0], [0.0, 20.0]])\nout, w = scaled_dot_product_attention(Q, K, V)\nprint('Output:', [[round(float(v), 4) for v in row] for row in out])\nprint('Row sums:', [round(float(s), 6) for s in w.sum(axis=-1)])",
+    "lineExplanationsVi": [
+      "Dòng 3–6: Trừ `np.max` theo trục cuối trước `np.exp` để chống tràn số (`OverflowError` / `inf`) trong `softmax`.",
+      "Dòng 9–11: Chia `(Q @ K.T)` cho `np.sqrt(d_k)` rồi chuẩn hóa hàng.",
+      "Dòng 18–19: Khớp hoàn toàn phép tính tay và tổng trọng số mỗi hàng đúng bằng `1.0`."
+    ],
+    "expectedOutput": "Output: [[8.808, 2.3841], [1.192, 17.6159]]\nRow sums: [1.0, 1.0]"
+  },
+  "commonMisconceptionsVi": [
+    "Nhầm lẫn gọi `softmax` theo cột (`axis=0`) thay vì theo hàng (`axis=-1`), làm phân bố chú ý của một Query không còn cộng lại bằng 1.",
+    "Tưởng $\\sqrt{d_k}$ dùng để 'giảm độ phức tạp tính toán' (nó không đổi Big-O; mục đích duy nhất là ổn định phương sai logit và gradient softmax!)."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeWarning: overflow encountered in exp` khi quên trừ `max` trong `softmax`.",
+    "Lấy `Q.shape[0]` (độ dài chuỗi `T`) thay vì `Q.shape[-1]` (`d_k`) để tính căn bậc hai chia tỷ lệ!"
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm tra `assert np.allclose(weights.sum(axis=-1), 1.0)` và theo dõi `logits.std()` — với đầu vào chuẩn hóa, `logits.std()` nên nằm quanh `1.0`, không được vọt lên `10+`.",
+  "guidedPracticeExerciseId": "ex-p09-01-predict-variance",
+  "independentPracticeExerciseIds": [
+    "ex-p09-01-coldstart-sdpa"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p09-01-1",
+      "questionVi": "Nếu $q, k \\in \\mathbb{R}^{64}$ có các thành phần độc lập với $\\mu=0, \\sigma^2=1$, vì sao chia cho $\\sqrt{64}=8$ là cần thiết trước khi qua `softmax`?",
+      "optionsVi": [
+        "Ma trận giá trị $V$ luôn bị giới hạn chiều sâu bằng $8$ nên cần chia đồng bộ trước",
+        "Phương sai $q\\cdot k$ là $64$ ($\\sigma=8$); không chia làm `softmax` bão hòa gradient về $0$",
+        "Chia cho $8$ giúp giảm độ phức tạp của tầng Attention từ bậc hai $O(T^2)$ xuống $O(T)$",
+        "Hàm `softmax` chỉ hoạt động đúng khi đầu vào đã chuẩn hóa thành các số nguyên âm nhỏ"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Phương sai của tổng 64 tích độc lập bằng 64; chia cho $\\sqrt{d_k}=8$ đưa phương sai về 1 để softmax giữ vùng gradient khỏe mạnh."
+    }
+  ],
+  "masteryGateRuleVi": "Tính đúng phương sai (L2) và tự viết hàm Scaled Dot-Product Attention ổn định số trên Pyodide (L5).",
+  "vocabularyKeys": [
+    "term-attention",
+    "term-p09-qkv-scaling",
+    "term-dot-product"
+  ],
+  "sourceIds": [
+    "src-tfm-attention-paper",
+    "src-tfm-illustrated-transformer",
+    "src-dl-d2l"
+  ],
+  "recommendedReviewActivityVi": "Mở AI Lab 13 (`lab-13-attention`) và bật/tắt hệ số $\\sqrt{d_k}$ khi tăng $d_k$ để xem trọng số softmax bị đóng băng ra sao."
+}

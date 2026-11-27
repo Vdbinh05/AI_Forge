@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p03-10",
+  "phaseId": "phase-03",
+  "moduleId": "mod-p03-prob-calc",
+  "titleVi": "Hàm mất mát (MSE, BCE, CE) nối thẳng vào Code",
+  "titleEn": "Loss Functions Connected to Python Code",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-math-calculus-opt"
+  ],
+  "prerequisites": [
+    "lesson-p03-08",
+    "lesson-p03-09"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Chuyển đổi chính xác công thức toán của MSE, Binary Cross-Entropy (BCE) và Categorical Cross-Entropy (CE) sang NumPy vector hóa.",
+    "Áp dụng thủ thuật trừ giá trị lớn nhất (`z - np.max(z)`) để tính Softmax + Cross-Entropy không bao giờ tràn số.",
+    "Chọn đúng cặp hàm kích hoạt đầu ra và hàm mất mát cho từng bài toán ML/DL."
+  ],
+  "whyItMattersVi": "Đây là cầu nối cuối cùng khép lại Phase 3 Toán AI sang Phase 4 (ML) và Phase 5 (PyTorch). Viết `np.exp(logits)` không trừ `max` là lỗi khiến chương trình trả về `NaN` ngay khi logits lớn hơn ~710.",
+  "careerRelevanceVi": "Tự cài đặt loss tùy biến ổn định số học (`BCEWithLogits`, `CrossEntropy`, `InfoNCE`) là yêu cầu thường xuyên khi nghiên cứu mô hình tại NVIDIA, Qualcomm và các dự án RAG/CLIP.",
+  "quickRecallVi": "Ở C++, hàm `exp(710.0)` vượt giới hạn `double` IEEE-754 (~$1.8 \\times 10^{308}$) và trả về `inf`. Python `float64` / NumPy gặp giới hạn hệt như vậy!",
+  "everydayAnalogyVi": "Thay vì cân ba người nặng 1000kg, 1001kg, 999kg trên chiếc cân tối đa 50kg (bị gãy cân), ta trừ đi mức chuẩn 1001kg thành `-1, 0, -2` để cân nhẹ nhàng mà tỷ lệ chênh lệch giữ nguyên tuyệt đối.",
+  "technicalDefinitionVi": "**Numerically Stable Loss Functions**:\n- **MSE**: $\\mathcal{L}_{\\text{MSE}} = \\frac{1}{N}\\sum_{i=1}^N (\\hat{y}_i - y_i)^2$.\n- **BCE**: $\\mathcal{L}_{\\text{BCE}} = -\\frac{1}{N}\\sum_{i=1}^N [y_i\\ln p_i + (1-y_i)\\ln(1-p_i)]$.\n- **Stable Softmax & CE**: Với $m = \\max_c z_c$, $\\text{softmax}(\\mathbf{z})_c = \\frac{e^{z_c - m}}{\\sum_j e^{z_j - m}}$ vì cả tử và mẫu đều nhân cùng $e^{-m}$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Chọn đúng Loss cho từng bài toán\n| Bài toán | Đầu ra mô hình | Hàm mất mát |\n|---|---|---|\n| Hồi quy giá trị thực | Tuyến tính ($\\hat{y} \\in \\mathbb{R}$) | **MSE** (hoặc MAE) |\n| Phân loại nhị phân (0/1) | Sigmoid $p \\in (0, 1)$ hoặc logit | **BCE** (`BCEWithLogitsLoss`) |\n| Phân loại $C$ lớp rời rạc | Softmax $\\mathbf{p}$ hoặc logits $\\mathbf{z}$ | **Cross-Entropy** (`CrossEntropyLoss`) |\n\n### 2. Trick Log-Sum-Exp cho Softmax\nNếu `logits = [1000.0, 1001.0, 999.0]`, trừ `1001.0` thành `[-1.0, 0.0, -2.0]`. Khi đó giá trị `exp` lớn nhất chỉ là $e^0 = 1.0$, tuyệt đối không tràn `float64`!",
+  "workedExampleMarkdownVi": "Cho 1 mẫu có `logits = [2.0, 1.0, 0.0]` và nhãn thật lớp `0`:\n1. Trừ max `m = 2.0`: `shifted = [0.0, -1.0, -2.0]`.\n2. `exp(shifted) = [1.0, 0.3679, 0.1353]`, tổng = `1.5032`.\n3. Xác suất lớp 0: $p_0 = 1.0 / 1.5032 \\approx 0.6652$.\n4. Cross-Entropy: $-\\ln(0.6652) \\approx 0.4076$.",
+  "runnableCodeExample": {
+    "titleVi": "MSE, BCE và Stable Softmax Cross-Entropy với Logits lớn",
+    "language": "python",
+    "code": "import numpy as np\n\ndef stable_softmax(logits: np.ndarray) -> np.ndarray:\n    shifted = logits - np.max(logits, axis=-1, keepdims=True)\n    exps = np.exp(shifted)\n    return exps / np.sum(exps, axis=-1, keepdims=True)\n\ndef mse_loss(y_true: np.ndarray, y_pred: np.ndarray) -> float:\n    return float(np.mean((y_pred - y_true) ** 2))\n\nlogits = np.array([[1000.0, 1001.0, 999.0], [2.0, 1.0, 0.0]])\nprobs = stable_softmax(logits)\ntargets = np.array([1, 0])\nce = float(-np.mean(np.log(np.clip(probs[np.arange(2), targets], 1e-12, 1.0))))\nprint('Probs row 0:', np.round(probs[0], 4))\nprint('CE loss:', round(ce, 4), '| MSE:', mse_loss(np.array([1.0, 3.0]), np.array([1.5, 2.0])))",
+    "lineExplanationsVi": [
+      "Dòng 3–6: Trừ `np.max(..., axis=-1, keepdims=True)` giúp `stable_softmax` chạy chuẩn trên cả mảng 1D và batch 2D.",
+      "Dòng 11–14: Thử `logits` cỡ `1000.0` (sẽ nổ `NaN` nếu không trừ max) và lấy xác suất đúng lớp qua chỉ số nâng cao `probs[np.arange(2), targets]`."
+    ],
+    "expectedOutput": "Probs row 0: [0.2447 0.6652 0.09  ]\nCE loss: 0.4076 | MSE: 0.625"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng dùng MSE cho phân loại xác suất hoạt động tốt như Cross-Entropy — MSE làm gradient phẳng lỳ khi sigmoid bão hòa.",
+    "Trừ `np.max(logits)` toàn ma trận thay vì `axis=-1, keepdims=True` khi xử lý theo batch."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeWarning: overflow encountered in exp` rồi `invalid value in divide` trả về `nan` khi truyền logit lớn vào `np.exp(logits)` thô.",
+    "Truyền xác suất đã qua softmax vào hàm nhận logits (làm áp dụng softmax 2 lần)."
+  ],
+  "debuggingInstructionsVi": "Thử test hàm softmax của bạn với vector cực trị `np.array([1000.0, 1000.0])`: kết quả bắt buộc phải là `[0.5, 0.5]`, không được là `[nan, nan]`.",
+  "guidedPracticeExerciseId": "ex-p03-10-debug-softmax-overflow",
+  "independentPracticeExerciseIds": [
+    "ex-p03-10-bce-loss"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p03-10-1",
+      "questionVi": "Vì sao trừ $m = \\max(z)$ khỏi mọi phần tử trong `logits` trước khi tính `exp` không làm thay đổi giá trị Softmax?",
+      "optionsVi": [
+        "Hàm `np.max` luôn tự dịch mọi mảng về giá trị 0 trước khi tính lũy thừa",
+        "Thừa số $e^{-m}$ tự triệt tiêu ở cả tử và mẫu",
+        "Phép trừ hằng số chỉ là xấp xỉ gần đúng bỏ qua phần dư nhỏ",
+        "Mọi giá trị `exp(z - m)` sau chuẩn hóa đều xấp xỉ đúng 1.0"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "$\\frac{e^{z_i - m}}{\\sum_j e^{z_j - m}} = \\frac{e^{-m} e^{z_i}}{e^{-m} \\sum_j e^{z_j}} = \\frac{e^{z_i}}{\\sum_j e^{z_j}}$."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa lỗi tràn số Softmax (`ex-p03-10-debug-softmax-overflow`) và tự cài hàm BCE an toàn (`ex-p03-10-bce-loss`).",
+  "vocabularyKeys": [
+    "term-p03-loss-function",
+    "term-p03-softmax"
+  ],
+  "sourceIds": [
+    "src-math-mml-book",
+    "src-data-numpy-learn"
+  ],
+  "recommendedReviewActivityVi": "Hoàn thành Mini-Project 3 (`mini-p03-linalg-numpy-engine`) và làm cổng kiểm tra `assess-p03-mastery` ở `/assessments/assess-p03-mastery`.",
+  "diagramMermaidOrSvgNote": "Pipeline Loss: Logits -> trừ max -> exp & chuẩn hóa (Softmax) -> -log(p_target) -> trung bình batch."
+}

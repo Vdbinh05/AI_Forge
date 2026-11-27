@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p08-05",
+  "phaseId": "phase-08",
+  "moduleId": "mod-p08-rag-core",
+  "titleVi": "Đánh giá RAG: Retrieval Recall vs Answer Faithfulness",
+  "titleEn": "RAG Evaluation: Retrieval vs Faithfulness",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-rag-engineering"
+  ],
+  "prerequisites": [
+    "lesson-p08-04"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Tách bạch hoàn toàn hai lớp đánh giá RAG: **Chất lượng Truy xuất (Retrieval Recall@K / MRR)** và **Chất lượng Sinh câu trả lời (Answer Faithfulness / Citation Precision)**.",
+    "Giải thích bằng ma trận 2x2 vì sao hệ thống có thể có Retrieval tốt nhưng Faithfulness thấp (hoặc ngược lại).",
+    "Tính toán được các chỉ số Retrieval MRR/Recall và Claim Faithfulness + Refusal Accuracy bằng code."
+  ],
+  "whyItMattersVi": "Nếu chỉ đo một con số 'Answer Accuracy' tổng hợp, khi hệ thống trả lời sai bạn sẽ không biết nên sửa bộ chunking/FAISS (do truy xuất trượt) hay sửa prompt/model sinh (do LLM bỏ qua ngữ cảnh mà bịa).",
+  "careerRelevanceVi": "Tư duy phân rã lỗi Retrieval vs Generation là điểm nhấn tạo sự khác biệt cho Portfolio Project 3 (Grounded RAG System) khi nộp hồ sơ thực tập FPT AI.",
+  "quickRecallVi": "Ở `lesson-p07-08`, ta đã học Recall@K và mAP cho truy xuất; ở `lesson-p08-04`, ta kiểm soát trích dẫn và từ chối thiếu bằng chứng.",
+  "everydayAnalogyVi": "Thi mở sách gồm 2 khâu: (1) **Tìm đúng trang sách** (`Retrieval Recall`), và (2) **Chép/diễn giải trung thực theo trang vừa tìm** (`Answer Faithfulness`). Học sinh lật đúng trang nhưng tự bịa kết quả khác (`High Recall, Low Faithfulness`), hoặc lật nhầm trang rồi vẫn đoán trúng nhờ học tủ từ trước (`Low Recall, Extrinsic Guess`) đều là lỗi cần phát hiện riêng.",
+  "technicalDefinitionVi": "**Two-Axis RAG Evaluation**:\n1. **Retrieval Axis**: $\\text{Context Recall@K}$ (tỷ lệ đoạn chuẩn nằm trong Top-$K$), $\\text{MRR} = \\frac{1}{|Q|}\\sum_{q} \\frac{1}{\\text{rank}_1(q)}$.\n2. **Generation Axis**: $\\text{Faithfulness} = \\frac{\\text{supported claims}}{\\text{total claims}}$ (tỷ lệ số mệnh đề được ngữ cảnh chứng minh trên tổng số mệnh đề trong câu trả lời), $\\text{Citation Precision}$, và $\\text{Refusal Accuracy}$ trên tập câu hỏi không đủ dữ kiện.",
+  "stepByStepExplanationMarkdownVi": "### 1. Ma trận chẩn đoán 2 trục Retrieval vs Faithfulness\n\n| Retrieval Recall | Answer Faithfulness | Chẩn đoán nguyên nhân gốc | Hướng sửa đúng |\n|---|---|---|---|\n| **Thấp** | Thấp | Bộ tìm kiếm không tìm ra đoạn chứa đáp án | Sửa chunking, bật Hybrid BM25+Dense, thêm Reranker |\n| **Cao** | **Thấp** | Tìm đúng đoạn rồi nhưng LLM vẫn bịa/nói ngược | Siết System Prompt, hạ `temperature=0`, thêm citation verifier |\n| **Thấp** | Cao (nhưng đáp án trùng khớp) | LLM đang dùng trí nhớ pre-train (ảo giác tích cực giả tạo — nguy hiểm khi dữ liệu nội bộ thay đổi!) | Bắt buộc kiểm tra `Retrieval Recall` độc lập |\n| **Cao** | **Cao** | Hệ thống RAG khỏe mạnh, đáng tin cậy | Đo thêm `Refusal Accuracy` trên câu hỏi bẫy |\n\n### 2. Luôn chạy Baseline 'Retrieval-Only' trước\n\nTrước khi nối LLM sinh câu trả lời, phải đo trước xem bản thân bộ truy xuất đạt `Recall@5` và `MRR` bao nhiêu — đúng theo nguyên tắc kỹ thuật có kiểm soát!",
+  "workedExampleMarkdownVi": "Cho câu trả lời gồm 3 mệnh đề:\n- Mệnh đề 1: `'RTX 4060 có 8GB VRAM [doc1#c0]'` -> Có trong `doc1#c0` (**Supported**).\n- Mệnh đề 2: `'Hỗ trợ mixed precision fp16 [doc1#c0]'` -> Có trong `doc1#c0` (**Supported**).\n- Mệnh đề 3: `'Giá bán tại Việt Nam là 20 triệu [doc1#c0]'` -> Không hề có trong `doc1#c0` (**Unsupported / Hallucinated**!).\nVậy $\\text{Faithfulness} = 2 / 3 = 0.6667$, dù `Retrieval Recall@5 = 1.0`!",
+  "runnableCodeExample": {
+    "titleVi": "Đánh giá tách biệt Retrieval MRR/Recall và Answer Faithfulness + Refusal Accuracy (Python thuần)",
+    "language": "python",
+    "code": "def evaluate_rag_suite(cases: list[dict]) -> dict[str, float]:\n    recalls, mrrs, faiths = [], [], []\n    unanswerable_total, unanswerable_refused = 0, 0\n    for c in cases:\n        if c['answerable']:\n            gt = c['gold_chunk']\n            preds = c['retrieved_chunks']\n            recalls.append(1.0 if gt in preds else 0.0)\n            mrrs.append(1.0 / (preds.index(gt) + 1) if gt in preds else 0.0)\n            claims = c['claims_supported']\n            faiths.append(sum(claims) / len(claims) if claims else 0.0)\n        else:\n            unanswerable_total += 1\n            if c['system_refused']:\n                unanswerable_refused += 1\n    return {\n        'retrieval_recall': round(sum(recalls) / len(recalls), 4),\n        'mrr': round(sum(mrrs) / len(mrrs), 4),\n        'faithfulness': round(sum(faiths) / len(faiths), 4),\n        'refusal_acc': round(unanswerable_refused / max(unanswerable_total, 1), 4),\n    }\n\ntest_cases = [\n    {'answerable': True, 'gold_chunk': 'd1#c0', 'retrieved_chunks': ['d2#c1', 'd1#c0'], 'claims_supported': [True, True, False]},\n    {'answerable': True, 'gold_chunk': 'd3#c2', 'retrieved_chunks': ['d3#c2', 'd4#c0'], 'claims_supported': [True, True]},\n    {'answerable': False, 'system_refused': True},\n    {'answerable': False, 'system_refused': False},\n]\nprint(evaluate_rag_suite(test_cases))",
+    "lineExplanationsVi": [
+      "Dòng 8–9: Tính tách riêng `retrieval_recall` và `mrr` trên tập câu hỏi có đáp án.",
+      "Dòng 10–11: Tính `faithfulness` (tỷ lệ mệnh đề thực sự được context chứng minh).",
+      "Dòng 12–15: Đo riêng `refusal_acc` trên tập câu hỏi không có đáp án để kiểm tra chống bịa đặt."
+    ],
+    "expectedOutput": "{'retrieval_recall': 1.0, 'mrr': 0.75, 'faithfulness': 0.8333, 'refusal_acc': 0.5}"
+  },
+  "commonMisconceptionsVi": [
+    "Chỉ kiểm tra kết quả cuối cùng xem có giống đáp án chuẩn hay không — bỏ qua kiểm tra xem câu trả lời có thực sự bám vào đoạn văn truy xuất hay là LLM tự nhớ.",
+    "Không đưa câu hỏi không thể trả lời (unanswerable) vào bộ test đánh giá RAG."
+  ],
+  "commonErrorsVi": [
+    "Tính `MRR` khi chunk đúng xuất hiện ở vị trí đầu tiên là `1/0` (lỗi `ZeroDivisionError` nếu quên `+ 1`) hoặc cộng dồn nhiều chunk đúng thay vì chỉ lấy hạng đầu tiên (`rank_1`).",
+    "Để dữ liệu test lọt vào tập tài liệu mẫu ví dụ (few-shot prompt leakage)."
+  ],
+  "debuggingInstructionsVi": "Luôn xuất file JSON log chi tiết các ca fail chia làm 2 thư mục: `retrieval_failures.json` (tìm thiếu chunk chuẩn) và `faithfulness_failures.json` (tìm đúng chunk rồi nhưng LLM vẫn bịa).",
+  "guidedPracticeExerciseId": "ex-p08-05-mcq-rag-matrix",
+  "independentPracticeExerciseIds": [
+    "ex-p08-05-coldstart-mrr-faith"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p08-05-1",
+      "questionVi": "Trong bảng đánh giá RAG của bạn, `Retrieval Recall@5 = 0.92` nhưng `Answer Faithfulness = 0.55`. Bạn nên ưu tiên sửa khâu nào?",
+      "optionsVi": [
+        "Tăng tham số kích thước tách đoạn `chunk_size` lên ngưỡng 2000 tokens mỗi đoạn",
+        "Sửa khâu sinh: siết Grounded Prompt, giảm temperature và hậu kiểm trích dẫn",
+        "Thay thế hoàn toàn chỉ mục chính xác `IndexFlatIP` sang chỉ mục nén `IVF-PQ`",
+        "Nạp thêm hàng chục nghìn vector tài liệu phụ vào bên trong chỉ mục FAISS cũ"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Retrieval Recall đã đạt 92% chứng tỏ ngữ cảnh đã được đưa vào prompt; lỗi nằm ở việc mô hình sinh vẫn tự suy diễn ngoài ngữ cảnh."
+    }
+  ],
+  "masteryGateRuleVi": "Chẩn đoán đúng lỗi từ ma trận 2 trục (L1) và viết hàm chấm điểm MRR + Faithfulness + Refusal Accuracy (L5).",
+  "vocabularyKeys": [
+    "term-p08-hallucination",
+    "term-p08-grounded-citation",
+    "term-p07-recall-at-k"
+  ],
+  "sourceIds": [
+    "src-vs-sbert",
+    "src-tfm-hf-learn"
+  ],
+  "recommendedReviewActivityVi": "Tóm tắt bằng 3 câu tiếng Việt sự khác nhau giữa `Context Recall@K` và `Answer Faithfulness`."
+}

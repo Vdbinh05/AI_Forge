@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p06-03",
+  "phaseId": "phase-06",
+  "moduleId": "mod-p06-cv-conv",
+  "titleVi": "Phép tích chập 2D (Convolution), Kernel, Padding & Stride",
+  "titleEn": "2D Convolution, Padding & Stride from Scratch",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-cv-cnn-transfer"
+  ],
+  "prerequisites": [
+    "lesson-p06-01"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu bản chất phép tích chập 2D (**2D Convolution**): trượt kernel dùng chung trọng số qua ảnh để phát hiện cạnh/đặc trưng cục bộ.",
+    "Tính chính xác kích thước đầu ra theo công thức $H_{\\text{out}} = \\lfloor \\frac{H + 2P - K}{S} \\rfloor + 1$ và $W_{\\text{out}}$.",
+    "Cài đặt phép tích chập 2D cơ bản bằng NumPy và đối chiếu phép tính tay trên ảnh $4\\times 4$ với kernel $3\\times 3$."
+  ],
+  "whyItMattersVi": "Tích chập 2D là viên gạch cốt lõi giúp CNN xử lý ảnh độ phân giải lớn mà không bị bùng nổ số tham số như MLP (dùng chung trọng số kernel $3\\times 3$ trên mọi vị trí). Tính nhẩm sai `H_out` làm lệch ngay kích thước khi nối vào tầng `Linear`.",
+  "careerRelevanceVi": "Mọi phỏng vấn CV (FPT AI, NVIDIA, Qualcomm) đều có câu tính kích thước đầu ra sau `Conv2d` và câu hỏi về ưu điểm parameter sharing / translation equivariance của Conv vs MLP.",
+  "quickRecallVi": "Ở Phase 3 (`lesson-p03-03`), bạn đã học tích vô hướng $\\mathbf{a}\\cdot\\mathbf{b}$. Tích chập tại một vị trí chỉ là tích vô hướng giữa mảnh ảnh $K\\times K$ và ma trận kernel $K\\times K$!",
+  "everydayAnalogyVi": "Phép tích chập giống việc cầm một khung kính lúp nhỏ $3\\times 3$ có dán mẫu 'cạnh đứng', trượt từng ô từ trái qua phải, từ trên xuống dưới toàn bức ảnh để chấm điểm xem chỗ nào giống cạnh đứng nhất.",
+  "technicalDefinitionVi": "**2D Convolution (Cross-correlation in DL)**:\nCho ảnh 1 kênh kích thước $H \\times W$, kernel $K \\times K$, padding $P$, stride $S$:\n$$H_{\\text{out}} = \\left\\lfloor \\frac{H + 2P - K}{S} \\right\\rfloor + 1, \\quad W_{\\text{out}} = \\left\\lfloor \\frac{W + 2P - K}{S} \\right\\rfloor + 1$$\nVới $C_{\\text{in}}$ kênh vào và $C_{\\text{out}}$ bộ lọc (filters), mỗi bộ lọc có kích thước $(C_{\\text{in}}, K, K)$, nên tổng số trọng số (không tính bias) là $C_{\\text{out}} \\cdot C_{\\text{in}} \\cdot K^2$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Công thức hình học cần thuộc lòng\n- **Không đệm ($P=0, S=1$)**: ảnh $4\\times 4$ qua kernel $3\\times 3$ thu nhỏ thành $(4 - 3)/1 + 1 = 2\\times 2$.\n- **Same Padding ($K=3, P=1, S=1$)**: $(H + 2(1) - 3)/1 + 1 = H$ (giữ nguyên kích thước không gian!).\n- **Stride $S=2$ ($H=32, K=3, P=1$)**: $\\lfloor (32 + 2 - 3)/2 \\rfloor + 1 = \\lfloor 31/2 \\rfloor + 1 = 15 + 1 = 16$ (giảm một nửa kích thước!).\n\n### 2. Tại sao dùng `Conv2d(3, 16, kernel_size=3)` trên ảnh $224\\times 224$ chỉ tốn rất ít tham số?\nChỉ có $16 \\times 3 \\times 3 \\times 3 + 16 = 448$ tham số, bất kể ảnh to $224\\times 224$ hay $1024\\times 1024$!",
+  "workedExampleMarkdownVi": "Tính tích chập không padding ($P=0, S=1$) của ảnh $3\\times 3$ với kernel $2\\times 2$:\n$$I = \\begin{bmatrix} 1 & 2 & 0 \\\\ 0 & 1 & 3 \\\\ 2 & 1 & 1 \\end{bmatrix}, \\quad K = \\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix}$$\nKích thước ra: $(3 - 2)/1 + 1 = 2\\times 2$.\n- Góc trên-trái `(0, 0)`: $1(1) + 2(0) + 0(0) + 1(-1) = 0$.\n- Góc trên-phải `(0, 1)`: $2(1) + 0(0) + 1(0) + 3(-1) = -1$.\n- Góc dưới-trái `(1, 0)`: $0(1) + 1(0) + 2(0) + 1(-1) = -1$.\n- Góc dưới-phải `(1, 1)`: $1(1) + 3(0) + 1(0) + 1(-1) = 0$.",
+  "runnableCodeExample": {
+    "titleVi": "Cài đặt Conv2D 1 kênh từ đầu bằng NumPy & kiểm tra kích thước",
+    "language": "python",
+    "code": "import numpy as np\n\ndef conv2d_single(img: np.ndarray, kernel: np.ndarray, padding: int = 0, stride: int = 1) -> np.ndarray:\n    H, W = img.shape\n    K, _ = kernel.shape\n    padded = np.pad(img, padding, mode='constant')\n    H_out = (H + 2 * padding - K) // stride + 1\n    W_out = (W + 2 * padding - K) // stride + 1\n    out = np.zeros((H_out, W_out), dtype=float)\n    for i in range(H_out):\n        for j in range(W_out):\n            patch = padded[i * stride : i * stride + K, j * stride : j * stride + K]\n            out[i, j] = np.sum(patch * kernel)\n    return out\n\nimg = np.array([[1., 2., 0.], [0., 1., 3.], [2., 1., 1.]])\nker = np.array([[1., 0.], [0., -1.]])\nres = conv2d_single(img, ker, padding=0, stride=1)\nprint('Output shape:', res.shape)\nprint(res)",
+    "lineExplanationsVi": [
+      "Dòng 6–8: Đệm viền 0 với `np.pad` và tính chính xác `H_out, W_out` bằng chia nguyên `//`.",
+      "Dòng 10–13: Cắt từng mảnh `patch` theo bước nhảy `stride` và lấy tích vô hướng phần tử `np.sum(patch * kernel)`."
+    ],
+    "expectedOutput": "Output shape: (2, 2)\n[[ 0. -1.]\n [-1.  0.]]"
+  },
+  "commonMisconceptionsVi": [
+    "Nhầm công thức `H_out`: cộng `padding` thay vì `2 * padding` (vì đệm cả 2 phía trên/dưới hoặc trái/phải!).",
+    "Tưởng `Conv2d(C_in, C_out, K=3)` chỉ có `C_out * 9` tham số — thực ra mỗi bộ lọc trong `C_out` bộ lọc phải có độ sâu `C_in`, nên phải nhân thêm `C_in`."
+  ],
+  "commonErrorsVi": [
+    "Quên nhân `stride` ở chỉ số cắt lát `padded[i * stride : ...]` khiến chỉ hoạt động đúng khi `stride=1`.",
+    "Lệch kích thước ảnh chẵn/lẻ khi không kiểm tra phép chia lấy phần nguyên `//`."
+  ],
+  "debuggingInstructionsVi": "Luôn tự kiểm tra công thức `(H + 2*P - K) // S + 1` bằng tay trước, sau đó kiểm chứng trên một ảnh nhỏ `4x4` hoặc `5x5`.",
+  "guidedPracticeExerciseId": "ex-p06-03-numeric-shape",
+  "independentPracticeExerciseIds": [
+    "ex-p06-03-conv2d-pad"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p06-03-1",
+      "questionVi": "Ảnh kích thước $32 \\times 32$ đi qua `Conv2d(3, 16, kernel_size=3, padding=1, stride=2)`. Kích thước không gian đầu ra là bao nhiêu?",
+      "optionsVi": [
+        "$15 \\times 15$",
+        "$16 \\times 16$",
+        "$17 \\times 17$",
+        "$32 \\times 32$"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "$\\lfloor (32 + 2(1) - 3) / 2 \\rfloor + 1 = \\lfloor 31 / 2 \\rfloor + 1 = 15 + 1 = 16$."
+    }
+  ],
+  "masteryGateRuleVi": "Tính đúng kích thước đầu ra Conv2D (`ex-p06-03-numeric-shape`) và tự cài hàm `conv2d_single` có `padding` và `stride` (`ex-p06-03-conv2d-pad`).",
+  "vocabularyKeys": [
+    "term-convolution",
+    "term-p06-padding-stride"
+  ],
+  "sourceIds": [
+    "src-cv-stanford-cs231n",
+    "src-dl-d2l"
+  ],
+  "recommendedReviewActivityVi": "Mở `/labs/lab-09-convolution` để tự kéo chọn kernel phát hiện cạnh ngang/dọc và đổi Padding/Stride.",
+  "diagramMermaidOrSvgNote": "Ảnh HxW + viền Padding P -> Kernel KxK trượt bước Stride S -> Feature Map H_out x W_out."
+}

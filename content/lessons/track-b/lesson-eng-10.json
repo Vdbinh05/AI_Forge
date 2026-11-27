@@ -1,0 +1,77 @@
+{
+  "id": "lesson-eng-10",
+  "phaseId": "track-b",
+  "moduleId": "mod-track-b-english",
+  "titleVi": "English 10: Tài liệu Training Loops, Checkpoints & AMP",
+  "titleEn": "English 10: Checkpoints & AMP Documentation",
+  "estMinutes": 25,
+  "skillIds": [
+    "skill-eng-technical"
+  ],
+  "prerequisites": [
+    "lesson-eng-09"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Đọc hiểu tài liệu PyTorch về **Training Loops (`zero_grad`, `backward`, `step`)**, **`model.eval()` vs `torch.no_grad()`**, **`state_dict` Checkpointing**, và **AMP (`torch.amp.autocast`, `GradScaler`)**.",
+    "Hiểu rõ lý do trong tài liệu chính thức khuyến nghị lưu `model.state_dict()` thay vì `torch.save(model)` nguyên cả object.",
+    "Diễn giải chính xác ý nghĩa của các tham số `GradScaler` (`scale`, `unscale_`, `update`) và `map_location='cpu'` khi tải checkpoint."
+  ],
+  "whyItMattersVi": "Tài liệu PyTorch viết cực kỳ cẩn thận về sự khác nhau giữa `eval()` (đổi hành vi Dropout/BatchNorm) và `no_grad()` (tắt autograd), cũng như rủi ro bảo mật/tương thích của `weights_only=True` khi nạp checkpoint.",
+  "careerRelevanceVi": "Quy trình lưu/tải checkpoint và chạy AMP fp16 an toàn là bắt buộc cho Portfolio Project 1 (Phase 6) và mọi kịch bản RTX 4060 8GB.",
+  "quickRecallVi": "Ở `lesson-p05-07` và `lesson-p05-08`, ta đã chạy Training Loop với AMP và Checkpointing.",
+  "everydayAnalogyVi": "Lưu `state_dict()` giống như chỉ lưu **bộ tham số đo đạc đã học** (dễ mang sang máy mới, an toàn), còn lưu nguyên object `torch.save(model)` giống như đóng băng cả bộ khung mã nguồn cũ — chỉ cần đổi tên thư mục code là file checkpoint cũ không mở được nữa!",
+  "technicalDefinitionVi": "**PyTorch Training & Serialization Docs**:\n- `optimizer.zero_grad(set_to_none=True)`: Xóa gradient tích lũy (đặt `None` nhanh và tiết kiệm bộ nhớ hơn gán `0`).\n- `model.eval()` vs `torch.no_grad()`: Độc lập và **bổ sung cho nhau** (phải dùng cả hai khi đánh giá!).\n- `torch.save(model.state_dict(), path)` + `torch.load(path, map_location=device, weights_only=True)`: Chuẩn bảo mật và tính di động khi tải lại trọng số (tránh thực thi mã pickle độc hại).",
+  "stepByStepExplanationMarkdownVi": "### 1. Giải mã 4 cụm cảnh báo quan trọng trong PyTorch Docs\n\n1. **`Gradients accumulate by default`**: PyTorch cộng dồn gradient mỗi lần `.backward()` — quên `optimizer.zero_grad()` sẽ làm gradient sai cộng dồn (trừ khi cố tình làm Gradient Accumulation!).\n2. **`eval() does not turn off autograd`**: Chuyển `model.eval()` chỉ đổi Dropout/BatchNorm; vẫn phải bọc `with torch.no_grad():` để không tốn RAM đồ thị.\n3. **`GradScaler` prevents fp16 underflow**: Khi dùng `fp16`, các gradient cực nhỏ ($< 6 \\times 10^{-5}$) bị làm tròn thành `0` (`underflow`); `GradScaler` phóng đại loss trước `backward()`, rồi thu nhỏ gradient (`unscale_`) trước `optimizer.step()`.\n4. **`weights_only=True`**: Ngăn tấn công thực thi mã tùy ý (arbitrary code execution) ẩn trong tệp `.pt` pickle không rõ nguồn gốc!",
+  "workedExampleMarkdownVi": "Đọc đoạn PyTorch docs:\n*'If you are loading a checkpoint saved on a GPU onto a CPU-only machine, pass `map_location=torch.device(\"cpu\")` to `torch.load`.'*\n-> Nếu quên `map_location`, máy không có GPU sẽ ném lỗi `Attempting to deserialize object on a CUDA device but torch.cuda.is_available() is False`.",
+  "runnableCodeExample": {
+    "titleVi": "Kiểm tra Checklist hợp đồng Training Loop & Checkpoint Serialization (Python thuần)",
+    "language": "python",
+    "code": "def check_training_loop_contract(steps: list[str], eval_uses_no_grad: bool, save_mode: str, weights_only: bool) -> list[str]:\n    issues = []\n    try:\n        idx_zero = steps.index('zero_grad')\n        idx_back = steps.index('backward')\n        idx_step = steps.index('step')\n        if not (idx_zero < idx_back < idx_step):\n            issues.append('Sai thứ tự vòng lặp: phải là zero_grad -> backward -> step')\n    except ValueError as exc:\n        issues.append(f'Thiếu bước bắt buộc trong training loop: {exc}')\n    if not eval_uses_no_grad:\n        issues.append('Đánh giá thiếu torch.no_grad() (vẫn cấp phát đồ thị autograd gây tốn VRAM)')\n    if save_mode != 'state_dict':\n        issues.append('Khuyến nghị lưu model.state_dict() thay vì lưu nguyên object model')\n    if not weights_only:\n        issues.append('Cảnh báo bảo mật: nên nạp checkpoint với weights_only=True')\n    return issues\n\nprint('Bad loop:', check_training_loop_contract(['backward', 'step', 'zero_grad'], False, 'full_model', False))\nprint('Good loop:', check_training_loop_contract(['zero_grad', 'backward', 'step'], True, 'state_dict', True))",
+    "lineExplanationsVi": [
+      "Dòng 4–10: Xác minh thứ tự chuẩn `zero_grad -> backward -> step`.",
+      "Dòng 11–16: Kiểm tra đủ 3 thực hành tốt từ tài liệu PyTorch: `no_grad`, `state_dict`, và `weights_only=True`."
+    ],
+    "expectedOutput": "Bad loop: ['Sai thứ tự vòng lặp: phải là zero_grad -> backward -> step', 'Đánh giá thiếu torch.no_grad() (vẫn cấp phát đồ thị autograd gây tốn VRAM)', 'Khuyến nghị lưu model.state_dict() thay vì lưu nguyên object model', 'Cảnh báo bảo mật: nên nạp checkpoint với weights_only=True']\nGood loop: []"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng gọi `model.eval()` là đã tự động tắt lưu đồ thị tính toán gradient (sai — chỉ `torch.no_grad()` hoặc `torch.inference_mode()` mới tắt autograd!).",
+    "Tưởng lưu nguyên `torch.save(model, 'm.pt')` tốt hơn `state_dict()` vì ngắn hơn."
+  ],
+  "commonErrorsVi": [
+    "Tải tệp checkpoint `.pt` trên mạng với `weights_only=False` tiềm ẩn rủi ro bảo mật pickle.",
+    "Quên gọi `model.train()` quay lại sau khi kết thúc vòng `validate()`, khiến Dropout và BatchNorm bị đóng băng trong các epoch train kế tiếp!"
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm tra 2 dòng đầu hai hàm `train_one_epoch` (`model.train()`) và `evaluate` (`model.eval()` + `@torch.no_grad()`), và dùng `weights_only=True` khi tải trọng số.",
+  "guidedPracticeExerciseId": "ex-eng-10-mcq-eval-nograd",
+  "independentPracticeExerciseIds": [
+    "ex-eng-10-debug-loop",
+    "ex-eng-10-coldstart-ckpt-audit"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-eng-10-1",
+      "questionVi": "Cảnh báo trong PyTorch Docs: *'`model.eval()` is not equivalent to `torch.no_grad()`'* nhắc nhở điều gì?",
+      "optionsVi": [
+        "Gọi `model.eval()` sẽ tự động xóa sạch toàn bộ trọng số huấn luyện hiện có trong mô hình",
+        "Hai cơ chế này hoàn toàn giống hệt nhau về cả tác dụng lẫn bộ nhớ trên đồ thị Autograd",
+        "Ngữ cảnh `torch.no_grad()` khiến tỷ lệ ngẫu nhiên của các lớp Dropout tự động bật cao hơn",
+        "`model.eval()` đổi chế độ Dropout/BatchNorm; vẫn cần `torch.no_grad()` để tắt đồ thị gradient"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Cả hai có tác dụng tách biệt: `eval()` chỉnh hành vi layer; `no_grad()` tắt engine autograd để tiết kiệm VRAM."
+    }
+  ],
+  "masteryGateRuleVi": "Phân biệt chuẩn `eval()` vs `no_grad()` / `state_dict` (L1) và viết hàm kiểm tra hợp đồng checkpoint (L5).",
+  "vocabularyKeys": [
+    "term-eng-api-signature",
+    "term-p11-reproducibility"
+  ],
+  "sourceIds": [
+    "src-dl-pytorch-tutorials",
+    "src-eng-google-tech-writing"
+  ],
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 10 (`reading-w10`) trên `/english` về `GradScaler`, AMP và bảo mật checkpoint."
+}

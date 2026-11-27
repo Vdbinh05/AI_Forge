@@ -1,0 +1,67 @@
+{
+  "id": "lesson-p01-06",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-collections-funcs",
+  "titleVi": "List vs C++ std::vector, Aliasing & Shallow/Deep Copy",
+  "titleEn": "Lists, Aliasing & Copying",
+  "estMinutes": 45,
+  "skillIds": ["skill-py-structures"],
+  "prerequisites": ["lesson-p01-04"],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "So sánh `list` Python với `std::vector` C++ về tính động kiểu, cấp phát và các thao tác `append`/`pop`/`insert`.",
+    "Phân biệt 3 mức độ: gán tham chiếu (`b = a`), sao chép nông (`a.copy()` / `a[:]`), và sao chép sâu (`copy.deepcopy(a)`).",
+    "Nhận diện và loại bỏ lỗi chia sẻ hàng khi khởi tạo ma trận 2D bằng `[[0] * m] * n`.",
+    "Nắm độ phức tạp Big-O của thao tác `list` (`append` $O(1)$ amortized, `pop(0)` / `insert(0)` $O(n)$)."
+  ],
+  "whyItMattersVi": "Lỗi `[[0] * 3] * 3` hoặc `b = a.copy()` trên danh sách lồng nhau (batch ảnh, ma trận trọng số, danh sách hyperparams) tạo bug sửa một chỗ hỏng cả bảng mà Python không hề báo lỗi runtime.",
+  "careerRelevanceVi": "Hầu hết bài kiểm tra DSA Python và debug pipeline dữ liệu tại FPT AI / NVIDIA đòi hỏi nắm chắc chi phí $O(n)$ của thao tác `list` và khác biệt shallow vs deep copy.",
+  "quickRecallVi": "Trong C++, `std::vector<std::vector<int>> b = a;` thực hiện sao chép sâu toàn bộ các vector con. Trong Python, `a.copy()` chỉ tạo list vỏ ngoài mới.",
+  "everydayAnalogyVi": "Shallow copy giống như photocopy mục lục của một cuốn hồ sơ: bạn có bìa mục lục mới, nhưng mọi trang tài liệu bên trong vẫn nằm chung ngăn tủ cũ. Deep copy mới là photocopy toàn bộ từng tờ bên trong.",
+  "technicalDefinitionVi": "**Shallow Copy vs Deep Copy**: `b = a.copy()` (hoặc `a[:]`) tạo đối tượng `list` cấp 1 mới nhưng giữ nguyên tham chiếu tới các đối tượng lồng bên trong. `copy.deepcopy(a)` duyệt đệ quy và tạo bản sao độc lập ở mọi cấp độ sâu.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bẫy ma trận 2D `[[0] * 3] * 2`\n\nBiểu thức `grid = [[0] * 3] * 2` nhân bản **cùng một tham chiếu hàng** `2` lần! Khi gán `grid[0][1] = 9`, hàng `grid[1][1]` cũng biến thành `9`!\nCách viết đúng luôn là List Comprehension: `grid = [[0] * 3 for _ in range(2)]`.\n\n### 2. Độ phức tạp thao tác `list`\n\n- `xs.append(v)` / `xs.pop()`: $O(1)$ trung bình.\n- `xs.insert(0, v)` / `xs.pop(0)`: $O(n)$ vì phải dời toàn bộ phần tử sau.\n- `x in xs`: $O(n)$ tuyến tính (khác `set` $O(1)$).",
+  "workedExampleMarkdownVi": "Xét `nested = [[1, 2], [3, 4]]`:\n1. `shallow = nested.copy()`: `shallow is nested` là `False`, nhưng `shallow[0] is nested[0]` là **`True`**.\n2. Nếu sửa `shallow[0].append(99)`, `nested[0]` cũng thành `[1, 2, 99]`.\n3. Với `deep = copy.deepcopy(nested)`, `deep[0] is nested[0]` là **`False`**, sửa `deep` hoàn toàn an toàn cho `nested`.",
+  "runnableCodeExample": {
+    "titleVi": "Kiểm chứng Shallow vs Deep Copy và lỗi ma trận 2D",
+    "language": "python",
+    "code": "import copy\n\nbad_grid = [[0] * 3] * 2\nbad_grid[0][0] = 7\nprint(\"Lỗi [[0]*3]*2 ->\", bad_grid)\n\ngood_grid = [[0] * 3 for _ in range(2)]\ngood_grid[0][0] = 7\nprint(\"Đúng comprehension ->\", good_grid)\n\nnested = [[1, 2], [3, 4]]\nshallow = nested.copy()\ndeep = copy.deepcopy(nested)\nshallow[0].append(99)\nprint(\"Sau khi sửa shallow -> nested:\", nested, \"| deep:\", deep)",
+    "lineExplanationsVi": [
+      "Dòng 3–5: Hai hàng của `bad_grid` cùng trỏ một object list nên cùng đổi thành `7`.",
+      "Dòng 7–9: `[... for _ in range(2)]` tạo 2 object hàng độc lập.",
+      "Dòng 11–15: `shallow[0]` dùng chung với `nested[0]`, còn `deep` tách biệt hoàn toàn."
+    ],
+    "expectedOutput": "Lỗi [[0]*3]*2 -> [[7, 0, 0], [7, 0, 0]]\nĐúng comprehension -> [[7, 0, 0], [0, 0, 0]]\nSau khi sửa shallow -> nested: [[1, 2, 99], [3, 4]] | deep: [[1, 2], [3, 4]]"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng `.copy()` hoặc `[:]` sẽ sao chép an toàn cả cấu trúc `list[list]` hay `list[dict]`.",
+    "Khởi tạo mảng DP 2D bằng `[[0] * cols] * rows` như thói quen mảng tĩnh C++."
+  ],
+  "commonErrorsVi": [
+    "Biến đổi ngoài ý muốn toàn bộ các hàng của ma trận DP hoặc danh sách batch đầu vào.",
+    "Dùng `list.pop(0)` trong BFS trên đồ thị lớn gây $O(V^2)$ (phải dùng `collections.deque`)."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra `print(id(grid[0]), id(grid[1]))` hoặc `a[0] is b[0]` ngay khi thấy giá trị bị nhân bản kỳ lạ giữa các hàng.",
+  "guidedPracticeExerciseId": "ex-p01-06-predict-copy",
+  "independentPracticeExerciseIds": ["ex-p01-06-matrix-deepcopy"],
+  "quizChecks": [
+    {
+      "id": "qc-p01-06-1",
+      "questionVi": "Đoạn `g = [[0] * 2] * 3; g[1][0] = 5` làm giá trị `g[0][0]` bằng bao nhiêu?",
+      "optionsVi": [
+        "`5`",
+        "`0`",
+        "Lỗi `IndexError`",
+        "`None`"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Cả 3 hàng trong `[[0] * 2] * 3` đều tham chiếu chung một list nên `g[0][0]` cũng thành `5`."
+    }
+  ],
+  "masteryGateRuleVi": "Vượt qua bài dự đoán `ex-p01-06-predict-copy` và bài sửa ma trận/deepcopy `ex-p01-06-matrix-deepcopy`.",
+  "vocabularyKeys": ["term-aliasing", "term-p01-deepcopy"],
+  "sourceIds": ["src-py-official-tutorial", "src-py-exercism"],
+  "recommendedReviewActivityVi": "Tự giải thích trên 2 dòng vì sao `[ [0]*m ] * n` nguy hiểm còn `[[0]*m for _ in range(n)]` an toàn.",
+  "diagramMermaidOrSvgNote": "Heap references for shallow vs deep copy of nested lists."
+}

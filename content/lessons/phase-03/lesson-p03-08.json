@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p03-08",
+  "phaseId": "phase-03",
+  "moduleId": "mod-p03-prob-calc",
+  "titleVi": "Tối ưu hóa & Gradient Descent bằng NumPy",
+  "titleEn": "Optimization & Gradient Descent",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-math-calculus-opt"
+  ],
+  "prerequisites": [
+    "lesson-p03-07"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Cài đặt đúng vòng lặp cập nhật Gradient Descent $\\theta \\leftarrow \\theta - \\eta \\nabla L(\\theta)$ bằng NumPy.",
+    "Phân tích 3 chế độ tốc độ học $\\eta$ (Learning Rate): quá nhỏ (chậm), vừa đủ (hội tụ mượt) và quá lớn (**dao động / phân kỳ**).",
+    "Phát hiện sớm dấu hiệu phân kỳ (`loss` tăng vọt hoặc thành `inf`/`NaN`) và chỉnh $\\eta$ an toàn."
+  ],
+  "whyItMattersVi": "Trong thực tế huấn luyện mạng nơ-ron, 70% ca 'loss vọt lên `NaN` sau 3 bước' đến từ learning rate quá lớn (hoặc thiếu chuẩn hóa đầu vào làm độ cong hàm loss quá gắt).",
+  "careerRelevanceVi": "Điều chỉnh learning rate, theo dõi đường cong hội tụ và phát hiện divergence là kỹ năng vận hành thực nghiệm cốt lõi của mọi kỹ sư ML/DL.",
+  "quickRecallVi": "Gradient $\\nabla L$ chỉ hướng đi lên dốc; nhân với tốc độ học dương $\\eta > 0$ rồi trừ đi (`w -= lr * grad`) tương ứng một bước xuống thung lũng.",
+  "everydayAnalogyVi": "Đi xuống đáy một cái bát trong bóng tối: bước chân $\\eta$ quá nhỏ thì mất cả ngày mới tới đáy; bước chân quá dài khiến bạn nhảy vọt hẳn sang thành bát đối diện ở vị trí còn cao hơn lúc đầu và bay luôn ra ngoài (phân kỳ!).",
+  "technicalDefinitionVi": "**Gradient Descent & Learning Rate Stability**:\nQuy tắc cập nhật lặp:\n$$\\theta_{t+1} = \\theta_t - \\eta \\nabla_\\theta L(\\theta_t)$$\nXét hàm lồi bậc hai $L(w) = w^2$ ($\\nabla L = 2w$), khi đó $w_{t+1} = (1 - 2\\eta)w_t$:\n- Nếu $0 < \\eta < 0.5$: hội tụ đơn điệu về $0$.\n- Nếu $0.5 < \\eta < 1.0$: dao động đổi dấu nhưng biên độ giảm dần về $0$.\n- Nếu $\\eta > 1.0$: $|1 - 2\\eta| > 1$, trị tuyệt đối $w_t$ tăng theo cấp số nhân $\\to \\infty$ (**Divergence**).",
+  "stepByStepExplanationMarkdownVi": "### 1. Theo dõi 3 chế độ Learning Rate trên $L(w) = w^2$\n- **Quá nhỏ ($\\eta = 0.01$)**: $|1 - 0.02| = 0.98$, mỗi bước giảm rất ít.\n- **Hợp lý ($\\eta = 0.20$)**: $1 - 0.4 = 0.6$, hội tụ nhanh và êm.\n- **Quá lớn ($\\eta = 1.10$)**: $1 - 2.2 = -1.2$, cứ mỗi bước $|w|$ lại nhân lên $1.2$ lần và **phân kỳ**!\n\n### 2. Lưu ý thực hành\nLuôn kiểm tra `if not np.isfinite(loss): break` trong vòng lặp tối ưu và giảm $\\eta$ xuống $2\\times$–$10\\times$ ngay khi thấy loss tăng liên tiếp.",
+  "workedExampleMarkdownVi": "Xuất phát từ $w_0 = 4.0$ trên $L(w) = w^2$ ($\\nabla L = 2w$):\n- Với $\\eta = 0.25$: $w_1 = 4 - 0.25(8) = 2.0$, $w_2 = 2 - 0.25(4) = 1.0$ (loss giảm từ $16 \\to 4 \\to 1$).\n- Với $\\eta = 1.20$: $w_1 = 4 - 1.2(8) = -5.6$, $w_2 = -5.6 - 1.2(-11.2) = +7.84$ (loss tăng từ $16 \\to 31.36 \\to 61.47$: **phân kỳ!**).",
+  "runnableCodeExample": {
+    "titleVi": "So sánh 3 chế độ Learning Rate & Phát hiện phân kỳ (Divergence)",
+    "language": "python",
+    "code": "import numpy as np\n\ndef run_gd(lr: float, steps: int = 5, w0: float = 4.0):\n    w = w0\n    history = []\n    for _ in range(steps):\n        grad = 2.0 * w\n        w = w - lr * grad\n        history.append(round(w ** 2, 4))\n    return history\n\nfor lr in [0.01, 0.25, 1.2]:\n    print(f'lr={lr:<4} -> losses:', run_gd(lr))",
+    "lineExplanationsVi": [
+      "Dòng 3–10: Thực hiện 5 bước Gradient Descent trên $L(w) = w^2$ và ghi lại loss từng bước.",
+      "Dòng 12–13: Chạy 3 tốc độ học để thấy rõ hội tụ chậm (`0.01`), hội tụ nhanh (`0.25`) và phân kỳ tăng vọt (`1.2`)."
+    ],
+    "expectedOutput": "lr=0.01 -> losses: [15.3664, 14.7579, 14.1735, 13.6122, 13.0732]\nlr=0.25 -> losses: [4.0, 1.0, 0.25, 0.0625, 0.0156]\nlr=1.2  -> losses: [31.36, 61.4656, 120.4726, 236.1262, 462.8074]"
+  },
+  "commonMisconceptionsVi": [
+    "Cộng `+ lr * grad` thay vì trừ `- lr * grad`, vô tình biến Gradient Descent thành Gradient Ascent (leo lên đỉnh loss).",
+    "Nghĩ rằng learning rate càng lớn thì luôn học càng nhanh — vượt ngưỡng ổn định sẽ gây dao động và phân kỳ thành `NaN`."
+  ],
+  "commonErrorsVi": [
+    "Quên cập nhật biến hoặc cập nhật bằng gradient cũ của bước trước.",
+    "Không kiểm tra `np.isfinite` khiến vòng lặp chạy tiếp trên `inf`/`nan`."
+  ],
+  "debuggingInstructionsVi": "Khi loss tăng vọt sau vài vòng lặp đầu, in 5 bước đầu của `(step, w, grad, loss)` và thử giảm `lr` xuống 10 lần để kiểm tra xem biểu thức dấu `- lr * grad` có đúng chưa.",
+  "guidedPracticeExerciseId": "ex-p03-08-predict-divergence",
+  "independentPracticeExerciseIds": [
+    "ex-p03-08-debug-gd-sign"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p03-08-1",
+      "questionVi": "Cho $L(w) = w^2$, $w_0 = 2$ và $\\eta = 1.5$. Sau 1 bước Gradient Descent ($w_1 = w_0 - \\eta \\cdot 2w_0$), giá trị $w_1$ và hiện tượng xảy ra là gì?",
+      "optionsVi": [
+        "$w_1 = -4$, dao động biên độ tăng (phân kỳ)",
+        "$w_1 = 1$, hội tụ đơn điệu về nghiệm tối ưu $w^* = 0$",
+        "$w_1 = 0$, dừng chính xác ngay tại đáy sau 1 bước",
+        "$w_1 = 8$, bước nhảy cùng chiều đạo hàm làm tăng loss"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "$w_1 = 2 - 1.5(4) = -4$; $|w_1| = 4 > |w_0| = 2$, loss tăng từ 4 lên 16 (phân kỳ)."
+    }
+  ],
+  "masteryGateRuleVi": "Dự đoán đúng bước phân kỳ (`ex-p03-08-predict-divergence`) và sửa lỗi dấu/divergence trong hàm GD (`ex-p03-08-debug-gd-sign`).",
+  "vocabularyKeys": [
+    "term-gradient-descent",
+    "term-p03-learning-rate"
+  ],
+  "sourceIds": [
+    "src-math-mml-book",
+    "src-math-3blue1brown"
+  ],
+  "recommendedReviewActivityVi": "Tự thử các giá trị `lr` quanh ngưỡng `0.5` và `1.0` trong `run_gd` trên `/playground` để thấy ranh giới dao động và phân kỳ.",
+  "diagramMermaidOrSvgNote": "Parabol $L(w)=w^2$ với 3 quỹ đạo bước nhảy: bò chậm (trái), rơi mượt xuống đáy (giữa), nhảy zíc-zắc vọt ra ngoài (phải)."
+}

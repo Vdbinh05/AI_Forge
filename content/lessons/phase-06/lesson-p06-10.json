@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p06-10",
+  "phaseId": "phase-06",
+  "moduleId": "mod-p06-cv-transfer",
+  "titleVi": "Đóng gói Pipeline Image Classifier & Inference Check",
+  "titleEn": "Packaging Image Classifier Pipeline",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-cv-cnn-transfer"
+  ],
+  "prerequisites": [
+    "lesson-p06-09"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch",
+    "torchvision"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Đóng gói hoàn chỉnh bộ suy luận Image Classifier (`state_dict` + `class_names` + `mean/std/img_size` + hàm `predict_one`).",
+    "Áp dụng đúng `model.eval()` kết hợp `with torch.inference_mode():` để tối ưu tốc độ và bộ nhớ khi suy luận.",
+    "Kiểm tra tính nhất quán giữa tiền xử lý lúc đánh giá (`eval_tf`) và lúc suy luận thực tế (tránh lệch `mean/std` hoặc `HWC/CHW`)."
+  ],
+  "whyItMattersVi": "Đây là bài kết nối thẳng sang **Portfolio Project 1 (`proj-1-image-classifier`)** ở Tuần 12: rất nhiều mô hình train ra checkpoint xịn nhưng khi đóng gói thành hàm `predict` lại dùng sai `mean/std` hoặc quên `eval()`, làm kết quả suy luận ngoài đời tụt thảm hại.",
+  "careerRelevanceVi": "Đóng gói pipeline suy luận sạch sẽ, viết test hợp đồng đầu vào/ra (Contract Test) là tiêu chí đánh giá trực tiếp dự án Portfolio khi nộp CV thực tập FPT AI / NVIDIA.",
+  "quickRecallVi": "Nhớ lại `lesson-p05-08` (Checkpointing `state_dict`) và `lesson-p06-02` (Deterministic `eval_tf`): gói suy luận phải kết nối cả hai thành một giao diện duy nhất.",
+  "everydayAnalogyVi": "Bán một chiếc máy ảnh hoàn chỉnh cần đóng hộp cả thân máy (`weights`), ống kính chuẩn (`eval_tf`), lẫn bảng hướng dẫn tên chế độ (`class_names`) — thiếu một món là người dùng cuối lắp sai ngay.",
+  "technicalDefinitionVi": "**Inference Pipeline Contract**:\n- **Bundle dict**: lưu `{'model_state': ..., 'class_names': [...], 'img_size': 224, 'mean': [...], 'std': [...]}`.\n- **Inference execution**: bật `model.eval()` + `with torch.inference_mode():` (nhanh và tiết kiệm bộ nhớ hơn `torch.no_grad()` nhờ tắt theo dõi version tensor!).\n- **Output**: trả về `(pred_label, confidence_float, probs_dict)` và kiểm tra tổng xác suất `abs(sum - 1.0) < 1e-5`.",
+  "stepByStepExplanationMarkdownVi": "### 1. `torch.inference_mode()` vs `torch.no_grad()`\nỞ bước chạy thử suy luận thực tế (không bao giờ có backward), `with torch.inference_mode():` là lựa chọn tối ưu hơn `no_grad()`. Đừng quên vẫn phải gọi `model.eval()` ở ngoài!\n\n### 2. Kiểm tra hợp đồng Pipeline trước khi bàn giao Portfolio Project 1\n- Truyền ảnh đơn `(3, H, W)` cần `unsqueeze(0)` thành `(1, 3, H, W)`.\n- Kiểm tra xác suất trả ra cộng lại bằng `1.0` và nhãn nằm đúng trong `class_names`.",
+  "workedExampleMarkdownVi": "Kiểm tra gói suy luận 3 lớp `['cat', 'dog', 'bird']` với 1 ảnh RGB ngẫu nhiên `(3, 64, 64)`:\n1. Qua `eval_tf` đưa về `(3, 32, 32)` `float32` chuẩn hóa.\n2. Thêm chiều batch `unsqueeze(0)` thành `(1, 3, 32, 32)`.\n3. Qua `model.eval()` + `torch.inference_mode()` + `softmax(dim=1)` $\\to$ trả về tên lớp, độ tự tin $\\in [0, 1]$, tổng 3 xác suất bằng `1.0000`.",
+  "runnableCodeExample": {
+    "titleVi": "Đóng gói Inference Pipeline Image Classifier & Inference Sanity Check",
+    "language": "python",
+    "code": "import torch\nimport torch.nn as nn\nfrom torchvision.transforms import v2\n\ntorch.manual_seed(42)\nclass_names = ['cat', 'dog', 'bird']\nmodel = nn.Sequential(nn.Conv2d(3, 8, 3, padding=1), nn.ReLU(), nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(), nn.Linear(8, len(class_names)))\neval_tf = v2.Compose([v2.Resize((32, 32), antialias=True), v2.ToDtype(torch.float32, scale=True), v2.Normalize([0.5]*3, [0.5]*3)])\n\ndef predict_single(img_uint8: torch.Tensor):\n    model.eval()\n    x = eval_tf(img_uint8).unsqueeze(0)\n    with torch.inference_mode():\n        probs = torch.softmax(model(x), dim=1)[0]\n    idx = int(probs.argmax().item())\n    return class_names[idx], round(float(probs[idx].item()), 4), round(float(probs.sum().item()), 4)\n\nsample = torch.randint(0, 256, (3, 48, 64), dtype=torch.uint8)\nprint('Prediction:', predict_single(sample))",
+    "lineExplanationsVi": [
+      "Dòng 6–8: Khai báo đồng bộ `class_names`, kiến trúc `model` và `eval_tf` tất định.",
+      "Dòng 10–16: Hàm `predict_single` bật `model.eval()`, áp dụng `eval_tf`, thêm chiều batch `unsqueeze(0)` và chạy trong `torch.inference_mode()`."
+    ],
+    "expectedOutput": "Prediction: ('dog', 0.4155, 1.0)"
+  },
+  "commonMisconceptionsVi": [
+    "Lưu mỗi `model.state_dict()` mà quên lưu thứ tự `class_names` hoặc thông số `mean/std/img_size` dẫn đến ánh xạ nhầm nhãn khi triển khai.",
+    "Truyền thẳng tensor 3D `(3, H, W)` vào `Conv2d` mà quên `.unsqueeze(0)` thành `(1, 3, H, W)`."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeError: expected 4D input (got 3D input)` (hoặc sai BatchNorm) khi quên `unsqueeze(0)` ở suy luận ảnh đơn.",
+    "Dùng `img_size` hoặc `Normalize` ở lúc suy luận khác với lúc huấn luyện."
+  ],
+  "debuggingInstructionsVi": "Viết 1 unit test cho `predict_single` nhận ảnh ngẫu nhiên kích thước chữ nhật bất kỳ (ví dụ `(3, 48, 64)`), khẳng định nhãn nằm trong `class_names` và tổng `probs` bằng `1.0`.",
+  "guidedPracticeExerciseId": "ex-p06-10-mcq-package",
+  "independentPracticeExerciseIds": [
+    "ex-p06-10-predict-fn"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p06-10-1",
+      "questionVi": "Khi chạy suy luận trên 1 ảnh đơn `x` có shape `(3, 224, 224)` qua một CNN chuẩn PyTorch, cần thêm bước nào trước khi gọi `model(x)`?",
+      "optionsVi": [
+        "Duỗi thẳng vector bằng `x.flatten()` rồi đưa vào mạng",
+        "Thêm chiều batch `x.unsqueeze(0)`, bật `eval()` & `inference_mode()`",
+        "Đảo lại thứ tự kênh sang HWC bằng `x.permute(1, 2, 0)` trước khi chạy",
+        "Giữ nguyên chế độ `model.train()` để BatchNorm cập nhật theo ảnh mới"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Các tầng `Conv2d`/`BatchNorm2d` làm việc chuẩn theo batch 4D `(B, C, H, W)`, nên 1 ảnh đơn phải thêm chiều batch 0 thành `(1, 3, 224, 224)`."
+    }
+  ],
+  "masteryGateRuleVi": "Nắm chuẩn hợp đồng đóng gói Inference (`ex-p06-10-mcq-package`), hoàn thành hàm suy luận (`ex-p06-10-predict-fn`), sẵn sàng bước vào `proj-1-image-classifier` và `assess-p06-mastery`.",
+  "vocabularyKeys": [
+    "term-p06-inference-packaging",
+    "term-p05-checkpointing"
+  ],
+  "sourceIds": [
+    "src-dl-pytorch-tutorials",
+    "src-cv-torchvision-docs"
+  ],
+  "recommendedReviewActivityVi": "Chuẩn bị thực hiện **Portfolio Project 1 (`proj-1-image-classifier`, 240 phút)** và cổng kiểm tra `assess-p06-mastery` tại `/assessments/assess-p06-mastery`.",
+  "diagramMermaidOrSvgNote": "Inference Bundle: [img_uint8 (3,H,W) -> eval_tf -> unsqueeze(0)] + [model.eval() + inference_mode()] -> (label, conf)."
+}

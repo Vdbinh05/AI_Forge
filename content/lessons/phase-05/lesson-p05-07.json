@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p05-07",
+  "phaseId": "phase-05",
+  "moduleId": "mod-p05-dl-ops",
+  "titleVi": "Training Loop, eval/no_grad & Mixed Precision (AMP fp16)",
+  "titleEn": "Training Loops & Mixed Precision AMP",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-dl-pytorch"
+  ],
+  "prerequisites": [
+    "lesson-p05-05",
+    "lesson-p05-06"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Viết hoàn chỉnh vòng lặp Train (`model.train()`, `zero_grad`, `forward`, `loss`, `backward`, `step`) và Eval (`model.eval()`, `with torch.no_grad():`).",
+    "Giải thích được điều gì hỏng nếu quên `model.eval()` (BatchNorm/Dropout sai chế độ) hoặc quên `torch.no_grad()` (tràn VRAM khi đánh giá).",
+    "Áp dụng Mixed Precision **AMP `fp16`** (`torch.amp.autocast` + `GradScaler`) tối ưu cho RTX 4060 8GB VRAM mà vẫn chạy an toàn trên CPU."
+  ],
+  "whyItMattersVi": "Đây là trái tim kỹ thuật của mọi dự án PyTorch: viết thiếu `model.eval()` hoặc `torch.no_grad()` là hai lỗi thầm lặng phổ biến nhất làm sai số đánh giá dao động và làm nổ VRAM 8GB ngay ở vòng validation!",
+  "careerRelevanceVi": "Mọi bài tập đánh giá năng lực PyTorch ở FPT AI và NVIDIA đều kiểm tra khả năng viết tay Training/Evaluation loop sạch kèm AMP fp16.",
+  "quickRecallVi": "Nhớ lại `lesson-p05-01` (zero_grad & no_grad) và `lesson-p05-05` (optimizer.step). Bài này ghép tất cả thành quy trình công nghiệp hoàn chỉnh.",
+  "everydayAnalogyVi": "`model.train()` là lúc thi đấu tập (bật Dropout tập trung chống phụ thuộc, BatchNorm đo từng batch). `model.eval()` + `torch.no_grad()` là lúc chấm điểm thực tế: tắt mọi nhiễu tập luyện và cất máy quay ghi đồ thị để tiết kiệm tối đa bộ nhớ!",
+  "technicalDefinitionVi": "**Training Loop & AMP `fp16`**:\n- **Train step**: `model.train()` $\\to$ `opt.zero_grad(set_to_none=True)` $\\to$ `with torch.amp.autocast('cuda', enabled=use_amp): logits = model(x); loss = crit(logits, y)` $\\to$ `scaler.scale(loss).backward()` $\\to$ `scaler.step(opt)` $\\to$ `scaler.update()`.\n- **Eval step**: `model.eval()` VÀ `with torch.no_grad():` (khi `use_amp=False` trên CPU, `autocast` và `GradScaler` tự động chạy chế độ pass-through không lỗi).",
+  "stepByStepExplanationMarkdownVi": "### 1. Năm bước bất di bất dịch trong vòng Train với AMP\n1. `opt.zero_grad(set_to_none=True)` (tiết kiệm ghi bộ nhớ hơn zero).\n2. `with torch.amp.autocast('cuda', enabled=use_amp):` tính `logits` và `loss`.\n3. `scaler.scale(loss).backward()` (nhân hệ số tránh underflow gradient fp16).\n4. `scaler.step(opt)` (tự động bỏ qua bước nếu phát hiện inf/nan).\n5. `scaler.update()`.\n\n### 2. Hai lỗi hay quên nhất ở vòng Validation\n- Quên `model.eval()`: Dropout vẫn tắt ngẫu nhiên 50% neuron khiến val accuracy nhảy loạn và thấp giả tạo!\n- Quên `with torch.no_grad():`: PyTorch vẫn giữ toàn bộ activation đồ thị trong VRAM cho đến khi hết 8GB VRAM (OOM)!",
+  "workedExampleMarkdownVi": "Với mô hình có `nn.Dropout(0.5)` và `model.train()`:\n- Gọi `model(x)` 2 lần trên CÙNG một ảnh `x` sẽ cho 2 kết quả **khác nhau** do Dropout tắt ngẫu nhiên.\n- Chuyển `model.eval()` + `with torch.no_grad():` rồi gọi `model(x)` 2 lần: kết quả **giống hệt nhau tuyệt đối** (`torch.allclose == True`) và `out.requires_grad == False`.",
+  "runnableCodeExample": {
+    "titleVi": "Training & Eval Loop chuẩn AMP fp16 (tương thích cả RTX 4060 CUDA và CPU)",
+    "language": "python",
+    "code": "import torch\nimport torch.nn as nn\n\ntorch.manual_seed(42)\ndevice = torch.device('cuda' if torch.cuda.is_available() else 'cpu')\nuse_amp = device.type == 'cuda'\nmodel = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Dropout(0.5), nn.Linear(16, 2)).to(device)\nopt = torch.optim.AdamW(model.parameters(), lr=1e-2)\ncrit = nn.CrossEntropyLoss()\nscaler = torch.amp.GradScaler('cuda', enabled=use_amp)\n\nxb = torch.randn(8, 4, device=device)\nyb = torch.randint(0, 2, (8,), device=device)\nmodel.train()\nopt.zero_grad(set_to_none=True)\nwith torch.amp.autocast('cuda', enabled=use_amp):\n    loss = crit(model(xb), yb)\nscaler.scale(loss).backward()\nscaler.step(opt)\nscaler.update()\n\nmodel.eval()\nwith torch.no_grad():\n    out1 = model(xb)\n    out2 = model(xb)\nprint('Eval deterministic:', bool(torch.allclose(out1, out2)), '| requires_grad:', out1.requires_grad)",
+    "lineExplanationsVi": [
+      "Dòng 5–10: Bật `use_amp = (device.type == 'cuda')` giúp code chạy mượt trên RTX 4060 CUDA (`fp16`) và chạy sạch trên máy chỉ có CPU.",
+      "Dòng 14–20: Quy trình 5 bước Train Loop chuẩn với `GradScaler`.",
+      "Dòng 22–26: Bật `model.eval()` và `torch.no_grad()`: kiểm chứng đầu ra lặp lại giống hệt nhau (`True`) và không lưu đồ thị (`requires_grad=False`)."
+    ],
+    "expectedOutput": "Eval deterministic: True | requires_grad: False"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng `torch.no_grad()` tự động tắt `Dropout` và chuyển `BatchNorm` sang chế độ đánh giá — SAI! `no_grad()` chỉ tắt ghi đồ thị gradient; phải gọi cả `model.eval()` nữa!",
+    "Quên chuyển `model.train()` trở lại sau khi chạy xong vòng Validation của epoch 1."
+  ],
+  "commonErrorsVi": [
+    "`torch.cuda.OutOfMemoryError` xảy ra ngay ở epoch 1 validation do quên `with torch.no_grad():`.",
+    "Gọi `loss.backward()` trực tiếp thay vì `scaler.scale(loss).backward()` khi bật `AMP fp16`, làm gradient nhỏ bị làm tròn thành 0."
+  ],
+  "debuggingInstructionsVi": "Viết hàm kiểm tra 2 dòng: `assert not model.training` và `assert not out.requires_grad` ngay trong hàm `evaluate()`.",
+  "guidedPracticeExerciseId": "ex-p05-07-mcq-eval",
+  "independentPracticeExerciseIds": [
+    "ex-p05-07-debug-eval-loop"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p05-07-1",
+      "questionVi": "Trong hàm đánh giá mô hình trên tập Validation, cần bật cả hai thứ gì?",
+      "optionsVi": [
+        "Chỉ cần khối `with torch.no_grad():` là đủ cho mọi tầng",
+        "Chỉ cần gọi `model.eval()` mà không cần quản lý đồ thị",
+        "Gọi `model.train()` kết hợp với `optimizer.zero_grad()`",
+        "Cả `model.eval()` và `with torch.no_grad():`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Hai cơ chế này độc lập nhau: `eval()` chỉnh hành vi tầng như Dropout/BatchNorm, còn `no_grad()` tắt Autograd để giảm mạnh VRAM."
+    }
+  ],
+  "masteryGateRuleVi": "Phân biệt chuẩn `eval()` vs `no_grad()` (`ex-p05-07-mcq-eval`) và sửa thành công hàm đánh giá bị thiếu `eval()`/`no_grad()` (`ex-p05-07-debug-eval-loop`).",
+  "vocabularyKeys": [
+    "term-p05-amp-fp16",
+    "term-p05-autograd"
+  ],
+  "sourceIds": [
+    "src-dl-pytorch-tutorials"
+  ],
+  "recommendedReviewActivityVi": "Ghi nhớ quy tắc cặp đôi bắt buộc: `evaluate()` = `model.eval()` + `torch.no_grad()`; quay lại train nhớ gọi `model.train()`.",
+  "diagramMermaidOrSvgNote": "Vòng đời 1 epoch: [model.train() + autocast + scaler] -> [model.eval() + no_grad()] -> lặp lại."
+}

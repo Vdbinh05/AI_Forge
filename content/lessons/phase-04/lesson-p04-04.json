@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p04-04",
+  "phaseId": "phase-04",
+  "moduleId": "mod-p04-ml-hygiene-linear",
+  "titleVi": "Feature Engineering & Scikit-learn Pipeline không rò rỉ",
+  "titleEn": "Feature Engineering & Leak-Free Pipelines",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-ml-eval-leakage"
+  ],
+  "prerequisites": [
+    "lesson-p04-01",
+    "lesson-p04-03"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [
+    "numpy",
+    "scikit-learn"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Xây dựng được `ColumnTransformer` tách riêng nhánh xử lý cột số (`SimpleImputer` + `StandardScaler`) và cột phân loại (`OneHotEncoder`).",
+    "Đặt toàn bộ bước Feature Engineering vào `Pipeline` để loại bỏ 100% nguy cơ Data Leakage khi cross-validate hoặc triển khai.",
+    "Xử lý an toàn giá trị thiếu (`NaN`) và nhãn phân loại mới lạ ở tập test (`handle_unknown='ignore'`)."
+  ],
+  "whyItMattersVi": "Dữ liệu thực tế luôn hỗn tạp gồm số, chữ và ô trống. Nếu encode nhãn hoặc điền trung vị (`median`) trên toàn bộ bảng trước khi tách `train_test_split`, thông tin phân phối tập test sẽ rò rỉ ngay lập tức và script suy luận thực tế có thể sập khi gặp category mới.",
+  "careerRelevanceVi": "Kỹ năng bắt buộc khi làm việc với dữ liệu bảng doanh nghiệp tại FPT AI và mọi bài kiểm tra ML thực hành.",
+  "quickRecallVi": "Nhờ `lesson-p04-01`, bạn biết mọi `.fit()` phải chỉ thấy `X_train`. `ColumnTransformer` tự động giữ trạng thái fit đó áp lên `X_val` và `X_test`.",
+  "everydayAnalogyVi": "Pipeline giống một chiếc máy đóng gói tự động có 2 băng chuyền song song: băng chuyền số được cân đo chuẩn hóa, băng chuyền chữ được tra từ điển mã hóa — cả hai dùng chung cuốn sổ quy tắc lập ra từ kho hàng `train`.",
+  "technicalDefinitionVi": "**ColumnTransformer & Leak-Free Pipeline**:\n- Nhánh số: `SimpleImputer(strategy='median')` $\\to$ `StandardScaler()`.\n- Nhánh hạng mục: `SimpleImputer(strategy='most_frequent')` $\\to$ `OneHotEncoder(handle_unknown='ignore')`.\n- Cấm dùng số thứ tự (`LabelEncoder` `0, 1, 2`) cho biến hạng mục không có thứ tự ở đầu vào mô hình tuyến tính vì mô hình sẽ hiểu nhầm `Đỏ (2) > Xanh (0)`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Vì sao dùng One-Hot Encoding thay vì gán số nguyên `0, 1, 2`?\nVới thuộc tính `Thành phố = ['Hà Nội', 'Đà Nẵng', 'TP.HCM']`, gán `0, 1, 2` tạo ra thứ tự giả và khoảng cách vô nghĩa đối với Linear/Logistic/KNN. `OneHotEncoder` tách thành 3 cột nhị phân trực giao.\n\n### 2. Bẫy `unknown category` khi chạy trên tập Test\nNếu tập test xuất hiện một thành phố chưa từng thấy ở tập train, `OneHotEncoder()` mặc định sẽ ném `ValueError`! Luôn đặt `handle_unknown='ignore'` để mã hóa an toàn thành vector `[0, 0, 0]`.",
+  "workedExampleMarkdownVi": "Giả sử tập train có cột màu `['Red', 'Blue']` và cột giá `[10, 20, 30]`.\n1. Fit trên train: bộ từ điển màu là `['Blue', 'Red']`; giá có `median = 20`, `mean = 20, std = 8.165`.\n2. Biến đổi mẫu test `(màu='Green', giá=NaN)`: Imputer điền giá = `20` $\\to$ Scaler ra `0.0`; Encoder bỏ qua `'Green'` lạ thành `[0, 0]`.",
+  "runnableCodeExample": {
+    "titleVi": "Xây dựng ColumnTransformer + Pipeline an toàn trên dữ liệu hỗn tạp (Local .venv)",
+    "language": "python",
+    "code": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\nfrom sklearn.linear_model import LogisticRegression\n\ndf_train = pd.DataFrame({'age': [20, 30, np.nan, 40], 'city': ['HN', 'HCM', 'HN', 'DN']})\ny_train = np.array([0, 1, 0, 1])\ndf_test = pd.DataFrame({'age': [np.nan], 'city': ['CanTho']})\n\npre = ColumnTransformer([\n    ('num', Pipeline([('imp', SimpleImputer(strategy='median')), ('sc', StandardScaler())]), ['age']),\n    ('cat', OneHotEncoder(handle_unknown='ignore'), ['city']),\n])\nmodel = Pipeline([('pre', pre), ('clf', LogisticRegression())])\nmodel.fit(df_train, y_train)\nprint('Test prediction (unseen city + NaN age):', model.predict(df_test).tolist())",
+    "lineExplanationsVi": [
+      "Dòng 13–16: Tách rạch ròi pipeline cho cột số (`age`) và cột chữ (`city`) kèm `handle_unknown='ignore'`.",
+      "Dòng 17–19: Fit duy nhất trên `df_train` rồi dự đoán thẳng trên `df_test` có cả `NaN` và giá trị `'CanTho'` mới lạ mà không bị crash."
+    ],
+    "expectedOutput": "Test prediction (unseen city + NaN age): [0]"
+  },
+  "commonMisconceptionsVi": [
+    "Chạy `pd.get_dummies(df)` trên toàn bảng rồi mới tách train/test — gây lệch cột khi tập test thiếu/thừa hạng mục và rò rỉ schema.",
+    "Dùng `SimpleImputer(strategy='mean')` trước `train_test_split`."
+  ],
+  "commonErrorsVi": [
+    "`ValueError: Found unknown categories` khi quên `handle_unknown='ignore'` trong `OneHotEncoder`.",
+    "`ValueError: Input X contains NaN` do quên đặt `SimpleImputer` trước mô hình hoặc scaler."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra `pipe.named_steps['pre'].get_feature_names_out()` để xác minh đúng số cột và tên cột sau biến đổi.",
+  "guidedPracticeExerciseId": "ex-p04-04-mcq-pipeline",
+  "independentPracticeExerciseIds": [
+    "ex-p04-04-coldstart-ohe"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p04-04-1",
+      "questionVi": "Tham số nào của `OneHotEncoder` giúp pipeline không bị crash khi gặp nhãn hạng mục mới chưa có trong tập train?",
+      "optionsVi": [
+        "`handle_unknown='ignore'`",
+        "`sparse_output=False` (trả về mảng dày đặc)",
+        "`drop='first'` (bỏ một cột tham chiếu)",
+        "`dtype=int` (ép kiểu số nguyên đầu ra)"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "`handle_unknown='ignore'` biến hạng mục lạ thành vector toàn số 0 thay vì ném `ValueError`."
+    }
+  ],
+  "masteryGateRuleVi": "Trả lời đúng thiết kế Pipeline (`ex-p04-04-mcq-pipeline`) và tự viết hàm chuẩn hóa+one-hot fit-on-train thuần NumPy (`ex-p04-04-coldstart-ohe`).",
+  "vocabularyKeys": [
+    "term-p04-sklearn-pipeline",
+    "term-data-leakage"
+  ],
+  "sourceIds": [
+    "src-ml-sklearn-guide"
+  ],
+  "recommendedReviewActivityVi": "Kiểm tra lại code cũ xem có bước `get_dummies` hay `fillna` nào đang nằm ngoài `train_test_split` không.",
+  "diagramMermaidOrSvgNote": "ColumnTransformer chia 2 nhánh: Số (Imputer -> Scaler) và Hạng mục (Imputer -> OneHot) -> ghép thành vector sạch cho Classifier."
+}

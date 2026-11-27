@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p11-01",
+  "phaseId": "phase-11",
+  "moduleId": "mod-p11-research",
+  "titleVi": "Phương pháp đọc bài báo khoa học AI (3-Pass Method)",
+  "titleEn": "Reading Scientific AI Papers",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-research-methods"
+  ],
+  "prerequisites": [
+    "assess-p10-mastery",
+    "assess-eng-mastery"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Áp dụng thuần thục **Phương pháp đọc bài báo 3 lượt (3-Pass Method)** cho các bài báo AI/CV (như ViT, CLIP, SAM).",
+    "Trích xuất chuẩn khung **5C** sau Lượt 1 (Category, Context, Correctness, Contributions, Clarity) để lọc bài báo đáng đọc sâu.",
+    "Đọc phản biện bảng kết quả và mục Method: phát hiện ngay khi nào tác giả thay đổi đồng thời nhiều biến hoặc dùng baseline yếu."
+  ],
+  "whyItMattersVi": "Sinh viên năm 3 thường mở một paper 20 trang rồi đọc tuần tự từ chữ đầu đến chữ cuối, kẹt ở trang 4 vì phương trình dày đặc rồi bỏ cuộc. Phương pháp 3 lượt giúp bạn nắm được tinh túy của 10 paper trong thời gian trước đây chỉ đọc nửa paper.",
+  "careerRelevanceVi": "Kỹ năng cốt lõi cho cả NVIDIA AI Research Intern và Qualcomm AI Research Residency (nơi ứng viên phải đọc nhanh hàng chục paper mỗi tháng và phản biện thực nghiệm).",
+  "quickRecallVi": "Ở Track B (`lesson-eng-11`), ta đã làm quen cấu trúc Abstract & Method tiếng Anh; giờ ta mở rộng thành quy trình đọc khoa học toàn diện.",
+  "everydayAnalogyVi": "Đọc bài báo 3 lượt giống như khảo sát một ngôi nhà: **Lượt 1** đi vòng ngoài xem mặt bằng và bản thiết kế tổng thể (5–10 phút để quyết định có đáng thuê không); **Lượt 2** bước vào từng phòng xem kiến trúc chính và số đo (1 giờ); **Lượt 3** mới tháo từng ổ điện đường ống ra kiểm tra kỹ thuật chi tiết để tự xây lại được!",
+  "technicalDefinitionVi": "**Keshav's 3-Pass Paper Reading Framework**:\n- **Pass 1 (5–10m)**: Đọc Title, Abstract, Introduction, tên mục, Conclusions -> Trả lời **5C**: *Category* (loại bài báo), *Context* (dựa trên nền tảng nào), *Correctness* (giả định có hợp lý không), *Contributions* (đóng góp chính), *Clarity* (viết có mạch lạc không).\n- **Pass 2 (1h)**: Đọc kỹ Hình vẽ, Bảng số liệu, Setup thực nghiệm, ghi chú câu hỏi bên lề (bỏ qua chứng minh dài).\n- **Pass 3 (vài giờ)**: Tái dựng tư duy (re-implement), tự kiểm chứng từng giả định ẩn và lỗ hổng của tác giả.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng câu hỏi phản biện khi đọc Lượt 2\n\n| Mục cần soi | Câu hỏi phản biện của nhà nghiên cứu |\n|---|---|\n| **Baseline Table** | Baseline có dùng cùng backbone, cùng kích thước ảnh, cùng số epoch / ngân sách tham số không? |\n| **Ablation Table** | Tác giả có tắt **từng thành phần một** để chứng minh thành phần mới thực sự đóng góp, hay chỉ thay 5 thứ cùng lúc? |\n| **Compute & Seeds** | Tác giả báo cáo 1 lần chạy may mắn nhất hay trung bình $\\pm$ std qua nhiều random seed? |\n\n### 2. Đọc ngược từ Bảng kết quả trước khi tin vào Lời hứa Abstract\n\nĐừng tin câu `'Our method achieves dramatic improvements'`. Hãy nhảy thẳng tới bảng số liệu chính và đọc kỹ các chú thích nhỏ (`*`, `†`) dưới chân bảng — nhiều khi mức tăng 1% đến từ việc dùng dữ liệu pretrain lớn hơn hoặc không công bằng với baseline!",
+  "workedExampleMarkdownVi": "Áp dụng Pass 1 (5C) trên paper ViT (`An Image is Worth 16x16 Words`, 2021):\n\n1. **Category**: Kiến trúc học sâu mới cho phân loại ảnh (Pure Transformer thay CNN).\n2. **Context**: Kế thừa Transformer NLP (Vaswani 2017) áp dụng lên chuỗi patch $16\\times 16$.\n3. **Correctness**: Giả định hợp lý nhưng phụ thuộc mạnh vào quy mô pre-training (ImageNet-21k/JFT-300M).\n4. **Contributions**: Chứng minh bỏ inductive bias tích chập vẫn thắng CNN nếu dữ liệu pretrain đủ lớn và tốn ít FLOPs pretrain hơn.\n5. **Clarity**: Hình 1 và Mục 3.1 cực kỳ rõ ràng.",
+  "runnableCodeExample": {
+    "titleVi": "Công cụ tạo & kiểm tra phiếu đọc Paper 3-Pass 5C (Python thuần)",
+    "language": "python",
+    "code": "def audit_paper_card(card: dict) -> tuple[bool, list[str]]:\n    required_5c = ['category', 'context', 'correctness', 'contributions', 'clarity']\n    missing = [k for k in required_5c if not str(card.get(k, '')).strip()]\n    warnings = []\n    if card.get('num_seeds', 1) < 2:\n        warnings.append('Cảnh báo: Paper/ghi chú chỉ báo cáo 1 seed, thiếu kiểm tra phương sai.')\n    if not card.get('has_ablation', False):\n        warnings.append('Cảnh báo: Chưa xác minh bảng Ablation tách riêng từng đóng góp.')\n    return len(missing) == 0, warnings\n\nvit_card = {\n    'category': 'Vision Architecture',\n    'context': 'Transformer encoder applied to 16x16 image patches',\n    'correctness': 'Assumes large-scale pretraining (ImageNet-21k/JFT)',\n    'contributions': 'Pure Transformer matches/beats ResNet at lower pretrain FLOPs',\n    'clarity': 'High',\n    'num_seeds': 3,\n    'has_ablation': True,\n}\nok, warns = audit_paper_card(vit_card)\nprint('Pass-1 5C complete:', ok, '| Audit warnings:', warns)",
+    "lineExplanationsVi": [
+      "Dòng 2–3: Kiểm tra đủ 5 trụ cột 5C sau Lượt 1 đọc bài báo.",
+      "Dòng 5–8: Tự động gắn cờ phản biện nếu ghi chú thiếu thông tin đa seed hoặc thiếu bảng Ablation.",
+      "Dòng 20: Phiếu đọc paper ViT chuẩn đạt đủ 5C và 0 cảnh báo thiếu sót."
+    ],
+    "expectedOutput": "Pass-1 5C complete: True | Audit warnings: []"
+  },
+  "commonMisconceptionsVi": [
+    "Đọc mọi paper từ dòng đầu đến dòng cuối theo trình tự tuyến tính rồi kẹt giữa chừng.",
+    "Chấp nhận vô điều kiện tuyên bố của tác giả trong Abstract mà không đối chiếu bảng số liệu và ghi chú dưới bảng."
+  ],
+  "commonErrorsVi": [
+    "Bỏ qua phần `Limitations` hoặc `Appendix` — nơi thường ẩn giấu điều kiện mà mô hình không hoạt động hoặc chi phí GPU khổng lồ.",
+    "Chỉ đọc lướt blog tóm tắt tiếng Việt mà không kiểm chứng trực tiếp biểu thức/bảng gốc trong PDF tiếng Anh."
+  ],
+  "debuggingInstructionsVi": "Mỗi tuần chọn 1 paper từ `SOURCE_CATALOG.json` (như Attention, ViT, CLIP, SAM), tự điền đủ 5C trong 10 phút rồi viết 3 câu hỏi phản biện cho Bảng 1 của paper đó.",
+  "guidedPracticeExerciseId": "ex-p11-01-mcq-3pass",
+  "independentPracticeExerciseIds": [
+    "ex-p11-01-coldstart-paper-audit"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p11-01-1",
+      "questionVi": "Trong phương pháp đọc bài báo 3 lượt (3-Pass Method), mục tiêu của Lượt 1 (5–10 phút) là gì?",
+      "optionsVi": [
+        "Đọc Title, Abstract, Intro, tiêu đề mục và Conclusions để rút ra 5C",
+        "Chứng minh chi tiết lại toàn bộ các định lý toán học nằm trong phần Appendix",
+        "Chạy thử nghiệm dò tìm lưới siêu tham số trên GPU cho mọi cấu hình trong bảng",
+        "Tự viết lại hoàn chỉnh toàn bộ mã nguồn PyTorch của mô hình được trình bày"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Lượt 1 giúp sàng lọc nhanh tài liệu trong 5–10 phút theo khung 5C trước khi đầu tư hàng giờ đọc sâu."
+    }
+  ],
+  "masteryGateRuleVi": "Nắm vững 3 lượt đọc & phản biện 5C (L1) và viết bộ kiểm tra ghi chú phản biện paper (L5).",
+  "vocabularyKeys": [
+    "term-p11-three-pass",
+    "term-eng-paper-abstract",
+    "term-p11-fair-baseline"
+  ],
+  "sourceIds": [
+    "src-tfm-attention-paper",
+    "src-tfm-vit-paper"
+  ],
+  "recommendedReviewActivityVi": "Áp dụng ngay Lượt 1 (5C) cho paper *An Image is Worth 16x16 Words* (`src-tfm-vit-paper`)."
+}

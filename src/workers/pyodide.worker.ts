@@ -114,7 +114,7 @@ def _aiforge_execute(user_code, stdin_text, test_cases_json):
     sys.stderr = stderr_buf
     builtins.input = _safe_input
 
-    namespace = {"__name__": "__main__"}
+    namespace = {"__name__": "__main__", "_aiforge_user_code": user_code}
     runtime_error = ""
     test_results = []
 

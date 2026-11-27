@@ -174,92 +174,98 @@ dialog.nav-drawer-dialog:modal {
   border-bottom: 0;
 }
 
-/* Surface & Markdown utilities */
-.surface-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: 0.625rem;
+/* Surface & Button components wrapped in @layer components so Tailwind utilities like lg:hidden always win */
+@layer components {
+  .surface-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.625rem;
+  }
+
+  .surface-subtle {
+    background-color: var(--bg-subtle);
+    border-radius: 0.5rem;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 0.45rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.875rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--border-strong);
+    cursor: pointer;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--bg-subtle);
+  }
+
+  .btn-secondary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    background-color: var(--danger);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 0.45rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  .table-scroll-container {
+    overflow-x: auto;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.5rem;
+  }
 }
 
-.surface-subtle {
-  background-color: var(--bg-subtle);
-  border-radius: 0.5rem;
-}
-
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  background-color: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
-  font-size: 0.875rem;
-  padding: 0.5rem 0.95rem;
-  border-radius: 0.45rem;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: background-color 140ms ease;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--accent-hover);
-}
-
-.btn-primary:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  font-weight: 500;
-  font-size: 0.875rem;
-  padding: 0.5rem 0.9rem;
-  border-radius: 0.45rem;
-  border: 1px solid var(--border-strong);
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background-color: var(--bg-subtle);
-}
-
-.btn-secondary:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.btn-danger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  background-color: var(--danger);
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 0.875rem;
-  padding: 0.5rem 0.95rem;
-  border-radius: 0.45rem;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: opacity 140ms ease;
-}
-
-.btn-danger:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
-.table-scroll-container {
-  overflow-x: auto;
-  border: 1px solid var(--border-hairline);
-  border-radius: 0.5rem;
+.prose-inline code {
+  background-color: var(--bg-code);
+  padding: 0.08rem 0.3rem;
+  border-radius: 0.25rem;
+  font-size: 0.88em;
 }
 
 .prose-lesson h2,

@@ -5,20 +5,35 @@ import Link from 'next/link';
 import { Clock } from 'lucide-react';
 import { db, ensureInitializedStorage } from '@/lib/storage/db';
 import type { LessonProgress, UserProfile } from '@/types/domain';
-import { PHASES, WEEKLY_PLAN } from '@/lib/content/curriculum';
+import { PHASES } from '@/lib/content/curriculum';
 import { buildAdaptiveSchedule } from '@/lib/scheduling/planner';
+
+const KIND_LABEL_VI: Record<string, string> = {
+  lesson: 'Bài học',
+  assessment: 'Kiểm tra',
+  'mini-project': 'Mini-Project',
+  'portfolio-project': 'Portfolio',
+  'research-extension': 'Nghiên cứu',
+  'practice-drill': 'Tăng cường',
+  review: 'Ôn tập',
+};
 
 export default function RoadmapPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [progress, setProgress] = useState<LessonProgress[]>([]);
 
   useEffect(() => {
+    let active = true;
     void Promise.all([ensureInitializedStorage(), db.lessonProgress.toArray()]).then(
       ([{ profile: p }, lp]) => {
+        if (!active) return;
         setProfile(p);
         setProgress(lp);
       },
     );
+    return () => {
+      active = false;
+    };
   }, []);
 
   const completedSet = new Set(
@@ -37,16 +52,21 @@ export default function RoadmapPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight m-0">
-          Lộ trình học thích ứng ({adaptive.coreWeeksCount} tuần Core + Extension)
+          Lộ trình học thích ứng ({adaptive.coreWeeksCount} tuần cốt lõi + Phần mở rộng)
         </h1>
         <p className="text-sm mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
-          {WEEKLY_PLAN.honestScopeDisclosure}
+          12 tuần đầu cốt lõi (4.760 phút &lt;= 5.040 phút trần) bao phủ Phase 0–6, Mini-Project
+          1–5, Portfolio Project 1 (Image Classifier, 240 phút), Track A DSA 01–06, Track B Tiếng
+          Anh 01–12 và bộ đệm ôn tập hằng tuần (&gt;= 30 phút/tuần). Nếu chẩn đoán Phase 0 kích hoạt{' '}
+          <strong>Luyện tập tăng cường</strong> ở nhiều lĩnh vực, lộ trình tự giãn mượt sang ~13–14
+          tuần mà vẫn giữ trần tối đa &lt;= 420 phút/tuần. Các tuần 13–22 dành cho Phần mở rộng
+          Hướng nghiệp &amp; Nghiên cứu (Phase 7–11).
         </p>
       </div>
 
       {/* Phase overview bar */}
       <section className="surface-card p-4 space-y-3">
-        <h2 className="text-base font-semibold m-0">11 Phase + 2 Track Song song</h2>
+        <h2 className="text-base font-semibold m-0">11 Giai đoạn (Phase) + 2 Track Song song</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
           {PHASES.map((phase) => (
             <div key={phase.id} className="surface-subtle p-3 text-xs space-y-1">
@@ -55,10 +75,10 @@ export default function RoadmapPage() {
               </div>
               <div style={{ color: 'var(--text-muted)' }}>
                 {phase.scope === 'core-12w'
-                  ? 'Core Path'
+                  ? 'Lộ trình Cốt lõi 12+ tuần'
                   : phase.scope === 'parallel-track'
-                    ? 'Track song song'
-                    : 'Mở rộng sau Tuần 12'}
+                    ? 'Track học song song'
+                    : 'Phần mở rộng sau Tuần 12'}
               </div>
             </div>
           ))}
@@ -73,7 +93,7 @@ export default function RoadmapPage() {
               <div>
                 <h2 className="text-base font-semibold m-0">{week.titleVi}</h2>
                 <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  Phân đoạn: {week.segment === 'core-12w' ? 'Core Path' : 'Mở rộng Hướng nghiệp'} ·{' '}
+                  Phân đoạn: {week.segment === 'core-12w' ? 'Lộ trình Cốt lõi' : 'Mở rộng Hướng nghiệp'} ·{' '}
                   {week.focusPhase}
                 </div>
               </div>
@@ -103,15 +123,16 @@ export default function RoadmapPage() {
 
             <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
               {week.activities.map((act) => {
+                const baseRefId = act.refId.split('__part')[0] ?? act.refId;
                 const href =
                   act.kind === 'lesson'
-                    ? `/learn/${act.refId}`
+                    ? `/learn/${baseRefId}`
                     : act.kind === 'assessment'
-                      ? `/assessments/${act.refId}`
+                      ? `/assessments/${baseRefId}`
                       : act.kind.includes('project')
-                        ? `/projects/${act.refId}`
+                        ? `/projects/${baseRefId}`
                         : '/practice';
-                const done = completedSet.has(act.refId);
+                const done = completedSet.has(baseRefId);
                 return (
                   <div
                     key={`${week.week}-${act.refId}`}
@@ -122,7 +143,7 @@ export default function RoadmapPage() {
                         className="text-xs font-mono shrink-0"
                         style={{ color: done ? 'var(--success)' : 'var(--text-muted)' }}
                       >
-                        {done ? '[XONG]' : `[${act.kind}]`}
+                        {done ? '[XONG]' : `[${KIND_LABEL_VI[act.kind] ?? act.kind}]`}
                       </span>
                       {act.kind === 'review' || act.kind === 'practice-drill' ? (
                         <span>{act.titleVi}</span>

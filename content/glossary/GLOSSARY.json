@@ -188,6 +188,150 @@
       "termVi": "Chỉ số chồng lấn IoU và hệ số Dice",
       "category": "Computer Vision",
       "definitionVi": "Thước đo độ khớp giữa vùng dự đoán $A$ và nhãn thật $B$: $\\text{IoU} = \\frac{|A \\cap B|}{|A \\cup B|}$ và $\\text{Dice} = \\frac{2|A \\cap B|}{|A| + |B|}$."
+    },
+    {
+      "id": "term-p01-enumerate-zip",
+      "termEn": "enumerate & zip",
+      "termVi": "Duyệt kèm chỉ số và ghép cặp song song",
+      "category": "Python",
+      "definitionVi": "`enumerate(xs)` trả về cặp `(index, value)` thay cho vòng `for (int i=0; ...)`; `zip(a, b)` ghép từng phần tử tương ứng từ hai iterable.",
+      "cppAnalogyVi": "Thay thế nhu cầu tự quản lý biến đếm `i` dễ lệch chỉ số trong C++."
+    },
+    {
+      "id": "term-p01-slicing",
+      "termEn": "Sequence Slicing",
+      "termVi": "Cắt lát chuỗi và danh sách",
+      "category": "Python",
+      "definitionVi": "Cú pháp `seq[start:stop:step]` trích đoạn nửa mở `[start, stop)` và tạo bản sao nông mới cho `list` hoặc `str`.",
+      "cppAnalogyVi": "Gần với `std::string::substr` nhưng hỗ trợ chỉ số âm (`-1`) và bước nhảy âm (`[::-1]`)."
+    },
+    {
+      "id": "term-p01-deepcopy",
+      "termEn": "Shallow vs Deep Copy",
+      "termVi": "Sao chép nông và Sao chép sâu",
+      "category": "Python",
+      "definitionVi": "`list.copy()` chỉ tạo vỏ ngoài mới còn các phần tử lồng nhau bên trong vẫn trỏ chung; `copy.deepcopy()` nhân bản đệ quy mọi cấp.",
+      "cppAnalogyVi": "Gần giống copy vector chứa con trỏ (`shallow`) so với cấp phát bản sao mới cho từng đối tượng đích (`deep`)."
+    },
+    {
+      "id": "term-p01-hashable",
+      "termEn": "Hashable Object",
+      "termVi": "Đối tượng băm được (Hashable)",
+      "category": "Python",
+      "definitionVi": "Kiểu bất biến (`int`, `str`, `tuple` chỉ chứa phần tử bất biến) có giá trị băm cố định nên dùng được làm khóa `dict` hoặc phần tử `set`.",
+      "cppAnalogyVi": "Tương đương kiểu có cài `std::hash<T>` và bất biến trong `std::unordered_map`."
+    },
+    {
+      "id": "term-p01-mutable-default",
+      "termEn": "Mutable Default Argument",
+      "termVi": "Tham số mặc định khả biến",
+      "category": "Python",
+      "definitionVi": "Giá trị mặc định như `def f(xs=[])` được khởi tạo một lần duy nhất lúc định nghĩa hàm, khiến mọi lần gọi thiếu đối số dùng chung cùng một `list`.",
+      "cppAnalogyVi": "Khác C++ nơi biểu thức mặc định được đánh giá lại mỗi lần gọi hàm; trong Python phải dùng `xs=None`."
+    },
+    {
+      "id": "term-p01-legb-scope",
+      "termEn": "LEGB Scope & Comprehension",
+      "termVi": "Phạm vi LEGB & Biểu thức tạo tập hợp",
+      "category": "Python",
+      "definitionVi": "Python tra cứu tên biến theo thứ tự Local → Enclosing → Global → Built-in; List/Dict Comprehension tạo tập hợp gọn, nhanh hơn vòng `append` lặp.",
+      "cppAnalogyVi": "Khác C++, khối `if` hay `for` trong Python KHÔNG tạo phạm vi biến cục bộ mới."
+    },
+    {
+      "id": "term-p01-context-manager",
+      "termEn": "Context Manager (`with open`)",
+      "termVi": "Trình quản lý ngữ cảnh tệp",
+      "category": "Python",
+      "definitionVi": "Câu lệnh `with open(...) as f:` bảo đảm tệp luôn được đóng an toàn ngay cả khi xảy ra ngoại lệ trong thân khối.",
+      "cppAnalogyVi": "Tương đương trực tiếp mô hình RAII (`std::ifstream` tự đóng khi hủy trên stack) trong C++."
+    },
+    {
+      "id": "term-p01-exception",
+      "termEn": "Exception Handling (`try/except/finally`)",
+      "termVi": "Bắt và xử lý ngoại lệ",
+      "category": "Python",
+      "definitionVi": "Cơ chế EAFP của Python ưu tiên thử thực thi trong `try` và bắt đúng lớp lỗi cụ thể trong `except`, còn `finally` chạy mọi lúc để dọn tài nguyên.",
+      "cppAnalogyVi": "Giống `try/catch` của C++, nhưng Python khuyến khích bắt cụ thể (`ValueError`, `KeyError`) thay vì bắt chung `Exception`."
+    },
+    {
+      "id": "term-p01-dataclass",
+      "termEn": "@dataclass & OOP",
+      "termVi": "Lớp dữ liệu & Hướng đối tượng Python",
+      "category": "Python",
+      "definitionVi": "Decorator `@dataclass` tự sinh `__init__`, `__repr__`, `__eq__` cho lớp lưu cấu hình hoặc bản ghi dữ liệu gọn gàng.",
+      "cppAnalogyVi": "Tương tự `struct` trong C++ có constructor và toán tử so sánh sẵn."
+    },
+    {
+      "id": "term-p01-assertion-pytest",
+      "termEn": "Assertion & Unit Testing",
+      "termVi": "Khẳng định điều kiện & Kiểm thử đơn vị",
+      "category": "Python",
+      "definitionVi": "Viết `assert` hoặc hàm kiểm thử `test_*` để tự động phát hiện sai lệch logic và ca biên ngay sau mỗi lần sửa code.",
+      "cppAnalogyVi": "Tương tự `assert` hoặc GoogleTest trong C++, tránh sửa lỗi theo cảm tính."
+    },
+    {
+      "id": "term-p02-powershell",
+      "termEn": "PowerShell Separator (`;`)",
+      "termVi": "Ngăn cách lệnh PowerShell Windows 11",
+      "category": "Tooling",
+      "definitionVi": "Trên Windows PowerShell 5.1, chuỗi lệnh nối tiếp dùng dấu `;` hoặc kiểm tra `$LASTEXITCODE`, không dùng `&&` như Bash/Linux.",
+      "cppAnalogyVi": "Quan trọng khi tự động hóa build/test môi trường Python trên laptop Windows 11."
+    },
+    {
+      "id": "term-p02-git-branch",
+      "termEn": "Git Branch & .gitignore",
+      "termVi": "Nhánh Git & Tệp loại trừ dữ liệu nặng",
+      "category": "Tooling",
+      "definitionVi": "Tạo nhánh tách biệt thử nghiệm và khai báo `.gitignore` loại trừ `.venv/`, dataset thô, checkpoint `.pt` hàng trăm MB khỏi lịch sử Git.",
+      "cppAnalogyVi": "Giống loại trừ thư mục `build/` hoặc file nhị phân `.exe` trong dự án C++."
+    },
+    {
+      "id": "term-p02-broadcasting",
+      "termEn": "NumPy Broadcasting",
+      "termVi": "Phát sóng kích thước mảng NumPy",
+      "category": "Data Science",
+      "definitionVi": "Cơ chế tự mở rộng chiều kích thước 1 hoặc chiều còn thiếu từ phải sang trái để tính toán vector hóa không cần viết vòng lặp Python.",
+      "cppAnalogyVi": "Thay các vòng `for` lồng nhau C++ bằng phép tính mảng C-level liên tiếp trong bộ nhớ."
+    },
+    {
+      "id": "term-p02-dataframe",
+      "termEn": "Pandas DataFrame & GroupBy",
+      "termVi": "Bảng dữ liệu & Gom nhóm tổng hợp",
+      "category": "Data Science",
+      "definitionVi": "Cấu trúc bảng 2 chiều gắn nhãn cột kiểu hỗn hợp, hỗ trợ lọc điều kiện boolean và tổng hợp thống kê theo nhóm (`groupby`).",
+      "cppAnalogyVi": "Giống bảng SQL trong bộ nhớ RAM kèm truy vấn vector hóa từng cột."
+    },
+    {
+      "id": "term-p02-loss-curve",
+      "termEn": "Train/Validation Loss Curve",
+      "termVi": "Đường cong hàm mất mát Huấn luyện & Kiểm định",
+      "category": "Machine Learning",
+      "definitionVi": "Biểu đồ theo dõi `train_loss` và `val_loss` qua từng epoch giúp phát hiện sớm dấu hiệu underfitting, overfitting hoặc learning rate bất ổn.",
+      "cppAnalogyVi": "Tương đương bộ log chẩn đoán thời gian thực của quá trình tối ưu số."
+    },
+    {
+      "id": "term-p02-scaling-boundary",
+      "termEn": "Feature Scaling & Split Boundary",
+      "termVi": "Chuẩn hóa đặc trưng đúng ranh giới chia tập",
+      "category": "Machine Learning",
+      "definitionVi": "Phép biến đổi Min-Max hoặc Z-score luôn phải tính tham số (`mean`, `std`) riêng trên tập train rồi mới áp dụng sang validation/test.",
+      "cppAnalogyVi": "Không bao giờ truyền thông tin kiểm định ngược vào bước chuẩn bị đầu vào."
+    },
+    {
+      "id": "term-p02-sqlite",
+      "termEn": "SQLite & Parameterized Query",
+      "termVi": "CSDL SQLite & Truy vấn tham số hóa",
+      "category": "Data Science",
+      "definitionVi": "Hệ quản trị CSDL quan hệ nhúng sẵn trong Python (`sqlite3`), luôn dùng placeholder `?` để tránh lỗi cú pháp và SQL Injection.",
+      "cppAnalogyVi": "Tương tự `sqlite3_prepare_v2` / `sqlite3_bind_*` trong C/C++."
+    },
+    {
+      "id": "term-p02-rest-json",
+      "termEn": "HTTP Status & JSON Schema",
+      "termVi": "Mã trạng thái HTTP & Kiểm tra dữ liệu JSON",
+      "category": "AI Engineering",
+      "definitionVi": "Hiểu phân lớp mã HTTP (`2xx` thành công, `4xx` lỗi dữ liệu client, `5xx` lỗi server) và kiểm tra cấu trúc payload JSON ở ranh giới API suy luận AI.",
+      "cppAnalogyVi": "Tương đương giao thức biên (interface contract) chặt chẽ giữa client và dịch vụ."
     }
   ]
 }

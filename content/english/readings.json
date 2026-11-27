@@ -1,0 +1,903 @@
+{
+  "schemaVersion": 1,
+  "readings": [
+    {
+      "id": "reading-w01",
+      "week": 1,
+      "lessonId": "lesson-eng-01",
+      "topicVi": "Tuần 1: Đọc tài liệu Python chính thức & Giải mã thông báo lỗi nền tảng",
+      "passageEn": "In Python, every value is an object allocated dynamically on the heap, and variable assignment binds a name to an object reference rather than copying raw bytes into a fixed stack slot. Because strings and integers are immutable, rebinding one variable never alters another alias. By contrast, mutating a list in place—such as calling `items.sort()` or `items.append(x)`—modifies the shared object directly and returns `None`. When beginners encounter `TypeError: unsupported operand type(s) for +: 'int' and 'str'`, Python is enforcing strong typing: it refuses to guess whether you intended numeric addition or string concatenation. Always read the exception type and trailing explanation before editing code.",
+      "vocabulary": [
+        {
+          "wordEn": "bind",
+          "pos": "verb",
+          "meaningVi": "gắn nhãn tên biến vào tham chiếu đối tượng",
+          "exampleEn": "Assignment binds a variable name to an object reference."
+        },
+        {
+          "wordEn": "immutable",
+          "pos": "adj",
+          "meaningVi": "bất biến (không thể sửa nội dung tại chỗ)",
+          "exampleEn": "Strings and tuples are immutable in Python."
+        },
+        {
+          "wordEn": "in place",
+          "pos": "adv/adj",
+          "meaningVi": "tại chỗ (biến đổi trực tiếp đối tượng gốc)",
+          "exampleEn": "The list.sort() method sorts items in place and returns None."
+        },
+        {
+          "wordEn": "operand",
+          "pos": "noun",
+          "meaningVi": "toán hạng trong biểu thức",
+          "exampleEn": "Both operands of + must share compatible types."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw01-q1",
+          "questionVi": "Theo đoạn văn, phép gán biến trong Python thực hiện điều gì?",
+          "optionsVi": [
+            "Gắn tên biến vào tham chiếu đối tượng trên heap thay vì chép byte vào ô nhớ stack",
+            "Tự động ép kiểu dữ liệu số nguyên `int` sang chuỗi `str` khi gặp toán tử cộng",
+            "Trả về giá trị `None` cho mọi phép gán tên biến mới trên bộ nhớ heap cục bộ",
+            "Luôn sao chép sâu toàn bộ mảng dữ liệu mới vào bộ nhớ mỗi khi gán giữa hai biến"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Đoạn văn viết: *'variable assignment binds a name to an object reference rather than copying raw bytes'*."
+        },
+        {
+          "id": "rw01-q2",
+          "questionVi": "Vì sao Python ném `TypeError` khi cộng `'int'` và `'str'`?",
+          "optionsVi": [
+            "Trình thông dịch phát hiện thiếu dấu chấm phẩy kết thúc biểu thức tại dòng mã lệnh đó",
+            "Python không hỗ trợ kiểu số nguyên có dấu khi biên dịch sang mã bytecode thực thi",
+            "Python áp dụng kiểm kiểu chặt (strong typing), từ chối đoán giữa cộng số và nối chuỗi",
+            "Chuỗi `str` trong Python thuộc loại khả biến nên không thể tham gia vào biểu thức cộng"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Đoạn văn nêu rõ: *'Python is enforcing strong typing: it refuses to guess...'*."
+        }
+      ],
+      "summaryPromptVi": "Viết 2 câu tiếng Việt tóm tắt sự khác biệt giữa sửa `list` in-place và sửa biến `int`/`str`, cùng lý do Python báo `TypeError` khi cộng số với chuỗi.",
+      "summaryRubricVi": [
+        "Nêu được `list` là khả biến và phép sửa in-place thay đổi object chung (trả về `None` ở `.sort()`)",
+        "Nêu được `int`/`str` bất biến và Python có kiểm kiểu chặt nên không tự ép kiểu khi `+`"
+      ]
+    },
+    {
+      "id": "reading-w02",
+      "week": 2,
+      "lessonId": "lesson-eng-02",
+      "topicVi": "Tuần 2: Đọc Python Tracebacks nhiều tầng & Stdlib Reference",
+      "passageEn": "When a Python program raises an unhandled exception, the interpreter prints a stack traceback showing the active call chain from the outermost entry point down to the failing instruction. Although newcomers often read from the top down, experienced engineers inspect the bottom line first to identify the exception class and message. Next, scan upward until you reach the deepest frame inside your own project directory rather than third-party files inside `site-packages`. Standard library functions rarely fail spontaneously; instead, they usually surface invalid inputs passed across your API boundary. If you see 'The above exception was the direct cause of the following exception', investigate the earlier traceback block above that separator.",
+      "vocabulary": [
+        {
+          "wordEn": "unhandled exception",
+          "pos": "noun phrase",
+          "meaningVi": "ngoại lệ chưa được khối try/except bắt giữ",
+          "exampleEn": "An unhandled exception terminates the script and prints a traceback."
+        },
+        {
+          "wordEn": "outermost",
+          "pos": "adj",
+          "meaningVi": "ngoài cùng (khung lời gọi gốc ở đầu ngăn xếp)",
+          "exampleEn": "Tracebacks start from the outermost module call."
+        },
+        {
+          "wordEn": "surface",
+          "pos": "verb",
+          "meaningVi": "làm lộ ra / đưa lỗi lên bề mặt",
+          "exampleEn": "Library calls often surface invalid arguments passed by caller code."
+        },
+        {
+          "wordEn": "direct cause",
+          "pos": "noun phrase",
+          "meaningVi": "nguyên nhân trực tiếp (trong chained exception)",
+          "exampleEn": "Inspect the upper exception when seeing the direct cause banner."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw02-q1",
+          "questionVi": "Khung hàm (frame) nào nên được kiểm tra đầu tiên sau khi đọc dòng cuối của Traceback?",
+          "optionsVi": [
+            "Khung trên cùng ở dòng thứ hai của traceback bất kể thuộc mã thư viện hay dự án",
+            "Mở và chỉnh sửa trực tiếp mã nguồn bên trong các tệp thư viện chuẩn ở `site-packages`",
+            "Khung nằm phía dưới dòng phân cách ngoại lệ để bỏ qua toàn bộ lịch sử ngăn xếp trước đó",
+            "Khung sâu nhất nằm trong thư mục dự án của bạn, bỏ qua các tệp trong `site-packages`"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đoạn văn hướng dẫn: *'scan upward until you reach the deepest frame inside your own project directory'*."
+        },
+        {
+          "id": "rw02-q2",
+          "questionVi": "Thông báo `'The above exception was the direct cause of the following exception'` cho biết bạn cần kiểm tra phần nào?",
+          "optionsVi": [
+            "Bỏ qua toàn bộ khung mã nguồn thuộc thư mục dự án hiện tại",
+            "Khối traceback xuất hiện ngay phía trên dòng phân cách đó",
+            "Phải gỡ bỏ và cài lại toàn bộ Python 3.13 trong môi trường",
+            "Mở rộng giới hạn bộ nhớ stack của hệ điều hành Windows lên"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu cuối nêu rõ cần điều tra khối traceback trước đó nằm phía trên dòng phân cách (`above that separator`)."
+        }
+      ],
+      "summaryPromptVi": "Tóm tắt quy trình 3 bước đọc Traceback nhiều tầng bằng tiếng Việt.",
+      "summaryRubricVi": [
+        "Bước 1: Đọc dòng cuối cùng xác định loại Exception và thông điệp",
+        "Bước 2: Đi ngược lên khung gần đáy nhất thuộc mã nguồn dự án (bỏ qua `site-packages`)",
+        "Bước 3: Nếu có thông báo `direct cause`, kiểm tra khối ngoại lệ phía trên"
+      ]
+    },
+    {
+      "id": "reading-w03",
+      "week": 3,
+      "lessonId": "lesson-eng-03",
+      "topicVi": "Tuần 3: Đọc GitHub README, Issues, Release Notes & Changelogs",
+      "passageEn": "Before cloning an open-source AI repository onto Windows 11, spend three minutes auditing its README, license file, and recent release notes. Look immediately for operating system prerequisites: many vision toolkits target Linux containers or Windows WSL2 with Docker and explicitly mark native PowerShell workflows as unsupported. In the CHANGELOG, pay close attention to major version bumps labeled 'Breaking Change' or 'Removed', which indicate that older tutorials may pass deprecated keyword arguments. When filing or reading a GitHub Issue, separate proven root fixes from temporary workarounds, and always include a minimal reproducible example alongside your exact Python, PyTorch, and CUDA versions.",
+      "vocabulary": [
+        {
+          "wordEn": "prerequisite",
+          "pos": "noun",
+          "meaningVi": "điều kiện tiên quyết (hệ điều hành/gói cần có)",
+          "exampleEn": "Check OS prerequisites before running pip install."
+        },
+        {
+          "wordEn": "breaking change",
+          "pos": "noun phrase",
+          "meaningVi": "thay đổi phá vỡ tương thích ngược với bản cũ",
+          "exampleEn": "Version 2.0 introduced a breaking change to the loader API."
+        },
+        {
+          "wordEn": "deprecated",
+          "pos": "adj",
+          "meaningVi": "đã lỗi thời, sắp bị loại bỏ ở bản sau",
+          "exampleEn": "Avoid deprecated flags shown in outdated blog posts."
+        },
+        {
+          "wordEn": "workaround",
+          "pos": "noun",
+          "meaningVi": "cách khắc phục tạm thời",
+          "exampleEn": "Setting num_workers=0 is a common Windows workaround."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw03-q1",
+          "questionVi": "Cảnh báo nào trong Changelog cho biết code từ tutorial cũ có nguy cơ chạy lỗi ngay?",
+          "optionsVi": [
+            "Mục `Breaking Change` hoặc `Removed` kèm tăng phiên bản Major",
+            "Thông báo sửa lỗi chính tả nhỏ trong tài liệu hướng dẫn README",
+            "Ghi chú thêm một ví dụ tái tạo tối giản trong mục GitHub Issues",
+            "Bổ sung giấy phép nguồn mở `MIT License` vào thư mục gốc dự án"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Đoạn văn nêu: *'major version bumps labeled Breaking Change or Removed... older tutorials may pass deprecated keyword arguments'*."
+        },
+        {
+          "id": "rw03-q2",
+          "questionVi": "Vì sao cần kiểm tra phần `operating system prerequisites` trên README trước khi clone một repo thị giác máy tính về Windows 11?",
+          "optionsVi": [
+            "Hệ điều hành Windows 11 không cho phép mở tệp văn bản README bằng PowerShell gốc",
+            "Mọi thư viện thị giác máy tính hiện đại đều yêu cầu biên dịch trình biên dịch Rust",
+            "Nhiều toolkit nhắm tới Linux/WSL2 Docker và ghi rõ PowerShell gốc là không hỗ trợ",
+            "Công cụ Git không hỗ trợ nhân bản kho mã nguồn công khai về phân vùng ổ đĩa NTFS"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Đoạn văn cảnh báo nhiều toolkit vision yêu cầu Linux containers/WSL2 Docker và ghi rõ PowerShell native là không được hỗ trợ."
+        }
+      ],
+      "summaryPromptVi": "Liệt kê 3 mục cần kiểm tra trước khi cài một repo AI trên GitHub về máy Windows 11.",
+      "summaryRubricVi": [
+        "Kiểm tra điều kiện OS/Docker/WSL2 và License trong README",
+        "Kiểm tra Breaking Changes / Deprecated APIs trong Changelog",
+        "Phân biệt workaround tạm thời với root fix và chuẩn bị MRE nếu hỏi Issue"
+      ]
+    },
+    {
+      "id": "reading-w04",
+      "week": 4,
+      "lessonId": "lesson-eng-04",
+      "topicVi": "Tuần 4: Đọc tài liệu API NumPy & Pandas (View vs Copy, Axis, Broadcasting)",
+      "passageEn": "Official NumPy and Pandas documentation packs crucial memory behavior into concise phrases. When a NumPy slicing operation states that it 'returns a view rather than a copy', modifying elements in the slice mutates the underlying buffer of the parent array. By contrast, boolean mask indexing returns an independent copy. In reduction functions such as `np.linalg.norm(x, axis=-1, keepdims=True)`, the `axis` parameter specifies which dimension is collapsed, while `keepdims=True` preserves a length-1 axis so subsequent division broadcasts cleanly across feature columns without raising a shape mismatch error. In Pandas, prefer explicit `.loc[row_mask, col]` assignment instead of chained indexing to avoid `SettingWithCopyWarning`.",
+      "vocabulary": [
+        {
+          "wordEn": "view",
+          "pos": "noun",
+          "meaningVi": "góc nhìn mảng dùng chung vùng nhớ với mảng gốc",
+          "exampleEn": "Basic slicing returns a view without allocating new memory."
+        },
+        {
+          "wordEn": "underlying buffer",
+          "pos": "noun phrase",
+          "meaningVi": "vùng đệm bộ nhớ bên dưới",
+          "exampleEn": "Both arrays share the same underlying buffer."
+        },
+        {
+          "wordEn": "collapse",
+          "pos": "verb",
+          "meaningVi": "thu gọn/gộp mất một chiều kích thước",
+          "exampleEn": "Summing with axis=0 collapses the row dimension."
+        },
+        {
+          "wordEn": "chained indexing",
+          "pos": "noun phrase",
+          "meaningVi": "truy cập lồng hai cặp ngoặc vuông liên tiếp `df[...][...]`",
+          "exampleEn": "Replace chained indexing with .loc assignment."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw04-q1",
+          "questionVi": "Vai trò của `keepdims=True` trong `np.linalg.norm(X, axis=1, keepdims=True)` là gì?",
+          "optionsVi": [
+            "Tự động loại bỏ toàn bộ giá trị `NaN` bị khuyết trong các cột của Pandas DataFrame",
+            "Chuyển kết quả phép tính chuẩn hóa từ bản sao Copy thành một View dùng chung bộ nhớ",
+            "Ép kiểu mảng đầu ra từ số thực `float32` sang số nguyên 64-bit để giảm sai số làm tròn",
+            "Giữ lại chiều kích thước 1 `(N, 1)` để phép chia `X / norms` broadcasting sạch sẽ"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đoạn văn nói rõ: *'preserves a length-1 axis so subsequent division broadcasts cleanly'*."
+        },
+        {
+          "id": "rw04-q2",
+          "questionVi": "Khác biệt bộ nhớ giữa slicing cơ bản trong NumPy (`returns a view`) và boolean mask indexing (`returns an independent copy`) là gì?",
+          "optionsVi": [
+            "Phép slicing trả về View luôn cấp phát bộ nhớ RAM gấp đôi so với kích thước mảng gốc",
+            "Slicing trả về View chia sẻ bộ nhớ mảng gốc; boolean mask trả về Copy độc lập",
+            "Boolean mask luôn sửa đổi trực tiếp vùng nhớ gốc còn phép slicing tạo bản sao mới",
+            "Cả slicing cơ bản lẫn boolean mask trong NumPy đều ném ra `SettingWithCopyWarning`"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đoạn văn chỉ rõ `view` chia sẻ underlying buffer với mảng cha, còn boolean mask indexing tạo copy độc lập."
+        }
+      ],
+      "summaryPromptVi": "Giải thích ngắn sự khác nhau giữa `view` và `copy` trong NumPy và lý do nên dùng `.loc` trong Pandas.",
+      "summaryRubricVi": [
+        "`view` (slicing cơ bản) chia sẻ bộ nhớ với mảng gốc; `copy` (boolean mask) tách biệt",
+        "Dùng `.loc[mask, col]` thay cho chained indexing để tránh `SettingWithCopyWarning`"
+      ]
+    },
+    {
+      "id": "reading-w05",
+      "week": 5,
+      "lessonId": "lesson-eng-05",
+      "topicVi": "Tuần 5: Thuật ngữ Toán học cho AI (Vectors, Projections & Bayes)",
+      "passageEn": "Mathematical textbooks such as *Mathematics for Machine Learning* rely on compact prepositional structures to express relationships precisely. The conditional probability $P(y \\mid x)$ is read as 'the probability of class $y$ given input $x$', where Bayes' theorem relates the posterior $P(\\theta \\mid X)$ to the product of the likelihood $P(X \\mid \\theta)$ and the prior $P(\\theta)$, up to a normalizing constant $P(X)$. In linear algebra, two nonzero vectors are orthogonal if their inner product equals zero, and orthonormal if they are additionally normalized to unit Euclidean length. Orthogonally projecting a feature vector onto a subspace yields the closest approximation inside that subspace in terms of squared $L_2$ distance.",
+      "vocabulary": [
+        {
+          "wordEn": "given",
+          "pos": "prep",
+          "meaningVi": "với điều kiện đã biết (ký hiệu `|` trong xác suất)",
+          "exampleEn": "Compute the conditional probability of label y given features x."
+        },
+        {
+          "wordEn": "up to a constant",
+          "pos": "phrase",
+          "meaningVi": "sai khác một hằng số tỷ lệ",
+          "exampleEn": "The unnormalized posterior equals likelihood times prior up to a constant."
+        },
+        {
+          "wordEn": "orthogonal",
+          "pos": "adj",
+          "meaningVi": "trực giao / vuông góc (tích vô hướng bằng 0)",
+          "exampleEn": "Two vectors are orthogonal when their dot product is zero."
+        },
+        {
+          "wordEn": "orthonormal",
+          "pos": "adj",
+          "meaningVi": "trực chuẩn (vừa trực giao vừa có chuẩn bằng 1)",
+          "exampleEn": "Columns of an orthogonal matrix form an orthonormal basis."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw05-q1",
+          "questionVi": "Sự khác biệt giữa `orthogonal` và `orthonormal` theo đoạn văn là gì?",
+          "optionsVi": [
+            "`orthonormal` yêu cầu vuông góc (inner product = 0) VÀ chuẩn Euclid bằng 1",
+            "Hai thuật ngữ là đồng nghĩa tuyệt đối và đều yêu cầu chuẩn mỗi vector lớn hơn 1",
+            "`orthonormal` dùng để mô tả hai vector cùng hướng song song có tích vô hướng âm",
+            "`orthogonal` chỉ áp dụng trong không gian số phức còn `orthonormal` cho số thực"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Đoạn văn nêu: *'orthonormal if they are additionally normalized to unit Euclidean length'*."
+        },
+        {
+          "id": "rw05-q2",
+          "questionVi": "Trong biểu thức Bayes bằng tiếng Anh `'posterior P(\\theta | X) equals likelihood times prior up to a normalizing constant P(X)'`, cụm `'up to a normalizing constant'` có nghĩa là gì?",
+          "optionsVi": [
+            "Hai vế luôn triệt tiêu hoàn toàn về 0 với mọi tham số $\\theta$ khả dĩ",
+            "Xác suất tiên nghiệm $P(\\theta)$ luôn phải có giá trị lớn hơn 1 trước chuẩn hóa",
+            "Vế trái tỷ lệ với vế phải và chỉ sai khác hằng số chuẩn hóa $P(X)$",
+            "Cần cộng thêm hằng số $P(X)$ trực tiếp vào xác suất hậu nghiệm sau cùng"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Trong văn bản Toán AI, `up to a constant` biểu thị hai biểu thức sai khác một hằng số tỷ lệ không làm đổi cực trị theo $\\theta$."
+        }
+      ],
+      "summaryPromptVi": "Dịch và giải thích bằng tiếng Việt ý nghĩa của 'posterior is proportional to likelihood times prior' và khái niệm phép chiếu trực giao.",
+      "summaryRubricVi": [
+        "Giải thích đúng Posterior $P(\\theta|X)$, Likelihood $P(X|\\theta)$, Prior $P(\\theta)$",
+        "Nêu được phép chiếu trực giao cho điểm gần nhất theo bình phương khoảng cách $L_2$ trong không gian con"
+      ]
+    },
+    {
+      "id": "reading-w06",
+      "week": 6,
+      "lessonId": "lesson-eng-06",
+      "topicVi": "Tuần 6: Mô tả Gradient, Optimization & Loss Curves bằng tiếng Anh",
+      "passageEn": "During neural network training, monitoring both training and validation loss curves helps diagnose optimization behavior accurately. If the step size—known as the learning rate—is set too high, parameter updates overshoot the valley and the training loss either oscillates wildly or diverges to `NaN`. Conversely, a tiny learning rate or vanishing gradients cause optimization to plateau at a high loss value. When training loss converges steadily toward zero while validation loss climbs upward, the model is overfitting rather than failing to optimize; the generalization gap widens. To stabilize updates, engineers commonly clip gradient norms, add weight decay regularization, and apply a cosine learning-rate schedule.",
+      "vocabulary": [
+        {
+          "wordEn": "overshoot",
+          "pos": "verb",
+          "meaningVi": "vượt lố qua điểm cực tiểu do bước quá lớn",
+          "exampleEn": "Large updates overshoot the narrow minimum."
+        },
+        {
+          "wordEn": "diverge",
+          "pos": "verb",
+          "meaningVi": "phân kỳ (tăng bùng nổ không hội tụ)",
+          "exampleEn": "Training diverged to NaN after raising the learning rate."
+        },
+        {
+          "wordEn": "plateau",
+          "pos": "verb/noun",
+          "meaningVi": "đi ngang bão hòa, không giảm thêm",
+          "exampleEn": "Validation accuracy plateaued after epoch 12."
+        },
+        {
+          "wordEn": "generalization gap",
+          "pos": "noun phrase",
+          "meaningVi": "khoảng chênh lệch hiệu năng giữa tập train và tập val/test",
+          "exampleEn": "Regularization reduces the generalization gap."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw06-q1",
+          "questionVi": "Khi `training loss` giảm đều về 0 còn `validation loss` tăng vọt lên, hiện tượng này được gọi là gì?",
+          "optionsVi": [
+            "Divergence to NaN on training loss",
+            "Plateauing across both train and val",
+            "Underfitting due to vanishing gradients",
+            "Overfitting (generalization gap widens)"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đoạn văn viết: *'When training loss converges steadily toward zero while validation loss climbs upward, the model is overfitting'*."
+        },
+        {
+          "id": "rw06-q2",
+          "questionVi": "Hiện tượng gì xảy ra nếu bước học (learning rate) được đặt quá lớn?",
+          "optionsVi": [
+            "Validation loss luôn hội tụ xuống mức thấp nhất nhanh hơn với mọi kích thước batch",
+            "Bước cập nhật vượt lố cực tiểu (`overshoot`), loss dao động mạnh hoặc nổ thành `NaN`",
+            "Chuẩn gradient tự động bị cắt kẹp về ngưỡng nhỏ nhất `1e-6` sau mỗi lần cập nhật",
+            "Mô hình không còn cần dùng hệ số điều chuẩn `weight decay` để kiểm soát overfitting"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đoạn văn viết rõ step size quá lớn làm `overshoot the valley` và loss dao động mạnh hoặc `diverges to NaN`."
+        }
+      ],
+      "summaryPromptVi": "Tóm tắt 3 trạng thái lỗi của Loss Curve (`diverges`, `plateaus`, `overfitting`) bằng tiếng Việt kèm một cách khắc phục cho mỗi trạng thái.",
+      "summaryRubricVi": [
+        "Mô tả đúng `diverges` (hạ LR / gradient clipping), `plateaus` (tăng LR / kiểm tra gradient), và `overfitting` (weight decay / regularization)"
+      ]
+    },
+    {
+      "id": "reading-w07",
+      "week": 7,
+      "lessonId": "lesson-eng-07",
+      "topicVi": "Tuần 7: Đọc Scikit-learn User Guide về Cross-Validation & Data Leakage",
+      "passageEn": "The scikit-learn User Guide emphasizes a strict boundary between training data and held-out evaluation folds. Data leakage happens whenever statistics or label information from the validation or test split leak into model fitting or feature engineering. A classic mistake is calling `StandardScaler().fit_transform(X)` on the full dataset prior to `train_test_split`, which yields an optimistically biased cross-validation score that collapses on unseen production data. Wrapping scalers, imputers, and estimators inside a `Pipeline` guarantees that `.fit()` runs solely on each training fold while `.transform()` applies the learned parameters to the held-out fold.",
+      "vocabulary": [
+        {
+          "wordEn": "held-out",
+          "pos": "adj",
+          "meaningVi": "tách giữ riêng ra để kiểm thử khách quan",
+          "exampleEn": "Never fit preprocessing transformers on held-out folds."
+        },
+        {
+          "wordEn": "prior to",
+          "pos": "prep",
+          "meaningVi": "trước khi",
+          "exampleEn": "Split the data prior to normalization."
+        },
+        {
+          "wordEn": "optimistically biased",
+          "pos": "adj phrase",
+          "meaningVi": "bị thổi phồng cao giả tạo một cách lạc quan",
+          "exampleEn": "Leakage creates an optimistically biased metric."
+        },
+        {
+          "wordEn": "solely on",
+          "pos": "adv phrase",
+          "meaningVi": "duy nhất chỉ trên",
+          "exampleEn": "Transformers are fitted solely on the training split."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw07-q1",
+          "questionVi": "Vì sao bọc các bước tiền xử lý vào `Pipeline` lại giải quyết được vấn đề rò rỉ trong Cross-Validation?",
+          "optionsVi": [
+            "Bọc trong `Pipeline` ép `.fit()` chỉ chạy trên train fold và `.transform()` trên val fold",
+            "Cấu trúc `Pipeline` tự động chuyển đổi toàn bộ bộ ước lượng Scikit-learn sang mô hình PyTorch",
+            "Sử dụng `Pipeline` sẽ tự động loại bỏ tập validation khỏi toàn bộ quá trình kiểm thử",
+            "Bọc bước chuẩn hóa vào `Pipeline` cho phép ước lượng tham số mà không cần dữ liệu huấn luyện"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu cuối đoạn văn khẳng định trực tiếp cơ chế `fit` trên training fold và `transform` trên held-out fold."
+        },
+        {
+          "id": "rw07-q2",
+          "questionVi": "Gọi `StandardScaler().fit_transform(X)` trên toàn bộ dataset TRƯỚC khi tách `train_test_split` dẫn đến hậu quả nào?",
+          "optionsVi": [
+            "Làm mô hình hội tụ chậm hơn trên tập huấn luyện nhưng điểm test thực tế luôn cao hơn",
+            "Ngăn chặn hoàn toàn mọi dạng Overfitting trong suốt các vòng Cross-Validation phân tầng",
+            "Gây rò rỉ dữ liệu khiến điểm CV cao giả tạo nhưng tụt mạnh trên dữ liệu thực tế mới",
+            "Khiến hàm `train_test_split` báo lỗi ValueError và không thể tách tập dữ liệu đầu vào"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Đoạn văn nêu rõ lỗi kinh điển này rò rỉ thống kê của held-out split vào quá trình chuẩn hóa."
+        }
+      ],
+      "summaryPromptVi": "Giải thích bằng tiếng Việt tại sao `StandardScaler().fit_transform(X)` trước `train_test_split` lại gây ra 'optimistically biased score'.",
+      "summaryRubricVi": [
+        "Nêu rõ thống kê `mean/std` của tập val/test lọt vào tập train",
+        "Giải thích kết quả validation cao giả tạo nhưng tụt khi gặp dữ liệu mới (unseen data)"
+      ]
+    },
+    {
+      "id": "reading-w08",
+      "week": 8,
+      "lessonId": "lesson-eng-08",
+      "topicVi": "Tuần 8: Đọc Metrics, Model Cards & Báo cáo Đánh giá",
+      "passageEn": "Model Cards provide structured transparency about how a machine learning model was evaluated and where it should not be used. Instead of reporting only aggregate accuracy—which becomes misleading under severe class imbalance—well-documented reports break down precision, recall, F1, and calibration across subgroup slices. Adjusting a classification threshold introduces a precision-recall tradeoff: lowering the threshold improves recall on rare failure cases at the expense of higher false-positive rates. Responsible engineering teams explicitly list Out-of-Scope Uses, such as low-light images or domain shifts outside the evaluation distribution, alongside measured p50 and p95 inference latency.",
+      "vocabulary": [
+        {
+          "wordEn": "class imbalance",
+          "pos": "noun phrase",
+          "meaningVi": "sự mất cân bằng tỷ lệ giữa các lớp nhãn",
+          "exampleEn": "Accuracy fails under severe class imbalance."
+        },
+        {
+          "wordEn": "subgroup slice",
+          "pos": "noun phrase",
+          "meaningVi": "nhóm mẫu con theo thuộc tính/điều kiện cụ thể",
+          "exampleEn": "Evaluate metrics across night and daytime slices."
+        },
+        {
+          "wordEn": "at the expense of",
+          "pos": "phrase",
+          "meaningVi": "phải đánh đổi / trả giá bằng",
+          "exampleEn": "Higher recall comes at the expense of precision."
+        },
+        {
+          "wordEn": "domain shift",
+          "pos": "noun phrase",
+          "meaningVi": "sự dịch chuyển phân bố miền dữ liệu",
+          "exampleEn": "Models degrade under unexpected camera domain shifts."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw08-q1",
+          "questionVi": "Theo đoạn văn, việc hạ ngưỡng phân loại (threshold) gây ra đánh đổi gì?",
+          "optionsVi": [
+            "Giảm trực tiếp độ trễ suy luận p95 xuống bằng 0 bất kể kích thước kiến trúc mô hình",
+            "Loại bỏ hoàn toàn ảnh hưởng của sự dịch chuyển phân bố dữ liệu (domain shift) thực tế",
+            "Làm tăng đồng thời cả Precision lẫn Recall và triệt tiêu hoàn toàn báo động giả trên test",
+            "Tăng Recall cho các ca hiếm nhưng kéo theo tỷ lệ báo động giả (False Positives) tăng"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đoạn văn viết: *'lowering the threshold improves recall... at the expense of higher false-positive rates'*."
+        },
+        {
+          "id": "rw08-q2",
+          "questionVi": "Vì sao một Model Card tốt không chỉ báo cáo duy nhất chỉ số `aggregate accuracy`?",
+          "optionsVi": [
+            "Các mô hình thị giác máy tính hiện đại thường không sử dụng tập nhãn rời rạc khi kiểm thử",
+            "Khi lệch lớp nặng, accuracy tổng gây hiểu lầm nên cần đo theo từng `subgroup slice`",
+            "Chỉ số `aggregate accuracy` đòi hỏi phần cứng GPU cao cấp mới có thể tính toán được",
+            "Chuẩn viết Model Card nghiêm cấm báo cáo bất kỳ con số độ trễ p50 hoặc p95 nào kèm theo"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đoạn văn chỉ rõ accuracy tổng thể gây hiểu nhầm dưới mất cân bằng lớp nghiêm trọng."
+        }
+      ],
+      "summaryPromptVi": "Tóm tắt 3 thông tin quan trọng bắt buộc phải có trong một Model Card chất lượng.",
+      "summaryRubricVi": [
+        "Thước đo phù hợp mất cân bằng lớp & phân tách theo subgroup slices (không chỉ aggregate accuracy)",
+        "Ghi rõ `Out-of-Scope Uses` / domain shift và độ trễ p50/p95"
+      ]
+    },
+    {
+      "id": "reading-w09",
+      "week": 9,
+      "lessonId": "lesson-eng-09",
+      "topicVi": "Tuần 9: Đọc PyTorch Tutorials & Thông báo lỗi CUDA / Shape / Layout",
+      "passageEn": "Debugging PyTorch code starts with checking three invariants: device placement, tensor layout, and autograd graph retention. Because `nn.Conv2d` expects channels-first `(Batch, Channels, Height, Width)` tensors, passing an OpenCV or image-library array in `(B, H, W, C)` order triggers `expected input to have 3 channels, but got 224 channels instead`. Similarly, forgetting to reassign `x = x.to(device)` causes mixed `cuda:0` and `cpu` device errors. On an 8GB RTX 4060 GPU, accumulating raw `loss` tensors across batches instead of calling `loss.item()` retains the computation graph in memory until `CUDA out of memory` terminates training.",
+      "vocabulary": [
+        {
+          "wordEn": "channels-first",
+          "pos": "adj",
+          "meaningVi": "định dạng trục kênh màu đứng trước chiều cao/rộng `(B, C, H, W)`",
+          "exampleEn": "PyTorch Conv2d requires channels-first image tensors."
+        },
+        {
+          "wordEn": "reassign",
+          "pos": "verb",
+          "meaningVi": "gán lại giá trị trả về cho biến",
+          "exampleEn": "Unlike modules, tensors require reassigning x = x.to(device)."
+        },
+        {
+          "wordEn": "retain",
+          "pos": "verb",
+          "meaningVi": "giữ lại (trong bộ nhớ)",
+          "exampleEn": "Summing raw loss tensors retains the autograd graph."
+        },
+        {
+          "wordEn": "terminate",
+          "pos": "verb",
+          "meaningVi": "chấm dứt đột ngột",
+          "exampleEn": "An OOM error terminates the training run."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw09-q1",
+          "questionVi": "Thói quen lập trình sai nào giữ lại toàn bộ đồ thị Autograd gây tràn 8GB VRAM?",
+          "optionsVi": [
+            "Cộng dồn trực tiếp tensor `loss` qua các batch thay vì gọi `loss.item()`",
+            "Gán lại tensor chuyển thiết bị bằng dòng lệnh `x = x.to(device)` rõ ràng",
+            "Cấu hình `num_workers = 0` trong `DataLoader` trên hệ điều hành Windows 11",
+            "Đặt bố cục tensor ảnh đầu vào theo định dạng `channels-first` `(B, C, H, W)`"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Đoạn văn chỉ rõ: *'accumulating raw loss tensors across batches instead of calling loss.item() retains the computation graph'*."
+        },
+        {
+          "id": "rw09-q2",
+          "questionVi": "Thông báo lỗi `'expected input to have 3 channels, but got 224 channels instead'` thường xuất phát từ nguyên nhân nào?",
+          "optionsVi": [
+            "Thiếu tham số an toàn `weights_only=True` khi nạp checkpoint bằng `torch.load`",
+            "Quên gọi `model.eval()` trước khi chạy suy luận kiểm thử trên tập validation",
+            "Truyền nhầm tensor ảnh `(B, H, W, C)` vào `nn.Conv2d` đòi hỏi `(B, C, H, W)`",
+            "Ảnh nguồn không được lưu sẵn trên phân vùng ổ đĩa hệ thống của Windows 11"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Đoạn văn giải thích `nn.Conv2d` đòi hỏi trục kênh màu đứng trước `(B, C, H, W)` (`channels-first`)."
+        }
+      ],
+      "summaryPromptVi": "Nêu 3 nguyên tắc kiểm tra nhanh (`device`, `layout`, `autograd graph`) khi sửa lỗi PyTorch trên RTX 4060.",
+      "summaryRubricVi": [
+        "Device: gán lại `x = x.to(device)` để đồng bộ `cuda:0`",
+        "Layout: chuyển sang `(B, C, H, W)` cho `Conv2d`",
+        "Graph: dùng `loss.item()` khi cộng log để không rò rỉ VRAM"
+      ]
+    },
+    {
+      "id": "reading-w10",
+      "week": 10,
+      "lessonId": "lesson-eng-10",
+      "topicVi": "Tuần 10: Tài liệu Training Loops, Checkpoints & Mixed Precision (AMP)",
+      "passageEn": "PyTorch separates layer behavior from gradient tracking through two distinct mechanisms: `model.eval()` switches Dropout and BatchNorm layers into inference behavior, whereas `with torch.no_grad():` disables autograd graph construction to save memory. Always combine both during validation. When accelerating training with Automatic Mixed Precision (`torch.amp.autocast`), tiny fp16 gradients can underflow to zero; pairing `autocast` with `GradScaler` scales the loss before `.backward()` and unscales gradients prior to `optimizer.step()`. Finally, serialize `model.state_dict()` rather than pickling the whole model object, and pass `weights_only=True` when loading external checkpoints safely.",
+      "vocabulary": [
+        {
+          "wordEn": "distinct",
+          "pos": "adj",
+          "meaningVi": "tách biệt, khác nhau hoàn toàn",
+          "exampleEn": "eval() and no_grad() are two distinct mechanisms."
+        },
+        {
+          "wordEn": "underflow",
+          "pos": "verb/noun",
+          "meaningVi": "tràn dưới về 0 do số quá nhỏ ngoài miền biểu diễn fp16",
+          "exampleEn": "GradScaler prevents small fp16 gradients from underflowing to zero."
+        },
+        {
+          "wordEn": "serialize",
+          "pos": "verb",
+          "meaningVi": "tuần tự hóa lưu dữ liệu ra tệp",
+          "exampleEn": "Serialize model.state_dict() for portable checkpoints."
+        },
+        {
+          "wordEn": "portable",
+          "pos": "adj",
+          "meaningVi": "dễ di chuyển giữa các máy/phiên bản",
+          "exampleEn": "state_dict files are more portable than full pickled classes."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw10-q1",
+          "questionVi": "Vai trò của `GradScaler` khi chạy Mixed Precision `fp16` là gì?",
+          "optionsVi": [
+            "Nén dung lượng tệp trọng số `model.state_dict()` xuống một nửa trên ổ đĩa cứng",
+            "Chuyển toàn bộ trọng số mô hình sang độ chính xác kép `float64` khi huấn luyện",
+            "Thay thế hoàn toàn vai trò khóa Dropout và BatchNorm của lệnh `model.eval()`",
+            "Phóng đại loss trước `backward()` chống `fp16` underflow rồi thu nhỏ trước `step()`"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đoạn văn giải thích cơ chế `scale` trước `backward()` và `unscale` trước `optimizer.step()` để chống fp16 underflow."
+        },
+        {
+          "id": "rw10-q2",
+          "questionVi": "Sự khác biệt giữa `model.eval()` và `with torch.no_grad():` là gì?",
+          "optionsVi": [
+            "Gọi `model.eval()` tự động xuất toàn bộ kiến trúc mạng sang tệp nhị phân ONNX",
+            "`model.eval()` đổi hành vi Dropout/BatchNorm; `no_grad()` tắt dựng đồ thị Autograd",
+            "Hai lệnh làm nhiệm vụ hoàn toàn trùng lặp nhau trên đồ thị tính toán PyTorch",
+            "Ngữ cảnh `torch.no_grad()` chỉ được hỗ trợ trên môi trường Windows mà không có trên Linux"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đoạn văn nêu rõ đây là hai cơ chế tách biệt (`two distinct mechanisms`) và luôn kết hợp cả hai lúc validation."
+        }
+      ],
+      "summaryPromptVi": "Tóm tắt vì sao cần dùng cả `model.eval()` + `torch.no_grad()` lúc kiểm thử và vì sao lưu `state_dict()` + `weights_only=True` khi tải checkpoint.",
+      "summaryRubricVi": [
+        "`eval()` đổi hành vi Dropout/BatchNorm; `no_grad()` tắt lưu đồ thị tiết kiệm VRAM",
+        "Lưu `state_dict()` giúp di động, còn `weights_only=True` giúp tải checkpoint an toàn hơn"
+      ]
+    },
+    {
+      "id": "reading-w11",
+      "week": 11,
+      "lessonId": "lesson-eng-11",
+      "topicVi": "Tuần 11: Đọc Abstract & Method trong Paper Thị giác máy tính (ViT)",
+      "passageEn": "In 'An Image is Worth 16x16 Words' (Dosovitskiy et al., ICLR 2021), the authors challenge the long-standing reliance on convolutional inductive biases in computer vision. Their abstract follows a classic four-part arc: first noting that Transformers dominate NLP while vision applications remain limited; second proposing that a pure Transformer applied directly to flattened sequences of fixed-size image patches suffices; and third reporting strong image-classification accuracy with substantially lower pre-training compute. Crucially, the authors state an explicit scope condition: when trained solely on mid-sized datasets without strong regularization, ViT trails comparable ResNets because it lacks translation equivariance and locality—an advantage recovered only after large-scale pre-training.",
+      "vocabulary": [
+        {
+          "wordEn": "reliance on",
+          "pos": "noun phrase",
+          "meaningVi": "sự phụ thuộc vào",
+          "exampleEn": "ViT reduces reliance on hand-crafted convolutional priors."
+        },
+        {
+          "wordEn": "suffice",
+          "pos": "verb",
+          "meaningVi": "đủ đáp ứng (không cần thêm thành phần phức tạp)",
+          "exampleEn": "A standard Transformer encoder suffices for image patches."
+        },
+        {
+          "wordEn": "trail",
+          "pos": "verb",
+          "meaningVi": "tụt lại phía sau / kém hơn",
+          "exampleEn": "Without large-scale pretraining, ViT trails ResNets on small data."
+        },
+        {
+          "wordEn": "inductive bias",
+          "pos": "noun phrase",
+          "meaningVi": "thiên kiến quy nạp cài sẵn vào kiến trúc (như tính cục bộ của CNN)",
+          "exampleEn": "CNNs bake spatial locality into their inductive bias."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw11-q1",
+          "questionVi": "Điều kiện giới hạn nào được nêu rõ trong paper ViT khi huấn luyện trên bộ dữ liệu cỡ vừa (như ImageNet-1k từ đầu)?",
+          "optionsVi": [
+            "ViT kém hơn ResNet tương đương do thiếu inductive bias nếu chưa pre-train lớn",
+            "ViT luôn vượt trội ResNet gấp mười lần ngay cả trên tập dữ liệu chỉ có vài trăm ảnh",
+            "Mạng ResNet truyền thống hoàn toàn không sử dụng phép toán tích chập hai chiều 2D",
+            "ViT không thể cắt ảnh thành các mảnh vuông kích thước `16x16` pixel trên ảnh RGB"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Đoạn văn nêu rõ: *'when trained solely on mid-sized datasets... ViT trails comparable ResNets because it lacks translation equivariance and locality'*."
+        },
+        {
+          "id": "rw11-q2",
+          "questionVi": "Động từ `'suffices'` trong câu *'a pure Transformer applied directly to flattened sequences of fixed-size image patches suffices'* truyền tải thông điệp kiến trúc nào?",
+          "optionsVi": [
+            "Transformer thuần không thể tiếp nhận đầu vào là chuỗi vector mảnh ảnh đã làm phẳng",
+            "Transformer bắt buộc phải ghép thêm tối thiểu mười tầng ResNet mới hội tụ được",
+            "Transformer thuần trên chuỗi patch phẳng đã đủ dùng mà không cần lớp tích chập",
+            "Transformer thuần chỉ có thể áp dụng cho bài toán xử lý ngôn ngữ tự nhiên thuần túy"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "`suffice` nghĩa là 'đủ dùng / đủ đáp ứng' không cần phụ thuộc vào thành phần CNN trung gian."
+        }
+      ],
+      "summaryPromptVi": "Tóm tắt đóng góp chính và điều kiện giới hạn của paper ViT bằng tiếng Việt trong 3 câu.",
+      "summaryRubricVi": [
+        "Nêu được ViT áp dụng pure Transformer lên chuỗi mảnh ảnh cố định (image patches)",
+        "Nêu rõ điều kiện: cần pre-training quy mô lớn mới vượt qua việc thiếu inductive bias của CNN"
+      ]
+    },
+    {
+      "id": "reading-w12",
+      "week": 12,
+      "lessonId": "lesson-eng-12",
+      "topicVi": "Tuần 12: Giao tiếp Phỏng vấn Kỹ thuật & Tóm tắt Dự án CV",
+      "passageEn": "Technical interviewers at applied AI and research teams evaluate engineering maturity through clarity, honesty about tradeoffs, and error analysis rather than buzzwords. When describing a portfolio project in English, structure your 45-second summary around four concrete steps: Problem and Hardware Constraints, Baseline and Architecture Choice, Key Tradeoff or Bug Fixed, and Quantified Outcome with Honest Limitations. For example, explain how you prevented train-test leakage before image augmentation, fitted ResNet-18 within an 8GB RTX 4060 VRAM budget using fp16 mixed precision, and audited confusion-matrix failure slices rather than cherry-picking flattering predictions.",
+      "vocabulary": [
+        {
+          "wordEn": "buzzword",
+          "pos": "noun",
+          "meaningVi": "từ ngữ thời thượng sáo rỗng thiếu thực chất",
+          "exampleEn": "Avoid buzzwords and report measured metrics instead."
+        },
+        {
+          "wordEn": "tradeoff",
+          "pos": "noun",
+          "meaningVi": "sự đánh đổi có tính toán giữa hai yếu tố",
+          "exampleEn": "Explain the accuracy-vs-VRAM tradeoff you chose."
+        },
+        {
+          "wordEn": "cherry-pick",
+          "pos": "verb",
+          "meaningVi": "chọn lọc thiên vị chỉ lấy ca đẹp để khoe",
+          "exampleEn": "Never cherry-pick qualitative examples to hide model failures."
+        },
+        {
+          "wordEn": "flattering",
+          "pos": "adj",
+          "meaningVi": "tô hồng, làm đẹp giả tạo",
+          "exampleEn": "Show hard errors alongside flattering outputs."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw12-q1",
+          "questionVi": "Cấu trúc 4 bước khuyên dùng khi trình bày Portfolio Project bằng tiếng Anh là gì?",
+          "optionsVi": [
+            "Đọc lần lượt từng gói cài đặt trong tệp `requirements.txt` rồi chiếu thẳng màn hình terminal",
+            "Chỉ chiếu hai ảnh đầu ra đẹp nhất và che giấu toàn bộ ca lỗi phát hiện trên tập validation",
+            "Liệt kê tên hai mươi thư viện -> Khen độ chính xác đạt 100% -> Kết thúc phần trình bày",
+            "Problem & Constraints -> Baseline & Approach -> Tradeoff/Bug -> Quantified Result & Limits"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đoạn văn nêu rõ cấu trúc 4 bước cụ thể và cảnh báo không cherry-pick kết quả đẹp."
+        },
+        {
+          "id": "rw12-q2",
+          "questionVi": "Hành động `'cherry-picking flattering predictions'` khi trình bày dự án AI bị đánh giá tiêu cực vì sao?",
+          "optionsVi": [
+            "Viết tệp tài liệu README hướng dẫn tái tạo thực nghiệm quá ngắn gọn trong kho mã nguồn",
+            "Chọn lọc thiên vị các ca dự đoán đẹp để tô hồng kết quả thay vì phân tích ma trận nhầm lẫn",
+            "Sử dụng tập dữ liệu kiểm thử quá lớn vượt quá dung lượng bộ nhớ của GPU RTX 4060 8GB",
+            "Bật chế độ độ chính xác hỗn hợp `fp16` khi chạy huấn luyện mô hình ResNet-18 trên GPU"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đoạn văn đối lập `auditing confusion-matrix failure slices` với thói quen `cherry-picking flattering predictions`."
+        }
+      ],
+      "summaryPromptVi": "Viết một đoạn tóm tắt tiếng Anh ngắn (3–4 câu) cho Portfolio Project 1 (Image Classifier) theo đúng cấu trúc 4 bước trên.",
+      "summaryRubricVi": [
+        "Nêu rõ ràng buộc/bài toán (chống leakage, RTX 4060 8GB)",
+        "Nêu cách tiếp cận (ResNet-18, fp16 AMP) + phân tích lỗi (confusion matrix/failure slices) + kết quả thực đo"
+      ]
+    },
+    {
+      "id": "reading-w18",
+      "week": 18,
+      "lessonId": "lesson-p09-04",
+      "topicVi": "Mở rộng Tuần 18: Chú ý tỷ lệ $\\sqrt{d_k}$ & Biểu diễn Đa phương thức CLIP",
+      "passageEn": "In 'Attention Is All You Need' (Vaswani et al., 2017), the authors explain why dot-product attention requires scaling by $1/\\sqrt{d_k}$. When $d_k$ grows large, dot products grow large in magnitude, pushing the softmax function into regions with extremely small gradients. Similarly, in contrastive vision-language models like CLIP, both image and text embeddings are $L_2$-normalized onto a unit hypersphere and multiplied by a learnable temperature parameter clamped at 100. Because each mini-batch of size $B$ supplies $B - 1$ in-batch negatives per sample, contrastive representation quality depends strongly on effective batch size and hard-negative diversity.",
+      "vocabulary": [
+        {
+          "wordEn": "magnitude",
+          "pos": "noun",
+          "meaningVi": "độ lớn đại lượng",
+          "exampleEn": "Dot products grow large in magnitude as dimension increases."
+        },
+        {
+          "wordEn": "hypersphere",
+          "pos": "noun",
+          "meaningVi": "siêu cầu đơn vị (tập hợp mọi vector có chuẩn bằng 1)",
+          "exampleEn": "L2 normalization projects features onto the unit hypersphere."
+        },
+        {
+          "wordEn": "clamp",
+          "pos": "verb",
+          "meaningVi": "kẹp giới hạn trong khoảng an toàn",
+          "exampleEn": "CLIP clamps the temperature logit scale at 100."
+        },
+        {
+          "wordEn": "in-batch negative",
+          "pos": "noun phrase",
+          "meaningVi": "mẫu âm lấy ngay từ các cặp khác trong cùng mini-batch",
+          "exampleEn": "Symmetric InfoNCE uses B-1 in-batch negatives per anchor."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw18-q1",
+          "questionVi": "Điều gì xảy ra nếu tích vô hướng $QK^T$ có độ lớn (magnitude) quá cao trước khi đi qua `softmax`?",
+          "optionsVi": [
+            "`softmax` bị đẩy vào vùng bão hòa có gradient cực nhỏ",
+            "Số lượng mẫu âm `in-batch negatives` trong batch tự động tăng lên gấp đôi",
+            "`softmax` tự động chuẩn hóa vector đầu vào lên siêu cầu đơn vị $L_2$",
+            "Mô hình tự chuyển sang tối ưu bằng khoảng cách Cosine distance mang dấu âm"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Đoạn văn viết: *'dot products grow large in magnitude, pushing the softmax function into regions with extremely small gradients'*."
+        },
+        {
+          "id": "rw18-q2",
+          "questionVi": "Trong CLIP, các `in-batch negatives` cho mỗi cặp ảnh–chữ trong mini-batch kích thước $B$ đến từ đâu?",
+          "optionsVi": [
+            "Từ một bộ sinh nhiễu ngẫu nhiên phân phối chuẩn Gaussian cố định",
+            "Từ chính tham số nhiệt độ học được `logit_scale` của mạng CLIP",
+            "Từ $B - 1$ mẫu còn lại nằm trong cùng mini-batch đó",
+            "Từ toàn bộ tập kiểm thử test được lấy mẫu ngoại tuyến riêng"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Đoạn văn viết: *'each mini-batch of size B supplies B - 1 in-batch negatives per sample'*."
+        }
+      ],
+      "summaryPromptVi": "Tóm tắt mối liên hệ giữa chia tỷ lệ $\\sqrt{d_k}$ trong Attention và kẹp `logit_scale` trong CLIP InfoNCE.",
+      "summaryRubricVi": [
+        "Cả hai đều kiểm soát độ lớn logit trước `softmax`/`cross_entropy` để giữ gradient ổn định",
+        "Nêu rõ CLIP chuẩn hóa $L_2$ lên mặt cầu đơn vị và kẹp nhiệt độ $\\le 100$"
+      ]
+    },
+    {
+      "id": "reading-w20",
+      "week": 20,
+      "lessonId": "lesson-p11-01",
+      "topicVi": "Mở rộng Tuần 20: Đọc Phản biện Thiết kế Thí nghiệm & Ablation Studies",
+      "passageEn": "A convincing empirical machine learning paper does more than present a single benchmark table where a proposed method ranks first. Reviewers inspect whether baselines received equal hyperparameter tuning, whether train/validation/test splits were strictly isolated, and whether ablations isolate one design change at a time. When gains are small—such as +0.4% mIoU—reporting multi-seed mean and standard deviation alongside paired bootstrap confidence intervals prevents mistaking random initialization noise for genuine algorithmic progress. Finally, thorough error analysis and explicit limitations clarify failure modes rather than obscuring them.",
+      "vocabulary": [
+        {
+          "wordEn": "empirical",
+          "pos": "adj",
+          "meaningVi": "dựa trên thực nghiệm đo đạc",
+          "exampleEn": "Empirical validation requires controlled baselines."
+        },
+        {
+          "wordEn": "isolate",
+          "pos": "verb",
+          "meaningVi": "cô lập tách riêng từng biến",
+          "exampleEn": "Ablation studies isolate one component at a time."
+        },
+        {
+          "wordEn": "mistake X for Y",
+          "pos": "verb phrase",
+          "meaningVi": "nhầm lẫn X thành Y",
+          "exampleEn": "Do not mistake seed variance for genuine progress."
+        },
+        {
+          "wordEn": "obscure",
+          "pos": "verb",
+          "meaningVi": "che mờ, giấu đi",
+          "exampleEn": "Aggregate scores can obscure failure modes on rare slices."
+        }
+      ],
+      "comprehensionQuestions": [
+        {
+          "id": "rw20-q1",
+          "questionVi": "Khi mức tăng giữa mô hình đề xuất và baseline nhỏ (ví dụ `+0.4% mIoU`), tác giả cần báo cáo thêm gì để tránh nhầm lẫn với nhiễu ngẫu nhiên?",
+          "optionsVi": [
+            "Chỉ giữ lại duy nhất kết quả của lần chạy có điểm cao nhất để đối chiếu bảng chuẩn",
+            "Tăng gấp đôi learning rate của mô hình Baseline để thử xem điểm số có giảm không",
+            "Ẩn kết quả của mô hình Baseline khỏi bảng báo cáo chính để tránh gây nhiễu bảng số",
+            "Trung bình kèm độ lệch chuẩn đa seed và khoảng tin cậy paired bootstrap"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đoạn văn nêu rõ: *'reporting multi-seed mean and standard deviation alongside paired bootstrap confidence intervals prevents mistaking random initialization noise for genuine algorithmic progress'*."
+        },
+        {
+          "id": "rw20-q2",
+          "questionVi": "Thế nào là một phép kiểm thử `ablation study` đúng chuẩn theo đoạn văn?",
+          "optionsVi": [
+            "Cho phép thay đổi ranh giới chia tập validation/test giữa từng cấu hình trong bảng so sánh",
+            "Cô lập và thay đổi từng thành phần thiết kế một tại mỗi lần thử trên cùng baseline",
+            "Thay đổi đồng thời cả năm thành phần kiến trúc cùng lúc mà không giữ đường cơ sở đối chiếu",
+            "Chỉ thực hiện chạy kiểm thử ablation khi mô hình đề xuất có độ trễ suy luận thấp hơn trước"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đoạn văn nhấn mạnh người phản biện kiểm tra `whether ablations isolate one design change at a time`."
+        }
+      ],
+      "summaryPromptVi": "Tóm tắt 4 tiêu chuẩn của một bài báo thực nghiệm AI đáng tin cậy theo đoạn văn.",
+      "summaryRubricVi": [
+        "Baseline công bằng (cùng tuning/split) và Ablation cô lập từng thành phần",
+        "Đo bất định đa seed / Bootstrap CI và trình bày Error Analysis + Limitations trung thực"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "lesson-eng-02",
+  "phaseId": "track-b",
+  "moduleId": "mod-track-b-english",
+  "titleVi": "English 02: Đọc Python Tracebacks & Stdlib Reference",
+  "titleEn": "English 02: Tracebacks & Standard Library Docs",
+  "estMinutes": 25,
+  "skillIds": [
+    "skill-eng-technical"
+  ],
+  "prerequisites": [
+    "lesson-eng-01"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Áp dụng quy tắc **Đọc Traceback từ dưới lên (Bottom-Up)** để tìm đúng dòng code lỗi trong 5 giây.",
+    "Phân biệt các khung hàm thuộc **thư viện hệ thống/venv** (`site-packages/...`) với khung hàm thuộc **code của bạn**.",
+    "Đọc hiểu các mục trong Python Standard Library Reference (`Signature`, `Note`, `Versionadded`, `Deprecated`)."
+  ],
+  "whyItMattersVi": "Một traceback của PyTorch hoặc FastAPI thường dài 30–50 dòng! Sinh viên mới quay lại Python đọc từ trên xuống dưới bị choáng ngợp giữa rừng file thư viện, trong khi câu trả lời luôn nằm ở **dòng cuối cùng** và khung hàm cuối cùng nằm trong thư mục dự án của bạn.",
+  "careerRelevanceVi": "Mọi kỹ sư AI làm việc trên PyTorch/FastAPI đều phải tự đọc traceback nhiều tầng mà không phụ thuộc vào chatbot.",
+  "quickRecallVi": "Ở `lesson-eng-01`, ta đã hiểu ý nghĩa câu báo lỗi ở 1 dòng; giờ ta xử lý toàn bộ ngăn xếp lời gọi (call stack) nhiều dòng.",
+  "everydayAnalogyVi": "Đọc traceback từ trên xuống dưới giống như xem camera từ lúc bạn ra khỏi nhà tới lúc bị ngã; **đọc từ dưới lên** là nhìn ngay vào vết thương ở hiện trường (dòng cuối cùng) rồi lùi lại đúng 1–2 bước ngay trước khi ngã!",
+  "technicalDefinitionVi": "**Bottom-Up Traceback Reading**:\n1. **Dòng cuối cùng**: Chứa `ExceptionType: message` — nguyên nhân trực tiếp.\n2. **Khung hàm gần đáy nhất thuộc mã nguồn dự án** (`File \"D:\\Code\\...\"` không nằm trong `site-packages/` hoặc `lib/python3.13/`): Đây chính là vị trí dữ liệu sai bắt đầu kích hoạt lỗi (hoặc nơi gọi sai API thư viện).\n3. **`During handling of the above exception, another exception occurred`**: Lỗi gốc nằm ở phần **trên** khối này!",
+  "stepByStepExplanationMarkdownVi": "### 1. Giải phẫu một Traceback 4 khung\n\n```text\nTraceback (most recent call last):\n  File \"main.py\", line 18, in <module>          <- (3) Điểm gọi gốc\n    run_pipeline()\n  File \"main.py\", line 12, in run_pipeline      <- (2) Code CỦA BẠN gần lỗi nhất!\n    score = compute_ratio(0, 0)\n  File \"site-packages/metrics.py\", line 4, in compute_ratio\n    return ok / total                           <- (4) Nơi ném lỗi bên trong thư viện\nZeroDivisionError: division by zero           <- (1) ĐỌC DÒNG NÀY ĐẦU TIÊN!\n```\n\n### 2. Chú ý hai chuỗi liên hoàn (Chained Exceptions)\n\nKhi thấy `The above exception was the direct cause of the following exception:`, hãy nhảy lên **khối lỗi đầu tiên ở phía trên** vì đó mới là nguyên nhân gốc!",
+  "workedExampleMarkdownVi": "Trong một traceback dài có 6 frame từ `uvicorn` -> `fastapi` -> `app/api.py:42` -> `numpy/linalg.py:110` kết thúc bằng `LinAlgError: Singular matrix`:\n\n1. Đọc đáy: `LinAlgError: Singular matrix` (ma trận suy biến không khả nghịch).\n2. Quét ngược lên qua `numpy`: dừng ngay ở `app/api.py, line 42` — đây là chỗ bạn truyền ma trận lỗi vào `np.linalg.inv(...)`!",
+  "runnableCodeExample": {
+    "titleVi": "Trích xuất dòng Exception cuối & Frame code người dùng đầu tiên từ Traceback (Python thuần)",
+    "language": "python",
+    "code": "import re\n\ndef parse_traceback_bottom_up(tb_text: str) -> dict[str, str]:\n    lines = [ln.strip() for ln in tb_text.strip().splitlines() if ln.strip()]\n    exception_line = lines[-1] if lines else ''\n    file_frames = [ln for ln in lines if ln.startswith('File ')]\n    user_frames = [f for f in file_frames if 'site-packages' not in f and 'lib/python' not in f]\n    nearest_user_frame = user_frames[-1] if user_frames else (file_frames[-1] if file_frames else '')\n    return {'exception': exception_line, 'user_frame': nearest_user_frame}\n\nsample_tb = '''Traceback (most recent call last):\n  File \"app/train.py\", line 45, in main\n    evaluate(preds)\n  File \"app/metrics.py\", line 19, in evaluate\n    return compute_cosine(preds)\n  File \".venv/lib/site-packages/helper.py\", line 8, in compute_cosine\n    return a / b\nZeroDivisionError: float division by zero'''\n\nprint(parse_traceback_bottom_up(sample_tb))",
+    "lineExplanationsVi": [
+      "Dòng 5: Lấy dòng cuối cùng chứa `ExceptionType: message`.",
+      "Dòng 6–8: Lọc bỏ các đường dẫn hệ thống (`site-packages`, `lib/python`) và chọn frame người dùng gần đáy nhất (`app/metrics.py, line 19`)."
+    ],
+    "expectedOutput": "{'exception': 'ZeroDivisionError: float division by zero', 'user_frame': 'File \"app/metrics.py\", line 19, in evaluate'}"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng thư viện `numpy` hoặc `torch` bị lỗi khi thấy tên file của chúng xuất hiện ở frame cuối cùng trước Exception.",
+    "Chỉ đọc dòng đầu tiên `Traceback (most recent call last):` rồi lướt qua dòng cuối."
+  ],
+  "commonErrorsVi": [
+    "Nhầm lẫn ý nghĩa của `Deprecated since version X` (sắp bị loại bỏ, cần đổi API mới) với `New in version X` (chỉ có từ phiên bản mới đó trở lên).",
+    "Sửa nhầm vào file bên trong `.venv/lib/site-packages/` thay vì sửa đầu vào tại file code của mình!"
+  ],
+  "debuggingInstructionsVi": "Luôn đọc `Exception` ở đáy trước, sau đó đi ngược lên đúng **frame đầu tiên nằm ngoài `.venv/`** — 95% trường hợp lỗi nằm ở dòng đó hoặc 1–3 dòng ngay phía trên nó.",
+  "guidedPracticeExerciseId": "ex-eng-02-mcq-traceback-order",
+  "independentPracticeExerciseIds": [
+    "ex-eng-02-predict-tb",
+    "ex-eng-02-coldstart-tb-filter"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-eng-02-1",
+      "questionVi": "Khi traceback có 8 khung (frames), 6 khung trên thuộc dự án của bạn và 2 khung dưới cùng nằm trong `.venv/site-packages/torch/...`, bạn nên bắt đầu kiểm tra mã nguồn ở đâu?",
+      "optionsVi": [
+        "Đọc từ dòng đầu tiên ở khung trên cùng xuống dưới và bỏ qua phần thông báo ở dòng cuối",
+        "Xóa bỏ toàn bộ môi trường ảo `.venv/` hiện tại và cài đặt lại hệ điều hành Windows 11",
+        "Mở trực tiếp và sửa đổi các tệp mã nguồn bên trong thư mục `.venv/site-packages/torch/`",
+        "Đọc dòng `Exception` cuối cùng rồi kiểm tra khung thứ 6 trong mã nguồn dự án"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Thư viện chuẩn/PyTorch hiếm khi sai; lỗi do ta truyền tensor/dữ liệu sai tại dòng code cuối cùng của mình gọi vào thư viện."
+    }
+  ],
+  "masteryGateRuleVi": "Xác định đúng khung hàm nguồn lỗi (L1) và viết hàm lọc traceback tự động (L5).",
+  "vocabularyKeys": [
+    "term-eng-traceback-reading",
+    "term-traceback",
+    "term-venv"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-cs50p"
+  ],
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 2 (`reading-w02`) trên `/english` và trả lời câu hỏi về chained exceptions."
+}

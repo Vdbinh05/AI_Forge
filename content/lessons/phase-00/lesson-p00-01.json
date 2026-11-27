@@ -26,13 +26,13 @@
   "runnableCodeExample": {
     "titleVi": "Kiểm tra nhanh môi trường Python trong trình duyệt (Pyodide)",
     "language": "python",
-    "code": "import sys\n\nweekly_budget_minutes = 7 * 60\nweeks_core = 12\ntotal_core_hours = (weekly_budget_minutes * weeks_core) // 60\n\nprint(f\"Python runtime: {sys.version.split()[0]}\")\nprint(f\"Ngân sách mỗi tuần: {weekly_budget_minutes} phút\")\nprint(f\"Tổng quỹ thời gian 12 tuần cốt lõi: {total_core_hours} giờ\")",
+    "code": "import sys\n\nweekly_budget_minutes = 7 * 60\nweeks_core = 12\ntotal_core_hours = (weekly_budget_minutes * weeks_core) // 60\n\nprint(f\"Python runtime: {sys.version_info.major}.{sys.version_info.minor}\")\nprint(f\"Ngân sách mỗi tuần: {weekly_budget_minutes} phút\")\nprint(f\"Tổng quỹ thời gian 12 tuần cốt lõi: {total_core_hours} giờ\")",
     "lineExplanationsVi": [
       "Dòng 1: Nạp module chuẩn `sys` để kiểm tra phiên bản trình thông dịch Python.",
       "Dòng 3–5: Tính ngân sách 420 phút/tuần và tổng 84 giờ cho 12 tuần bằng phép chia nguyên `//` (giống `/` giữa hai `int` trong C++).",
       "Dòng 7–9: In thông tin bằng `f-string` thay cho chuỗi `std::cout << ...` trong C++."
     ],
-    "expectedOutput": "Python runtime: 3.13.\nNgân sách mỗi tuần: 420 phút\nTổng quỹ thời gian 12 tuần cốt lõi: 84 giờ"
+    "expectedOutput": "Python runtime: 3.13\nNgân sách mỗi tuần: 420 phút\nTổng quỹ thời gian 12 tuần cốt lõi: 84 giờ"
   },
   "commonMisconceptionsVi": [
     "Hiểu nhầm rằng cứ xem hết bài đọc là hệ thống sẽ chấm đạt Mastery — thực tế Mastery chỉ tăng khi vượt qua bài tập/kiểm tra độc lập.",

@@ -1,23 +1,135 @@
+#!/usr/bin/env python3
+"""
+AI Forge V2 — M3 Python Example, Reference Solution, Stdout Parity & Negative-Mutant Verifier
+
+Usage:
+  python scripts/check-examples/verify.py                  -> Check all discovered lessons, exercises, and assessment CODE_DEBUG items
+  python scripts/check-examples/verify.py --scope=phase02  -> Check Phase 0-2 files only
+"""
+
+import ast
+import contextlib
+import importlib.util
+import io
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-LESSON_FILES = [
-    ROOT / "content/lessons/phase-00/lesson-p00-01.json",
-    ROOT / "content/lessons/phase-01/lesson-p01-01.json",
-    ROOT / "content/lessons/phase-01/lesson-p01-02.json",
-    ROOT / "content/lessons/phase-01/lesson-p01-03.json",
-]
+ARGS = set(sys.argv[1:])
+SCOPE_PHASE02 = "--scope=phase02" in ARGS
 
-failures = []
-checked_lessons = 0
-checked_exercises = 0
+PACKAGE_TO_IMPORT = {
+    "numpy": "numpy",
+    "pandas": "pandas",
+    "matplotlib": "matplotlib",
+    "scikit-learn": "sklearn",
+    "sklearn": "sklearn",
+    "scipy": "scipy",
+    "torch": "torch",
+    "torchvision": "torchvision",
+    "transformers": "transformers",
+    "sentence-transformers": "sentence_transformers",
+    "faiss": "faiss",
+    "faiss-cpu": "faiss",
+    "pillow": "PIL",
+    "pil": "PIL",
+    "pydantic": "pydantic",
+    "fastapi": "fastapi",
+    "requests": "requests",
+    "httpx": "httpx",
+    "sqlite3": "sqlite3",
+    "json": "json",
+    "math": "math",
+    "collections": "collections",
+    "re": "re",
+    "pathlib": "pathlib",
+}
 
-for lf in LESSON_FILES:
+
+def has_package(pkg_name: str) -> bool:
+    mod_name = PACKAGE_TO_IMPORT.get(pkg_name.lower(), pkg_name.replace("-", "_"))
+    try:
+        return importlib.util.find_spec(mod_name) is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def can_execute_locally(required_packages: list[str], runtime: str) -> tuple[bool, list[str]]:
+    if runtime == "LOCAL_WSL2_DOCKER":
+        return False, ["LOCAL_WSL2_DOCKER"]
+    missing = [p for p in required_packages if not has_package(p)]
+    return len(missing) == 0, missing
+
+
+def normalize_output(text: str) -> str:
+    lines = text.replace("\r\n", "\n").splitlines()
+    return "\n".join(line.rstrip() for line in lines).strip()
+
+
+def run_code_with_stdin(code: str, test_cases: list[dict], stdin_default: str, label: str) -> str:
+    stdin_lines = (stdin_default or "").splitlines()
+    stdin_iter = iter(stdin_lines)
+
+    def _mock_input(_prompt="", _it=stdin_iter):
+        try:
+            return next(_it)
+        except StopIteration as exc:
+            raise EOFError("stdin exhausted") from exc
+
+    ns = {"__name__": "__main__", "input": _mock_input, "_aiforge_user_code": code}
+    out_buf = io.StringIO()
+    err_buf = io.StringIO()
+    with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+        exec(compile(code, label, "exec"), ns)
+        for tc in test_cases:
+            exec(compile(tc["testCode"], f"{label}_{tc['id']}", "exec"), ns)
+    return out_buf.getvalue()
+
+
+def syntax_check(code: str, label: str) -> None:
+    ast.parse(code, filename=label)
+    compile(code, label, "exec")
+
+
+failures: list[str] = []
+stats = {
+    "lessons_exec_cpu_pyodide": 0,
+    "lessons_exec_torch_cpu": 0,
+    "lessons_syntax_only": 0,
+    "lessons_non_python": 0,
+    "exercises_exec_cpu_pyodide": 0,
+    "exercises_exec_torch_cpu": 0,
+    "exercises_syntax_only": 0,
+    "negative_starter_verified": 0,
+    "negative_mutants_verified": 0,
+    "assessment_debug_starter_failed": 0,
+    "assessment_debug_ref_passed": 0,
+    "assessment_debug_syntax_only": 0,
+}
+
+# 1. Discover and verify all lessons (including deterministic stdout vs expectedOutput parity)
+lessons_root = ROOT / "content" / "lessons"
+lesson_files = sorted(lessons_root.glob("*/*.json"))
+if SCOPE_PHASE02:
+    lesson_files = [
+        p for p in lesson_files if p.parent.name in ("phase-00", "phase-01", "phase-02")
+    ]
+
+for lf in lesson_files:
     data = json.loads(lf.read_text(encoding="utf-8"))
-    example = data["runnableCodeExample"]
-    if example["language"] == "python":
+    example = data.get("runnableCodeExample", {})
+    lang = example.get("language", "python")
+    if lang != "python":
+        stats["lessons_non_python"] += 1
+        continue
+
+    code = example.get("code", "")
+    req_pkgs = data.get("requiredPackages", [])
+    runtime = data.get("executionRuntime", "PYODIDE_BROWSER")
+    can_exec, missing_or_hw = can_execute_locally(req_pkgs, runtime)
+
+    if can_exec:
         lesson_stdin = iter(["5", "0.001"])
 
         def _lesson_input(_prompt="", _it=lesson_stdin):
@@ -27,43 +139,161 @@ for lf in LESSON_FILES:
                 return "0"
 
         ns = {"__name__": "__main__", "input": _lesson_input}
+        out_buf = io.StringIO()
+        err_buf = io.StringIO()
         try:
-            exec(compile(example["code"], lf.name, "exec"), ns)
-            checked_lessons += 1
+            with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+                exec(compile(code, lf.name, "exec"), ns)
+            if not example.get("nonDeterministicOutput", False):
+                actual_norm = normalize_output(out_buf.getvalue())
+                expected_norm = normalize_output(example.get("expectedOutput", ""))
+                if actual_norm != expected_norm:
+                    failures.append(
+                        f"Lesson example {lf.name} stdout != expectedOutput:\n"
+                        f"    actual  : {actual_norm!r}\n"
+                        f"    expected: {expected_norm!r}"
+                    )
+                    continue
+            if runtime == "LOCAL_RTX4060_GPU":
+                stats["lessons_exec_torch_cpu"] += 1
+            else:
+                stats["lessons_exec_cpu_pyodide"] += 1
         except Exception as exc:
-            failures.append(f"Lesson example {lf.name} failed: {exc}")
-
-ex_file = ROOT / "content/exercises/phase-01-vertical.json"
-ex_data = json.loads(ex_file.read_text(encoding="utf-8"))
-
-for ex in ex_data["exercises"]:
-    if ex["modality"] in ("MCQ", "PREDICT_OUTPUT"):
-        continue
-    code = ex["referenceSolution"]
-    stdin_lines = (ex.get("stdinDefault") or "").splitlines()
-    stdin_iter = iter(stdin_lines)
-
-    def _mock_input(_prompt="", _it=stdin_iter):
+            failures.append(f"Lesson example {lf.name} runtime execution failed: {exc}")
+    else:
         try:
-            return next(_it)
-        except StopIteration as exc:
-            raise EOFError("stdin exhausted") from exc
+            syntax_check(code, lf.name)
+            stats["lessons_syntax_only"] += 1
+        except Exception as exc:
+            failures.append(
+                f"Lesson example {lf.name} syntax check failed ({missing_or_hw}): {exc}"
+            )
 
-    ns = {"__name__": "__main__", "input": _mock_input}
-    try:
-        exec(compile(code, ex["id"], "exec"), ns)
-        for tc in ex.get("testCases", []):
-            exec(compile(tc["testCode"], f"{ex['id']}_{tc['id']}", "exec"), ns)
-        checked_exercises += 1
-    except Exception as exc:
-        failures.append(f"Exercise {ex['id']} referenceSolution failed: {exc}")
+# 2. Discover and verify all coding exercises + negative mutant tests
+ex_files = sorted((ROOT / "content" / "exercises").glob("*.json"))
+if SCOPE_PHASE02:
+    ex_files = [p for p in ex_files if p.name in ("phase-01-vertical.json", "phase-00-02.json")]
+
+for ef in ex_files:
+    ex_data = json.loads(ef.read_text(encoding="utf-8"))
+    for ex in ex_data.get("exercises", []):
+        modality = ex.get("modality")
+        if modality in ("MCQ", "PREDICT_OUTPUT"):
+            continue
+
+        ex_id = ex["id"]
+        ref_code = ex.get("referenceSolution", "")
+        starter_code = ex.get("starterCode", "")
+        test_cases = ex.get("testCases", [])
+        stdin_default = ex.get("stdinDefault", "")
+        req_pkgs = ex.get("requiredPackages", [])
+        runtime = ex.get("executionRuntime", "PYODIDE_BROWSER")
+        can_exec, _ = can_execute_locally(req_pkgs, runtime)
+
+        if can_exec:
+            # Positive test: referenceSolution MUST pass all testCases
+            try:
+                run_code_with_stdin(ref_code, test_cases, stdin_default, ex_id)
+                if runtime == "LOCAL_RTX4060_GPU":
+                    stats["exercises_exec_torch_cpu"] += 1
+                else:
+                    stats["exercises_exec_cpu_pyodide"] += 1
+            except Exception as exc:
+                failures.append(f"Exercise {ex_id} ({ef.name}) referenceSolution failed: {exc}")
+                continue
+
+            # Negative mutant 1: starterCode MUST fail testCases
+            if starter_code:
+                starter_passed = False
+                try:
+                    run_code_with_stdin(starter_code, test_cases, stdin_default, f"{ex_id}_starter")
+                    starter_passed = True
+                except Exception:
+                    stats["negative_starter_verified"] += 1
+                if starter_passed:
+                    failures.append(
+                        f"Negative test FAILED on {ex_id} ({ef.name}): starterCode unexpectedly passed all testCases!"
+                    )
+
+            # Negative mutant 2: explicit negativeMutants MUST fail testCases
+            for idx, mutant_code in enumerate(ex.get("negativeMutants", [])):
+                mutant_passed = False
+                try:
+                    run_code_with_stdin(
+                        mutant_code, test_cases, stdin_default, f"{ex_id}_mutant_{idx}"
+                    )
+                    mutant_passed = True
+                except Exception:
+                    stats["negative_mutants_verified"] += 1
+                if mutant_passed:
+                    failures.append(
+                        f"Negative mutant FAILED on {ex_id} ({ef.name}): mutant[{idx}] unexpectedly passed!"
+                    )
+        else:
+            try:
+                syntax_check(ref_code, ex_id)
+                for tc in test_cases:
+                    syntax_check(tc["testCode"], f"{ex_id}_{tc['id']}")
+                stats["exercises_syntax_only"] += 1
+            except Exception as exc:
+                failures.append(f"Exercise {ex_id} ({ef.name}) syntax check failed: {exc}")
+
+# 3. Verify CODE_DEBUG assessment questions: starterCode FAILS AND referenceSolution PASSES
+assess_files = sorted((ROOT / "content" / "assessments").glob("*.json"))
+if SCOPE_PHASE02:
+    assess_files = [p for p in assess_files if p.name == "ASSESSMENTS.json"]
+
+for af in assess_files:
+    a_data = json.loads(af.read_text(encoding="utf-8"))
+    for a in a_data.get("assessments", []):
+        for q in a.get("questions", []):
+            if q.get("type") != "CODE_DEBUG":
+                continue
+            starter = q.get("starterCode", "")
+            ref_sol = q.get("referenceSolution", "")
+            test_cases = q.get("testCases", [])
+            if not starter or not test_cases:
+                failures.append(f"Assessment {a['id']}#{q['id']} missing starterCode or testCases")
+                continue
+
+            try:
+                run_code_with_stdin(starter, test_cases, "", f"{a['id']}_{q['id']}_starter")
+                failures.append(
+                    f"Assessment CODE_DEBUG negative check FAILED on {a['id']}#{q['id']}: starterCode already passes!"
+                )
+            except ModuleNotFoundError:
+                try:
+                    syntax_check(starter, f"{a['id']}_{q['id']}_starter")
+                    if ref_sol:
+                        syntax_check(ref_sol, f"{a['id']}_{q['id']}_ref")
+                    stats["assessment_debug_syntax_only"] += 1
+                except Exception as exc:
+                    failures.append(f"Assessment {a['id']}#{q['id']} syntax invalid: {exc}")
+                continue
+            except Exception:
+                stats["assessment_debug_starter_failed"] += 1
+
+            if not ref_sol:
+                failures.append(f"Assessment CODE_DEBUG {a['id']}#{q['id']} missing referenceSolution")
+            else:
+                try:
+                    run_code_with_stdin(ref_sol, test_cases, "", f"{a['id']}_{q['id']}_ref")
+                    stats["assessment_debug_ref_passed"] += 1
+                except Exception as exc:
+                    failures.append(
+                        f"Assessment CODE_DEBUG {a['id']}#{q['id']} referenceSolution failed: {exc}"
+                    )
 
 if failures:
-    print("Python example/solution verification FAILED:", file=sys.stderr)
+    print("Python verification FAILED:", file=sys.stderr)
     for f in failures:
         print(" -", f, file=sys.stderr)
     sys.exit(1)
 
 print(
-    f"Python examples verification PASSED: {checked_lessons} lesson examples and {checked_exercises} coding exercise reference solutions executed cleanly."
+    "Python verification PASSED "
+    f"({'phase02' if SCOPE_PHASE02 else 'full'}): "
+    f"lessons(cpu_pyodide={stats['lessons_exec_cpu_pyodide']}, torch_cpu={stats['lessons_exec_torch_cpu']}, syntax_only={stats['lessons_syntax_only']}, non_py={stats['lessons_non_python']}), "
+    f"exercises(cpu_pyodide={stats['exercises_exec_cpu_pyodide']}, torch_cpu={stats['exercises_exec_torch_cpu']}, syntax_only={stats['exercises_syntax_only']}), "
+    f"negative_checks(starter={stats['negative_starter_verified']}, mutants={stats['negative_mutants_verified']}, assess_starter_fail={stats['assessment_debug_starter_failed']}, assess_ref_pass={stats['assessment_debug_ref_passed']}, assess_syntax={stats['assessment_debug_syntax_only']})."
 )

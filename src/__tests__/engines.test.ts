@@ -81,12 +81,15 @@ describe('2. Diagnostic Scorer & C++ Non-Bypass Rule', () => {
 
     const answers: Record<string, unknown> = {
       'diag-d1-1': 0, // correct
-      'diag-d1-2': 14, // correct -> D1 = 1.0
+      'diag-d1-2': 14, // correct
+      'diag-d1-3': 2, // correct -> D1 = 1.0 (5/5 pts)
       'diag-d2-1': 0, // wrong
       'diag-d2-2': 0, // wrong
-      'diag-d2-3': 0, // wrong -> D2 = 0.0
-      'diag-d3-1': 1, // wrong
-      'diag-d3-2': 0, // wrong -> D3 = 0.0
+      'diag-d2-3': 0, // wrong
+      'diag-d2-4': 0, // wrong -> D2 = 0.0
+      'diag-d3-1': 0, // wrong
+      'diag-d3-2': 0, // wrong
+      'diag-d3-3': 0, // wrong -> D3 = 0.0
     };
 
     const result = scoreDiagnosticAssessment({

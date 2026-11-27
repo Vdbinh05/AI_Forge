@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p09-06",
+  "phaseId": "phase-09",
+  "moduleId": "mod-p09-vlm-lora",
+  "titleVi": "Vision-Language Models (VLM) & Multimodal Fusion",
+  "titleEn": "Vision-Language Models & Multimodal Fusion",
+  "estMinutes": 55,
+  "skillIds": [
+    "skill-transformers-vlm"
+  ],
+  "prerequisites": [
+    "lesson-p09-05"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Phân biệt 3 kiến trúc hợp nhất đa phương thức phổ biến trong **Vision-Language Models (VLM)**: MLP Visual Projector (kiểu LLaVA), Cross-Attention Gated (kiểu Flamingo/LLaMA-Vision), và Q-Former (kiểu BLIP-2).",
+    "Tính toán ngân sách token và VRAM khi nhúng chuỗi visual tokens vào LLM context window.",
+    "Lập chiến lược đóng băng/mở khóa các thành phần (Vision Encoder, Projector, LLM) phù hợp phần cứng RTX 4060 8GB."
+  ],
+  "whyItMattersVi": "CLIP chỉ xuất ra một vector đơn lẻ để khớp câu ngắn; còn VLM (như LLaVA, Qwen2-VL, InternVL) nối trực tiếp chuỗi patch tokens của ảnh vào mô hình ngôn ngữ để hỏi đáp chi tiết vùng ảnh, đọc bảng biểu, hoặc giải thích lỗi trên màn hình.",
+  "careerRelevanceVi": "Cốt lõi trực tiếp của vị trí **NVIDIA AI Research Intern — TAO Multi-Modal Model Development** (`vision-language models`, `multi-modal learning`).",
+  "quickRecallVi": "Ở `lesson-p09-04`, ViT biến ảnh `224x224` thành `196` (hoặc `576` với `336x336`) patch tokens chiều $D_{\\text{vis}}$.",
+  "everydayAnalogyVi": "Hãy tưởng tượng Vision Encoder nói tiếng 'Hình ảnh' (chiều `1024`), còn LLM nói tiếng 'Văn bản' (chiều `2048`). **Visual Projector** giống như bộ chuyển đổi phích cắm điện (adapter) biến toàn bộ $N$ patch tokens của ảnh thành $N$ 'từ ngoại lai' có đúng chiều `2048` để LLM đọc liền mạch chung với câu hỏi của người dùng.",
+  "technicalDefinitionVi": "**Vision-Language Multimodal Fusion**: Cho ảnh $I$, bộ mã hóa thị giác xuất $Z_v = \\text{ViT}(I) \\in \\mathbb{R}^{N_v \\times d_v}$. Có hai họ hợp nhất chính:\n1. **Prefix / Projector Fusion (LLaVA-style)**: Chiếu $H_v = \\text{MLP}(Z_v) \\in \\mathbb{R}^{N_v \\times d_{\\text{llm}}}$ rồi nối đầu chuỗi $X = [H_v; E_{\\text{text}}]$ vào Self-Attention của LLM.\n2. **Cross-Attention / Perceiver Resampler (Flamingo / BLIP-2)**: Nén $N_v$ xuống số lượng cố định $M$ truy vấn học được (ví dụ $M=64$) hoặc đưa $Z_v$ làm $K, V$ trong các tầng Cross-Attention xen kẽ vào LLM.",
+  "stepByStepExplanationMarkdownVi": "### 1. So sánh 3 cơ chế nối Ảnh – Văn bản\n\n| Kiến trúc | Cách đưa ảnh vào LLM | Số Visual Tokens đưa vào LLM | Ưu / Nhược điểm |\n|---|---|---|---|\n| **MLP Projector (LLaVA)** | Chiếu thẳng mọi patch token sang `d_llm` | Lớn ($N_v = 256..576$ mỗi ảnh) | Đơn giản, giữ nguyên chi tiết không gian; tốn nhiều KV-Cache nếu ảnh độ phân giải cao |\n| **Q-Former / Resampler** | Dùng $M$ query tokens rút trích qua Cross-Attn | Cố định, gọn ($M = 32..64$) | Tiết kiệm context window & VRAM; dễ mất chi tiết chữ nhỏ (OCR) |\n| **Gated Cross-Attention** | LLM giữ nguyên text sequence, chèn tầng Cross-Attn lấy $K, V$ từ ảnh | Không kéo dài chuỗi text | Tốt cho nhiều ảnh đầu vào; thêm nhiều tham số mới cần huấn luyện |\n\n### 2. Chiến lược 2 giai đoạn huấn luyện VLM\n\n1. **Stage 1 (Alignment Pre-training)**: Đóng băng cả Vision Encoder và LLM, chỉ train **Projector** trên cặp ảnh–caption để căn chỉnh không gian.\n2. **Stage 2 (Visual Instruction Tuning)**: Giữ Vision Encoder đóng băng (đỡ VRAM), giữ Projector mở, và áp dụng **LoRA** lên LLM (xem `lesson-p09-07`).",
+  "workedExampleMarkdownVi": "Với ảnh `336x336`, `patch_size = 14` -> $N_v = (336/14)^2 = 24^2 = 576$ tokens! Nếu câu hỏi text dài 40 tokens, tổng độ dài chuỗi đi qua LLM là $576 + 40 = 616$ tokens. Vì độ phức tạp Self-Attention là $O(T^2)$, riêng bức ảnh chiếm $(576/616)^2 \\approx 87\\%$ chi phí Attention!",
+  "runnableCodeExample": {
+    "titleVi": "Cài đặt MLP Visual Projector + Multimodal Token Concatenation bằng PyTorch",
+    "language": "python",
+    "code": "import torch\nimport torch.nn as nn\n\ntorch.manual_seed(3)\n\nclass LLaVAStyleProjector(nn.Module):\n    def __init__(self, vis_dim: int = 16, llm_dim: int = 32):\n        super().__init__()\n        self.proj = nn.Sequential(\n            nn.Linear(vis_dim, llm_dim),\n            nn.GELU(),\n            nn.Linear(llm_dim, llm_dim),\n        )\n\n    def forward(self, vis_tokens: torch.Tensor, text_embeds: torch.Tensor) -> torch.Tensor:\n        projected_vis = self.proj(vis_tokens)\n        return torch.cat([projected_vis, text_embeds], dim=1)\n\nvis_tokens = torch.randn(2, 16, 16)   # (B=2, N_vis=16 patches, vis_dim=16)\ntext_embeds = torch.randn(2, 6, 32)   # (B=2, N_txt=6 tokens, llm_dim=32)\nfusion = LLaVAStyleProjector(vis_dim=16, llm_dim=32)\ncombined = fusion(vis_tokens, text_embeds)\nprint('Projected + Text sequence shape:', tuple(combined.shape))",
+    "lineExplanationsVi": [
+      "Dòng 9–13: MLP 2 tầng (`Linear -> GELU -> Linear`) chuyển `vis_dim` thành đúng `llm_dim`.",
+      "Dòng 17: Nối chuỗi visual tokens và text embeddings dọc theo trục chuỗi `dim=1` (`16 + 6 = 22` tokens).",
+      "Dòng 23: Đầu ra `(2, 22, 32)` sẵn sàng đi vào các khối Transformer Decoder của LLM."
+    ],
+    "expectedOutput": "Projected + Text sequence shape: (2, 22, 32)"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng rằng VLM lúc nào cũng đưa toàn bộ chuỗi pixel ảnh qua 1 câu lệnh Cross-Entropy giống phân loại ảnh.",
+    "Không tính `N_vis` vào độ dài `max_seq_length` của LLM gây cắt mất toàn bộ câu hỏi của người dùng nếu đưa nhiều ảnh."
+  ],
+  "commonErrorsVi": [
+    "`RuntimeError: Sizes of tensors must match except in dimension 1` khi nối `projected_vis` và `text_embeds` mà quên kiểm tra khớp chiều ẩn `llm_dim` hoặc khác kiểu dữ liệu (`float16` vs `float32`).",
+    "Mở băng toàn bộ Vision Encoder + LLM trên 8GB VRAM dẫn đến OOM ngay bước `backward()` đầu tiên."
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm tra `assert projected_vis.shape[-1] == text_embeds.shape[-1]` và in tổng độ dài `combined.shape[1]` để bảo đảm còn chỗ cho token sinh ra.",
+  "guidedPracticeExerciseId": "ex-p09-06-predict-vlm-tokens",
+  "independentPracticeExerciseIds": [
+    "ex-p09-06-coldstart-cross-attn"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p09-06-1",
+      "questionVi": "Trong kiến trúc VLM kiểu LLaVA dùng ảnh `336x336` với ViT patch `14x14`, tại sao truyền 4 ảnh trong 1 lượt chat làm tăng mạnh bộ nhớ GPU?",
+      "optionsVi": [
+        "Hàm kích hoạt `GELU` bên trong Vision Encoder tự động nhân đôi tổng số lượng token đầu ra",
+        "PyTorch phải biên dịch lại toàn bộ nhân tính toán CUDA kernel mỗi lần gặp một bức ảnh mới",
+        "Mỗi ảnh sinh `576` tokens; 4 ảnh thêm `2,304` tokens làm ma trận Attention và KV-Cache phình to",
+        "Khối MLP Visual Projector thường chứa tới hơn 10 tỷ tham số riêng biệt cần nạp lên VRAM GPU"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Mỗi ảnh tốn 576 tokens nên 4 ảnh tạo 2.304 tokens đưa trực tiếp vào Self-Attention bậc hai $O(T^2)$ và KV-Cache của LLM."
+    }
+  ],
+  "masteryGateRuleVi": "Tính đúng ngân sách token VLM (L2) và tự viết được khối fusion chiếu đa phương thức (L5).",
+  "vocabularyKeys": [
+    "term-p09-vlm-fusion",
+    "term-p09-vit-patch",
+    "term-p09-kv-cache"
+  ],
+  "sourceIds": [
+    "src-tfm-hf-transformers",
+    "src-vs-open-clip"
+  ],
+  "recommendedReviewActivityVi": "Ghi chép so sánh 2 giai đoạn Alignment vs Instruction Tuning để làm nền cho bài LoRA kế tiếp."
+}

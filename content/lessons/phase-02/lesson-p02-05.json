@@ -1,0 +1,82 @@
+{
+  "id": "lesson-p02-05",
+  "phaseId": "phase-02",
+  "moduleId": "mod-p02-data-stack",
+  "titleVi": "NumPy nền tảng: ndarray, Vector hóa & Broadcasting",
+  "titleEn": "NumPy Fundamentals, Vectorization & Broadcasting",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-data-numpy-pandas"
+  ],
+  "prerequisites": [
+    "assess-p01-mastery",
+    "lesson-p02-03"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu `ndarray` có kiểu đồng nhất (`dtype`), kích thước cố định (`shape`) và bố cục bộ nhớ liên tiếp tương tự mảng C/C++.",
+    "Thay thế vòng lặp Python lồng nhau bằng **Vector hóa (Vectorization)** trên `ndarray` để tăng tốc hàng chục lần.",
+    "Áp dụng đúng **2 quy tắc Broadcasting** từ phải sang trái để cộng/trừ/nhân các mảng khác shape mà không sao chép thừa bộ nhớ.",
+    "Phân biệt slicing trả về **View** (chia sẻ bộ nhớ!) với `.copy()` trong NumPy."
+  ],
+  "whyItMattersVi": "Toàn bộ PyTorch Tensor và phép biến đổi ma trận/ảnh đều kế thừa trực tiếp tư duy `shape`, `axis` và **Broadcasting** của NumPy! Đặc biệt chú ý: cắt lát trên `ndarray` (`view = arr[:, 0]`) trả về **View** dùng chung bộ nhớ, khác với `list` Python!",
+  "careerRelevanceVi": "Vector hóa NumPy và tính đúng shape khi Broadcasting là nội dung kiểm tra cốt lõi ở cả Phase 3 Toán AI, Phase 6 CV và phỏng vấn kỹ thuật.",
+  "quickRecallVi": "Ở C++, bạn phải tự cấp phát mảng phẳng 1D `data[r * cols + c]` rồi viết hai vòng `for` để cộng hai ma trận. NumPy dùng mảng đồng kiểu chạy vòng lặp ở cấp C/SIMD ngầm chỉ bằng một dấu `+`.",
+  "everydayAnalogyVi": "Vòng lặp Python giống phát từng tờ bài kiểm tra cho từng bạn một; Vector hóa NumPy giống gửi một lệnh in đồng loạt cho cả phòng; còn Broadcasting giống tự động nhân rộng một bảng điểm chuẩn `1x3` lên cộng vào cả bảng `100x3` sinh viên.",
+  "technicalDefinitionVi": "**Broadcasting & Contiguous `ndarray`**: Khi thao tác trên hai mảng, NumPy căn chỉnh kích thước từ trục cuối (phải sang trái). Hai trục tương thích khi chúng **bằng nhau** hoặc **một trong hai bằng 1** (chiều còn thiếu được xem như 1). Kết hợp `axis=0` (gộp dọc theo cột) và `axis=1` (gộp ngang theo hàng).",
+  "stepByStepExplanationMarkdownVi": "### 1. Quy tắc Broadcasting (Căn phải sang trái)\n\nVí dụ chuẩn hóa 4 mẫu dữ liệu, mỗi mẫu 3 đặc trưng `X` shape `(4, 3)`, trừ đi vector trung bình `mean` shape `(3,)`:\n- `X` shape: `(4, 3)`\n- `mean` shape: `(1, 3)` -> tự kéo dọc theo 4 hàng để khớp `(4, 3)`!\n- **Bẫy shape `(4,)` vs `(4, 1)`**: Nếu `w` có shape `(4,)` và muốn trừ theo từng hàng của `X` `(4, 3)`, `(4,)` căn phải khớp `3 != 4` sẽ gây `ValueError: operands could not be broadcast together`; phải `reshape(4, 1)` hoặc `[:, None]`!\n\n### 2. Slicing trong NumPy là View (Chia sẻ bộ nhớ)\n\n- `sub = arr[:2]` trên NumPy `ndarray` sửa `sub[0] = 99` sẽ làm **thay đổi `arr[0]`** (khác `list` Python tạo bản sao nông!). Dùng `arr[:2].copy()` khi cần tách biệt.",
+  "workedExampleMarkdownVi": "Cho ma trận điểm ảnh `X` shape `(2, 3)` = `[[10, 20, 30], [20, 40, 60]]`:\n1. `col_mean = X.mean(axis=0)` -> shape `(3,)` = `[15.0, 30.0, 45.0]`.\n2. `centered = X - col_mean` (Broadcasting `(2, 3) - (3,)`) -> `[[-5, -10, -15], [5, 10, 15]]`.",
+  "runnableCodeExample": {
+    "titleVi": "Vector hóa chuẩn hóa cột với Broadcasting và bẫy View trong NumPy",
+    "language": "python",
+    "code": "import numpy as np\n\nX = np.array([[10.0, 20.0, 30.0], [20.0, 40.0, 60.0]])\ncol_mean = X.mean(axis=0)\ncentered = X - col_mean\nprint(\"X shape:\", X.shape, \"| col_mean shape:\", col_mean.shape)\nprint(\"Centered (Broadcasting):\\n\", centered)\n\nview_row = X[0]\nview_row[0] = 999.0\nprint(\"Cảnh báo View làm X[0,0] đổi theo ->\", X[0, 0])",
+    "lineExplanationsVi": [
+      "Dòng 4–5: `axis=0` tính trung bình theo từng cột; `X - col_mean` áp dụng broadcasting `(2, 3) - (3,)`.",
+      "Dòng 9–11: Slicing `X[0]` trả về view dùng chung bộ nhớ gốc của `X`."
+    ],
+    "expectedOutput": "X shape: (2, 3) | col_mean shape: (3,)\nCentered (Broadcasting):\n [[ -5. -10. -15.]\n [  5.  10.  15.]]\nCảnh báo View làm X[0,0] đổi theo -> 999.0"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng phép cắt `sub = arr[1:3]` của NumPy cũng tạo bản sao mới như `list` Python (thực tế `sub` là **View** chia sẻ trực tiếp vùng nhớ với `arr`!).",
+    "Nhầm `axis=0` với `axis=1`: nhớ mẹo `axis=0` thu gọn chiều thứ 0 (số hàng -> ra kết quả cho từng cột)."
+  ],
+  "commonErrorsVi": [
+    "`ValueError: operands could not be broadcast together with shapes (4,3) (4,)` do quên `[:, np.newaxis]` hoặc `.reshape(-1, 1)`.",
+    "`ValueError: setting an array element with a sequence` khi cố tạo `np.array` từ các hàng có độ dài không đều nhau."
+  ],
+  "debuggingInstructionsVi": "Khi gặp lỗi shape trong phép toán NumPy/PyTorch, luôn in `.shape` và `.dtype` của cả hai toán hạng ngay trước dòng lỗi, rồi đối chiếu hai kích thước từ phải sang trái.",
+  "guidedPracticeExerciseId": "ex-p02-05-numpy-broadcast",
+  "independentPracticeExerciseIds": [
+    "ex-p02-05-numpy-cosine",
+    "ex-p02-05-predict-shape"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p02-05-1",
+      "questionVi": "Cặp shape nào sau đây **KHÔNG** thể broadcast trực tiếp với nhau?",
+      "optionsVi": [
+        "`(4, 3)` và `(3,)`",
+        "`(4, 3)` và `(4, 1)`",
+        "`(4, 3)` và `(1, 3)`",
+        "`(4, 3)` và `(4,)`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Căn từ phải sang trái: `(4, 3)` vs `(4,)` trở thành `(4, 3)` vs `(1, 4)` — trục cuối `3 != 4` và không số nào bằng `1` nên lỗi."
+    }
+  ],
+  "masteryGateRuleVi": "Hoàn thành `ex-p02-05-numpy-broadcast`, `ex-p02-05-numpy-cosine`, và dự đoán shape `ex-p02-05-predict-shape`.",
+  "vocabularyKeys": [
+    "term-vectorization",
+    "term-p02-broadcasting"
+  ],
+  "sourceIds": [
+    "src-data-numpy-learn",
+    "src-py-official-tutorial"
+  ],
+  "recommendedReviewActivityVi": "Tự tính nhẩm kết quả shape khi cộng mảng `(32, 3, 224, 224)` với vector `(3, 1, 1)` (chuẩn hóa 3 kênh RGB).",
+  "diagramMermaidOrSvgNote": "NumPy right-aligned broadcasting rules and view memory pointer."
+}

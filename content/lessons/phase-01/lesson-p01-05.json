@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p01-05",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-syntax-control",
+  "titleVi": "Chuỗi (Strings), Slicing & Định dạng văn bản",
+  "titleEn": "Strings, Slicing & Formatting",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-py-structures"
+  ],
+  "prerequisites": [
+    "lesson-p01-04"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu rõ chuỗi `str` trong Python là **bất biến (immutable)**, không thể gán `s[0] = 'A'` tại chỗ như `std::string` C++.",
+    "Thành thạo slicing `s[start:stop:step]`, chỉ số âm và đảo chuỗi `s[::-1]`.",
+    "Sử dụng `.strip()`, `.split()`, `.join()` để tách sạch dữ liệu và tránh bẫy cộng chuỗi $O(N^2)$ trong vòng lặp.",
+    "Định dạng báo cáo và số thực chuẩn xác bằng `f-string`."
+  ],
+  "whyItMattersVi": "Chuẩn bị dữ liệu văn bản cho RAG, phân tích log huấn luyện, đọc đường dẫn tệp và tách nhãn từ tên file ảnh đều phụ thuộc vào xử lý chuỗi. Cộng chuỗi bằng `+=` trong vòng lặp lớn còn làm chậm chương trình từ $O(N)$ thành $O(N^2)$.",
+  "careerRelevanceVi": "Phỏng vấn thực tập sinh AI / DSA thường kiểm tra xử lý chuỗi không tốn bộ nhớ thừa, tách token cơ bản và định dạng bảng số liệu.",
+  "quickRecallVi": "Trong C++, `std::string` cho phép sửa trực tiếp từng ký tự `s[0] = 'X'`. Trong Python, mọi thao tác sửa chuỗi đều phải tạo đối tượng chuỗi mới.",
+  "everydayAnalogyVi": "Chuỗi Python giống viên gạch đã nung cứng: muốn đổi một chữ cái bạn không đục trực tiếp lên viên gạch cũ mà ghép một viên gạch mới từ các lát cắt (`slicing`) hoặc keo nối (`'.join'`).",
+  "technicalDefinitionVi": "**Immutable Unicode `str` & Slicing**: Trong Python 3, `str` là dãy điểm mã Unicode bất biến. Cú pháp cắt `s[a:b:c]` không bao giờ ném `IndexError` khi vượt biên (nó tự kẹp về độ dài chuỗi), còn `'sep'.join(parts)` cấp phát bộ nhớ một lần đạt độ phức tạp $O(N)$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Điểm khác biệt cốt lõi so với `std::string` C++\n\n- `s[0] = 'a'` trong Python gây **`TypeError: 'str' object does not support item assignment`**.\n- Để đảo ngược chuỗi: `s[::-1]`.\n- Để nối hàng nghìn đoạn văn bản: gom vào `parts = []` rồi gọi `' '.join(parts)` ($O(N)$) thay cho `res += part` trong vòng lặp.\n\n### 2. Bộ công cụ làm sạch log và CSV\n\n- `line.strip()`: cắt khoảng trắng và `\\n`, `\\r` ở hai đầu.\n- `line.split(',')`: tách thành `list[str]`. Lưu ý `\"a,b,\".split(',')` trả về `['a', 'b', '']`, còn `.split()` không đối số tự bỏ khoảng trắng liên tiếp.\n- `f\"{val:.3f}\"`: in đúng 3 chữ số sau dấu phẩy.",
+  "workedExampleMarkdownVi": "Với dòng log thô `raw = \"  epoch=03 | loss=0.4126  \\n\"`:\n1. `clean = raw.strip()` -> `\"epoch=03 | loss=0.4126\"`.\n2. `parts = clean.split(\"|\")` -> `[\"epoch=03 \", \" loss=0.4126\"]`.\n3. Lấy phần số sau dấu `=` ở phần tử thứ 2: `float(parts[1].split(\"=\")[1])` -> `0.4126`.",
+  "runnableCodeExample": {
+    "titleVi": "Tách log huấn luyện và ghép bảng bằng join + f-string",
+    "language": "python",
+    "code": "raw = \"  model=ResNet18 , acc=0.91456  \"\nclean_parts = [p.strip() for p in raw.strip().split(\",\")]\nname = clean_parts[0].split(\"=\")[1]\nacc = float(clean_parts[1].split(\"=\")[1])\n\nprint(\"Đảo tên:\", name[::-1])\nprint(f\"Báo cáo: {name} đạt {acc * 100:.2f}%\")\nprint(\"Nối nhanh:\", \" | \".join([\"train\", \"val\", \"test\"]))",
+    "lineExplanationsVi": [
+      "Dòng 2: Làm sạch khoảng trắng từng phần bằng `.strip()` và `.split(',')`.",
+      "Dòng 6: `name[::-1]` minh họa slicing bước âm `-1`.",
+      "Dòng 7–8: Kết hợp `f-string` làm tròn phần trăm và `' | '.join(...)` nối $O(N)$."
+    ],
+    "expectedOutput": "Đảo tên: 81teNseR\nBáo cáo: ResNet18 đạt 91.46%\nNối nhanh: train | val | test"
+  },
+  "commonMisconceptionsVi": [
+    "Gán `s[0] = 'x'` tưởng Python sửa tại chỗ như `std::string`.",
+    "Tưởng `'a  b'.split(' ')` giống `'a  b'.split()` — `split(' ')` giữ lại chuỗi rỗng `''` ở giữa hai dấu cách."
+  ],
+  "commonErrorsVi": [
+    "`TypeError: sequence item 0: expected str instance, int found` khi truyền danh sách số vào `','.join([1, 2])` mà quên đổi sang `str`.",
+    "`ValueError` khi ép `float()` chuỗi còn ký tự chữ hoặc dấu xuống dòng không tách hết."
+  ],
+  "debuggingInstructionsVi": "Luôn dùng `print(repr(s))` để lộ rõ ký tự ẩn `\\n`, `\\t` hoặc khoảng trắng thừa trước khi tách chuỗi.",
+  "guidedPracticeExerciseId": "ex-p01-05-slicing-clean",
+  "independentPracticeExerciseIds": [
+    "ex-p01-05-log-parser"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p01-05-1",
+      "questionVi": "Biểu thức `\"pytorch\"[2:5]` và `\"abc\"[::-1]` lần lượt cho kết quả gì?",
+      "optionsVi": [
+        "`\"torc\"` và `\"cba\"`",
+        "`\"yto\"` và `\"abc\"`",
+        "Báo lỗi `IndexError`",
+        "`\"tor\"` và `\"cba\"`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Chỉ số `2, 3, 4` của `\"pytorch\"` là `\"tor\"`, còn `[::-1]` đảo ngược thành `\"cba\"`."
+    }
+  ],
+  "masteryGateRuleVi": "Hoàn thành độc lập `ex-p01-05-slicing-clean` và `ex-p01-05-log-parser`.",
+  "vocabularyKeys": [
+    "term-p01-slicing",
+    "term-f-string"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-exercism"
+  ],
+  "recommendedReviewActivityVi": "Viết một hàm tách log `\"loss=0.25,lr=0.001\"` thành dict bằng `.strip()` và `.split()` không cần tra tài liệu.",
+  "diagramMermaidOrSvgNote": "Positive vs negative string slicing indices."
+}

@@ -1,0 +1,77 @@
+{
+  "id": "lesson-eng-08",
+  "phaseId": "track-b",
+  "moduleId": "mod-track-b-english",
+  "titleVi": "English 08: Đọc Metrics, Model Cards & Evaluation Reports",
+  "titleEn": "English 08: Metrics & Model Card Comprehension",
+  "estMinutes": 20,
+  "skillIds": [
+    "skill-eng-technical"
+  ],
+  "prerequisites": [
+    "lesson-eng-07"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Đọc hiểu thành thạo **Model Cards** và **Evaluation Reports** bằng tiếng Anh (`Intended Use`, `Out-of-Scope Uses`, `Evaluation Factors`, `Metrics`, `Bias & Limitations`).",
+    "Phân biệt các cụm thuật ngữ thước đo: **Precision vs Recall**, **False Positive Rate**, **Class Imbalance**, **Calibration**, **Latency (p50/p95)**.",
+    "Diễn đạt chính xác sự đánh đổi giữa các thước đo bằng tiếng Anh (`precision-recall tradeoff`, `at the expense of`)."
+  ],
+  "whyItMattersVi": "Khi sử dụng mô hình trên Hugging Face hoặc trình bày kết quả Portfolio Project, bạn phải đọc hiểu được Model Card để biết mô hình chỉ hỗ trợ miền dữ liệu nào, bị giới hạn ở đâu (`Out-of-Scope`), và diễn giải đúng báo cáo metrics.",
+  "careerRelevanceVi": "Chuẩn kỹ năng đọc tài liệu đánh giá và viết Model Card / README cho cả FPT AI Engineer và NVIDIA Research.",
+  "quickRecallVi": "Ở `lesson-p04-08` và `lesson-p06-08`, ta đã học Precision, Recall, F1, Confusion Matrix và Calibration.",
+  "everydayAnalogyVi": "Model Card giống như **tờ hướng dẫn sử dụng thuốc**: nó không chỉ quảng cáo công dụng (`Intended Use`) mà bắt buộc phải ghi rõ *chống chỉ định cho đối tượng nào* (`Out-of-Scope Uses`) và các tác dụng phụ đã ghi nhận (`Limitations & Biases`).",
+  "technicalDefinitionVi": "**Model Card & Metric Discourse**:\n- **Intended Use vs Out-of-Scope**: Mục đích thiết kế hợp lệ vs trường hợp không được phép áp dụng.\n- **Class Imbalance & Majority-Class Baseline**: Khi lớp âm chiếm 99%, accuracy bị đánh lừa; cần đọc `Macro-F1` hoặc `PR-AUC`.\n- **Tradeoff Phrasing**: *'Lowering the classification threshold increases recall **at the expense of** lower precision (higher false positives).'*",
+  "stepByStepExplanationMarkdownVi": "### 1. Cấu trúc 5 mục chuẩn của một Model Card\n\n1. **Model Details**: Kiến trúc, số tham số, giấy phép (`MIT`, `Apache-2.0`), ngày phát hành.\n2. **Intended Use**: Đầu vào mong đợi (ví dụ ảnh RGB 224x224, tiếng Anh).\n3. **Out-of-Scope Uses**: Các ngữ cảnh cấm/không an toàn (ví dụ chẩn đoán y khoa tự động không có bác sĩ).\n4. **Evaluation Data & Metrics**: Phân tách theo nhóm con (slices) chứ không chỉ 1 con số tổng.\n5. **Limitations & Ethical Considerations**: Các ca thất bại điển hình và thiên lệch dữ liệu.\n\n### 2. Cụm từ diễn đạt đánh đổi (`at the expense of`)\n\nKhi hạ ngưỡng phân loại từ `0.5 -> 0.2`, ta bắt được nhiều ca dương tính hơn (**Recall tăng**), nhưng đồng thời bắt nhầm nhiều ca âm tính hơn (**Precision giảm**). Câu tiếng Anh chuẩn: *'Increasing recall comes at the expense of precision.'*",
+  "workedExampleMarkdownVi": "Đọc đoạn Model Card mẫu:\n*'This classifier is evaluated on clean daytime street scenes (macro-F1 = 0.89). Nighttime or heavy rain conditions are out-of-scope and exhibit a 24-point drop in recall.'*\n\n- Hiểu đúng: Đạt 0.89 macro-F1 trên ảnh ban ngày đẹp; ban đêm/mưa lớn nằm ngoài phạm vi thiết kế (`out-of-scope`) và Recall tụt tận 24 điểm phần trăm!",
+  "runnableCodeExample": {
+    "titleVi": "Kiểm tra tính đầy đủ của Model Card & Tính Precision/Recall/F1 từ Confusion Matrix (Python thuần)",
+    "language": "python",
+    "code": "def audit_model_card(card: dict) -> list[str]:\n    required = ['intended_use', 'out_of_scope', 'eval_metrics', 'limitations', 'license']\n    return [f'Missing section: {k}' for k in required if not str(card.get(k, '')).strip()]\n\ndef metrics_from_cm(tp: int, fp: int, fn: int) -> dict[str, float]:\n    prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0\n    rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0\n    f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0\n    return {'precision': round(prec, 4), 'recall': round(rec, 4), 'f1': round(f1, 4)}\n\ncard = {'intended_use': 'Product visual search', 'eval_metrics': 'Recall@5=0.88', 'license': 'MIT'}\nprint('Card gaps:', audit_model_card(card))\nprint('Metrics (TP=40, FP=10, FN=20):', metrics_from_cm(40, 10, 20))",
+    "lineExplanationsVi": [
+      "Dòng 1–3: Kiểm tra đủ 5 mục bắt buộc của một Model Card có trách nhiệm.",
+      "Dòng 5–9: Tính chuẩn Precision, Recall và F1 an toàn chia 0 từ Confusion Matrix."
+    ],
+    "expectedOutput": "Card gaps: ['Missing section: out_of_scope', 'Missing section: limitations']\nMetrics (TP=40, FP=10, FN=20): {'precision': 0.8, 'recall': 0.6667, 'f1': 0.7273}"
+  },
+  "commonMisconceptionsVi": [
+    "Dịch `out-of-scope` là 'bị mất tín hiệu' thay vì 'nằm ngoài phạm vi sử dụng/đảm bảo của mô hình'.",
+    "Nhìn thấy `Accuracy = 99%` trong báo cáo tiếng Anh mà không kiểm tra xem tập dữ liệu có bị `class imbalance` (lệch lớp) hay không."
+  ],
+  "commonErrorsVi": [
+    "Nhầm lẫn `False Positive` (báo động giả) với `False Negative` (bỏ sót ca dương).",
+    "Công bố dự án Portfolio trên GitHub mà quên mục `Limitations` và `License` trong `README.md`."
+  ],
+  "debuggingInstructionsVi": "Tự tập đọc 2 Model Card thực tế trên Hugging Face (ví dụ `openai/clip-vit-base-patch32`), gạch chân đúng 3 mục: `Intended Use`, `Out-of-Scope`, và `Bias/Limitations`.",
+  "guidedPracticeExerciseId": "ex-eng-08-mcq-modelcard",
+  "independentPracticeExerciseIds": [
+    "ex-eng-08-coldstart-card-check"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-eng-08-1",
+      "questionVi": "Câu tiếng Anh `'Improving recall on rare defects comes at the expense of a higher false-positive rate'` có nghĩa là gì?",
+      "optionsVi": [
+        "Độ chính xác tổng thể trên mọi nhóm mẫu con luôn tự động tăng lên đạt ngưỡng tuyệt đối 100%",
+        "Các ca lỗi hiếm trong tập kiểm thử đều bị mô hình bỏ qua hoàn toàn để giữ Precision cao",
+        "Tăng Recall cho các lỗi hiếm phải đánh đổi bằng tăng tỷ lệ báo động nhầm",
+        "Việc tăng chỉ số Recall giúp mô hình chạy nhanh hơn mà không phát sinh bất kỳ chi phí nào"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "`at the expense of X` = phải trả giá / đánh đổi bằng X."
+    }
+  ],
+  "masteryGateRuleVi": "Đọc hiểu đúng Model Card & cụm từ đánh đổi (L1) và viết bộ kiểm tra Model Card (L5).",
+  "vocabularyKeys": [
+    "term-eng-model-card",
+    "term-eng-benchmark-claim",
+    "term-p11-dataset-bias"
+  ],
+  "sourceIds": [
+    "src-eng-google-tech-writing",
+    "src-tfm-hf-learn"
+  ],
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 8 (`reading-w08`) trên `/english` và tóm tắt giới hạn của một Model Card mẫu."
+}

@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p11-05",
+  "phaseId": "phase-11",
+  "moduleId": "mod-p11-research",
+  "titleVi": "Độ bất định thống kê, Seed Variance & Error Analysis sâu",
+  "titleEn": "Statistical Uncertainty & Deep Error Analysis",
+  "estMinutes": 55,
+  "skillIds": [
+    "skill-research-methods"
+  ],
+  "prerequisites": [
+    "lesson-p11-04"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Báo cáo và diễn giải **Phương sai đa Seed (`mean ± std`)** thay vì chỉ chọn một lần chạy tốt nhất (cherry-picking seed).",
+    "Cài đặt phương pháp **Paired Bootstrap Resampling** để tính khoảng tin cậy **95% CI** của hiệu $\\Delta = \\text{Metric}(M_1) - \\text{Metric}(M_0)$ trên tập test.",
+    "Thực hiện **Error Analysis định lượng & định tính có hệ thống** (phân loại nhóm ca lỗi, ma trận nhầm lẫn, tỷ lệ phần trăm từng nguyên nhân thất bại)."
+  ],
+  "whyItMattersVi": "Nếu mô hình mới của bạn đạt `0.852` còn baseline đạt `0.848` trên 1 seed duy nhất, rất có thể sự chênh lệch `+0.004` đó chỉ là nhiễu ngẫu nhiên của thứ tự shuffle dữ liệu! Thiếu khoảng tin cậy và error analysis là lý do hàng đầu khiến báo cáo nghiên cứu bị đánh giá thiếu chín chắn.",
+  "careerRelevanceVi": "Quy trình chuẩn cho kỹ sư nghiên cứu tại NVIDIA và Qualcomm khi chứng minh cải thiện thuật toán có ý nghĩa thống kê.",
+  "quickRecallVi": "Ở `lesson-p06-09`, ta đã làm Error Analysis cơ bản cho ảnh phân loại; ở bài này ta nâng cấp lên phân tích đa seed, Bootstrap 95% CI và phân rã taxonomy lỗi.",
+  "everydayAnalogyVi": "Tung đồng xu 10 lần thấy 6 lần ngửa chưa chứng minh đồng xu bị lệch! Tương tự, thấy mô hình mới nhỉnh hơn `0.5%` ở 1 lần chạy chưa đủ kết luận thắng. **Multi-seed** là lặp lại thí nghiệm với các lần khởi tạo khác nhau, còn **Paired Bootstrap** là bốc thăm hoàn lại hàng nghìn lần trên tập test để xem hiệu số $\\Delta$ có ổn định nằm hẳn về phía dương (`> 0`) hay trùm qua số `0`.",
+  "technicalDefinitionVi": "**Statistical Uncertainty & Paired Bootstrap**:\n1. **Multi-Seed Reporting**: Chạy $S \\ge 3$ (lý tưởng $5$) seeds độc lập, báo cáo $\\bar{x} = \\frac{1}{S}\\sum x_s$ kèm độ lệch chuẩn mẫu $s = \\sqrt{\\frac{1}{S-1}\\sum (x_s - \\bar{x})^2}$.\n2. **Paired Bootstrap 95% CI**: Với $N$ mẫu kiểm thử có cặp điểm $(m_i^{(1)}, m_i^{(0)})$ (hoặc nhãn dự đoán từng mẫu), lặp $B = 1000$ lần lấy mẫu có hoàn lại $N$ phần tử, tính $\\Delta_b = \\text{Metric}_b(M_1) - \\text{Metric}_b(M_0)$, lấy phân vị $[2.5\\%, 97.5\\%]$. Nếu `0` **không** nằm trong khoảng tin cậy này, kết luận cải thiện có ý nghĩa thống kê ở mức $\\alpha = 0.05$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Đọc kết quả Multi-Seed đúng cách\n\n- Mô hình A: `84.2 ± 0.3%`, Mô hình B: `84.5 ± 0.9%` -> Hai khoảng dao động chồng lấn mạnh (`[83.9, 84.5]` vs `[83.6, 85.4]`), **không được phép** khẳng định B thắng chắc chắn A!\n- Để giữ chi phí vừa phải trên RTX 4060 8GB: dùng 3 seeds cho các thí nghiệm phụ và 5 seeds cho cấu hình Baseline vs Final Proposed.\n\n### 2. Deep Error Analysis Taxonomy (Không cherry-pick ảnh đẹp!)\n\nLấy tối thiểu 50–100 mẫu dự đoán sai trên tập `val` (hoặc slice khó), gán nhãn nguyên nhân thủ công thành bảng phân bố:\n- Ví dụ: *Mờ chuyển động (28%)*, *Vật thể nhỏ < 2% diện tích (34%)*, *Bị che khuất một phần (22%)*, *Nhãn gốc gán sai - label noise (16%)*.\n- Bảng taxonomy này là động lực trực tiếp dẫn ra hướng nghiên cứu tiếp theo!",
+  "workedExampleMarkdownVi": "Cho 5 cặp mẫu đúng/sai (`1` = đúng, `0` = sai) của `M0 = [1, 0, 0, 1, 0]` (0.40) và `M1 = [1, 1, 1, 1, 0]` (0.80):\n\n- Trên mẫu gốc, hiệu số $\\Delta = +0.40$.\n- Lấy mẫu hoàn lại ngẫu nhiên $B = 2000$ lần trên 5 vị trí cặp đó; sắp xếp 2000 hiệu số $\\Delta_b$, cắt bỏ 2.5% đầu và 2.5% đuôi -> thu được khoảng `[2.5%, 97.5%]` để xem có chứa `0.0` hay không.",
+  "runnableCodeExample": {
+    "titleVi": "Tính Mean ± Std đa Seed & Paired Bootstrap 95% CI bằng NumPy",
+    "language": "python",
+    "code": "import numpy as np\n\ndef seed_summary(vals: list[float]) -> tuple[float, float]:\n    arr = np.asarray(vals, dtype=np.float64)\n    return float(arr.mean()), float(arr.std(ddof=1))\n\ndef paired_bootstrap_ci(m0_scores: np.ndarray, m1_scores: np.ndarray, n_boot: int = 2000, seed: int = 42) -> tuple[float, float, float]:\n    rng = np.random.default_rng(seed)\n    diffs = m1_scores - m0_scores\n    n = len(diffs)\n    boot_means = np.empty(n_boot, dtype=np.float64)\n    for b in range(n_boot):\n        idx = rng.integers(0, n, size=n)\n        boot_means[b] = diffs[idx].mean()\n    lo, hi = np.percentile(boot_means, [2.5, 97.5])\n    return float(diffs.mean()), float(lo), float(hi)\n\nmean_s, std_s = seed_summary([0.841, 0.849, 0.845])\nprint(f'3-seed summary: {mean_s:.4f} +/- {std_s:.4f}')\n\nrng = np.random.default_rng(0)\nm0 = rng.binomial(1, 0.70, size=100)\nm1 = np.where(rng.random(100) < 0.45, 1, m0)  # M1 cải thiện rõ trên các ca m0 sai\ndelta, lo, hi = paired_bootstrap_ci(m0, m1)\nprint(f'Delta={delta:.4f} | 95% CI=[{lo:.4f}, {hi:.4f}] | Significant={lo > 0}')",
+    "lineExplanationsVi": [
+      "Dòng 3–5: Dùng `ddof=1` (độ lệch chuẩn mẫu hiệu chỉnh $S-1$) cho số lượng seed nhỏ (`S=3..5`).",
+      "Dòng 7–16: Paired Bootstrap lấy mẫu có hoàn lại theo cặp (`diffs = m1 - m0`), giữ nguyên tương quan cùng một mẫu test.",
+      "Dòng 24: Vì cận dưới `lo > 0`, hiệu số cải thiện có ý nghĩa thống kê ở mức 95%."
+    ],
+    "expectedOutput": "3-seed summary: 0.8450 +/- 0.0040\nDelta=0.1000 | 95% CI=[0.0400, 0.1600] | Significant=True"
+  },
+  "commonMisconceptionsVi": [
+    "Báo cáo một lần chạy cao điểm nhất (`best seed`) như kết quả đại diện của thuật toán.",
+    "Dùng `ddof=0` khi mẫu chỉ có 3 seed (làm đánh giá thấp độ lệch chuẩn thực) hoặc bốc mẫu độc lập thay vì paired bootstrap trên cùng test set."
+  ],
+  "commonErrorsVi": [
+    "Chạy lại mô hình nhiều lần để kiếm seed đẹp (p-hacking) thay vì cố định trước danh sách `[42, 43, 44]`.",
+    "Minh họa phần Error Analysis bằng 2 ảnh 'thắng đẹp' thay vì chỉ ra bảng phân bố nguyên nhân thất bại thực tế."
+  ],
+  "debuggingInstructionsVi": "Luôn cố định trước bộ seed `[42, 1024, 2025]` trong file config trước khi chạy thử, và xuất đồng thời `mean`, `std`, `min`, `max` cho mọi mô hình trong bảng kết quả.",
+  "guidedPracticeExerciseId": "ex-p11-05-mcq-uncertainty",
+  "independentPracticeExerciseIds": [
+    "ex-p11-05-coldstart-bootstrap"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p11-05-1",
+      "questionVi": "Phân tích Paired Bootstrap 95% CI cho hiệu số $\\Delta = \\text{Score}(\\text{Proposed}) - \\text{Score}(\\text{Baseline})$ thu được khoảng `[-0.015, +0.042]`. Kết luận khoa học trung thực nhất là gì?",
+      "optionsVi": [
+        "Chưa đủ bằng chứng thống kê kết luận Proposed thắng ở mức 95% vì 95% CI chứa `0`",
+        "Thay đổi bộ sinh seed của phép lấy mẫu Bootstrap cho đến khi cận dưới chuyển dương hẳn",
+        "Chắc chắn 100% mô hình Proposed tốt hơn mô hình Baseline vì cận trên đạt tới +0.042",
+        "Loại bỏ kết quả đối chiếu với mô hình Baseline khỏi bảng báo cáo thí nghiệm sau cùng"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Khoảng tin cậy 95% chứa `0` nghĩa là sự khác biệt quan sát được có thể do biến động chọn mẫu ngẫu nhiên; báo cáo trung thực sự bất định là chuẩn mực khoa học."
+    }
+  ],
+  "masteryGateRuleVi": "Diễn giải chuẩn khoảng tin cậy chứa 0 (L1) và viết được hàm Paired Bootstrap 95% CI (L5).",
+  "vocabularyKeys": [
+    "term-p11-confidence-interval",
+    "term-p11-ablation-study",
+    "term-p11-reproducibility"
+  ],
+  "sourceIds": [
+    "src-ml-stanford-cs229",
+    "src-data-numpy-learn"
+  ],
+  "recommendedReviewActivityVi": "Kiểm tra lại kết quả đa seed và tạo template hàm `paired_bootstrap_ci` cho `proj-research-ext`."
+}

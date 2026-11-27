@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p02-04",
+  "phaseId": "phase-02",
+  "moduleId": "mod-p02-tooling-git",
+  "titleVi": "Cấu trúc dự án sạch, Cấu hình & Logging chuẩn",
+  "titleEn": "Project Layout, Config & Logging",
+  "estMinutes": 30,
+  "skillIds": [
+    "skill-git-cli"
+  ],
+  "prerequisites": [
+    "lesson-p02-02",
+    "lesson-p02-03"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Tổ chức cây thư mục chuẩn (`src/`, `tests/`, `configs/`, `scripts/`, `README.md`) thay vì dồn toàn bộ code vào một file duy nhất.",
+    "Tách siêu tham số (`lr`, `batch_size`, `seed`) khỏi mã nguồn qua tệp cấu hình JSON/dataclass.",
+    "Dùng module chuẩn `logging` (`INFO`, `WARNING`, `ERROR`) thay cho `print()` bừa bãi.",
+    "Lưu seed ngẫu nhiên vào log thí nghiệm để tái lập kết quả chính xác."
+  ],
+  "whyItMattersVi": "Khi chạy 10 thí nghiệm train model khác nhau, việc sửa cứng `lr = 0.001` trong code rồi quên mình đã sửa gì khiến bạn không thể tái lập lại kết quả tốt nhất tuần trước.",
+  "careerRelevanceVi": "Cấu trúc thư mục sạch, có logging rõ ràng và config tách biệt là điểm cộng rất lớn khi review code Portfolio Project 1–3.",
+  "quickRecallVi": "Ở dự án C++, bạn chia `include/`, `src/`, `tests/`. Dự án Python cũng cần phân lớp tương tự giữa `src/`, `tests/` và cấu hình.",
+  "everydayAnalogyVi": "Đặt siêu tham số cố định trong code giống ghi công thức nấu ăn bằng bút xóa trực tiếp lên nồi; tách cấu hình ra JSON + logging giống cuốn sổ ghi đúng nhiệt độ và giờ nấu của từng mẻ bánh.",
+  "technicalDefinitionVi": "**Configuration Isolation & Structured Logging**: Tách tham số cấu hình thành dữ liệu (`dataclass` / JSON) giúp cùng một code chạy được nhiều thí nghiệm tái lập. `logging.getLogger(__name__)` gắn cấp độ mức nghiêm trọng và dấu thời gian chuẩn xác.",
+  "stepByStepExplanationMarkdownVi": "### 1. Cây thư mục chuẩn cho Mini-Project & Portfolio\n\n```text\nproject-root/\n  src/          # Mã nguồn mô hình & pipeline\n  tests/        # Unit tests (pytest)\n  configs/      # Hyperparameters JSON/YAML\n  README.md     # Lệnh cài đặt & tái lập trên Windows 11\n  .gitignore\n```\n\n### 2. Dùng `logging` thay `print` khi theo dõi pipeline\n\n`logging.basicConfig(level=logging.INFO, format=\"%(levelname)s: %(message)s\")` cho phép lọc mức thông báo khi debug mà không phải xóa hàng chục dòng `print()`.",
+  "workedExampleMarkdownVi": "Đọc chuỗi cấu hình JSON `{\"seed\": 42, \"batch_size\": 16}`, xác thực `batch_size > 0` và ghi log mức `INFO` kèm giá trị seed cố định.",
+  "runnableCodeExample": {
+    "titleVi": "Tải cấu hình thí nghiệm an toàn và ghi log chuẩn",
+    "language": "python",
+    "code": "import json\nimport logging\nfrom dataclasses import dataclass\n\nlogging.basicConfig(level=logging.INFO, format=\"[%(levelname)s] %(message)s\")\nlogger = logging.getLogger(\"ai_forge_exp\")\n\n@dataclass\nclass RunConfig:\n    seed: int\n    lr: float\n    batch_size: int\n\nraw_json = '{\"seed\": 42, \"lr\": 0.001, \"batch_size\": 32}'\ndata = json.loads(raw_json)\ncfg = RunConfig(**data)\nlogger.info(\"Bắt đầu thí nghiệm với seed=%d, lr=%.4f, bs=%d\", cfg.seed, cfg.lr, cfg.batch_size)\nprint(\"Config hợp lệ:\", cfg)",
+    "lineExplanationsVi": [
+      "Dòng 5–6: Cấu hình logger chuẩn Python.",
+      "Dòng 14–16: Giải mã JSON vào `@dataclass RunConfig` và log siêu tham số gọn gàng."
+    ],
+    "expectedOutput": "Config hợp lệ: RunConfig(seed=42, lr=0.001, batch_size=32)"
+  },
+  "commonMisconceptionsVi": [
+    "Dùng f-string bên trong `logger.info(f\"...\")` ngay cả khi log level bị tắt (nên dùng định dạng `%s`, `%d` để tránh format chuỗi không cần thiết).",
+    "Lưu khóa API bí mật trực tiếp trong file `configs/default.json` rồi đẩy lên Git."
+  ],
+  "commonErrorsVi": [
+    "`TypeError: RunConfig.__init__() got an unexpected keyword argument` khi JSON chứa trường lạ chưa khai báo trong `@dataclass`.",
+    "Bỏ quên kiểm tra miền giá trị (`lr <= 0`, `batch_size <= 0`) khi nạp config."
+  ],
+  "debuggingInstructionsVi": "Chuyển mức log sang `logging.DEBUG` khi cần truy dấu chi tiết hình dáng tensor hoặc bước chia dữ liệu.",
+  "guidedPracticeExerciseId": "ex-p02-04-config-loader",
+  "independentPracticeExerciseIds": [
+    "ex-p02-04-structured-log"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p02-04-1",
+      "questionVi": "Lợi ích lớn nhất của việc tách siêu tham số ra cấu hình riêng thay vì viết cứng trong hàm `train()` là gì?",
+      "optionsVi": [
+        "Làm Python biên dịch thành mã máy như C++",
+        "Tự động nhân đôi dung lượng VRAM GPU",
+        "Tái lập chính xác từng thí nghiệm, so sánh dễ dàng và tránh sửa nhầm logic huấn luyện",
+        "Không cần viết unit test nữa"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Tách config giúp lưu lại chính xác bộ tham số tạo ra mỗi checkpoint và tái chạy sạch sẽ."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt 100% test tại `ex-p02-04-config-loader` và `ex-p02-04-structured-log`.",
+  "vocabularyKeys": [
+    "term-p01-dataclass"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-tool-mit-missing"
+  ],
+  "recommendedReviewActivityVi": "Phác thảo nhanh cấu trúc thư mục `src/`, `tests/`, `configs/` cho Portfolio Project 1.",
+  "diagramMermaidOrSvgNote": "Clean project tree separating config, core src, and tests."
+}

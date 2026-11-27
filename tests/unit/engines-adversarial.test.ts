@@ -12,19 +12,28 @@ import {
 describe('Diagnostic Scorer Edge Cases & Anti-Bypass Invariants', () => {
   it('computes LOW / MEDIUM / HIGH aiDependencyRisk deterministically and prevents bypass when D3 is 0', () => {
     const diag = getAssessmentSpec('assess-diag-00')!;
+    expect(diag.questions).toHaveLength(21);
     const allCorrectButD3Zero: Record<string, unknown> = {
       'diag-d1-1': 0,
       'diag-d1-2': 14,
+      'diag-d1-3': 2,
       'diag-d2-1': 2,
       'diag-d2-2': 1,
       'diag-d2-3': 1,
-      'diag-d3-1': 0, // wrong
-      'diag-d4-1': 0,
+      'diag-d2-4': 3,
+      'diag-d3-1': 0, // wrong (correct: 1)
+      'diag-d3-3': 0, // wrong (correct: 2)
+      'diag-d4-1': 3,
+      'diag-d4-2': 1,
       'diag-d5-1': 9,
-      'diag-d5-2': 0,
+      'diag-d5-2': 2,
+      'diag-d5-3': 8,
+      'diag-d5-4': 3,
       'diag-d6-1': 0,
-      'diag-d6-2': 0,
+      'diag-d6-2': 1,
+      'diag-d6-3': 3,
       'diag-d7-1': 0,
+      'diag-d7-2': 2,
     };
 
     const resHighRisk = scoreDiagnosticAssessment({
@@ -44,7 +53,7 @@ describe('Diagnostic Scorer Edge Cases & Anti-Bypass Invariants', () => {
 
     const resLowRisk = scoreDiagnosticAssessment({
       questions: diag.questions,
-      answers: { ...allCorrectButD3Zero, 'diag-d3-1': 1 },
+      answers: { ...allCorrectButD3Zero, 'diag-d3-1': 1, 'diag-d3-3': 2 },
       passedCodeQuestionIds: ['diag-d3-2'],
       aiHabitSelfReport: 'never',
       durationMinutes: 15,

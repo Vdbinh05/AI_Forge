@@ -1,0 +1,77 @@
+{
+  "id": "lesson-eng-11",
+  "phaseId": "track-b",
+  "moduleId": "mod-track-b-english",
+  "titleVi": "English 11: Đọc Abstract & Method trong Paper Thị giác máy tính",
+  "titleEn": "English 11: Reading CV Paper Abstracts & Methods",
+  "estMinutes": 25,
+  "skillIds": [
+    "skill-eng-technical"
+  ],
+  "prerequisites": [
+    "lesson-eng-10"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Phân tích nhanh cấu trúc 4 phần của **Paper Abstract** trong Thị giác máy tính (`Context -> Gap/Problem -> Proposed Method -> Quantitative Result & Scope`).",
+    "Đọc hiểu đúng ngôn ngữ phần **Method** và **Experimental Results** trong các bài báo CV kinh điển (như ViT `An Image is Worth 16x16 Words`, CLIP, SAM).",
+    "Phân biệt câu khẳng định khoa học có kiểm soát (*'outperforms X under comparable compute'*) với câu phóng đại thiếu căn cứ."
+  ],
+  "whyItMattersVi": "Đây là bước chuyển tiếp trực tiếp sang Phase 11 (Phương pháp Nghiên cứu) và đọc tài liệu NVIDIA/Qualcomm. Thay vì dịch từng chữ bằng Google Dịch (rất hay dịch sai `patches`, `inductive bias`, `ablation`, `outperforms`), bạn sẽ nắm khung đọc cấu trúc bài báo CV chuẩn xác.",
+  "careerRelevanceVi": "Mục tiêu cốt lõi của cả NVIDIA TAO Research Intern lẫn Qualcomm AI Research Residency.",
+  "quickRecallVi": "Ở `lesson-eng-05` và `lesson-eng-08`, ta đã học thuật ngữ Toán AI và Metrics/Model Cards; giờ ta ghép chúng vào văn phong bài báo khoa học thực thụ.",
+  "everydayAnalogyVi": "Đọc Abstract của bài báo khoa học giống như đọc tin tức theo mẫu 4 ô cố định: **(1) Bối cảnh hiện tại** -> **(2) Vướng mắc còn tồn tại** -> **(3) Chúng tôi đề xuất cách mới gì** -> **(4) Thử nghiệm chứng minh kết quả cụ thể ra sao (kèm điều kiện)**.",
+  "technicalDefinitionVi": "**Four-Move CV Paper Abstract Analysis**:\n1. **Context (`While X has dominated...`)**: Nêu nền tảng phổ biến (ví dụ CNN trong Vision).\n2. **Gap (`However, ... suffers from / lacks ...`)**: Chỉ ra hạn chế chưa giải quyết.\n3. **Method (`We show/propose that ...`)**: Đề xuất cốt lõi (ví dụ áp dụng trực tiếp pure Transformer lên chuỗi patch ảnh).\n4. **Evidence & Caveat (`When pre-trained at scale, X attains ... while requiring fewer resources`)**: Kết quả định lượng kèm điều kiện rõ ràng.",
+  "stepByStepExplanationMarkdownVi": "### 1. Giải mã trích đoạn thật từ Abstract ViT (Dosovitskiy et al., ICLR 2021)\n\n> *'While the Transformer architecture has become the de-facto standard for natural language processing tasks, its applications to computer vision remain limited. [...] We show that this reliance on CNNs is not necessary and a pure transformer applied directly to sequences of image patches can perform very well on image classification tasks. When pre-trained on large amounts of data and transferred to multiple mid-sized or small image recognition benchmarks, Vision Transformer (ViT) attains excellent results compared to state-of-the-art convolutional networks while requiring substantially fewer computational resources to train.'*\n\n- **`de-facto standard`**: tiêu chuẩn thực tế phổ biến nhất.\n- **`reliance on`**: sự phụ thuộc vào.\n- **`When pre-trained on large amounts of data`**: **Điều kiện ràng buộc** cực kỳ trung thực — ViT không thắng trên tập nhỏ nếu thiếu pretrain lớn!\n- **`substantially fewer computational resources`**: tốn ít tài nguyên tính toán hơn đáng kể.\n\n### 2. Từ nối logic hay gặp trong mục Method\n\n- `Specifically,` / `Concretely,` (Cụ thể về mặt kỹ thuật là...)\n- `In contrast to prior work,` (Khác với các nghiên cứu trước...)\n- `Unless otherwise specified,` (Trừ khi có chỉ định khác — luôn đọc kỹ câu này để biết siêu tham số mặc định!).",
+  "workedExampleMarkdownVi": "Tách 4 phần cho câu Abstract trên:\n\n1. **Context**: Transformer là `de-facto standard` trong NLP.\n2. **Gap**: Ứng dụng sang CV còn hạn chế (vẫn phụ thuộc CNN).\n3. **Method**: Pure Transformer áp thẳng lên chuỗi `image patches`.\n4. **Result + Condition**: Đạt kết quả ngang/hơn SOTA CNN với ít compute train hơn — **chỉ khi** được `pre-trained on large amounts of data`.",
+  "runnableCodeExample": {
+    "titleVi": "Bộ gán nhãn cấu trúc 4 phần Abstract (Context / Gap / Method / Result) cho câu tiếng Anh (Python thuần)",
+    "language": "python",
+    "code": "def tag_abstract_sentence(sentence: str) -> str:\n    low = sentence.lower()\n    if any(k in low for k in ('however', 'remain limited', 'suffers from', 'challenge', 'bottleneck')):\n        return 'GAP_PROBLEM'\n    if any(k in low for k in ('we propose', 'we introduce', 'we show that', 'our method')):\n        return 'METHOD'\n    if any(k in low for k in ('outperforms', 'attains', 'achieves', 'reduces', 'compared to')):\n        return 'RESULT_EVIDENCE'\n    return 'CONTEXT'\n\nabstract_sentences = [\n    'Transformers are the de-facto standard in NLP, yet vision applications remain limited.',\n    'We show that a pure transformer applied directly to image patches performs strongly.',\n    'When pre-trained at scale, ViT attains higher accuracy while requiring fewer compute resources.',\n]\nfor s in abstract_sentences:\n    print(f'[{tag_abstract_sentence(s)}] {s}')",
+    "lineExplanationsVi": [
+      "Dòng 2–9: Nhận diện 4 dấu hiệu từ vựng học thuật phân biệt Bối cảnh, Khoảng trống (`remain limited`), Phương pháp (`we show that`), và Kết quả (`attains`).",
+      "Dòng 16–17: Gán nhãn tự động 3 câu cốt lõi từ Abstract của paper ViT."
+    ],
+    "expectedOutput": "[GAP_PROBLEM] Transformers are the de-facto standard in NLP, yet vision applications remain limited.\n[METHOD] We show that a pure transformer applied directly to image patches performs strongly.\n[RESULT_EVIDENCE] When pre-trained at scale, ViT attains higher accuracy while requiring fewer compute resources."
+  },
+  "commonMisconceptionsVi": [
+    "Đọc lướt bỏ qua mệnh đề điều kiện `'When pre-trained on large amounts of data...'` rồi nghĩ ViT luôn thắng ResNet khi train từ đầu trên 2.000 ảnh!",
+    "Dịch `ablation study` thành 'nghiên cứu loại bỏ lỗi' thay vì 'nghiên cứu cắt bỏ từng thành phần để đo đóng góp'."
+  ],
+  "commonErrorsVi": [
+    "Không để ý cụm `'Unless otherwise noted'` ở đầu mục Implementation Details nên tái lập sai cấu hình siêu tham số của tác giả.",
+    "Dịch `state-of-the-art (SOTA)` là 'nghệ thuật hiện đại' thay vì 'kết quả tốt nhất hiện tại trên chuẩn đánh giá đó'."
+  ],
+  "debuggingInstructionsVi": "Mỗi khi đọc Abstract một paper mới, hãy dùng 4 màu đánh dấu riêng cho `Context`, `Gap`, `Method`, và `Result + Condition`.",
+  "guidedPracticeExerciseId": "ex-eng-11-mcq-abstract-moves",
+  "independentPracticeExerciseIds": [
+    "ex-eng-11-coldstart-abstract-tagger"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-eng-11-1",
+      "questionVi": "Trong câu mở đầu của ViT: *'When pre-trained on large amounts of data, ViT attains excellent results compared to CNNs'*, cụm `'When pre-trained on large amounts of data'` đóng vai trò gì?",
+      "optionsVi": [
+        "Lời khẳng định mô hình ViT hội tụ tốt ngay cả khi hoàn toàn không cần dữ liệu lớn",
+        "Điều kiện biên khoa học: ViT cần pre-training dữ liệu lớn mới vượt CNN",
+        "Tên gọi chính thức của hàm mất mát tương phản mới được đề xuất trong bài báo",
+        "Chi tiết phụ lục không gây bất kỳ ảnh hưởng nào tới độ chính xác của mô hình"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Paper trung thực nêu rõ điều kiện tiên quyết để ViT vượt qua thiếu hụt inductive bias là lượng dữ liệu pre-training lớn."
+    }
+  ],
+  "masteryGateRuleVi": "Phân tích đúng cấu trúc 4 phần & điều kiện khoa học của Abstract (L1) và viết hàm gắn nhãn câu Abstract (L5).",
+  "vocabularyKeys": [
+    "term-eng-paper-abstract",
+    "term-eng-benchmark-claim",
+    "term-p09-vit-patch"
+  ],
+  "sourceIds": [
+    "src-tfm-vit-paper",
+    "src-cv-stanford-cs231n"
+  ],
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 11 (`reading-w11`) trên `/english` phân tích trực tiếp trích đoạn phương pháp của ViT."
+}

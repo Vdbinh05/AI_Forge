@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p08-07",
+  "phaseId": "phase-08",
+  "moduleId": "mod-p08-prod-security",
+  "titleVi": "Docker, Structured Logging & Triển khai dịch vụ",
+  "titleEn": "Docker, Logging & Deployment Fundamentals",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-fastapi-docker"
+  ],
+  "prerequisites": [
+    "lesson-p08-06"
+  ],
+  "executionRuntime": "LOCAL_WSL2_DOCKER",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Viết được `Dockerfile` gọn nhẹ dùng **multi-stage build**, `.dockerignore` (loại `.venv/`, `.git/`, dữ liệu thô) và chạy bằng **non-root user**.",
+    "Thiết kế **Structured JSON Logging** (`request_id`, `latency_ms`, `top_score`, `status`) và hai cổng sức khỏe `/healthz` (liveness) vs `/readyz` (readiness).",
+    "Hiểu cách vận hành Docker Desktop / WSL2 trên laptop Windows 11 16GB RAM mà không làm máy cạn bộ nhớ."
+  ],
+  "whyItMattersVi": "Nhiều sinh viên viết `Dockerfile` xong bị phình lên 8GB vì copy cả `.venv/` Windows vào container Linux hoặc không đặt `.dockerignore`, khiến Docker ăn hết 16GB RAM trên Windows 11 WSL2.",
+  "careerRelevanceVi": "Docker, logging có cấu trúc và khả năng đóng gói dịch vụ là tiêu chí phổ biến trong tin tuyển dụng FPT AI / Computer Vision Engineering.",
+  "quickRecallVi": "Ở `lesson-p08-06`, ta đã đóng gói REST API bằng FastAPI; giờ ta đóng gói nó thành container tái lập được ở mọi máy.",
+  "everydayAnalogyVi": "`.dockerignore` giống như danh sách đồ **không** nhét vào vali trước khi bay (không mang nguyên cả tủ quần áo `.venv/` hay kho ảnh raw 10GB), còn **Structured JSON Log** giống như hộp đen máy bay ghi rõ từng dòng có mã chuyến bay (`request_id`), thời gian bay (`latency_ms`) để tra cứu tự động thay vì chữ viết tay lộn xộn.",
+  "technicalDefinitionVi": "**Containerized AI Service & Observability**:\n- **Multi-stage Dockerfile**: Giai đoạn `builder` cài bánh xe Python sạch; giai đoạn `runtime` dùng `python:3.13-slim`, tạo user không phải `root`, và chạy `uvicorn`.\n- **`.dockerignore`**: Bắt buộc chặn `.venv/`, `__pycache__/`, `.git/`, `*.pt` nếu tải model động hoặc mount volume riêng.\n- **Observability**: Ghi log chuẩn JSON ra `stdout` (không log nội dung PII thô!) kèm `/healthz` (tiến trình sống) và `/readyz` (model/FAISS đã nạp xong).",
+  "stepByStepExplanationMarkdownVi": "### 1. Mẫu `Dockerfile` chuẩn Python nhẹ & an toàn\n\n```dockerfile\nFROM python:3.13-slim AS runtime\nWORKDIR /app\nRUN useradd --create-home appuser\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app/ ./app/\nUSER appuser\nEXPOSE 8000\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n```\n\n### 2. Ràng buộc Windows 11 WSL2 + 16GB RAM\n\n- Docker trên Windows 11 chạy qua backend **WSL2**. Nếu không giới hạn trong `%UserProfile%\\.wslconfig` (`memory=6GB`), WSL2 có thể chiếm quá nửa 16GB RAM.\n- Luôn phân biệt `/healthz` (`200 OK` ngay khi uvicorn chạy) và `/readyz` (chỉ trả `200` sau khi `app.state.index` đã nạp xong, tránh load balancer gửi traffic khi model còn đang tải).\n\n### 3. Structured JSON Logs\n\nThay vì `print(\"Loi roi!\")`, luôn ghi dòng JSON phẳng: `{\"ts\": ..., \"request_id\": \"req-9f1a\", \"latency_ms\": 42.3, \"top_score\": 0.78, \"status\": \"GROUNDED\"}`.",
+  "workedExampleMarkdownVi": "Kiểm tra file `.dockerignore` tối thiểu cho dự án RAG trên Windows 11:\n\n1. `.venv/` (tránh copy file `.exe` của Windows vào container Linux — chắc chắn hỏng!).\n2. `.git/` & `tests/` (không cần trong image runtime).\n3. `*.log`, `__pycache__/`, `.pytest_cache/`.\nGiảm dung lượng build context từ ~1.8 GB xuống còn < 15 MB!",
+  "runnableCodeExample": {
+    "titleVi": "Bộ định dạng Structured JSON Logger & Kiểm tra cấu hình .dockerignore (Python thuần)",
+    "language": "python",
+    "code": "import json\n\ndef format_structured_log(request_id: str, latency_ms: float, top_score: float, status: str) -> str:\n    record = {\n        'event': 'rag_query',\n        'request_id': request_id,\n        'latency_ms': round(latency_ms, 2),\n        'top_score': round(top_score, 4),\n        'status': status,\n    }\n    return json.dumps(record, ensure_ascii=False)\n\ndef check_dockerignore(entries: set[str]) -> list[str]:\n    required = {'.venv/', '.git/', '__pycache__/'} \n    return sorted(required - entries)\n\nlog_line = format_structured_log('req-101', 38.456, 0.81234, 'GROUNDED')\nmissing = check_dockerignore({'.venv/', '__pycache__/'})\nprint('JSON Log:', log_line)\nprint('Missing dockerignore rules:', missing)",
+    "lineExplanationsVi": [
+      "Dòng 3–11: Tạo log JSON phẳng 1 dòng chuẩn cho Docker `stdout`, làm tròn số đo rõ ràng và không ghi nội dung nhạy cảm.",
+      "Dòng 13–15: Kiểm tra thiếu sót trong `.dockerignore` (phát hiện thiếu `.git/`).",
+      "Dòng 19–20: Xác nhận output JSON hợp lệ và danh sách rule còn thiếu."
+    ],
+    "expectedOutput": "JSON Log: {\"event\": \"rag_query\", \"request_id\": \"req-101\", \"latency_ms\": 38.46, \"top_score\": 0.8123, \"status\": \"GROUNDED\"}\nMissing dockerignore rules: ['.git/']"
+  },
+  "commonMisconceptionsVi": [
+    "Copy cả thư mục `.venv/` của Windows vào Docker Linux container khiến Python không chạy được vì khác định dạng nhị phân PE vs ELF.",
+    "Chạy container dưới quyền `root` mặc định thay vì `USER appuser`."
+  ],
+  "commonErrorsVi": [
+    "`Readiness probe failed` vì API trả `200` ở `/healthz` nhưng chưa có `/readyz` kiểm tra trạng thái nạp FAISS index.",
+    "Quên `--no-cache-dir` trong `pip install` làm Docker image phình to hàng trăm MB cache thừa."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra danh sách tệp thực sự được gửi vào Docker context bằng `docker build --no-cache` quan sát dòng `transferring context`: nếu lớn hơn 50MB cho mã nguồn API thuần, bạn đang quên `.dockerignore`.",
+  "guidedPracticeExerciseId": "ex-p08-07-mcq-docker-hygiene",
+  "independentPracticeExerciseIds": [
+    "ex-p08-07-fill-logger"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p08-07-1",
+      "questionVi": "Vì sao `.venv/` Windows TUYỆT ĐỐI phải nằm trong `.dockerignore` khi đóng gói ứng dụng Python bằng Docker?",
+      "optionsVi": [
+        "`.venv/` Windows chứa file nhị phân Windows không chạy trên Linux và làm phình image",
+        "Thư mục `.venv/` sẽ tự động chuyển đổi toàn bộ mã nguồn Python sang Pyodide JS",
+        "Trình xây dựng Docker Engine trên mọi hệ điều hành đều cấm đọc thư mục có dấu chấm",
+        "Máy chủ `uvicorn` sẽ từ chối khởi động nếu thấy tồn tại bất kỳ môi trường ảo nào"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Container `python:3.13-slim` chạy hạt nhân Linux nên cần cài lại gói Linux sạch từ `requirements.txt`, không thể tái sử dụng `.venv/` Windows."
+    }
+  ],
+  "masteryGateRuleVi": "Nắm vững quy tắc `.dockerignore` / non-root / readiness (L1) và hoàn thiện bộ Structured Logger chuẩn JSON (L3).",
+  "vocabularyKeys": [
+    "term-p08-docker-container",
+    "term-p08-fastapi-pydantic",
+    "term-venv"
+  ],
+  "sourceIds": [
+    "src-tool-mit-missing",
+    "src-py-cs50p"
+  ],
+  "recommendedReviewActivityVi": "Tạo sẵn file `.dockerignore` và `Dockerfile` mẫu trên giấy/note để tích hợp vào Portfolio Project 3."
+}

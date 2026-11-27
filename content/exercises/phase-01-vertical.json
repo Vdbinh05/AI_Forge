@@ -4,7 +4,9 @@
     {
       "id": "ex-p00-01-hello-budget",
       "lessonId": "lesson-p00-01",
-      "skillIds": ["skill-diagnostic-baseline"],
+      "skillIds": [
+        "skill-diagnostic-baseline"
+      ],
       "level": "L1",
       "modality": "FILL_BLANK",
       "titleVi": "Tính tổng phút học và kiểm tra trần 420 phút/tuần",
@@ -14,17 +16,56 @@
       "requiredPackages": [],
       "starterCode": "def remaining_budget(spent_minutes: int) -> int:\n    # Sửa dòng dưới: dùng phép trừ và max(0, ...)\n    return ___\n\nprint(remaining_budget(350))\n",
       "testCases": [
-        { "id": "tc-1", "nameVi": "350 phút còn 70 phút", "visibility": "VISIBLE", "testCode": "assert remaining_budget(350) == 70" },
-        { "id": "tc-2", "nameVi": "Đúng 420 phút còn 0", "visibility": "VISIBLE", "testCode": "assert remaining_budget(420) == 0" },
-        { "id": "tc-3", "nameVi": "Vượt trần 450 phút trả về 0", "visibility": "HIDDEN", "testCode": "assert remaining_budget(450) == 0" }
+        {
+          "id": "tc-1",
+          "nameVi": "350 phút còn 70 phút",
+          "visibility": "VISIBLE",
+          "testCode": "assert remaining_budget(350) == 70"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Đúng 420 phút còn 0",
+          "visibility": "VISIBLE",
+          "testCode": "assert remaining_budget(420) == 0"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Vượt trần 450 phút trả về 0",
+          "visibility": "HIDDEN",
+          "testCode": "assert remaining_budget(450) == 0"
+        }
       ],
       "hints": [
-        { "level": 1, "labelVi": "L1 · Làm rõ đề bài", "contentVi": "Hàm nhận số phút đã học `spent_minutes`, tính `420 - spent_minutes` và không cho phép âm." },
-        { "level": 2, "labelVi": "L2 · Nhắc lại kiến thức", "contentVi": "Hàm chuẩn `max(a, b)` của Python hoạt động tương tự `std::max(a, b)` trong C++." },
-        { "level": 3, "labelVi": "L3 · Hướng giải", "contentVi": "So sánh `420 - spent_minutes` với `0` bằng `max`." },
-        { "level": 4, "labelVi": "L4 · Mã giả", "contentVi": "trả về giá trị lớn hơn giữa 0 và (420 - spent_minutes)." },
-        { "level": 5, "labelVi": "L5 · Khung gợi ý", "contentVi": "`return max(0, 420 - ___)`" },
-        { "level": 6, "labelVi": "L6 · Lời giải đối chiếu", "contentVi": "```python\ndef remaining_budget(spent_minutes: int) -> int:\n    return max(0, 420 - spent_minutes)\n```" }
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Hàm nhận số phút đã học `spent_minutes`, tính `420 - spent_minutes` và không cho phép âm."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Hàm chuẩn `max(a, b)` của Python hoạt động tương tự `std::max(a, b)` trong C++."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "So sánh `420 - spent_minutes` với `0` bằng `max`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "trả về giá trị lớn hơn giữa 0 và (420 - spent_minutes)."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return max(0, 420 - ___)`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef remaining_budget(spent_minutes: int) -> int:\n    return max(0, 420 - spent_minutes)\n```"
+        }
       ],
       "referenceSolution": "def remaining_budget(spent_minutes: int) -> int:\n    return max(0, 420 - spent_minutes)\n",
       "explanationVi": "`max(0, 420 - spent_minutes)` vừa tính phần dư vừa kẹp dưới tại 0 trong một biểu thức sạch sẽ."
@@ -32,7 +73,9 @@
     {
       "id": "ex-p00-01-predict-budget",
       "lessonId": "lesson-p00-01",
-      "skillIds": ["skill-diagnostic-baseline"],
+      "skillIds": [
+        "skill-diagnostic-baseline"
+      ],
       "level": "L2",
       "modality": "PREDICT_OUTPUT",
       "titleVi": "Dự đoán output (không chạy code): Chia nguyên `//` vs `/`",
@@ -48,12 +91,36 @@
       ],
       "correctOptionIndex": 1,
       "hints": [
-        { "level": 1, "labelVi": "L1 · Làm rõ đề bài", "contentVi": "Chú ý sự khác biệt giữa toán tử `/` và `//` trong Python 3." },
-        { "level": 2, "labelVi": "L2 · Nhắc lại kiến thức", "contentVi": "Khác C++, dấu `/` trong Python 3 luôn trả về `float`." },
-        { "level": 3, "labelVi": "L3 · Hướng giải", "contentVi": "Tính riêng `90 / 60` (float) và `90 // 60` (chia nguyên)." },
-        { "level": 4, "labelVi": "L4 · Mã giả", "contentVi": "90 / 60 -> 1.5; 90 // 60 -> 1." },
-        { "level": 5, "labelVi": "L5 · Gợi ý kết quả", "contentVi": "Số đầu có phần thập phân `.5`, số sau là số nguyên `1`." },
-        { "level": 6, "labelVi": "L6 · Lời giải đối chiếu", "contentVi": "Đáp án đúng là `1.5 1`." }
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Chú ý sự khác biệt giữa toán tử `/` và `//` trong Python 3."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Khác C++, dấu `/` trong Python 3 luôn trả về `float`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Tính riêng `90 / 60` (float) và `90 // 60` (chia nguyên)."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "90 / 60 -> 1.5; 90 // 60 -> 1."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "Số đầu có phần thập phân `.5`, số sau là số nguyên `1`."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng là `1.5 1`."
+        }
       ],
       "referenceSolution": "1.5 1",
       "explanationVi": "`90 / 60` cho `1.5` (`float`), còn `90 // 60` là chia nguyên cho `1` (`int`)."
@@ -61,7 +128,9 @@
     {
       "id": "ex-p01-01-predict-alias",
       "lessonId": "lesson-p01-01",
-      "skillIds": ["skill-py-syntax"],
+      "skillIds": [
+        "skill-py-syntax"
+      ],
       "level": "L2",
       "modality": "PREDICT_OUTPUT",
       "titleVi": "Dự đoán output: Bẫy Aliasing giữa C++ và Python",
@@ -77,12 +146,36 @@
       ],
       "correctOptionIndex": 3,
       "hints": [
-        { "level": 1, "labelVi": "L1 · Làm rõ đề bài", "contentVi": "Kiểm tra xem `backup = layers` có tạo list mới hay dùng chung object." },
-        { "level": 2, "labelVi": "L2 · Nhắc lại kiến thức", "contentVi": "`list` là đối tượng khả biến (mutable), phép gán `=` chỉ tạo bí danh (alias)." },
-        { "level": 3, "labelVi": "L3 · Hướng giải", "contentVi": "Khi sửa `backup[0] = 256`, object chung thay đổi theo." },
-        { "level": 4, "labelVi": "L4 · Mã giả", "contentVi": "`layers` và `backup` cùng trỏ `[256, 128]`." },
-        { "level": 5, "labelVi": "L5 · Gợi ý kết quả", "contentVi": "`layers[0]` thành `256`, và `layers is backup` trả về `True`." },
-        { "level": 6, "labelVi": "L6 · Lời giải đối chiếu", "contentVi": "Đáp án đúng là `256 True`." }
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Kiểm tra xem `backup = layers` có tạo list mới hay dùng chung object."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "`list` là đối tượng khả biến (mutable), phép gán `=` chỉ tạo bí danh (alias)."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Khi sửa `backup[0] = 256`, object chung thay đổi theo."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "`layers` và `backup` cùng trỏ `[256, 128]`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "`layers[0]` thành `256`, và `layers is backup` trả về `True`."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng là `256 True`."
+        }
       ],
       "referenceSolution": "256 True",
       "explanationVi": "Phép gán `backup = layers` không sao chép `list` như `std::vector` C++; cả hai cùng trỏ một đối tượng nên `layers[0]` đổi thành `256` và `layers is backup` là `True`."
@@ -90,7 +183,9 @@
     {
       "id": "ex-p01-01-debug-alias",
       "lessonId": "lesson-p01-01",
-      "skillIds": ["skill-py-syntax"],
+      "skillIds": [
+        "skill-py-syntax"
+      ],
       "level": "L4",
       "modality": "DEBUG_REPAIR",
       "titleVi": "Sửa lỗi Aliasing làm hỏng danh sách gốc",
@@ -100,25 +195,70 @@
       "requiredPackages": [],
       "starterCode": "def add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    updated = tags\n    updated.append(new_tag)\n    return updated\n\norig = [\"python\", \"cv\"]\nres = add_tag_safely(orig, \"pytorch\")\nprint(\"orig:\", orig, \"res:\", res)\n",
       "testCases": [
-        { "id": "tc-1", "nameVi": "Trả về list mới có phần tử mới", "visibility": "VISIBLE", "testCode": "o = ['a', 'b']\nr = add_tag_safely(o, 'c')\nassert r == ['a', 'b', 'c']" },
-        { "id": "tc-2", "nameVi": "Không làm biến đổi list gốc", "visibility": "VISIBLE", "testCode": "o = ['a', 'b']\nr = add_tag_safely(o, 'c')\nassert o == ['a', 'b']" },
-        { "id": "tc-3", "nameVi": "List trả về là object khác (r is not o)", "visibility": "HIDDEN", "testCode": "o = []\nr = add_tag_safely(o, 'x')\nassert r == ['x'] and o == [] and (r is not o)" }
+        {
+          "id": "tc-1",
+          "nameVi": "Trả về list mới có phần tử mới",
+          "visibility": "VISIBLE",
+          "testCode": "o = ['a', 'b']\nr = add_tag_safely(o, 'c')\nassert r == ['a', 'b', 'c']"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Không làm biến đổi list gốc",
+          "visibility": "VISIBLE",
+          "testCode": "o = ['a', 'b']\nr = add_tag_safely(o, 'c')\nassert o == ['a', 'b']"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "List trả về là object khác (r is not o)",
+          "visibility": "HIDDEN",
+          "testCode": "o = []\nr = add_tag_safely(o, 'x')\nassert r == ['x'] and o == [] and (r is not o)"
+        }
       ],
       "hints": [
-        { "level": 1, "labelVi": "L1 · Làm rõ đề bài", "contentVi": "Hiện tại `updated = tags` làm `updated.append(...)` sửa trực tiếp `tags`." },
-        { "level": 2, "labelVi": "L2 · Nhắc lại kiến thức", "contentVi": "Muốn tách bản sao list cấp 1 trong Python, dùng `.copy()`, `list(tags)`, hoặc `tags + [new_tag]`." },
-        { "level": 3, "labelVi": "L3 · Hướng giải", "contentVi": "Thay dòng `updated = tags` bằng `updated = tags.copy()`." },
-        { "level": 4, "labelVi": "L4 · Mã giả", "contentVi": "tạo bản sao `updated = tags.copy()`; thêm `new_tag` vào `updated`; trả về `updated`." },
-        { "level": 5, "labelVi": "L5 · Khung gợi ý", "contentVi": "`updated = tags.copy()` rồi `updated.append(new_tag)`." },
-        { "level": 6, "labelVi": "L6 · Lời giải đối chiếu", "contentVi": "```python\ndef add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    updated = tags.copy()\n    updated.append(new_tag)\n    return updated\n```" }
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Hiện tại `updated = tags` làm `updated.append(...)` sửa trực tiếp `tags`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Muốn tách bản sao list cấp 1 trong Python, dùng `.copy()`, `list(tags)`, hoặc `tags + [new_tag]`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Tạo một đối tượng `list` tách biệt trước khi gọi `.append(...)` để không làm đổi `tags` gốc."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "tạo bản sao `updated = tags.copy()`; thêm `new_tag` vào `updated`; trả về `updated`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`updated = tags.copy()` rồi `updated.append(new_tag)`."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    updated = tags.copy()\n    updated.append(new_tag)\n    return updated\n```"
+        }
       ],
       "referenceSolution": "def add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    updated = tags.copy()\n    updated.append(new_tag)\n    return updated\n",
-      "explanationVi": "Dùng `tags.copy()` (hoặc `[*tags, new_tag]`) tạo đối tượng `list` mới tách biệt hoàn toàn với `tags` gốc."
+      "explanationVi": "Dùng `tags.copy()` (hoặc `[*tags, new_tag]`) tạo đối tượng `list` mới tách biệt hoàn toàn với `tags` gốc.",
+      "negativeMutants": [
+        "def add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    tags.append(new_tag)\n    return tags\n",
+        "def add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    return tags\n"
+      ]
     },
     {
       "id": "ex-p01-01-clone-and-tag",
       "lessonId": "lesson-p01-01",
-      "skillIds": ["skill-py-syntax"],
+      "skillIds": [
+        "skill-py-syntax"
+      ],
       "level": "L5",
       "modality": "COLD_START",
       "titleVi": "Tự viết hàm kiểm tra trạng thái tham chiếu và giá trị",
@@ -128,25 +268,69 @@
       "requiredPackages": [],
       "starterCode": "def compare_refs(a, b) -> str:\n    # Viết code của bạn tại đây\n    pass\n",
       "testCases": [
-        { "id": "tc-1", "nameVi": "Cùng object trả về SAME_OBJECT", "visibility": "VISIBLE", "testCode": "x = [1, 2]\ny = x\nassert compare_refs(x, y) == 'SAME_OBJECT'" },
-        { "id": "tc-2", "nameVi": "Bản sao bằng giá trị trả về EQUAL_COPY", "visibility": "VISIBLE", "testCode": "x = [1, 2]\nz = x.copy()\nassert compare_refs(x, z) == 'EQUAL_COPY'" },
-        { "id": "tc-3", "nameVi": "Giá trị khác trả về DIFFERENT", "visibility": "HIDDEN", "testCode": "assert compare_refs([1, 2], [1, 3]) == 'DIFFERENT'" }
+        {
+          "id": "tc-1",
+          "nameVi": "Cùng object trả về SAME_OBJECT",
+          "visibility": "VISIBLE",
+          "testCode": "x = [1, 2]\ny = x\nassert compare_refs(x, y) == 'SAME_OBJECT'"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Bản sao bằng giá trị trả về EQUAL_COPY",
+          "visibility": "VISIBLE",
+          "testCode": "x = [1, 2]\nz = x.copy()\nassert compare_refs(x, z) == 'EQUAL_COPY'"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Giá trị khác trả về DIFFERENT",
+          "visibility": "HIDDEN",
+          "testCode": "assert compare_refs([1, 2], [1, 3]) == 'DIFFERENT'"
+        }
       ],
       "hints": [
-        { "level": 1, "labelVi": "L1 · Làm rõ đề bài", "contentVi": "Hàm cần phân biệt 3 trường hợp dựa trên `is` và `==`." },
-        { "level": 2, "labelVi": "L2 · Nhắc lại kiến thức", "contentVi": "Kiểm tra `a is b` trước `a == b`, vì mọi object giống hệt chính nó cũng có `a == b`." },
-        { "level": 3, "labelVi": "L3 · Hướng giải", "contentVi": "Dùng `if a is b: ... elif a == b: ... else: ...`." },
-        { "level": 4, "labelVi": "L4 · Mã giả", "contentVi": "nếu a is b -> SAME_OBJECT; ngược lại nếu a == b -> EQUAL_COPY; còn lại -> DIFFERENT." },
-        { "level": 5, "labelVi": "L5 · Khung gợi ý", "contentVi": "```python\nif a is b:\n    return \"SAME_OBJECT\"\nelif ___:\n    return \"EQUAL_COPY\"\n```" },
-        { "level": 6, "labelVi": "L6 · Lời giải đối chiếu", "contentVi": "```python\ndef compare_refs(a, b) -> str:\n    if a is b:\n        return \"SAME_OBJECT\"\n    if a == b:\n        return \"EQUAL_COPY\"\n    return \"DIFFERENT\"\n```" }
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Hàm cần phân biệt 3 trường hợp dựa trên `is` và `==`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Kiểm tra `a is b` trước `a == b`, vì mọi object giống hệt chính nó cũng có `a == b`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Kiểm tra danh tính đối tượng trước, rồi mới so sánh ngang bằng giá trị để tránh nhầm bản sao với cùng tham chiếu."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "nếu a is b -> SAME_OBJECT; ngược lại nếu a == b -> EQUAL_COPY; còn lại -> DIFFERENT."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "```python\nif a is b:\n    return \"SAME_OBJECT\"\nelif ___:\n    return \"EQUAL_COPY\"\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef compare_refs(a, b) -> str:\n    if a is b:\n        return \"SAME_OBJECT\"\n    if a == b:\n        return \"EQUAL_COPY\"\n    return \"DIFFERENT\"\n```"
+        }
       ],
       "referenceSolution": "def compare_refs(a, b) -> str:\n    if a is b:\n        return \"SAME_OBJECT\"\n    if a == b:\n        return \"EQUAL_COPY\"\n    return \"DIFFERENT\"\n",
-      "explanationVi": "Phải kiểm tra `a is b` trước vì hai biến trỏ cùng object cũng luôn thỏa mãn `a == b` (trừ trường hợp đặc biệt như `float('nan')`)."
+      "explanationVi": "Phải kiểm tra `a is b` trước vì hai biến trỏ cùng object cũng luôn thỏa mãn `a == b` (trừ trường hợp đặc biệt như `float('nan')`).",
+      "negativeMutants": [
+        "def compare_refs(a, b) -> str:\n    if a == b:\n        return 'EQUAL_COPY'\n    if a is b:\n        return 'SAME_OBJECT'\n    return 'DIFFERENT'\n"
+      ]
     },
     {
       "id": "ex-p01-02-fill-casting",
       "lessonId": "lesson-p01-02",
-      "skillIds": ["skill-py-syntax"],
+      "skillIds": [
+        "skill-py-syntax"
+      ],
       "level": "L3",
       "modality": "FILL_BLANK",
       "titleVi": "Ép kiểu an toàn và tính tỷ lệ Accuracy",
@@ -156,17 +340,56 @@
       "requiredPackages": [],
       "starterCode": "def format_accuracy(correct_str: str, total_str: str) -> str:\n    correct = ___\n    total = ___\n    if total <= 0:\n        return \"INVALID\"\n    pct = (correct / total) * 100\n    return f\"Accuracy: {___}\"\n",
       "testCases": [
-        { "id": "tc-1", "nameVi": "17 / 20 -> Accuracy: 85.00%", "visibility": "VISIBLE", "testCode": "assert format_accuracy('17', '20') == 'Accuracy: 85.00%'" },
-        { "id": "tc-2", "nameVi": "Xử lý khoảng trắng thừa", "visibility": "VISIBLE", "testCode": "assert format_accuracy(' 1 ', ' 3 ') == 'Accuracy: 33.33%'" },
-        { "id": "tc-3", "nameVi": "Mẫu số <= 0 trả về INVALID", "visibility": "HIDDEN", "testCode": "assert format_accuracy('5', '0') == 'INVALID'" }
+        {
+          "id": "tc-1",
+          "nameVi": "17 / 20 -> Accuracy: 85.00%",
+          "visibility": "VISIBLE",
+          "testCode": "assert format_accuracy('17', '20') == 'Accuracy: 85.00%'"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Xử lý khoảng trắng thừa",
+          "visibility": "VISIBLE",
+          "testCode": "assert format_accuracy(' 1 ', ' 3 ') == 'Accuracy: 33.33%'"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Mẫu số <= 0 trả về INVALID",
+          "visibility": "HIDDEN",
+          "testCode": "assert format_accuracy('5', '0') == 'INVALID'"
+        }
       ],
       "hints": [
-        { "level": 1, "labelVi": "L1 · Làm rõ đề bài", "contentVi": "Chuyển 2 chuỗi thành `int`, kiểm tra chia cho 0 rồi format 2 chữ số thập phân." },
-        { "level": 2, "labelVi": "L2 · Nhắc lại kiến thức", "contentVi": "Dùng `int(s.strip())` và f-string `{pct:.2f}%`." },
-        { "level": 3, "labelVi": "L3 · Hướng giải", "contentVi": "Ép kiểu `correct` và `total`, tính `(correct / total) * 100`." },
-        { "level": 4, "labelVi": "L4 · Mã giả", "contentVi": "`correct = int(correct_str.strip())`; `total = int(total_str.strip())`; format `{pct:.2f}%`." },
-        { "level": 5, "labelVi": "L5 · Khung gợi ý", "contentVi": "`return f\"Accuracy: {pct:.2f}%\"`" },
-        { "level": 6, "labelVi": "L6 · Lời giải đối chiếu", "contentVi": "```python\ndef format_accuracy(correct_str: str, total_str: str) -> str:\n    correct = int(correct_str.strip())\n    total = int(total_str.strip())\n    if total <= 0:\n        return \"INVALID\"\n    pct = (correct / total) * 100\n    return f\"Accuracy: {pct:.2f}%\"\n```" }
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Chuyển 2 chuỗi thành `int`, kiểm tra chia cho 0 rồi format 2 chữ số thập phân."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Dùng `int(s.strip())` và f-string `{pct:.2f}%`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Ép kiểu `correct` và `total`, tính `(correct / total) * 100`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "`correct = int(correct_str.strip())`; `total = int(total_str.strip())`; format `{pct:.2f}%`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return f\"Accuracy: {pct:.2f}%\"`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef format_accuracy(correct_str: str, total_str: str) -> str:\n    correct = int(correct_str.strip())\n    total = int(total_str.strip())\n    if total <= 0:\n        return \"INVALID\"\n    pct = (correct / total) * 100\n    return f\"Accuracy: {pct:.2f}%\"\n```"
+        }
       ],
       "referenceSolution": "def format_accuracy(correct_str: str, total_str: str) -> str:\n    correct = int(correct_str.strip())\n    total = int(total_str.strip())\n    if total <= 0:\n        return \"INVALID\"\n    pct = (correct / total) * 100\n    return f\"Accuracy: {pct:.2f}%\"\n",
       "explanationVi": "Dùng `int(...strip())` giúp loại bỏ khoảng trắng và ép sang `int`; dấu `/` cho phép chia thực chính xác rồi `:.2f` làm tròn 2 chữ số thập phân."
@@ -174,7 +397,9 @@
     {
       "id": "ex-p01-02-stdin-summary",
       "lessonId": "lesson-p01-02",
-      "skillIds": ["skill-py-syntax"],
+      "skillIds": [
+        "skill-py-syntax"
+      ],
       "level": "L5",
       "modality": "COLD_START",
       "titleVi": "Đọc `input()` tính tốc độ học tuần",
@@ -186,23 +411,64 @@
       "stdinDefault": "10\n35.5",
       "expectedStdout": "Total: 355.0 min (5.9h)",
       "testCases": [
-        { "id": "tc-1", "nameVi": "Đầu ra chuẩn với stdin mặc định 10 và 35.5", "visibility": "VISIBLE", "testCode": "assert round(10 * 35.5, 1) == 355.0" }
+        {
+          "id": "tc-1",
+          "nameVi": "Đầu ra chuẩn với stdin mặc định 10 và 35.5",
+          "visibility": "VISIBLE",
+          "testCode": "import sys; out = sys.stdout.getvalue().strip(); assert 'Total: 355.0 min (5.9h)' in out, f'Output sai: {out!r}'"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Kiểm tra độc lập với cặp stdin mới (chặn hardcode)",
+          "visibility": "HIDDEN",
+          "testCode": "import builtins, io, sys\nit = iter(['4', '15.0'])\nold_in, old_out = builtins.input, sys.stdout\nbuf = io.StringIO()\n_src = globals().get('_aiforge_user_code', '')\nassert _src, 'Thiếu mã nguồn kiểm tra stdin động'\ntry:\n    builtins.input = lambda _='': next(it)\n    sys.stdout = buf\n    exec(compile(_src, '<stdin_fresh>', 'exec'), {'__name__': '__main__', 'input': builtins.input})\nfinally:\n    builtins.input, sys.stdout = old_in, old_out\nfresh = buf.getvalue().strip()\nassert 'Total: 60.0 min (1.0h)' in fresh, f'Hardcode thất bại với stdin mới: {fresh!r}'"
+        }
       ],
       "hints": [
-        { "level": 1, "labelVi": "L1 · Làm rõ đề bài", "contentVi": "Nhân `lessons * mins_per_lesson` rồi chia `60.0` để ra số giờ." },
-        { "level": 2, "labelVi": "L2 · Nhắc lại kiến thức", "contentVi": "Dùng `{total:.1f}` và `{hours:.1f}` trong f-string." },
-        { "level": 3, "labelVi": "L3 · Hướng giải", "contentVi": "`total = lessons * mins_per_lesson`, `hours = total / 60`." },
-        { "level": 4, "labelVi": "L4 · Mã giả", "contentVi": "in `f\"Total: {total:.1f} min ({hours:.1f}h)\"`." },
-        { "level": 5, "labelVi": "L5 · Khung gợi ý", "contentVi": "`print(f\"Total: {total:.1f} min ({hours:.1f}h)\")`" },
-        { "level": 6, "labelVi": "L6 · Lời giải đối chiếu", "contentVi": "```python\nlessons = int(input().strip())\nmins_per_lesson = float(input().strip())\ntotal = lessons * mins_per_lesson\nhours = total / 60\nprint(f\"Total: {total:.1f} min ({hours:.1f}h)\")\n```" }
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Đọc hai giá trị từ `input()`, tính tổng số phút rồi quy đổi ra giờ (`60` phút/giờ)."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Format số thực 1 chữ số thập phân trong `f-string` bằng đặc tả `:.1f`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Tính tổng thời gian theo phút, chia cho `60` để ra số giờ, rồi in theo đúng mẫu `Total: <phút> min (<giờ>h)`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "in `f\"Total: {total:.1f} min ({hours:.1f}h)\"`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`print(f\"Total: {total:.1f} min ({hours:.1f}h)\")`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\nlessons = int(input().strip())\nmins_per_lesson = float(input().strip())\ntotal = lessons * mins_per_lesson\nhours = total / 60\nprint(f\"Total: {total:.1f} min ({hours:.1f}h)\")\n```"
+        }
       ],
       "referenceSolution": "lessons = int(input().strip())\nmins_per_lesson = float(input().strip())\ntotal = lessons * mins_per_lesson\nhours = total / 60\nprint(f\"Total: {total:.1f} min ({hours:.1f}h)\")\n",
-      "explanationVi": "Kết hợp đọc `input()`, ép kiểu `int`/`float` và `f-string` để xuất thông tin rõ ràng."
+      "explanationVi": "Kết hợp đọc `input()`, ép kiểu `int`/`float` và `f-string` để xuất thông tin rõ ràng.",
+      "negativeMutants": [
+        "print('Total: 355.0 min (5.9h)')\n",
+        "lessons = int(input().strip())\nmins_per_lesson = float(input().strip())\ntotal = lessons * mins_per_lesson\nprint(f'Total: {total:.1f} min ({total // 60:.1f}h)')\n"
+      ]
     },
     {
       "id": "ex-p01-03-debug-conditions",
       "lessonId": "lesson-p01-03",
-      "skillIds": ["skill-py-syntax"],
+      "skillIds": [
+        "skill-py-syntax"
+      ],
       "level": "L4",
       "modality": "DEBUG_REPAIR",
       "titleVi": "Sửa lỗi bẫy `0` vs `None` trong hàm kiểm tra Learning Rate",
@@ -212,25 +478,69 @@
       "requiredPackages": [],
       "starterCode": "def resolve_lr(lr):\n    if not lr:\n        return 0.001\n    if lr <= 0:\n        return \"INVALID\"\n    return lr\n",
       "testCases": [
-        { "id": "tc-1", "nameVi": "None -> mặc định 0.001", "visibility": "VISIBLE", "testCode": "assert resolve_lr(None) == 0.001" },
-        { "id": "tc-2", "nameVi": "0.0 -> INVALID (không nhầm với None)", "visibility": "VISIBLE", "testCode": "assert resolve_lr(0.0) == 'INVALID'" },
-        { "id": "tc-3", "nameVi": "Số dương hợp lệ giữ nguyên", "visibility": "HIDDEN", "testCode": "assert resolve_lr(0.01) == 0.01 and resolve_lr(-0.5) == 'INVALID'" }
+        {
+          "id": "tc-1",
+          "nameVi": "None -> mặc định 0.001",
+          "visibility": "VISIBLE",
+          "testCode": "assert resolve_lr(None) == 0.001"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "0.0 -> INVALID (không nhầm với None)",
+          "visibility": "VISIBLE",
+          "testCode": "assert resolve_lr(0.0) == 'INVALID'"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Số dương hợp lệ giữ nguyên",
+          "visibility": "HIDDEN",
+          "testCode": "assert resolve_lr(0.01) == 0.01 and resolve_lr(-0.5) == 'INVALID'"
+        }
       ],
       "hints": [
-        { "level": 1, "labelVi": "L1 · Làm rõ đề bài", "contentVi": "Khi `lr = 0.0`, `not 0.0` là `True` nên nhánh đầu bắt mất trước khi xuống `lr <= 0`." },
-        { "level": 2, "labelVi": "L2 · Nhắc lại kiến thức", "contentVi": "Luôn kiểm tra `None` bằng `is None`, không dùng `not x` nếu `0` có nghĩa khác `None`." },
-        { "level": 3, "labelVi": "L3 · Hướng giải", "contentVi": "Đổi `if not lr:` thành `if lr is None:`." },
-        { "level": 4, "labelVi": "L4 · Mã giả", "contentVi": "nếu lr is None -> 0.001; nếu lr <= 0 -> INVALID; còn lại trả về lr." },
-        { "level": 5, "labelVi": "L5 · Khung gợi ý", "contentVi": "`if lr is None: return 0.001`" },
-        { "level": 6, "labelVi": "L6 · Lời giải đối chiếu", "contentVi": "```python\ndef resolve_lr(lr):\n    if lr is None:\n        return 0.001\n    if lr <= 0:\n        return \"INVALID\"\n    return lr\n```" }
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Khi `lr = 0.0`, `not 0.0` là `True` nên nhánh đầu bắt mất trước khi xuống `lr <= 0`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Luôn kiểm tra `None` bằng `is None`, không dùng `not x` nếu `0` có nghĩa khác `None`."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Dùng toán tử định danh `is None` cho nhánh kiểm tra thiếu tham số để không bắt nhầm giá trị `0.0`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "nếu lr is None -> 0.001; nếu lr <= 0 -> INVALID; còn lại trả về lr."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`if lr is None: return 0.001`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef resolve_lr(lr):\n    if lr is None:\n        return 0.001\n    if lr <= 0:\n        return \"INVALID\"\n    return lr\n```"
+        }
       ],
       "referenceSolution": "def resolve_lr(lr):\n    if lr is None:\n        return 0.001\n    if lr <= 0:\n        return \"INVALID\"\n    return lr\n",
-      "explanationVi": "Dùng `if lr is None:` tách biệt hoàn toàn trường hợp thiếu tham số (`None`) với giá trị số `0.0` không hợp lệ."
+      "explanationVi": "Dùng `if lr is None:` tách biệt hoàn toàn trường hợp thiếu tham số (`None`) với giá trị số `0.0` không hợp lệ.",
+      "negativeMutants": [
+        "def resolve_lr(lr):\n    if lr is None:\n        return 0.001\n    if lr < 0:\n        return 'INVALID'\n    return lr\n"
+      ]
     },
     {
       "id": "ex-p01-03-coldstart-grade",
       "lessonId": "lesson-p01-03",
-      "skillIds": ["skill-py-syntax"],
+      "skillIds": [
+        "skill-py-syntax"
+      ],
       "level": "L5",
       "modality": "COLD_START",
       "titleVi": "Tự viết hàm đánh giá cổng đạt chuẩn không dùng `&&`/`||`",
@@ -240,17 +550,56 @@
       "requiredPackages": [],
       "starterCode": "def can_unlock_mastery(exam_score: float, independent_solves: int, used_l6: bool) -> bool:\n    # Viết code của bạn tại đây\n    pass\n",
       "testCases": [
-        { "id": "tc-1", "nameVi": "Đạt cả 3 điều kiện", "visibility": "VISIBLE", "testCode": "assert can_unlock_mastery(0.85, 2, False) is True" },
-        { "id": "tc-2", "nameVi": "Bị chặn nếu đã xem lời giải L6", "visibility": "VISIBLE", "testCode": "assert can_unlock_mastery(0.95, 1, True) is False" },
-        { "id": "tc-3", "nameVi": "Biên 0.8 và lỗi điểm > 1.0", "visibility": "HIDDEN", "testCode": "assert can_unlock_mastery(0.8, 1, False) is True and can_unlock_mastery(1.2, 1, False) is False and can_unlock_mastery(0.79, 3, False) is False" }
+        {
+          "id": "tc-1",
+          "nameVi": "Đạt cả 3 điều kiện",
+          "visibility": "VISIBLE",
+          "testCode": "assert can_unlock_mastery(0.85, 2, False) is True"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Bị chặn nếu đã xem lời giải L6",
+          "visibility": "VISIBLE",
+          "testCode": "assert can_unlock_mastery(0.95, 1, True) is False"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Biên 0.8 và lỗi điểm > 1.0",
+          "visibility": "HIDDEN",
+          "testCode": "assert can_unlock_mastery(0.8, 1, False) is True and can_unlock_mastery(1.2, 1, False) is False and can_unlock_mastery(0.79, 3, False) is False"
+        }
       ],
       "hints": [
-        { "level": 1, "labelVi": "L1 · Làm rõ đề bài", "contentVi": "Kết hợp kiểm tra khoảng điểm `[0.8, 1.0]`, số bài giải độc lập >= 1 và chưa dùng L6." },
-        { "level": 2, "labelVi": "L2 · Nhắc lại kiến thức", "contentVi": "Python cho phép viết `0.8 <= exam_score <= 1.0` trực tiếp." },
-        { "level": 3, "labelVi": "L3 · Hướng giải", "contentVi": "Trả về biểu thức `and` của 3 điều kiện." },
-        { "level": 4, "labelVi": "L4 · Mã giả", "contentVi": "return (0.8 <= exam_score <= 1.0) and (independent_solves >= 1) and (not used_l6)." },
-        { "level": 5, "labelVi": "L5 · Khung gợi ý", "contentVi": "`return 0.8 <= exam_score <= 1.0 and ___`" },
-        { "level": 6, "labelVi": "L6 · Lời giải đối chiếu", "contentVi": "```python\ndef can_unlock_mastery(exam_score: float, independent_solves: int, used_l6: bool) -> bool:\n    return (0.8 <= exam_score <= 1.0) and (independent_solves >= 1) and (not used_l6)\n```" }
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Kết hợp kiểm tra khoảng điểm `[0.8, 1.0]`, số bài giải độc lập >= 1 và chưa dùng L6."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Python cho phép viết `0.8 <= exam_score <= 1.0` trực tiếp."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Trả về biểu thức `and` của 3 điều kiện."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "return (0.8 <= exam_score <= 1.0) and (independent_solves >= 1) and (not used_l6)."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "`return 0.8 <= exam_score <= 1.0 and ___`"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef can_unlock_mastery(exam_score: float, independent_solves: int, used_l6: bool) -> bool:\n    return (0.8 <= exam_score <= 1.0) and (independent_solves >= 1) and (not used_l6)\n```"
+        }
       ],
       "referenceSolution": "def can_unlock_mastery(exam_score: float, independent_solves: int, used_l6: bool) -> bool:\n    return (0.8 <= exam_score <= 1.0) and (independent_solves >= 1) and (not used_l6)\n",
       "explanationVi": "Dùng so sánh chuỗi `0.8 <= exam_score <= 1.0` kết hợp `and` và `not` chuẩn Python."

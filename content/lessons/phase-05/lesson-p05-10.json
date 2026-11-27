@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p05-10",
+  "phaseId": "phase-05",
+  "moduleId": "mod-p05-dl-ops",
+  "titleVi": "Tính tái lập (Seeds) & Gỡ lỗi NaN / Gradient",
+  "titleEn": "Reproducibility & Debugging Neural Networks",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-dl-pytorch"
+  ],
+  "prerequisites": [
+    "lesson-p05-08",
+    "lesson-p05-09"
+  ],
+  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "requiredPackages": [
+    "torch"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Thiết lập bộ hạt giống tái lập (`seed_everything`) cho `random`, `numpy` và `torch` để kết quả lặp lại được.",
+    "Chẩn đoán nhanh 4 nguyên nhân gây `loss = NaN` phổ biến nhất (LR quá lớn, nhãn ngoài `[0, C-1]`, chia cho 0, dữ liệu chứa `NaN`).",
+    "Áp dụng **Gradient Clipping** (`clip_grad_norm_`) và kiểm tra sanity **Overfit 1 batch nhỏ** trước khi chạy huấn luyện dài."
+  ],
+  "whyItMattersVi": "Không có gì tốn thời gian hơn việc chờ train 2 tiếng trên RTX 4060 rồi phát hiện `loss = nan` hoặc một nhãn bị gán sai `1..C` thay vì `0..C-1`. Kiểm tra 'Overfit 1 batch 8 mẫu trong 30 giây' và đặt `seed_everything` sẽ cứu bạn khỏi 90% lỗi ngớ ngẩn!",
+  "careerRelevanceVi": "Quy trình bắt buộc khi chạy thực nghiệm tái lập được (Reproducibility) cho cả công việc tại FPT AI, NVIDIA và viết bài báo nghiên cứu (Phase 11).",
+  "quickRecallVi": "Nhớ lại `lesson-p03-08` (LR divergence) và `lesson-p05-03` (logits thô cho `CrossEntropyLoss`): phần lớn `NaN` đến từ LR quá cao, dữ liệu bẩn hoặc sai định dạng nhãn.",
+  "everydayAnalogyVi": "Kiểm tra 'Overfit 1 batch nhỏ' giống chạy thử động cơ trên giá đỡ trong 30 giây trước khi đưa xe ra đường trường: nếu ngay cả 4 bức ảnh cố định mà mạng cũng không học thuộc nổi (`loss` không xuống gần 0), chắc chắn code đang có bug!",
+  "technicalDefinitionVi": "**Reproducibility & NaN Debugging Protocol**:\n1. `seed_everything(42)`: khóa `random.seed`, `np.random.seed`, `torch.manual_seed`, `torch.cuda.manual_seed_all`.\n2. **Sanity Check (Overfit 1 Batch)**: cho 1 batch cố định chạy 50–100 bước — `loss` BẮT BUỘC phải giảm sát `0`.\n3. **Gradient Clipping**: `torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)` đặt SAU `backward()` (hoặc `scaler.unscale_(opt)` nếu dùng AMP) và TRƯỚC `opt.step()`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Checklist 4 bước khi thấy `loss = NaN`\n1. Kiểm tra đầu vào: `assert torch.isfinite(x).all()` và `assert ((y >= 0) & (y < num_classes)).all()`.\n2. Kiểm tra nhãn `CrossEntropyLoss`: phải là `torch.long` từ `0` đến `C-1`, KHÔNG dùng `1..C` hay one-hot float sai kiểu.\n3. Giảm learning rate xuống $5\\times$–$10\\times$ và kiểm tra xem có quên chia `eps` ở chỗ nào không.\n4. Thêm `torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)`.\n\n### 2. Vị trí `clip_grad_norm_` khi có AMP `GradScaler`\nPhải gọi `scaler.unscale_(opt)` TRƯỚC `clip_grad_norm_`, nếu không bạn đang cắt trên gradient đã nhân scale khổng lồ!",
+  "workedExampleMarkdownVi": "Giả sử có 3 lớp (`0, 1, 2`), nhưng tập dữ liệu gán nhãn `[1, 2, 3]` (đếm từ 1!).\nKhi truyền vào `nn.CrossEntropyLoss()`: ngay lập tức trên CPU ném `IndexError: Target 3 is out of bounds`, còn trên GPU có thể gây lỗi bất đồng bộ `CUDA error: device-side assert triggered`!",
+  "runnableCodeExample": {
+    "titleVi": "seed_everything, Gradient Clipping & Sanity Check Overfit 1 Batch",
+    "language": "python",
+    "code": "import random\nimport numpy as np\nimport torch\nimport torch.nn as nn\n\ndef seed_everything(seed: int = 42):\n    random.seed(seed)\n    np.random.seed(seed)\n    torch.manual_seed(seed)\n\nseed_everything(42)\nmodel = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 2))\nopt = torch.optim.AdamW(model.parameters(), lr=0.05)\ncrit = nn.CrossEntropyLoss()\nx = torch.randn(4, 4)\ny = torch.tensor([0, 1, 0, 1], dtype=torch.long)\n\nlosses = []\nfor _ in range(40):\n    opt.zero_grad(set_to_none=True)\n    loss = crit(model(x), y)\n    loss.backward()\n    torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)\n    opt.step()\n    losses.append(float(loss.item()))\nprint('Start loss:', round(losses[0], 4), '-> End loss:', round(losses[-1], 4), '| Overfit OK:', losses[-1] < 0.05)",
+    "lineExplanationsVi": [
+      "Dòng 6–9: Hàm `seed_everything` cố định nguồn ngẫu nhiên Python, NumPy và PyTorch.",
+      "Dòng 18–25: Chạy Sanity Check Overfit 1 batch 4 mẫu với `clip_grad_norm_(..., max_norm=1.0)`: loss giảm từ ~0.66 xuống sát 0, khẳng định pipeline forward/backward không có bug."
+    ],
+    "expectedOutput": "Start loss: 0.6585 -> End loss: 0.0002 | Overfit OK: True"
+  },
+  "commonMisconceptionsVi": [
+    "Cố gắng chạy huấn luyện 50 epochs trên 10.000 ảnh ngay từ đầu mà không chạy test Overfit 1 batch 8 mẫu trước.",
+    "Gọi `clip_grad_norm_` TRƯỚC `scaler.unscale_(opt)` khi đang dùng AMP."
+  ],
+  "commonErrorsVi": [
+    "`IndexError: Target ... is out of bounds` (CPU) hoặc `device-side assert triggered` (GPU) do nhãn nằm ngoài `[0, C-1]`.",
+    "`loss` thành `NaN` sau vài bước do dữ liệu đầu vào chứa `NaN` chưa làm sạch hoặc LR quá lớn."
+  ],
+  "debuggingInstructionsVi": "Mỗi khi mạng học không giảm loss hoặc nổ `NaN`: (1) chạy lại trên đúng 1 batch cố định, (2) kiểm tra `torch.isfinite(x).all()` và `y.min(), y.max()`, (3) theo dõi `grad_norm` trước khi cập nhật.",
+  "guidedPracticeExerciseId": "ex-p05-10-mcq-nan",
+  "independentPracticeExerciseIds": [
+    "ex-p05-10-debug-targets"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p05-10-1",
+      "questionVi": "Trước khi chạy train mô hình PyTorch mới trên toàn bộ dữ liệu mất nhiều giờ, phép thử nhanh nào giúp phát hiện sớm 90% lỗi code (sai loss, quên zero_grad, sai nhãn)?",
+      "optionsVi": [
+        "Tăng `batch_size` lên tối đa bộ nhớ GPU cho phép ngay từ lần chạy đầu",
+        "Thử Overfit 1 batch nhỏ (4–8 mẫu) xem loss có giảm về 0",
+        "Tắt hoàn toàn cố định `seed` để mô hình khám phá đa dạng trọng số hơn",
+        "Chạy thẳng kiểm tra độ chính xác trên tập Test khi mới khởi tạo xong"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Một mô hình hợp lệ phải dễ dàng học thuộc 1 batch nhỏ 4–8 mẫu; nếu loss không giảm, pipeline đang có lỗi bug."
+    }
+  ],
+  "masteryGateRuleVi": "Chẩn đoán đúng nguyên nhân `NaN` (`ex-p05-10-mcq-nan`) và sửa hàm huấn luyện + sanity check (`ex-p05-10-debug-targets`).",
+  "vocabularyKeys": [
+    "term-p05-reproducibility",
+    "term-p05-autograd"
+  ],
+  "sourceIds": [
+    "src-dl-pytorch-tutorials",
+    "src-dl-d2l"
+  ],
+  "recommendedReviewActivityVi": "Hoàn thành Mini-Project 5 (`mini-p05-pytorch-loop`) và làm cổng kiểm tra `assess-p05-mastery` tại `/assessments/assess-p05-mastery`.",
+  "diagramMermaidOrSvgNote": "Sanity Loop: seed_everything -> check inputs finite & target [0..C-1] -> Overfit 1 batch -> clip_grad_norm -> Train full."
+}

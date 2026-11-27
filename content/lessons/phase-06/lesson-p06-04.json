@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p06-04",
+  "phaseId": "phase-06",
+  "moduleId": "mod-p06-cv-conv",
+  "titleVi": "Tầng Pooling, Kích thước đầu ra & Receptive Field",
+  "titleEn": "Pooling & Receptive Field Geometry",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-cv-cnn-transfer"
+  ],
+  "prerequisites": [
+    "lesson-p06-03"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Hiểu tác dụng của `MaxPool2d`, `AvgPool2d` (giảm độ phân giải không gian, giảm tính toán và tăng bất biến dịch chuyển nhẹ).",
+    "Giải thích được khái niệm **Vùng tiếp nhận (Receptive Field)** tăng lên thế nào khi xếp chồng nhiều tầng `Conv + Pool`.",
+    "Dùng `AdaptiveAvgPool2d((1, 1))` (Global Average Pooling) để chuyển mọi kích thước feature map `(C, H, W)` về `(C,)` thay cho `Flatten` khổng lồ."
+  ],
+  "whyItMattersVi": "Dùng `Flatten()` nối thẳng vào `Linear` trên feature map lớn tạo ra hàng chục triệu tham số gây quá khớp và ngốn VRAM. `AdaptiveAvgPool2d((1, 1))` giúp giảm 90% tham số phần head và cho phép CNN xử lý ảnh kích thước linh hoạt!",
+  "careerRelevanceVi": "Kiến thức cốt lõi để hiểu thiết kế của ResNet/MobileNet/ConvNeXt và tính toán Receptive Field trong Object Detection.",
+  "quickRecallVi": "Nhớ lại `lesson-p06-03`: Công thức hình học Pooling hoàn toàn giống Conv2D với `P=0`: $H_{\\text{out}} = \\lfloor (H - K)/S \\rfloor + 1$ (thường $K=2, S=2$ giúp giảm đúng một nửa $H, W$).",
+  "everydayAnalogyVi": "`MaxPool(2x2)` giống bản đồ tóm tắt 4 ô phố thành 1 ô đại diện bằng tòa nhà cao nhất (nét nổi bật nhất); còn `AdaptiveAvgPool((1,1))` giống tính điểm trung bình toàn quận cho từng tiêu chí trước khi ra quyết định.",
+  "technicalDefinitionVi": "**Pooling & Receptive Field**:\n- **MaxPool2d(2, stride=2)**: lấy cực đại trong mỗi cửa sổ $2\\times 2$ không chồng lấn (không có tham số học được!).\n- **Receptive Field (RF)**: Hai tầng `Conv 3x3` (`S=1`) liên tiếp có RF hiệu dụng bằng $5\\times 5$ (chỉ tốn $2 \\times 9 = 18$ tham số thay vì $25$ tham số của một tầng `Conv 5x5`!).\n- **Global Average Pooling (`AdaptiveAvgPool2d((1, 1))`)**: lấy trung bình toàn bộ `H x W` của từng kênh, biến `(B, C, H, W) -> (B, C, 1, 1)`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Tại sao hai tầng `Conv 3x3` tốt hơn một tầng `Conv 5x5`?\n- Cùng nhìn được vùng $5\\times 5$ pixel gốc (**Receptive Field = 5**).\n- Nhưng hai tầng `3x3` ít tham số hơn ($18 C^2$ vs $25 C^2$) và có **2 lần ReLU phi tuyến** thay vì 1!\n\n### 2. Global Average Pooling vs Flatten\nNếu feature map cuối có shape `(B, 512, 7, 7)`: `Flatten` tạo vector `25,088` chiều (`25,088 * 10 = 250k` tham số ngay ở 1 tầng Linear); còn `AdaptiveAvgPool2d((1,1))` rút gọn về `512` chiều (`5,120` tham số) — giảm tới **98%** tham số!",
+  "workedExampleMarkdownVi": "Cho bản đồ đặc trưng $4\\times 4$:\n$$\\begin{bmatrix} 1 & 3 & 2 & 0 \\\\ 4 & 2 & 1 & 5 \\\\ 0 & 1 & 8 & 2 \\\\ 2 & 3 & 1 & 4 \\end{bmatrix}$$\n- `MaxPool2d(2, stride=2)`: góc trên-trái $\\max(1,3,4,2)=4$, trên-phải $\\max(2,0,1,5)=5$, dưới-trái $\\max(0,1,2,3)=3$, dưới-phải $\\max(8,2,1,4)=8 \\implies [[4, 5], [3, 8]]$.\n- Global Average Pooling: trung bình cả 16 số = $39 / 16 = 2.4375$.",
+  "runnableCodeExample": {
+    "titleVi": "Cài đặt MaxPool2D & Global Average Pooling bằng NumPy",
+    "language": "python",
+    "code": "import numpy as np\n\ndef maxpool2d_2x2(feat: np.ndarray) -> np.ndarray:\n    H, W = feat.shape\n    out = np.zeros((H // 2, W // 2), dtype=float)\n    for i in range(H // 2):\n        for j in range(W // 2):\n            out[i, j] = np.max(feat[2*i : 2*i+2, 2*j : 2*j+2])\n    return out\n\nf = np.array([[1., 3., 2., 0.], [4., 2., 1., 5.], [0., 1., 8., 2.], [2., 3., 1., 4.]])\nmp = maxpool2d_2x2(f)\ngap = float(np.mean(f))\nprint('MaxPool 2x2:\\n', mp)\nprint('Global Avg Pool:', gap)",
+    "lineExplanationsVi": [
+      "Dòng 3–9: Thực hiện `MaxPool2d(kernel=2, stride=2)` lấy giá trị lớn nhất mỗi khối $2\\times 2$ không giao nhau.",
+      "Dòng 13: Global Average Pooling lấy trung bình toàn không gian `(H, W)` về đúng 1 giá trị cho mỗi kênh."
+    ],
+    "expectedOutput": "MaxPool 2x2:\n [[4. 5.]\n [3. 8.]]\nGlobal Avg Pool: 2.4375"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng tầng `MaxPool2d` có chứa trọng số học được (`parameters`) — thực tế MaxPool và AvgPool có **0 tham số**.",
+    "Dùng `Flatten` với kích thước Linear cố định làm mô hình crash ngay khi đổi kích thước ảnh đầu vào (ví dụ từ `224x224` sang `256x256`)."
+  ],
+  "commonErrorsVi": [
+    "Lệch kích thước feature map (ví dụ `7x7` qua `MaxPool(2, 2)` thành `3x3`, mất 1 hàng/cột biên phải/dưới).",
+    "Quên xóa phần spatial `(1, 1)` bằng `torch.flatten(x, 1)` sau `AdaptiveAvgPool2d((1, 1))` trước khi đưa vào `nn.Linear`."
+  ],
+  "debuggingInstructionsVi": "In shape trước và sau từng tầng Pooling để kiểm tra tỷ lệ thu nhỏ, và nhớ `torch.flatten(x, 1)` sau `AdaptiveAvgPool2d((1, 1))` để đổi `(B, C, 1, 1) -> (B, C)`.",
+  "guidedPracticeExerciseId": "ex-p06-04-mcq-rf",
+  "independentPracticeExerciseIds": [
+    "ex-p06-04-pool-gap"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p06-04-1",
+      "questionVi": "Một tầng `nn.MaxPool2d(kernel_size=2, stride=2)` nhận feature map shape `(16, 64, 28, 28)` có bao nhiêu tham số học được và đầu ra có shape gì?",
+      "optionsVi": [
+        "4 tham số; `(16, 64, 14, 14)`",
+        "0 tham số; `(16, 32, 14, 14)`",
+        "0 tham số; `(16, 64, 14, 14)`",
+        "256 tham số; `(16, 64, 28, 28)`"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "MaxPool chỉ lấy giá trị lớn nhất từng vùng $2\\times 2$ nên không có trọng số (0 tham số) và giảm chiều không gian đi một nửa: `28 -> 14`, giữ nguyên số kênh `64`."
+    }
+  ],
+  "masteryGateRuleVi": "Trả lời đúng về Receptive Field & GAP (`ex-p06-04-mcq-rf`) và tự cài hàm `maxpool_and_gap` bằng NumPy (`ex-p06-04-pool-gap`).",
+  "vocabularyKeys": [
+    "term-p06-pooling-rf"
+  ],
+  "sourceIds": [
+    "src-cv-stanford-cs231n",
+    "src-dl-d2l"
+  ],
+  "recommendedReviewActivityVi": "Mở `/labs/lab-10-pooling` để thử MaxPool vs AvgPool và tính lại Receptive Field của 2 tầng `3x3`.",
+  "diagramMermaidOrSvgNote": "Feature Map (C, 28, 28) -> MaxPool2d(2,2) -> (C, 14, 14) -> AdaptiveAvgPool2d(1,1) -> (C, 1, 1) -> Flatten(1) -> (C,)."
+}

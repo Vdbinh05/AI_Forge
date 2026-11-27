@@ -4,18 +4,34 @@
 
 | Bug ID | Severity | Status | Component / File | Summary | Evidence / Fix Verification |
 |---|---|---|---|---|---|
-| `BUG-M2-01` | HIGH | `VERIFIED_FIXED` | `src/app/onboarding/page.tsx` | Missing UI & Pyodide runner for `CODE_DEBUG` diagnostic question `diag-d3-2` (`count_positive`) | Fixed with live Pyodide runner & `passedCodeQuestionIds`; verified PASS in `npm run test:e2e` (`3/3` Playwright Chromium, `M2_VERTICAL_SLICE.md`) |
-| `BUG-M2-02` | HIGH | `VERIFIED_FIXED` | `src/lib/scheduling/planner.ts` | `weeklyBudgetMinutes < 420` causes shifted extensions (W13-22) and `240m` items + `25m` review to exceed weekly ceiling | Fixed with `packSegmentWeeks` + `splitOversizedActivities`; verified PASS in `tests/unit/engines-adversarial.test.ts` (`19/19` unit tests) |
+| `BUG-M2-01` | HIGH | `VERIFIED_FIXED` | `src/app/onboarding/page.tsx` | Missing UI & Pyodide runner for `CODE_DEBUG` diagnostic question `diag-d3-2` (`count_positive`) | Fixed with live Pyodide runner & `passedCodeQuestionIds`; verified PASS in `npm run test:e2e` (`M2_VERTICAL_SLICE.md`) |
+| `BUG-M2-02` | HIGH | `VERIFIED_FIXED` | `src/lib/scheduling/planner.ts` | `weeklyBudgetMinutes < 420` causes shifted extensions (W13-22) and `240m` items + `25m` review to exceed weekly ceiling | Fixed with `packSegmentWeeks` + `splitOversizedActivities`; verified PASS in `tests/unit/engines-adversarial.test.ts` (`19/19`) |
 | `BUG-M2-03` | HIGH | `VERIFIED_FIXED` | `src/lib/scheduling/planner.ts` | Multi-domain `EXTRA_PRACTICE` injects Phase 2/3/4 drills into Week 1 before prerequisites | Fixed with `inferActivityPhaseId`; verified PASS in `tests/unit/engines-adversarial.test.ts` |
 | `BUG-M2-04` | MEDIUM | `VERIFIED_FIXED` | `src/lib/assessments/mastery.ts`, `src/app/assessments/[assessmentId]/page.tsx` | `aggregateSkillEvidence` matches all exercises globally when `linkedExerciseIds=[]`, causing cross-skill mastery inflation | Fixed strict linked exercise matching & per-skill linking; verified PASS in `tests/unit/engines-adversarial.test.ts` |
 
-## Milestone 2 UX Polish Items (Discovered by `USER` in `USER_M2_CHECK.md` -> Assigned to `BUILDER` in M3)
+## Milestone 2 UX Polish Items (Discovered by `USER` in `USER_M2_CHECK.md` -> Verified Fixed in M3)
 
-| Bug ID | Severity | Status | Component / File | Summary | Planned Fix Target |
+| Bug ID | Severity | Status | Component / File | Summary | Evidence / Fix Verification |
 |---|---|---|---|---|---|
-| `UX-M2-01` | MEDIUM | `OPEN` | `src/components/MarkdownLesson.tsx`, `src/app/onboarding/page.tsx`, `src/app/assessments/[assessmentId]/page.tsx`, `src/app/learn/[lessonId]/page.tsx`, `src/app/practice/[exerciseId]/page.tsx` | Raw `$...$` and `` `...` `` rendered as plain text in `optionsVi`, lesson summary fields, glossary cards, and error hints | Render inline Markdown/KaTeX cleanly |
-| `UX-M2-02` | MEDIUM | `OPEN` | `src/app/roadmap/page.tsx`, `src/app/career/page.tsx`, `src/app/dashboard/page.tsx`, `src/app/projects/page.tsx`, `content/career/CAREER_SKILL_MATRIX.json` | Remaining English paragraphs/labels on `/roadmap`, `/career`, `/dashboard`, `/projects` | Full Vietnamese UI copy + env badge labels |
-| `UX-M2-03` | LOW | `OPEN` | `src/app/globals.css`, `src/components/AppShell.tsx` | `.btn-secondary` unlayered `display: inline-flex` overrides Tailwind `.lg:hidden` on desktop `1440px` | Wrap `.btn-*` / `.surface-card` in `@layer components` |
-| `UX-M2-04` | LOW | `OPEN` | `src/app/globals.css` | 140ms dark-mode flash on `.btn-secondary` during theme toggle | Remove `background-color` transition flash on theme change |
-| `UX-M2-05` | LOW | `OPEN` | `src/app/onboarding/page.tsx` | Viewport does not scroll up to saved diagnostic summary after submission | `scrollIntoView` / focus result heading |
-| `UX-M2-06` | LOW | `OPEN` | `src/lib/code-runner/errorHints.ts` | Generic `AssertionError` hint on list aliasing failure (`ex-p01-01-debug-alias`) | Add aliasing/test-mismatch hint awareness |
+| `UX-M2-01` | MEDIUM | `VERIFIED_FIXED` | `src/components/MarkdownLesson.tsx`, `ExerciseCard.tsx`, `CodePlaygroundPanel.tsx`, `onboarding/page.tsx`, `learn/[lessonId]/page.tsx`, `projects/page.tsx` | Raw `$...$` and `` `...` `` rendered as plain text in `optionsVi`, lesson summary fields, glossary cards, and error hints | Fixed with inline Markdown/KaTeX rendering; verified PASS in `tests/e2e/m3-integration.spec.ts` |
+| `UX-M2-02` | MEDIUM | `VERIFIED_FIXED` | `src/app/roadmap/page.tsx`, `src/app/career/page.tsx`, `src/app/dashboard/page.tsx`, `src/app/projects/page.tsx` | Remaining English paragraphs/labels on `/roadmap`, `/career`, `/dashboard`, `/projects` | Vietnamese copy & localized runtime badges verified PASS in `tests/e2e/m3-integration.spec.ts` |
+| `UX-M2-03` | LOW | `VERIFIED_FIXED` | `src/app/globals.css`, `src/components/AppShell.tsx` | `.btn-secondary` unlayered `display: inline-flex` overrides Tailwind `.lg:hidden` on desktop `1440px` | Wrapped in `@layer components`; verified hidden at `1440px` in `m3-integration.spec.ts` |
+| `UX-M2-04` | LOW | `VERIFIED_FIXED` | `src/app/globals.css` | 140ms dark-mode flash on `.btn-secondary` during theme toggle | Fixed in `globals.css`; verified in `m3-integration.spec.ts` |
+| `UX-M2-05` | LOW | `VERIFIED_FIXED` | `src/app/onboarding/page.tsx` | Viewport does not scroll up to saved diagnostic summary after submission | `scrollIntoView` verified in `m3-integration.spec.ts` |
+| `UX-M2-06` | LOW | `VERIFIED_FIXED` | `src/lib/code-runner/errorHints.ts` | Generic `AssertionError` hint on list aliasing failure (`ex-p01-01-debug-alias`) | Enhanced with aliasing-specific hint (`CONTENT_VALIDATION_REPORT.md`) |
+
+## Milestone 3 Academic Audit Defects (Discovered by `PROFESSOR` in `PROFESSOR_REVIEW_02.md` -> Verified Fixed)
+
+| Bug ID | Severity | Status | Component / File | Summary | Evidence / Fix Verification |
+|---|---|---|---|---|---|
+| `M3-VETO-01` | CRITICAL | `VERIFIED_FIXED` | `content/exercises/*.json`, `content/lessons/*/*.json`, `content/assessments/*.json`, `content/english/readings.json`, `scripts/validate-content/validate.mjs` | Option-index (`0`/`1`) & option-length bias + joke distractors (`ex-p11-02-mcq-research-q`, `qc-p11-02-1`) | Rebalanced to 25.0%–27.3% max index share & 14.3%–29.5% longest; 0 joke distractors (`PROFESSOR_REVIEW_02.md` APPROVED) |
+| `M3-VETO-02` | CRITICAL | `VERIFIED_FIXED` | `content/exercises/*.json`, `scripts/validate-content/validate.mjs` | L1–L5 hint ladder spoiled option numbers & leaked code solutions + 4 duplicate hints | All 258 exercises have 6 unique hints, 0 L1–L2 code leaks, 0 L1–L5 spoilers (`PROFESSOR_REVIEW_02.md` APPROVED) |
+| `M3-VETO-03` | HIGH | `VERIFIED_FIXED` | `content/exercises/*.json`, `content/assessments/*.json`, `lesson-p00-01/p01-04/p02-05.json`, `scripts/check-examples/verify.py` | Missing HIDDEN test on `ex-p01-02-stdin-summary`, missing `negativeMutants`, `expectedOutput` mismatches, `verify.py` gaps | Added dynamic HIDDEN `_aiforge_user_code` test, 118 mutants, 15/15 `CODE_DEBUG` fail/pass, stdout parity, CPU `torch` execution (`PROFESSOR_REVIEW_02.md`) |
+| `M3-VETO-04` | MEDIUM | `VERIFIED_FIXED` | `src/components/LessonDetailClient.tsx`, `lesson-p07-04.json`, `lesson-p08-05.json` | Missing `translationStatus` pill on `/learn/[lessonId]` & accented Vietnamese inside KaTeX `\text{...}` | Provenance pill (`0 HUMAN_REVIEWED`) verified + 0 KaTeX SSR warnings (`PROFESSOR_REVIEW_02.md`) |
+
+## Non-Blocking Polish Errata Queued for M4/M5
+
+| Bug ID | Severity | Status | Component / File | Summary | Target Milestone |
+|---|---|---|---|---|---|
+| `M3-ERRATA-01` | LOW | `OPEN` | `content/assessments/ASSESSMENTS.json`, `tests/unit/m3-veto-integrity.test.ts` | Residual `\text{bệnh}` in `diag-d5-4.explanationVi` & expand KaTeX strict test scan from `content/lessons` to all `content/` | M4/M5 (`builder` + `tester`) |
+| `M3-ERRATA-02` | LOW | `OPEN` | `content/assessments/ASSESSMENTS.json` | Tighten distractor length parity on remaining `7/19` longest diagnostic items | M5 polish (`builder`) |

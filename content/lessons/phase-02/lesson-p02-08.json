@@ -1,0 +1,81 @@
+{
+  "id": "lesson-p02-08",
+  "phaseId": "phase-02",
+  "moduleId": "mod-p02-data-stack",
+  "titleVi": "Làm sạch dữ liệu & Scaling (kèm ranh giới chống Data Leakage)",
+  "titleEn": "Data Cleaning & Scaling Mechanics (Anti-Leakage Boundary)",
+  "estMinutes": 40,
+  "skillIds": [
+    "skill-data-numpy-pandas"
+  ],
+  "prerequisites": [
+    "lesson-p02-06"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [
+    "numpy",
+    "pandas"
+  ],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Xử lý giá trị thiếu (`missing values`: median/mean/sentinel) và giá trị ngoại lai (outliers) đúng quy trình.",
+    "Nắm vững hai công thức chuẩn hóa dữ liệu số: **Z-score Standardization** ($\\frac{x - \\mu}{\\sigma}$) và **Min-Max Scaling** ($\\frac{x - x_{min}}{x_{max} - x_{min}}$).",
+    "Hiểu và tuân thủ tuyệt đối **Ranh giới chống Data Leakage**: mọi thống kê $\\mu, \\sigma, x_{min}, x_{max}$ CHỈ ĐƯỢC TÍNH trên tập `train` rồi mới áp dụng sang `val`/`test`.",
+    "Chuẩn bị sẵn nền tảng cơ học để học kiến trúc `Pipeline` và Cross-Validation chống rò rỉ triệt để ở `lesson-p04-01`."
+  ],
+  "whyItMattersVi": "Lỗi phổ biến nhất của người mới học ML là gọi `scaler.fit_transform(X_all)` **trước** khi `train_test_split`, khiến thông tin phân bố tập Test lọt vào tập Train! Ở Phase 2 chúng ta học công thức chuẩn hóa và khóa chặt ranh giới fit-trên-train này ngay từ đầu.",
+  "careerRelevanceVi": "Phỏng vấn FPT / NVIDIA / ML Engineer cực hay gài bẫy hỏi thứ tự đúng giữa `split`, `imputation`, và `scaling`.",
+  "quickRecallVi": "Khi chuẩn hóa một bài thi đầu vào cho học sinh, thang điểm trung bình chuẩn luôn được tính từ nhóm chuẩn ban đầu, không được lấy điểm của thí sinh chưa thi cộng ngược vào để tính thang chấm.",
+  "everydayAnalogyVi": "Tính `mean/std` trên cả tập `train + test` giống như cho vận động viên đọc trước đề thi thật để căn chỉnh thước đo: điểm luyện tập nhìn rất cao giả tạo, nhưng ra thực tế dữ liệu mới hoàn toàn sai lệch.",
+  "technicalDefinitionVi": "**Standardization & Anti-Leakage Boundary**: Với đặc trưng trên tập `train` có trung bình $\\mu_{\\text{train}}$ và độ lệch chuẩn $\\sigma_{\\text{train}} > 0$, mọi mẫu $x$ ở cả `train`, `val`, và `test` đều biến đổi bằng cùng công thức $z = \\frac{x - \\mu_{\\text{train}}}{\\sigma_{\\text{train}}}$. Kỷ luật `sklearn.pipeline.Pipeline` trong CV sẽ được học chuyên sâu ở `lesson-p04-01`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Hai công thức Scaling phổ biến\n\n- **Z-score (StandardScaler)**: $z = \\frac{x - \\mu_{\\text{train}}}{\\sigma_{\\text{train}}}$ (đưa trung bình tập train về `0`, độ lệch chuẩn về `1`).\n- **Min-Max**: $x' = \\frac{x - x_{\\min}}{x_{\\max} - x_{\\min}}$ (đưa về `[0, 1]` trên tập train).\n\n### 2. Ranh giới BẮT BUỘC chống Data Leakage\n\n1. **Bước 1**: Chia `train`, `val`, `test` TRƯỚC (kiểm tra không trùng ID).\n2. **Bước 2**: Tính `mu`, `sigma` (hoặc `median` điền khuyết) **CHỈ TỪ `X_train`**.\n3. **Bước 3**: Dùng đúng `mu`, `sigma` đó để transform `X_val` và `X_test`.\n*(Lưu ý: khi dùng K-Fold Cross Validation ở Phase 4 `lesson-p04-01`, bước fit phải lặp lại bên trong từng fold bằng `Pipeline`!)*",
+  "workedExampleMarkdownVi": "Cho `X_train = [10, 20, 30]` và `X_test = [50]`:\n1. Tính trên train: $\\mu_{\\text{train}} = 20$, $\\sigma_{\\text{train}} = \\sqrt{((10-20)^2 + 0 + (30-20)^2)/3} \\approx 8.165$.\n2. Chuẩn hóa train: `[-1.2247, 0.0, 1.2247]`.\n3. Chuẩn hóa test bằng **chính $\\mu_{\\text{train}}, \\sigma_{\\text{train}}$**: $(50 - 20)/8.165 \\approx 3.6742$ (tuyệt đối KHÔNG tính mean của `[10, 20, 30, 50]`).",
+  "runnableCodeExample": {
+    "titleVi": "Cài đặt StandardScaler từ đầu tuân thủ ranh giới chống Data Leakage",
+    "language": "python",
+    "code": "import numpy as np\n\ndef fit_scale_split(train_arr: np.ndarray, test_arr: np.ndarray):\n    # CHỈ tính mean và std trên tập train!\n    mu = train_arr.mean(axis=0)\n    sigma = train_arr.std(axis=0)\n    sigma = np.where(sigma == 0, 1.0, sigma)  # Tránh chia 0 nếu cột hằng số\n    return (train_arr - mu) / sigma, (test_arr - mu) / sigma\n\ntrain_x = np.array([[10.0], [20.0], [30.0]])\ntest_x = np.array([[50.0]])\nz_train, z_test = fit_scale_split(train_x, test_x)\nprint(\"z_train:\", z_train.ravel().round(4), \"| z_test:\", z_test.ravel().round(4))",
+    "lineExplanationsVi": [
+      "Dòng 5–7: Chỉ dùng `train_arr` để tính `mu` và `sigma`, đồng thời bảo vệ chia 0 khi `sigma == 0`.",
+      "Dòng 8: Áp dụng chung `mu`, `sigma` của train cho cả `train_arr` và `test_arr`."
+    ],
+    "expectedOutput": "z_train: [-1.2247  0.      1.2247] | z_test: [3.6742]"
+  },
+  "commonMisconceptionsVi": [
+    "Gọi `fit_transform` trên toàn bộ bảng dữ liệu trước khi chia `train/test` hoặc gọi lại `.fit(X_test)` riêng trên tập test.",
+    "Quên xử lý cột có độ lệch chuẩn bằng 0 (`std == 0`) gây giá trị `NaN` lan truyền khắp mô hình."
+  ],
+  "commonErrorsVi": [
+    "`ZeroDivisionError` hoặc `NaN` sau scaling do tất cả mẫu train ở một cột có cùng giá trị.",
+    "Điền `NaN` bằng `mean` của toàn bộ CSV trước khi tách `train/test`."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra xem ở `X_test` có xuất hiện thống kê từ `X_test` không bằng cách thêm một cột nhiễu cực lớn vào `X_test`: chuẩn hóa đúng thì đầu ra của `X_train` phải giữ nguyên y hệt!",
+  "guidedPracticeExerciseId": "ex-p02-08-scale-no-leak",
+  "independentPracticeExerciseIds": [
+    "ex-p02-08-mcq-leak-trap"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p02-08-1",
+      "questionVi": "Thứ tự nào sau đây **KHÔNG** gây Data Leakage khi chuẩn hóa và điền giá trị thiếu?",
+      "optionsVi": [
+        "Chuẩn hóa toàn bộ dataset bằng `StandardScaler().fit_transform(X)` -> rồi mới chia `train/test`",
+        "Điền thiếu bằng `mean` toàn bộ file CSV -> chia `train/test`",
+        "Chia `train/val/test` trước -> tính `median/mean/std` trên `train` -> áp dụng sang `val/test`",
+        "Fit `StandardScaler` riêng biệt một cái trên `train` và một cái mới trên `test`"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Mọi thống kê tiền xử lý phải học hoàn toàn từ `train`, tuyệt đối không nhìn thấy `val` hay `test`."
+    }
+  ],
+  "masteryGateRuleVi": "Đạt 100% test tại `ex-p02-08-scale-no-leak` và `ex-p02-08-mcq-leak-trap`.",
+  "vocabularyKeys": [
+    "term-data-leakage",
+    "term-p02-scaling-boundary"
+  ],
+  "sourceIds": [
+    "src-ml-sklearn-guide",
+    "src-data-kaggle-learn"
+  ],
+  "recommendedReviewActivityVi": "Tự kiểm thử tính bất biến: đổi giá trị `test_x` thành `10000.0` và chứng minh `z_train` không thay đổi bất kỳ chữ số nào.",
+  "diagramMermaidOrSvgNote": "Train split -> fit(mu, sigma) -> transform(train, val, test)."
+}

@@ -1,0 +1,78 @@
+{
+  "id": "lesson-p02-01",
+  "phaseId": "phase-02",
+  "moduleId": "mod-p02-tooling-git",
+  "titleVi": "Terminal Windows 11 PowerShell & Hệ thống tệp",
+  "titleEn": "Windows PowerShell & CLI Foundations",
+  "estMinutes": 30,
+  "skillIds": [
+    "skill-git-cli"
+  ],
+  "prerequisites": [
+    "assess-p01-mastery"
+  ],
+  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "requiredPackages": [],
+  "translationStatus": "AI_TECHNICALLY_REVIEWED",
+  "learningObjectivesVi": [
+    "Điều hướng thư mục, kiểm tra đường dẫn hiện tại (`Get-Location`, `Set-Location`) và quản lý tiến trình trên PowerShell Windows 11.",
+    "Dùng dấu `;` và kiểm tra `$LASTEXITCODE` trên PowerShell thay cho cú pháp `&&` của Linux Bash.",
+    "Xác định phiên bản Python mặc định và tránh gọi nhầm Python ngoài `.venv`.",
+    "Thao tác an toàn đường dẫn chứa khoảng trắng (như `D:\\Code Web\\StudyAI`) bằng dấu nháy kép."
+  ],
+  "whyItMattersVi": "90% lỗi cài đặt trên laptop Windows 11 đến từ việc dán lệnh hướng dẫn dành cho Linux/macOS (`source ...`, `&&`, `rm -rf`) trực tiếp vào PowerShell, hoặc thư mục chứa dấu cách không bọc ngoặc kép.",
+  "careerRelevanceVi": "Làm chủ CLI giúp bạn chạy thí nghiệm tái lập, tự động hóa training/evaluation bằng script và thao tác trơn tru khi làm việc với server GPU.",
+  "quickRecallVi": "Nếu bạn quen chạy `g++ main.cpp -o main` trên cửa sổ dòng lệnh, PowerShell chính là trình vỏ lệnh tiêu chuẩn của Windows 11 nơi mọi lệnh đều trả về mã thoát `$LASTEXITCODE`.",
+  "everydayAnalogyVi": "Làm việc với PowerShell giống lái xe tay thuận ở Việt Nam so với tay nghịch ở Anh: quy tắc đi đường giống nhau (đều điều khiển tệp và tiến trình), nhưng tay nắm và ký hiệu nối lệnh (`;` vs `&&`, `\\` vs `/`) khác nhau rõ rệt.",
+  "technicalDefinitionVi": "**PowerShell Pipeline & Execution Context**: PowerShell 5.1 (mặc định trên nhiều máy Windows 11) không hỗ trợ toán tử `&&`; dùng dấu `;` để nối chuỗi lệnh hoặc kiểm tra `if ($LASTEXITCODE -eq 0) { ... }`. Biến `$env:PATH` quy định thứ tự tìm `python.exe`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng đối chiếu Bash (Linux/macOS) -> PowerShell Windows 11\n\n| Tác vụ | Bash (Linux/macOS) | PowerShell Windows 11 |\n|---|---|---|\n| Xem đường dẫn hiện tại | `pwd` | `pwd` / `Get-Location` |\n| Nối lệnh điều kiện | `cmd1 && cmd2` | `cmd1; if ($LASTEXITCODE -eq 0) { cmd2 }` |\n| Kiểm tra đường dẫn lệnh | `which python` | `Get-Command python` / `where.exe python` |\n| Đặt biến môi trường tạm | `CUDA_VISIBLE_DEVICES=0 python` | `$env:CUDA_VISIBLE_DEVICES=\"0\"; python` |\n\n### 2. Bẫy khoảng trắng trong đường dẫn\n\nKhi đường dẫn có dấu cách như `D:\\Code Web\\StudyAI`, luôn bọc trong dấu ngoặc kép `cd \"D:\\Code Web\\StudyAI\"`.",
+  "workedExampleMarkdownVi": "Kiểm tra môi trường chuẩn bị tạo dự án mới trên Windows 11:\n```powershell\nGet-Location; where.exe python; python --version\n```",
+  "runnableCodeExample": {
+    "titleVi": "Mô phỏng kiểm tra đường dẫn đa nền tảng và trích xuất thư mục bằng Python",
+    "language": "python",
+    "code": "from pathlib import PureWindowsPath\n\nworkspace = PureWindowsPath(\"D:/Code Web/StudyAI\")\nvenv_python = workspace / \".venv\" / \"Scripts\" / \"python.exe\"\nprint(\"Đường dẫn bọc ngoặc kép cho PowerShell:\", f'\"{venv_python}\"')\nprint(\"Thư mục gốc tồn tại dấu cách:\", \" \" in str(workspace))",
+    "lineExplanationsVi": [
+      "Dòng 4: Trong Windows `.venv`, trình thông dịch nằm ở `Scripts\\python.exe` (không phải `bin/python` như Linux).",
+      "Dòng 5: Luôn bọc ngoặc kép khi đường dẫn có dấu cách."
+    ],
+    "expectedOutput": "Đường dẫn bọc ngoặc kép cho PowerShell: \"D:\\Code Web\\StudyAI\\.venv\\Scripts\\python.exe\"\nThư mục gốc tồn tại dấu cách: True"
+  },
+  "commonMisconceptionsVi": [
+    "Chạy `source .venv/bin/activate` trên Windows 11 (báo lỗi lệnh `source` không tồn tại).",
+    "Nghĩ `$LASTEXITCODE` luôn tự đặt về 0 nếu lệnh chạy là cmdlet nội bộ PowerShell."
+  ],
+  "commonErrorsVi": [
+    "`The token '&&' is not a valid statement separator` trên Windows PowerShell 5.1.",
+    "`PermissionDenied / UnauthorizedAccess` khi PowerShell chặn `Activate.ps1` (khắc phục một lần ở scope `CurrentUser`: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` hoặc gọi trực tiếp `.\\.venv\\Scripts\\python.exe`)."
+  ],
+  "debuggingInstructionsVi": "Chạy `python -c \"import sys; print(sys.executable)\"` để kiểm chứng chắc chắn đang dùng đúng `python.exe` trong `.venv` chứ không phải Python toàn cục.",
+  "guidedPracticeExerciseId": "ex-p02-01-powershell-sep",
+  "independentPracticeExerciseIds": [
+    "ex-p02-01-venv-path-check"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p02-01-1",
+      "questionVi": "Trên Windows 11 PowerShell 5.1, cách viết nối lệnh nào đảm bảo tương thích và kiểm tra lỗi bước 1?",
+      "optionsVi": [
+        "`cmd1 && cmd2`",
+        "`cmd1 | cmd2`",
+        "`source cmd1 && cmd2`",
+        "`cmd1; if ($LASTEXITCODE -eq 0) { cmd2 }`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "PowerShell 5.1 không hỗ trợ `&&`; kiểm tra `$LASTEXITCODE -eq 0` giúp dừng an toàn nếu bước trước lỗi."
+    }
+  ],
+  "masteryGateRuleVi": "Hoàn thành `ex-p02-01-powershell-sep`, `ex-p02-01-venv-path-check` và thực hành kiểm tra `sys.executable` trên PowerShell cục bộ.",
+  "vocabularyKeys": [
+    "term-p02-powershell",
+    "term-venv"
+  ],
+  "sourceIds": [
+    "src-tool-mit-missing",
+    "src-py-official-tutorial"
+  ],
+  "recommendedReviewActivityVi": "Mở PowerShell tại workspace, chạy `python -c \"import sys; print(sys.executable)\"` để xem chính xác file thực thi.",
+  "diagramMermaidOrSvgNote": "PowerShell command execution flow and Windows venv Scripts directory."
+}
