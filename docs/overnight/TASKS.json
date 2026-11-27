@@ -1,0 +1,490 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-28T02:22:00+07:00",
+  "tasks": [
+    {
+      "id": "M0-INIT",
+      "milestone": 0,
+      "title": "Initialize Git repo, persistent memory, and Step 0 UI skills",
+      "priority": "P0",
+      "owner": "LEADER",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Git repository initialized on main with .gitignore and AGENTS.md",
+        "All docs/overnight/* files and directories created",
+        "Step 0 UI/UX skills installed in .agents/skills/ or blockers documented",
+        "Initial Git checkpoint committed"
+      ],
+      "status": "VERIFIED",
+      "affected_files": [
+        "AGENTS.md",
+        ".gitignore",
+        "docs/overnight/*"
+      ],
+      "evidence_references": [
+        "git repo initialized on main",
+        ".agents/skills/ populated with modern-web-guidance, gemini-frontend-design, impeccable, web-design-guidelines, ui-ux-pro-max"
+      ],
+      "attempts": 1,
+      "blockers": []
+    },
+    {
+      "id": "M1-1-OLD-AUDIT",
+      "milestone": 1,
+      "title": "Audit old platform ai-engineering-from-scratch-plum.vercel.app",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M0-INIT"],
+      "acceptance_criteria": [
+        "Inspect homepage, /course, and representative lessons across Math, ML, DL, CV, Transformers, LLM, RAG, Research/Capstone",
+        "Verify lesson counts, translation counts, release commit b127165ab025, navigation, search, diagrams, limitations",
+        "Write docs/research/OLD_PLATFORM_AUDIT.md without logging in or creating accounts"
+      ],
+      "status": "PENDING",
+      "affected_files": ["docs/research/OLD_PLATFORM_AUDIT.md"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M1-2-UPSTREAM-CLONE",
+      "milestone": 1,
+      "title": "Clone pinned upstream repository and audit licenses",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M0-INIT"],
+      "acceptance_criteria": [
+        "Clone rohitg00/ai-engineering-from-scratch into reference/upstream-aifs at pinned commit f5c9b4ac005ef93cc2200b565387f658660859e9",
+        "Verify historical commit b127165ab025 if present",
+        "Audit LICENSE and third-party notices; write docs/research/SOURCE_LICENSE_REPORT.md",
+        "Zero scripts or hooks executed from upstream repo"
+      ],
+      "status": "PENDING",
+      "affected_files": ["docs/research/SOURCE_LICENSE_REPORT.md"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M1-3-IMPORT-PIPELINE",
+      "milestone": 1,
+      "title": "Build deterministic idempotent content import pipeline",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M1-2-UPSTREAM-CLONE"],
+      "acceptance_criteria": [
+        "Script reads pinned reference/upstream-aifs/ and generates content/imported/ with full provenance and stable IDs",
+        "Running twice produces identical output without duplicates or overwriting custom lessons",
+        "Produces docs/research/IMPORT_SUMMARY.json"
+      ],
+      "status": "PENDING",
+      "affected_files": [
+        "scripts/import-content/import-upstream.mjs",
+        "content/imported/",
+        "docs/research/IMPORT_SUMMARY.json"
+      ],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M1-4-SOURCES",
+      "milestone": 1,
+      "title": "Verify authoritative external sources catalog",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M0-INIT"],
+      "acceptance_criteria": [
+        "Verify all Section 1.4 external URLs (Python, Data, Math, ML, DL/CV, Visual Search, Transformers/VLM, Segmentation/NVIDIA, Algorithms)",
+        "Record org, credibility, chapters, difficulty, est. time, license, lesson mappings, verification date",
+        "Write content/resources/SOURCE_CATALOG.json with zero fabricated URLs"
+      ],
+      "status": "PENDING",
+      "affected_files": ["content/resources/SOURCE_CATALOG.json"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M1-5-CAREER-MATRIX",
+      "milestone": 1,
+      "title": "Research FPT, NVIDIA, Qualcomm requirements and build Career Skill Matrix",
+      "priority": "P0",
+      "owner": "LEADER",
+      "dependencies": ["M0-INIT"],
+      "acceptance_criteria": [
+        "Verify official employer sources and distinguish verified vs historical vs inferred vs unknown",
+        "Write content/career/CAREER_SKILL_MATRIX.json mapping requirements to Skill IDs, Lesson IDs, Assessments, Projects, and Source URLs"
+      ],
+      "status": "PENDING",
+      "affected_files": ["content/career/CAREER_SKILL_MATRIX.json"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M1-6-CURRICULUM-DESIGN",
+      "milestone": 1,
+      "title": "Design 3-layer curriculum architecture, DAG, 12-week plan, and diagnostic spec",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M1-1-OLD-AUDIT", "M1-3-IMPORT-PIPELINE", "M1-4-SOURCES", "M1-5-CAREER-MATRIX"],
+      "acceptance_criteria": [
+        "Write docs/research/PRODUCT_SPEC.md, docs/research/CURRICULUM_SPEC.md, docs/research/DIAGNOSTIC_SPEC.md",
+        "Write content/curriculum/CURRICULUM_GRAPH.json (Phases 0-11 + Track A DSA + Track B English) with zero cycles",
+        "Write content/curriculum/WEEKLY_PLAN.json with every week <= 420 minutes total"
+      ],
+      "status": "PENDING",
+      "affected_files": [
+        "docs/research/PRODUCT_SPEC.md",
+        "docs/research/CURRICULUM_SPEC.md",
+        "docs/research/DIAGNOSTIC_SPEC.md",
+        "content/curriculum/CURRICULUM_GRAPH.json",
+        "content/curriculum/WEEKLY_PLAN.json"
+      ],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M1-7-EXIT-GATE",
+      "milestone": 1,
+      "title": "Verify Milestone 1 artifacts and complete Professor Review 01",
+      "priority": "P0",
+      "owner": "INDEPENDENT_PROFESSOR",
+      "dependencies": ["M1-6-CURRICULUM-DESIGN"],
+      "acceptance_criteria": [
+        "Tester validates DAG acyclicity, weekly budget <= 420m, import idempotency, source URLs, and career provenance",
+        "Professor writes docs/overnight/reviews/PROFESSOR_REVIEW_01.md and critical objections are resolved",
+        "Git checkpoint committed"
+      ],
+      "status": "PENDING",
+      "affected_files": [
+        "docs/overnight/reviews/PROFESSOR_REVIEW_01.md",
+        "docs/overnight/evidence/M1_VERIFICATION.md"
+      ],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M2-1-APP-SCAFFOLD",
+      "milestone": 2,
+      "title": "Scaffold Next.js TypeScript Learning IDE and Design System",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M1-7-EXIT-GATE"],
+      "acceptance_criteria": [
+        "Next.js App Router, TypeScript strict, Tailwind CSS, Dexie, Zod, Markdown+KaTeX, lazy Monaco, Vitest, Playwright installed cleanly",
+        "Light and dark modes, accessible navigation sidebar + drawer, clean IDE typography",
+        "Step 0 skills and modern-web-guidance patterns applied"
+      ],
+      "status": "PENDING",
+      "affected_files": ["package.json", "src/"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M2-2-CORE-ENGINES",
+      "milestone": 2,
+      "title": "Implement Zod schemas, IndexedDB persistence, Mastery, Planner, and Mentor engines",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M2-1-APP-SCAFFOLD"],
+      "acceptance_criteria": [
+        "All 24 domain models validated with Zod and versioned IndexedDB migrations",
+        "JSON export/import with malformed/size guards and confirmation dialog reset",
+        "Deterministic 420m/wk planner, 6-state mastery engine, 6-level authored hint ladder"
+      ],
+      "status": "PENDING",
+      "affected_files": ["src/types/", "src/lib/"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M2-3-PYODIDE-RUNNER",
+      "milestone": 2,
+      "title": "Implement safe Pyodide Web Worker Python playground",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M2-1-APP-SCAFFOLD"],
+      "acceptance_criteria": [
+        "Lazy Web Worker execution with Run, Stop (terminate+respawn), Reset, stdin input(), bounded output, 5s timeout, test harness",
+        "Restricted network/JS bridge inside learner execution and honest local GPU labeling"
+      ],
+      "status": "PENDING",
+      "affected_files": ["src/workers/pyodide.worker.ts", "src/lib/code-runner/"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M2-4-ROUTES-UI",
+      "milestone": 2,
+      "title": "Build all 14 Learning IDE routes, 3-pane reader, search, and assessment UI",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M2-2-CORE-ENGINES", "M2-3-PYODIDE-RUNNER"],
+      "acceptance_criteria": [
+        "All 14 routes implemented with honest empty states and lazy-loaded reference library chunks",
+        "3-pane Lesson Reader with Markdown, KaTeX, XSS-safe rendering, glossary tooltips, notes, bookmarks, search",
+        "Assessment Engine supporting single/multi choice, numeric, rubric self-review, code/debug, Exam Mode"
+      ],
+      "status": "PENDING",
+      "affected_files": ["src/app/", "src/features/", "src/components/"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M2-5-VERTICAL-SLICE",
+      "milestone": 2,
+      "title": "Verify 19-step end-to-end vertical slice with Tester and User",
+      "priority": "P0",
+      "owner": "TESTER",
+      "dependencies": ["M2-4-ROUTES-UI"],
+      "acceptance_criteria": [
+        "Typecheck, lint, production build, and unit tests pass",
+        "All 19 vertical slice steps verified in real browser by Tester and User",
+        "Reload persistence and JSON export/import verified; Git checkpoint committed"
+      ],
+      "status": "PENDING",
+      "affected_files": ["tests/", "docs/overnight/evidence/M2_VERTICAL_SLICE.md"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M3-1-BATCH-PYTHON-DATA",
+      "milestone": 3,
+      "title": "Produce Phase 1 Python Recovery & Phase 2 Engineering/Data curriculum batches",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M2-5-VERTICAL-SLICE"],
+      "acceptance_criteria": [
+        "16 Python Recovery lessons + CLI capstone + 40+ exercises + assessment",
+        "10 Engineering & Data Foundations lessons + mini-project + exercises + assessment",
+        "27-point template, C++ comparisons, 6-level hints, negative-tested exercises"
+      ],
+      "status": "PENDING",
+      "affected_files": ["content/lessons/phase-01/", "content/lessons/phase-02/", "content/exercises/", "content/assessments/"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M3-2-BATCH-MATH-ML",
+      "milestone": 3,
+      "title": "Produce Phase 3 Math for AI & Phase 4 Classical ML curriculum batches",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M3-1-BATCH-PYTHON-DATA"],
+      "acceptance_criteria": [
+        "10 Math for AI lessons + mini-project + manual/Python exercises + assessment",
+        "10 Classical ML lessons (with data leakage & metrics) + mini-project + exercises + assessment"
+      ],
+      "status": "PENDING",
+      "affected_files": ["content/lessons/phase-03/", "content/lessons/phase-04/"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M3-3-BATCH-DL-CV",
+      "milestone": 3,
+      "title": "Produce Phase 5 Deep Learning & Phase 6 Computer Vision batches (completing 12-week path)",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M3-2-BATCH-MATH-ML"],
+      "acceptance_criteria": [
+        "10 PyTorch Deep Learning lessons + mini-project + exercises + assessment",
+        "10 Computer Vision lessons + exercises + assessment",
+        "Entire initial 12-week core learning path completely learnable"
+      ],
+      "status": "PENDING",
+      "affected_files": ["content/lessons/phase-05/", "content/lessons/phase-06/"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M3-4-BATCH-ADVANCED",
+      "milestone": 3,
+      "title": "Produce Phases 7-11 (Visual Search, RAG, Transformers/VLM, Adv CV/TAO, Research) + Tracks A & B + Glossary",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M3-3-BATCH-DL-CV"],
+      "acceptance_criteria": [
+        "Phases 7-11 core lessons (~36 lessons) + exercises + assessments",
+        "Track A DSA (10 lessons) + Track B Technical English (12+ weekly passages) + Bilingual Glossary (100+ terms)"
+      ],
+      "status": "PENDING",
+      "affected_files": ["content/lessons/", "content/english/", "content/glossary/"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M3-5-VALIDATE-PROFESSOR",
+      "milestone": 3,
+      "title": "Run automated content/code validation and Professor Review 02",
+      "priority": "P0",
+      "owner": "INDEPENDENT_PROFESSOR",
+      "dependencies": ["M3-4-BATCH-ADVANCED"],
+      "acceptance_criteria": [
+        "Automated schema, link, DAG, workload, and Python example/negative-mutant suite passes",
+        "Professor writes docs/overnight/reviews/PROFESSOR_REVIEW_02.md with honest coverage disclosure and fixes applied",
+        "Git checkpoint committed"
+      ],
+      "status": "PENDING",
+      "affected_files": [
+        "scripts/validate-content/validate.mjs",
+        "scripts/check-examples/verify.py",
+        "docs/overnight/evidence/CONTENT_VALIDATION_REPORT.md",
+        "docs/overnight/reviews/PROFESSOR_REVIEW_02.md"
+      ],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M4-1-PROJECTS",
+      "milestone": 4,
+      "title": "Build Project Studio: 5 mini-projects, 3 portfolio projects, starter/reference code & research extension",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M3-5-VALIDATE-PROFESSOR"],
+      "acceptance_criteria": [
+        "Image Classifier, Visual Search Engine, and Grounded RAG System complete with starter/, reference/, tests, hardware docs, and rubrics",
+        "5 phase mini-projects and university Research Extension blueprints implemented",
+        "Python smoke tests verified by Tester"
+      ],
+      "status": "PENDING",
+      "affected_files": ["projects/", "content/projects/", "src/features/projects/"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M4-2-AI-LABS",
+      "milestone": 4,
+      "title": "Implement and verify 15 genuinely interactive mathematical AI Labs",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M2-5-VERTICAL-SLICE"],
+      "acceptance_criteria": [
+        "All 15 labs from Section 4.8 have interactive controls, pure math engines, live visuals, guided experiments, follow-up questions, and simulation labels",
+        "Unit tests verify calculations against known mathematical inputs"
+      ],
+      "status": "PENDING",
+      "affected_files": ["src/lib/labs/", "src/features/labs/"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M4-3-CAREER-CENTER",
+      "milestone": 4,
+      "title": "Build Career Center (FPT, NVIDIA, Qualcomm) and GitHub portfolio guidance",
+      "priority": "P0",
+      "owner": "BUILDER",
+      "dependencies": ["M1-5-CAREER-MATRIX", "M4-1-PROJECTS"],
+      "acceptance_criteria": [
+        "Tracks driven live by IndexedDB skill evidence & honest gap analysis",
+        "CV, GitHub README, LinkedIn, and DSA/ML/CV/Research interview banks with rubrics",
+        "Git checkpoint committed"
+      ],
+      "status": "PENDING",
+      "affected_files": ["src/features/career/", "content/career/"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M5-1-VERIFICATION-SUITE",
+      "milestone": 5,
+      "title": "Freeze features and pass consolidated unit, integration, E2E, Python, and source verification",
+      "priority": "P0",
+      "owner": "TESTER",
+      "dependencies": ["M4-1-PROJECTS", "M4-2-AI-LABS", "M4-3-CAREER-CENTER"],
+      "acceptance_criteria": [
+        "Feature expansion frozen; package.json verify:all consolidated",
+        "All 16 unit domains, 10 integration flows, and 28 browser flows tested and verified",
+        "Security, performance/lazy-loading, and accessibility audits completed"
+      ],
+      "status": "PENDING",
+      "affected_files": ["tests/", "docs/overnight/evidence/", "docs/overnight/FINAL_TEST_REPORT.md"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M5-2-USER-REVIEW-BUGFIX",
+      "milestone": 5,
+      "title": "Run simulated User study session, resolve all Critical/High bugs, and pass regression gate",
+      "priority": "P0",
+      "owner": "USER",
+      "dependencies": ["M5-1-VERIFICATION-SUITE"],
+      "acceptance_criteria": [
+        "Simulated learner completes real study session via browser and writes USER_REVIEW_01.md",
+        "All Critical and High defects resolved with regression tests",
+        "verify:all re-run and passing after final edits; Git checkpoint committed"
+      ],
+      "status": "PENDING",
+      "affected_files": ["docs/overnight/reviews/USER_REVIEW_01.md", "docs/overnight/BUGS.md"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M6-1-FRESH-AUDIT",
+      "milestone": 6,
+      "title": "Conduct fresh-context Professor academic audit and correction cycles",
+      "priority": "P0",
+      "owner": "INDEPENDENT_PROFESSOR",
+      "dependencies": ["M5-2-USER-REVIEW-BUGFIX"],
+      "acceptance_criteria": [
+        "Fresh-context professor-audit evaluates actual artifacts using 100-point rubric and 19 Challenge Questions",
+        "Score >= 90/100 and >= 80% per category with 0 unresolved critical academic errors (up to 3 correction cycles)",
+        "docs/overnight/FINAL_ACADEMIC_VERDICT.md written"
+      ],
+      "status": "PENDING",
+      "affected_files": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    },
+    {
+      "id": "M6-2-FINAL-RELEASE",
+      "milestone": 6,
+      "title": "Write release docs, START_HERE.md, COMPLETION_MATRIX.json, and verify live localhost launch",
+      "priority": "P0",
+      "owner": "LEADER",
+      "dependencies": ["M6-1-FRESH-AUDIT"],
+      "acceptance_criteria": [
+        "All Section 6.5 docs + START_HERE.md (Vietnamese) + FINAL_REPORT.md + COMPLETION_MATRIX.json created",
+        "Production server running on http://127.0.0.1:3000 and verified in real browser starting Python Recovery",
+        "Part E audit completed and final Git checkpoint committed"
+      ],
+      "status": "PENDING",
+      "affected_files": [
+        "START_HERE.md",
+        "README.md",
+        "WINDOWS_SETUP.md",
+        "LEARNER_GUIDE.md",
+        "ARCHITECTURE.md",
+        "CURRICULUM_GUIDE.md",
+        "CONTRIBUTING.md",
+        "THIRD_PARTY_NOTICES.md",
+        "LICENSE",
+        "docs/overnight/FINAL_REPORT.md",
+        "docs/overnight/COMPLETION_MATRIX.json"
+      ],
+      "evidence_references": [],
+      "attempts": 0,
+      "blockers": []
+    }
+  ]
+}

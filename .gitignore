@@ -1,0 +1,30 @@
+# Dependencies & Build
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# Python virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# Untrusted cloned reference repo (re-cloned via pinned commit if needed)
+reference/upstream-aifs/
+
+# Testing & Reports
+playwright-report/
+test-results/
+coverage/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
