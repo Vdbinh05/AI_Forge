@@ -42,3 +42,12 @@
 |---|---|---|---|---|---|
 | `BUG-M4-01` | MEDIUM | `VERIFIED_FIXED` | `src/lib/labs/engines.ts` | Lab 6 prompt says Degree 7 (`λ=0`) spikes Val MSE, but Degree 7 yielded balanced `0.0195` on 9 points | Adjusted `POLY_TRAIN_DATA` (8 pts) & `POLY_VAL_DATA` (6 pts); Degree 7/8 overfit (`valMse=0.5176`) & Ridge cuts to `0.0043` (`labs-engines.test.ts` + E2E) |
 | `BUG-M4-02` | HIGH | `VERIFIED_FIXED` | `src/components/ProjectStudioClient.tsx` | Controlled milestone checkbox awaited Dexie `put` before `setMilestoneMap`, breaking synchronous DOM check state | Optimistic `setMilestoneMap` + rollback on catch; verified across `F5` reload in `m4-studio-labs-career.spec.ts` |
+
+## Milestone 5 Simulated Learner Findings (`USER` in `USER_REVIEW_01.md`)
+
+| Bug ID | Severity | Status | Component / File | Summary | Target Fix |
+|---|---|---|---|---|---|
+| `UX-M5-01` | MEDIUM | `VERIFIED_FIXED` | `src/components/EnglishHubClient.tsx` | `/english` `<select>` overflows mobile `390x844` (`scrollWidth=537px`) & duplicates `"Tuần 1: Tuần 1:"` | Constrained width (`w-full max-w-full min-w-0`) & stripped duplicate `Tuần` prefix; verified PASS in `m5-28-flows.spec.ts` (`FINAL_TEST_REPORT.md`) |
+| `UX-M5-02` | MEDIUM | `VERIFIED_FIXED` | `src/components/ProjectStudioClient.tsx` | Hardware & Dataset cards render raw JSON keys (`projectId`, `isEstimate`, `disclaimerVi`, `syntheticFallbackVi`) | Mapped keys to Vietnamese labels & omitted internal keys; verified PASS in `m5-28-flows.spec.ts` (`FINAL_TEST_REPORT.md`) |
+| `UX-M5-03` | LOW | `VERIFIED_FIXED` | `src/app/onboarding/page.tsx`, `src/components/AssessmentRunnerClient.tsx` | Scroll result box into view on submit & add direct remediation links on failed assessment gate | Post-commit `scrollIntoView` + `/learn`/`/practice` links verified PASS in `m5-28-flows.spec.ts` (`FINAL_TEST_REPORT.md`) |
+| `UX-M5-04` | LOW | `VERIFIED_FIXED` | `src/components/RuntimeNotice.tsx` | Raw `` `.venv` `` backticks in runtime notice text | Rendered inline Markdown (`<code>.venv</code>`); verified PASS in `m5-28-flows.spec.ts` (`FINAL_TEST_REPORT.md`) |

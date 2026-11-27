@@ -13,6 +13,7 @@ import {
 } from '@/lib/content/careerTranslations';
 import { db, ensureInitializedStorage } from '@/lib/storage/db';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
+import { safeExternalUrl } from '@/lib/security/urls';
 
 const EPISTEMIC_LABELS_VI: Record<string, string> = {
   VERIFIED_MANDATORY: 'Đã xác minh bắt buộc',
@@ -274,17 +275,23 @@ export function CareerCenterClient({ prep }: { prep: CareerPrepSpec | null }) {
                               )}
                             </td>
                             <td className="p-2.5 space-y-1">
-                              <div>
-                                <a
-                                  href={req.source_url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1"
-                                  style={{ color: 'var(--accent)' }}
-                                >
-                                  Nguồn <ExternalLink size={11} aria-hidden="true" />
-                                </a>
-                              </div>
+                              {(() => {
+                                const safeHref = safeExternalUrl(req.source_url);
+                                if (!safeHref) return null;
+                                return (
+                                  <div>
+                                    <a
+                                      href={safeHref}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1"
+                                      style={{ color: 'var(--accent)' }}
+                                    >
+                                      Nguồn <ExternalLink size={11} aria-hidden="true" />
+                                    </a>
+                                  </div>
+                                );
+                              })()}
                               {req.lessonIds[0] && (
                                 <div>
                                   <Link href={`/learn/${req.lessonIds[0]}`}>

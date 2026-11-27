@@ -11,6 +11,7 @@ import {
   type ReferenceLessonPreview,
 } from '@/lib/content/curriculum';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
+import { safeExternalUrl } from '@/lib/security/urls';
 
 export default function ResourcesLibraryPage() {
   const [activeTab, setActiveTab] = useState<'sources' | 'reference'>('sources');
@@ -156,15 +157,21 @@ export default function ResourcesLibraryPage() {
                     </div>
                     <h2 className="text-base font-semibold m-0">{src.title}</h2>
                   </div>
-                  <a
-                    href={src.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-secondary text-xs shrink-0 no-underline"
-                  >
-                    <span>Mở</span>
-                    <ExternalLink size={12} aria-hidden="true" />
-                  </a>
+                  {(() => {
+                    const safeHref = safeExternalUrl(src.url);
+                    if (!safeHref) return null;
+                    return (
+                      <a
+                        href={safeHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-secondary text-xs shrink-0 no-underline"
+                      >
+                        <span>Mở</span>
+                        <ExternalLink size={12} aria-hidden="true" />
+                      </a>
+                    );
+                  })()}
                 </div>
                 <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                   Tổ chức: <strong>{src.org}</strong> · Độ khó: {src.difficulty} · Ước tính đọc phần

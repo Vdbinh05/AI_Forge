@@ -1,3 +1,6 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BackupExportBundleSchema,
@@ -20,6 +23,8 @@ import {
   type WorkerLike,
 } from '@/lib/code-runner/pyodideClient';
 import { capOutputText, translatePythonErrorToVi } from '@/lib/code-runner/errorHints';
+import { HARNESS_PYTHON } from '@/lib/code-runner/pyodideHarness';
+import { safeExternalUrl, safeMarkdownHref } from '@/lib/security/urls';
 import {
   buildBoxMask,
   computeClassificationMetrics,
@@ -352,5 +357,87 @@ describe('6. Pure-TS Engines for All 15 Interactive AI Labs', () => {
     const overlap = computeSegmentationOverlap([[1, 1], [0, 0]], [[1, 0], [0, 0]]);
     expect(overlap.iou).toBeCloseTo(0.5);
     expect(overlap.dice).toBeCloseTo(2 / 3);
+  });
+});
+
+describe('7. M5 Security Hardening: Safe URL Allowlist & Pyodide Import Sandbox', () => {
+  it('enforces http/https allowlists on external links and blocks // protocol-relative markdown links', () => {
+    expect(safeExternalUrl('https://docs.python.org/3/')).toBe('https://docs.python.org/3/');
+    expect(safeExternalUrl(' http://localhost:3000/test ')).toBe('http://localhost:3000/test');
+    expect(safeExternalUrl('javascript:alert(1)')).toBeNull();
+    expect(safeExternalUrl('data:text/html,<script>alert(1)</script>')).toBeNull();
+    expect(safeExternalUrl('vbscript:msgbox(1)')).toBeNull();
+    expect(safeExternalUrl('file:///C:/Windows/win.ini')).toBeNull();
+    expect(safeExternalUrl('//evil.example.com/phish')).toBeNull();
+    expect(safeExternalUrl('/learn/lesson-p00-01')).toBeNull();
+
+    expect(safeMarkdownHref('/learn/lesson-p00-01')).toBe('/learn/lesson-p00-01');
+    expect(safeMarkdownHref('https://pytorch.org/docs/stable/')).toBe('https://pytorch.org/docs/stable/');
+    expect(safeMarkdownHref('//evil.example.com/phish')).toBeNull();
+    expect(safeMarkdownHref('javascript:alert(1)')).toBeNull();
+  });
+
+  it('blocks js/pyodide/network modules in HARNESS_PYTHON while preserving stdlib and restoring sys.modules', () => {
+    const venvPython = path.resolve(process.cwd(), '.venv', 'Scripts', 'python.exe');
+    const pythonExe = existsSync(venvPython) ? venvPython : 'python';
+
+    const driver = `
+import json, sys, types
+${HARNESS_PYTHON}
+
+fake_js = types.ModuleType("js")
+fake_pyodide = types.ModuleType("pyodide")
+sys.modules["js"] = fake_js
+sys.modules["pyodide"] = fake_pyodide
+
+blocked_snippets = [
+    "import js",
+    "from js import fetch",
+    "import pyodide_js",
+    "import pyodide.http",
+    "import urllib.request",
+    "import http.client",
+    "import socket",
+    "import importlib; importlib.import_module('js')",
+]
+results = [json.loads(_aiforge_execute(code, "", "[]")) for code in blocked_snippets]
+safe_run = json.loads(_aiforge_execute(
+    "import json, math, sqlite3\\nprint(json.dumps({'sqrt': math.sqrt(9), 'sqlite': sqlite3.sqlite_version != ''}))",
+    "",
+    json.dumps([
+        {"id": "t1", "nameVi": "Safe stdlib", "visibility": "VISIBLE", "testCode": "assert math.sqrt(16) == 4"},
+        {"id": "t2", "nameVi": "Dynamic stdin source access", "visibility": "HIDDEN", "testCode": "assert '_aiforge_user_code' in globals() and 'sqlite3' in globals()['_aiforge_user_code']"},
+    ])
+))
+print(json.dumps({
+    "blockedErrors": [r["runtimeError"] for r in results],
+    "restoredJs": sys.modules.get("js") is fake_js,
+    "restoredPyodide": sys.modules.get("pyodide") is fake_pyodide,
+    "safeStdout": safe_run["stdout"].strip(),
+    "safeRuntimeError": safe_run["runtimeError"],
+    "safeTestsPassed": all(t["passed"] for t in safe_run["testResults"]) and len(safe_run["testResults"]) == 2
+}))
+`;
+
+    const raw = execFileSync(pythonExe, ['-c', driver], { encoding: 'utf8' });
+    const parsed = JSON.parse(raw) as {
+      blockedErrors: string[];
+      restoredJs: boolean;
+      restoredPyodide: boolean;
+      safeStdout: string;
+      safeRuntimeError: string;
+      safeTestsPassed: boolean;
+    };
+
+    expect(parsed.blockedErrors).toHaveLength(8);
+    for (const err of parsed.blockedErrors) {
+      expect(err).toContain('ImportError');
+      expect(translatePythonErrorToVi(err)?.errorType).toBe('SandboxImportError');
+    }
+    expect(parsed.restoredJs).toBe(true);
+    expect(parsed.restoredPyodide).toBe(true);
+    expect(parsed.safeRuntimeError).toBe('');
+    expect(parsed.safeTestsPassed).toBe(true);
+    expect(JSON.parse(parsed.safeStdout)).toEqual({ sqrt: 3, sqlite: true });
   });
 });

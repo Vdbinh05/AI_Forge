@@ -104,8 +104,8 @@ export function EnglishHubClient({
 
       {/* Track B Weekly Technical English Readings */}
       {readings.length > 0 && activeReading && (
-        <section className="surface-card p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <section className="surface-card p-5 space-y-4 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
             <h2 className="text-base font-semibold m-0">
               Bài đọc Tiếng Anh Kỹ thuật theo Tuần ({readings.length} bài Track B)
             </h2>
@@ -116,18 +116,23 @@ export function EnglishHubClient({
                 setActiveReadingIdx(Number(e.target.value));
                 setSummaryText('');
               }}
-              className="rounded-md border px-3 py-1.5 text-xs"
+              className="w-full max-w-full min-w-0 sm:w-auto sm:max-w-md rounded-md border px-3 py-1.5 text-xs"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-strong)',
                 color: 'var(--text-primary)',
               }}
             >
-              {readings.map((r, idx) => (
-                <option key={r.id} value={idx}>
-                  Tuần {r.week}: {r.topicVi}
-                </option>
-              ))}
+              {readings.map((r, idx) => {
+                const optionLabel = /^Tuần\s+\d+/i.test(r.topicVi.trim())
+                  ? r.topicVi
+                  : `Tuần ${r.week}: ${r.topicVi}`;
+                return (
+                  <option key={r.id} value={idx}>
+                    {optionLabel}
+                  </option>
+                );
+              })}
             </select>
           </div>
 
@@ -220,6 +225,7 @@ export function EnglishHubClient({
               <MarkdownLesson inline content={activeReading.summaryPromptVi} />
             </p>
             <textarea
+              aria-label="Tóm tắt bài đọc bằng tiếng Việt"
               rows={2}
               value={summaryText}
               onChange={(e) => setSummaryText(e.target.value)}

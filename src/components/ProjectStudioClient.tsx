@@ -23,21 +23,78 @@ import { MarkdownLesson } from '@/components/MarkdownLesson';
 
 type StudioTab = 'overview' | 'milestones' | 'code' | 'docs';
 
+const HIDDEN_STUDIO_KEYS = new Set(['projectId', 'isEstimate']);
+
+const STUDIO_FIELD_LABELS_VI: Record<string, string> = {
+  targetMachineVi: 'Máy mục tiêu',
+  targetHardware: 'Phần cứng mục tiêu',
+  estimatedVramGb: 'VRAM ước tính',
+  estimatedRamGb: 'RAM ước tính',
+  recommendedSettings: 'Thiết lập khuyến nghị',
+  fallbacks: 'Phương án dự phòng',
+  cpuFallbackVi: 'Dự phòng CPU',
+  notebookOrWsl2OptionVi: 'Tùy chọn Colab / WSL2',
+  disclaimerVi: 'Lưu ý ước lượng',
+  titleVi: 'Nguồn dữ liệu',
+  license: 'Giấy phép',
+  syntheticFallbackVi: 'Phương án tổng hợp (fallback)',
+  notesVi: 'Ghi chú dữ liệu',
+  os: 'Hệ điều hành',
+  cpu: 'CPU',
+  gpu: 'GPU',
+  gpuRequired: 'Bắt buộc GPU',
+  paidApiRequired: 'Cần API trả phí',
+  systemRamGb: 'RAM hệ thống (GB)',
+  python: 'Python',
+  faissVariant: 'Biến thể FAISS',
+  wsl2DockerRequirement: 'Yêu cầu WSL2 / Docker',
+  backbones: 'Kiến trúc mẫu',
+  imageSize: 'Kích thước ảnh',
+  batchSizeEstimate: 'Batch size ước tính',
+  ampPrecision: 'Độ chính xác AMP',
+  dataLoaderNumWorkers: 'Số worker DataLoader',
+  estimatedPeakVramGb: 'VRAM đỉnh ước tính',
+  embeddingExtraction: 'Trích xuất embedding',
+  vectorStorageEstimate: 'Dung lượng vector ước tính',
+  milvusNote: 'Ghi chú Milvus',
+  retrievalBaseline: 'Baseline truy xuất',
+  optionalDenseEmbedding: 'Embedding dày (tùy chọn)',
+  dockerNote: 'Ghi chú Docker',
+  vramSavingTechniques: 'Kỹ thuật tiết kiệm VRAM',
+  cpuLocalVi: 'Chạy CPU cục bộ',
+  colabOptionVi: 'Tùy chọn Google Colab',
+  notebookOptionVi: 'Tùy chọn Notebook GPU',
+  zeroExternalDepsVi: 'Thuần thư viện chuẩn',
+};
+
+function formatStudioValue(v: unknown): string {
+  if (typeof v === 'boolean') return v ? 'Có' : 'Không';
+  if (Array.isArray(v)) return v.map((x) => formatStudioValue(x)).join(', ');
+  return String(v);
+}
+
+function humanizeStudioKey(key: string): string {
+  return STUDIO_FIELD_LABELS_VI[key] ?? key.replace(/Vi$/, '').replace(/([A-Z])/g, ' $1').trim();
+}
+
 function toDisplayLines(val: string | string[] | Record<string, unknown> | undefined): string[] {
   if (!val) return [];
   if (typeof val === 'string') return [val];
   if (Array.isArray(val)) return val.map((v) => String(v));
   const lines: string[] = [];
   for (const [k, v] of Object.entries(val)) {
+    if (HIDDEN_STUDIO_KEYS.has(k) || v === undefined || v === null) continue;
+    const label = humanizeStudioKey(k);
     if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
-      lines.push(`**${k}**: ${String(v)}`);
+      lines.push(`**${label}**: ${formatStudioValue(v)}`);
     } else if (Array.isArray(v)) {
-      lines.push(`**${k}**: ${v.map((x) => String(x)).join(', ')}`);
+      lines.push(`**${label}**: ${formatStudioValue(v)}`);
     } else if (v && typeof v === 'object') {
       const inner = Object.entries(v as Record<string, unknown>)
-        .map(([sk, sv]) => `${sk}: ${Array.isArray(sv) ? sv.join(', ') : String(sv)}`)
+        .filter(([sk]) => !HIDDEN_STUDIO_KEYS.has(sk))
+        .map(([sk, sv]) => `${humanizeStudioKey(sk)}: ${formatStudioValue(sv)}`)
         .join(' · ');
-      lines.push(`**${k}**: ${inner}`);
+      if (inner) lines.push(`**${label}**: ${inner}`);
     }
   }
   return lines;

@@ -315,8 +315,32 @@ describe('PyodideRunnerClient Stop, Reset, Stdin & Error Translation', () => {
     expect(okRes.status).toBe('completed');
     expect(okRes.stdout).toBe('1\n');
 
+    expect(translatePythonErrorToVi('IndentationError: expected an indented block')?.errorType).toBe(
+      'IndentationError',
+    );
+    expect(translatePythonErrorToVi('SyntaxError: invalid syntax')?.errorType).toBe('SyntaxError');
     expect(translatePythonErrorToVi("NameError: name 'x' is not defined")?.errorType).toBe('NameError');
+    expect(translatePythonErrorToVi('TypeError: unsupported operand type(s)')?.errorType).toBe(
+      'TypeError',
+    );
+    expect(translatePythonErrorToVi('IndexError: list index out of range')?.errorType).toBe('IndexError');
+    expect(translatePythonErrorToVi("KeyError: 'loss'")?.errorType).toBe('KeyError');
+    expect(translatePythonErrorToVi('ValueError: invalid literal for int()')?.errorType).toBe(
+      'ValueError',
+    );
+    expect(translatePythonErrorToVi('ZeroDivisionError: division by zero')?.errorType).toBe(
+      'ZeroDivisionError',
+    );
     expect(translatePythonErrorToVi('EOFError: Hết dòng dữ liệu')?.errorType).toBe('EOFError');
+    expect(translatePythonErrorToVi('AssertionError')?.errorType).toBe('AssertionError');
+    expect(
+      translatePythonErrorToVi("ImportError: Module 'js' bị chặn trong sandbox trình duyệt của AI Forge V2.")
+        ?.errorType,
+    ).toBe('SandboxImportError');
+    expect(translatePythonErrorToVi("ModuleNotFoundError: No module named 'torch'")?.errorType).toBe(
+      'ModuleNotFoundError',
+    );
+    expect(translatePythonErrorToVi('')).toBeNull();
 
     const huge = 'a'.repeat(70 * 1024);
     const capped = capOutputText(huge);

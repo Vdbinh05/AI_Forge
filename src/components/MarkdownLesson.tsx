@@ -1,9 +1,33 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import { safeMarkdownHref } from '@/lib/security/urls';
+
+function renderMarkdownLink({
+  href,
+  children,
+}: {
+  href?: string;
+  children?: ReactNode;
+}) {
+  const safeHref = safeMarkdownHref(href);
+  if (!safeHref) return <span>{children}</span>;
+  const isExternal = safeHref.startsWith('http');
+  return (
+    <a
+      href={safeHref}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+      style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+    >
+      {children}
+    </a>
+  );
+}
 
 export function MarkdownLesson({
   content,
@@ -23,27 +47,7 @@ export function MarkdownLesson({
             p({ children }) {
               return <span>{children}</span>;
             },
-            a({ href, children }) {
-              const safeHref =
-                href &&
-                (href.startsWith('https://') ||
-                  href.startsWith('http://') ||
-                  href.startsWith('/'))
-                  ? href
-                  : undefined;
-              if (!safeHref) return <span>{children}</span>;
-              const isExternal = safeHref.startsWith('http');
-              return (
-                <a
-                  href={safeHref}
-                  target={isExternal ? '_blank' : undefined}
-                  rel={isExternal ? 'noopener noreferrer' : undefined}
-                  style={{ color: 'var(--accent)', textDecoration: 'underline' }}
-                >
-                  {children}
-                </a>
-              );
-            },
+            a: renderMarkdownLink,
           }}
         >
           {content}
@@ -66,26 +70,7 @@ export function MarkdownLesson({
               </div>
             );
           },
-          a({ href, children }) {
-            const safeHref =
-              href && (href.startsWith('https://') || href.startsWith('http://') || href.startsWith('/'))
-                ? href
-                : undefined;
-            if (!safeHref) {
-              return <span>{children}</span>;
-            }
-            const isExternal = safeHref.startsWith('http');
-            return (
-              <a
-                href={safeHref}
-                target={isExternal ? '_blank' : undefined}
-                rel={isExternal ? 'noopener noreferrer' : undefined}
-                style={{ color: 'var(--accent)', textDecoration: 'underline' }}
-              >
-                {children}
-              </a>
-            );
-          },
+          a: renderMarkdownLink,
         }}
       >
         {content}

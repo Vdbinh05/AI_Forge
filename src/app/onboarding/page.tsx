@@ -43,6 +43,20 @@ export default function OnboardingPage() {
   const [result, setResult] = useState<DiagnosticResult | null>(null);
   const [saving, setSaving] = useState(false);
   const resultSectionRef = useRef<HTMLElement>(null);
+  const shouldScrollResultRef = useRef(false);
+
+  useEffect(() => {
+    if (!shouldScrollResultRef.current || !result) return;
+    shouldScrollResultRef.current = false;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    resultSectionRef.current?.scrollIntoView({
+      behavior: prefersReduced ? 'auto' : 'smooth',
+      block: 'start',
+    });
+    resultSectionRef.current?.focus({ preventScroll: true });
+  }, [result]);
 
   useEffect(() => {
     let active = true;
@@ -121,17 +135,8 @@ export default function OnboardingPage() {
         completedAt: computed.completedAt,
       });
       setProfile(updatedProfile);
+      shouldScrollResultRef.current = true;
       setResult(computed);
-      requestAnimationFrame(() => {
-        const prefersReduced =
-          typeof window !== 'undefined' &&
-          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        resultSectionRef.current?.scrollIntoView({
-          behavior: prefersReduced ? 'auto' : 'smooth',
-          block: 'start',
-        });
-        resultSectionRef.current?.focus({ preventScroll: true });
-      });
     } finally {
       setSaving(false);
     }

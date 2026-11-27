@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { capOutputText, translatePythonErrorToVi } from '../lib/code-runner/errorHints';
+import { HARNESS_PYTHON } from '../lib/code-runner/pyodideHarness';
 
 interface WorkerRunPayload {
   id: string;
@@ -87,77 +88,6 @@ async function getPyodideRuntime(): Promise<PyodideInstance> {
   return pyodidePromise;
 }
 
-const HARNESS_PYTHON = `
-import builtins
-import io
-import json
-import sys
-import traceback
-
-def _aiforge_execute(user_code, stdin_text, test_cases_json):
-    stdin_lines = stdin_text.splitlines() if stdin_text else []
-    stdin_iter = iter(stdin_lines)
-
-    def _safe_input(prompt=""):
-        if prompt:
-            sys.stdout.write(str(prompt))
-        try:
-            return next(stdin_iter)
-        except StopIteration:
-            raise EOFError("Hết dòng dữ liệu trong Stdin khi gọi input().")
-
-    stdout_buf = io.StringIO()
-    stderr_buf = io.StringIO()
-    old_stdout, old_stderr = sys.stdout, sys.stderr
-    old_input = builtins.input
-    sys.stdout = stdout_buf
-    sys.stderr = stderr_buf
-    builtins.input = _safe_input
-
-    namespace = {"__name__": "__main__", "_aiforge_user_code": user_code}
-    runtime_error = ""
-    test_results = []
-
-    try:
-        exec(compile(user_code, "<learner_code.py>", "exec"), namespace)
-        cases = json.loads(test_cases_json) if test_cases_json else []
-        for tc in cases:
-            tc_id = tc["id"]
-            tc_name = tc["nameVi"]
-            tc_vis = tc["visibility"]
-            tc_code = tc["testCode"]
-            try:
-                exec(compile(tc_code, f"<test_{tc_id}>", "exec"), namespace)
-                test_results.append({
-                    "id": tc_id,
-                    "nameVi": tc_name,
-                    "visibility": tc_vis,
-                    "passed": True,
-                    "error": ""
-                })
-            except Exception as exc:
-                test_results.append({
-                    "id": tc_id,
-                    "nameVi": tc_name,
-                    "visibility": tc_vis,
-                    "passed": False,
-                    "error": f"{type(exc).__name__}: {exc}"
-                })
-    except Exception:
-        runtime_error = traceback.format_exc()
-    finally:
-        sys.stdout = old_stdout
-        sys.stderr = old_stderr
-        builtins.input = old_input
-
-    return json.dumps({
-        "stdout": stdout_buf.getvalue(),
-        "stderr": stderr_buf.getvalue(),
-        "runtimeError": runtime_error,
-        "testResults": test_results
-    })
-`;
-
 self.addEventListener('message', async (event: MessageEvent<WorkerIncoming>) => {
   const msg = event.data;
   if (!msg) return;
@@ -200,9 +130,16 @@ self.addEventListener('message', async (event: MessageEvent<WorkerIncoming>) => 
       pyodide.globals.set('_af_stdin', msg.stdin ?? '');
       pyodide.globals.set('_af_tests', JSON.stringify(msg.testCases ?? []));
 
-      const rawResultJson = String(
-        await pyodide.runPythonAsync('_aiforge_execute(_af_user_code, _af_stdin, _af_tests)'),
-      );
+      let rawResultJson: string;
+      try {
+        rawResultJson = String(
+          await pyodide.runPythonAsync('_aiforge_execute(_af_user_code, _af_stdin, _af_tests)'),
+        );
+      } finally {
+        pyodide.globals.delete?.('_af_user_code');
+        pyodide.globals.delete?.('_af_stdin');
+        pyodide.globals.delete?.('_af_tests');
+      }
       const parsed = JSON.parse(rawResultJson) as {
         stdout: string;
         stderr: string;

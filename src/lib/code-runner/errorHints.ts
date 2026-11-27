@@ -65,6 +65,12 @@ const RULES: Array<{ pattern: RegExp; errorType: string; hintVi: string }> = [
       'Kết quả kiểm tra chưa khớp test case (`AssertionError`). Hãy tự kiểm tra 2 điểm: (1) Nếu hàm thao tác `list` hoặc `dict`, bạn có vô tình sửa trực tiếp bản gốc qua tham chiếu (aliasing) thay vì `.copy()` trước không? (2) Giá trị & kiểu trả về (`int` vs `float`, `None` vs `0`) ở các ca biên.',
   },
   {
+    pattern: /bị chặn trong sandbox trình duyệt/i,
+    errorType: 'SandboxImportError',
+    hintVi:
+      'Sandbox trình duyệt chặn các module truy cập DOM hoặc mạng (`js`, `pyodide`, `urllib`, `http`, `socket`). Hãy dùng thư viện chuẩn an toàn (`math`, `json`, `collections`, `re`, `sqlite3`, `numpy`) trong trình duyệt.',
+  },
+  {
     pattern: /ModuleNotFoundError/i,
     errorType: 'ModuleNotFoundError',
     hintVi:

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, Play, ShieldAlert } from 'lucide-react';
 import {
@@ -50,10 +50,25 @@ export function AssessmentRunnerClient({
   const [passedCodeIds, setPassedCodeIds] = useState<string[]>([]);
   const [outcome, setOutcome] = useState<GradedAssessmentOutcome | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const outcomeSectionRef = useRef<HTMLElement>(null);
+  const shouldScrollOutcomeRef = useRef(false);
 
   useEffect(() => {
     void ensureInitializedStorage();
   }, []);
+
+  useEffect(() => {
+    if (!shouldScrollOutcomeRef.current || !outcome) return;
+    shouldScrollOutcomeRef.current = false;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    outcomeSectionRef.current?.scrollIntoView({
+      behavior: prefersReduced ? 'auto' : 'smooth',
+      block: 'start',
+    });
+    outcomeSectionRef.current?.focus({ preventScroll: true });
+  }, [outcome]);
 
   if (!spec) {
     return (
@@ -197,6 +212,7 @@ export function AssessmentRunnerClient({
         });
       }
 
+      shouldScrollOutcomeRef.current = true;
       setOutcome(graded);
     } finally {
       setSubmitting(false);
@@ -237,7 +253,12 @@ export function AssessmentRunnerClient({
       )}
 
       {outcome && (
-        <section className="surface-card p-5 space-y-3" aria-label="Kết quả bài kiểm tra">
+        <section
+          ref={outcomeSectionRef}
+          tabIndex={-1}
+          className="surface-card p-5 space-y-3"
+          aria-label="Kết quả bài kiểm tra"
+        >
           <div className="flex items-center gap-2">
             <CheckCircle2
               size={20}
@@ -266,6 +287,31 @@ export function AssessmentRunnerClient({
               </div>
             ))}
           </div>
+          {!outcome.passed && (
+            <div
+              className="rounded border p-3 text-xs space-y-2"
+              style={{
+                borderColor: 'var(--border-hairline)',
+                backgroundColor: 'var(--bg-subtle)',
+              }}
+            >
+              <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                Ôn lại kiến thức liên quan trước khi thi lại:
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {GRAPH_LESSONS.filter((l) => l.phaseId === spec.phaseId)
+                  .slice(0, 3)
+                  .map((lesson) => (
+                    <Link key={lesson.id} href={`/learn/${lesson.id}`} className="btn-secondary text-xs no-underline">
+                      Ôn bài {lesson.id}
+                    </Link>
+                  ))}
+                <Link href="/practice" className="btn-secondary text-xs no-underline">
+                  Luyện bài tập bổ trợ (/practice)
+                </Link>
+              </div>
+            </div>
+          )}
         </section>
       )}
 

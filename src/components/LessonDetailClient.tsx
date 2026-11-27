@@ -16,6 +16,7 @@ import { CodePlaygroundPanel } from '@/components/CodePlaygroundPanel';
 import { ExerciseCard } from '@/components/ExerciseCard';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 import { RuntimeNotice } from '@/components/RuntimeNotice';
+import { safeExternalUrl } from '@/lib/security/urls';
 
 export function LessonDetailClient({
   lessonId,
@@ -440,14 +441,20 @@ export function LessonDetailClient({
               <ul className="m-0 pl-5 space-y-1 text-sm">
                 {linkedSources.map((src) => (
                   <li key={src.id}>
-                    <a
-                      href={src.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: 'var(--accent)', textDecoration: 'underline' }}
-                    >
-                      {src.title}
-                    </a>{' '}
+                    {(() => {
+                      const safeHref = safeExternalUrl(src.url);
+                      if (!safeHref) return <span>{src.title}</span>;
+                      return (
+                        <a
+                          href={safeHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+                        >
+                          {src.title}
+                        </a>
+                      );
+                    })()}{' '}
                     <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
                       ({src.org} · ~{src.estMinutes}p)
                     </span>

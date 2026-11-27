@@ -1,4 +1,5 @@
 import type { ExecutionRuntime } from '@/types/domain';
+import { MarkdownLesson } from '@/components/MarkdownLesson';
 
 export function getRuntimeDescriptionVi(runtime: ExecutionRuntime): {
   label: string;
@@ -39,8 +40,8 @@ export function RuntimeNotice({ runtime }: { runtime: ExecutionRuntime }) {
         color: 'var(--text-secondary)',
       }}
     >
-      <strong style={{ color: 'var(--text-primary)' }}>Môi trường thực thi:</strong> {info.label} —{' '}
-      {info.detail}
+      <strong style={{ color: 'var(--text-primary)' }}>Môi trường thực thi:</strong>{' '}
+      <MarkdownLesson inline content={`${info.label} — ${info.detail}`} />
     </div>
   );
 }

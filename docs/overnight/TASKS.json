@@ -426,9 +426,15 @@
         "All 16 unit domains, 10 integration flows, and 28 browser flows tested and verified",
         "Security, performance/lazy-loading, and accessibility audits completed"
       ],
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "affected_files": ["tests/", "docs/overnight/evidence/", "docs/overnight/FINAL_TEST_REPORT.md"],
-      "evidence_references": [],
+      "evidence_references": [
+        "docs/overnight/FINAL_TEST_REPORT.md",
+        "docs/overnight/evidence/SECURITY_AUDIT.md",
+        "docs/overnight/evidence/A11Y_PERF_AUDIT.md",
+        "tests/integration/m5-integration.test.ts",
+        "tests/e2e/m5-28-flows.spec.ts"
+      ],
       "attempts": 1,
       "blockers": []
     },
@@ -444,9 +450,13 @@
         "All Critical and High defects resolved with regression tests",
         "verify:all re-run and passing after final edits; Git checkpoint committed"
       ],
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "affected_files": ["docs/overnight/reviews/USER_REVIEW_01.md", "docs/overnight/BUGS.md"],
-      "evidence_references": [],
+      "evidence_references": [
+        "docs/overnight/reviews/USER_REVIEW_01.md",
+        "docs/overnight/BUGS.md",
+        "docs/overnight/FINAL_TEST_REPORT.md"
+      ],
       "attempts": 0,
       "blockers": []
     },
@@ -462,7 +472,7 @@
         "Score >= 90/100 and >= 80% per category with 0 unresolved critical academic errors (up to 3 correction cycles)",
         "docs/overnight/FINAL_ACADEMIC_VERDICT.md written"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "affected_files": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
       "evidence_references": [],
       "attempts": 0,
