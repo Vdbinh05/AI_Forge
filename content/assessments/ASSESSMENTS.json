@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "assessments": [
+    {
+      "id": "assess-diag-00",
+      "phaseId": "phase-00",
+      "kind": "DIAGNOSTIC",
+      "titleVi": "Bài Chẩn đoán Năng lực Đầu vào (7 Lĩnh vực)",
+      "titleEn": "Initial 7-Domain Diagnostic Assessment",
+      "descriptionVi": "Đo chính xác tư duy logic C++, mức độ quên cú pháp Python, khả năng tự debug không cần AI, nền tảng Git/Toán/ML và tiếng Anh kỹ thuật để xếp lộ trình 420 phút/tuần an toàn.",
+      "estMinutes": 30,
+      "passThreshold": 0.0,
+      "examModeDefault": false,
+      "skillIds": ["skill-diagnostic-baseline"],
+      "questions": [
+        {
+          "id": "diag-d1-1",
+          "domain": "D1_CPP_LOGIC",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "**[Tư duy Thuật toán]** Cho mảng $A = [3, 1, 4, 1, 5]$. Nếu chạy vòng lặp tìm tổng hai phần tử lớn nhất phân biệt chỉ số $(i \\ne j)$, kết quả là bao nhiêu và độ phức tạp tối ưu bằng 1 lần duyệt là gì?",
+          "optionsVi": [
+            "Tổng = 9, độ phức tạp O(N)",
+            "Tổng = 9, độ phức tạp O(N^2)",
+            "Tổng = 8, độ phức tạp O(N)",
+            "Tổng = 10, độ phức tạp O(1)"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Hai phần tử lớn nhất là 5 và 4 (tổng 9), tìm được trong 1 lượt duyệt $O(N)$ bằng cách giữ `max1`, `max2`.",
+          "points": 1
+        },
+        {
+          "id": "diag-d1-2",
+          "domain": "D1_CPP_LOGIC",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "**[Truy vết vòng lặp]** Với giả mã C++-style: `int s = 0; for (int i = 1; i <= 4; i++) { if (i % 2 == 0) s += i * 2; else s += 1; }`. Giá trị cuối của `s` là bao nhiêu?",
+          "numericAnswer": 14,
+          "numericTolerance": 0,
+          "explanationVi": "i=1 (+1 -> 1), i=2 (+4 -> 5), i=3 (+1 -> 6), i=4 (+8 -> 14).",
+          "points": 1
+        },
+        {
+          "id": "diag-d2-1",
+          "domain": "D2_PY_SYNTAX",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "**[Python Aliasing]** Kết quả in ra của đoạn Python sau (không chạy code)?",
+          "codeSnippet": "a = [1, 2, 3]\nb = a\nb.pop()\nprint(len(a), a is b)",
+          "optionsVi": [
+            "3 False",
+            "2 False",
+            "2 True",
+            "3 True"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "`b = a` trỏ chung object `list`; `b.pop()` xóa phần tử cuối nên `len(a)` còn `2` và `a is b` là `True`.",
+          "points": 1
+        },
+        {
+          "id": "diag-d2-2",
+          "domain": "D2_PY_SYNTAX",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "**[Python Slicing & Truthiness]** Kết quả của `\"python\"[1:4]` và `bool(\"False\")` lần lượt là gì?",
+          "optionsVi": [
+            "`\"pyt\"` và `False`",
+            "`\"yth\"` và `True`",
+            "`\"ytho\"` và `False`",
+            "`\"yth\"` và `False`"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Slicing `[1:4]` lấy chỉ số 1, 2, 3 (`\"yth\"`); chuỗi `\"False\"` không rỗng nên `bool(\"False\")` là `True`.",
+          "points": 1
+        },
+        {
+          "id": "diag-d2-3",
+          "domain": "D2_PY_SYNTAX",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "**[Mutable Default Trap]** Chạy `f(1)` rồi `f(2)` với hàm `def f(x, acc=[]): acc.append(x); return acc`. Lần gọi `f(2)` trả về gì?",
+          "optionsVi": [
+            "`[2]`",
+            "`[1, 2]`",
+            "Báo lỗi `TypeError`",
+            "`[1]`"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Giá trị mặc định `acc=[]` được tạo 1 lần duy nhất lúc định nghĩa hàm nên lưu tích lũy `[1, 2]`.",
+          "points": 1
+        },
+        {
+          "id": "diag-d3-1",
+          "domain": "D3_CODE_REPAIR",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "**[Gỡ lỗi Python]** Khi chạy `age = input(); print(age + 1)` và nhập `20`, Python ném lỗi gì?",
+          "optionsVi": [
+            "Chạy bình thường và in ra `21`",
+            "`TypeError` vì `input()` trả về `str` không cộng trực tiếp được với `int`",
+            "`SyntaxError` vì thiếu chấm phẩy",
+            "`IndexError`"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "`input()` luôn trả về `str`; phải ép kiểu `int(age)` trước khi cộng `1`.",
+          "points": 1
+        },
+        {
+          "id": "diag-d3-2",
+          "domain": "D3_CODE_REPAIR",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "**[Chuyển logic C++ sang Python]** Hoàn thiện hàm `count_positive(nums)` đếm số phần tử `> 0` trong list `nums` (không làm biến đổi `nums`).",
+          "starterCode": "def count_positive(nums: list[int]) -> int:\n    count = 0\n    # Sửa lỗi logic dưới đây\n    for x in nums:\n        if x >= 0:\n            count += 1\n    return count\n",
+          "testCases": [
+            { "id": "d3-tc1", "nameVi": "Không đếm số 0 và số âm", "visibility": "VISIBLE", "testCode": "assert count_positive([-2, 0, 3, 5]) == 2" },
+            { "id": "d3-tc2", "nameVi": "List toàn âm hoặc rỗng", "visibility": "HIDDEN", "testCode": "assert count_positive([]) == 0 and count_positive([0, -1]) == 0" }
+          ],
+          "explanationVi": "Điều kiện số dương thực sự là `x > 0`, không phải `x >= 0`.",
+          "points": 1
+        },
+        {
+          "id": "diag-d4-1",
+          "domain": "D4_GIT_CLI",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "**[Git & Windows 11]** Trong dự án AI trên Windows PowerShell, lệnh nào nối hai lệnh an toàn nhất và tệp nào nên cho vào `.gitignore`?",
+          "optionsVi": [
+            "Dùng `;` để nối lệnh; cho `.venv/` và `*.pt` checkpoint vào `.gitignore`",
+            "Dùng `&&` trên mọi PowerShell; commit cả `.venv/` lên GitHub cho tiện",
+            "Chỉ dùng `git add *` không cần `.gitignore`",
+            "Xóa `.git` trước khi tạo nhánh mới"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "PowerShell tương thích `;` trên cả 5.1 và 7+; `.venv/` và file trọng số lớn không được commit vào Git.",
+          "points": 1
+        },
+        {
+          "id": "diag-d5-1",
+          "domain": "D5_MATH_AI",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "**[Đại số tuyến tính]** Tính tích vô hướng $\\mathbf{a} \\cdot \\mathbf{b}$ của $\\mathbf{a} = [2, -1, 3]$ và $\\mathbf{b} = [4, 2, 1]$.",
+          "numericAnswer": 9,
+          "numericTolerance": 0,
+          "explanationVi": "$2\\cdot 4 + (-1)\\cdot 2 + 3\\cdot 1 = 8 - 2 + 3 = 9$.",
+          "points": 1
+        },
+        {
+          "id": "diag-d5-2",
+          "domain": "D5_MATH_AI",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "**[Giải tích & Hình dạng Ma trận]** Ma trận $A$ kích thước $(32 \\times 128)$ nhân với $B$ kích thước $(128 \\times 10)$ cho kết quả kích thước nào, và khi cập nhật Gradient Descent ta đi theo hướng nào của $\\nabla L$?",
+          "optionsVi": [
+            "$(32 \\times 10)$ và đi ngược hướng $-\\nabla L$",
+            "$(128 \\times 128)$ và đi cùng hướng $+\\nabla L$",
+            "$(10 \\times 32)$ và đi ngược hướng $-\\nabla L$",
+            "Không nhân được hai ma trận này"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Kích thước tích $(m \\times k)(k \\times n) = (m \\times n) = (32 \\times 10)$; để giảm hàm mất mát $L$, ta cập nhật ngược dấu gradient $-\\eta \\nabla L$.",
+          "points": 1
+        },
+        {
+          "id": "diag-d6-1",
+          "domain": "D6_ML_HYGIENE",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "**[Chống Data Leakage]** Hành động nào dưới đây gây rò rỉ dữ liệu (Data Leakage) nghiêm trọng nhất?",
+          "optionsVi": [
+            "Tính `StandardScaler().fit()` trên toàn bộ dữ liệu rồi mới chia `train_test_split`",
+            "Fit `StandardScaler` chỉ trên `X_train` rồi dùng `.transform()` cho `X_val` và `X_test`",
+            "Dùng `Pipeline` của scikit-learn bên trong `cross_val_score`",
+            "Chỉ áp dụng Data Augmentation cho tập `train`"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Fit scaler trước khi chia tập làm giá trị trung bình và độ lệch chuẩn của tập test lọt vào quá trình huấn luyện.",
+          "points": 1
+        },
+        {
+          "id": "diag-d6-2",
+          "domain": "D6_ML_HYGIENE",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "**[Imbalanced Metrics]** Một tập kiểm thử có 99% ảnh thường và 1% ảnh lỗi. Một mô hình luôn dự đoán \"thường\" đạt Accuracy 99%. Nhận xét nào đúng?",
+          "optionsVi": [
+            "Accuracy 99% vô nghĩa trong trường hợp này; cần kiểm tra Precision, Recall, F1 và PR-AUC cho lớp lỗi",
+            "Mô hình đã đủ tốt để triển khai sản xuất ngay",
+            "Cần tăng batch size để Accuracy lên 100%",
+            "Dữ liệu mất cân bằng chỉ cần đổi sang MSE"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Accuracy bị bẫy đa số đánh lừa trên dữ liệu lệch; phải đánh giá bằng Recall/Precision/F1/PR-AUC trên lớp thiểu số.",
+          "points": 1
+        },
+        {
+          "id": "diag-d7-1",
+          "domain": "D7_TECH_ENGLISH",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "**[Technical English Traceback]** Thông báo lỗi PyTorch/Python sau có nghĩa là gì?\n`ValueError: Expected input batch_size (16) to match target batch_size (32).`",
+          "optionsVi": [
+            "Số mẫu trong một batch đầu vào (`16`) không khớp với số nhãn mục tiêu (`32`)",
+            "GPU hết 8GB VRAM",
+            "Chưa cài đặt thư viện PyTorch",
+            "Learning rate quá lớn khiến loss thành NaN"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "`batch_size` của tensor đầu vào (16) khác với nhãn target (32) khi truyền vào hàm loss.",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "assess-p01-mastery",
+      "phaseId": "phase-01",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Phase 1: Phục hồi Python (Exam Mode)",
+      "titleEn": "Phase 1 Mastery Gate: Python Recovery",
+      "descriptionVi": "Bài kiểm tra cổng Phase 1 (tắt gợi ý, ngưỡng đạt >= 80%) kết hợp trắc nghiệm đơn/đa lựa chọn, tính giá trị số, giải thích tự kiểm tra và sửa/viết code Python.",
+      "estMinutes": 35,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": ["skill-py-syntax", "skill-py-structures", "skill-py-functions-oop", "skill-py-debug-test"],
+      "questions": [
+        {
+          "id": "p01-q1",
+          "domain": "PY_REFS",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Cho `a = [10, 20]; b = a; c = a.copy(); b[1] = 99`. Giá trị của `a[1]` và `c[1]` lần lượt là gì?",
+          "optionsVi": [
+            "`99` và `20`",
+            "`20` và `20`",
+            "`99` và `99`",
+            "`20` và `99`"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "`b` là alias trỏ cùng list với `a` nên `a[1]` đổi thành `99`, còn `c = a.copy()` là list tách biệt nên `c[1]` vẫn là `20`.",
+          "points": 1
+        },
+        {
+          "id": "p01-q2",
+          "domain": "PY_SYNTAX",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các giá trị được Python coi là **Falsy** trong điều kiện `if`:",
+          "optionsVi": [
+            "`[]` (list rỗng)",
+            "`\"False\"` (chuỗi chứa chữ False)",
+            "`None`",
+            "`0.0`"
+          ],
+          "correctIndices": [0, 2, 3],
+          "explanationVi": "`[]`, `None`, và `0.0` đều là falsy; còn chuỗi `\"False\"` có độ dài 5 (không rỗng) nên là truthy.",
+          "points": 1
+        },
+        {
+          "id": "p01-q3",
+          "domain": "PY_OPERATORS",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Giá trị nguyên của biểu thức `-7 // 2` trong Python 3 là bao nhiêu?",
+          "numericAnswer": -4,
+          "numericTolerance": 0,
+          "explanationVi": "Toán tử `//` trong Python làm tròn xuống (floor division): `-3.5` làm tròn xuống thành `-4` (khác với `-3` trong C++).",
+          "points": 1
+        },
+        {
+          "id": "p01-q4",
+          "domain": "PY_EXPLAIN",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Tự giải thích ngắn bằng tiếng Việt: Vì sao kiểm tra `if lr is None:` an toàn hơn `if not lr:` khi `lr` là tham số số thực có thể nhận `0.0`?",
+          "rubricChecklistVi": [
+            "Nêu rõ `0.0` là giá trị falsy trong Python nên `if not lr:` sẽ đánh giá thành `True` khi `lr == 0.0`",
+            "Nêu rõ `is None` chỉ khớp duy nhất với đối tượng `None`, tách biệt với giá trị số `0.0` không hợp lệ/đặc biệt"
+          ],
+          "explanationVi": "Phân biệt rạch ròi thiếu đối số (`None`) với giá trị số `0.0` giúp tránh bug im lặng khi cấu hình hyperparameter.",
+          "points": 1
+        },
+        {
+          "id": "p01-q5",
+          "domain": "PY_CODE",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Viết hoặc sửa hàm `safe_mean(values)` nhận vào một `list[float]` (hoặc `None`) và trả về trung bình cộng; nếu `values is None` hoặc danh sách rỗng thì trả về `0.0` (không làm thay đổi list gốc).",
+          "starterCode": "def safe_mean(values):\n    if not values:\n        return 0.0\n    return sum(values) // len(values)\n",
+          "testCases": [
+            { "id": "p01-c1", "nameVi": "Trung bình thực không bị chia nguyên", "visibility": "VISIBLE", "testCode": "assert abs(safe_mean([1, 2]) - 1.5) < 1e-9" },
+            { "id": "p01-c2", "nameVi": "None và list rỗng đều trả 0.0", "visibility": "VISIBLE", "testCode": "assert safe_mean(None) == 0.0 and safe_mean([]) == 0.0" },
+            { "id": "p01-c3", "nameVi": "Giá trị âm chính xác", "visibility": "HIDDEN", "testCode": "assert abs(safe_mean([-2.0, 4.0, 1.0]) - 1.0) < 1e-9" }
+          ],
+          "explanationVi": "Cần dùng phép chia thực `/` thay vì `//` (chia nguyên), đồng thời giữ an toàn cho `None` và `[]`.",
+          "points": 1
+        }
+      ]
+    }
+  ]
+}

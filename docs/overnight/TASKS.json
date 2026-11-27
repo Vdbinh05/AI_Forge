@@ -185,10 +185,10 @@
         "Light and dark modes, accessible navigation sidebar + drawer, clean IDE typography",
         "Step 0 skills and modern-web-guidance patterns applied"
       ],
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "affected_files": ["package.json", "src/"],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": ["docs/overnight/evidence/M2_VERTICAL_SLICE.md: typecheck, lint, build (17/17 routes, 430KB max chunk) exit 0"],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -203,10 +203,10 @@
         "JSON export/import with malformed/size guards and confirmation dialog reset",
         "Deterministic 420m/wk planner, 6-state mastery engine, 6-level authored hint ladder"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": ["src/types/", "src/lib/"],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": ["docs/overnight/evidence/M2_VERTICAL_SLICE.md: 19/19 Vitest unit/integration tests PASS"],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -220,10 +220,10 @@
         "Lazy Web Worker execution with Run, Stop (terminate+respawn), Reset, stdin input(), bounded output, 5s timeout, test harness",
         "Restricted network/JS bridge inside learner execution and honest local GPU labeling"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": ["src/workers/pyodide.worker.ts", "src/lib/code-runner/"],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": ["docs/overnight/evidence/M2_VERTICAL_SLICE.md: Playwright E2E Stop/Respawn + stdin + local /pyodide/pyodide.mjs PASS"],
+      "attempts": 1,
       "blockers": []
     },
     {
@@ -238,10 +238,10 @@
         "3-pane Lesson Reader with Markdown, KaTeX, XSS-safe rendering, glossary tooltips, notes, bookmarks, search",
         "Assessment Engine supporting single/multi choice, numeric, rubric self-review, code/debug, Exam Mode"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": ["src/app/", "src/features/", "src/components/"],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": ["docs/overnight/evidence/M2_VERTICAL_SLICE.md: all 14 routes HTTP 200, 3-pane reader + glossary tooltips + Exam Mode + XSS guard PASS"],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -256,10 +256,13 @@
         "All 19 vertical slice steps verified in real browser by Tester and User",
         "Reload persistence and JSON export/import verified; Git checkpoint committed"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": ["tests/", "docs/overnight/evidence/M2_VERTICAL_SLICE.md"],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": [
+        "docs/overnight/evidence/M2_VERTICAL_SLICE.md (19/19 Vitest, 3/3 Playwright Chromium E2E, build 17/17 routes)",
+        "docs/overnight/reviews/USER_M2_CHECK.md (PASS 7/7 learner checklist flows, 0 Critical/High blockers)"
+      ],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -274,10 +277,10 @@
         "10 Engineering & Data Foundations lessons + mini-project + exercises + assessment",
         "27-point template, C++ comparisons, 6-level hints, negative-tested exercises"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "affected_files": ["content/lessons/phase-01/", "content/lessons/phase-02/", "content/exercises/", "content/assessments/"],
       "evidence_references": [],
-      "attempts": 0,
+      "attempts": 1,
       "blockers": []
     },
     {
@@ -291,10 +294,10 @@
         "10 Math for AI lessons + mini-project + manual/Python exercises + assessment",
         "10 Classical ML lessons (with data leakage & metrics) + mini-project + exercises + assessment"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "affected_files": ["content/lessons/phase-03/", "content/lessons/phase-04/"],
       "evidence_references": [],
-      "attempts": 0,
+      "attempts": 1,
       "blockers": []
     },
     {
@@ -309,10 +312,10 @@
         "10 Computer Vision lessons + exercises + assessment",
         "Entire initial 12-week core learning path completely learnable"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "affected_files": ["content/lessons/phase-05/", "content/lessons/phase-06/"],
       "evidence_references": [],
-      "attempts": 0,
+      "attempts": 1,
       "blockers": []
     },
     {
@@ -326,10 +329,10 @@
         "Phases 7-11 core lessons (~36 lessons) + exercises + assessments",
         "Track A DSA (10 lessons) + Track B Technical English (12+ weekly passages) + Bilingual Glossary (100+ terms)"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "affected_files": ["content/lessons/", "content/english/", "content/glossary/"],
       "evidence_references": [],
-      "attempts": 0,
+      "attempts": 1,
       "blockers": []
     },
     {

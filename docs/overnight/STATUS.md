@@ -1,10 +1,10 @@
 # AI FORGE V2 — CURRENT STATUS
 
-- **Last Updated**: 2026-11-28T02:53:00+07:00
-- **Active Milestone**: Milestone 2 — Build the Core Learning IDE & Verify Vertical Slice
-- **Git Branch / Commit**: `main` (committing M1 checkpoint)
-- **Active Tasks**: `M2-1-APP-SCAFFOLD` (`IN_PROGRESS`), `M2-2-CORE-ENGINES`, `M2-3-PYODIDE-RUNNER`, `M2-4-ROUTES-UI`
-- **Completed Verified Tasks**: `M0-INIT`, `M1-1-OLD-AUDIT`, `M1-2-UPSTREAM-CLONE`, `M1-3-IMPORT-PIPELINE`, `M1-4-SOURCES`, `M1-5-CAREER-MATRIX`, `M1-6-CURRICULUM-DESIGN`, `M1-7-EXIT-GATE`
+- **Last Updated**: 2026-11-28T03:40:00+07:00
+- **Active Milestone**: Milestone 3 — Content Factory & Complete Learning Experience
+- **Git Branch / Commit**: `main` (committing M2 checkpoint)
+- **Active Tasks**: `M3-1-BATCH-PYTHON-DATA`, `M3-2-BATCH-MATH-ML`, `M3-3-BATCH-DL-CV`, `M3-4-BATCH-ADVANCED` (`IN_PROGRESS` across 3 disjoint workers)
+- **Completed Verified Tasks**: `M0-INIT`, `M1-1`..`M1-7-EXIT-GATE`, `M2-1`..`M2-5-VERTICAL-SLICE`
 - **Blocked Tasks**: None
-- **Recent Test Results**: `node tests/m1/verify-m1.mjs --scope all` PASS (0 failures across M1-T1..M1-T8); `PROFESSOR_REVIEW_01.md` Final Verdict: `APPROVED`.
-- **Outstanding Professor Revision Requests**: None for M1 (3 forward advisories handed into M2/M3/M4).
+- **Recent Test Results**: `npm run test:unit` (19/19 PASS), `npm run test:e2e` (3/3 Playwright Chromium PASS), `npm run build` (17/17 routes), `USER_M2_CHECK.md` (7/7 flows PASS; 2 MEDIUM + 4 LOW UX items logged for M3).
+- **Outstanding Professor Revision Requests**: M1 `APPROVED`; M3 `PROFESSOR_REVIEW_02.md` queued after content batches & `.venv` code validation.

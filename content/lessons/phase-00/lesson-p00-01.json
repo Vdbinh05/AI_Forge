@@ -1,0 +1,67 @@
+{
+  "id": "lesson-p00-01",
+  "phaseId": "phase-00",
+  "moduleId": "mod-p00-onboarding",
+  "titleVi": "Định hướng IDE, Đánh giá đầu vào & Thiết lập Windows 11",
+  "titleEn": "IDE Onboarding, Diagnostic & Windows 11 Setup",
+  "estMinutes": 45,
+  "skillIds": ["skill-diagnostic-baseline"],
+  "prerequisites": [],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "VIETNAMESE_AUTHORED",
+  "learningObjectivesVi": [
+    "Hiểu rõ kiến trúc local-first của AI Forge V2: không cần đăng nhập, toàn bộ tiến độ lưu trong IndexedDB và sao lưu được bằng JSON.",
+    "Phân biệt rạch ròi bài chạy trực tiếp trên trình duyệt (Pyodide Web Worker) với bài chạy cục bộ trên Windows 11 Python 3.13.2 + RTX 4060 8GB VRAM.",
+    "Nắm kỷ luật học chống phụ thuộc AI: dự đoán kết quả bằng tay, đọc traceback và dùng thang gợi ý 6 cấp độ trước khi xem lời giải.",
+    "Hoàn thành bước chuẩn bị để làm bài Chẩn đoán đầu vào (assess-diag-00) trong ngân sách 420 phút/tuần."
+  ],
+  "whyItMattersVi": "Nhiều sinh viên CNTT biết logic C++ nhưng mất tự tin khi học AI vì hai lý do: quên cú pháp Python nên phụ thuộc hoàn toàn vào AI viết hộ, và bị quá tải bởi lộ trình hàng trăm giờ không khớp thời gian thực tế 7 giờ/tuần. Bài định hướng này thiết lập môi trường và thói quen học đúng ngay từ giờ đầu tiên.",
+  "careerRelevanceVi": "Cả FPT AI Engineer Intern, NVIDIA Research Intern và Qualcomm AI Research Residency đều đánh giá khả năng tự viết, tự debug và giải thích code Python/PyTorch trong phỏng vấn kỹ thuật trực tiếp (không có AI viết thay).",
+  "quickRecallVi": "Trong C++, mỗi chương trình đều bắt đầu từ `int main()` và phải biên dịch trước khi chạy. Trong Python, mã được thông dịch từng dòng từ trên xuống và các lỗi kiểu dữ liệu thường xuất hiện khi chương trình đang chạy (runtime).",
+  "everydayAnalogyVi": "Hãy coi AI Forge V2 như một phòng tập thể lực cá nhân (local-first): bạn tự nâng tạ từng hiệp nhỏ 35–45 phút mỗi bài, có cân đo chính xác (Mastery Engine) và đồng hồ bấm giờ 420 phút/tuần để không tập quá sức hay nhảy cóc phần nền tảng.",
+  "technicalDefinitionVi": "**Local-first Learning IDE** là môi trường học tập chạy cục bộ trong trình duyệt, kết hợp **IndexedDB** (lưu dữ liệu cá nhân bền vững không cần server), **Pyodide Web Worker** (thực thi Python cô lập qua WebAssembly), và lộ trình **DAG (Directed Acyclic Graph)** ràng buộc điều kiện tiên quyết theo tuần.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bạn sẽ học như thế nào trên AI Forge V2?\n\n1. **Lộ trình 12 tuần cốt lõi (`<= 420 phút/tuần`)**: Tập trung dứt điểm **Phase 1 Phục hồi Python -> Phase 2 Kỹ thuật & Dữ liệu -> Phase 3 Toán AI -> Phase 4 ML cổ điển -> Phase 5 PyTorch -> Phase 6 Thị giác máy tính & Portfolio Project 1**.\n2. **Phần mở rộng hướng nghiệp (Tuần 13–22)**: Visual Search (FAISS/Milvus/CLIP), Grounded RAG, Transformers/VLMs, Segmentation & NVIDIA TAO, và Nghiên cứu đại học — không ép nhồi nhét vào 84 giờ đầu.\n\n### 2. Ranh giới phần cứng trên Windows 11 (i9 / RTX 4060 8GB / 16GB RAM)\n\n| Nhãn thực thi | Chạy ở đâu? | Dùng cho bài nào? |\n|---|---|---|\n| `PYODIDE_BROWSER` | Ngay trong trình duyệt (Web Worker) | Phục hồi Python, DSA, Toán NumPy, bài tập `sqlite3` |\n| `LOCAL_PYTHON_CPU` | PowerShell Windows 11 + `.venv` Python 3.13.2 | Pandas, Matplotlib, scikit-learn, `faiss-cpu`, FastAPI |\n| `LOCAL_RTX4060_GPU` | `.venv` + PyTorch CUDA (8GB VRAM, AMP `fp16`) | Huấn luyện MLP/CNN, Transfer Learning, CLIP, LoRA |\n| `LOCAL_WSL2_DOCKER` | Docker Desktop / WSL2 Ubuntu + GPU Toolkit | Milvus standalone, Docker service, NVIDIA TAO Toolkit |\n\n### 3. Quy tắc chống phụ thuộc AI (3 bước vàng)\n\n- **Đọc trước khi chạy**: Với bài dự đoán output, hãy tự viết kết quả ra nháp trước khi bấm Run.\n- **Dùng thang gợi ý 6 cấp độ từ từ**: Chỉ mở L1–L5 khi bí thật sự; L6 (lời giải mẫu) được ghi nhận là đã xem đáp án và chưa tính Mastery độc lập.\n- **Sao lưu định kỳ**: Dùng nút Xuất JSON ở trang Cài đặt (`/settings`) để lưu toàn bộ tiến độ ra file an toàn.",
+  "workedExampleMarkdownVi": "Ví dụ so sánh lệnh PowerShell Windows 11 (dùng dấu `;` thay vì `&&` để tương thích PowerShell 5.1 và 7+):\n\n```powershell\npython --version; python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1\n```\n\nKhi viết Python trên AI Forge V2, bạn có thể kiểm tra ngay phiên bản và phép tính đầu tiên trong khung chạy code bên phải.",
+  "runnableCodeExample": {
+    "titleVi": "Kiểm tra nhanh môi trường Python trong trình duyệt (Pyodide)",
+    "language": "python",
+    "code": "import sys\n\nweekly_budget_minutes = 7 * 60\nweeks_core = 12\ntotal_core_hours = (weekly_budget_minutes * weeks_core) // 60\n\nprint(f\"Python runtime: {sys.version.split()[0]}\")\nprint(f\"Ngân sách mỗi tuần: {weekly_budget_minutes} phút\")\nprint(f\"Tổng quỹ thời gian 12 tuần cốt lõi: {total_core_hours} giờ\")",
+    "lineExplanationsVi": [
+      "Dòng 1: Nạp module chuẩn `sys` để kiểm tra phiên bản trình thông dịch Python.",
+      "Dòng 3–5: Tính ngân sách 420 phút/tuần và tổng 84 giờ cho 12 tuần bằng phép chia nguyên `//` (giống `/` giữa hai `int` trong C++).",
+      "Dòng 7–9: In thông tin bằng `f-string` thay cho chuỗi `std::cout << ...` trong C++."
+    ],
+    "expectedOutput": "Python runtime: 3.13.\nNgân sách mỗi tuần: 420 phút\nTổng quỹ thời gian 12 tuần cốt lõi: 84 giờ"
+  },
+  "commonMisconceptionsVi": [
+    "Hiểu nhầm rằng cứ xem hết bài đọc là hệ thống sẽ chấm đạt Mastery — thực tế Mastery chỉ tăng khi vượt qua bài tập/kiểm tra độc lập.",
+    "Nghĩ rằng chạy Pyodide trên trình duyệt là chạy PyTorch CUDA thật trên RTX 4060 — thực tế Pyodide chạy trong sandbox trình duyệt cho Python thuần và NumPy."
+  ],
+  "commonErrorsVi": [
+    "Dùng lệnh `source .venv/bin/activate` của Linux/macOS trên PowerShell Windows 11 (đúng phải là `.\\.venv\\Scripts\\Activate.ps1`).",
+    "Cố cài gói toàn cục bằng `pip install` ngoài `.venv` làm xung đột thư viện giữa các dự án."
+  ],
+  "debuggingInstructionsVi": "Nếu code trong trình duyệt bị treo do vòng lặp vô hạn (`while True`), hãy bấm nút **Dừng (Stop)** để ngắt Web Worker và khởi tạo lại sạch sẽ, sau đó kiểm tra điều kiện dừng vòng lặp.",
+  "guidedPracticeExerciseId": "ex-p00-01-hello-budget",
+  "independentPracticeExerciseIds": ["ex-p00-01-predict-budget"],
+  "quizChecks": [
+    {
+      "id": "qc-p00-01-1",
+      "questionVi": "Trên AI Forge V2, điều kiện nào mới giúp một kỹ năng/bài học đạt trạng thái `MASTERED`?",
+      "optionsVi": [
+        "Cuộn xuống cuối trang bài học và bấm Đã đọc",
+        "Mở lời giải mẫu (L6) và copy chạy lại cho ra kết quả",
+        "Đạt bài đánh giá Exam Mode (>= 80%) và giải độc lập bài tập code không mở lời giải L6",
+        "Học đủ 420 phút trong một ngày"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Hệ thống chống gian lận Mastery yêu cầu vượt qua cổng đánh giá Exam Mode (tắt gợi ý) và tự giải bài tập độc lập không dùng lời giải L6."
+    }
+  ],
+  "masteryGateRuleVi": "Đọc hiểu định hướng, chạy thử thành công script đầu tiên và hoàn thành bài Chẩn đoán đầu vào `assess-diag-00`.",
+  "vocabularyKeys": ["term-pyodide", "term-venv", "term-f-string"],
+  "sourceIds": ["src-py-official-tutorial", "src-tool-mit-missing"],
+  "recommendedReviewActivityVi": "Mở `/onboarding` và hoàn thành bài Chẩn đoán đầu vào (`assess-diag-00`) trong 30 phút bằng kiến thức tự nhớ, tuyệt đối không hỏi AI bên ngoài.",
+  "diagramMermaidOrSvgNote": "Sơ đồ 3 chế độ thực thi: Browser Pyodide (Python/NumPy/SQLite) -> Local Python CPU (.venv/scikit-learn/faiss-cpu) -> Local RTX 4060 8GB (PyTorch CUDA) / WSL2 Docker (TAO)."
+}

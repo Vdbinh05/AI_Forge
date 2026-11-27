@@ -1,0 +1,68 @@
+{
+  "id": "lesson-p01-01",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-syntax-control",
+  "titleVi": "Biến, kiểu động & tham chiếu đối tượng (C++ vs Python)",
+  "titleEn": "Variables, Dynamic Typing & Object References",
+  "estMinutes": 40,
+  "skillIds": ["skill-py-syntax"],
+  "prerequisites": ["assess-diag-00"],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "VIETNAMESE_AUTHORED",
+  "learningObjectivesVi": [
+    "Phân biệt rạch ròi mô hình biến lưu giá trị của C++ (`int x = 10;`) với mô hình nhãn tham chiếu đối tượng (`x = 10`) của Python.",
+    "Giải thích chính xác sự khác nhau giữa tính bất biến (`int`, `str`, `tuple`) và khả biến (`list`, `dict`) khi thực hiện phép gán `b = a`.",
+    "Phân biệt toán tử so sánh giá trị `==` với toán tử kiểm tra đồng nhất đối tượng `is` (đặc biệt khi kiểm tra `None`).",
+    "Tự dự đoán output của đoạn code có gán tham chiếu và chỉnh sửa tại chỗ mà không cần chạy thử."
+  ],
+  "whyItMattersVi": "90% lỗi khó hiểu của lập trình viên C++ khi quay lại Python đến từ việc tưởng `b = a` sẽ sao chép dữ liệu như `std::vector<int> b = a;`. Trong AI/PyTorch, hiểu sai tham chiếu khiến trọng số hoặc batch dữ liệu bị ghi đè ngoài ý muốn mà không báo lỗi cú pháp.",
+  "careerRelevanceVi": "Phỏng vấn kỹ thuật Python tại FPT AI và NVIDIA thường kiểm tra trực tiếp câu hỏi về `is` vs `==`, tham chiếu đối tượng và lỗi aliasing trên `list`/`dict`.",
+  "quickRecallVi": "Ở C++, khai báo `int a = 5; int b = a; b = 9;` giữ nguyên `a == 5` vì `a` và `b` là hai ô nhớ riêng biệt trên stack.",
+  "everydayAnalogyVi": "Trong C++, biến giống như một chiếc hộp dán nhãn cố định chứa giá trị bên trong. Trong Python, đối tượng là món hàng nằm trong kho (heap), còn tên biến chỉ là tờ giấy nhớ (sticky note) dán lên món hàng đó — dán hai tờ giấy `a` và `b` lên cùng một chiếc giỏ hàng (`list`) thì thêm đồ qua `b` cũng làm `a` thấy món đồ mới.",
+  "technicalDefinitionVi": "**Name Binding & Object Reference**: Trong Python, mọi giá trị đều là một **Object** mang sẵn kiểu (`type`) và mã định danh (`id`). Phép gán `x = expr` không sao chép dữ liệu vào biến, mà gắn tên `x` vào tham chiếu của đối tượng kết quả; Python có kiểu động (**Dynamic Typing**) nhưng kiểm kiểu chặt (**Strong Typing**).",
+  "stepByStepExplanationMarkdownVi": "### 1. So sánh trực diện C++ vs Python\n\n| Khía cạnh | C++ | Python 3.13 |\n|---|---|---|\n| Khai báo biến | `int count = 3;` (khóa kiểu lúc biên dịch) | `count = 3` (kiểu gắn với object `3` lúc chạy) |\n| Ép kiểu ngầm chuỗi + số | Lỗi biên dịch hoặc ép ASCII | `\"3\" + 1` -> **`TypeError`** (Strong Typing) |\n| Phép gán `b = a` với mảng | `vector<int> b = a;` -> sao chép sâu | `b = a` -> **cùng trỏ một `list`** (Aliasing) |\n| Con trỏ rỗng | `nullptr` | `None` (kiểm tra chuẩn bằng `if x is None:`) |\n\n### 2. Hai trường hợp dễ gây nhầm lẫn nhất\n\n- **Trường hợp A — Đối tượng bất biến (`int`, `str`, `tuple`)**: Khi viết `x = 10; y = x; y = y + 1`, biểu thức `y + 1` tạo ra một đối tượng `int(11)` mới và dán nhãn `y` sang `11`, nên `x` vẫn là `10`.\n- **Trường hợp B — Đối tượng khả biến (`list`, `dict`, `set`)**: Khi viết `a = [1, 2]; b = a; b.append(3)`, phương thức `.append(3)` sửa trực tiếp đối tượng `[1, 2]` tại chỗ, nên cả `a` và `b` đều trở thành `[1, 2, 3]`, và `a is b` trả về `True`.\n\n### 3. Quy tắc kiểm tra `==` vs `is`\n\n- Dùng `==` để so sánh **nội dung/giá trị** (ví dụ `score == 100`, `arr1 == arr2`).\n- Chỉ dùng `is` (hoặc `is not`) để kiểm tra **cùng một đối tượng trong bộ nhớ** hoặc kiểm tra `None` (`if model is None:`).\n\n### 4. Ký hiệu độ phức tạp tham chiếu\n\nPhép gán `b = a` chỉ sao chép con trỏ tham chiếu nên tốn $O(1)$ thời gian và bộ nhớ, trong khi `b = a.copy()` tốn $O(n)$ cho danh sách độ dài $n$.",
+  "workedExampleMarkdownVi": "Hãy theo dõi từng dòng biến đổi bộ nhớ:\n\n1. `weights = [0.1, 0.2]` -> tạo object list `L1 = [0.1, 0.2]`, gán nhãn `weights -> L1`.\n2. `backup = weights` -> gán nhãn `backup -> L1` (không tạo list mới!).\n3. `backup[0] = 9.9` -> sửa phần tử 0 của `L1` thành `9.9`.\n4. Kết quả: `weights` bây giờ là `[9.9, 0.2]`, `weights is backup` là `True`.\n5. Muốn tách bản sao độc lập cấp 1: dùng `safe_copy = weights.copy()`, khi đó `safe_copy == weights` là `True` nhưng `safe_copy is weights` là `False`.",
+  "runnableCodeExample": {
+    "titleVi": "Thử nghiệm Dynamic Typing, Aliasing và toán tử `is` vs `==`",
+    "language": "python",
+    "code": "# 1. Đối tượng bất biến (int): gán lại không ảnh hưởng bản gốc\nx = 10\ny = x\ny = y + 5\nprint(\"Bất biến ->\", x, y)\n\n# 2. Đối tượng khả biến (list): b = a tạo alias dùng chung object\na = [10, 20]\nb = a\nb.append(30)\nprint(\"Aliasing -> a:\", a, \"| b:\", b, \"| a is b:\", a is b)\n\n# 3. Tạo bản sao riêng bằng .copy()\nc = a.copy()\nprint(\"Copy -> a == c:\", a == c, \"| a is c:\", a is c)\n\n# 4. Kiểm tra None đúng chuẩn Python\ntoken = None\nprint(\"token is None ->\", token is None)",
+    "lineExplanationsVi": [
+      "Dòng 2–5: `y = y + 5` tạo số nguyên `15` mới; `x` vẫn trỏ tới `10`.",
+      "Dòng 8–11: `b = a` chỉ sao chép tham chiếu; `.append(30)` thay đổi object chung nên `a is b` là `True`.",
+      "Dòng 14–15: `a.copy()` tạo một list mới có giá trị giống hệt `a`, vì vậy `a == c` là `True` nhưng `a is c` là `False`.",
+      "Dòng 18–19: Luôn viết `token is None` thay cho `token == None`."
+    ],
+    "expectedOutput": "Bất biến -> 10 15\nAliasing -> a: [10, 20, 30] | b: [10, 20, 30] | a is b: True\nCopy -> a == c: True | a is c: False\ntoken is None -> True"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng rằng `b = a` luôn tạo một bản sao riêng như kiểu giá trị C++.",
+    "Dùng `x is 1000` để so sánh hai số nguyên — dễ sai do cơ chế interning số nhỏ (`-5..256`) của CPython; phải dùng `==` khi so sánh giá trị."
+  ],
+  "commonErrorsVi": [
+    "`TypeError: can only concatenate str (not \"int\") to str` khi viết `\"Tuần \" + 1` thay vì `f\"Tuần {1}\"` hoặc `\"Tuần \" + str(1)`.",
+    "Sửa nhầm dữ liệu huấn luyện gốc vì quên `.copy()` trước khi chuẩn hóa hoặc thêm phần tử."
+  ],
+  "debuggingInstructionsVi": "Khi nghi ngờ hai biến vô tình dùng chung một vùng nhớ, hãy in `print(id(a), id(b), a is b)` ngay trước chỗ biến đổi dữ liệu. Nếu `a is b` là `True`, bạn đang gặp lỗi aliasing.",
+  "guidedPracticeExerciseId": "ex-p01-01-predict-alias",
+  "independentPracticeExerciseIds": ["ex-p01-01-debug-alias", "ex-p01-01-clone-and-tag"],
+  "quizChecks": [
+    {
+      "id": "qc-p01-01-1",
+      "questionVi": "Đoạn code `a = [1, 2]; b = a; c = a.copy(); b.append(3)` cho kết quả `a == c` và `a is b` lần lượt là gì?",
+      "optionsVi": [
+        "`False` và `True`",
+        "`True` và `False`",
+        "`False` và `False`",
+        "`True` và `True`"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "`b.append(3)` làm `a` thành `[1, 2, 3]` còn `c` vẫn là `[1, 2]` nên `a == c` là `False`; `b` trỏ cùng object với `a` nên `a is b` là `True`."
+    }
+  ],
+  "masteryGateRuleVi": "Vượt qua bài tập dự đoán output (`ex-p01-01-predict-alias`) và tự sửa/viết bài code độc lập (`ex-p01-01-clone-and-tag`) đạt 100% test.",
+  "vocabularyKeys": ["term-object-reference", "term-dynamic-typing", "term-aliasing", "term-mutability", "term-identity-vs-equality"],
+  "sourceIds": ["src-py-official-tutorial", "src-py-exercism"],
+  "recommendedReviewActivityVi": "Tự viết 3 dòng giải thích bằng tiếng Việt sự khác nhau giữa `a = b` ở `int` và ở `list` rồi kiểm tra lại trong thẻ Ghi chú.",
+  "diagramMermaidOrSvgNote": "Biến C++ (ô nhớ tách biệt trên stack) vs Biến Python (nhãn tên trỏ cùng Object trên heap)."
+}

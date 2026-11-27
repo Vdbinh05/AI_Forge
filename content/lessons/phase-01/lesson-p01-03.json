@@ -1,0 +1,66 @@
+{
+  "id": "lesson-p01-03",
+  "phaseId": "phase-01",
+  "moduleId": "mod-p01-syntax-control",
+  "titleVi": "Toán tử, is vs == & Điều kiện rẽ nhánh",
+  "titleEn": "Operators, Identity vs Equality & Conditions",
+  "estMinutes": 35,
+  "skillIds": ["skill-py-syntax"],
+  "prerequisites": ["lesson-p01-02"],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "VIETNAMESE_AUTHORED",
+  "learningObjectivesVi": [
+    "Chuyển đổi trơn tru toán tử logic từ C++ (`&&`, `||`, `!`) sang Python (`and`, `or`, `not`) và viết được so sánh nối chuỗi (`0 <= x <= 1`).",
+    "Áp dụng đúng quy tắc Truthiness của Python để kiểm tra container rỗng (`if not errors:`) sạch và an toàn.",
+    "Sử dụng `if / elif / else` đúng thụt lề 4 dấu cách và tránh bẫy so sánh `float` trực tiếp bằng `==`."
+  ],
+  "whyItMattersVi": "Lỗi gõ nhầm `&&` thay vì `and`, quên dấu `:` sau `if`, hoặc kiểm tra `if val == True:` thay vì `if val:` là lỗi phổ biến nhất trong tuần đầu sinh viên C++ chuyển sang Python. Ngoài ra, trong ML/DL, kiểm tra `loss == 0.0` dễ sai do sai số dấu phẩy động IEEE-754.",
+  "careerRelevanceVi": "Viết điều kiện kiểm soát ngưỡng (thresholding), early stopping, và xử lý trường hợp biên (`None`, mảng rỗng) là thao tác lặp lại hằng ngày trong mã nguồn ML/CV.",
+  "quickRecallVi": "C++ dùng `{ ... }`, `&&`, `||`, `!` và `else if`. Python dùng `:` + thụt lề 4 spaces, `and`, `or`, `not` và `elif`.",
+  "everydayAnalogyVi": "Toán tử `and` và `or` trong Python hoạt động như cầu dao đoản mạch (short-circuit): nếu vế trái đã quyết định kết quả (`False and ...` hoặc `True or ...`), vế phải không hề được thực thi — rất hữu ích khi viết `if items is not None and len(items) > 0:`.",
+  "technicalDefinitionVi": "**Short-circuit Boolean Evaluation & Chained Comparisons**: Python hỗ trợ so sánh liên tiếp $a < x < b$ tương đương $(a < x) \\text{ and } (x < b)$ nhưng chỉ tính $x$ một lần. Ngoài ra `and`/`or` trả về chính toán hạng quyết định kết quả (không chỉ `bool`), và với số thực nên dùng `math.isclose(a, b, rel_tol=1e-9)`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng ánh xạ toán tử C++ -> Python\n\n| Ý nghĩa | C++ | Python 3.13 |\n|---|---|---|\n| Logic VÀ / HOẶC / PHỦ ĐỊNH | `&&`, `\\|\\|`, `!` | `and`, `or`, `not` |\n| Rẽ nhánh nối tiếp | `else if (...) { ... }` | `elif ...:` |\n| Kiểm tra khoảng | `x >= 0 && x <= 1` | `0 <= x <= 1` |\n| Toán tử 3 ngôi | `cond ? a : b` | `a if cond else b` |\n| So sánh địa chỉ / `None` | `ptr == nullptr` | `obj is None` |\n\n### 2. Giá trị Falsy cần nhớ\n\nCác giá trị sau bị coi là `False` trong `if`: `False`, `None`, `0`, `0.0`, `\"\"`, `[]`, `()`, `{}`, `set()`.\n\n**Cẩn thận bẫy `0` vs `None`!** Nếu hàm nhận `learning_rate` có thể bằng `0.0` hoặc `None`, **đừng** viết `if not lr:` (sẽ coi `0.0` như bị thiếu!). Hãy viết rõ `if lr is None:`.\n\n### 3. So sánh số thực an toàn\n\nDo biểu diễn nhị phân IEEE-754, `0.1 + 0.2 == 0.3` cho `False` (`0.30000000000000004`). Khi kiểm tra hội tụ loss hay xác suất $\\sum p_i \\approx 1$, luôn dùng `abs(a - b) < 1e-9` hoặc `math.isclose(a, b)`.",
+  "workedExampleMarkdownVi": "Xét hàm phân loại mức độ tự tin dự đoán `score` (từ `0.0` đến `1.0`):\n\n```python\ndef classify_confidence(score):\n    if score is None:\n        return \"MISSING\"\n    if not (0.0 <= score <= 1.0):\n        return \"INVALID\"\n    if score >= 0.8:\n        return \"HIGH\"\n    elif score >= 0.5:\n        return \"MEDIUM\"\n    return \"LOW\"\n```",
+  "runnableCodeExample": {
+    "titleVi": "So sánh chuỗi, Short-circuit an toàn và math.isclose",
+    "language": "python",
+    "code": "import math\n\nprob_sum = 0.1 + 0.2 + 0.7\nprint(\"So sánh == trực tiếp:\", (0.1 + 0.2) == 0.3)\nprint(\"Dùng math.isclose:\", math.isclose(prob_sum, 1.0))\n\nscores = []\nif scores is not None and len(scores) == 0:\n    print(\"Danh sách điểm đang rỗng (an toàn short-circuit)\")\n\nx = 0.75\nlabel = \"PASS\" if 0.5 <= x <= 1.0 else \"RETRY\"\nprint(\"Xếp loại:\", label)",
+    "lineExplanationsVi": [
+      "Dòng 3–5: Minh họa sai số dấu phẩy động `0.1 + 0.2 != 0.3` và cách dùng `math.isclose`.",
+      "Dòng 7–8: Kiểm tra `scores is not None` trước khi gọi `len(scores)` nhờ short-circuit.",
+      "Dòng 11–12: Dùng so sánh chuỗi `0.5 <= x <= 1.0` và biểu thức điều kiện 1 dòng."
+    ],
+    "expectedOutput": "So sánh == trực tiếp: False\nDùng math.isclose: True\nDanh sách điểm đang rỗng (an toàn short-circuit)\nXếp loại: PASS"
+  },
+  "commonMisconceptionsVi": [
+    "Dùng `&&` hoặc `||` khiến Python báo ngay `SyntaxError`.",
+    "Dùng `if not threshold:` khi `threshold = 0` là giá trị hợp lệ (nhầm lẫn giữa `0` và `None`)."
+  ],
+  "commonErrorsVi": [
+    "`IndentationError: expected an indented block` khi quên thụt lề 4 dấu cách sau `if:` hoặc `elif:`.",
+    "`SyntaxError: invalid syntax` khi viết `=` (gán) bên trong điều kiện `if x = 5:` thay vì `==`."
+  ],
+  "debuggingInstructionsVi": "Khi nhánh `if/elif` chạy sai kỳ vọng, hãy in giá trị thực tế và `type()` của điều kiện ngay trước `if`, đồng thời kiểm tra ranh giới `None` vs `0` và sai số `float`.",
+  "guidedPracticeExerciseId": "ex-p01-03-debug-conditions",
+  "independentPracticeExerciseIds": ["ex-p01-03-coldstart-grade"],
+  "quizChecks": [
+    {
+      "id": "qc-p01-03-1",
+      "questionVi": "Vì sao không nên viết `if not patience:` để kiểm tra xem tham số `patience` có bị bỏ trống (`None`) hay không?",
+      "optionsVi": [
+        "Vì Python không cho dùng `not` với số nguyên",
+        "Vì nếu người dùng truyền `patience = 0` (hợp lệ), `not 0` cũng cho `True` và bị hiểu nhầm là `None`",
+        "Vì `not` chậm hơn `is None` rất nhiều",
+        "Vì `None` là `True` trong Python"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Số `0` là falsy trong Python, nên `if not patience:` không phân biệt được `patience == 0` với `patience is None`."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa đúng bug điều kiện ở `ex-p01-03-debug-conditions` và hoàn thành hàm phân loại độc lập `ex-p01-03-coldstart-grade`.",
+  "vocabularyKeys": ["term-identity-vs-equality", "term-truthiness", "term-traceback"],
+  "sourceIds": ["src-py-official-tutorial", "src-py-exercism"],
+  "recommendedReviewActivityVi": "Hoàn thành bài đánh giá cổng Mastery Phase 1 (`assess-p01-mastery`) phần cú pháp & rẽ nhánh ở `/assessments/assess-p01-mastery`.",
+  "diagramMermaidOrSvgNote": "Cây quyết định rẽ nhánh: check None -> check khoảng hợp lệ -> check ngưỡng."
+}
