@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "importer": "scripts/import-content/import-upstream.mjs",
+  "sourceRepo": "https://github.com/rohitg00/ai-engineering-from-scratch",
+  "sourceCommit": "f5c9b4ac005ef93cc2200b565387f658660859e9",
+  "license": "MIT",
+  "importDate": "2026-11-27T14:19:37.000Z",
+  "translationStatusDefault": "ORIGINAL_ENGLISH",
+  "reviewStatusDefault": "UNREVIEWED_IMPORT",
+  "totals": {
+    "phases": 20,
+    "lessons": 542,
+    "pythonFiles": 717,
+    "quizQuestions": 2362,
+    "exercises": 2175,
+    "assets": 298,
+    "estimatedMinutes": 72600
+  },
+  "phases": [
+    {
+      "phaseId": "phase-00",
+      "phaseNumber": 0,
+      "phaseSlug": "00-setup-and-tooling",
+      "phaseTitle": "Setup & Tooling",
+      "chunkFile": "content/imported/phases/phase-00.json",
+      "lessonCount": 13,
+      "estMinutes": 580
+    },
+    {
+      "phaseId": "phase-01",
+      "phaseNumber": 1,
+      "phaseSlug": "01-math-foundations",
+      "phaseTitle": "Math Foundations",
+      "chunkFile": "content/imported/phases/phase-01.json",
+      "lessonCount": 22,
+      "estMinutes": 1905
+    },
+    {
+      "phaseId": "phase-02",
+      "phaseNumber": 2,
+      "phaseSlug": "02-ml-fundamentals",
+      "phaseTitle": "ML Fundamentals",
+      "chunkFile": "content/imported/phases/phase-02.json",
+      "lessonCount": 21,
+      "estMinutes": 1895
+    },
+    {
+      "phaseId": "phase-03",
+      "phaseNumber": 3,
+      "phaseSlug": "03-deep-learning-core",
+      "phaseTitle": "Deep Learning Core",
+      "chunkFile": "content/imported/phases/phase-03.json",
+      "lessonCount": 13,
+      "estMinutes": 1125
+    },
+    {
+      "phaseId": "phase-04",
+      "phaseNumber": 4,
+      "phaseSlug": "04-computer-vision",
+      "phaseTitle": "Computer Vision",
+      "chunkFile": "content/imported/phases/phase-04.json",
+      "lessonCount": 28,
+      "estMinutes": 1875
+    },
+    {
+      "phaseId": "phase-05",
+      "phaseNumber": 5,
+      "phaseSlug": "05-nlp-foundations-to-advanced",
+      "phaseTitle": "NLP — Foundations to Advanced",
+      "chunkFile": "content/imported/phases/phase-05.json",
+      "lessonCount": 29,
+      "estMinutes": 1830
+    },
+    {
+      "phaseId": "phase-06",
+      "phaseNumber": 6,
+      "phaseSlug": "06-speech-and-audio",
+      "phaseTitle": "Speech & Audio",
+      "chunkFile": "content/imported/phases/phase-06.json",
+      "lessonCount": 17,
+      "estMinutes": 1110
+    },
+    {
+      "phaseId": "phase-07",
+      "phaseNumber": 7,
+      "phaseSlug": "07-transformers-deep-dive",
+      "phaseTitle": "Transformers Deep Dive",
+      "chunkFile": "content/imported/phases/phase-07.json",
+      "lessonCount": 16,
+      "estMinutes": 990
+    },
+    {
+      "phaseId": "phase-08",
+      "phaseNumber": 8,
+      "phaseSlug": "08-generative-ai",
+      "phaseTitle": "Generative AI",
+      "chunkFile": "content/imported/phases/phase-08.json",
+      "lessonCount": 15,
+      "estMinutes": 930
+    },
+    {
+      "phaseId": "phase-09",
+      "phaseNumber": 9,
+      "phaseSlug": "09-reinforcement-learning",
+      "phaseTitle": "Reinforcement Learning",
+      "chunkFile": "content/imported/phases/phase-09.json",
+      "lessonCount": 12,
+      "estMinutes": 825
+    },
+    {
+      "phaseId": "phase-10",
+      "phaseNumber": 10,
+      "phaseSlug": "10-llms-from-scratch",
+      "phaseTitle": "LLMs from Scratch",
+      "chunkFile": "content/imported/phases/phase-10.json",
+      "lessonCount": 24,
+      "estMinutes": 1975
+    },
+    {
+      "phaseId": "phase-11",
+      "phaseNumber": 11,
+      "phaseSlug": "11-llm-engineering",
+      "phaseTitle": "LLM Engineering",
+      "chunkFile": "content/imported/phases/phase-11.json",
+      "lessonCount": 17,
+      "estMinutes": 1230
+    },
+    {
+      "phaseId": "phase-12",
+      "phaseNumber": 12,
+      "phaseSlug": "12-multimodal-ai",
+      "phaseTitle": "Multimodal AI",
+      "chunkFile": "content/imported/phases/phase-12.json",
+      "lessonCount": 25,
+      "estMinutes": 4020
+    },
+    {
+      "phaseId": "phase-13",
+      "phaseNumber": 13,
+      "phaseSlug": "13-tools-and-protocols",
+      "phaseTitle": "Tools & Protocols",
+      "chunkFile": "content/imported/phases/phase-13.json",
+      "lessonCount": 45,
+      "estMinutes": 4540
+    },
+    {
+      "phaseId": "phase-14",
+      "phaseNumber": 14,
+      "phaseSlug": "14-agent-engineering",
+      "phaseTitle": "Agent Engineering",
+      "chunkFile": "content/imported/phases/phase-14.json",
+      "lessonCount": 54,
+      "estMinutes": 3400
+    },
+    {
+      "phaseId": "phase-15",
+      "phaseNumber": 15,
+      "phaseSlug": "15-autonomous-systems",
+      "phaseTitle": "Autonomous Systems",
+      "chunkFile": "content/imported/phases/phase-15.json",
+      "lessonCount": 22,
+      "estMinutes": 1200
+    },
+    {
+      "phaseId": "phase-16",
+      "phaseNumber": 16,
+      "phaseSlug": "16-multi-agent-and-swarms",
+      "phaseTitle": "Multi-Agent & Swarms",
+      "chunkFile": "content/imported/phases/phase-16.json",
+      "lessonCount": 25,
+      "estMinutes": 1830
+    },
+    {
+      "phaseId": "phase-17",
+      "phaseNumber": 17,
+      "phaseSlug": "17-infrastructure-and-production",
+      "phaseTitle": "Infrastructure & Production",
+      "chunkFile": "content/imported/phases/phase-17.json",
+      "lessonCount": 29,
+      "estMinutes": 1845
+    },
+    {
+      "phaseId": "phase-18",
+      "phaseNumber": 18,
+      "phaseSlug": "18-ethics-safety-alignment",
+      "phaseTitle": "Ethics, Safety & Alignment",
+      "chunkFile": "content/imported/phases/phase-18.json",
+      "lessonCount": 30,
+      "estMinutes": 1875
+    },
+    {
+      "phaseId": "phase-19",
+      "phaseNumber": 19,
+      "phaseSlug": "19-capstone-projects",
+      "phaseTitle": "Capstone Projects",
+      "chunkFile": "content/imported/phases/phase-19.json",
+      "lessonCount": 85,
+      "estMinutes": 37620
+    }
+  ],
+  "sampleLessonIds": [
+    "aifs-p00-01-dev-environment",
+    "aifs-p00-02-git-and-collaboration",
+    "aifs-p00-03-gpu-setup-and-cloud",
+    "aifs-p00-04-apis-and-keys",
+    "aifs-p00-05-jupyter-notebooks"
+  ],
+  "outputFiles": 22,
+  "outputSha256": {
+    "content/imported/index.json": "a22e3a5660f8f8daba4f01e2435fb87962631a93cba4a8af1ad18bebe26e812a",
+    "content/imported/manifest.json": "8fa7c7c5493a1c657b8803e97b130f6215c471c3a631a84004d4f88a97da8c51",
+    "content/imported/phases/phase-00.json": "fab0207900bc632fb56d2b742c0f95302ad013a4d53a1f51c8424bb0fbf13c44",
+    "content/imported/phases/phase-01.json": "f0a2b6d043f7d434123a4f76afd5b33a36c768a3d37ac9d2ea67205a3c59a9b2",
+    "content/imported/phases/phase-02.json": "1abf4f65bcacff491d8f3ed6b4f73ced0a5abb441b3c80297f5381e4c15f2b30",
+    "content/imported/phases/phase-03.json": "29bf556b628ae70704fb9ae873825efcf09526d5cede9ce1ca5b01558375243a",
+    "content/imported/phases/phase-04.json": "ab3669e6d862a7951998c2b1ccb13df8f6ebb308e07ad3f14c7c5656f67b34c0",
+    "content/imported/phases/phase-05.json": "a6ba26d99359248c2b0368d36fb8a42a855a831977a765493d9f561511c4d849",
+    "content/imported/phases/phase-06.json": "01c9b51b8b65ab4da01c737d27d3b5ccb8b75669ddbf4f4da238e78a8f9676b0",
+    "content/imported/phases/phase-07.json": "5ddfdfca30c255357dac763a6f7fd405b0553e40f876b17db0e7ab6883377eb1",
+    "content/imported/phases/phase-08.json": "b1dccbeee21f03e7fcd7f94729992f046a9071d92f6a713986ca91138115f0fd",
+    "content/imported/phases/phase-09.json": "d434e66e02e3eddd129e7e63b1331399ce43e27858f5655645b88d4c3f4c89f6",
+    "content/imported/phases/phase-10.json": "cc6ea7c4378ef2b8c9d3d922024985102ffb2ac61d83aa9ba23b69d698b10bf4",
+    "content/imported/phases/phase-11.json": "f30eb81546ff840b2b5ea54bf52fbb2aa7d063a8914bdcc437280a14e400d490",
+    "content/imported/phases/phase-12.json": "ab9fa6d5b45ded5fc00b34e1352f6f9fdfcfdb47d1b18737c34f9f654c0faaf1",
+    "content/imported/phases/phase-13.json": "b5c275c4743763d40dbafadb5938cc03d73cdc40f46361d140e51f5a135492c4",
+    "content/imported/phases/phase-14.json": "eef3e830962fb8a75f567e7b244b63bc4ee4ecee2bf62c27d54f3596282bfe13",
+    "content/imported/phases/phase-15.json": "fafae24639ded94e4e803e9095b6077b340d32eeba95257ab6531c964bd6b059",
+    "content/imported/phases/phase-16.json": "c676a2e3698ff510e147b5c8af8716259c8e90d37c72ba7b75d2f200c2f9b24c",
+    "content/imported/phases/phase-17.json": "d49ddcd67edfe6d6417f9773827642a57ea32f6a63282c45b0b5f513cb0a184c",
+    "content/imported/phases/phase-18.json": "e477022db647e3aeb20ab6d25dd45c6774d20451f379350c38e727d7ef198a2d",
+    "content/imported/phases/phase-19.json": "55bef37de50fb1d3cdd3768785daf6ee8b3ce8f5e2ea14331bee7a94be31d80b"
+  }
+}

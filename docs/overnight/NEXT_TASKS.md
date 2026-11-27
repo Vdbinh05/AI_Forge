@@ -1,7 +1,7 @@
 # NEXT FIVE ACTIONABLE TASKS
 
-1. **M1-1-OLD-AUDIT** (`BUILDER`): Audit `https://ai-engineering-from-scratch-plum.vercel.app/` and representative lessons across domains; produce `docs/research/OLD_PLATFORM_AUDIT.md`.
-2. **M1-2-UPSTREAM-CLONE** (`BUILDER`): Clone `rohitg00/ai-engineering-from-scratch` at commit `f5c9b4ac005ef93cc2200b565387f658660859e9` into `reference/upstream-aifs/` and produce `docs/research/SOURCE_LICENSE_REPORT.md`.
-3. **M1-4-SOURCES** (`BUILDER` or helper): Verify Section 1.4 official sources and produce `content/resources/SOURCE_CATALOG.json`.
-4. **M1-5-CAREER-MATRIX** (`LEADER` / `BUILDER`): Verify official FPT, NVIDIA, Qualcomm requirements and produce `content/career/CAREER_SKILL_MATRIX.json`.
-5. **M1-3-IMPORT-PIPELINE** (`BUILDER`): Implement deterministic idempotent `scripts/import-content/import-upstream.mjs` outputting `content/imported/` and `docs/research/IMPORT_SUMMARY.json`.
+1. **M2-1-APP-SCAFFOLD** (`BUILDER`): Read all 5 `.agents/skills/*/SKILL.md` + `modern-web-guidance` guides; scaffold Next.js TS Learning IDE + design tokens + light/dark mode + navigation shell.
+2. **M2-2-CORE-ENGINES** (`BUILDER`): Implement 24 Zod schemas, Dexie IndexedDB + migrations + JSON Export/Import, adaptive 420m/wk planner, 6-state mastery engine, 6-level hint ladder, and diagnostic scorer.
+3. **M2-3-PYODIDE-RUNNER** (`BUILDER`): Implement lazy Pyodide Web Worker Python playground (Run, Stop terminate+respawn, Reset, stdin, 5s timeout, 64KB cap, restricted namespace).
+4. **M2-4-ROUTES-UI** (`BUILDER`): Build all 14 Learning IDE routes, 3-pane lesson reader (Markdown+KaTeX, glossary, notes, bookmarks, search), lazy reference library, assessment engine, and vertical slice content.
+5. **M2-5-VERTICAL-SLICE** (`TESTER` + `USER`): Verify build, unit tests, and all 19 end-to-end vertical slice browser steps across reloads and JSON export/import.

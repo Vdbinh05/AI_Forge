@@ -1,0 +1,3186 @@
+{
+  "schemaVersion": 2,
+  "version": "1.1.0",
+  "executionRuntimes": [
+    "PYODIDE_BROWSER",
+    "LOCAL_PYTHON_CPU",
+    "LOCAL_RTX4060_GPU",
+    "LOCAL_WSL2_DOCKER"
+  ],
+  "learnerBudgetMinutesPerWeek": 420,
+  "corePathWeeks": 12,
+  "corePathMaxMinutes": 5040,
+  "layers": [
+    "Skill/Competency Layer",
+    "Module/Lesson/Practice Layer",
+    "Assessment/Project Mastery Layer"
+  ],
+  "phases": [
+    {
+      "id": "phase-00",
+      "number": 0,
+      "scope": "core-12w",
+      "titleVi": "Phase 0: Chẩn đoán đầu vào & Thiết lập",
+      "titleEn": "Phase 0: Diagnostic & Onboarding"
+    },
+    {
+      "id": "phase-01",
+      "number": 1,
+      "scope": "core-12w",
+      "titleVi": "Phase 1: Phục hồi Python từ nền C++",
+      "titleEn": "Phase 1: Python Recovery (C++ Bridge)"
+    },
+    {
+      "id": "phase-02",
+      "number": 2,
+      "scope": "core-12w",
+      "titleVi": "Phase 2: Nền tảng Kỹ thuật & Dữ liệu",
+      "titleEn": "Phase 2: Engineering & Data Foundations"
+    },
+    {
+      "id": "phase-03",
+      "number": 3,
+      "scope": "core-12w",
+      "titleVi": "Phase 3: Toán học cho AI",
+      "titleEn": "Phase 3: Mathematics for AI"
+    },
+    {
+      "id": "phase-04",
+      "number": 4,
+      "scope": "core-12w",
+      "titleVi": "Phase 4: Học máy cổ điển",
+      "titleEn": "Phase 4: Classical Machine Learning"
+    },
+    {
+      "id": "phase-05",
+      "number": 5,
+      "scope": "core-12w",
+      "titleVi": "Phase 5: Học sâu với PyTorch",
+      "titleEn": "Phase 5: Deep Learning with PyTorch"
+    },
+    {
+      "id": "phase-06",
+      "number": 6,
+      "scope": "core-12w",
+      "titleVi": "Phase 6: Thị giác máy tính cốt lõi",
+      "titleEn": "Phase 6: Computer Vision Core"
+    },
+    {
+      "id": "phase-07",
+      "number": 7,
+      "scope": "extension-post-w12",
+      "titleVi": "Phase 7: Embeddings & Truy xuất hình ảnh",
+      "titleEn": "Phase 7: Embeddings & Visual Retrieval"
+    },
+    {
+      "id": "phase-08",
+      "number": 8,
+      "scope": "extension-post-w12",
+      "titleVi": "Phase 8: RAG & Kỹ thuật AI ứng dụng",
+      "titleEn": "Phase 8: RAG & AI Engineering"
+    },
+    {
+      "id": "phase-09",
+      "number": 9,
+      "scope": "extension-post-w12",
+      "titleVi": "Phase 9: Transformers & AI Đa phương thức",
+      "titleEn": "Phase 9: Transformers & Multimodal AI"
+    },
+    {
+      "id": "phase-10",
+      "number": 10,
+      "scope": "extension-post-w12",
+      "titleVi": "Phase 10: Thị giác máy tính nâng cao & NVIDIA TAO",
+      "titleEn": "Phase 10: Advanced CV & NVIDIA TAO"
+    },
+    {
+      "id": "phase-11",
+      "number": 11,
+      "scope": "extension-post-w12",
+      "titleVi": "Phase 11: Phương pháp Nghiên cứu AI",
+      "titleEn": "Phase 11: AI Research Methods"
+    },
+    {
+      "id": "track-a",
+      "number": null,
+      "track": "Track A",
+      "scope": "parallel-track",
+      "titleVi": "Track A: Cấu trúc dữ liệu & Giải thuật (DSA)",
+      "titleEn": "Track A: Data Structures & Algorithms"
+    },
+    {
+      "id": "track-b",
+      "number": null,
+      "track": "Track B",
+      "scope": "parallel-track",
+      "titleVi": "Track B: Tiếng Anh kỹ thuật cho AI",
+      "titleEn": "Track B: Technical English for AI"
+    }
+  ],
+  "modules": [
+    {
+      "id": "mod-p00-onboarding",
+      "phaseId": "phase-00",
+      "titleVi": "Chẩn đoán & Định hướng",
+      "titleEn": "Diagnostic & Onboarding"
+    },
+    {
+      "id": "mod-p01-syntax-control",
+      "phaseId": "phase-01",
+      "titleVi": "Cú pháp lõi & Luồng điều khiển (C++ -> Python)",
+      "titleEn": "Core Syntax & Control Flow"
+    },
+    {
+      "id": "mod-p01-collections-funcs",
+      "phaseId": "phase-01",
+      "titleVi": "Cấu trúc dữ liệu, Hàm & File I/O",
+      "titleEn": "Collections, Functions & File I/O"
+    },
+    {
+      "id": "mod-p01-oop-debug",
+      "phaseId": "phase-01",
+      "titleVi": "OOP, Ngoại lệ, Gỡ lỗi & Kiểm thử",
+      "titleEn": "OOP, Exceptions, Debugging & Testing"
+    },
+    {
+      "id": "mod-p02-tooling-git",
+      "phaseId": "phase-02",
+      "titleVi": "PowerShell Windows 11, Git & .venv",
+      "titleEn": "Terminal, Git & Virtual Environments"
+    },
+    {
+      "id": "mod-p02-data-stack",
+      "phaseId": "phase-02",
+      "titleVi": "NumPy, Pandas, SQL & REST API",
+      "titleEn": "NumPy, Pandas, SQL & APIs"
+    },
+    {
+      "id": "mod-p03-linalg",
+      "phaseId": "phase-03",
+      "titleVi": "Đại số tuyến tính cho AI",
+      "titleEn": "Linear Algebra for AI"
+    },
+    {
+      "id": "mod-p03-prob-calc",
+      "phaseId": "phase-03",
+      "titleVi": "Xác suất, Giải tích Gradient & Hàm mất mát",
+      "titleEn": "Probability, Calculus & Loss Functions"
+    },
+    {
+      "id": "mod-p04-ml-hygiene-linear",
+      "phaseId": "phase-04",
+      "titleVi": "Chống rò rỉ dữ liệu & Mô hình tuyến tính",
+      "titleEn": "Leakage Hygiene & Linear/Clustering Models"
+    },
+    {
+      "id": "mod-p04-eval-ensembles",
+      "phaseId": "phase-04",
+      "titleVi": "Điều chuẩn, Thước đo ML & Ensembles",
+      "titleEn": "Regularization, Metrics & Ensembles"
+    },
+    {
+      "id": "mod-p05-dl-core",
+      "phaseId": "phase-05",
+      "titleVi": "PyTorch Tensors, MLP & Backpropagation",
+      "titleEn": "PyTorch Tensors, MLP & Backpropagation"
+    },
+    {
+      "id": "mod-p05-dl-ops",
+      "phaseId": "phase-05",
+      "titleVi": "DataLoader, Training Loop AMP & 8GB VRAM",
+      "titleEn": "DataLoader, Training Loops & 8GB VRAM Ops"
+    },
+    {
+      "id": "mod-p06-cv-conv",
+      "phaseId": "phase-06",
+      "titleVi": "Ảnh số, Tích chập 2D & CNN từ đầu",
+      "titleEn": "Digital Images, Convolutions & CNNs"
+    },
+    {
+      "id": "mod-p06-cv-transfer",
+      "phaseId": "phase-06",
+      "titleVi": "Transfer Learning, Đánh giá & Error Analysis CV",
+      "titleEn": "Transfer Learning & CV Error Analysis"
+    },
+    {
+      "id": "mod-p07-retrieval",
+      "phaseId": "phase-07",
+      "titleVi": "Vector Embeddings, ANN & FAISS",
+      "titleEn": "Embeddings, ANN & FAISS Indexing"
+    },
+    {
+      "id": "mod-p07-clip-eval",
+      "phaseId": "phase-07",
+      "titleVi": "Milvus, CLIP/OpenCLIP & Thước đo Truy xuất",
+      "titleEn": "Milvus, CLIP & Retrieval Evaluation"
+    },
+    {
+      "id": "mod-p08-rag-core",
+      "phaseId": "phase-08",
+      "titleVi": "Chunking, Hybrid Retrieval & Grounded RAG",
+      "titleEn": "Chunking, Hybrid Retrieval & Grounded RAG"
+    },
+    {
+      "id": "mod-p08-prod-security",
+      "phaseId": "phase-08",
+      "titleVi": "FastAPI, Docker & Bảo mật Hệ thống AI",
+      "titleEn": "FastAPI, Docker & AI Security"
+    },
+    {
+      "id": "mod-p09-attention-vit",
+      "phaseId": "phase-09",
+      "titleVi": "Attention, Transformers & Vision Transformers",
+      "titleEn": "Attention, Transformers & ViT"
+    },
+    {
+      "id": "mod-p09-vlm-lora",
+      "phaseId": "phase-09",
+      "titleVi": "CLIP Internals, VLMs & LoRA 8GB VRAM",
+      "titleEn": "CLIP Internals, VLMs & LoRA"
+    },
+    {
+      "id": "mod-p10-detection-seg",
+      "phaseId": "phase-10",
+      "titleVi": "Object Detection, Segmentation & IoU/Dice",
+      "titleEn": "Detection, Segmentation & Overlap Metrics"
+    },
+    {
+      "id": "mod-p10-sam-tao",
+      "phaseId": "phase-10",
+      "titleVi": "SAM & NVIDIA TAO Toolkit (WSL2/Docker)",
+      "titleEn": "SAM & NVIDIA TAO Toolkit"
+    },
+    {
+      "id": "mod-p11-research",
+      "phaseId": "phase-11",
+      "titleVi": "Đọc Paper, Thực nghiệm, Ablations & Nghiên cứu",
+      "titleEn": "AI Research Methodology & Academic Writing"
+    },
+    {
+      "id": "mod-track-a-dsa",
+      "phaseId": "track-a",
+      "titleVi": "Track A: Cấu trúc dữ liệu & Giải thuật",
+      "titleEn": "Track A: Data Structures & Algorithms"
+    },
+    {
+      "id": "mod-track-b-english",
+      "phaseId": "track-b",
+      "titleVi": "Track B: Tiếng Anh kỹ thuật cho AI",
+      "titleEn": "Track B: Technical English for AI"
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill-diagnostic-baseline",
+      "phaseId": "phase-00",
+      "titleVi": "Chẩn đoán năng lực & thiết lập môi trường",
+      "titleEn": "Diagnostic Baseline & Environment Hygiene",
+      "targetRoles": [
+        "ALL"
+      ]
+    },
+    {
+      "id": "skill-py-syntax",
+      "phaseId": "phase-01",
+      "titleVi": "Cú pháp Python từ tư duy C++",
+      "titleEn": "Python Syntax & Semantics from C++",
+      "targetRoles": [
+        "Target A",
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-py-structures",
+      "phaseId": "phase-01",
+      "titleVi": "Cấu trúc dữ liệu lõi Python (list, tuple, dict, set)",
+      "titleEn": "Python Built-in Data Structures",
+      "targetRoles": [
+        "Target A",
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-py-functions-oop",
+      "phaseId": "phase-01",
+      "titleVi": "Hàm, Scope, Comprehensions & OOP Python",
+      "titleEn": "Functions, Comprehensions & Basic OOP",
+      "targetRoles": [
+        "Target A",
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-py-debug-test",
+      "phaseId": "phase-01",
+      "titleVi": "Đọc Traceback, Gỡ lỗi & Kiểm thử Python",
+      "titleEn": "Debugging, Exceptions & Unit Testing",
+      "targetRoles": [
+        "Target A",
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-git-cli",
+      "phaseId": "phase-02",
+      "titleVi": "PowerShell, Git/GitHub & .venv Python 3.13",
+      "titleEn": "Terminal, Git Workflow & Virtual Environments",
+      "targetRoles": [
+        "Target A",
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-data-numpy-pandas",
+      "phaseId": "phase-02",
+      "titleVi": "Vector hóa NumPy, Pandas & Làm sạch dữ liệu",
+      "titleEn": "NumPy Vectorization, Pandas & Data Cleaning",
+      "targetRoles": [
+        "Target A",
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-sql-api",
+      "phaseId": "phase-02",
+      "titleVi": "SQL truy vấn dữ liệu & REST API cơ bản",
+      "titleEn": "SQL Basics & HTTP/REST APIs",
+      "targetRoles": [
+        "Target A"
+      ]
+    },
+    {
+      "id": "skill-math-linalg",
+      "phaseId": "phase-03",
+      "titleVi": "Đại số tuyến tính trực quan cho AI",
+      "titleEn": "Linear Algebra for AI",
+      "targetRoles": [
+        "Target A",
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-math-prob-stats",
+      "phaseId": "phase-03",
+      "titleVi": "Xác suất, Thống kê & Lý thuyết thông tin",
+      "titleEn": "Probability, Statistics & Information Theory",
+      "targetRoles": [
+        "Target A",
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-math-calculus-opt",
+      "phaseId": "phase-03",
+      "titleVi": "Giải tích vector, Gradient & Tối ưu hóa",
+      "titleEn": "Vector Calculus, Gradients & Optimization",
+      "targetRoles": [
+        "Target A",
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-ml-classical",
+      "phaseId": "phase-04",
+      "titleVi": "Thuật toán Học máy cổ điển & Scikit-learn",
+      "titleEn": "Classical Machine Learning & Pipelines",
+      "targetRoles": [
+        "Target A",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-ml-eval-leakage",
+      "phaseId": "phase-04",
+      "titleVi": "Chống rò rỉ dữ liệu & Thước đo đánh giá ML",
+      "titleEn": "Data Leakage Prevention & ML Metrics",
+      "targetRoles": [
+        "Target A",
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-dl-pytorch",
+      "phaseId": "phase-05",
+      "titleVi": "Học sâu PyTorch, Autograd & Quản lý 8GB VRAM",
+      "titleEn": "PyTorch Deep Learning & 8GB VRAM Loops",
+      "targetRoles": [
+        "Target A",
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-cv-cnn-transfer",
+      "phaseId": "phase-06",
+      "titleVi": "Thị giác máy tính CNN, Transfer Learning & Error Analysis",
+      "titleEn": "Computer Vision CNNs & Transfer Learning",
+      "targetRoles": [
+        "Target A",
+        "Target B"
+      ]
+    },
+    {
+      "id": "skill-cv-retrieval-faiss",
+      "phaseId": "phase-07",
+      "titleVi": "Embedding, Truy xuất ảnh & FAISS ANN",
+      "titleEn": "Embeddings, Metric Search & FAISS Indexing",
+      "targetRoles": [
+        "Target A"
+      ]
+    },
+    {
+      "id": "skill-cv-clip-milvus",
+      "phaseId": "phase-07",
+      "titleVi": "CLIP/OpenCLIP, Vector DB Milvus & Recall@K/mAP",
+      "titleEn": "CLIP, Milvus & Retrieval Evaluation",
+      "targetRoles": [
+        "Target A",
+        "Target B"
+      ]
+    },
+    {
+      "id": "skill-rag-engineering",
+      "phaseId": "phase-08",
+      "titleVi": "Hệ thống RAG có trích dẫn & Đánh giá độ trung thực",
+      "titleEn": "Grounded RAG & Faithfulness Evaluation",
+      "targetRoles": [
+        "Target A"
+      ]
+    },
+    {
+      "id": "skill-fastapi-docker",
+      "phaseId": "phase-08",
+      "titleVi": "FastAPI, Docker, Logging & Bảo mật dịch vụ AI",
+      "titleEn": "FastAPI, Docker & Production AI Security",
+      "targetRoles": [
+        "Target A"
+      ]
+    },
+    {
+      "id": "skill-transformers-vlm",
+      "phaseId": "phase-09",
+      "titleVi": "Transformers, ViT, Vision-Language Models & LoRA",
+      "titleEn": "Transformers, ViT, VLMs & LoRA Fine-Tuning",
+      "targetRoles": [
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-cv-seg-tao",
+      "phaseId": "phase-10",
+      "titleVi": "Phân vùng ảnh (Segmentation), SAM & NVIDIA TAO",
+      "titleEn": "Segmentation, IoU/Dice, SAM & NVIDIA TAO",
+      "targetRoles": [
+        "Target B"
+      ]
+    },
+    {
+      "id": "skill-research-methods",
+      "phaseId": "phase-11",
+      "titleVi": "Đọc bài báo, Thiết kế thí nghiệm, Ablation & Nghiên cứu",
+      "titleEn": "AI Research Methods, Ablations & Academic Writing",
+      "targetRoles": [
+        "Target B",
+        "Target C"
+      ]
+    },
+    {
+      "id": "skill-dsa-complexity-linear",
+      "phaseId": "track-a",
+      "titleVi": "Độ phức tạp Big-O & Cấu trúc dữ liệu tuyến tính",
+      "titleEn": "Asymptotic Complexity & Linear Data Structures",
+      "targetRoles": [
+        "Target A"
+      ]
+    },
+    {
+      "id": "skill-dsa-trees-graphs-dp",
+      "phaseId": "track-a",
+      "titleVi": "Cây, Đồ thị (BFS/DFS) & Quy hoạch động cơ bản",
+      "titleEn": "Trees, Graphs (BFS/DFS) & Basic DP",
+      "targetRoles": [
+        "Target A"
+      ]
+    },
+    {
+      "id": "skill-eng-technical",
+      "phaseId": "track-b",
+      "titleVi": "Đọc hiểu tài liệu kỹ thuật & bài báo AI tiếng Anh",
+      "titleEn": "Technical English Reading & Interview Communication",
+      "targetRoles": [
+        "Target A",
+        "Target B",
+        "Target C"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "lesson-p00-01",
+      "nodeType": "lesson",
+      "phaseId": "phase-00",
+      "moduleId": "mod-p00-onboarding",
+      "phase": 0,
+      "title": "Định hướng IDE, Đánh giá đầu vào & Thiết lập Windows 11",
+      "titleVi": "Định hướng IDE, Đánh giá đầu vào & Thiết lập Windows 11",
+      "titleEn": "IDE Onboarding, Diagnostic & Windows 11 Setup",
+      "estMinutes": 45,
+      "prerequisites": [],
+      "skillIds": [
+        "skill-diagnostic-baseline"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-01",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-syntax-control",
+      "phase": 1,
+      "title": "Biến, kiểu động & tham chiếu đối tượng (C++ vs Python)",
+      "titleVi": "Biến, kiểu động & tham chiếu đối tượng (C++ vs Python)",
+      "titleEn": "Variables, Dynamic Typing & Object References",
+      "estMinutes": 40,
+      "prerequisites": [
+        "assess-diag-00"
+      ],
+      "skillIds": [
+        "skill-py-syntax"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-02",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-syntax-control",
+      "phase": 1,
+      "title": "Kiểu dữ liệu cơ bản, ép kiểu & Input/Output",
+      "titleVi": "Kiểu dữ liệu cơ bản, ép kiểu & Input/Output",
+      "titleEn": "Primitive Types, Casting & I/O",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p01-01"
+      ],
+      "skillIds": [
+        "skill-py-syntax"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-03",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-syntax-control",
+      "phase": 1,
+      "title": "Toán tử, is vs == & Điều kiện rẽ nhánh",
+      "titleVi": "Toán tử, is vs == & Điều kiện rẽ nhánh",
+      "titleEn": "Operators, Identity vs Equality & Conditions",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p01-02"
+      ],
+      "skillIds": [
+        "skill-py-syntax"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-04",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-syntax-control",
+      "phase": 1,
+      "title": "Vòng lặp for/while, range, enumerate & zip",
+      "titleVi": "Vòng lặp for/while, range, enumerate & zip",
+      "titleEn": "Loops, range, enumerate & zip (from C++ for)",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p01-03"
+      ],
+      "skillIds": [
+        "skill-py-syntax"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-05",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-syntax-control",
+      "phase": 1,
+      "title": "Chuỗi (Strings), Slicing & Định dạng văn bản",
+      "titleVi": "Chuỗi (Strings), Slicing & Định dạng văn bản",
+      "titleEn": "Strings, Slicing & Formatting",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p01-04"
+      ],
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-06",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-collections-funcs",
+      "phase": 1,
+      "title": "List vs C++ std::vector, Aliasing & Shallow/Deep Copy",
+      "titleVi": "List vs C++ std::vector, Aliasing & Shallow/Deep Copy",
+      "titleEn": "Lists, Aliasing & Copying",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p01-04"
+      ],
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-07",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-collections-funcs",
+      "phase": 1,
+      "title": "Tuple, Unpacking & Tính bất biến",
+      "titleVi": "Tuple, Unpacking & Tính bất biến",
+      "titleEn": "Tuples, Unpacking & Immutability",
+      "estMinutes": 30,
+      "prerequisites": [
+        "lesson-p01-06"
+      ],
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-08",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-collections-funcs",
+      "phase": 1,
+      "title": "Dictionary & Set (từ std::unordered_map)",
+      "titleVi": "Dictionary & Set (từ std::unordered_map)",
+      "titleEn": "Dictionaries & Sets",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p01-06"
+      ],
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-09",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-collections-funcs",
+      "phase": 1,
+      "title": "Hàm, Tham số mặc định & Bẫy Mutable Default",
+      "titleVi": "Hàm, Tham số mặc định & Bẫy Mutable Default",
+      "titleEn": "Functions, Arguments & Mutable Defaults",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p01-08"
+      ],
+      "skillIds": [
+        "skill-py-functions-oop"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-10",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-collections-funcs",
+      "phase": 1,
+      "title": "Phạm vi LEGB, Lambda & List/Dict Comprehensions",
+      "titleVi": "Phạm vi LEGB, Lambda & List/Dict Comprehensions",
+      "titleEn": "Scope, Lambdas & Comprehensions",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p01-09"
+      ],
+      "skillIds": [
+        "skill-py-functions-oop"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-11",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-collections-funcs",
+      "phase": 1,
+      "title": "Đọc/ghi tệp với with open, pathlib & JSON",
+      "titleVi": "Đọc/ghi tệp với with open, pathlib & JSON",
+      "titleEn": "File Handling, pathlib & JSON",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p01-10"
+      ],
+      "skillIds": [
+        "skill-py-structures"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-12",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-oop-debug",
+      "phase": 1,
+      "title": "Ngoại lệ (try/except/finally) & Xử lý lỗi an toàn",
+      "titleVi": "Ngoại lệ (try/except/finally) & Xử lý lỗi an toàn",
+      "titleEn": "Exceptions & Error Handling",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p01-09"
+      ],
+      "skillIds": [
+        "skill-py-debug-test"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-13",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-oop-debug",
+      "phase": 1,
+      "title": "Module, Package & Thư viện chuẩn Python",
+      "titleVi": "Module, Package & Thư viện chuẩn Python",
+      "titleEn": "Modules, Imports & Standard Library",
+      "estMinutes": 30,
+      "prerequisites": [
+        "lesson-p01-11"
+      ],
+      "skillIds": [
+        "skill-py-functions-oop"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-14",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-oop-debug",
+      "phase": 1,
+      "title": "OOP cơ bản: Class, self, __init__ & @dataclass",
+      "titleVi": "OOP cơ bản: Class, self, __init__ & @dataclass",
+      "titleEn": "Basic OOP & Dataclasses (from C++ classes)",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p01-13"
+      ],
+      "skillIds": [
+        "skill-py-functions-oop"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-15",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-oop-debug",
+      "phase": 1,
+      "title": "Đọc Traceback & Tự gỡ lỗi không phụ thuộc AI",
+      "titleVi": "Đọc Traceback & Tự gỡ lỗi không phụ thuộc AI",
+      "titleEn": "Reading Tracebacks & Systematic Debugging",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p01-12",
+        "lesson-p01-14"
+      ],
+      "skillIds": [
+        "skill-py-debug-test"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p01-16",
+      "nodeType": "lesson",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-oop-debug",
+      "phase": 1,
+      "title": "Kiểm thử với assert/pytest & Chuẩn bị CLI Checkpoint",
+      "titleVi": "Kiểm thử với assert/pytest & Chuẩn bị CLI Checkpoint",
+      "titleEn": "Basic Testing & CLI Checkpoint Prep",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p01-15"
+      ],
+      "skillIds": [
+        "skill-py-debug-test"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p02-01",
+      "nodeType": "lesson",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-tooling-git",
+      "phase": 2,
+      "title": "Terminal Windows 11 PowerShell & Hệ thống tệp",
+      "titleVi": "Terminal Windows 11 PowerShell & Hệ thống tệp",
+      "titleEn": "Windows PowerShell & CLI Foundations",
+      "estMinutes": 30,
+      "prerequisites": [
+        "assess-p01-mastery"
+      ],
+      "skillIds": [
+        "skill-git-cli"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p02-02",
+      "nodeType": "lesson",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-tooling-git",
+      "phase": 2,
+      "title": "Git & GitHub: Branch, Merge & .gitignore cho dự án AI",
+      "titleVi": "Git & GitHub: Branch, Merge & .gitignore cho dự án AI",
+      "titleEn": "Git, Branching & AI .gitignore",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p02-01"
+      ],
+      "skillIds": [
+        "skill-git-cli"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p02-03",
+      "nodeType": "lesson",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-tooling-git",
+      "phase": 2,
+      "title": "Môi trường ảo .venv trên Python 3.13.2 & Quản lý gói",
+      "titleVi": "Môi trường ảo .venv trên Python 3.13.2 & Quản lý gói",
+      "titleEn": "Virtual Environments & Dependency Management",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p02-01"
+      ],
+      "skillIds": [
+        "skill-git-cli"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p02-04",
+      "nodeType": "lesson",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-tooling-git",
+      "phase": 2,
+      "title": "Cấu trúc dự án sạch, Cấu hình & Logging chuẩn",
+      "titleVi": "Cấu trúc dự án sạch, Cấu hình & Logging chuẩn",
+      "titleEn": "Project Layout, Config & Logging",
+      "estMinutes": 30,
+      "prerequisites": [
+        "lesson-p02-02",
+        "lesson-p02-03"
+      ],
+      "skillIds": [
+        "skill-git-cli"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p02-05",
+      "nodeType": "lesson",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "phase": 2,
+      "title": "NumPy nền tảng: ndarray, Vector hóa & Broadcasting",
+      "titleVi": "NumPy nền tảng: ndarray, Vector hóa & Broadcasting",
+      "titleEn": "NumPy Fundamentals, Vectorization & Broadcasting",
+      "estMinutes": 50,
+      "prerequisites": [
+        "assess-p01-mastery",
+        "lesson-p02-03"
+      ],
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p02-06",
+      "nodeType": "lesson",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "phase": 2,
+      "title": "Pandas: DataFrame, Lọc dữ liệu & GroupBy",
+      "titleVi": "Pandas: DataFrame, Lọc dữ liệu & GroupBy",
+      "titleEn": "Pandas DataFrames & Grouping",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p02-05"
+      ],
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p02-07",
+      "nodeType": "lesson",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "phase": 2,
+      "title": "Trực quan hóa dữ liệu & Loss Curve với Matplotlib",
+      "titleVi": "Trực quan hóa dữ liệu & Loss Curve với Matplotlib",
+      "titleEn": "Matplotlib Visualization",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p02-05"
+      ],
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p02-08",
+      "nodeType": "lesson",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "phase": 2,
+      "title": "Làm sạch dữ liệu & Scaling (kèm ranh giới chống Data Leakage)",
+      "titleVi": "Làm sạch dữ liệu & Scaling (kèm ranh giới chống Data Leakage)",
+      "titleEn": "Data Cleaning & Scaling Mechanics (Anti-Leakage Boundary)",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p02-06"
+      ],
+      "skillIds": [
+        "skill-data-numpy-pandas"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p02-09",
+      "nodeType": "lesson",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "phase": 2,
+      "title": "SQL cơ bản cho Dữ liệu & AI (SQLite)",
+      "titleVi": "SQL cơ bản cho Dữ liệu & AI (SQLite)",
+      "titleEn": "SQL Basics for Data & AI",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p02-06"
+      ],
+      "skillIds": [
+        "skill-sql-api"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p02-10",
+      "nodeType": "lesson",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "phase": 2,
+      "title": "HTTP, JSON Schema & REST API cơ bản",
+      "titleVi": "HTTP, JSON Schema & REST API cơ bản",
+      "titleEn": "HTTP & REST API Basics",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p02-04"
+      ],
+      "skillIds": [
+        "skill-sql-api"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p03-01",
+      "nodeType": "lesson",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-linalg",
+      "phase": 3,
+      "title": "Vector, Không gian đặc trưng & Ý nghĩa hình học",
+      "titleVi": "Vector, Không gian đặc trưng & Ý nghĩa hình học",
+      "titleEn": "Vectors & Feature Spaces",
+      "estMinutes": 40,
+      "prerequisites": [
+        "assess-p02-mastery"
+      ],
+      "skillIds": [
+        "skill-math-linalg"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p03-02",
+      "nodeType": "lesson",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-linalg",
+      "phase": 3,
+      "title": "Ma trận, Nhân ma trận & Phép biến đổi tuyến tính",
+      "titleVi": "Ma trận, Nhân ma trận & Phép biến đổi tuyến tính",
+      "titleEn": "Matrices & Linear Transformations",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p03-01"
+      ],
+      "skillIds": [
+        "skill-math-linalg"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p03-03",
+      "nodeType": "lesson",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-linalg",
+      "phase": 3,
+      "title": "Dot Product, Chuẩn L1/L2 & Độ tương đồng Cosine",
+      "titleVi": "Dot Product, Chuẩn L1/L2 & Độ tương đồng Cosine",
+      "titleEn": "Dot Product, Norms & Cosine Similarity",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p03-01"
+      ],
+      "skillIds": [
+        "skill-math-linalg"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p03-04",
+      "nodeType": "lesson",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-linalg",
+      "phase": 3,
+      "title": "Độc lập tuyến tính, Rank, Phép chiếu & Trực giác SVD",
+      "titleVi": "Độc lập tuyến tính, Rank, Phép chiếu & Trực giác SVD",
+      "titleEn": "Linear Independence, Rank, Projections & SVD",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p03-02",
+        "lesson-p03-03"
+      ],
+      "skillIds": [
+        "skill-math-linalg"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p03-05",
+      "nodeType": "lesson",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "phase": 3,
+      "title": "Xác suất, Xác suất có điều kiện & Định lý Bayes",
+      "titleVi": "Xác suất, Xác suất có điều kiện & Định lý Bayes",
+      "titleEn": "Probability & Bayes Theorem",
+      "estMinutes": 40,
+      "prerequisites": [
+        "assess-p02-mastery"
+      ],
+      "skillIds": [
+        "skill-math-prob-stats"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p03-06",
+      "nodeType": "lesson",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "phase": 3,
+      "title": "Phân phối, Kỳ vọng, Phương sai & Hiệp phương sai",
+      "titleVi": "Phân phối, Kỳ vọng, Phương sai & Hiệp phương sai",
+      "titleEn": "Distributions, Variance & Covariance",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p03-05"
+      ],
+      "skillIds": [
+        "skill-math-prob-stats"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p03-07",
+      "nodeType": "lesson",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "phase": 3,
+      "title": "Đạo hàm, Đạo hàm riêng, Gradient & Chain Rule",
+      "titleVi": "Đạo hàm, Đạo hàm riêng, Gradient & Chain Rule",
+      "titleEn": "Derivatives, Gradients & Chain Rule",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p03-02"
+      ],
+      "skillIds": [
+        "skill-math-calculus-opt"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p03-08",
+      "nodeType": "lesson",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "phase": 3,
+      "title": "Tối ưu hóa & Gradient Descent bằng NumPy",
+      "titleVi": "Tối ưu hóa & Gradient Descent bằng NumPy",
+      "titleEn": "Optimization & Gradient Descent",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p03-07"
+      ],
+      "skillIds": [
+        "skill-math-calculus-opt"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p03-09",
+      "nodeType": "lesson",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "phase": 3,
+      "title": "Entropy, Cross-Entropy & KL Divergence",
+      "titleVi": "Entropy, Cross-Entropy & KL Divergence",
+      "titleEn": "Information Theory: Entropy & KL Divergence",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p03-06"
+      ],
+      "skillIds": [
+        "skill-math-prob-stats"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p03-10",
+      "nodeType": "lesson",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "phase": 3,
+      "title": "Hàm mất mát (MSE, BCE, CE) nối thẳng vào Code",
+      "titleVi": "Hàm mất mát (MSE, BCE, CE) nối thẳng vào Code",
+      "titleEn": "Loss Functions Connected to Python Code",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p03-08",
+        "lesson-p03-09"
+      ],
+      "skillIds": [
+        "skill-math-calculus-opt"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p04-01",
+      "nodeType": "lesson",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-ml-hygiene-linear",
+      "phase": 4,
+      "title": "Train/Val/Test Split, Cross-Validation & Chống Data Leakage",
+      "titleVi": "Train/Val/Test Split, Cross-Validation & Chống Data Leakage",
+      "titleEn": "Splits, Cross-Validation & Data Leakage Prevention",
+      "estMinutes": 45,
+      "prerequisites": [
+        "assess-p03-mastery"
+      ],
+      "skillIds": [
+        "skill-ml-eval-leakage"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p04-02",
+      "nodeType": "lesson",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-ml-hygiene-linear",
+      "phase": 4,
+      "title": "Hồi quy tuyến tính (Linear Regression) từ đầu",
+      "titleVi": "Hồi quy tuyến tính (Linear Regression) từ đầu",
+      "titleEn": "Linear Regression from Scratch",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p04-01"
+      ],
+      "skillIds": [
+        "skill-ml-classical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p04-03",
+      "nodeType": "lesson",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-ml-hygiene-linear",
+      "phase": 4,
+      "title": "Hồi quy Logistic & Phân loại nhị phân",
+      "titleVi": "Hồi quy Logistic & Phân loại nhị phân",
+      "titleEn": "Logistic Regression & Binary Classification",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p04-02"
+      ],
+      "skillIds": [
+        "skill-ml-classical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p04-04",
+      "nodeType": "lesson",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-ml-hygiene-linear",
+      "phase": 4,
+      "title": "Feature Engineering & Scikit-learn Pipeline không rò rỉ",
+      "titleVi": "Feature Engineering & Scikit-learn Pipeline không rò rỉ",
+      "titleEn": "Feature Engineering & Leak-Free Pipelines",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p04-01",
+        "lesson-p04-03"
+      ],
+      "skillIds": [
+        "skill-ml-eval-leakage"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p04-05",
+      "nodeType": "lesson",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-ml-hygiene-linear",
+      "phase": 4,
+      "title": "Học không giám sát: K-Means & PCA",
+      "titleVi": "Học không giám sát: K-Means & PCA",
+      "titleEn": "Unsupervised Learning: K-Means & PCA",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p04-01"
+      ],
+      "skillIds": [
+        "skill-ml-classical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p04-06",
+      "nodeType": "lesson",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-eval-ensembles",
+      "phase": 4,
+      "title": "Bias–Variance Tradeoff: Overfitting vs Underfitting",
+      "titleVi": "Bias–Variance Tradeoff: Overfitting vs Underfitting",
+      "titleEn": "Bias-Variance Tradeoff & Generalization",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p04-04"
+      ],
+      "skillIds": [
+        "skill-ml-eval-leakage"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p04-07",
+      "nodeType": "lesson",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-eval-ensembles",
+      "phase": 4,
+      "title": "Điều chuẩn (L1/L2 Regularization) & Early Stopping",
+      "titleVi": "Điều chuẩn (L1/L2 Regularization) & Early Stopping",
+      "titleEn": "Regularization (L1/L2) & Model Selection",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p04-06"
+      ],
+      "skillIds": [
+        "skill-ml-classical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p04-08",
+      "nodeType": "lesson",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-eval-ensembles",
+      "phase": 4,
+      "title": "Thước đo ML: Precision, Recall, F1, ROC-AUC & Dữ liệu lệch",
+      "titleVi": "Thước đo ML: Precision, Recall, F1, ROC-AUC & Dữ liệu lệch",
+      "titleEn": "Evaluation Metrics & Imbalanced Data",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p04-04"
+      ],
+      "skillIds": [
+        "skill-ml-eval-leakage"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p04-09",
+      "nodeType": "lesson",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-eval-ensembles",
+      "phase": 4,
+      "title": "Cây quyết định, Random Forest & Gradient Boosting",
+      "titleVi": "Cây quyết định, Random Forest & Gradient Boosting",
+      "titleEn": "Decision Trees, Ensembles & Pipelines",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p04-04",
+        "lesson-p04-08"
+      ],
+      "skillIds": [
+        "skill-ml-classical"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p04-10",
+      "nodeType": "lesson",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-eval-ensembles",
+      "phase": 4,
+      "title": "Thiết kế thí nghiệm ML & Phân tích lỗi có hệ thống",
+      "titleVi": "Thiết kế thí nghiệm ML & Phân tích lỗi có hệ thống",
+      "titleEn": "Controlled ML Experiments & Error Analysis",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p04-07",
+        "lesson-p04-09"
+      ],
+      "skillIds": [
+        "skill-ml-eval-leakage"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p05-01",
+      "nodeType": "lesson",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-core",
+      "phase": 5,
+      "title": "PyTorch Tensors, RTX 4060 CUDA & Autograd",
+      "titleVi": "PyTorch Tensors, RTX 4060 CUDA & Autograd",
+      "titleEn": "PyTorch Tensors, CUDA & Autograd",
+      "estMinutes": 45,
+      "prerequisites": [
+        "assess-p03-mastery",
+        "assess-p04-mastery"
+      ],
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p05-02",
+      "nodeType": "lesson",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-core",
+      "phase": 5,
+      "title": "Mạng nơ-ron đa tầng (MLP) & Hàm kích hoạt",
+      "titleVi": "Mạng nơ-ron đa tầng (MLP) & Hàm kích hoạt",
+      "titleEn": "Multilayer Perceptrons & Activations",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p05-01"
+      ],
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p05-03",
+      "nodeType": "lesson",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-core",
+      "phase": 5,
+      "title": "Lan truyền xuôi (Forward Pass) & nn.Module",
+      "titleVi": "Lan truyền xuôi (Forward Pass) & nn.Module",
+      "titleEn": "Forward Propagation & nn.Module",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p05-02"
+      ],
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p05-04",
+      "nodeType": "lesson",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-core",
+      "phase": 5,
+      "title": "Lan truyền ngược (Backprop) tự viết & Kiểm tra Gradient",
+      "titleVi": "Lan truyền ngược (Backprop) tự viết & Kiểm tra Gradient",
+      "titleEn": "Backpropagation from Scratch & Grad Check",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p05-03"
+      ],
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p05-05",
+      "nodeType": "lesson",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-core",
+      "phase": 5,
+      "title": "Bộ tối ưu (SGD, Momentum, AdamW) & LR Schedulers",
+      "titleVi": "Bộ tối ưu (SGD, Momentum, AdamW) & LR Schedulers",
+      "titleEn": "Optimizers & LR Schedulers",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p05-04"
+      ],
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p05-06",
+      "nodeType": "lesson",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-ops",
+      "phase": 5,
+      "title": "Dataset, DataLoader & Tối ưu RAM trên Windows 11",
+      "titleVi": "Dataset, DataLoader & Tối ưu RAM trên Windows 11",
+      "titleEn": "Dataset, DataLoader & Windows 11 RAM Hygiene",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p05-01"
+      ],
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p05-07",
+      "nodeType": "lesson",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-ops",
+      "phase": 5,
+      "title": "Training Loop, eval/no_grad & Mixed Precision (AMP fp16)",
+      "titleVi": "Training Loop, eval/no_grad & Mixed Precision (AMP fp16)",
+      "titleEn": "Training Loops & Mixed Precision AMP",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p05-05",
+        "lesson-p05-06"
+      ],
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p05-08",
+      "nodeType": "lesson",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-ops",
+      "phase": 5,
+      "title": "Checkpointing, Early Stopping & Quản lý 8GB VRAM",
+      "titleVi": "Checkpointing, Early Stopping & Quản lý 8GB VRAM",
+      "titleEn": "Checkpoints & 8GB VRAM Management",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p05-07"
+      ],
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p05-09",
+      "nodeType": "lesson",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-ops",
+      "phase": 5,
+      "title": "Khởi tạo trọng số, BatchNorm/LayerNorm & Dropout",
+      "titleVi": "Khởi tạo trọng số, BatchNorm/LayerNorm & Dropout",
+      "titleEn": "Initialization, Normalization & Dropout",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p05-07"
+      ],
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p05-10",
+      "nodeType": "lesson",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-ops",
+      "phase": 5,
+      "title": "Tính tái lập (Seeds) & Gỡ lỗi NaN / Gradient",
+      "titleVi": "Tính tái lập (Seeds) & Gỡ lỗi NaN / Gradient",
+      "titleEn": "Reproducibility & Debugging Neural Networks",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p05-08",
+        "lesson-p05-09"
+      ],
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p06-01",
+      "nodeType": "lesson",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-conv",
+      "phase": 6,
+      "title": "Biểu diễn ảnh số: Pixel, RGB, HWC vs CHW & dtype",
+      "titleVi": "Biểu diễn ảnh số: Pixel, RGB, HWC vs CHW & dtype",
+      "titleEn": "Image Representation: Pixels, Channels & Layouts",
+      "estMinutes": 35,
+      "prerequisites": [
+        "assess-p05-mastery"
+      ],
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p06-02",
+      "nodeType": "lesson",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-conv",
+      "phase": 6,
+      "title": "Tiền xử lý ảnh & Augmentation với TorchVision v2 (train-only)",
+      "titleVi": "Tiền xử lý ảnh & Augmentation với TorchVision v2 (train-only)",
+      "titleEn": "Image Preprocessing & Train-Only Augmentation",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p06-01"
+      ],
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p06-03",
+      "nodeType": "lesson",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-conv",
+      "phase": 6,
+      "title": "Phép tích chập 2D (Convolution), Kernel, Padding & Stride",
+      "titleVi": "Phép tích chập 2D (Convolution), Kernel, Padding & Stride",
+      "titleEn": "2D Convolution, Padding & Stride from Scratch",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p06-01"
+      ],
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p06-04",
+      "nodeType": "lesson",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-conv",
+      "phase": 6,
+      "title": "Tầng Pooling, Kích thước đầu ra & Receptive Field",
+      "titleVi": "Tầng Pooling, Kích thước đầu ra & Receptive Field",
+      "titleEn": "Pooling & Receptive Field Geometry",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p06-03"
+      ],
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p06-05",
+      "nodeType": "lesson",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-conv",
+      "phase": 6,
+      "title": "Xây dựng CNN nhỏ từ đầu & Kiểm chứng shape từng tầng",
+      "titleVi": "Xây dựng CNN nhỏ từ đầu & Kiểm chứng shape từng tầng",
+      "titleEn": "Building & Shape-Testing a Small CNN from Scratch",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p06-04"
+      ],
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p06-06",
+      "nodeType": "lesson",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-transfer",
+      "phase": 6,
+      "title": "Kiến trúc CNN hiện đại: ResNet, MobileNet & ConvNeXt-Tiny",
+      "titleVi": "Kiến trúc CNN hiện đại: ResNet, MobileNet & ConvNeXt-Tiny",
+      "titleEn": "Modern CNN Architectures (ResNet, MobileNet, ConvNeXt-Tiny)",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p06-05"
+      ],
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p06-07",
+      "nodeType": "lesson",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-transfer",
+      "phase": 6,
+      "title": "Transfer Learning & Fine-tuning trên GPU 8GB VRAM",
+      "titleVi": "Transfer Learning & Fine-tuning trên GPU 8GB VRAM",
+      "titleEn": "Transfer Learning & Fine-Tuning",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p06-02",
+        "lesson-p06-06"
+      ],
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p06-08",
+      "nodeType": "lesson",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-transfer",
+      "phase": 6,
+      "title": "Đánh giá phân loại ảnh: Top-1, Confusion Matrix & Calibration",
+      "titleVi": "Đánh giá phân loại ảnh: Top-1, Confusion Matrix & Calibration",
+      "titleEn": "Image Classification Evaluation & Metrics",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p06-07"
+      ],
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p06-09",
+      "nodeType": "lesson",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-transfer",
+      "phase": 6,
+      "title": "Phân tích lỗi CV: Saliency, Hard Slices & Data Bugs",
+      "titleVi": "Phân tích lỗi CV: Saliency, Hard Slices & Data Bugs",
+      "titleEn": "Computer Vision Error Analysis",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p06-08"
+      ],
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p06-10",
+      "nodeType": "lesson",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-transfer",
+      "phase": 6,
+      "title": "Đóng gói Pipeline Image Classifier & Inference Check",
+      "titleVi": "Đóng gói Pipeline Image Classifier & Inference Check",
+      "titleEn": "Packaging Image Classifier Pipeline",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p06-09"
+      ],
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p07-01",
+      "nodeType": "lesson",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-retrieval",
+      "phase": 7,
+      "title": "Biểu diễn Vector, Cosine Similarity vs L2 Distance",
+      "titleVi": "Biểu diễn Vector, Cosine Similarity vs L2 Distance",
+      "titleEn": "Vector Representations, Cosine & Euclidean Distances",
+      "estMinutes": 45,
+      "prerequisites": [
+        "assess-p06-mastery"
+      ],
+      "skillIds": [
+        "skill-cv-retrieval-faiss"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p07-02",
+      "nodeType": "lesson",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-retrieval",
+      "phase": 7,
+      "title": "Trích xuất đặc trưng (Feature Extraction) & Normalization",
+      "titleVi": "Trích xuất đặc trưng (Feature Extraction) & Normalization",
+      "titleEn": "Feature Extraction & L2 Normalization",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p07-01"
+      ],
+      "skillIds": [
+        "skill-cv-retrieval-faiss"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p07-03",
+      "nodeType": "lesson",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-retrieval",
+      "phase": 7,
+      "title": "Tìm kiếm láng giềng gần nhất chính xác (Exact kNN)",
+      "titleVi": "Tìm kiếm láng giềng gần nhất chính xác (Exact kNN)",
+      "titleEn": "Exact Nearest Neighbors Baseline",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p07-02"
+      ],
+      "skillIds": [
+        "skill-cv-retrieval-faiss"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p07-04",
+      "nodeType": "lesson",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-retrieval",
+      "phase": 7,
+      "title": "Tìm kiếm gần đúng (ANN): IVF, PQ & HNSW",
+      "titleVi": "Tìm kiếm gần đúng (ANN): IVF, PQ & HNSW",
+      "titleEn": "Approximate Nearest Neighbor Search (IVF/HNSW)",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p07-03"
+      ],
+      "skillIds": [
+        "skill-cv-retrieval-faiss"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p07-05",
+      "nodeType": "lesson",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-retrieval",
+      "phase": 7,
+      "title": "FAISS Indexing (faiss-cpu trên Windows 11)",
+      "titleVi": "FAISS Indexing (faiss-cpu trên Windows 11)",
+      "titleEn": "Vector Indexing with FAISS",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p07-04"
+      ],
+      "skillIds": [
+        "skill-cv-retrieval-faiss"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p07-06",
+      "nodeType": "lesson",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-clip-eval",
+      "phase": 7,
+      "title": "Cơ sở dữ liệu vector Milvus (Milvus Lite CPU vs Docker/WSL2)",
+      "titleVi": "Cơ sở dữ liệu vector Milvus (Milvus Lite CPU vs Docker/WSL2)",
+      "titleEn": "Milvus Vector Database Architecture",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p07-05"
+      ],
+      "skillIds": [
+        "skill-cv-clip-milvus"
+      ],
+      "executionRuntime": "LOCAL_WSL2_DOCKER"
+    },
+    {
+      "id": "lesson-p07-07",
+      "nodeType": "lesson",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-clip-eval",
+      "phase": 7,
+      "title": "CLIP & OpenCLIP cho Tìm kiếm ảnh bằng văn bản",
+      "titleVi": "CLIP & OpenCLIP cho Tìm kiếm ảnh bằng văn bản",
+      "titleEn": "CLIP & OpenCLIP Cross-Modal Search",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p07-02"
+      ],
+      "skillIds": [
+        "skill-cv-clip-milvus"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p07-08",
+      "nodeType": "lesson",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-clip-eval",
+      "phase": 7,
+      "title": "Đánh giá truy xuất: Recall@K, mAP, Latency & RAM",
+      "titleVi": "Đánh giá truy xuất: Recall@K, mAP, Latency & RAM",
+      "titleEn": "Retrieval Evaluation: Recall@K, mAP & Latency",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p07-05",
+        "lesson-p07-07"
+      ],
+      "skillIds": [
+        "skill-cv-clip-milvus"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p08-01",
+      "nodeType": "lesson",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-rag-core",
+      "phase": 8,
+      "title": "Text Embeddings, Tokenization & SBERT",
+      "titleVi": "Text Embeddings, Tokenization & SBERT",
+      "titleEn": "Text Embeddings & Tokenization",
+      "estMinutes": 45,
+      "prerequisites": [
+        "assess-p07-mastery"
+      ],
+      "skillIds": [
+        "skill-rag-engineering"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p08-02",
+      "nodeType": "lesson",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-rag-core",
+      "phase": 8,
+      "title": "Chiến lược Chunking & Nạp tài liệu (Document Ingestion)",
+      "titleVi": "Chiến lược Chunking & Nạp tài liệu (Document Ingestion)",
+      "titleEn": "Chunking & Document Ingestion",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p08-01"
+      ],
+      "skillIds": [
+        "skill-rag-engineering"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p08-03",
+      "nodeType": "lesson",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-rag-core",
+      "phase": 8,
+      "title": "Hybrid Retrieval (BM25 + Dense) & Cross-Encoder Reranking",
+      "titleVi": "Hybrid Retrieval (BM25 + Dense) & Cross-Encoder Reranking",
+      "titleEn": "Hybrid Retrieval & Reranking",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p08-02"
+      ],
+      "skillIds": [
+        "skill-rag-engineering"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p08-04",
+      "nodeType": "lesson",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-rag-core",
+      "phase": 8,
+      "title": "Sinh câu trả lời có trích dẫn (Citations) & Giảm ảo giác",
+      "titleVi": "Sinh câu trả lời có trích dẫn (Citations) & Giảm ảo giác",
+      "titleEn": "Grounded Generation, Citations & Hallucination",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p08-03"
+      ],
+      "skillIds": [
+        "skill-rag-engineering"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p08-05",
+      "nodeType": "lesson",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-rag-core",
+      "phase": 8,
+      "title": "Đánh giá RAG: Retrieval Recall vs Answer Faithfulness",
+      "titleVi": "Đánh giá RAG: Retrieval Recall vs Answer Faithfulness",
+      "titleEn": "RAG Evaluation: Retrieval vs Faithfulness",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p08-04"
+      ],
+      "skillIds": [
+        "skill-rag-engineering"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p08-06",
+      "nodeType": "lesson",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-prod-security",
+      "phase": 8,
+      "title": "Xây dựng API AI với FastAPI, Pydantic & Pytest",
+      "titleVi": "Xây dựng API AI với FastAPI, Pydantic & Pytest",
+      "titleEn": "FastAPI Engineering & API Testing",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p08-04"
+      ],
+      "skillIds": [
+        "skill-fastapi-docker"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p08-07",
+      "nodeType": "lesson",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-prod-security",
+      "phase": 8,
+      "title": "Docker, Structured Logging & Triển khai dịch vụ",
+      "titleVi": "Docker, Structured Logging & Triển khai dịch vụ",
+      "titleEn": "Docker, Logging & Deployment Fundamentals",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p08-06"
+      ],
+      "skillIds": [
+        "skill-fastapi-docker"
+      ],
+      "executionRuntime": "LOCAL_WSL2_DOCKER"
+    },
+    {
+      "id": "lesson-p08-08",
+      "nodeType": "lesson",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-prod-security",
+      "phase": 8,
+      "title": "Bảo mật RAG & AI Systems (Prompt Injection, PII, Rate Limit)",
+      "titleVi": "Bảo mật RAG & AI Systems (Prompt Injection, PII, Rate Limit)",
+      "titleEn": "AI Security: Prompt Injection & Input Guards",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p08-07"
+      ],
+      "skillIds": [
+        "skill-fastapi-docker"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p09-01",
+      "nodeType": "lesson",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-attention-vit",
+      "phase": 9,
+      "title": "Cơ chế Attention: Query, Key, Value & Chia tỷ lệ sqrt(d_k)",
+      "titleVi": "Cơ chế Attention: Query, Key, Value & Chia tỷ lệ sqrt(d_k)",
+      "titleEn": "Attention Mechanism & Scaled Dot-Product",
+      "estMinutes": 50,
+      "prerequisites": [
+        "assess-p08-mastery"
+      ],
+      "skillIds": [
+        "skill-transformers-vlm"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p09-02",
+      "nodeType": "lesson",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-attention-vit",
+      "phase": 9,
+      "title": "Self-Attention & Causal Masking từ đầu",
+      "titleVi": "Self-Attention & Causal Masking từ đầu",
+      "titleEn": "Self-Attention & Causal Masking from Scratch",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p09-01"
+      ],
+      "skillIds": [
+        "skill-transformers-vlm"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p09-03",
+      "nodeType": "lesson",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-attention-vit",
+      "phase": 9,
+      "title": "Multi-Head Attention & Positional Encoding",
+      "titleVi": "Multi-Head Attention & Positional Encoding",
+      "titleEn": "Multi-Head Attention & Positional Encoding",
+      "estMinutes": 55,
+      "prerequisites": [
+        "lesson-p09-02"
+      ],
+      "skillIds": [
+        "skill-transformers-vlm"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p09-04",
+      "nodeType": "lesson",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-attention-vit",
+      "phase": 9,
+      "title": "Kiến trúc Transformer & Vision Transformers (ViT)",
+      "titleVi": "Kiến trúc Transformer & Vision Transformers (ViT)",
+      "titleEn": "Transformer Blocks & Vision Transformers (ViT)",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p09-03"
+      ],
+      "skillIds": [
+        "skill-transformers-vlm"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p09-05",
+      "nodeType": "lesson",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-vlm-lora",
+      "phase": 9,
+      "title": "Học tương phản (Contrastive Learning) & Nội bộ CLIP",
+      "titleVi": "Học tương phản (Contrastive Learning) & Nội bộ CLIP",
+      "titleEn": "Contrastive Learning & CLIP Internals",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p09-04"
+      ],
+      "skillIds": [
+        "skill-transformers-vlm"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p09-06",
+      "nodeType": "lesson",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-vlm-lora",
+      "phase": 9,
+      "title": "Vision-Language Models (VLM) & Multimodal Fusion",
+      "titleVi": "Vision-Language Models (VLM) & Multimodal Fusion",
+      "titleEn": "Vision-Language Models & Multimodal Fusion",
+      "estMinutes": 55,
+      "prerequisites": [
+        "lesson-p09-05"
+      ],
+      "skillIds": [
+        "skill-transformers-vlm"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p09-07",
+      "nodeType": "lesson",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-vlm-lora",
+      "phase": 9,
+      "title": "Fine-Tuning hiệu quả tham số: LoRA & PEFT trên 8GB VRAM",
+      "titleVi": "Fine-Tuning hiệu quả tham số: LoRA & PEFT trên 8GB VRAM",
+      "titleEn": "Parameter-Efficient Fine-Tuning & LoRA",
+      "estMinutes": 55,
+      "prerequisites": [
+        "lesson-p09-06"
+      ],
+      "skillIds": [
+        "skill-transformers-vlm"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p09-08",
+      "nodeType": "lesson",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-vlm-lora",
+      "phase": 9,
+      "title": "Tối ưu hiệu suất mô hình: Quantization, Distillation & KV-Cache",
+      "titleVi": "Tối ưu hiệu suất mô hình: Quantization, Distillation & KV-Cache",
+      "titleEn": "Model Efficiency & Inference Optimization",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p09-07"
+      ],
+      "skillIds": [
+        "skill-transformers-vlm"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p10-01",
+      "nodeType": "lesson",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-detection-seg",
+      "phase": 10,
+      "title": "Phát hiện vật thể, Bounding Boxes, Box IoU & NMS",
+      "titleVi": "Phát hiện vật thể, Bounding Boxes, Box IoU & NMS",
+      "titleEn": "Object Detection, Bounding Boxes, Box IoU & NMS",
+      "estMinutes": 50,
+      "prerequisites": [
+        "assess-p09-mastery"
+      ],
+      "skillIds": [
+        "skill-cv-seg-tao"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p10-02",
+      "nodeType": "lesson",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-detection-seg",
+      "phase": 10,
+      "title": "Phân vùng Semantic, Instance & Panoptic Segmentation",
+      "titleVi": "Phân vùng Semantic, Instance & Panoptic Segmentation",
+      "titleEn": "Semantic, Instance & Panoptic Segmentation",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p10-01"
+      ],
+      "skillIds": [
+        "skill-cv-seg-tao"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p10-03",
+      "nodeType": "lesson",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-detection-seg",
+      "phase": 10,
+      "title": "Thước đo phân vùng: Mask IoU, Dice Coefficient & Boundary mAP",
+      "titleVi": "Thước đo phân vùng: Mask IoU, Dice Coefficient & Boundary mAP",
+      "titleEn": "Segmentation Overlap Metrics: Mask IoU, Dice & mAP",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p10-02"
+      ],
+      "skillIds": [
+        "skill-cv-seg-tao"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p10-04",
+      "nodeType": "lesson",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-sam-tao",
+      "phase": 10,
+      "title": "Kiến trúc Segmentation: U-Net, Mask Decoder & Transformer Seg",
+      "titleVi": "Kiến trúc Segmentation: U-Net, Mask Decoder & Transformer Seg",
+      "titleEn": "Segmentation Models & Mask Decoders",
+      "estMinutes": 55,
+      "prerequisites": [
+        "lesson-p10-03"
+      ],
+      "skillIds": [
+        "skill-cv-seg-tao"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p10-05",
+      "nodeType": "lesson",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-sam-tao",
+      "phase": 10,
+      "title": "Segment Anything (SAM): Promptable Masks & Zero-Shot",
+      "titleVi": "Segment Anything (SAM): Promptable Masks & Zero-Shot",
+      "titleEn": "Segment Anything (SAM) Architecture",
+      "estMinutes": 55,
+      "prerequisites": [
+        "lesson-p10-04"
+      ],
+      "skillIds": [
+        "skill-cv-seg-tao"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p10-06",
+      "nodeType": "lesson",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-sam-tao",
+      "phase": 10,
+      "title": "NVIDIA TAO Toolkit, TensorRT & WSL2/Docker trên Windows",
+      "titleVi": "NVIDIA TAO Toolkit, TensorRT & WSL2/Docker trên Windows",
+      "titleEn": "NVIDIA TAO Toolkit & Efficient Inference (WSL2/Docker)",
+      "estMinutes": 55,
+      "prerequisites": [
+        "lesson-p10-05"
+      ],
+      "skillIds": [
+        "skill-cv-seg-tao"
+      ],
+      "executionRuntime": "LOCAL_WSL2_DOCKER"
+    },
+    {
+      "id": "lesson-p11-01",
+      "nodeType": "lesson",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "phase": 11,
+      "title": "Phương pháp đọc bài báo khoa học AI (3-Pass Method)",
+      "titleVi": "Phương pháp đọc bài báo khoa học AI (3-Pass Method)",
+      "titleEn": "Reading Scientific AI Papers",
+      "estMinutes": 50,
+      "prerequisites": [
+        "assess-p10-mastery",
+        "assess-eng-mastery"
+      ],
+      "skillIds": [
+        "skill-research-methods"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p11-02",
+      "nodeType": "lesson",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "phase": 11,
+      "title": "Đặt câu hỏi nghiên cứu, Giả thuyết & Tổng quan tài liệu",
+      "titleVi": "Đặt câu hỏi nghiên cứu, Giả thuyết & Tổng quan tài liệu",
+      "titleEn": "Research Questions, Hypotheses & Literature Review",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p11-01"
+      ],
+      "skillIds": [
+        "skill-research-methods"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p11-03",
+      "nodeType": "lesson",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "phase": 11,
+      "title": "Xây dựng Baseline công bằng & Thiết kế thực nghiệm",
+      "titleVi": "Xây dựng Baseline công bằng & Thiết kế thực nghiệm",
+      "titleEn": "Baselines & Controlled Experimental Design",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p11-02"
+      ],
+      "skillIds": [
+        "skill-research-methods"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p11-04",
+      "nodeType": "lesson",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "phase": 11,
+      "title": "Tính tái lập (Reproducibility) & Nghiên cứu cắt bỏ (Ablations)",
+      "titleVi": "Tính tái lập (Reproducibility) & Nghiên cứu cắt bỏ (Ablations)",
+      "titleEn": "Reproducibility & Ablation Studies",
+      "estMinutes": 55,
+      "prerequisites": [
+        "lesson-p11-03"
+      ],
+      "skillIds": [
+        "skill-research-methods"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "lesson-p11-05",
+      "nodeType": "lesson",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "phase": 11,
+      "title": "Độ bất định thống kê, Seed Variance & Error Analysis sâu",
+      "titleVi": "Độ bất định thống kê, Seed Variance & Error Analysis sâu",
+      "titleEn": "Statistical Uncertainty & Deep Error Analysis",
+      "estMinutes": 55,
+      "prerequisites": [
+        "lesson-p11-04"
+      ],
+      "skillIds": [
+        "skill-research-methods"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-p11-06",
+      "nodeType": "lesson",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "phase": 11,
+      "title": "Thiên lệch dữ liệu, Giới hạn, Đạo đức & Viết báo cáo học thuật",
+      "titleVi": "Thiên lệch dữ liệu, Giới hạn, Đạo đức & Viết báo cáo học thuật",
+      "titleEn": "Dataset Bias, Limitations, Ethics & Academic Writing",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p11-05"
+      ],
+      "skillIds": [
+        "skill-research-methods"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "lesson-dsa-01",
+      "nodeType": "lesson",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "phase": null,
+      "title": "DSA 01: Độ phức tạp Big-O & Phân tích bộ nhớ",
+      "titleVi": "DSA 01: Độ phức tạp Big-O & Phân tích bộ nhớ",
+      "titleEn": "DSA 01: Big-O Complexity",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p01-04"
+      ],
+      "skillIds": [
+        "skill-dsa-complexity-linear"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-dsa-02",
+      "nodeType": "lesson",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "phase": null,
+      "title": "DSA 02: Mảng, Chuỗi, Two Pointers & Sliding Window",
+      "titleVi": "DSA 02: Mảng, Chuỗi, Two Pointers & Sliding Window",
+      "titleEn": "DSA 02: Arrays, Strings & Two Pointers",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-dsa-01",
+        "lesson-p01-06"
+      ],
+      "skillIds": [
+        "skill-dsa-complexity-linear"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-dsa-03",
+      "nodeType": "lesson",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "phase": null,
+      "title": "DSA 03: Hash Maps & Sets trong bài toán tối ưu O(N)",
+      "titleVi": "DSA 03: Hash Maps & Sets trong bài toán tối ưu O(N)",
+      "titleEn": "DSA 03: Hash Maps & Sets",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-dsa-02",
+        "lesson-p01-08"
+      ],
+      "skillIds": [
+        "skill-dsa-complexity-linear"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-dsa-04",
+      "nodeType": "lesson",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "phase": null,
+      "title": "DSA 04: Stack, Queue & Linked Lists",
+      "titleVi": "DSA 04: Stack, Queue & Linked Lists",
+      "titleEn": "DSA 04: Stack, Queue & Linked Lists",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-dsa-03"
+      ],
+      "skillIds": [
+        "skill-dsa-complexity-linear"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-dsa-05",
+      "nodeType": "lesson",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "phase": null,
+      "title": "DSA 05: Đệ quy & Tìm kiếm nhị phân (Binary Search)",
+      "titleVi": "DSA 05: Đệ quy & Tìm kiếm nhị phân (Binary Search)",
+      "titleEn": "DSA 05: Recursion & Binary Search",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-dsa-04"
+      ],
+      "skillIds": [
+        "skill-dsa-complexity-linear"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-dsa-06",
+      "nodeType": "lesson",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "phase": null,
+      "title": "DSA 06: Thuật toán Sắp xếp & Heap / Top-K Retrieval",
+      "titleVi": "DSA 06: Thuật toán Sắp xếp & Heap / Top-K Retrieval",
+      "titleEn": "DSA 06: Sorting & Top-K Priority Queues",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-dsa-05"
+      ],
+      "skillIds": [
+        "skill-dsa-complexity-linear"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-dsa-07",
+      "nodeType": "lesson",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "phase": null,
+      "title": "DSA 07: Cây nhị phân & Binary Search Tree",
+      "titleVi": "DSA 07: Cây nhị phân & Binary Search Tree",
+      "titleEn": "DSA 07: Trees & BST",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-dsa-06"
+      ],
+      "skillIds": [
+        "skill-dsa-trees-graphs-dp"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-dsa-08",
+      "nodeType": "lesson",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "phase": null,
+      "title": "DSA 08: Đồ thị, BFS & DFS",
+      "titleVi": "DSA 08: Đồ thị, BFS & DFS",
+      "titleEn": "DSA 08: Graphs, BFS & DFS",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-dsa-07"
+      ],
+      "skillIds": [
+        "skill-dsa-trees-graphs-dp"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-dsa-09",
+      "nodeType": "lesson",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "phase": null,
+      "title": "DSA 09: Sắp xếp Topo (DAG) & Đường đi ngắn nhất",
+      "titleVi": "DSA 09: Sắp xếp Topo (DAG) & Đường đi ngắn nhất",
+      "titleEn": "DSA 09: Topological Sort & Shortest Paths",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-dsa-08"
+      ],
+      "skillIds": [
+        "skill-dsa-trees-graphs-dp"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-dsa-10",
+      "nodeType": "lesson",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "phase": null,
+      "title": "DSA 10: Quy hoạch động (Dynamic Programming) cơ bản",
+      "titleVi": "DSA 10: Quy hoạch động (Dynamic Programming) cơ bản",
+      "titleEn": "DSA 10: Basic Dynamic Programming",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-dsa-08"
+      ],
+      "skillIds": [
+        "skill-dsa-trees-graphs-dp"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-eng-01",
+      "nodeType": "lesson",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "phase": null,
+      "title": "English 01: Đọc Python Docs & Thông báo lỗi cơ bản",
+      "titleVi": "English 01: Đọc Python Docs & Thông báo lỗi cơ bản",
+      "titleEn": "English 01: Reading Python Docs & Error Messages",
+      "estMinutes": 25,
+      "prerequisites": [
+        "assess-diag-00"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-eng-02",
+      "nodeType": "lesson",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "phase": null,
+      "title": "English 02: Đọc Python Tracebacks & Stdlib Reference",
+      "titleVi": "English 02: Đọc Python Tracebacks & Stdlib Reference",
+      "titleEn": "English 02: Tracebacks & Standard Library Docs",
+      "estMinutes": 25,
+      "prerequisites": [
+        "lesson-eng-01"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-eng-03",
+      "nodeType": "lesson",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "phase": null,
+      "title": "English 03: Đọc GitHub README, Issues & Changelogs",
+      "titleVi": "English 03: Đọc GitHub README, Issues & Changelogs",
+      "titleEn": "English 03: Reading GitHub READMEs & Issues",
+      "estMinutes": 20,
+      "prerequisites": [
+        "lesson-eng-02"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-eng-04",
+      "nodeType": "lesson",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "phase": null,
+      "title": "English 04: Đọc Tài liệu NumPy & Pandas API",
+      "titleVi": "English 04: Đọc Tài liệu NumPy & Pandas API",
+      "titleEn": "English 04: NumPy & Pandas Documentation",
+      "estMinutes": 25,
+      "prerequisites": [
+        "lesson-eng-03"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-eng-05",
+      "nodeType": "lesson",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "phase": null,
+      "title": "English 05: Thuật ngữ Toán AI (Vectors, Projections, Bayes)",
+      "titleVi": "English 05: Thuật ngữ Toán AI (Vectors, Projections, Bayes)",
+      "titleEn": "English 05: Math Terminology in English",
+      "estMinutes": 25,
+      "prerequisites": [
+        "lesson-eng-04"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-eng-06",
+      "nodeType": "lesson",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "phase": null,
+      "title": "English 06: Mô tả Gradient, Optimization & Loss bằng tiếng Anh",
+      "titleVi": "English 06: Mô tả Gradient, Optimization & Loss bằng tiếng Anh",
+      "titleEn": "English 06: Describing Gradients & Losses",
+      "estMinutes": 25,
+      "prerequisites": [
+        "lesson-eng-05"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-eng-07",
+      "nodeType": "lesson",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "phase": null,
+      "title": "English 07: Đọc Scikit-learn User Guide (CV & Leakage)",
+      "titleVi": "English 07: Đọc Scikit-learn User Guide (CV & Leakage)",
+      "titleEn": "English 07: Scikit-learn User Guide Reading",
+      "estMinutes": 25,
+      "prerequisites": [
+        "lesson-eng-06"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-eng-08",
+      "nodeType": "lesson",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "phase": null,
+      "title": "English 08: Đọc Metrics, Model Cards & Evaluation Reports",
+      "titleVi": "English 08: Đọc Metrics, Model Cards & Evaluation Reports",
+      "titleEn": "English 08: Metrics & Model Card Comprehension",
+      "estMinutes": 20,
+      "prerequisites": [
+        "lesson-eng-07"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-eng-09",
+      "nodeType": "lesson",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "phase": null,
+      "title": "English 09: Đọc PyTorch Tutorials & Lỗi CUDA/Shape",
+      "titleVi": "English 09: Đọc PyTorch Tutorials & Lỗi CUDA/Shape",
+      "titleEn": "English 09: PyTorch Tutorials & CUDA Errors",
+      "estMinutes": 25,
+      "prerequisites": [
+        "lesson-eng-08"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-eng-10",
+      "nodeType": "lesson",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "phase": null,
+      "title": "English 10: Tài liệu Training Loops, Checkpoints & AMP",
+      "titleVi": "English 10: Tài liệu Training Loops, Checkpoints & AMP",
+      "titleEn": "English 10: Checkpoints & AMP Documentation",
+      "estMinutes": 25,
+      "prerequisites": [
+        "lesson-eng-09"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-eng-11",
+      "nodeType": "lesson",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "phase": null,
+      "title": "English 11: Đọc Abstract & Method trong Paper Thị giác máy tính",
+      "titleVi": "English 11: Đọc Abstract & Method trong Paper Thị giác máy tính",
+      "titleEn": "English 11: Reading CV Paper Abstracts & Methods",
+      "estMinutes": 25,
+      "prerequisites": [
+        "lesson-eng-10"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-eng-12",
+      "nodeType": "lesson",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "phase": null,
+      "title": "English 12: Giao tiếp phỏng vấn kỹ thuật & Tóm tắt dự án CV",
+      "titleVi": "English 12: Giao tiếp phỏng vấn kỹ thuật & Tóm tắt dự án CV",
+      "titleEn": "English 12: Technical Interview & Project Summary",
+      "estMinutes": 25,
+      "prerequisites": [
+        "lesson-eng-11"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    }
+  ],
+  "assessments": [
+    {
+      "id": "assess-diag-00",
+      "phaseId": "phase-00",
+      "moduleId": "mod-p00-onboarding",
+      "titleVi": "Bài chẩn đoán đầu vào (Diagnostic)",
+      "titleEn": "Initial Diagnostic Assessment",
+      "estMinutes": 30,
+      "prerequisites": [
+        "lesson-p00-01"
+      ],
+      "skillIds": [
+        "skill-diagnostic-baseline"
+      ],
+      "examMode": false
+    },
+    {
+      "id": "assess-p01-mastery",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-oop-debug",
+      "titleVi": "Cổng Mastery Phase 1: Python Recovery",
+      "titleEn": "Phase 1 Mastery Assessment",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p01-16",
+        "mini-p01-cli-tracker"
+      ],
+      "skillIds": [
+        "skill-py-syntax",
+        "skill-py-structures",
+        "skill-py-functions-oop",
+        "skill-py-debug-test"
+      ],
+      "examMode": true
+    },
+    {
+      "id": "assess-p02-mastery",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "titleVi": "Cổng Mastery Phase 2: Engineering & Data",
+      "titleEn": "Phase 2 Mastery Assessment",
+      "estMinutes": 30,
+      "prerequisites": [
+        "lesson-p02-10",
+        "mini-p02-data-cleaner"
+      ],
+      "skillIds": [
+        "skill-git-cli",
+        "skill-data-numpy-pandas",
+        "skill-sql-api"
+      ],
+      "examMode": true
+    },
+    {
+      "id": "assess-p03-mastery",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "titleVi": "Cổng Mastery Phase 3: Toán cho AI",
+      "titleEn": "Phase 3 Mastery Assessment",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p03-10",
+        "mini-p03-linalg-numpy-engine"
+      ],
+      "skillIds": [
+        "skill-math-linalg",
+        "skill-math-prob-stats",
+        "skill-math-calculus-opt"
+      ],
+      "examMode": true
+    },
+    {
+      "id": "assess-p04-mastery",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-eval-ensembles",
+      "titleVi": "Cổng Mastery Phase 4: Classical ML",
+      "titleEn": "Phase 4 Mastery Assessment",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p04-10",
+        "mini-p04-sklearn-exp"
+      ],
+      "skillIds": [
+        "skill-ml-classical",
+        "skill-ml-eval-leakage"
+      ],
+      "examMode": true
+    },
+    {
+      "id": "assess-p05-mastery",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-ops",
+      "titleVi": "Cổng Mastery Phase 5: PyTorch Deep Learning",
+      "titleEn": "Phase 5 Mastery Assessment",
+      "estMinutes": 35,
+      "prerequisites": [
+        "lesson-p05-10",
+        "mini-p05-pytorch-loop"
+      ],
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "examMode": true
+    },
+    {
+      "id": "assess-p06-mastery",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-transfer",
+      "titleVi": "Cổng Mastery Phase 6: Computer Vision Core",
+      "titleEn": "Phase 6 Mastery Assessment",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-p06-10",
+        "proj-1-image-classifier"
+      ],
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "examMode": true
+    },
+    {
+      "id": "assess-p07-mastery",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-clip-eval",
+      "titleVi": "Cổng Mastery Phase 7: Visual Retrieval & FAISS",
+      "titleEn": "Phase 7 Mastery Assessment",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p07-08",
+        "proj-2-visual-search"
+      ],
+      "skillIds": [
+        "skill-cv-retrieval-faiss",
+        "skill-cv-clip-milvus"
+      ],
+      "examMode": true
+    },
+    {
+      "id": "assess-p08-mastery",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-prod-security",
+      "titleVi": "Cổng Mastery Phase 8: RAG & AI Engineering",
+      "titleEn": "Phase 8 Mastery Assessment",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p08-08",
+        "proj-3-rag-system"
+      ],
+      "skillIds": [
+        "skill-rag-engineering",
+        "skill-fastapi-docker"
+      ],
+      "examMode": true
+    },
+    {
+      "id": "assess-p09-mastery",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-vlm-lora",
+      "titleVi": "Cổng Mastery Phase 9: Transformers & VLMs",
+      "titleEn": "Phase 9 Mastery Assessment",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p09-08"
+      ],
+      "skillIds": [
+        "skill-transformers-vlm"
+      ],
+      "examMode": true
+    },
+    {
+      "id": "assess-p10-mastery",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-sam-tao",
+      "titleVi": "Cổng Mastery Phase 10: Advanced CV & TAO",
+      "titleEn": "Phase 10 Mastery Assessment",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p10-06"
+      ],
+      "skillIds": [
+        "skill-cv-seg-tao"
+      ],
+      "examMode": true
+    },
+    {
+      "id": "assess-p11-mastery",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "titleVi": "Cổng Mastery Phase 11: AI Research Methods",
+      "titleEn": "Phase 11 Mastery Assessment",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-p11-06"
+      ],
+      "skillIds": [
+        "skill-research-methods"
+      ],
+      "examMode": true
+    },
+    {
+      "id": "assess-dsa-mastery",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "titleVi": "Cổng Mastery Track A: DSA",
+      "titleEn": "Track A DSA Mastery Assessment",
+      "estMinutes": 40,
+      "prerequisites": [
+        "lesson-dsa-10"
+      ],
+      "skillIds": [
+        "skill-dsa-complexity-linear",
+        "skill-dsa-trees-graphs-dp"
+      ],
+      "examMode": true
+    },
+    {
+      "id": "assess-eng-mastery",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "titleVi": "Cổng Mastery Track B: Technical English",
+      "titleEn": "Track B Technical English Assessment",
+      "estMinutes": 30,
+      "prerequisites": [
+        "lesson-eng-12"
+      ],
+      "skillIds": [
+        "skill-eng-technical"
+      ],
+      "examMode": true
+    }
+  ],
+  "projects": [
+    {
+      "id": "mini-p01-cli-tracker",
+      "kind": "mini-project",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-oop-debug",
+      "titleVi": "Mini-Project 1: CLI Quản lý học tập & Chi tiêu",
+      "titleEn": "CLI Study & Expense Tracker",
+      "estMinutes": 75,
+      "prerequisites": [
+        "lesson-p01-16"
+      ],
+      "skillIds": [
+        "skill-py-structures",
+        "skill-py-functions-oop",
+        "skill-py-debug-test"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "mini-p02-data-cleaner",
+      "kind": "mini-project",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "titleVi": "Mini-Project 2: Pipeline Làm sạch dữ liệu & SQL",
+      "titleEn": "Reproducible Data Cleaning & SQL Pipeline",
+      "estMinutes": 75,
+      "prerequisites": [
+        "lesson-p02-09",
+        "lesson-p02-10"
+      ],
+      "skillIds": [
+        "skill-data-numpy-pandas",
+        "skill-sql-api"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "mini-p03-linalg-numpy-engine",
+      "kind": "mini-project",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "titleVi": "Mini-Project 3: Thư viện Đại số & Gradient Descent thuần NumPy",
+      "titleEn": "Pure NumPy Linear Algebra & GD Engine",
+      "estMinutes": 75,
+      "prerequisites": [
+        "lesson-p03-10"
+      ],
+      "skillIds": [
+        "skill-math-linalg",
+        "skill-math-calculus-opt"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "mini-p04-sklearn-exp",
+      "kind": "mini-project",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-eval-ensembles",
+      "titleVi": "Mini-Project 4: Thực nghiệm phân loại không rò rỉ dữ liệu",
+      "titleEn": "Leak-Free Scikit-learn Classification Experiment",
+      "estMinutes": 75,
+      "prerequisites": [
+        "lesson-p04-10"
+      ],
+      "skillIds": [
+        "skill-ml-classical",
+        "skill-ml-eval-leakage"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "mini-p05-pytorch-loop",
+      "kind": "mini-project",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-ops",
+      "titleVi": "Mini-Project 5: Vòng lặp huấn luyện PyTorch tái lập & Checkpoint",
+      "titleEn": "Reproducible PyTorch Training Loop & Checkpointer",
+      "estMinutes": 85,
+      "prerequisites": [
+        "lesson-p05-10"
+      ],
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "proj-1-image-classifier",
+      "kind": "portfolio-project",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-transfer",
+      "titleVi": "Portfolio Project 1: Bộ phân loại ảnh (Image Classifier)",
+      "titleEn": "Portfolio Project 1: Image Classifier",
+      "estMinutes": 240,
+      "prerequisites": [
+        "lesson-p06-10"
+      ],
+      "skillIds": [
+        "skill-cv-cnn-transfer",
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "proj-2-visual-search",
+      "kind": "portfolio-project",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-clip-eval",
+      "titleVi": "Portfolio Project 2: Hệ thống tìm kiếm ảnh (Visual Search Engine)",
+      "titleEn": "Portfolio Project 2: Visual Search Engine",
+      "estMinutes": 300,
+      "prerequisites": [
+        "lesson-p07-08",
+        "proj-1-image-classifier"
+      ],
+      "skillIds": [
+        "skill-cv-retrieval-faiss",
+        "skill-cv-clip-milvus"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    },
+    {
+      "id": "proj-3-rag-system",
+      "kind": "portfolio-project",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-prod-security",
+      "titleVi": "Portfolio Project 3: Hệ thống RAG có trích dẫn (Grounded RAG)",
+      "titleEn": "Portfolio Project 3: Grounded RAG System",
+      "estMinutes": 300,
+      "prerequisites": [
+        "lesson-p08-08"
+      ],
+      "skillIds": [
+        "skill-rag-engineering",
+        "skill-fastapi-docker"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
+      "id": "proj-research-ext",
+      "kind": "research-extension",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "titleVi": "Research Extension: Dự án Nghiên cứu Đại học CV/VLM",
+      "titleEn": "University Research Extension Project",
+      "estMinutes": 320,
+      "prerequisites": [
+        "assess-p11-mastery",
+        "lesson-p09-08",
+        "lesson-p10-06",
+        "proj-2-visual-search"
+      ],
+      "skillIds": [
+        "skill-research-methods",
+        "skill-transformers-vlm",
+        "skill-cv-seg-tao"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU"
+    }
+  ]
+}

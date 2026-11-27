@@ -40,10 +40,10 @@
         "Verify lesson counts, translation counts, release commit b127165ab025, navigation, search, diagrams, limitations",
         "Write docs/research/OLD_PLATFORM_AUDIT.md without logging in or creating accounts"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": ["docs/research/OLD_PLATFORM_AUDIT.md"],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": ["docs/overnight/evidence/M1_VERIFICATION.md (M1-T1 PASS)"],
+      "attempts": 1,
       "blockers": []
     },
     {
@@ -59,10 +59,10 @@
         "Audit LICENSE and third-party notices; write docs/research/SOURCE_LICENSE_REPORT.md",
         "Zero scripts or hooks executed from upstream repo"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": ["docs/research/SOURCE_LICENSE_REPORT.md"],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": ["docs/overnight/evidence/M1_VERIFICATION.md (M1-T2 PASS)"],
+      "attempts": 1,
       "blockers": []
     },
     {
@@ -77,14 +77,14 @@
         "Running twice produces identical output without duplicates or overwriting custom lessons",
         "Produces docs/research/IMPORT_SUMMARY.json"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": [
         "scripts/import-content/import-upstream.mjs",
         "content/imported/",
         "docs/research/IMPORT_SUMMARY.json"
       ],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": ["docs/overnight/evidence/M1_VERIFICATION.md (M1-T3, M1-T4 PASS; 2x SHA-256 identical across 23 files)"],
+      "attempts": 1,
       "blockers": []
     },
     {
@@ -99,9 +99,9 @@
         "Record org, credibility, chapters, difficulty, est. time, license, lesson mappings, verification date",
         "Write content/resources/SOURCE_CATALOG.json with zero fabricated URLs"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": ["content/resources/SOURCE_CATALOG.json"],
-      "evidence_references": [],
+      "evidence_references": ["docs/overnight/evidence/M1_VERIFICATION.md (M1-T5 PASS; 35/35 URLs HTTP 200)"],
       "attempts": 0,
       "blockers": []
     },
@@ -116,9 +116,12 @@
         "Verify official employer sources and distinguish verified vs historical vs inferred vs unknown",
         "Write content/career/CAREER_SKILL_MATRIX.json mapping requirements to Skill IDs, Lesson IDs, Assessments, Projects, and Source URLs"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": ["content/career/CAREER_SKILL_MATRIX.json"],
-      "evidence_references": [],
+      "evidence_references": [
+        "Verified live HTTP 200 URLs: jobs.nvidia.com/careers/job/893396530651, developer.nvidia.com/tao-toolkit, fptjobs.com/ai-engineer-computer-vision-25885, fptjobs.com/ai-engineer-intern-ai-compiler-26550, qualcomm.com AI Residency, daihoc.fpt.edu.vn AI Residency",
+        "JSON validated via python json.load"
+      ],
       "attempts": 0,
       "blockers": []
     },
@@ -134,7 +137,7 @@
         "Write content/curriculum/CURRICULUM_GRAPH.json (Phases 0-11 + Track A DSA + Track B English) with zero cycles",
         "Write content/curriculum/WEEKLY_PLAN.json with every week <= 420 minutes total"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": [
         "docs/research/PRODUCT_SPEC.md",
         "docs/research/CURRICULUM_SPEC.md",
@@ -142,8 +145,8 @@
         "content/curriculum/CURRICULUM_GRAPH.json",
         "content/curriculum/WEEKLY_PLAN.json"
       ],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": ["docs/overnight/evidence/M1_VERIFICATION.md (M1-T7, M1-T8 PASS; 0 cycles, all 22 weeks <= 420m)"],
+      "attempts": 1,
       "blockers": []
     },
     {
@@ -158,13 +161,16 @@
         "Professor writes docs/overnight/reviews/PROFESSOR_REVIEW_01.md and critical objections are resolved",
         "Git checkpoint committed"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": [
         "docs/overnight/reviews/PROFESSOR_REVIEW_01.md",
         "docs/overnight/evidence/M1_VERIFICATION.md"
       ],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": [
+        "docs/overnight/evidence/M1_VERIFICATION.md (M1-T1..M1-T8 PASS, 0 failures)",
+        "docs/overnight/reviews/PROFESSOR_REVIEW_01.md (Final Verdict: APPROVED)"
+      ],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -179,7 +185,7 @@
         "Light and dark modes, accessible navigation sidebar + drawer, clean IDE typography",
         "Step 0 skills and modern-web-guidance patterns applied"
       ],
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "affected_files": ["package.json", "src/"],
       "evidence_references": [],
       "attempts": 0,
