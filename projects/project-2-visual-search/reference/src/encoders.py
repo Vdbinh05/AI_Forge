@@ -79,3 +79,51 @@ class DeterministicDualEncoder:
         if not tags:
             return [0.0] * self.dim
         return self._encode_tokens([str(t).lower() for t in tags])
+
+
+class OpenCLIPEncoder:
+    """Optional real multimodal encoder backed by open-clip-torch (lazy-imported)."""
+
+    def __init__(
+        self,
+        model_name: str = "ViT-B-32",
+        pretrained: str = "laion2b_s34b_b79k",
+        device: str = "cpu",
+    ) -> None:
+        try:
+            import open_clip  # type: ignore[import-not-found]
+            import torch
+        except ImportError as exc:
+            raise RuntimeError(
+                "Cần cài đặt `open-clip-torch` và `torch` để chạy OpenCLIPEncoder thực tế; giữ nguyên DeterministicDualEncoder cho baseline offline."
+            ) from exc
+
+        self._torch = torch
+        self.device = device
+        self.model, _, self.preprocess = open_clip.create_model_and_transforms(
+            model_name, pretrained=pretrained, device=device
+        )
+        self.model.eval()
+        self.tokenizer = open_clip.get_tokenizer(model_name)
+
+    def encode_text(self, query: str) -> list[float]:
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("Truy vấn văn bản không được rỗng.")
+        tokens = self.tokenizer([query])
+        if hasattr(tokens, "to"):
+            tokens = tokens.to(self.device)
+        with self._torch.no_grad():
+            feats = self.model.encode_text(tokens)
+            vec = feats[0].detach().cpu().tolist()
+        return l2_normalize_py([float(v) for v in vec])
+
+    def encode_image(self, image) -> list[float]:
+        tensor = self.preprocess(image)
+        if hasattr(tensor, "unsqueeze"):
+            tensor = tensor.unsqueeze(0)
+        if hasattr(tensor, "to"):
+            tensor = tensor.to(self.device)
+        with self._torch.no_grad():
+            feats = self.model.encode_image(tensor)
+            vec = feats[0].detach().cpu().tolist()
+        return l2_normalize_py([float(v) for v in vec])

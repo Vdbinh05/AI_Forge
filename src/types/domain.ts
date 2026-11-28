@@ -196,6 +196,7 @@ export const ExerciseSchema = z.object({
   referenceSolution: z.string().min(1),
   negativeMutants: z.array(z.string()).optional(),
   explanationVi: z.string().min(1),
+  translationStatus: TranslationStatusEnum.optional(),
 });
 export type Exercise = z.infer<typeof ExerciseSchema>;
 
@@ -291,6 +292,7 @@ export const GlossaryEntrySchema = z.object({
   definitionVi: z.string().min(1),
   cppAnalogyVi: z.string().optional(),
   exampleCode: z.string().optional(),
+  translationStatus: TranslationStatusEnum.optional(),
 });
 export type GlossaryEntry = z.infer<typeof GlossaryEntrySchema>;
 

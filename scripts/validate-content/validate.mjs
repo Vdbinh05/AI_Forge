@@ -79,6 +79,22 @@ const PLACEHOLDER_PATTERNS = [
 const CHOICE_SPOILER_RE =
   /(?:(?:đáp án|phương án|lựa chọn)\s*(?:đầu tiên|cuối cùng|thứ\s*\d+|\d+)|chọn\s*(?:đáp án|phương án|lựa chọn)\s*(?:đầu tiên|cuối cùng|thứ\s*\d+|\d+)|chọn\s+(?:đầu tiên|cuối cùng|thứ\s*\d+|\d+\s*(?:[.,)]|$)))/i;
 
+const L4_CODE_SPOILER_RE = /(\bdef\s+\w+\(|\breturn\s+|```|\blambda\s+|\bimport\s+|print\s*\(\s*f["'])/;
+
+// Discover canonical 15 lab IDs & linkedLessonIds from src/lib/labs/engines.ts
+const validLabIds = new Set();
+const labLinkedLessons = [];
+const labsPath = path.join(ROOT, 'src', 'lib', 'labs', 'engines.ts');
+if (fs.existsSync(labsPath)) {
+  const labsSrc = fs.readFileSync(labsPath, 'utf8');
+  for (const m of labsSrc.matchAll(/\bid:\s*'(lab-[^']+)'/g)) {
+    validLabIds.add(m[1]);
+  }
+  for (const m of labsSrc.matchAll(/linkedLessonId:\s*'([^']+)'/g)) {
+    labLinkedLessons.push(m[1]);
+  }
+}
+
 const singleChoiceBanks = {
   exercisesByFile: new Map(),
   exercisesAll: [],
@@ -161,7 +177,17 @@ function scanPlaceholders(value, contextPath) {
 }
 
 function checkInternalLinks(markdown, contextPath, validLessonIds, validExerciseIds) {
-  if (typeof markdown !== 'string' || !markdown.includes('](/')) return;
+  if (typeof markdown !== 'string') return;
+  if (markdown.includes('/labs/')) {
+    const labRegex = /\/labs\/([a-z0-9-]+)/gi;
+    let lm;
+    while ((lm = labRegex.exec(markdown)) !== null) {
+      if (validLabIds.size > 0 && !validLabIds.has(lm[1])) {
+        err(`Broken internal lab link /labs/${lm[1]} in ${contextPath}`);
+      }
+    }
+  }
+  if (!markdown.includes('](/')) return;
   const linkRegex = /\[[^\]]+\]\((\/[^)\s]+)\)/g;
   let match;
   while ((match = linkRegex.exec(markdown)) !== null) {
@@ -178,6 +204,13 @@ function checkInternalLinks(markdown, contextPath, validLessonIds, validExercise
       const exId = rawHref.slice('/practice/'.length);
       if (validExerciseIds.size > 0 && !validExerciseIds.has(exId)) {
         err(`Broken internal exercise link ${match[1]} in ${contextPath}`);
+      }
+      continue;
+    }
+    if (rawHref.startsWith('/labs/')) {
+      const labId = rawHref.slice('/labs/'.length);
+      if (validLabIds.size > 0 && !validLabIds.has(labId)) {
+        err(`Broken internal lab link ${match[1]} in ${contextPath}`);
       }
       continue;
     }
@@ -266,6 +299,11 @@ if (graph) {
   }
   if (visited !== allNodes.length) {
     err(`Cycle detected in CURRICULUM_GRAPH.json prerequisites (${visited}/${allNodes.length} visited)`);
+  }
+  for (const labLid of labLinkedLessons) {
+    if (!graphLessonsMap.has(labLid)) {
+      err(`src/lib/labs/engines.ts linkedLessonId ${labLid} does not exist in CURRICULUM_GRAPH.json`);
+    }
   }
 }
 
@@ -357,6 +395,13 @@ if (!fs.existsSync(glossaryDir)) {
         err(`Glossary entry incomplete in ${gf}: ${entry?.id ?? 'unknown'}`);
         continue;
       }
+      if (!PHASE02_ONLY) {
+        if (entry.translationStatus === 'HUMAN_REVIEWED') {
+          err(`Glossary ${entry.id} falsely claims HUMAN_REVIEWED`);
+        } else if (!VALID_TRANSLATION_STATUS.has(entry.translationStatus)) {
+          err(`Glossary ${entry.id} (${gf}) missing/invalid translationStatus: ${entry.translationStatus}`);
+        }
+      }
       if (glossaryTermsMap.has(entry.id)) {
         err(`Duplicate glossary term ID ${entry.id} in content/glossary/${gf}`);
       }
@@ -425,11 +470,23 @@ if (!fs.existsSync(exercisesDir)) {
       if (!ex.titleVi || !ex.promptMarkdownVi || !ex.referenceSolution || !ex.explanationVi) {
         err(`Exercise ${ex.id} missing required text/solution fields`);
       }
+      if (!PHASE02_ONLY) {
+        if (ex.translationStatus === 'HUMAN_REVIEWED') {
+          err(`Exercise ${ex.id} falsely claims HUMAN_REVIEWED`);
+        } else if (!VALID_TRANSLATION_STATUS.has(ex.translationStatus)) {
+          err(`Exercise ${ex.id} (${ef}) missing/invalid translationStatus: ${ex.translationStatus}`);
+        }
+      }
       if (!Array.isArray(ex.hints) || ex.hints.length !== 6) {
         err(`Exercise ${ex.id} must have exactly 6 hint levels (got ${ex.hints?.length ?? 0})`);
       } else {
         const isPhase02Ex = ef === 'phase-00-02.json' || ef === 'phase-01-vertical.json';
         const uniqueHints = new Set();
+        const refBodyLines = String(ex.referenceSolution ?? '')
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l.length >= 18 && !/^(import |from |def |class |#)/.test(l));
+
         ex.hints.forEach((h, idx) => {
           if (h.level !== idx + 1 || !h.labelVi || !h.contentVi) {
             err(`Exercise ${ex.id} hint[${idx}] invalid level/labelVi/contentVi`);
@@ -440,10 +497,35 @@ if (!fs.existsSync(exercisesDir)) {
             if (idx <= maxSpoilerIdx && CHOICE_SPOILER_RE.test(normHint)) {
               err(`Exercise ${ex.id} hint L${idx + 1} leaks option index (${normHint})`);
             }
+            if (idx === 3) {
+              if (
+                L4_CODE_SPOILER_RE.test(normHint) ||
+                refBodyLines.some((rl) => normHint.includes(rl))
+              ) {
+                err(`Exercise ${ex.id} hint L4 leaks verbatim Python solution code`);
+              }
+            }
+            if (idx === 4 && CODING_MODALITIES.has(ex.modality)) {
+              const hasReturnLeak = normHint
+                .split(/\r?\n/)
+                .some((ln) => /\breturn\s+(?!___\b)[^\n#]+/.test(ln.trim().replace(/^`|`$/g, '')));
+              const hasVerbatimBodyLeak = refBodyLines.some((rl) => normHint.includes(rl));
+              if (hasReturnLeak || hasVerbatimBodyLeak) {
+                err(`Exercise ${ex.id} hint L5 leaks solution body without ___ placeholder`);
+              }
+            }
           }
         });
         if ((!PHASE02_ONLY || isPhase02Ex) && uniqueHints.size !== 6) {
           err(`Exercise ${ex.id} has duplicate hints (${uniqueHints.size}/6 unique)`);
+        }
+      }
+      if (CODING_MODALITIES.has(ex.modality)) {
+        if (
+          !PHASE02_ONLY &&
+          (!Array.isArray(ex.negativeMutants) || ex.negativeMutants.length === 0)
+        ) {
+          err(`Coding exercise ${ex.id} (${ef}) must define at least 1 negativeMutant`);
         }
       }
       if (ex.negativeMutants !== undefined) {
@@ -704,6 +786,7 @@ for (const [id, { rel, lesson }] of authoredLessons.entries()) {
 
   checkInternalLinks(lesson.stepByStepExplanationMarkdownVi, `${rel}.stepByStep`, validLessonIds, validExerciseIds);
   checkInternalLinks(lesson.workedExampleMarkdownVi, `${rel}.workedExample`, validLessonIds, validExerciseIds);
+  checkInternalLinks(lesson.recommendedReviewActivityVi, `${rel}.recommendedReviewActivityVi`, validLessonIds, validExerciseIds);
   if (!PHASE02_ONLY || ['phase-00', 'phase-01', 'phase-02'].includes(lesson.phaseId)) {
     checkKatexAsciiText(lesson.technicalDefinitionVi, `${rel}.technicalDefinitionVi`);
     checkKatexAsciiText(lesson.stepByStepExplanationMarkdownVi, `${rel}.stepByStep`);
@@ -845,6 +928,11 @@ if (!fs.existsSync(readingsFullPath)) {
     if (!r.id || !r.lessonId || !r.topicVi || !r.passageEn || !r.summaryPromptVi || !r.summaryRubricVi) {
       err(`English reading incomplete in ${readingsPath}: ${r?.id ?? 'unknown'}`);
       continue;
+    }
+    if (r.translationStatus === 'HUMAN_REVIEWED') {
+      err(`English reading ${r.id} falsely claims HUMAN_REVIEWED`);
+    } else if (!VALID_TRANSLATION_STATUS.has(r.translationStatus)) {
+      err(`English reading ${r.id} missing/invalid translationStatus: ${r.translationStatus}`);
     }
     if (seenReadingIds.has(r.id)) err(`Duplicate reading id ${r.id} in ${readingsPath}`);
     seenReadingIds.add(r.id);

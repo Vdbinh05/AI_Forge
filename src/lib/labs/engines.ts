@@ -76,7 +76,7 @@ export const LAB_CATALOG: LabCatalogItem[] = [
       explanationVi: 'Chiều trong cùng bằng 128 nên hợp lệ; chiều ngoài (32) x (64) tạo tensor đầu ra shape (32, 64).',
     },
     disclosureVi: LAB_HONEST_DISCLOSURE,
-    linkedLessonId: 'lesson-p03-03',
+    linkedLessonId: 'lesson-p03-02',
   },
   {
     id: 'lab-03-linear-regression',
@@ -130,7 +130,7 @@ export const LAB_CATALOG: LabCatalogItem[] = [
       explanationVi: 'Learning rate vượt ngưỡng ổn định làm bước cập nhật đi sang phía có độ dốc lớn hơn, gây bùng nổ gradient và NaN.',
     },
     disclosureVi: LAB_HONEST_DISCLOSURE,
-    linkedLessonId: 'lesson-p03-07',
+    linkedLessonId: 'lesson-p03-08',
   },
   {
     id: 'lab-05-decision-boundary',
@@ -265,7 +265,7 @@ export const LAB_CATALOG: LabCatalogItem[] = [
       explanationVi: 'floor((32 + 2*1 - 3) / 1) + 1 = 31 + 1 = 32 — đây là "same padding" giúp giữ nguyên chiều không gian.',
     },
     disclosureVi: LAB_HONEST_DISCLOSURE,
-    linkedLessonId: 'lesson-p06-02',
+    linkedLessonId: 'lesson-p06-03',
   },
   {
     id: 'lab-10-pooling',
@@ -292,7 +292,7 @@ export const LAB_CATALOG: LabCatalogItem[] = [
       explanationVi: 'Pooling chỉ lấy max hoặc mean cố định trên từng cửa sổ cục bộ, hoàn toàn không có trọng số học được.',
     },
     disclosureVi: LAB_HONEST_DISCLOSURE,
-    linkedLessonId: 'lesson-p06-03',
+    linkedLessonId: 'lesson-p06-04',
   },
   {
     id: 'lab-11-confusion-matrix',
@@ -427,7 +427,7 @@ export const LAB_CATALOG: LabCatalogItem[] = [
       explanationVi: 'Vì 1 + IoU < 2 khi IoU < 1, phân số 2*IoU / (1 + IoU) luôn lớn hơn IoU.',
     },
     disclosureVi: LAB_HONEST_DISCLOSURE,
-    linkedLessonId: 'lesson-p10-02',
+    linkedLessonId: 'lesson-p10-03',
   },
 ];
 

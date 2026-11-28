@@ -53,9 +53,15 @@ def validate_learner_explanation(explanations: Mapping[str, str]) -> tuple[bool,
     raise NotImplementedError("TODO(13): Hoàn thiện validate_learner_explanation()")
 
 
+def write_training_explanation(output_path: str, explanations: Mapping[str, str] | None = None):
+    raise NotImplementedError("TODO(15): Hoàn thiện write_training_explanation() xuất training_explanation.json")
+
+
 @dataclass(frozen=True)
 class TrainRunConfig:
     backbone: str = "scratch_cnn"
+    pretrained: bool = False
+    freeze_backbone: bool = False
     epochs: int = 3
     batch_size: int = 8
     lr: float = 2e-3
@@ -64,6 +70,9 @@ class TrainRunConfig:
     device: str = "auto"
     prefer_amp: bool = True
     seed: int = 42
+    data_dir: str | None = None
+    explanation_output_path: str | None = None
+    explanation_payload: Mapping[str, str] | None = None
 
 
 def run_training_pipeline(config: TrainRunConfig) -> dict[str, object]:

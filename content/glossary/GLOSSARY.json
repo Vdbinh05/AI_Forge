@@ -8,7 +8,8 @@
       "category": "Python",
       "definitionVi": "Trong Python, biến không chứa trực tiếp giá trị trong ô nhớ như kiểu nguyên thủy C++, mà là một nhãn (name binding) trỏ tới đối tượng nằm trên heap.",
       "cppAnalogyVi": "Gần giống con trỏ thông minh hoặc tham chiếu C++, nhưng phép gán `b = a` chỉ gắn thêm nhãn `b` vào cùng đối tượng thay vì sao chép vùng nhớ.",
-      "exampleCode": "a = [1, 2]\nb = a\nb.append(3)  # a cũng thành [1, 2, 3]"
+      "exampleCode": "a = [1, 2]\nb = a\nb.append(3)  # a cũng thành [1, 2, 3]",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dynamic-typing",
@@ -17,7 +18,8 @@
       "category": "Python",
       "definitionVi": "Kiểu dữ liệu gắn với đối tượng tại thời điểm chạy (runtime), không khóa cứng vào tên biến lúc biên dịch.",
       "cppAnalogyVi": "Khác với C++ (`int x = 5;`), biến Python có thể trỏ tới `int` rồi sau đó trỏ tới `str`, nhưng mỗi đối tượng vẫn có kiểu chặt chẽ (strong typing: `\"5\" + 1` sẽ báo `TypeError`).",
-      "exampleCode": "x = 10\nx = 'xin chao'"
+      "exampleCode": "x = 10\nx = 'xin chao'",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-aliasing",
@@ -25,7 +27,8 @@
       "termVi": "Đặt nhiều bí danh cùng trỏ một đối tượng",
       "category": "Python",
       "definitionVi": "Hiện tượng hai biến cùng tham chiếu tới một đối tượng khả biến (mutable) như `list` hoặc `dict`; sửa qua biến này sẽ làm thay đổi biến kia.",
-      "cppAnalogyVi": "Giống hai biến C++ `std::vector<int>& b = a;` dùng chung một vùng nhớ heap."
+      "cppAnalogyVi": "Giống hai biến C++ `std::vector<int>& b = a;` dùng chung một vùng nhớ heap.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-mutability",
@@ -33,7 +36,8 @@
       "termVi": "Tính khả biến (Mutable / Immutable)",
       "category": "Python",
       "definitionVi": "Đối tượng mutable (`list`, `dict`, `set`) có thể sửa tại chỗ; đối tượng immutable (`int`, `float`, `str`, `tuple`) không thể thay đổi nội dung sau khi tạo.",
-      "cppAnalogyVi": "Gần với khái niệm biến thường so với biến `const` trong C++, nhưng áp dụng ở mức bản thân đối tượng."
+      "cppAnalogyVi": "Gần với khái niệm biến thường so với biến `const` trong C++, nhưng áp dụng ở mức bản thân đối tượng.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-identity-vs-equality",
@@ -41,7 +45,8 @@
       "termVi": "Đồng nhất đối tượng (`is`) và Bằng giá trị (`==`)",
       "category": "Python",
       "definitionVi": "`a == b` kiểm tra giá trị bên trong có bằng nhau không; `a is b` kiểm tra hai biến có trỏ tới đúng một địa chỉ đối tượng (`id(a) == id(b)`) hay không.",
-      "cppAnalogyVi": "Tương đương so sánh `*ptrA == *ptrB` (`==`) so với `ptrA == ptrB` (`is`)."
+      "cppAnalogyVi": "Tương đương so sánh `*ptrA == *ptrB` (`==`) so với `ptrA == ptrB` (`is`).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-truthiness",
@@ -49,7 +54,8 @@
       "termVi": "Giá trị chân lý ngầm định",
       "category": "Python",
       "definitionVi": "Trong câu lệnh `if`, Python coi `0`, `0.0`, `\"\"`, `[]`, `{}`, `set()`, `None`, `False` là falsy; các giá trị khác rỗng đều là truthy.",
-      "cppAnalogyVi": "Mở rộng quy tắc `0` là `false` trong C++ sang cả container rỗng (`len(items) == 0` -> falsy)."
+      "cppAnalogyVi": "Mở rộng quy tắc `0` là `false` trong C++ sang cả container rỗng (`len(items) == 0` -> falsy).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-type-casting",
@@ -57,7 +63,8 @@
       "termVi": "Ép kiểu tường minh",
       "category": "Python",
       "definitionVi": "Chuyển đổi đối tượng sang kiểu mong muốn bằng hàm tạo như `int()`, `float()`, `str()`, `bool()` — đặc biệt cần thiết sau `input()` vì `input()` luôn trả về `str`.",
-      "cppAnalogyVi": "Giống `std::stoi()` / `static_cast<double>(x)` khi đọc chuỗi đầu vào trong C++."
+      "cppAnalogyVi": "Giống `std::stoi()` / `static_cast<double>(x)` khi đọc chuỗi đầu vào trong C++.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-f-string",
@@ -65,7 +72,8 @@
       "termVi": "Chuỗi định dạng f-string",
       "category": "Python",
       "definitionVi": "Cú pháp `f\"...{biểu_thức}...\"` cho phép nhúng giá trị và định dạng số (như `{loss:.4f}`) trực tiếp vào chuỗi nhanh và dễ đọc.",
-      "cppAnalogyVi": "Thay thế gọn nhẹ cho chuỗi `std::cout << ...` hoặc `std::format(...)` trong C++20."
+      "cppAnalogyVi": "Thay thế gọn nhẹ cho chuỗi `std::cout << ...` hoặc `std::format(...)` trong C++20.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-traceback",
@@ -73,7 +81,8 @@
       "termVi": "Dấu vết ngăn xếp lỗi",
       "category": "Debugging",
       "definitionVi": "Thông báo lỗi runtime của Python liệt kê chuỗi lời gọi hàm từ ngoài vào trong; dòng cuối cùng luôn cho biết loại ngoại lệ (`ValueError`, `TypeError`, `IndexError`) và nguyên nhân trực tiếp.",
-      "cppAnalogyVi": "Tương tự stack trace trong trình gỡ lỗi GDB/VS Code khi chương trình C++ gặp lỗi."
+      "cppAnalogyVi": "Tương tự stack trace trong trình gỡ lỗi GDB/VS Code khi chương trình C++ gặp lỗi.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-pyodide",
@@ -81,14 +90,16 @@
       "termVi": "Trình chạy Python trên trình duyệt qua WebAssembly",
       "category": "Runtime",
       "definitionVi": "Biên dịch CPython sang WebAssembly để chạy Python thuần và NumPy ngay trong Web Worker của trình duyệt, không cần cài server; không hỗ trợ GPU CUDA hay PyTorch nặng.",
-      "cppAnalogyVi": "Giống việc chạy mã C/Python đã biên dịch sang WebAssembly trong sandbox trình duyệt."
+      "cppAnalogyVi": "Giống việc chạy mã C/Python đã biên dịch sang WebAssembly trong sandbox trình duyệt.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-venv",
       "termEn": "Virtual Environment (.venv)",
       "termVi": "Môi trường ảo Python cục bộ",
       "category": "Tooling",
-      "definitionVi": "Thư mục cô lập phiên bản Python và thư viện (`numpy`, `torch`, `pytest`) cho riêng một dự án, tránh xung đột với gói hệ thống trên Windows 11."
+      "definitionVi": "Thư mục cô lập phiên bản Python và thư viện (`numpy`, `torch`, `pytest`) cho riêng một dự án, tránh xung đột với gói hệ thống trên Windows 11.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-vectorization",
@@ -96,98 +107,112 @@
       "termVi": "Vector hóa phép tính",
       "category": "Data & Math",
       "definitionVi": "Thực hiện phép toán đồng thời trên toàn bộ mảng `ndarray` ở tầng C/SIMD thay vì viết vòng `for` từng phần tử bằng Python thuần.",
-      "cppAnalogyVi": "Giống viết phép toán dùng thư viện BLAS/Eigen tối ưu SIMD thay vì vòng lặp `for` lồng nhau."
+      "cppAnalogyVi": "Giống viết phép toán dùng thư viện BLAS/Eigen tối ưu SIMD thay vì vòng lặp `for` lồng nhau.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dot-product",
       "termEn": "Dot Product",
       "termVi": "Tích vô hướng",
       "category": "Mathematics",
-      "definitionVi": "Tổng các tích theo từng phần tử của hai vector cùng chiều: $\\mathbf{a} \\cdot \\mathbf{b} = \\sum_i a_i b_i$, đo mức độ cùng hướng giữa hai vector."
+      "definitionVi": "Tổng các tích theo từng phần tử của hai vector cùng chiều: $\\mathbf{a} \\cdot \\mathbf{b} = \\sum_i a_i b_i$, đo mức độ cùng hướng giữa hai vector.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-cosine-similarity",
       "termEn": "Cosine Similarity",
       "termVi": "Độ tương đồng Cosine",
       "category": "Mathematics",
-      "definitionVi": "Thước đo góc giữa hai vector $\\cos(\\theta) = \\frac{\\mathbf{a}\\cdot\\mathbf{b}}{\\|\\mathbf{a}\\|_2 \\|\\mathbf{b}\\|_2} \\in [-1, 1]$, bất biến theo độ dài vector khác 0."
+      "definitionVi": "Thước đo góc giữa hai vector $\\cos(\\theta) = \\frac{\\mathbf{a}\\cdot\\mathbf{b}}{\\|\\mathbf{a}\\|_2 \\|\\mathbf{b}\\|_2} \\in [-1, 1]$, bất biến theo độ dài vector khác 0.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-gradient-descent",
       "termEn": "Gradient Descent",
       "termVi": "Hạ gradient",
       "category": "Optimization",
-      "definitionVi": "Thuật toán tối ưu lặp cập nhật tham số ngược hướng vector đạo hàm riêng $\\theta \\leftarrow \\theta - \\eta \\nabla_\\theta L(\\theta)$ để giảm hàm mất mát."
+      "definitionVi": "Thuật toán tối ưu lặp cập nhật tham số ngược hướng vector đạo hàm riêng $\\theta \\leftarrow \\theta - \\eta \\nabla_\\theta L(\\theta)$ để giảm hàm mất mát.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-data-leakage",
       "termEn": "Data Leakage",
       "termVi": "Rò rỉ dữ liệu",
       "category": "Machine Learning",
-      "definitionVi": "Lỗi nghiêm trọng khi thông tin từ tập validation/test (ví dụ `mean`/`std` khi chuẩn hóa hoặc mẫu trùng lặp) lọt vào quá trình huấn luyện, làm điểm đánh giá cao giả tạo."
+      "definitionVi": "Lỗi nghiêm trọng khi thông tin từ tập validation/test (ví dụ `mean`/`std` khi chuẩn hóa hoặc mẫu trùng lặp) lọt vào quá trình huấn luyện, làm điểm đánh giá cao giả tạo.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-overfitting",
       "termEn": "Overfitting",
       "termVi": "Quá khớp dữ liệu huấn luyện",
       "category": "Machine Learning",
-      "definitionVi": "Mô hình học thuộc nhiễu trên tập train (loss train rất thấp) nhưng khái quát kém trên dữ liệu mới (loss validation tăng cao)."
+      "definitionVi": "Mô hình học thuộc nhiễu trên tập train (loss train rất thấp) nhưng khái quát kém trên dữ liệu mới (loss validation tăng cao).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-backpropagation",
       "termEn": "Backpropagation",
       "termVi": "Lan truyền ngược",
       "category": "Deep Learning",
-      "definitionVi": "Thuật toán áp dụng quy tắc dây chuyền (Chain Rule) từ đầu ra ngược về các tầng đầu để tính gradient hàm mất mát theo mọi trọng số."
+      "definitionVi": "Thuật toán áp dụng quy tắc dây chuyền (Chain Rule) từ đầu ra ngược về các tầng đầu để tính gradient hàm mất mát theo mọi trọng số.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-convolution",
       "termEn": "2D Convolution",
       "termVi": "Phép tích chập 2D",
       "category": "Computer Vision",
-      "definitionVi": "Trượt một bộ lọc (kernel) nhỏ qua lưới pixel của ảnh để trích xuất đặc trưng cục bộ như cạnh, góc, kết cấu với trọng số dùng chung."
+      "definitionVi": "Trượt một bộ lọc (kernel) nhỏ qua lưới pixel của ảnh để trích xuất đặc trưng cục bộ như cạnh, góc, kết cấu với trọng số dùng chung.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-transfer-learning",
       "termEn": "Transfer Learning",
       "termVi": "Học chuyển giao",
       "category": "Computer Vision",
-      "definitionVi": "Tái sử dụng backbone CNN/ViT đã tiền huấn luyện trên tập dữ liệu lớn (như ImageNet) rồi tinh chỉnh (fine-tune) cho bài toán mới ít dữ liệu hơn."
+      "definitionVi": "Tái sử dụng backbone CNN/ViT đã tiền huấn luyện trên tập dữ liệu lớn (như ImageNet) rồi tinh chỉnh (fine-tune) cho bài toán mới ít dữ liệu hơn.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-faiss",
       "termEn": "FAISS",
       "termVi": "Thư viện tìm kiếm vector tương đồng nhanh",
       "category": "Visual Search",
-      "definitionVi": "Thư viện mã nguồn mở của Meta AI cho tìm kiếm kNN chính xác và ANN quy mô lớn; trên Windows 11 dùng gói `faiss-cpu`."
+      "definitionVi": "Thư viện mã nguồn mở của Meta AI cho tìm kiếm kNN chính xác và ANN quy mô lớn; trên Windows 11 dùng gói `faiss-cpu`.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-rag",
       "termEn": "RAG (Retrieval-Augmented Generation)",
       "termVi": "Sinh văn bản tăng cường truy xuất",
       "category": "AI Engineering",
-      "definitionVi": "Kiến trúc truy xuất các đoạn tài liệu liên quan từ kho tri thức ngoài để làm ngữ cảnh có trích dẫn cho LLM, giảm ảo giác."
+      "definitionVi": "Kiến trúc truy xuất các đoạn tài liệu liên quan từ kho tri thức ngoài để làm ngữ cảnh có trích dẫn cho LLM, giảm ảo giác.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-attention",
       "termEn": "Scaled Dot-Product Attention",
       "termVi": "Cơ chế Chú ý tích vô hướng có tỷ lệ",
       "category": "Transformers",
-      "definitionVi": "Tính trọng số liên kết giữa các token bằng $\\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V$; chia cho $\\sqrt{d_k}$ giúp tránh bão hòa softmax."
+      "definitionVi": "Tính trọng số liên kết giữa các token bằng $\\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V$; chia cho $\\sqrt{d_k}$ giúp tránh bão hòa softmax.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-lora",
       "termEn": "LoRA (Low-Rank Adaptation)",
       "termVi": "Tinh chỉnh hạng thấp LoRA",
       "category": "Transformers",
-      "definitionVi": "Đóng băng trọng số gốc $W$ và chỉ huấn luyện cặp ma trận hạng thấp $\\Delta W = BA$, giúp tinh chỉnh VLM/LLM vừa khít VRAM 8GB của RTX 4060."
+      "definitionVi": "Đóng băng trọng số gốc $W$ và chỉ huấn luyện cặp ma trận hạng thấp $\\Delta W = BA$, giúp tinh chỉnh VLM/LLM vừa khít VRAM 8GB của RTX 4060.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-iou-dice",
       "termEn": "IoU & Dice Coefficient",
       "termVi": "Chỉ số chồng lấn IoU và hệ số Dice",
       "category": "Computer Vision",
-      "definitionVi": "Thước đo độ khớp giữa vùng dự đoán $A$ và nhãn thật $B$: $\\text{IoU} = \\frac{|A \\cap B|}{|A \\cup B|}$ và $\\text{Dice} = \\frac{2|A \\cap B|}{|A| + |B|}$."
+      "definitionVi": "Thước đo độ khớp giữa vùng dự đoán $A$ và nhãn thật $B$: $\\text{IoU} = \\frac{|A \\cap B|}{|A \\cup B|}$ và $\\text{Dice} = \\frac{2|A \\cap B|}{|A| + |B|}$.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p01-enumerate-zip",
@@ -195,7 +220,8 @@
       "termVi": "Duyệt kèm chỉ số và ghép cặp song song",
       "category": "Python",
       "definitionVi": "`enumerate(xs)` trả về cặp `(index, value)` thay cho vòng `for (int i=0; ...)`; `zip(a, b)` ghép từng phần tử tương ứng từ hai iterable.",
-      "cppAnalogyVi": "Thay thế nhu cầu tự quản lý biến đếm `i` dễ lệch chỉ số trong C++."
+      "cppAnalogyVi": "Thay thế nhu cầu tự quản lý biến đếm `i` dễ lệch chỉ số trong C++.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p01-slicing",
@@ -203,7 +229,8 @@
       "termVi": "Cắt lát chuỗi và danh sách",
       "category": "Python",
       "definitionVi": "Cú pháp `seq[start:stop:step]` trích đoạn nửa mở `[start, stop)` và tạo bản sao nông mới cho `list` hoặc `str`.",
-      "cppAnalogyVi": "Gần với `std::string::substr` nhưng hỗ trợ chỉ số âm (`-1`) và bước nhảy âm (`[::-1]`)."
+      "cppAnalogyVi": "Gần với `std::string::substr` nhưng hỗ trợ chỉ số âm (`-1`) và bước nhảy âm (`[::-1]`).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p01-deepcopy",
@@ -211,7 +238,8 @@
       "termVi": "Sao chép nông và Sao chép sâu",
       "category": "Python",
       "definitionVi": "`list.copy()` chỉ tạo vỏ ngoài mới còn các phần tử lồng nhau bên trong vẫn trỏ chung; `copy.deepcopy()` nhân bản đệ quy mọi cấp.",
-      "cppAnalogyVi": "Gần giống copy vector chứa con trỏ (`shallow`) so với cấp phát bản sao mới cho từng đối tượng đích (`deep`)."
+      "cppAnalogyVi": "Gần giống copy vector chứa con trỏ (`shallow`) so với cấp phát bản sao mới cho từng đối tượng đích (`deep`).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p01-hashable",
@@ -219,7 +247,8 @@
       "termVi": "Đối tượng băm được (Hashable)",
       "category": "Python",
       "definitionVi": "Kiểu bất biến (`int`, `str`, `tuple` chỉ chứa phần tử bất biến) có giá trị băm cố định nên dùng được làm khóa `dict` hoặc phần tử `set`.",
-      "cppAnalogyVi": "Tương đương kiểu có cài `std::hash<T>` và bất biến trong `std::unordered_map`."
+      "cppAnalogyVi": "Tương đương kiểu có cài `std::hash<T>` và bất biến trong `std::unordered_map`.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p01-mutable-default",
@@ -227,7 +256,8 @@
       "termVi": "Tham số mặc định khả biến",
       "category": "Python",
       "definitionVi": "Giá trị mặc định như `def f(xs=[])` được khởi tạo một lần duy nhất lúc định nghĩa hàm, khiến mọi lần gọi thiếu đối số dùng chung cùng một `list`.",
-      "cppAnalogyVi": "Khác C++ nơi biểu thức mặc định được đánh giá lại mỗi lần gọi hàm; trong Python phải dùng `xs=None`."
+      "cppAnalogyVi": "Khác C++ nơi biểu thức mặc định được đánh giá lại mỗi lần gọi hàm; trong Python phải dùng `xs=None`.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p01-legb-scope",
@@ -235,7 +265,8 @@
       "termVi": "Phạm vi LEGB & Biểu thức tạo tập hợp",
       "category": "Python",
       "definitionVi": "Python tra cứu tên biến theo thứ tự Local → Enclosing → Global → Built-in; List/Dict Comprehension tạo tập hợp gọn, nhanh hơn vòng `append` lặp.",
-      "cppAnalogyVi": "Khác C++, khối `if` hay `for` trong Python KHÔNG tạo phạm vi biến cục bộ mới."
+      "cppAnalogyVi": "Khác C++, khối `if` hay `for` trong Python KHÔNG tạo phạm vi biến cục bộ mới.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p01-context-manager",
@@ -243,7 +274,8 @@
       "termVi": "Trình quản lý ngữ cảnh tệp",
       "category": "Python",
       "definitionVi": "Câu lệnh `with open(...) as f:` bảo đảm tệp luôn được đóng an toàn ngay cả khi xảy ra ngoại lệ trong thân khối.",
-      "cppAnalogyVi": "Tương đương trực tiếp mô hình RAII (`std::ifstream` tự đóng khi hủy trên stack) trong C++."
+      "cppAnalogyVi": "Tương đương trực tiếp mô hình RAII (`std::ifstream` tự đóng khi hủy trên stack) trong C++.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p01-exception",
@@ -251,7 +283,8 @@
       "termVi": "Bắt và xử lý ngoại lệ",
       "category": "Python",
       "definitionVi": "Cơ chế EAFP của Python ưu tiên thử thực thi trong `try` và bắt đúng lớp lỗi cụ thể trong `except`, còn `finally` chạy mọi lúc để dọn tài nguyên.",
-      "cppAnalogyVi": "Giống `try/catch` của C++, nhưng Python khuyến khích bắt cụ thể (`ValueError`, `KeyError`) thay vì bắt chung `Exception`."
+      "cppAnalogyVi": "Giống `try/catch` của C++, nhưng Python khuyến khích bắt cụ thể (`ValueError`, `KeyError`) thay vì bắt chung `Exception`.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p01-dataclass",
@@ -259,7 +292,8 @@
       "termVi": "Lớp dữ liệu & Hướng đối tượng Python",
       "category": "Python",
       "definitionVi": "Decorator `@dataclass` tự sinh `__init__`, `__repr__`, `__eq__` cho lớp lưu cấu hình hoặc bản ghi dữ liệu gọn gàng.",
-      "cppAnalogyVi": "Tương tự `struct` trong C++ có constructor và toán tử so sánh sẵn."
+      "cppAnalogyVi": "Tương tự `struct` trong C++ có constructor và toán tử so sánh sẵn.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p01-assertion-pytest",
@@ -267,7 +301,8 @@
       "termVi": "Khẳng định điều kiện & Kiểm thử đơn vị",
       "category": "Python",
       "definitionVi": "Viết `assert` hoặc hàm kiểm thử `test_*` để tự động phát hiện sai lệch logic và ca biên ngay sau mỗi lần sửa code.",
-      "cppAnalogyVi": "Tương tự `assert` hoặc GoogleTest trong C++, tránh sửa lỗi theo cảm tính."
+      "cppAnalogyVi": "Tương tự `assert` hoặc GoogleTest trong C++, tránh sửa lỗi theo cảm tính.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p02-powershell",
@@ -275,7 +310,8 @@
       "termVi": "Ngăn cách lệnh PowerShell Windows 11",
       "category": "Tooling",
       "definitionVi": "Trên Windows PowerShell 5.1, chuỗi lệnh nối tiếp dùng dấu `;` hoặc kiểm tra `$LASTEXITCODE`, không dùng `&&` như Bash/Linux.",
-      "cppAnalogyVi": "Quan trọng khi tự động hóa build/test môi trường Python trên laptop Windows 11."
+      "cppAnalogyVi": "Quan trọng khi tự động hóa build/test môi trường Python trên laptop Windows 11.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p02-git-branch",
@@ -283,7 +319,8 @@
       "termVi": "Nhánh Git & Tệp loại trừ dữ liệu nặng",
       "category": "Tooling",
       "definitionVi": "Tạo nhánh tách biệt thử nghiệm và khai báo `.gitignore` loại trừ `.venv/`, dataset thô, checkpoint `.pt` hàng trăm MB khỏi lịch sử Git.",
-      "cppAnalogyVi": "Giống loại trừ thư mục `build/` hoặc file nhị phân `.exe` trong dự án C++."
+      "cppAnalogyVi": "Giống loại trừ thư mục `build/` hoặc file nhị phân `.exe` trong dự án C++.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p02-broadcasting",
@@ -291,7 +328,8 @@
       "termVi": "Phát sóng kích thước mảng NumPy",
       "category": "Data Science",
       "definitionVi": "Cơ chế tự mở rộng chiều kích thước 1 hoặc chiều còn thiếu từ phải sang trái để tính toán vector hóa không cần viết vòng lặp Python.",
-      "cppAnalogyVi": "Thay các vòng `for` lồng nhau C++ bằng phép tính mảng C-level liên tiếp trong bộ nhớ."
+      "cppAnalogyVi": "Thay các vòng `for` lồng nhau C++ bằng phép tính mảng C-level liên tiếp trong bộ nhớ.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p02-dataframe",
@@ -299,7 +337,8 @@
       "termVi": "Bảng dữ liệu & Gom nhóm tổng hợp",
       "category": "Data Science",
       "definitionVi": "Cấu trúc bảng 2 chiều gắn nhãn cột kiểu hỗn hợp, hỗ trợ lọc điều kiện boolean và tổng hợp thống kê theo nhóm (`groupby`).",
-      "cppAnalogyVi": "Giống bảng SQL trong bộ nhớ RAM kèm truy vấn vector hóa từng cột."
+      "cppAnalogyVi": "Giống bảng SQL trong bộ nhớ RAM kèm truy vấn vector hóa từng cột.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p02-loss-curve",
@@ -307,7 +346,8 @@
       "termVi": "Đường cong hàm mất mát Huấn luyện & Kiểm định",
       "category": "Machine Learning",
       "definitionVi": "Biểu đồ theo dõi `train_loss` và `val_loss` qua từng epoch giúp phát hiện sớm dấu hiệu underfitting, overfitting hoặc learning rate bất ổn.",
-      "cppAnalogyVi": "Tương đương bộ log chẩn đoán thời gian thực của quá trình tối ưu số."
+      "cppAnalogyVi": "Tương đương bộ log chẩn đoán thời gian thực của quá trình tối ưu số.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p02-scaling-boundary",
@@ -315,7 +355,8 @@
       "termVi": "Chuẩn hóa đặc trưng đúng ranh giới chia tập",
       "category": "Machine Learning",
       "definitionVi": "Phép biến đổi Min-Max hoặc Z-score luôn phải tính tham số (`mean`, `std`) riêng trên tập train rồi mới áp dụng sang validation/test.",
-      "cppAnalogyVi": "Không bao giờ truyền thông tin kiểm định ngược vào bước chuẩn bị đầu vào."
+      "cppAnalogyVi": "Không bao giờ truyền thông tin kiểm định ngược vào bước chuẩn bị đầu vào.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p02-sqlite",
@@ -323,7 +364,8 @@
       "termVi": "CSDL SQLite & Truy vấn tham số hóa",
       "category": "Data Science",
       "definitionVi": "Hệ quản trị CSDL quan hệ nhúng sẵn trong Python (`sqlite3`), luôn dùng placeholder `?` để tránh lỗi cú pháp và SQL Injection.",
-      "cppAnalogyVi": "Tương tự `sqlite3_prepare_v2` / `sqlite3_bind_*` trong C/C++."
+      "cppAnalogyVi": "Tương tự `sqlite3_prepare_v2` / `sqlite3_bind_*` trong C/C++.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p02-rest-json",
@@ -331,7 +373,8 @@
       "termVi": "Mã trạng thái HTTP & Kiểm tra dữ liệu JSON",
       "category": "AI Engineering",
       "definitionVi": "Hiểu phân lớp mã HTTP (`2xx` thành công, `4xx` lỗi dữ liệu client, `5xx` lỗi server) và kiểm tra cấu trúc payload JSON ở ranh giới API suy luận AI.",
-      "cppAnalogyVi": "Tương đương giao thức biên (interface contract) chặt chẽ giữa client và dịch vụ."
+      "cppAnalogyVi": "Tương đương giao thức biên (interface contract) chặt chẽ giữa client và dịch vụ.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     }
   ]
 }

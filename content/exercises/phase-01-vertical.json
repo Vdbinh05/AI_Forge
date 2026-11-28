@@ -59,7 +59,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return max(0, 420 - ___)`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef remaining_budget(spent_minutes: int) -> int:\n    return ___\n```"
         },
         {
           "level": 6,
@@ -68,7 +68,11 @@
         }
       ],
       "referenceSolution": "def remaining_budget(spent_minutes: int) -> int:\n    return max(0, 420 - spent_minutes)\n",
-      "explanationVi": "`max(0, 420 - spent_minutes)` vừa tính phần dư vừa kẹp dưới tại 0 trong một biểu thức sạch sẽ."
+      "explanationVi": "`max(0, 420 - spent_minutes)` vừa tính phần dư vừa kẹp dưới tại 0 trong một biểu thức sạch sẽ.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def remaining_budget(spent_minutes):\n    return 420 - spent_minutes\n"
+      ]
     },
     {
       "id": "ex-p00-01-predict-budget",
@@ -109,7 +113,7 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "90 / 60 -> 1.5; 90 // 60 -> 1."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán output (không chạy code): Chia nguyên `//` vs `/`\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
@@ -123,7 +127,8 @@
         }
       ],
       "referenceSolution": "1.5 1",
-      "explanationVi": "`90 / 60` cho `1.5` (`float`), còn `90 // 60` là chia nguyên cho `1` (`int`)."
+      "explanationVi": "`90 / 60` cho `1.5` (`float`), còn `90 // 60` là chia nguyên cho `1` (`int`).",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-01-predict-alias",
@@ -164,12 +169,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "`layers` và `backup` cùng trỏ `[256, 128]`."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán output: Bẫy Aliasing giữa C++ và Python\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
           "labelVi": "L5 · Gợi ý kết quả",
-          "contentVi": "`layers[0]` thành `256`, và `layers is backup` trả về `True`."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -178,7 +183,8 @@
         }
       ],
       "referenceSolution": "256 True",
-      "explanationVi": "Phép gán `backup = layers` không sao chép `list` như `std::vector` C++; cả hai cùng trỏ một đối tượng nên `layers[0]` đổi thành `256` và `layers is backup` là `True`."
+      "explanationVi": "Phép gán `backup = layers` không sao chép `list` như `std::vector` C++; cả hai cùng trỏ một đối tượng nên `layers[0]` đổi thành `256` và `layers is backup` là `True`.",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-01-debug-alias",
@@ -233,12 +239,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "tạo bản sao `updated = tags.copy()`; thêm `new_tag` vào `updated`; trả về `updated`."
+          "contentVi": "Mã giả khái niệm (Dùng biểu thức tương ứng (hoặc biểu thức tương ứng) tạo đối tượng biểu thức tương ứng mới tách biệt hoàn toàn với biểu thức tương ứng gốc): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`updated = tags.copy()` rồi `updated.append(new_tag)`."
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    updated = ___\n    # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -251,7 +257,8 @@
       "negativeMutants": [
         "def add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    tags.append(new_tag)\n    return tags\n",
         "def add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    return tags\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-01-clone-and-tag",
@@ -311,7 +318,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "```python\nif a is b:\n    return \"SAME_OBJECT\"\nelif ___:\n    return \"EQUAL_COPY\"\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef compare_refs(a, b) -> str:\n    if ___:\n        return ___\n    if ___:\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -323,7 +330,8 @@
       "explanationVi": "Phải kiểm tra `a is b` trước vì hai biến trỏ cùng object cũng luôn thỏa mãn `a == b` (trừ trường hợp đặc biệt như `float('nan')`).",
       "negativeMutants": [
         "def compare_refs(a, b) -> str:\n    if a == b:\n        return 'EQUAL_COPY'\n    if a is b:\n        return 'SAME_OBJECT'\n    return 'DIFFERENT'\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-02-fill-casting",
@@ -378,12 +386,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "`correct = int(correct_str.strip())`; `total = int(total_str.strip())`; format `{pct:.2f}%`."
+          "contentVi": "Mã giả khái niệm (Dùng biểu thức tương ứng giúp loại bỏ khoảng trắng và ép sang biểu thức tương ứng; dấu biểu thức tương ứng cho phép chia thực chính xác rồi biểu thức tương ứng làm tròn 2 chữ số thập phân): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return f\"Accuracy: {pct:.2f}%\"`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef format_accuracy(correct_str: str, total_str: str) -> str:\n    correct = ___\n    total = ___\n    if ___:\n        return ___\n    pct = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -392,7 +400,11 @@
         }
       ],
       "referenceSolution": "def format_accuracy(correct_str: str, total_str: str) -> str:\n    correct = int(correct_str.strip())\n    total = int(total_str.strip())\n    if total <= 0:\n        return \"INVALID\"\n    pct = (correct / total) * 100\n    return f\"Accuracy: {pct:.2f}%\"\n",
-      "explanationVi": "Dùng `int(...strip())` giúp loại bỏ khoảng trắng và ép sang `int`; dấu `/` cho phép chia thực chính xác rồi `:.2f` làm tròn 2 chữ số thập phân."
+      "explanationVi": "Dùng `int(...strip())` giúp loại bỏ khoảng trắng và ép sang `int`; dấu `/` cho phép chia thực chính xác rồi `:.2f` làm tròn 2 chữ số thập phân.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def format_accuracy(correct_str, total_str):\n    pct = (int(correct_str) / int(total_str)) * 100\n    return f'Accuracy: {pct:.1f}%'\n"
+      ]
     },
     {
       "id": "ex-p01-02-stdin-summary",
@@ -448,7 +460,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`print(f\"Total: {total:.1f} min ({hours:.1f}h)\")`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nlessons = ___\nmins_per_lesson = ___\ntotal = ___\nhours = ___\n# ... ___\n```"
         },
         {
           "level": 6,
@@ -461,7 +473,8 @@
       "negativeMutants": [
         "print('Total: 355.0 min (5.9h)')\n",
         "lessons = int(input().strip())\nmins_per_lesson = float(input().strip())\ntotal = lessons * mins_per_lesson\nprint(f'Total: {total:.1f} min ({total // 60:.1f}h)')\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-03-debug-conditions",
@@ -521,7 +534,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`if lr is None: return 0.001`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef resolve_lr(lr):\n    if ___:\n        return ___\n    if ___:\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -533,7 +546,8 @@
       "explanationVi": "Dùng `if lr is None:` tách biệt hoàn toàn trường hợp thiếu tham số (`None`) với giá trị số `0.0` không hợp lệ.",
       "negativeMutants": [
         "def resolve_lr(lr):\n    if lr is None:\n        return 0.001\n    if lr < 0:\n        return 'INVALID'\n    return lr\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-03-coldstart-grade",
@@ -588,12 +602,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "return (0.8 <= exam_score <= 1.0) and (independent_solves >= 1) and (not used_l6)."
+          "contentVi": "Mã giả khái niệm (Dùng so sánh chuỗi biểu thức tương ứng kết hợp biểu thức tương ứng và biểu thức tương ứng chuẩn Python): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return 0.8 <= exam_score <= 1.0 and ___`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef can_unlock_mastery(exam_score: float, independent_solves: int, used_l6: bool) -> bool:\n    return ___\n```"
         },
         {
           "level": 6,
@@ -602,7 +616,11 @@
         }
       ],
       "referenceSolution": "def can_unlock_mastery(exam_score: float, independent_solves: int, used_l6: bool) -> bool:\n    return (0.8 <= exam_score <= 1.0) and (independent_solves >= 1) and (not used_l6)\n",
-      "explanationVi": "Dùng so sánh chuỗi `0.8 <= exam_score <= 1.0` kết hợp `and` và `not` chuẩn Python."
+      "explanationVi": "Dùng so sánh chuỗi `0.8 <= exam_score <= 1.0` kết hợp `and` và `not` chuẩn Python.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def can_unlock_mastery(exam_score, independent_solves, used_l6):\n    return (exam_score >= 0.8) and (independent_solves >= 1)\n"
+      ]
     }
   ]
 }

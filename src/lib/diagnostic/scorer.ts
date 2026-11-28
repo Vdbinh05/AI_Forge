@@ -149,10 +149,10 @@ export function scoreDiagnosticAssessment(input: DiagnosticSubmissionInput): Dia
     estimatedCoreWeeks = 13;
   }
 
-  // Starting lesson honors C++ non-bypass rule
+  // QUICK_REVIEW skips basic Phase 1 syntax (p01-01..08) to p01-09, while preserving C++ non-bypass rule when D2/D3 < 0.85
   const recommendedStartingLessonId =
     placements.D2_PY_SYNTAX === 'QUICK_REVIEW' && placements.D3_CODE_REPAIR === 'QUICK_REVIEW'
-      ? 'lesson-p01-01'
+      ? 'lesson-p01-09'
       : 'lesson-p01-01';
 
   return {

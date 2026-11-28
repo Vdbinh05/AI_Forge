@@ -49,3 +49,20 @@ class ExtractiveGroundedGenerator:
         # Ngược lại chọn tối đa 2 câu liên quan nhất từ top hits, gắn `[chunk_id]` vào cuối câu,
         # và kiểm tra lại bằng verify_citations().
         raise NotImplementedError("TODO(8): Hoàn thiện ExtractiveGroundedGenerator.answer()")
+
+
+class OptionalLocalLLMAdapter:
+    """Grounded local synthesis & optional Ollama/OpenAI-compatible generator with strict citation verification."""
+
+    def __init__(self, endpoint_url: str | None = None, model_name: str = "qwen2.5:3b", transport=None) -> None:
+        self.endpoint_url = endpoint_url or ""
+        self.model_name = model_name
+        self.transport = transport
+
+    def generate(self, query: str, hits: Sequence[RetrievalHit], min_score: float = 0.18) -> GroundedAnswer:
+        # TODO(13): Gọi endpoint cục bộ (hoặc fallback tổng hợp từ ExtractiveGroundedGenerator khi offline),
+        # bắt buộc đi qua should_refuse_insufficient_evidence và verify_citations trước khi trả về.
+        raise NotImplementedError("TODO(13): Hoàn thiện OptionalLocalLLMAdapter.generate()")
+
+
+OptionalLocalLLMStubAdapter = OptionalLocalLLMAdapter

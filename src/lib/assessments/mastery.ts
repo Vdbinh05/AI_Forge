@@ -6,7 +6,10 @@ import type {
   ReviewSchedule,
   SkillEvidence,
 } from '@/types/domain';
-import type { AssessmentSpec } from '@/lib/content/curriculum';
+import type {
+  AssessmentQuestionSpec,
+  AssessmentSpec,
+} from '@/lib/content/curriculum';
 
 export interface EvaluatedQuestionDetail {
   questionId: string;
@@ -20,8 +23,85 @@ export interface EvaluatedQuestionDetail {
 export interface GradedAssessmentOutcome {
   score: number;
   passed: boolean;
+  codeDebugPassedCount: number;
+  codeDebugTotal: number;
+  codeDebugGateFailed: boolean;
   domainBreakdown: Record<string, number>;
   details: EvaluatedQuestionDetail[];
+}
+
+const RUBRIC_STOPWORDS = new Set([
+  'the', 'and', 'for', 'with', 'from', 'that', 'this', 'when', 'only', 'not',
+  'nêu', 'rõ', 'giải', 'thích', 'của', 'với', 'cho', 'tại', 'khi', 'nên', 'để',
+  'vào', 'như', 'cần', 'các', 'một', 'là', 'và', 'hay', 'hoặc', 'bị', 'trên',
+  'dưới', 'làm', 'giúp', 'trong', 'không', 'khiến', 'chỉ', 'được', 'theo', 'bằng',
+  'giữa', 'còn', 'nếu', 'thì', 'mà', 'qua', 'về', 'sau', 'trước', 'những', 'đây',
+  'mỗi', 'câu', 'bài', 'viết', 'chúng', 'tôi', 'bạn', 'hay', 'đều', 'hãy',
+]);
+
+const REASONING_MARKERS = [
+  'vì', 'nên', 'do', 'bởi', 'dẫn', 'làm', 'tránh', 'giúp', 'khác', 'ngăn', 'chỉ',
+  'thay', 'nếu', 'cần', 'gây', 'giảm', 'tăng', 'mất', 'rò', 'sai', 'đúng',
+];
+
+function extractTokens(text: string): string[] {
+  return text
+    .toLowerCase()
+    .normalize('NFC')
+    .match(/[\p{L}\p{N}_.-]+/gu) ?? [];
+}
+
+/**
+ * Validates open-ended self-review explanations against length, lexical diversity,
+ * and technical/checklist concept coverage so trivial/spam answers do not score.
+ */
+export function validateRubricSelfReview(
+  answer: unknown,
+  question: Pick<AssessmentQuestionSpec, 'rubricChecklistVi' | 'promptMarkdownVi' | 'explanationVi'>,
+): boolean {
+  if (typeof answer !== 'string') return false;
+  const trimmed = answer.trim();
+  if (trimmed.length < 40) return false;
+
+  const words = extractTokens(trimmed);
+  if (words.length < 7) return false;
+
+  const freq = new Map<string, number>();
+  for (const w of words) {
+    freq.set(w, (freq.get(w) ?? 0) + 1);
+  }
+  if (freq.size < 6) return false;
+
+  const maxFreq = Math.max(...freq.values());
+  if (maxFreq > Math.ceil(words.length * 0.45)) return false;
+
+  const referenceTexts = [
+    ...(question.rubricChecklistVi ?? []),
+    question.promptMarkdownVi,
+    question.explanationVi,
+  ].join(' ');
+
+  const domainTokens = new Set(
+    extractTokens(referenceTexts).filter((tok) => tok.length >= 2 && !RUBRIC_STOPWORDS.has(tok)),
+  );
+  const backtickSymbols = Array.from(referenceTexts.matchAll(/`([^`]+)`/g)).map((m) =>
+    (m[1] ?? '').toLowerCase().trim(),
+  );
+
+  const normalizedAnswer = trimmed.toLowerCase().normalize('NFC');
+  const answerSet = new Set(words);
+  let matchedDomain = 0;
+  for (const tok of domainTokens) {
+    if (answerSet.has(tok)) matchedDomain += 1;
+  }
+
+  let matchedSymbol = 0;
+  for (const sym of backtickSymbols) {
+    if (sym.length >= 2 && normalizedAnswer.includes(sym)) matchedSymbol += 1;
+  }
+
+  const matchedReasoning = REASONING_MARKERS.some((marker) => answerSet.has(marker));
+  return matchedDomain >= 2 || (matchedSymbol >= 1 && matchedReasoning);
 }
 
 /**
@@ -38,6 +118,8 @@ export function gradeAssessmentSubmission(options: {
 
   let totalEarned = 0;
   let totalPossible = 0;
+  let codeDebugTotal = 0;
+  let codeDebugPassedCount = 0;
 
   for (const q of options.assessment.questions) {
     const possible = q.points ?? 1;
@@ -60,9 +142,11 @@ export function gradeAssessmentSubmission(options: {
         q.numericAnswer !== undefined &&
         Math.abs(parsed - q.numericAnswer) <= tol;
     } else if (q.type === 'RUBRIC_SELF_REVIEW') {
-      correct = typeof ans === 'string' && ans.trim().length >= 15;
+      correct = validateRubricSelfReview(ans, q);
     } else if (q.type === 'CODE_DEBUG') {
-      correct = passedCodeIds.has(q.id) || ans === true;
+      codeDebugTotal += 1;
+      correct = passedCodeIds.has(q.id);
+      if (correct) codeDebugPassedCount += 1;
     }
 
     const earned = correct ? possible : 0;
@@ -88,7 +172,9 @@ export function gradeAssessmentSubmission(options: {
   }
 
   const score = totalPossible > 0 ? Number((totalEarned / totalPossible).toFixed(4)) : 0;
-  const passed = score >= options.assessment.passThreshold;
+  const codeDebugGateFailed =
+    options.assessment.kind === 'MASTERY_GATE' && codeDebugPassedCount < codeDebugTotal;
+  const passed = score >= options.assessment.passThreshold && !codeDebugGateFailed;
 
   const domainBreakdown: Record<string, number> = {};
   for (const [domain, bucket] of Object.entries(domainTotals)) {
@@ -96,7 +182,15 @@ export function gradeAssessmentSubmission(options: {
       bucket.possible > 0 ? Number((bucket.earned / bucket.possible).toFixed(2)) : 0;
   }
 
-  return { score, passed, domainBreakdown, details };
+  return {
+    score,
+    passed,
+    codeDebugPassedCount,
+    codeDebugTotal,
+    codeDebugGateFailed,
+    domainBreakdown,
+    details,
+  };
 }
 
 /**

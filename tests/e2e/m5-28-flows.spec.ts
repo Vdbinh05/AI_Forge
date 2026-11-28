@@ -117,12 +117,36 @@ test.describe('Milestone 5 — Additional Required Browser Flows (Flows 20–28)
     await searchRegion.locator('a').first().click();
     await expect(page).toHaveURL(/\/(learn|assessments|projects|labs|english)/);
 
-    // Flow 27: Project completion -> /career live evidence update + clean hardware labels & no raw backticks (UX-M5-02, UX-M5-04)
+    // Flow 27: Gated Project completion (AUD-03: milestones + unittest receipt) -> /career live evidence update + clean hardware labels & no raw backticks (UX-M5-02, UX-M5-04)
     await page.goto('/projects/proj-1-image-classifier', { waitUntil: 'networkidle' });
     const projMainText = await page.locator('main').innerText();
     expect(projMainText).not.toContain('isEstimate:');
     expect(projMainText).not.toContain('projectId:');
     expect(projMainText).not.toContain('`.venv`');
+
+    // Negative gate 1: 0/5 milestones blocks completion
+    await page.getByRole('button', { name: /Đánh dấu hoàn thành dự án/i }).click();
+    await expect(page.locator('main [role="alert"]')).toContainText(/Cần hoàn thành đủ/i);
+    await expect(page.getByRole('button', { name: /Đánh dấu hoàn thành dự án/i })).toBeVisible();
+
+    // Check all milestones, then verify Negative gate 2 (empty or failing unittest receipt stays blocked)
+    await page.getByRole('tab', { name: /Mốc & Rubric/i }).click();
+    const milestoneCheckboxes = page.locator('main input[type="checkbox"]');
+    const milestoneCount = await milestoneCheckboxes.count();
+    expect(milestoneCount).toBe(3);
+    for (let i = 0; i < milestoneCount; i++) {
+      await milestoneCheckboxes.nth(i).check();
+    }
+    await page.getByRole('button', { name: /Đánh dấu hoàn thành dự án/i }).click();
+    await expect(page.locator('main [role="alert"]')).toContainText(/unittest/i);
+
+    const verifyInput = page.locator('#proj-verify-proj-1-image-classifier');
+    await verifyInput.fill('Ran 2 tests in 0.01s\nFAILED (failures=1)');
+    await page.getByRole('button', { name: /Đánh dấu hoàn thành dự án/i }).click();
+    await expect(page.locator('main [role="alert"]')).toContainText(/unittest/i);
+
+    // Valid unittest output + all milestones unlocks completion & updates /career
+    await verifyInput.fill('Ran 10 tests in 0.08s\n\nOK');
     await page.getByRole('button', { name: /Đánh dấu hoàn thành dự án/i }).click();
     await expect(page.getByRole('button', { name: /Đã nghiệm thu/i })).toBeVisible();
     await page.goto('/career', { waitUntil: 'networkidle' });

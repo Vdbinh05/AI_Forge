@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { runPythonProjectsCheck } from './verify-projects/verify.mjs';
 
 const ROOT = process.cwd();
 const MAX_CHUNK_BYTES = 500 * 1024;
@@ -21,112 +22,6 @@ function runNpmScript(scriptName) {
   return {
     status: res.status ?? 1,
     durationSec: ((Date.now() - start) / 1000).toFixed(1),
-  };
-}
-
-function parseUnittestOutput(text) {
-  const ranMatch = text.match(/Ran\s+(\d+)\s+tests?/i);
-  const skipMatch = text.match(/skipped=(\d+)/i);
-  return {
-    ran: ranMatch ? Number(ranMatch[1]) : 0,
-    skipped: skipMatch ? Number(skipMatch[1]) : 0,
-  };
-}
-
-function runPythonProjectsCheck() {
-  const start = Date.now();
-  const projectsDir = path.join(ROOT, 'projects');
-  const projectDirs = readdirSync(projectsDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name)
-    .sort();
-
-  const results = [];
-  let refPassedCount = 0;
-  let starterFailedCount = 0;
-  let totalRefTests = 0;
-  let totalRefSkipped = 0;
-
-  for (const dirName of projectDirs) {
-    const projPath = path.join(projectsDir, dirName);
-    const sharedTestsDir = path.join(projPath, 'tests');
-    const splitRefTestsDir = path.join(projPath, 'reference', 'tests');
-    const splitStarterTestsDir = path.join(projPath, 'starter', 'tests');
-
-    let refCmd;
-    let starterCmd;
-
-    if (existsSync(sharedTestsDir)) {
-      refCmd = {
-        cwd: projPath,
-        env: { ...process.env, AIFORGE_TARGET: 'reference', PYTHONPATH: '' },
-      };
-      starterCmd = {
-        cwd: projPath,
-        env: { ...process.env, AIFORGE_TARGET: 'starter', PYTHONPATH: '' },
-      };
-    } else if (existsSync(splitRefTestsDir) && existsSync(splitStarterTestsDir)) {
-      refCmd = {
-        cwd: path.join(projPath, 'reference'),
-        env: { ...process.env, PYTHONPATH: '' },
-      };
-      starterCmd = {
-        cwd: path.join(projPath, 'starter'),
-        env: { ...process.env, PYTHONPATH: '' },
-      };
-    } else {
-      console.error(`Missing tests directory structure in projects/${dirName}`);
-      results.push({ name: dirName, ok: false, note: 'missing tests' });
-      continue;
-    }
-
-    const hasTestsPkgInit = existsSync(path.join(refCmd.cwd, 'tests', '__init__.py'));
-    const discoverArgs = hasTestsPkgInit
-      ? ['-m', 'unittest', 'discover', '-s', 'tests', '-t', '.']
-      : ['-m', 'unittest', 'discover', '-s', 'tests'];
-
-    const refRes = spawnSync('python', discoverArgs, {
-      cwd: refCmd.cwd,
-      env: refCmd.env,
-      encoding: 'utf8',
-    });
-    const refCombined = `${refRes.stdout ?? ''}\n${refRes.stderr ?? ''}`;
-    const refCounts = parseUnittestOutput(refCombined);
-    totalRefTests += refCounts.ran;
-    totalRefSkipped += refCounts.skipped;
-
-    const starterRes = spawnSync('python', discoverArgs, {
-      cwd: starterCmd.cwd,
-      env: starterCmd.env,
-      encoding: 'utf8',
-    });
-
-    const refOk = refRes.status === 0 && refCounts.ran > 0;
-    const starterFailedAsExpected = starterRes.status !== 0;
-
-    if (refOk) refPassedCount += 1;
-    if (starterFailedAsExpected) starterFailedCount += 1;
-
-    const projectOk = refOk && starterFailedAsExpected;
-    const skipNote = refCounts.skipped > 0 ? `, skipped=${refCounts.skipped}` : '';
-    console.log(
-      `  [project] ${dirName}: reference=${refOk ? 'PASS' : 'FAIL'} (${refCounts.ran} tests${skipNote}), starter=${starterFailedAsExpected ? 'FAIL (expected)' : 'UNEXPECTED PASS'}`,
-    );
-    if (!projectOk) {
-      console.error(refCombined.trim());
-    }
-    results.push({ name: dirName, ok: projectOk });
-  }
-
-  const allOk =
-    projectDirs.length > 0 &&
-    refPassedCount === projectDirs.length &&
-    starterFailedCount === projectDirs.length;
-
-  return {
-    status: allOk ? 0 : 1,
-    durationSec: ((Date.now() - start) / 1000).toFixed(1),
-    summary: `${refPassedCount}/${projectDirs.length} reference pass (${totalRefTests} tests, ${totalRefSkipped} optional skips), ${starterFailedCount}/${projectDirs.length} starter fail`,
   };
 }
 

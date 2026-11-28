@@ -270,6 +270,21 @@ export function AssessmentRunnerClient({
               {outcome.passed ? 'ĐẠT CỔNG MASTERY' : 'CHƯA ĐẠT (CẦN ÔN LẠI)'}
             </h2>
           </div>
+          {outcome.codeDebugGateFailed && (
+            <div
+              role="alert"
+              className="rounded border p-2.5 text-xs font-medium"
+              style={{
+                borderColor: 'var(--danger)',
+                backgroundColor: 'var(--danger-soft)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              Chưa đạt điều kiện bắt buộc: Bạn mới vượt qua {outcome.codeDebugPassedCount}/
+              {outcome.codeDebugTotal} câu lập trình/sửa lỗi (<code>CODE_DEBUG</code>). Mọi Mastery Gate
+              bắt buộc giải đúng toàn bộ câu <code>CODE_DEBUG</code> để tránh qua cổng bằng mẹo trắc nghiệm.
+            </div>
+          )}
           <div className="space-y-2">
             {outcome.details.map((d, i) => (
               <div
@@ -401,21 +416,12 @@ export function AssessmentRunnerClient({
 
             {q.type === 'RUBRIC_SELF_REVIEW' && (
               <div className="space-y-2">
-                {q.rubricChecklistVi && (
-                  <ul className="m-0 pl-5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                    {q.rubricChecklistVi.map((r, i) => (
-                      <li key={i}>
-                        Tiêu chí tự đối chiếu: <MarkdownLesson inline content={r} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
                 <textarea
                   rows={3}
                   aria-label={`Giải thích tự viết câu ${index + 1}`}
                   value={typeof answers[q.id] === 'string' ? (answers[q.id] as string) : ''}
                   onChange={(e) => setAnswers((p) => ({ ...p, [q.id]: e.target.value }))}
-                  placeholder="Viết giải thích bằng tiếng Việt rõ ràng..."
+                  placeholder="Viết giải thích bằng tiếng Việt rõ ràng (>= 40 ký tự, nêu cơ chế và lý do kỹ thuật)..."
                   className="w-full rounded-md border p-2.5 text-sm"
                   style={{
                     backgroundColor: 'var(--bg-code)',
@@ -423,6 +429,20 @@ export function AssessmentRunnerClient({
                     color: 'var(--text-primary)',
                   }}
                 />
+                {q.rubricChecklistVi && (
+                  <details className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                    <summary className="cursor-pointer select-none font-medium">
+                      Tiêu chí tự đối chiếu (mở để rà lại sau khi tự viết)
+                    </summary>
+                    <ul className="m-0 mt-1.5 pl-5 space-y-1">
+                      {q.rubricChecklistVi.map((r, i) => (
+                        <li key={i}>
+                          <MarkdownLesson inline content={r} />
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </div>
             )}
 

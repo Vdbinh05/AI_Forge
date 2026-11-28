@@ -1,8 +1,8 @@
 # AI Forge V2 — Milestone 5 Security Audit Report (Section 5.8)
 
 - **Auditor:** `tester` (Independent Verifier)
-- **Baseline Commit:** `07b0dda5d52c2142fd864c87d19d8ed315f983cb` (+ verified M5 workspace state)
-- **Overall Security Verdict:** **PASS (`0` Critical/High vulnerabilities; sandbox lockdown, XSS/URL allowlisting, and atomic backup guards verified by unit + browser execution)**
+- **Baseline Commit:** `ca57deeea295cfc28de79c73d4ec8e5011d73471` (+ verified Milestone 6 Cycle 1 workspace state)
+- **Overall Security Verdict:** **PASS (`0` Critical/High vulnerabilities; sandbox lockdown, XSS/URL allowlisting, atomic backup guards, and deterministic local CLI receipts verified by unit + browser execution)**
 
 ---
 
@@ -30,5 +30,6 @@
 ## 3. Local Storage, JSON Backup & AI Mentor Privacy (`src/lib/storage/backup.ts`, `src/lib/mentor/adapter.ts`)
 
 - **Size & Schema Guardrails:** `importBackupBundle` rejects payloads `> 10 MB` (`MAX_BACKUP_BYTES`), empty strings, invalid JSON syntax, and non-matching Zod schemas (`BackupExportBundleSchema`, `SCHEMA_VERSION = 1`) **before** mutating IndexedDB (`db.transaction('rw', ...)`). Verified in [`storage-backup.test.ts`](file:///d:/Code%20Web/StudyAI/tests/integration/storage-backup.test.ts), [`m5-integration.test.ts`](file:///d:/Code%20Web/StudyAI/tests/integration/m5-integration.test.ts), and `m2-vertical-slice.spec.ts`.
-- **Zero-Telemetry & Disabled AI Mentor:** `DEFAULT_AI_MENTOR_CONFIG.enabled === false`; `requestMentorHint` refuses silently in offline mode and blocks during `examMode: true`. Backup exports contain zero `apiKey`/`secret`/`password`/`token` fields.
+- **Zero-Telemetry & Disabled AI Mentor:** `DEFAULT_AI_MENTOR_CONFIG.enabled === false` (`.env.example`: `AI_FORGE_AI_MENTOR_ENABLED=false`); `requestMentorHint` refuses silently in offline mode and blocks during `examMode: true`. Backup exports contain zero `apiKey`/`secret`/`password`/`token` fields.
+- **Local CLI Execution Receipt Integrity (`src/lib/code-runner/localReceipt.ts`, `scripts/verify-exercise/verify.mjs`):** Verifies RFC 6234 SHA-256 code prefixes, matching `exerciseId`, full `testCases` pass counts, and `negativeMutants` verification via deterministic client/CLI HMAC-SHA256 (`AIFORGE-RECEIPT-V1:...`). *Honesty note:* Because AI Forge V2 is a zero-backend local-first web app with public source code, `LOCAL_RECEIPT_HMAC_KEY` acts as a local execution-verification & anti-typo integrity token rather than a remote-server cryptographic secret against source modification.
 - **Untrusted Upstream Isolation (`AGENTS.md` Rule 3):** `reference/upstream-aifs/` is excluded from runtime imports and scripts; only parsed static JSON indexes (`public/data/reference/index.json`) are fetched lazily on `/resources`.

@@ -7,7 +7,9 @@ import { db, ensureInitializedStorage } from '@/lib/storage/db';
 import type { LessonProgress, ReviewSchedule, UserProfile } from '@/types/domain';
 import {
   CAREER_TARGETS,
+  GRAPH_ASSESSMENTS,
   GRAPH_LESSONS,
+  GRAPH_PROJECTS,
   getLessonNode,
 } from '@/lib/content/curriculum';
 import { CAREER_TARGET_VI } from '@/lib/content/careerTranslations';
@@ -17,20 +19,26 @@ export default function DashboardPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [progressList, setProgressList] = useState<LessonProgress[]>([]);
   const [dueReviews, setDueReviews] = useState<ReviewSchedule[]>([]);
+  const [passedAssessments, setPassedAssessments] = useState<string[]>([]);
+  const [completedProjects, setCompletedProjects] = useState<string[]>([]);
 
   useEffect(() => {
     let active = true;
     async function load() {
       const { profile: loadedProfile } = await ensureInitializedStorage();
-      const [progress, reviews] = await Promise.all([
+      const [progress, reviews, assessRes, projRes] = await Promise.all([
         db.lessonProgress.toArray(),
         db.reviewSchedules.toArray(),
+        db.assessmentResults.toArray(),
+        db.completedProjects.toArray(),
       ]);
       if (!active) return;
       const nowIso = new Date().toISOString();
       setProfile(loadedProfile);
       setProgressList(progress);
       setDueReviews(reviews.filter((r) => r.dueAt <= nowIso));
+      setPassedAssessments(assessRes.filter((r) => r.passed).map((r) => r.assessmentId));
+      setCompletedProjects(projRes.map((p) => p.id));
     }
     void load();
     return () => {
@@ -38,14 +46,19 @@ export default function DashboardPage() {
     };
   }, []);
 
+  const completedRefIds = new Set<string>([
+    ...progressList
+      .filter((p) => p.masteryState === 'MASTERED' || p.masteryState === 'PRACTICED')
+      .map((p) => p.lessonId),
+    ...(profile?.diagnosticResult ? ['assess-diag-00'] : []),
+    ...passedAssessments,
+    ...completedProjects,
+  ]);
+
   const schedule = buildAdaptiveSchedule({
     diagnostic: profile?.diagnosticResult ?? null,
     weeklyBudgetMinutes: profile?.weeklyBudgetMinutes ?? 420,
-    completedRefIds: new Set(
-      progressList
-        .filter((p) => p.masteryState === 'MASTERED' || p.masteryState === 'PRACTICED')
-        .map((p) => p.lessonId),
-    ),
+    completedRefIds,
   });
 
   const week1 = schedule.weeks[0];
@@ -56,9 +69,23 @@ export default function DashboardPage() {
   const activeCareer =
     CAREER_TARGETS.find((t) => t.id === profile?.activeCareerTargetId) ?? CAREER_TARGETS[0];
 
-  const nextLessonId =
+  const fallbackLessonId =
     profile?.diagnosticResult?.recommendedStartingLessonId ?? 'lesson-p00-01';
-  const nextLesson = getLessonNode(nextLessonId);
+  const nextRefId = schedule.nextRecommendedRefId ?? fallbackLessonId;
+  const nextLesson = getLessonNode(nextRefId);
+  const nextAssess = GRAPH_ASSESSMENTS.find((a) => a.id === nextRefId);
+  const nextProj = GRAPH_PROJECTS.find((p) => p.id === nextRefId);
+  const nextHref = nextAssess
+    ? `/assessments/${nextRefId}`
+    : nextProj
+      ? `/projects/${nextRefId}`
+      : nextLesson
+        ? `/learn/${nextRefId}`
+        : nextRefId.startsWith('drill-')
+          ? '/practice'
+          : `/learn/${fallbackLessonId}`;
+  const nextLabel =
+    nextLesson?.titleVi ?? nextAssess?.titleVi ?? nextProj?.titleVi ?? nextRefId;
 
   return (
     <div className="space-y-6">
@@ -81,9 +108,9 @@ export default function DashboardPage() {
               <span>Làm bài chẩn đoán đầu vào</span>
             </Link>
           )}
-          <Link href={`/learn/${nextLessonId}`} className="btn-secondary no-underline">
+          <Link href={nextHref} className="btn-secondary no-underline">
             <BookOpen size={16} aria-hidden="true" />
-            <span>Học tiếp: {nextLesson?.titleVi ?? nextLessonId}</span>
+            <span>Học tiếp: {nextLabel}</span>
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>

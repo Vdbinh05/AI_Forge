@@ -61,16 +61,21 @@ describe('Diagnostic Scorer Edge Cases & Anti-Bypass Invariants', () => {
     expect(resLowRisk.domainScores.D3_CODE_REPAIR).toBe(1);
     expect(resLowRisk.aiDependencyRisk).toBe('LOW');
     expect(resLowRisk.placements.D2_PY_SYNTAX).toBe('QUICK_REVIEW');
+    expect(resLowRisk.placements.D3_CODE_REPAIR).toBe('QUICK_REVIEW');
+    expect(resLowRisk.recommendedStartingLessonId).toBe('lesson-p01-09');
   });
 });
 
 describe('Adaptive Planner Budget Edge Cases', () => {
-  it('never exceeds weekly ceiling or drops below 25m review across 240m/360m/420m budgets', () => {
+  it('never exceeds weekly ceiling or drops below 25m review across 240m/360m/420m budgets and >=15m on 60m budget', () => {
     for (const budget of [240, 300, 360, 420]) {
       const plan = buildAdaptiveSchedule({ diagnostic: null, weeklyBudgetMinutes: budget });
       const violations = plan.weeks.filter((w) => w.totalMinutes > budget || w.reviewMinutes < 25);
       expect(violations).toEqual([]);
     }
+    const minPlan = buildAdaptiveSchedule({ diagnostic: null, weeklyBudgetMinutes: 60 });
+    expect(minPlan.weeklyCeilingMinutes).toBe(60);
+    expect(minPlan.weeks.filter((w) => w.totalMinutes > 60 || w.reviewMinutes < 15)).toEqual([]);
   });
 
   it('places Phase 2/3/4 EXTRA_PRACTICE drills in their respective target phases instead of dumping them into Week 1', () => {

@@ -17,11 +17,12 @@ Dự án này là sản phẩm Portfolio đầu tiên cho CV thực tập kỹ s
    - **Data Augmentation** (lật ngang, biến đổi nhẹ) **chỉ áp dụng cho `train`**, tuyệt đối tắt trên `val`/`test`.
 2. **So sánh kiến trúc có kiểm soát (Scratch CNN vs Transfer Learning)**:
    - `ScratchSmallCNN`: mạng CNN nhỏ tự thiết kế (`Conv -> BatchNorm -> ReLU -> MaxPool -> AdaptiveAvgPool2d -> Linear`).
-   - `TransferClassifier`: dùng backbone `ResNet-18` hoặc `MobileNetV3-Small` (có chế độ `pretrained=False` để chạy smoke test offline hoàn toàn mà không tải mạng).
+   - `TransferClassifier`: dùng backbone `ResNet-18` hoặc `MobileNetV3-Small` (hỗ trợ `--pretrained` khi fine-tune thực tế và mặc định `pretrained=False` để chạy smoke test `[SYNTHETIC_SANITY_BASELINE]` offline không tải mạng; đồng thời hỗ trợ `--data-dir <path>` đọc thư mục ảnh phân lớp cục bộ `.ppm/.png/.jpg`).
+   - **Data Augmentation**: hỗ trợ đầy đủ cả lật ngang lẫn `color_jitter` (`apply_deterministic_color_jitter`) chỉ bật trên tập `train`, tắt hoàn toàn trên `val`/`test`.
 3. **Đánh giá toàn diện (Comprehensive Evaluation)**:
    - Không chỉ báo cáo `Accuracy`; tính đầy đủ **Macro Precision, Macro Recall, Macro F1**, **Confusion Matrix** (`rows=true, cols=pred`), **ECE (Expected Calibration Error)**, và **Inference Latency (ms/ảnh)**.
 4. **Tự giải thích vòng lặp huấn luyện (Anti-AI-Dependency Defense)**:
-   - Bắt buộc hoàn thiện file/hàm giải thích 4 bất biến cốt lõi trong `training_explanation.json` / `README.template.md` trước khi coi dự án là hoàn thành.
+   - Chạy `train.py --explanation-out training_explanation.json` và tự hoàn thiện 4 bất biến cốt lõi trong `training_explanation.json` / `README.template.md` trước khi coi dự án là hoàn thành.
 
 ---
 

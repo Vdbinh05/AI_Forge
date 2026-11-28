@@ -4,10 +4,10 @@
   "weeklyCeilingMinutes": 420,
   "coreWeeksCount": 12,
   "core12WeekMaxMinutes": 5040,
-  "core12WeekPlannedMinutes": 4760,
+  "core12WeekPlannedMinutes": 4720,
   "totalWeeks": 22,
-  "totalPlannedMinutes": 8595,
-  "honestScopeDisclosure": "Baseline FULL_STUDY initial 12 weeks (4760 min / 79.33 hours <= 84 hours) realistically cover Phases 0-6, Mini-Projects 1-5, Portfolio Project 1 (Image Classifier, 240 min), Track A DSA 01-06, Track B English 01-12, and weekly spaced review (>= 30 min/week). If EXTRA_PRACTICE triggers across multiple domains in Phase 0 Diagnostic, the adaptive planner smoothly extends Core Path completion to ~13-14 weeks while preserving <= 420 min/week and review buffers. Weeks 13-22 schedule the Phase 7-11 Career & Research Extension at <= 420 min/week.",
+  "totalPlannedMinutes": 8515,
+  "honestScopeDisclosure": "Baseline FULL_STUDY initial 12 weeks (4720 min / 78.67 hours <= 84 hours) realistically cover Phases 0-6, Mini-Projects 1-5, Portfolio Project 1 (Image Classifier part 1 in W12 = 180m + part 2 in W13 = 100m), Track A DSA 01-06, Track B English 01-12, and weekly spaced review (>= 30 min/week). If EXTRA_PRACTICE triggers across multiple domains in Phase 0 Diagnostic, the adaptive planner smoothly extends Core Path completion to ~13-14 weeks while preserving <= 420 min/week and review buffers. Weeks 13-22 schedule the Phase 7-11 Career & Research Extension at <= 420 min/week.",
   "weeks": [
     {
       "week": 1,
@@ -73,7 +73,19 @@
       "maxAllowedMinutes": 420,
       "totalMinutes": 350,
       "reviewMinutes": 60,
-      "lessonCount": 7
+      "lessonCount": 7,
+      "lessonIds": [
+        "lesson-p00-01",
+        "lesson-p01-01",
+        "lesson-p01-02",
+        "lesson-p01-03",
+        "lesson-p01-04",
+        "lesson-p01-05",
+        "lesson-eng-01"
+      ],
+      "gateIds": [
+        "assess-diag-00"
+      ]
     },
     {
       "week": 2,
@@ -133,7 +145,17 @@
       "maxAllowedMinutes": 420,
       "totalMinutes": 350,
       "reviewMinutes": 75,
-      "lessonCount": 7
+      "lessonCount": 7,
+      "lessonIds": [
+        "lesson-p01-06",
+        "lesson-p01-07",
+        "lesson-p01-08",
+        "lesson-p01-09",
+        "lesson-p01-10",
+        "lesson-dsa-01",
+        "lesson-eng-02"
+      ],
+      "gateIds": []
     },
     {
       "week": 3,
@@ -205,7 +227,20 @@
       "maxAllowedMinutes": 420,
       "totalMinutes": 410,
       "reviewMinutes": 50,
-      "lessonCount": 7
+      "lessonCount": 7,
+      "lessonIds": [
+        "lesson-p01-11",
+        "lesson-p01-12",
+        "lesson-p01-13",
+        "lesson-p01-14",
+        "lesson-p01-15",
+        "lesson-p01-16",
+        "lesson-eng-03"
+      ],
+      "gateIds": [
+        "mini-p01-cli-tracker",
+        "assess-p01-mastery"
+      ]
     },
     {
       "week": 4,
@@ -277,7 +312,19 @@
       "maxAllowedMinutes": 420,
       "totalMinutes": 370,
       "reviewMinutes": 45,
-      "lessonCount": 9
+      "lessonCount": 9,
+      "lessonIds": [
+        "lesson-p02-01",
+        "lesson-p02-02",
+        "lesson-p02-03",
+        "lesson-p02-04",
+        "lesson-p02-05",
+        "lesson-p02-06",
+        "lesson-p02-07",
+        "lesson-dsa-02",
+        "lesson-eng-04"
+      ],
+      "gateIds": []
     },
     {
       "week": 5,
@@ -343,7 +390,19 @@
       "maxAllowedMinutes": 420,
       "totalMinutes": 400,
       "reviewMinutes": 70,
-      "lessonCount": 6
+      "lessonCount": 6,
+      "lessonIds": [
+        "lesson-p02-08",
+        "lesson-p02-09",
+        "lesson-p02-10",
+        "lesson-p03-01",
+        "lesson-p03-02",
+        "lesson-eng-05"
+      ],
+      "gateIds": [
+        "mini-p02-data-cleaner",
+        "assess-p02-mastery"
+      ]
     },
     {
       "week": 6,
@@ -415,7 +474,19 @@
       "maxAllowedMinutes": 420,
       "totalMinutes": 410,
       "reviewMinutes": 45,
-      "lessonCount": 9
+      "lessonCount": 9,
+      "lessonIds": [
+        "lesson-p03-03",
+        "lesson-p03-04",
+        "lesson-p03-05",
+        "lesson-p03-06",
+        "lesson-p03-07",
+        "lesson-p03-08",
+        "lesson-p03-09",
+        "lesson-dsa-03",
+        "lesson-eng-06"
+      ],
+      "gateIds": []
     },
     {
       "week": 7,
@@ -481,7 +552,19 @@
       "maxAllowedMinutes": 420,
       "totalMinutes": 410,
       "reviewMinutes": 65,
-      "lessonCount": 6
+      "lessonCount": 6,
+      "lessonIds": [
+        "lesson-p03-10",
+        "lesson-p04-01",
+        "lesson-p04-02",
+        "lesson-p04-03",
+        "lesson-dsa-04",
+        "lesson-eng-07"
+      ],
+      "gateIds": [
+        "mini-p03-linalg-numpy-engine",
+        "assess-p03-mastery"
+      ]
     },
     {
       "week": 8,
@@ -553,7 +636,20 @@
       "maxAllowedMinutes": 420,
       "totalMinutes": 410,
       "reviewMinutes": 30,
-      "lessonCount": 8
+      "lessonCount": 8,
+      "lessonIds": [
+        "lesson-p04-04",
+        "lesson-p04-05",
+        "lesson-p04-06",
+        "lesson-p04-07",
+        "lesson-p04-08",
+        "lesson-p04-09",
+        "lesson-p04-10",
+        "lesson-eng-08"
+      ],
+      "gateIds": [
+        "mini-p04-sklearn-exp"
+      ]
     },
     {
       "week": 9,
@@ -625,7 +721,20 @@
       "maxAllowedMinutes": 420,
       "totalMinutes": 410,
       "reviewMinutes": 55,
-      "lessonCount": 8
+      "lessonCount": 8,
+      "lessonIds": [
+        "lesson-p05-01",
+        "lesson-p05-02",
+        "lesson-p05-03",
+        "lesson-p05-04",
+        "lesson-p05-05",
+        "lesson-p05-06",
+        "lesson-dsa-05",
+        "lesson-eng-09"
+      ],
+      "gateIds": [
+        "assess-p04-mastery"
+      ]
     },
     {
       "week": 10,
@@ -691,7 +800,19 @@
       "maxAllowedMinutes": 420,
       "totalMinutes": 410,
       "reviewMinutes": 60,
-      "lessonCount": 6
+      "lessonCount": 6,
+      "lessonIds": [
+        "lesson-p05-07",
+        "lesson-p05-08",
+        "lesson-p05-09",
+        "lesson-p05-10",
+        "lesson-p06-01",
+        "lesson-eng-10"
+      ],
+      "gateIds": [
+        "mini-p05-pytorch-loop",
+        "assess-p05-mastery"
+      ]
     },
     {
       "week": 11,
@@ -763,13 +884,25 @@
       "maxAllowedMinutes": 420,
       "totalMinutes": 415,
       "reviewMinutes": 55,
-      "lessonCount": 9
+      "lessonCount": 9,
+      "lessonIds": [
+        "lesson-p06-02",
+        "lesson-p06-03",
+        "lesson-p06-04",
+        "lesson-p06-05",
+        "lesson-p06-06",
+        "lesson-p06-07",
+        "lesson-p06-08",
+        "lesson-dsa-06",
+        "lesson-eng-11"
+      ],
+      "gateIds": []
     },
     {
       "week": 12,
       "segment": "core-12w",
       "focusPhase": "phase-06",
-      "titleVi": "Tuần 12: Error Analysis CV, Portfolio Project 1 (Image Classifier) & Mastery Phase 6",
+      "titleVi": "Tuần 12: Error Analysis CV, Portfolio Project 1 (Phần 1) & Mastery Phase 6",
       "activities": [
         {
           "refId": "lesson-p06-09",
@@ -786,8 +919,8 @@
         {
           "refId": "proj-1-image-classifier",
           "kind": "project",
-          "titleVi": "Portfolio Project 1: Bộ phân loại ảnh (Image Classifier)",
-          "minutes": 240
+          "titleVi": "Portfolio Project 1 (Phần 1): Split sạch, ScratchCNN & ResNet18",
+          "minutes": 180
         },
         {
           "refId": "assess-p06-mastery",
@@ -805,20 +938,35 @@
           "refId": "review-w12",
           "kind": "review",
           "titleVi": "Ôn tập tổng hợp Core 12 tuần & Rà soát Portfolio Project 1",
-          "minutes": 30
+          "minutes": 50
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 415,
-      "reviewMinutes": 30,
-      "lessonCount": 3
+      "totalMinutes": 375,
+      "reviewMinutes": 50,
+      "lessonCount": 3,
+      "lessonIds": [
+        "lesson-p06-09",
+        "lesson-p06-10",
+        "lesson-eng-12"
+      ],
+      "gateIds": [
+        "proj-1-image-classifier",
+        "assess-p06-mastery"
+      ]
     },
     {
       "week": 13,
       "segment": "extension-post-w12",
-      "focusPhase": "phase-07 / track-b",
-      "titleVi": "Tuần 13 (Mở rộng): Mastery Track B English & Embeddings, ANN, FAISS, Milvus",
+      "focusPhase": "phase-06 / phase-07",
+      "titleVi": "Tuần 13 (Mở rộng): Hoàn thiện Portfolio Project 1, Mastery English & Vector Embeddings",
       "activities": [
+        {
+          "refId": "proj-1-image-classifier",
+          "kind": "project",
+          "titleVi": "Portfolio Project 1 (Phần 2): Error Analysis, ECE & README",
+          "minutes": 100
+        },
         {
           "refId": "assess-eng-mastery",
           "kind": "assessment",
@@ -850,6 +998,34 @@
           "minutes": 45
         },
         {
+          "refId": "review-w13",
+          "kind": "review",
+          "titleVi": "Ôn tập ngắt quãng & AI Lab Vector Search",
+          "minutes": 45
+        }
+      ],
+      "maxAllowedMinutes": 420,
+      "totalMinutes": 355,
+      "reviewMinutes": 45,
+      "lessonCount": 4,
+      "lessonIds": [
+        "lesson-p07-01",
+        "lesson-p07-02",
+        "lesson-p07-03",
+        "lesson-p07-04"
+      ],
+      "gateIds": [
+        "proj-1-image-classifier",
+        "assess-eng-mastery"
+      ]
+    },
+    {
+      "week": 14,
+      "segment": "extension-post-w12",
+      "focusPhase": "phase-07",
+      "titleVi": "Tuần 14 (Mở rộng): FAISS/Milvus, Multimodal CLIP & Portfolio Project 2 (Phần 1)",
+      "activities": [
+        {
           "refId": "lesson-p07-05",
           "kind": "lesson",
           "titleVi": "FAISS Indexing (faiss-cpu trên Windows 11)",
@@ -861,30 +1037,6 @@
           "titleVi": "Cơ sở dữ liệu vector Milvus (Milvus Lite CPU vs Docker/WSL2)",
           "minutes": 45
         },
-        {
-          "refId": "lesson-dsa-07",
-          "kind": "lesson",
-          "titleVi": "DSA 07: Cây nhị phân & Binary Search Tree",
-          "minutes": 45
-        },
-        {
-          "refId": "review-w13",
-          "kind": "review",
-          "titleVi": "Ôn tập ngắt quãng & AI Lab Vector Search",
-          "minutes": 45
-        }
-      ],
-      "maxAllowedMinutes": 420,
-      "totalMinutes": 395,
-      "reviewMinutes": 45,
-      "lessonCount": 7
-    },
-    {
-      "week": 14,
-      "segment": "extension-post-w12",
-      "focusPhase": "phase-07",
-      "titleVi": "Tuần 14 (Mở rộng): CLIP/OpenCLIP, Recall@K & Portfolio Project 2 (Phần 1/2)",
-      "activities": [
         {
           "refId": "lesson-p07-07",
           "kind": "lesson",
@@ -900,11 +1052,53 @@
         {
           "refId": "proj-2-visual-search",
           "kind": "project",
-          "titleVi": "Portfolio Project 2: Hệ thống tìm kiếm ảnh (Visual Search Engine)",
-          "minutes": 150,
-          "isPartialSplit": true,
-          "splitPart": "1/2",
-          "totalExpectedMinutes": 300
+          "titleVi": "Portfolio Project 2 (Phần 1): Encoders & Exact vs FAISS Index",
+          "minutes": 150
+        },
+        {
+          "refId": "review-w14",
+          "kind": "review",
+          "titleVi": "Ôn tập ngắt quãng Phase 7 & Chuẩn bị Retrieval Eval",
+          "minutes": 45
+        }
+      ],
+      "maxAllowedMinutes": 420,
+      "totalMinutes": 390,
+      "reviewMinutes": 45,
+      "lessonCount": 4,
+      "lessonIds": [
+        "lesson-p07-05",
+        "lesson-p07-06",
+        "lesson-p07-07",
+        "lesson-p07-08"
+      ],
+      "gateIds": [
+        "proj-2-visual-search"
+      ]
+    },
+    {
+      "week": 15,
+      "segment": "extension-post-w12",
+      "focusPhase": "phase-07 / track-a",
+      "titleVi": "Tuần 15 (Mở rộng): Hoàn tất Visual Search, Mastery Phase 7 & Cây/Đồ thị DSA",
+      "activities": [
+        {
+          "refId": "proj-2-visual-search",
+          "kind": "project",
+          "titleVi": "Portfolio Project 2 (Phần 2): Recall@K/mAP, FastAPI & Defense",
+          "minutes": 150
+        },
+        {
+          "refId": "assess-p07-mastery",
+          "kind": "assessment",
+          "titleVi": "Cổng Mastery Phase 7: Visual Retrieval & FAISS",
+          "minutes": 45
+        },
+        {
+          "refId": "lesson-dsa-07",
+          "kind": "lesson",
+          "titleVi": "DSA 07: Cây nhị phân & Binary Search Tree",
+          "minutes": 45
         },
         {
           "refId": "lesson-dsa-08",
@@ -919,50 +1113,32 @@
           "minutes": 45
         },
         {
-          "refId": "review-w14",
+          "refId": "review-w15",
           "kind": "review",
-          "titleVi": "Ôn tập ngắt quãng Đồ thị & Retrieval",
-          "minutes": 55
+          "titleVi": "Ôn tập ngắt quãng Retrieval & Trace tay BFS/Dijkstra",
+          "minutes": 45
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 400,
-      "reviewMinutes": 55,
-      "lessonCount": 4
+      "totalMinutes": 380,
+      "reviewMinutes": 45,
+      "lessonCount": 3,
+      "lessonIds": [
+        "lesson-dsa-07",
+        "lesson-dsa-08",
+        "lesson-dsa-09"
+      ],
+      "gateIds": [
+        "proj-2-visual-search",
+        "assess-p07-mastery"
+      ]
     },
     {
-      "week": 15,
+      "week": 16,
       "segment": "extension-post-w12",
-      "focusPhase": "phase-07 / phase-08",
-      "titleVi": "Tuần 15 (Mở rộng): Hoàn tất Visual Search Engine, Track A DSA & Khởi đầu RAG",
+      "focusPhase": "track-a / phase-08",
+      "titleVi": "Tuần 16 (Mở rộng): Mastery Track A DSA & Kiến trúc RAG Cốt lõi",
       "activities": [
-        {
-          "refId": "proj-2-visual-search",
-          "kind": "project",
-          "titleVi": "Portfolio Project 2: Hệ thống tìm kiếm ảnh (Visual Search Engine)",
-          "minutes": 150,
-          "isPartialSplit": true,
-          "splitPart": "2/2",
-          "totalExpectedMinutes": 300
-        },
-        {
-          "refId": "assess-p07-mastery",
-          "kind": "assessment",
-          "titleVi": "Cổng Mastery Phase 7: Visual Retrieval & FAISS",
-          "minutes": 45
-        },
-        {
-          "refId": "lesson-p08-01",
-          "kind": "lesson",
-          "titleVi": "Text Embeddings, Tokenization & SBERT",
-          "minutes": 45
-        },
-        {
-          "refId": "lesson-p08-02",
-          "kind": "lesson",
-          "titleVi": "Chiến lược Chunking & Nạp tài liệu (Document Ingestion)",
-          "minutes": 45
-        },
         {
           "refId": "lesson-dsa-10",
           "kind": "lesson",
@@ -976,23 +1152,17 @@
           "minutes": 40
         },
         {
-          "refId": "review-w15",
-          "kind": "review",
-          "titleVi": "Ôn tập ngắt quãng Tuần 15",
-          "minutes": 25
-        }
-      ],
-      "maxAllowedMinutes": 420,
-      "totalMinutes": 400,
-      "reviewMinutes": 25,
-      "lessonCount": 3
-    },
-    {
-      "week": 16,
-      "segment": "extension-post-w12",
-      "focusPhase": "phase-08",
-      "titleVi": "Tuần 16 (Mở rộng): Hybrid RAG, Faithfulness, FastAPI, Docker & Bảo mật",
-      "activities": [
+          "refId": "lesson-p08-01",
+          "kind": "lesson",
+          "titleVi": "Text Embeddings, Tokenization & SBERT",
+          "minutes": 45
+        },
+        {
+          "refId": "lesson-p08-02",
+          "kind": "lesson",
+          "titleVi": "Chiến lược Chunking & Nạp tài liệu (Document Ingestion)",
+          "minutes": 45
+        },
         {
           "refId": "lesson-p08-03",
           "kind": "lesson",
@@ -1012,6 +1182,35 @@
           "minutes": 50
         },
         {
+          "refId": "review-w16",
+          "kind": "review",
+          "titleVi": "Ôn tập ngắt quãng RAG Chunking & Grounded Citations",
+          "minutes": 55
+        }
+      ],
+      "maxAllowedMinutes": 420,
+      "totalMinutes": 380,
+      "reviewMinutes": 55,
+      "lessonCount": 6,
+      "lessonIds": [
+        "lesson-dsa-10",
+        "lesson-p08-01",
+        "lesson-p08-02",
+        "lesson-p08-03",
+        "lesson-p08-04",
+        "lesson-p08-05"
+      ],
+      "gateIds": [
+        "assess-dsa-mastery"
+      ]
+    },
+    {
+      "week": 17,
+      "segment": "extension-post-w12",
+      "focusPhase": "phase-08",
+      "titleVi": "Tuần 17 (Mở rộng): FastAPI/Security RAG & Portfolio Project 3 (Phần 1)",
+      "activities": [
+        {
           "refId": "lesson-p08-06",
           "kind": "lesson",
           "titleVi": "Xây dựng API AI với FastAPI, Pydantic & Pytest",
@@ -1030,28 +1229,42 @@
           "minutes": 45
         },
         {
-          "refId": "review-w16",
+          "refId": "proj-3-rag-system",
+          "kind": "project",
+          "titleVi": "Portfolio Project 3 (Phần 1): Hybrid BM25 + Dense & Citation Gate",
+          "minutes": 180
+        },
+        {
+          "refId": "review-w17",
           "kind": "review",
-          "titleVi": "Ôn tập ngắt quãng & AI Lab RAG Chunking",
-          "minutes": 75
+          "titleVi": "Ôn tập ngắt quãng Prompt Injection & RAG Security",
+          "minutes": 50
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 365,
-      "reviewMinutes": 75,
-      "lessonCount": 6
+      "totalMinutes": 375,
+      "reviewMinutes": 50,
+      "lessonCount": 3,
+      "lessonIds": [
+        "lesson-p08-06",
+        "lesson-p08-07",
+        "lesson-p08-08"
+      ],
+      "gateIds": [
+        "proj-3-rag-system"
+      ]
     },
     {
-      "week": 17,
+      "week": 18,
       "segment": "extension-post-w12",
-      "focusPhase": "phase-08",
-      "titleVi": "Tuần 17 (Mở rộng): Portfolio Project 3 (Grounded RAG System) & Sẵn sàng FPT Intern",
+      "focusPhase": "phase-08 / phase-09",
+      "titleVi": "Tuần 18 (Mở rộng): Hoàn tất Portfolio Project 3, Mastery Phase 8 & Transformers",
       "activities": [
         {
           "refId": "proj-3-rag-system",
           "kind": "project",
-          "titleVi": "Portfolio Project 3: Hệ thống RAG có trích dẫn (Grounded RAG)",
-          "minutes": 300
+          "titleVi": "Portfolio Project 3 (Phần 2): Security, FastAPI & Eval 2 trục",
+          "minutes": 120
         },
         {
           "refId": "assess-p08-mastery",
@@ -1059,24 +1272,6 @@
           "titleVi": "Cổng Mastery Phase 8: RAG & AI Engineering",
           "minutes": 45
         },
-        {
-          "refId": "review-w17",
-          "kind": "review",
-          "titleVi": "Rà soát CV & Luyện phỏng vấn Target A (FPT AI Intern)",
-          "minutes": 50
-        }
-      ],
-      "maxAllowedMinutes": 420,
-      "totalMinutes": 395,
-      "reviewMinutes": 50,
-      "lessonCount": 0
-    },
-    {
-      "week": 18,
-      "segment": "extension-post-w12",
-      "focusPhase": "phase-09",
-      "titleVi": "Tuần 18 (Mở rộng): Attention, Self-Attention, Transformers, ViT & CLIP Internals",
-      "activities": [
         {
           "refId": "lesson-p09-01",
           "kind": "lesson",
@@ -1096,6 +1291,33 @@
           "minutes": 55
         },
         {
+          "refId": "review-w18",
+          "kind": "review",
+          "titleVi": "Ôn tập ngắt quãng Self-Attention & Positional Encoding",
+          "minutes": 55
+        }
+      ],
+      "maxAllowedMinutes": 420,
+      "totalMinutes": 375,
+      "reviewMinutes": 55,
+      "lessonCount": 3,
+      "lessonIds": [
+        "lesson-p09-01",
+        "lesson-p09-02",
+        "lesson-p09-03"
+      ],
+      "gateIds": [
+        "proj-3-rag-system",
+        "assess-p08-mastery"
+      ]
+    },
+    {
+      "week": 19,
+      "segment": "extension-post-w12",
+      "focusPhase": "phase-09 / phase-10",
+      "titleVi": "Tuần 19 (Mở rộng): ViT, CLIP, LoRA/QLoRA 8GB, Mastery Phase 9 & Detection",
+      "activities": [
+        {
           "refId": "lesson-p09-04",
           "kind": "lesson",
           "titleVi": "Kiến trúc Transformer & Vision Transformers (ViT)",
@@ -1107,24 +1329,6 @@
           "titleVi": "Học tương phản (Contrastive Learning) & Nội bộ CLIP",
           "minutes": 50
         },
-        {
-          "refId": "review-w18",
-          "kind": "review",
-          "titleVi": "Ôn tập ngắt quãng & AI Lab Attention Heatmap",
-          "minutes": 100
-        }
-      ],
-      "maxAllowedMinutes": 420,
-      "totalMinutes": 355,
-      "reviewMinutes": 100,
-      "lessonCount": 5
-    },
-    {
-      "week": 19,
-      "segment": "extension-post-w12",
-      "focusPhase": "phase-09 / phase-10",
-      "titleVi": "Tuần 19 (Mở rộng): VLMs, LoRA 8GB VRAM, Detection & Segmentation",
-      "activities": [
         {
           "refId": "lesson-p09-06",
           "kind": "lesson",
@@ -1156,6 +1360,35 @@
           "minutes": 50
         },
         {
+          "refId": "review-w19",
+          "kind": "review",
+          "titleVi": "Ôn tập ngắt quãng VLM & Quantization 8GB",
+          "minutes": 45
+        }
+      ],
+      "maxAllowedMinutes": 420,
+      "totalMinutes": 400,
+      "reviewMinutes": 45,
+      "lessonCount": 6,
+      "lessonIds": [
+        "lesson-p09-04",
+        "lesson-p09-05",
+        "lesson-p09-06",
+        "lesson-p09-07",
+        "lesson-p09-08",
+        "lesson-p10-01"
+      ],
+      "gateIds": [
+        "assess-p09-mastery"
+      ]
+    },
+    {
+      "week": 20,
+      "segment": "extension-post-w12",
+      "focusPhase": "phase-10 / phase-11",
+      "titleVi": "Tuần 20 (Mở rộng): Segmentation, SAM, NVIDIA TAO & Khởi động Research",
+      "activities": [
+        {
           "refId": "lesson-p10-02",
           "kind": "lesson",
           "titleVi": "Phân vùng Semantic, Instance & Panoptic Segmentation",
@@ -1167,24 +1400,6 @@
           "titleVi": "Thước đo phân vùng: Mask IoU, Dice Coefficient & Boundary mAP",
           "minutes": 45
         },
-        {
-          "refId": "review-w19",
-          "kind": "review",
-          "titleVi": "Ôn tập ngắt quãng & AI Lab Segmentation IoU/Dice",
-          "minutes": 50
-        }
-      ],
-      "maxAllowedMinutes": 420,
-      "totalMinutes": 400,
-      "reviewMinutes": 50,
-      "lessonCount": 6
-    },
-    {
-      "week": 20,
-      "segment": "extension-post-w12",
-      "focusPhase": "phase-10 / phase-11",
-      "titleVi": "Tuần 20 (Mở rộng): SAM, NVIDIA TAO Toolkit & Phương pháp đọc Paper AI",
-      "activities": [
         {
           "refId": "lesson-p10-04",
           "kind": "lesson",
@@ -1216,29 +1431,40 @@
           "minutes": 50
         },
         {
-          "refId": "lesson-p11-02",
-          "kind": "lesson",
-          "titleVi": "Đặt câu hỏi nghiên cứu, Giả thuyết & Tổng quan tài liệu",
-          "minutes": 50
-        },
-        {
           "refId": "review-w20",
           "kind": "review",
-          "titleVi": "Ôn tập ngắt quãng & Kiểm tra sẵn sàng NVIDIA TAO",
-          "minutes": 85
+          "titleVi": "Ôn tập ngắt quãng Segmentation IoU/Dice & TAO",
+          "minutes": 45
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 395,
-      "reviewMinutes": 85,
-      "lessonCount": 5
+      "totalMinutes": 400,
+      "reviewMinutes": 45,
+      "lessonCount": 6,
+      "lessonIds": [
+        "lesson-p10-02",
+        "lesson-p10-03",
+        "lesson-p10-04",
+        "lesson-p10-05",
+        "lesson-p10-06",
+        "lesson-p11-01"
+      ],
+      "gateIds": [
+        "assess-p10-mastery"
+      ]
     },
     {
       "week": 21,
       "segment": "extension-post-w12",
       "focusPhase": "phase-11",
-      "titleVi": "Tuần 21 (Mở rộng): Thiết kế thí nghiệm, Ablations, Độ bất định & Viết học thuật",
+      "titleVi": "Tuần 21 (Mở rộng): Phương pháp Nghiên cứu, Ablation & Mastery Phase 11",
       "activities": [
+        {
+          "refId": "lesson-p11-02",
+          "kind": "lesson",
+          "titleVi": "Đặt câu hỏi nghiên cứu, Giả thuyết & Tổng quan tài liệu",
+          "minutes": 50
+        },
         {
           "refId": "lesson-p11-03",
           "kind": "lesson",
@@ -1272,14 +1498,24 @@
         {
           "refId": "review-w21",
           "kind": "review",
-          "titleVi": "Tổng hợp đề cương Research Extension & Chuẩn bị Baseline",
-          "minutes": 95
+          "titleVi": "Ôn tập ngắt quãng Scientific Writing & Error Analysis",
+          "minutes": 55
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 350,
-      "reviewMinutes": 95,
-      "lessonCount": 4
+      "totalMinutes": 360,
+      "reviewMinutes": 55,
+      "lessonCount": 5,
+      "lessonIds": [
+        "lesson-p11-02",
+        "lesson-p11-03",
+        "lesson-p11-04",
+        "lesson-p11-05",
+        "lesson-p11-06"
+      ],
+      "gateIds": [
+        "assess-p11-mastery"
+      ]
     },
     {
       "week": 22,
@@ -1303,7 +1539,11 @@
       "maxAllowedMinutes": 420,
       "totalMinutes": 380,
       "reviewMinutes": 60,
-      "lessonCount": 0
+      "lessonCount": 0,
+      "lessonIds": [],
+      "gateIds": [
+        "proj-research-ext"
+      ]
     }
   ]
 }

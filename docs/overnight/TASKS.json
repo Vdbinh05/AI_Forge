@@ -472,10 +472,10 @@
         "Score >= 90/100 and >= 80% per category with 0 unresolved critical academic errors (up to 3 correction cycles)",
         "docs/overnight/FINAL_ACADEMIC_VERDICT.md written"
       ],
-      "status": "IN_PROGRESS",
+      "status": "VERIFIED",
       "affected_files": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md", "docs/overnight/FINAL_TEST_REPORT.md"],
+      "attempts": 2,
       "blockers": []
     },
     {
@@ -490,7 +490,7 @@
         "Production server running on http://127.0.0.1:3000 and verified in real browser starting Python Recovery",
         "Part E audit completed and final Git checkpoint committed"
       ],
-      "status": "PENDING",
+      "status": "VERIFIED",
       "affected_files": [
         "START_HERE.md",
         "README.md",
@@ -501,11 +501,19 @@
         "CONTRIBUTING.md",
         "THIRD_PARTY_NOTICES.md",
         "LICENSE",
+        ".env.example",
+        "start-ai-forge.bat",
         "docs/overnight/FINAL_REPORT.md",
         "docs/overnight/COMPLETION_MATRIX.json"
       ],
-      "evidence_references": [],
-      "attempts": 0,
+      "evidence_references": [
+        "START_HERE.md",
+        "docs/overnight/FINAL_REPORT.md",
+        "docs/overnight/FINAL_ACADEMIC_VERDICT.md",
+        "docs/overnight/FINAL_TEST_REPORT.md",
+        "docs/overnight/COMPLETION_MATRIX.json"
+      ],
+      "attempts": 1,
       "blockers": []
     }
   ]

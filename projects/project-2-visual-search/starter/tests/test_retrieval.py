@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
+import types
 import unittest
+from unittest.mock import patch
 
 from src.encoders import (
     DeterministicDualEncoder,
+    OpenCLIPEncoder,
     cosine_vs_l2_squared_identity,
     l2_normalize_py,
 )
@@ -38,6 +42,52 @@ class TestRetrievalMathPure(unittest.TestCase):
         sim_match = sum(a * b for a, b in zip(q_vec, match_vec))
         sim_miss = sum(a * b for a, b in zip(q_vec, miss_vec))
         self.assertGreater(sim_match, sim_miss)
+
+    def test_openclip_encoder_adapter_normalizes_outputs(self) -> None:
+        class _FakeTensor:
+            def __init__(self, vals):
+                self._vals = vals
+            def to(self, _dev):
+                return self
+            def unsqueeze(self, _dim):
+                return self
+            def detach(self):
+                return self
+            def cpu(self):
+                return self
+            def tolist(self):
+                return self._vals
+            def __getitem__(self, idx):
+                return _FakeTensor(self._vals[idx])
+
+        class _FakeModel:
+            def eval(self):
+                return self
+            def encode_text(self, _toks):
+                return _FakeTensor([[3.0, 4.0, 0.0, 0.0]])
+            def encode_image(self, _img):
+                return _FakeTensor([[0.0, 6.0, 8.0, 0.0]])
+
+        class _NoGrad:
+            def __enter__(self):
+                return self
+            def __exit__(self, *_a):
+                return False
+
+        fake_clip = types.SimpleNamespace(
+            create_model_and_transforms=lambda *_a, **_kw: (_FakeModel(), None, lambda img: _FakeTensor(img)),
+            get_tokenizer=lambda *_a: (lambda texts: _FakeTensor([[1, 2]])),
+        )
+        fake_torch = types.SimpleNamespace(no_grad=lambda: _NoGrad())
+
+        with patch.dict(sys.modules, {"open_clip": fake_clip, "torch": fake_torch}):
+            enc = OpenCLIPEncoder(model_name="ViT-B-32", device="cpu")
+            tv = enc.encode_text("red car")
+            iv = enc.encode_image([[1.0]])
+            self.assertAlmostEqual(sum(x * x for x in tv), 1.0, places=6)
+            self.assertAlmostEqual(sum(x * x for x in iv), 1.0, places=6)
+            self.assertAlmostEqual(tv[0], 0.6, places=6)
+            self.assertAlmostEqual(iv[2], 0.8, places=6)
 
 
 @unittest.skipUnless(HAS_NUMPY, "numpy chưa được cài đặt trong .venv tối giản")

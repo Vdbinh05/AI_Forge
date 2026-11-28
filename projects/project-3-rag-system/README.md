@@ -11,10 +11,10 @@
 
 Rất nhiều đồ án sinh viên gắn mác "RAG" nhưng thực chất chỉ gửi prompt lên API trả phí mà không đo chất lượng truy xuất hay kiểm soát bịa đặt (**Hallucination**). Dự án này tách rõ 2 chế độ:
 1. **`RETRIEVAL_ONLY_EXTRACTIVE` (Mặc định — 0 đồng API)**:
-   - Tự cài đặt **BM25 + TF-IDF** thuần Python trên tài liệu cục bộ (`sample_docs/`).
+   - Tự cài đặt **BM25 + TF-IDF** (`HybridBM25Retriever`), **Dense Vector Cosine** (`DenseVectorRetriever`), và **Hybrid RRF** (`HybridRRFRetriever`) chạy offline thuần Python trên tài liệu cục bộ (`sample_docs/`).
    - Trả về các câu bằng chứng trích xuất trực tiếp từ top chunks kèm mã `[chunk_id]` hợp lệ, hoặc **từ chối trả lời (`refused=True`)** khi điểm bằng chứng dưới ngưỡng.
-2. **`GENERATIVE_ADAPTER` (Tùy chọn mở rộng)**:
-   - Giao diện `BaseGeneratorAdapter` để gắn mô hình cục bộ (Ollama) hoặc API tương thích OpenAI, đồng thời vẫn bắt buộc đi qua lớp **Citation Verifier** và **Prompt-Injection Guard** trước khi trả về cho người dùng.
+2. **`OptionalLocalLLMAdapter` (Tổng hợp offline & kết nối Ollama/OpenAI cục bộ qua `AI_FORGE_LOCAL_LLM_URL`)**:
+   - Hỗ trợ gọi endpoint cục bộ qua `AI_FORGE_LOCAL_LLM_URL` (hoặc fallback tổng hợp trích dẫn an toàn khi offline), luôn đi qua **Citation Verifier** và **Prompt-Injection Guard** (cả tiếng Anh lẫn tiếng Việt) trước khi trả về cho người dùng.
 
 ---
 

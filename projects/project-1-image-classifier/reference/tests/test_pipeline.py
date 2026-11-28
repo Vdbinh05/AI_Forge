@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+from pathlib import Path
+import tempfile
 import unittest
 
 HAS_TORCH = importlib.util.find_spec("torch") is not None
@@ -91,9 +94,59 @@ class TestVisionPipelineTorch(unittest.TestCase):
     def test_end_to_end_synthetic_smoke_training(self) -> None:
         cfg = TrainRunConfig(backbone="scratch_cnn", epochs=6, batch_size=8, device="cpu", num_workers=0, seed=42)
         summary = run_training_pipeline(cfg)
+        self.assertEqual(summary["data_mode"], "SYNTHETIC_SANITY_BASELINE")
         self.assertGreater(float(summary["test_accuracy"]), 0.70)
         self.assertGreater(float(summary["latency_ms_per_image"]), 0.0)
         self.assertIn("confusion_matrix", summary)
+
+    def test_local_image_folder_color_jitter_and_training_explanation_output(self) -> None:
+        from src.dataset import SyntheticVisionDataset, load_image_folder_records
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            classes = [("cats", (220, 30, 30)), ("dogs", (30, 220, 30)), ("cars", (30, 30, 220))]
+            for cls_name, (r, g, b) in classes:
+                cdir = root / "imgs" / cls_name
+                cdir.mkdir(parents=True, exist_ok=True)
+                for gid in range(4):
+                    for k in range(2):
+                        p = cdir / f"g{gid}_s{k}.ppm"
+                        header = "P6\n16 16\n255\n".encode("ascii")
+                        body = bytes([r, g, b]) * (16 * 16)
+                        p.write_bytes(header + body)
+
+            records, names = load_image_folder_records(root / "imgs")
+            self.assertEqual(names, ["cars", "cats", "dogs"])
+            self.assertEqual(len(records), 24)
+
+            tr_ds = SyntheticVisionDataset(records[:4], "train", [0.5, 0.5, 0.5], [0.2, 0.2, 0.2], image_size=16, seed=7)
+            va_ds = SyntheticVisionDataset(records[:4], "val", [0.5, 0.5, 0.5], [0.2, 0.2, 0.2], image_size=16, seed=7)
+            x_tr, _ = tr_ds[1]
+            x_va, _ = va_ds[1]
+            self.assertFalse(torch.allclose(x_tr, x_va))
+
+            expl_path = root / "training_explanation.json"
+            summary = run_training_pipeline(
+                TrainRunConfig(
+                    backbone="scratch_cnn",
+                    epochs=2,
+                    batch_size=4,
+                    image_size=16,
+                    device="cpu",
+                    data_dir=str(root / "imgs"),
+                    explanation_output_path=str(expl_path),
+                    explanation_payload={
+                        "zero_grad_purpose": "Xóa gradient tích lũy ở bước tối ưu trước.",
+                        "amp_unscale_order": "Unscale gradient trước khi clip_grad_norm_ để đo norm chính xác.",
+                        "eval_no_grad_purpose": "Tắt BatchNorm/Dropout update và tắt đồ thị autograd để suy luận đúng.",
+                        "leakage_prevention": "Chia theo group_id và tính thống kê mean/std chỉ trên tập train.",
+                    },
+                )
+            )
+            self.assertEqual(summary["data_mode"], "LOCAL_IMAGE_FOLDER")
+            self.assertTrue(expl_path.exists())
+            saved = json.loads(expl_path.read_text(encoding="utf-8"))
+            self.assertIn("leakage_prevention", saved)
 
 
 if __name__ == "__main__":

@@ -53,7 +53,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`for idx, (name, sc) in enumerate(zip(names, scores), start=1):`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef format_ranked(names: list[str], scores: list[float]) -> list[str]:\n    out = ___\n    for idx, (name, sc) in ___:\n        # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -62,7 +62,11 @@
         }
       ],
       "referenceSolution": "def format_ranked(names: list[str], scores: list[float]) -> list[str]:\n    out = []\n    for idx, (name, sc) in enumerate(zip(names, scores), start=1):\n        out.append(f\"{idx}. {name}: {sc:.2f}\")\n    return out\n",
-      "explanationVi": "Kết hợp `enumerate(..., start=1)` và `zip(...)` loại bỏ hoàn toàn biến đếm chỉ số thủ công dễ sai như C++."
+      "explanationVi": "Kết hợp `enumerate(..., start=1)` và `zip(...)` loại bỏ hoàn toàn biến đếm chỉ số thủ công dễ sai như C++.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def format_ranked(names, scores):\n    return [f'{i}. {n}: {s:.2f}' for i, (n, s) in enumerate(zip(names, scores))]\n"
+      ]
     },
     {
       "id": "ex-p01-04-predict-range",
@@ -103,7 +107,7 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "`a = [6, 4, 2]`, `b` dài `2`."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán output: range bước âm & zip khác độ dài\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
@@ -117,7 +121,8 @@
         }
       ],
       "referenceSolution": "[6, 4, 2] 2",
-      "explanationVi": "`range(6, 1, -2)` sinh `[6, 4, 2]` (dừng trước `1`), còn `zip` dừng theo chuỗi độ dài `2`."
+      "explanationVi": "`range(6, 1, -2)` sinh `[6, 4, 2]` (dừng trước `1`), còn `zip` dừng theo chuỗi độ dài `2`.",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-05-slicing-clean",
@@ -166,12 +171,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "clean = text.strip().lower(); trả clean == clean[::-1]."
+          "contentVi": "Mã giả khái niệm (biểu thức tương ứng cắt dấu cách và biểu thức tương ứng tạo chuỗi đảo ngược trong một biểu thức): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`clean = text.strip().lower()` và `clean[::-1]`."
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef is_clean_palindrome(text: str) -> bool:\n    clean = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -180,7 +185,11 @@
         }
       ],
       "referenceSolution": "def is_clean_palindrome(text: str) -> bool:\n    clean = text.strip().lower()\n    return clean == clean[::-1]\n",
-      "explanationVi": "`.strip()` cắt dấu cách và `[::-1]` tạo chuỗi đảo ngược trong một biểu thức."
+      "explanationVi": "`.strip()` cắt dấu cách và `[::-1]` tạo chuỗi đảo ngược trong một biểu thức.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def is_clean_palindrome(text):\n    clean = text.lower()\n    return clean == clean[::-1]\n"
+      ]
     },
     {
       "id": "ex-p01-05-log-parser",
@@ -229,12 +238,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "model = left.split('=')[1].strip(); pct = float(right.split('=')[1]) * 100."
+          "contentVi": "Mã giả khái niệm (Kết hợp biểu thức tương ứng, biểu thức tương ứng và f-string làm tròn 1 chữ số phần trăm): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return f\"{model}:{pct:.1f}%\"`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef extract_metric(line: str) -> str:\n    left, right = ___\n    model = ___\n    acc = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -243,7 +252,11 @@
         }
       ],
       "referenceSolution": "def extract_metric(line: str) -> str:\n    left, right = [p.strip() for p in line.split(\"|\")]\n    model = left.split(\"=\")[1].strip()\n    acc = float(right.split(\"=\")[1].strip())\n    return f\"{model}:{acc * 100:.1f}%\"\n",
-      "explanationVi": "Kết hợp `.strip()`, `.split()` và f-string làm tròn 1 chữ số phần trăm."
+      "explanationVi": "Kết hợp `.strip()`, `.split()` và f-string làm tròn 1 chữ số phần trăm.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def extract_metric(line):\n    left, right = line.split('|')\n    return f'{left}:{right}%'\n"
+      ]
     },
     {
       "id": "ex-p01-06-predict-copy",
@@ -284,7 +297,7 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "`a[0]` thành `[1, 2, 9]`, `a is b` là `False`, `a[0] is b[0]` là `True`."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán output: Bẫy Shallow Copy trên list lồng nhau\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
@@ -298,7 +311,8 @@
         }
       ],
       "referenceSolution": "9 False True",
-      "explanationVi": "`.copy()` tạo vỏ list mới (`a is b == False`) nhưng vẫn dùng chung list con `a[0] is b[0] == True`."
+      "explanationVi": "`.copy()` tạo vỏ list mới (`a is b == False`) nhưng vẫn dùng chung list con `a[0] is b[0] == True`.",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-06-matrix-deepcopy",
@@ -352,7 +366,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return [[0] * cols for _ in range(rows)]`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef make_grid(rows: int, cols: int) -> list[list[int]]:\n    return ___\n```"
         },
         {
           "level": 6,
@@ -364,7 +378,8 @@
       "explanationVi": "Comprehension cấp phát từng hàng mới độc lập, loại bỏ lỗi aliasing hàng.",
       "negativeMutants": [
         "def create_zero_matrix(rows: int, cols: int) -> list[list[int]]:\n    return [[0] * cols] * rows\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-07-tuple-swap",
@@ -418,7 +433,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`x1, y1, x2, y2 = bbox` và `max(0, y2 - y1)`."
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef box_size(bbox: tuple[int, int, int, int]) -> tuple[int, int]:\n    x1, y1, x2, y2 = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -427,7 +442,11 @@
         }
       ],
       "referenceSolution": "def box_size(bbox: tuple[int, int, int, int]) -> tuple[int, int]:\n    x1, y1, x2, y2 = bbox\n    return max(0, x2 - x1), max(0, y2 - y1)\n",
-      "explanationVi": "Unpacking tuple trực tiếp giữ code xử lý tọa độ rõ ràng và bất biến."
+      "explanationVi": "Unpacking tuple trực tiếp giữ code xử lý tọa độ rõ ràng và bất biến.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def box_size(bbox):\n    x1, y1, x2, y2 = bbox\n    return x2 - x1, y2 - y1\n"
+      ]
     },
     {
       "id": "ex-p01-07-dict-key-tuple",
@@ -481,7 +500,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return len({tuple(p) for p in coords})`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef count_unique_coords(coords: list[list[int]]) -> int:\n    return ___\n```"
         },
         {
           "level": 6,
@@ -490,7 +509,11 @@
         }
       ],
       "referenceSolution": "def count_unique_coords(coords: list[list[int]]) -> int:\n    return len({tuple(p) for p in coords})\n",
-      "explanationVi": "Chuyển `list` sang `tuple` giúp đối tượng trở nên hashable để khử trùng trong $O(N)$."
+      "explanationVi": "Chuyển `list` sang `tuple` giúp đối tượng trở nên hashable để khử trùng trong $O(N)$.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def count_unique_coords(coords):\n    return len(coords)\n"
+      ]
     },
     {
       "id": "ex-p01-08-word-freq",
@@ -539,7 +562,7 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "counts[lb] = counts.get(lb, 0) + 1."
+          "contentVi": "Mã giả khái niệm (biểu thức tương ứng thay thế gọn pattern kiểm tra biểu thức tương ứng trong $O(1)$): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
@@ -553,7 +576,11 @@
         }
       ],
       "referenceSolution": "def count_labels(labels: list[str]) -> dict[str, int]:\n    counts: dict[str, int] = {}\n    for lb in labels:\n        counts[lb] = counts.get(lb, 0) + 1\n    return counts\n",
-      "explanationVi": "`counts.get(lb, 0)` thay thế gọn pattern kiểm tra `if lb not in counts:` trong $O(1)$."
+      "explanationVi": "`counts.get(lb, 0)` thay thế gọn pattern kiểm tra `if lb not in counts:` trong $O(1)$.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def count_labels(labels):\n    return {lb: 1 for lb in labels}\n"
+      ]
     },
     {
       "id": "ex-p01-08-set-diff",
@@ -607,7 +634,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return sorted(set(train_ids) & set(test_ids))`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef find_split_leakage(train_ids: list[str], test_ids: list[str]) -> list[str]:\n    return ___\n```"
         },
         {
           "level": 6,
@@ -616,7 +643,11 @@
         }
       ],
       "referenceSolution": "def find_split_leakage(train_ids: list[str], test_ids: list[str]) -> list[str]:\n    return sorted(set(train_ids) & set(test_ids))\n",
-      "explanationVi": "Dùng phép giao tập hợp `&` tìm trùng lặp cực nhanh trước khi huấn luyện mô hình ML."
+      "explanationVi": "Dùng phép giao tập hợp `&` tìm trùng lặp cực nhanh trước khi huấn luyện mô hình ML.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def find_split_leakage(train_ids, test_ids):\n    return list(set(train_ids) | set(test_ids))\n"
+      ]
     },
     {
       "id": "ex-p01-09-fix-mutable-default",
@@ -665,12 +696,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "nếu history is None thì history = []; history.append(loss); return history."
+          "contentVi": "Mã giả khái niệm (Dùng biểu thức tương ứng sentinel giúp tạo list mới mỗi lần gọi không truyền đối số): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`def log_step(loss: float, history=None): if history is None: history = []`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef log_step(loss: float, history: list[float] | None = None) -> list[float]:\n    if ___:\n        history = ___\n    # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -682,7 +713,8 @@
       "explanationVi": "Dùng `None` sentinel giúp tạo list mới mỗi lần gọi không truyền đối số.",
       "negativeMutants": [
         "def log_step(loss: float, history: list[float] = []) -> list[float]:\n    history.append(loss)\n    return history\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-09-predict-default-trap",
@@ -723,7 +755,7 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Cả phần tử 1 và 3 trong print đều in `[10, 30]`."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán output: Hàm có mutable default arg\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
@@ -737,7 +769,8 @@
         }
       ],
       "referenceSolution": "[10, 30] [20] [10, 30]",
-      "explanationVi": "Các đối số hàm `print` được tính trước khi in; lời gọi 1 và 3 trả về tham chiếu tới cùng object mặc định lúc này đã là `[10, 30]`."
+      "explanationVi": "Các đối số hàm `print` được tính trước khi in; lời gọi 1 và 3 trả về tham chiếu tới cùng object mặc định lúc này đã là `[10, 30]`.",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-10-list-comp",
@@ -791,7 +824,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return [x * x for x in nums if x > 0]`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef square_positives(nums: list[int]) -> list[int]:\n    return ___\n```"
         },
         {
           "level": 6,
@@ -800,7 +833,11 @@
         }
       ],
       "referenceSolution": "def square_positives(nums: list[int]) -> list[int]:\n    return [x * x for x in nums if x > 0]\n",
-      "explanationVi": "List comprehension gọn hơn và tránh được vòng lặp `append`."
+      "explanationVi": "List comprehension gọn hơn và tránh được vòng lặp `append`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def square_positives(nums):\n    return [x * x for x in nums]\n"
+      ]
     },
     {
       "id": "ex-p01-10-dict-comp-filter",
@@ -849,7 +886,7 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "passed = [(k, v) for k, v in scores.items() if v >= threshold]; return [k for k, _ in sorted(...)]."
+          "contentVi": "Mã giả khái niệm (Kết hợp List Comprehension và biểu thức tương ứng giúp lọc và xếp hạng sạch sẽ): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
@@ -866,7 +903,8 @@
       "explanationVi": "Kết hợp List Comprehension và `sorted(..., key=lambda ..., reverse=True)` giúp lọc và xếp hạng sạch sẽ.",
       "negativeMutants": [
         "def filter_and_sort(scores: dict[str, float], threshold: float) -> list[str]:\n    return [k for k, v in scores.items() if v >= threshold]\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-11-json-summary",
@@ -915,7 +953,7 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "return json.dumps(data, ensure_ascii=False)."
+          "contentVi": "Mã giả khái niệm (biểu thức tương ứng giúp file JSON cấu hình và ghi chú tiếng Việt đọc được trực tiếp): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
@@ -929,7 +967,11 @@
         }
       ],
       "referenceSolution": "import json\ndef encode_report(data: dict) -> str:\n    return json.dumps(data, ensure_ascii=False)\n",
-      "explanationVi": "`ensure_ascii=False` giúp file JSON cấu hình và ghi chú tiếng Việt đọc được trực tiếp."
+      "explanationVi": "`ensure_ascii=False` giúp file JSON cấu hình và ghi chú tiếng Việt đọc được trực tiếp.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "import json\ndef encode_report(data):\n    return json.dumps(data, ensure_ascii=True)\n"
+      ]
     },
     {
       "id": "ex-p01-11-safe-path-join",
@@ -983,7 +1025,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return str(PurePosixPath(root) / exp_name / f\"epoch_{epoch}.pt\")`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nfrom pathlib import PurePosixPath\ndef build_checkpoint_path(root: str, exp_name: str, epoch: int) -> str:\n    return ___\n```"
         },
         {
           "level": 6,
@@ -992,7 +1034,11 @@
         }
       ],
       "referenceSolution": "from pathlib import PurePosixPath\ndef build_checkpoint_path(root: str, exp_name: str, epoch: int) -> str:\n    return str(PurePosixPath(root) / exp_name / f\"epoch_{epoch}.pt\")\n",
-      "explanationVi": "Dùng `pathlib` tránh được lỗi thiếu hoặc thừa dấu `/` khi ghép chuỗi đường dẫn."
+      "explanationVi": "Dùng `pathlib` tránh được lỗi thiếu hoặc thừa dấu `/` khi ghép chuỗi đường dẫn.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def build_checkpoint_path(root, exp_name, epoch):\n    return f'{root}/{exp_name}/epoch_{epoch}.pt'\n"
+      ]
     },
     {
       "id": "ex-p01-12-safe-parse",
@@ -1046,7 +1092,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`except ValueError:`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef safe_int(raw: str, default: int = 0) -> int:\n    try:\n        return ___\n    except ___:\n        return ___\n```"
         },
         {
           "level": 6,
@@ -1055,7 +1101,11 @@
         }
       ],
       "referenceSolution": "def safe_int(raw: str, default: int = 0) -> int:\n    try:\n        return int(raw.strip())\n    except ValueError:\n        return default\n",
-      "explanationVi": "Chỉ bắt `ValueError` giúp các lỗi lập trình khác như `TypeError` (nếu truyền `None`) không bị nuốt nhầm."
+      "explanationVi": "Chỉ bắt `ValueError` giúp các lỗi lập trình khác như `TypeError` (nếu truyền `None`) không bị nuốt nhầm.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def safe_int(raw, default=0):\n    return int(raw.strip())\n"
+      ]
     },
     {
       "id": "ex-p01-12-custom-validation",
@@ -1121,7 +1171,8 @@
       "explanationVi": "Fail-fast bằng `ValueError` chặn sớm cấu hình split sai trước khi chạy huấn luyện tốn thời gian.",
       "negativeMutants": [
         "def validate_splits(train_r: float, val_r: float, test_r: float) -> bool:\n    return abs((train_r + val_r + test_r) - 1.0) <= 1e-6\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-13-counter-stdlib",
@@ -1184,7 +1235,11 @@
         }
       ],
       "referenceSolution": "from collections import Counter\ndef most_frequent_label(labels: list[str]) -> str | None:\n    if not labels:\n        return None\n    return Counter(labels).most_common(1)[0][0]\n",
-      "explanationVi": "`Counter.most_common(1)` lấy ngay phần tử tần suất cao nhất với vài ký tự."
+      "explanationVi": "`Counter.most_common(1)` lấy ngay phần tử tần suất cao nhất với vài ký tự.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "from collections import Counter\ndef most_frequent_label(labels):\n    return Counter(labels).most_common(1)[0][0]\n"
+      ]
     },
     {
       "id": "ex-p01-13-math-isclose",
@@ -1233,12 +1288,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "return math.isclose(sum(probs), 1.0, abs_tol=1e-6)."
+          "contentVi": "Mã giả khái niệm (Cộng các xác suất làm tròn như biểu thức tương ứng cho biểu thức tương ứng; biểu thức tương ứng giải quyết triệt để sai số IEEE-754): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return math.isclose(sum(probs), 1.0, abs_tol=1e-6)`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport math\ndef probs_sum_to_one(probs: list[float]) -> bool:\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1250,7 +1305,8 @@
       "explanationVi": "Cộng các xác suất làm tròn như `[0.3333333, 0.3333333, 0.3333333]` cho `0.9999999 != 1.0`; `math.isclose` giải quyết triệt để sai số IEEE-754.",
       "negativeMutants": [
         "def probs_sum_to_one(probs: list[float]) -> bool:\n    return sum(probs) == 1.0\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-14-dataclass-config",
@@ -1299,12 +1355,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "def __init__(self): self.values = []."
+          "contentVi": "Mã giả khái niệm (Mỗi đối tượng phải khởi tạo cấu trúc mutable riêng trong biểu thức tương ứng): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`def __init__(self): self.values: list[float] = []`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nclass MetricsHistory:\n    def __init__(self):\n        self.values: list[float] = ___\n    def add(self, v: float):\n        # ... ___\n```"
         },
         {
           "level": 6,
@@ -1316,7 +1372,8 @@
       "explanationVi": "Mỗi đối tượng phải khởi tạo cấu trúc mutable riêng trong `__init__(self)`.",
       "negativeMutants": [
         "class MetricBuffer:\n    values: list[float] = []\n    def add(self, x: float) -> None:\n        self.values.append(x)\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-14-tracker-class",
@@ -1370,7 +1427,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`def __len__(self) -> int: return len(self._samples)`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nclass SampleDataset:\n    def __init__(self, samples: list[int]):\n        self._samples = ___\n    def __len__(self) -> int:\n        return ___\n    def __getitem__(self, idx: int) -> int:\n        return ___\n```"
         },
         {
           "level": 6,
@@ -1382,7 +1439,8 @@
       "explanationVi": "Cài `__len__` và `__getitem__` giúp đối tượng hoạt động như chuẩn `Dataset` của PyTorch.",
       "negativeMutants": [
         "class SampleDataset:\n    def __init__(self, samples: list[int]) -> None:\n        self._samples = samples\n    def __len__(self) -> int:\n        return len(self._samples)\n    def __getitem__(self, idx: int) -> int:\n        return self._samples[idx]\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-15-debug-traceback",
@@ -1431,12 +1489,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "ordered = sorted(nums, reverse=True); return ordered[:2]."
+          "contentVi": "Mã giả khái niệm (Dùng biểu thức tương ứng vừa tránh biểu thức tương ứng error vừa giữ nguyên list gốc): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`ordered = sorted(nums, reverse=True)`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef top_two(nums: list[int]) -> list[int]:\n    ordered = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1448,7 +1506,8 @@
       "explanationVi": "Dùng `sorted()` vừa tránh `NoneType` error vừa giữ nguyên list gốc.",
       "negativeMutants": [
         "def top_two(nums: list[int]) -> list[int]:\n    ordered = nums.sort(reverse=True)\n    return ordered[:2]\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-15-fix-nested-dict",
@@ -1497,12 +1556,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "opts = cfg.get('optimizers'); nếu không có opts thì trả 0.001."
+          "contentVi": "Mã giả khái niệm (Dùng biểu thức tương ứng kèm kiểm tra rỗng loại bỏ cả biểu thức tương ứng và biểu thức tương ứng): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`opts = cfg.get(\"optimizers\") or []; if not opts: return 0.001`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef get_first_lr(cfg: dict) -> float:\n    opts = ___\n    if ___:\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1511,7 +1570,11 @@
         }
       ],
       "referenceSolution": "def get_first_lr(cfg: dict) -> float:\n    opts = cfg.get(\"optimizers\") or []\n    if not opts:\n        return 0.001\n    return float(opts[0].get(\"lr\", 0.001))\n",
-      "explanationVi": "Dùng `.get(...)` kèm kiểm tra rỗng loại bỏ cả `KeyError` và `IndexError`."
+      "explanationVi": "Dùng `.get(...)` kèm kiểm tra rỗng loại bỏ cả `KeyError` và `IndexError`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def get_first_lr(cfg):\n    return cfg['optimizers'][0]['lr']\n"
+      ]
     },
     {
       "id": "ex-p01-16-assert-suite",
@@ -1560,12 +1623,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "denom = tp + fp; if denom == 0 return 0.0; return tp / denom."
+          "contentVi": "Mã giả khái niệm (Tách biểu thức tương ứng và xử lý biên biểu thức tương ứng giúp hàm an toàn khi mô hình không dự đoán mẫu dương nào): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`denom = tp + fp` và `return tp / denom`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef compute_precision(tp: int, fp: int) -> float:\n    denom = ___\n    if ___:\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1577,7 +1640,8 @@
       "explanationVi": "Tách `denom` và xử lý biên `0` giúp hàm an toàn khi mô hình không dự đoán mẫu dương nào.",
       "negativeMutants": [
         "def precision_score(tp: int, fp: int) -> float:\n    return tp / (tp + fp)\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p01-16-cli-checkpoint-core",
@@ -1626,12 +1690,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "for topic, mins in entries: validate; accumulate; return dict."
+          "contentVi": "Mã giả khái niệm (Tổng hợp sạch sẽ vòng lặp tuple unpacking, biểu thức tương ứng, kẹp ngưỡng biểu thức tương ứng và fail-fast biểu thức tương ứng): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`by_topic[topic] = by_topic.get(topic, 0) + mins`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef tally_study_logs(entries: list[tuple[str, int]], budget: int = 420) -> dict:\n    total = ___\n    by_topic: dict[str, int] = ___\n    for topic, mins in ___:\n        if ___:\n            raise ___\n        total + = ___\n        by_topic[topic] = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1643,7 +1707,8 @@
       "explanationVi": "Tổng hợp sạch sẽ vòng lặp tuple unpacking, `dict.get()`, kẹp ngưỡng `max(0, ...)` và fail-fast `ValueError`.",
       "negativeMutants": [
         "def summarize_study_log(entries: list[tuple[str, int]], budget: int = 420) -> dict:\n    total = 0\n    by_topic = {}\n    for topic, mins in entries:\n        total += mins\n        by_topic[topic] = by_topic.get(topic, 0) + mins\n    return {'total': total, 'remaining': max(0, budget - total), 'by_topic': by_topic}\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-01-powershell-sep",
@@ -1698,7 +1763,8 @@
         }
       ],
       "referenceSolution": "python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1",
-      "explanationVi": "Windows PowerShell dùng `;` và thư mục `Scripts\\Activate.ps1`."
+      "explanationVi": "Windows PowerShell dùng `;` và thư mục `Scripts\\Activate.ps1`.",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-01-venv-path-check",
@@ -1747,12 +1813,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "parts = ...split('/'); return '.venv' in parts."
+          "contentVi": "Mã giả khái niệm (Kiểm tra segment thư mục tránh nhầm với file như biểu thức tương ứng): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`split(\"/\")` và `return \".venv\" in parts`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef is_venv_executable(exec_path: str) -> bool:\n    parts = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1761,7 +1827,11 @@
         }
       ],
       "referenceSolution": "def is_venv_executable(exec_path: str) -> bool:\n    parts = exec_path.replace(\"\\\\\", \"/\").lower().split(\"/\")\n    return \".venv\" in parts\n",
-      "explanationVi": "Kiểm tra segment thư mục tránh nhầm với file như `.venv_notes.txt`."
+      "explanationVi": "Kiểm tra segment thư mục tránh nhầm với file như `.venv_notes.txt`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def is_venv_executable(exec_path):\n    return '.exe' in exec_path.lower()\n"
+      ]
     },
     {
       "id": "ex-p02-02-gitignore-rules",
@@ -1824,7 +1894,11 @@
         }
       ],
       "referenceSolution": "def filter_safe_git_files(paths: list[str]) -> list[str]:\n    return [\n        p for p in paths\n        if not p.startswith(\".venv/\") and not p.endswith((\".pt\", \".env\"))\n    ]\n",
-      "explanationVi": "`endswith(('.pt', '.env'))` kiểm tra sạch các tệp không nên commit."
+      "explanationVi": "`endswith(('.pt', '.env'))` kiểm tra sạch các tệp không nên commit.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def filter_safe_git_files(paths):\n    return [p for p in paths if not p.startswith('.venv/')]\n"
+      ]
     },
     {
       "id": "ex-p02-02-branch-conflict",
@@ -1879,7 +1953,8 @@
         }
       ],
       "referenceSolution": "git rm -r --cached .venv",
-      "explanationVi": "`--cached` gỡ tệp khỏi chỉ mục theo dõi của Git mà không xóa `.venv` trên ổ đĩa."
+      "explanationVi": "`--cached` gỡ tệp khỏi chỉ mục theo dõi của Git mà không xóa `.venv` trên ổ đĩa.",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-03-requirements-pin",
@@ -1928,12 +2003,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "if not any(op in s for op in ops): append s."
+          "contentVi": "Mã giả khái niệm (Ghim phiên bản giúp tránh tình huống thư viện tự nâng phiên bản làm gãy code cũ): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`if not any(op in s for op in ops):`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef unpinned_packages(lines: list[str]) -> list[str]:\n    ops = ___\n    out = ___\n    for raw in ___:\n        s = ___\n        if ___:\n            # ... ___\n        if ___:\n            # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1942,7 +2017,11 @@
         }
       ],
       "referenceSolution": "def unpinned_packages(lines: list[str]) -> list[str]:\n    ops = (\"==\", \">=\", \"<=\", \"~=\")\n    out = []\n    for raw in lines:\n        s = raw.strip()\n        if not s or s.startswith(\"#\"):\n            continue\n        if not any(op in s for op in ops):\n            out.append(s)\n    return out\n",
-      "explanationVi": "Ghim phiên bản giúp tránh tình huống thư viện tự nâng phiên bản làm gãy code cũ."
+      "explanationVi": "Ghim phiên bản giúp tránh tình huống thư viện tự nâng phiên bản làm gãy code cũ.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def unpinned_packages(lines):\n    return [s.strip() for s in lines if '==' not in s]\n"
+      ]
     },
     {
       "id": "ex-p02-03-venv-predict",
@@ -1983,12 +2062,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "pip ngoài PATH ghi vào hệ thống; Python trong `.venv` tìm gói trong `.venv\\Lib\\site-packages`."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán nguyên nhân lỗi ModuleNotFoundError sau pip install\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
           "labelVi": "L5 · Gợi ý kết quả",
-          "contentVi": "Nguyên nhân xuất phát từ việc chạy `pip` toàn cục thay vì gọi qua trình thông dịch `.venv`."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -1997,7 +2076,8 @@
         }
       ],
       "referenceSolution": "Cài nhầm vào Python toàn cục bên ngoài .venv",
-      "explanationVi": "`.venv` cô lập `site-packages` nên không thấy các gói cài ngoài Python toàn cục."
+      "explanationVi": "`.venv` cô lập `site-packages` nên không thấy các gói cài ngoài Python toàn cục.",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-04-config-loader",
@@ -2046,12 +2126,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "cfg = json.loads(raw)."
+          "contentVi": "Mã giả khái niệm (biểu thức tương ứng kết hợp kiểm tra miền biểu thức tương ứng ngay điểm vào giúp tái lập sạch): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`cfg = json.loads(raw)`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport json\ndef load_run_config(raw: str) -> dict:\n    cfg = ___\n    if ___:\n        raise ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2060,7 +2140,11 @@
         }
       ],
       "referenceSolution": "import json\ndef load_run_config(raw: str) -> dict:\n    cfg = json.loads(raw)\n    if \"seed\" not in cfg or float(cfg.get(\"lr\", 0)) <= 0:\n        raise ValueError(\"Cấu hình không hợp lệ\")\n    return cfg\n",
-      "explanationVi": "`json.loads()` kết hợp kiểm tra miền `lr > 0` ngay điểm vào giúp tái lập sạch."
+      "explanationVi": "`json.loads()` kết hợp kiểm tra miền `lr > 0` ngay điểm vào giúp tái lập sạch.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "import json\ndef load_run_config(raw):\n    return json.loads(raw)\n"
+      ]
     },
     {
       "id": "ex-p02-04-structured-log",
@@ -2114,7 +2198,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return f\"[{level.upper()}] epoch={epoch:02d} loss={loss:.4f}\"`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef format_exp_log(level: str, epoch: int, loss: float) -> str:\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2123,7 +2207,11 @@
         }
       ],
       "referenceSolution": "def format_exp_log(level: str, epoch: int, loss: float) -> str:\n    return f\"[{level.upper()}] epoch={epoch:02d} loss={loss:.4f}\"\n",
-      "explanationVi": "Dòng log chuẩn mực giúp so sánh các lần chạy qua nhiều epoch dễ dàng."
+      "explanationVi": "Dòng log chuẩn mực giúp so sánh các lần chạy qua nhiều epoch dễ dàng.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def format_exp_log(level, epoch, loss):\n    return f'[{level}] epoch={epoch} loss={loss}'\n"
+      ]
     },
     {
       "id": "ex-p02-05-numpy-broadcast",
@@ -2174,7 +2262,7 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "row_means = mat.mean(axis=1, keepdims=True); return mat - row_means."
+          "contentVi": "Mã giả khái niệm (biểu thức tương ứng giữ chiều biểu thức tương ứng tại trục đã thu gọn, tránh lỗi lệch chiều khi trừ theo hàng): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
@@ -2188,7 +2276,11 @@
         }
       ],
       "referenceSolution": "import numpy as np\ndef subtract_row_means(mat: np.ndarray) -> np.ndarray:\n    row_means = mat.mean(axis=1, keepdims=True)\n    return mat - row_means\n",
-      "explanationVi": "`keepdims=True` giữ chiều `1` tại trục đã thu gọn, tránh lỗi lệch chiều khi trừ theo hàng."
+      "explanationVi": "`keepdims=True` giữ chiều `1` tại trục đã thu gọn, tránh lỗi lệch chiều khi trừ theo hàng.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "import numpy as np\ndef subtract_row_means(mat):\n    return mat - mat.mean(axis=0)\n"
+      ]
     },
     {
       "id": "ex-p02-05-numpy-cosine",
@@ -2239,12 +2331,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "na = np.linalg.norm(a); nb = np.linalg.norm(b); guard zero; dot / (na * nb)."
+          "contentVi": "Mã giả khái niệm (Kiểm tra vector không ngăn biểu thức tương ứng / biểu thức tương ứng trong tìm kiếm embedding): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`if na == 0.0 or nb == 0.0: return 0.0`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\ndef cosine_sim(a: np.ndarray, b: np.ndarray) -> float:\n    na = ___\n    nb = ___\n    if ___:\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2256,7 +2348,8 @@
       "explanationVi": "Kiểm tra vector không ngăn `ZeroDivisionError` / `nan` trong tìm kiếm embedding.",
       "negativeMutants": [
         "import numpy as np\ndef cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:\n    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-05-predict-shape",
@@ -2299,12 +2392,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "`arr[1]` đổi thành `99`; `sub.shape == (2,)`."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán output: NumPy View vs Copy khi slicing\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
           "labelVi": "L5 · Gợi ý kết quả",
-          "contentVi": "Giá trị là `99` và shape `(2,)`."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -2313,7 +2406,8 @@
         }
       ],
       "referenceSolution": "99 (2,)",
-      "explanationVi": "Cắt lát `ndarray` luôn trả về View chia sẻ bộ nhớ gốc (trừ khi gọi `.copy()`)."
+      "explanationVi": "Cắt lát `ndarray` luôn trả về View chia sẻ bộ nhớ gốc (trừ khi gọi `.copy()`).",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-06-tabular-groupby",
@@ -2367,7 +2461,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`key = (r[\"split\"], r[\"label\"]); counts[key] = counts.get(key, 0) + 1`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef count_by_split_label(rows: list[dict]) -> dict[tuple[str, str], int]:\n    counts: dict[tuple[str, str], int] = ___\n    for r in ___:\n        key = ___\n        counts[key] = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2376,7 +2470,11 @@
         }
       ],
       "referenceSolution": "def count_by_split_label(rows: list[dict]) -> dict[tuple[str, str], int]:\n    counts: dict[tuple[str, str], int] = {}\n    for r in rows:\n        key = (r[\"split\"], r[\"label\"])\n        counts[key] = counts.get(key, 0) + 1\n    return counts\n",
-      "explanationVi": "Logic groupby đa khóa giúp phát hiện lệch tỷ lệ lớp giữa `train` và `val`."
+      "explanationVi": "Logic groupby đa khóa giúp phát hiện lệch tỷ lệ lớp giữa `train` và `val`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "def count_by_split_label(rows):\n    return {(r['split'], r['label']): 1 for r in rows}\n"
+      ]
     },
     {
       "id": "ex-p02-06-filter-rows",
@@ -2433,7 +2531,8 @@
         }
       ],
       "referenceSolution": "df.loc[(df['score'] >= 0.8) & (df['valid'] == True), 'flag'] = 1",
-      "explanationVi": "Dùng `.loc[mask, col]` gán trực tiếp trên DataFrame gốc với ngoặc đơn quanh điều kiện `&`."
+      "explanationVi": "Dùng `.loc[mask, col]` gán trực tiếp trên DataFrame gốc với ngoặc đơn quanh điều kiện `&`.",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-07-loss-trend",
@@ -2487,7 +2586,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return min(range(len(val_losses)), key=lambda i: val_losses[i]) + 1`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef best_checkpoint_epoch(val_losses: list[float]) -> int:\n    if ___:\n        raise ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2499,7 +2598,8 @@
       "explanationVi": "`min(range(...), key=...)` chọn chỉ số nhỏ nhất đầu tiên khi có hai giá trị bằng nhau.",
       "negativeMutants": [
         "def best_epoch(val_losses: list[float]) -> int:\n    return min(range(len(val_losses)), key=lambda i: val_losses[i])\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-07-early-stop-check",
@@ -2540,12 +2640,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Cả lỗi huấn luyện lẫn lỗi kiểm định đều cao tương đương nhau -> mô hình còn thiếu năng lực biểu diễn."
+          "contentVi": "Thuật toán suy luận cho bài \"Đọc chẩn đoán từ biểu đồ Train/Val Loss Curve\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
           "labelVi": "L5 · Gợi ý kết quả",
-          "contentVi": "Đối chiếu tình trạng hai đường loss cùng cao để chọn đúng tên gọi thuật ngữ trong Học máy."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -2554,7 +2654,8 @@
         }
       ],
       "referenceSolution": "Underfitting",
-      "explanationVi": "Cả loss train lẫn val đều đứng yên ở mức cao (~0.92–0.96) cho thấy mô hình chưa khớp nổi dữ liệu huấn luyện (Underfitting)."
+      "explanationVi": "Cả loss train lẫn val đều đứng yên ở mức cao (~0.92–0.96) cho thấy mô hình chưa khớp nổi dữ liệu huấn luyện (Underfitting).",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-08-scale-no-leak",
@@ -2610,7 +2711,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`mu = x_train.mean(axis=0); raw_std = x_train.std(axis=0); sigma = np.where(raw_std == 0, 1.0, raw_std)`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\ndef scale_features(x_train: np.ndarray, x_test: np.ndarray) -> tuple[np.ndarray, np.ndarray]:\n    mu = ___\n    raw_std = ___\n    sigma = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2623,7 +2724,8 @@
       "negativeMutants": [
         "import numpy as np\ndef safe_standardize(x_train: np.ndarray, x_test: np.ndarray):\n    all_x = np.vstack([x_train, x_test])\n    mu = all_x.mean(axis=0)\n    sigma = np.where(all_x.std(axis=0) == 0, 1.0, all_x.std(axis=0))\n    return (x_train - mu) / sigma, (x_test - mu) / sigma\n",
         "import numpy as np\ndef safe_standardize(x_train: np.ndarray, x_test: np.ndarray):\n    mu = x_train.mean(axis=0)\n    sigma = x_train.std(axis=0)\n    return (x_train - mu) / sigma, (x_test - mu) / sigma\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-08-mcq-leak-trap",
@@ -2678,7 +2780,8 @@
         }
       ],
       "referenceSolution": "Gây Data Leakage vì median đã sử dụng thông tin từ tập Test",
-      "explanationVi": "Imputation và Scaling luôn phải thực hiện sau bước tách tập hoặc bên trong `Pipeline` từng fold."
+      "explanationVi": "Imputation và Scaling luôn phải thực hiện sau bước tách tập hoặc bên trong `Pipeline` từng fold.",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-09-sqlite-query",
@@ -2734,7 +2837,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`\"SELECT name FROM runs WHERE acc >= ? ORDER BY name ASC\", (min_acc,)`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport sqlite3\ndef find_high_runs(conn: sqlite3.Connection, min_acc: float) -> list[str]:\n    rows = ___\n        \"SELECT name FROM runs WHERE acc > = ___\n        # ... ___\n    # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2743,7 +2846,11 @@
         }
       ],
       "referenceSolution": "import sqlite3\ndef find_high_runs(conn: sqlite3.Connection, min_acc: float) -> list[str]:\n    rows = conn.execute(\n        \"SELECT name FROM runs WHERE acc >= ? ORDER BY name ASC\",\n        (min_acc,),\n    ).fetchall()\n    return [r[0] for r in rows]\n",
-      "explanationVi": "Dùng `?` kèm tuple `(min_acc,)` chống SQL injection và tránh lỗi cú pháp số."
+      "explanationVi": "Dùng `?` kèm tuple `(min_acc,)` chống SQL injection và tránh lỗi cú pháp số.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "negativeMutants": [
+        "import sqlite3\ndef find_high_runs(conn, min_acc):\n    rows = conn.execute('SELECT name FROM runs WHERE acc > ?', (min_acc,)).fetchall()\n    return [r[0] for r in rows]\n"
+      ]
     },
     {
       "id": "ex-p02-09-sqlite-agg",
@@ -2799,7 +2906,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "`return {name: cnt for name, cnt in rows}`"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport sqlite3\ndef count_images_per_label(conn: sqlite3.Connection) -> dict[str, int]:\n    rows = ___\n        \"SELECT l.name, COUNT(i.id) FROM labels l LEFT JOIN images i ON l.id = ___\n    # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2812,7 +2919,8 @@
       "negativeMutants": [
         "import sqlite3\ndef count_images_per_label(conn: sqlite3.Connection) -> dict[str, int]:\n    rows = conn.execute('SELECT l.name, COUNT(*) FROM labels l INNER JOIN images i ON l.id = i.label_id GROUP BY l.id, l.name').fetchall()\n    return {name: cnt for name, cnt in rows}\n",
         "import sqlite3\ndef count_images_per_label(conn: sqlite3.Connection) -> dict[str, int]:\n    rows = conn.execute('SELECT l.name, COUNT(*) FROM labels l LEFT JOIN images i ON l.id = i.label_id GROUP BY l.id, l.name').fetchall()\n    return {name: cnt for name, cnt in rows}\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-10-json-payload",
@@ -2878,7 +2986,8 @@
       "explanationVi": "Loại trừ `isinstance(val, bool)` tránh nhận nhầm boolean từ JSON payload như số nguyên `1`.",
       "negativeMutants": [
         "def validate_top_k(val) -> bool:\n    return isinstance(val, int) and 1 <= val <= 50\n"
-      ]
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
       "id": "ex-p02-10-http-status-route",
@@ -2933,7 +3042,8 @@
         }
       ],
       "referenceSolution": "Dừng retry khi gặp 400 Bad Request và sửa payload",
-      "explanationVi": "`400`/`422` là lỗi xác thực đầu vào; gửi lại y nguyên sẽ luôn nhận cùng lỗi."
+      "explanationVi": "`400`/`422` là lỗi xác thực đầu vào; gửi lại y nguyên sẽ luôn nhận cùng lỗi.",
+      "translationStatus": "VIETNAMESE_AUTHORED"
     }
   ]
 }

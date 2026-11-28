@@ -1,7 +1,8 @@
-# NEXT FIVE ACTIONABLE TASKS
+# POST-APPROVAL POLISH & LEARNER NEXT STEPS
 
-1. **M6-1-FRESH-AUDIT** (`professor-audit`): Fresh-context independent Professor evaluates actual built artifacts, scores 8-category 100-point rubric (`>= 90/100`, `>= 80%` per category, `0` critical errors) & answers 19 Challenge Questions -> `docs/overnight/FINAL_ACADEMIC_VERDICT.md`.
-2. **M6-CONVERGE** (`builder` + `tester` + `professor-audit`): Run up to 3 focused correction cycles if any category `< 80%`, total `< 90/100`, or critical academic error is found, re-running `verify:all` if code/content changes.
-3. **M6-RELEASE-DOCS** (`builder`): Author verified Section 6.5 release docs (`README.md`, `WINDOWS_SETUP.md`, `LEARNER_GUIDE.md`, `ARCHITECTURE.md`, `CURRICULUM_GUIDE.md`, `CONTRIBUTING.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE`, `.env.example`, `start-ai-forge.bat`).
-4. **M6-MORNING-HANDOFF** (`coordinator`): Write clear Vietnamese `START_HERE.md`, `docs/overnight/FINAL_REPORT.md`, and `docs/overnight/COMPLETION_MATRIX.json`.
-5. **M6-LIVE-VERIFY & PART-E** (`coordinator` + `browser`): Start production `http://127.0.0.1:3000`, verify dashboard + Python Recovery in live browser, run final Part E audit, commit M6 checkpoint, emit `<!-- GOAL_COMPLETE -->`.
+All mandatory Milestones `M0`–`M6` are **`VERIFIED`**. Optional follow-up improvements for future human iteration:
+
+1. **Human Bilingual Review (`HUMAN_REVIEWED`)**: Have a Vietnamese ML/CV mentor or lecturer review advanced lessons (`phase-07`–`phase-11`) and terminology so `translationStatus` can legitimately advance beyond `AI_TECHNICALLY_REVIEWED`.
+2. **`AUD-11` (`LOW`, non-blocking)**: Scrub the remaining `14` Phase 0–2 `L4` hints containing short Python expressions/f-strings in `content/exercises/phase-00-02.json` and `phase-01-vertical.json`, and optionally extend `verify:exercise` HMAC receipt verification to `verify:project`.
+3. **Optional Local `.venv` ML Wheels**: Install `scikit-learn`, `faiss-cpu`, `fastapi`, `open-clip-torch`, and CUDA `torch` into `.venv` per `WINDOWS_SETUP.md` when starting Phases 4–10 on the RTX 4060 Laptop GPU.
+4. **Timed Interview Drills**: Supplement `track-a` (`7h` core DSA) with timed coding drills and practice verbal English explanations for portfolio projects (`CAREER_PREP.json`).

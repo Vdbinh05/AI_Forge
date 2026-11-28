@@ -56,7 +56,8 @@
         }
       ],
       "referenceSolution": "(2, 2) 21",
-      "explanationVi": "Broadcasting mở rộng `(1, 2) + (2, 1)` thành ma trận `(2, 2)`, trong đó `c[1, 0] = a[0] + b[1, 0] = 1 + 20 = 21`."
+      "explanationVi": "Broadcasting mở rộng `(1, 2) + (2, 1)` thành ma trận `(2, 2)`, trong đó `c[1, 0] = a[0] + b[1, 0] = 1 + 20 = 21`.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-01-linear-combo",
@@ -112,7 +113,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef combine_features(w1: float, v1: np.ndarray, w2: float, v2: np.ndarray) -> np.ndarray:\n    a = np.asarray(v1, dtype=float)\n    b = np.asarray(v2, dtype=float)\n    if ___:\n        raise ValueError('Hai vector phải là mảng 1D cùng chiều.')\n    return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef combine_features(w1: float, v1: np.ndarray, w2: float, v2: np.ndarray) -> np.ndarray:\n    a = ___\n    b = ___\n    if ___:\n        raise ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -124,7 +125,8 @@
       "explanationVi": "Kiểm tra `ndim == 1` và `a.shape == b.shape` chặn đứng bẫy broadcasting âm thầm tạo ra ma trận 2D.",
       "negativeMutants": [
         "import numpy as np\ndef combine_features(w1, v1, w2, v2):\n    return w1 * np.asarray(v1, dtype=float) + w2 * np.asarray(v2, dtype=float)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-02-mcq-shape",
@@ -181,7 +183,8 @@
         }
       ],
       "referenceSolution": "`X @ W.T + b`",
-      "explanationVi": "`W.T` có shape `(784, 128)`, nhân với `X` `(32, 784)` cho `(32, 128)`, sau đó cộng bias `(128,)` theo từng mẫu."
+      "explanationVi": "`W.T` có shape `(784, 128)`, nhân với `X` `(32, 784)` cho `(32, 128)`, sau đó cộng bias `(128,)` theo từng mẫu.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-02-fill-linear",
@@ -237,7 +240,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef linear_forward(X: np.ndarray, W: np.ndarray, b: np.ndarray) -> np.ndarray:\n    return X @ ___ + ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef linear_forward(X: np.ndarray, W: np.ndarray, b: np.ndarray) -> np.ndarray:\n    return ___\n```"
         },
         {
           "level": 6,
@@ -249,7 +252,8 @@
       "explanationVi": "`nn.Linear` của PyTorch cũng lưu trọng số theo dạng `(out_features, in_features)` nên phép tính xuôi là `X @ W.T + b`.",
       "negativeMutants": [
         "import numpy as np\ndef linear_forward(X, W, b):\n    return X @ W + b\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-03-debug-cosine-zero",
@@ -311,7 +315,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef cosine_sim(a: np.ndarray, b: np.ndarray) -> float:\n    a = np.asarray(a, dtype=float)\n    b = np.asarray(b, dtype=float)\n    na = ___\n    nb = ___\n    if na == 0.0 or nb == 0.0:\n        return 0.0\n    return float(np.dot(a, b) / ___)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef cosine_sim(a: np.ndarray, b: np.ndarray) -> float:\n    a = ___\n    b = ___\n    na = ___\n    nb = ___\n    if ___:\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -323,7 +327,8 @@
       "explanationVi": "Kiểm tra sớm chuẩn L2 bằng 0 bảo vệ toàn bộ pipeline retrieval khỏi lan truyền `NaN`.",
       "negativeMutants": [
         "import numpy as np\ndef cosine_sim(a, b):\n    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-03-l2-norm-rank",
@@ -379,7 +384,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef l2_normalize_rows(X: np.ndarray) -> np.ndarray:\n    X = np.asarray(X, dtype=float)\n    norms = np.linalg.norm(X, axis=___, keepdims=True)\n    safe_norms = np.where(___, 1.0, norms)\n    return X / ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef l2_normalize_rows(X: np.ndarray) -> np.ndarray:\n    X = ___\n    norms = ___\n    safe_norms = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -391,7 +396,8 @@
       "explanationVi": "Dùng `keepdims=True` để broadcast đúng theo từng hàng và `np.where(norms == 0, 1.0, norms)` giữ an toàn cho vector 0.",
       "negativeMutants": [
         "import numpy as np\ndef l2_normalize_rows(X):\n    X = np.asarray(X, dtype=float)\n    return X / np.linalg.norm(X, axis=1, keepdims=True)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-04-predict-rank",
@@ -434,12 +440,12 @@
         {
           "level": 4,
           "labelVi": "Mức 4 — Truy vết bước",
-          "contentVi": "Hàng thứ hai đúng bằng `2` lần hàng đầu tiên, nên không mang thêm chiều không gian độc lập mới nào."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán Rank của ma trận đặc trưng phụ thuộc tuyến tính\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
           "labelVi": "Mức 5 — Chốt kiểm tra",
-          "contentVi": "Kiểm tra hàng thứ ba `[0, 1, 1]`: nó không thể biểu diễn bằng một bội số của `[1, 2, 3]`, vì thế còn đúng hai hướng độc lập."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -448,7 +454,8 @@
         }
       ],
       "referenceSolution": "2",
-      "explanationVi": "Hàng 2 bằng đúng $2 \\times$ Hàng 1 nên dư thừa; Hàng 1 và Hàng 3 độc lập tuyến tính, do đó `rank = 2`."
+      "explanationVi": "Hàng 2 bằng đúng $2 \\times$ Hàng 1 nên dư thừa; Hàng 1 và Hàng 3 độc lập tuyến tính, do đó `rank = 2`.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-04-projection",
@@ -504,7 +511,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef project_vector(v: np.ndarray, u: np.ndarray) -> np.ndarray:\n    v = np.asarray(v, dtype=float)\n    u = np.asarray(u, dtype=float)\n    denom = float(___)\n    if denom == 0.0:\n        raise ValueError('Không thể chiếu lên vector 0.')\n    return (___ / denom) * u\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef project_vector(v: np.ndarray, u: np.ndarray) -> np.ndarray:\n    v = ___\n    u = ___\n    denom = ___\n    if ___:\n        raise ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -516,7 +523,8 @@
       "explanationVi": "Mẫu số trong phép chiếu phải là $\\|\\mathbf{u}\\|_2^2 = \\mathbf{u}\\cdot\\mathbf{u}$ chứ không phải $\\|\\mathbf{u}\\|_2$, và phải chặn `denom == 0.0`.",
       "negativeMutants": [
         "import numpy as np\ndef project_vector(v, u):\n    v, u = np.asarray(v, dtype=float), np.asarray(u, dtype=float)\n    return (np.dot(v, u) / np.linalg.norm(u)) * u\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-05-mcq-bayes",
@@ -571,7 +579,8 @@
         }
       ],
       "referenceSolution": "Xác suất thực sự lỗi chỉ khoảng 15.4% vì số ca báo nhầm từ 99% ảnh tốt rất lớn",
-      "explanationVi": "Do tỷ lệ nền 1% quá nhỏ, 5% báo giả trên 99% mẫu tốt tạo ra 0.0495 ca giả so với 0.009 ca thật."
+      "explanationVi": "Do tỷ lệ nền 1% quá nhỏ, 5% báo giả trên 99% mẫu tốt tạo ra 0.0495 ca giả so với 0.009 ca thật.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-05-bayes-posterior",
@@ -625,7 +634,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef bayes_posterior(prior: float, tpr: float, fpr: float) -> float:\n    evidence = tpr * ___ + fpr * (___)\n    if evidence == 0.0:\n        return 0.0\n    return (___) / evidence\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef bayes_posterior(prior: float, tpr: float, fpr: float) -> float:\n    evidence = ___\n    if ___:\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -637,7 +646,8 @@
       "explanationVi": "Phải nhân `fpr` với `(1.0 - prior)` theo đúng quy tắc xác suất toàn phần.",
       "negativeMutants": [
         "def bayes_posterior(prior, tpr, fpr):\n    evidence = tpr * prior + fpr\n    return (tpr * prior) / evidence\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-06-predict-std",
@@ -680,7 +690,7 @@
         {
           "level": 4,
           "labelVi": "Mức 4 — Truy vết bước",
-          "contentVi": "Tính trung bình mới bằng `2 * 5.0 + 10` và nhân phương sai gốc `4.0` với bình phương hệ số co giãn (`2^2 = 4`)."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán Mean và Variance sau phép biến đổi tuyến tính\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
@@ -694,7 +704,8 @@
         }
       ],
       "referenceSolution": "20.0 và 16.0",
-      "explanationVi": "Mean nhân 2 cộng 10 thành 20.0; Variance nhân $2^2 = 4$ thành 16.0."
+      "explanationVi": "Mean nhân 2 cộng 10 thành 20.0; Variance nhân $2^2 = 4$ thành 16.0.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-06-debug-cov",
@@ -750,7 +761,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef zscore_columns(X: np.ndarray) -> np.ndarray:\n    X = np.asarray(X, dtype=float)\n    mean = X.mean(axis=0)\n    std = X.std(axis=0)\n    safe_std = ___\n    return (X - mean) / ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef zscore_columns(X: np.ndarray) -> np.ndarray:\n    X = ___\n    mean = ___\n    std = ___\n    safe_std = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -762,7 +773,8 @@
       "explanationVi": "`np.where(std == 0.0, 1.0, std)` giữ cột hằng số bằng `0.0` sạch sẽ mà không ảnh hưởng các cột khác.",
       "negativeMutants": [
         "import numpy as np\ndef zscore_columns(X):\n    X = np.asarray(X, dtype=float)\n    return (X - X.mean(axis=0)) / X.std(axis=0)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-07-mcq-gradient",
@@ -817,7 +829,8 @@
         }
       ],
       "referenceSolution": "$+18$, $L$ tăng nhanh nhất khi tăng $w$",
-      "explanationVi": "$\\frac{dL}{dw} = 6(3w-3) = 18$ tại $w=2$. Vì gradient dương nên đi theo $+\\nabla L$ (tăng $w$) làm $L$ tăng dốc nhất."
+      "explanationVi": "$\\frac{dL}{dw} = 6(3w-3) = 18$ tại $w=2$. Vì gradient dương nên đi theo $+\\nabla L$ (tăng $w$) làm $L$ tăng dốc nhất.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-07-finite-diff",
@@ -873,7 +886,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef central_diff_grad(f, w: np.ndarray, eps: float = 1e-5) -> np.ndarray:\n    w = np.asarray(w, dtype=float)\n    grad = np.zeros_like(w, dtype=float)\n    for i in range(len(w)):\n        wp, wm = w.copy(), w.copy()\n        wp[i] += ___\n        wm[i] -= ___\n        grad[i] = ___\n    return grad\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef central_diff_grad(f, w: np.ndarray, eps: float = 1e-5) -> np.ndarray:\n    w = ___\n    grad = ___\n    for i in ___:\n        wp, wm = ___\n        wp[i] + = ___\n        wm[i] - = ___\n        grad[i] = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -885,7 +898,8 @@
       "explanationVi": "Khoảng cách giữa `w + eps` và `w - eps` là `2 * eps` và luôn dùng `.copy()` để tránh aliasing.",
       "negativeMutants": [
         "import numpy as np\ndef central_diff_grad(f, w, eps=1e-5):\n    w = np.asarray(w, dtype=float)\n    grad = np.zeros_like(w, dtype=float)\n    for i in range(len(w)):\n        wp, wm = w.copy(), w.copy()\n        wp[i] += eps; wm[i] -= eps\n        grad[i] = (f(wp) - f(wm)) / eps\n    return grad\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-08-predict-divergence",
@@ -931,7 +945,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Chốt kiểm tra",
-          "contentVi": "Chú ý dấu âm nhân với dấu âm khi tính $w_2 = -4.0 - 1.5 \\cdot (-8.0)$ sẽ cho ra số dương có biên độ gấp đôi."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -940,7 +954,8 @@
         }
       ],
       "referenceSolution": "8.0",
-      "explanationVi": "Bước 1 ra $-4.0$, bước 2 ra $+8.0$ — biên độ nhân đôi mỗi bước, minh họa trực tiếp hiện tượng phân kỳ do `lr` quá lớn."
+      "explanationVi": "Bước 1 ra $-4.0$, bước 2 ra $+8.0$ — biên độ nhân đôi mỗi bước, minh họa trực tiếp hiện tượng phân kỳ do `lr` quá lớn.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-08-debug-gd-sign",
@@ -994,7 +1009,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef minimize_quadratic(w0: float, lr: float, steps: int) -> float:\n    w = float(w0)\n    for _ in range(steps):\n        grad = 2.0 * (w - 3.0)\n        w = ___\n        loss = (w - 3.0) ** 2\n        if ___:\n            raise ValueError('Learning rate quá lớn gây phân kỳ.')\n    return w\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport math\n\ndef minimize_quadratic(w0: float, lr: float, steps: int) -> float:\n    w = ___\n    for _ in ___:\n        grad = ___\n        w = ___\n        loss = ___\n        if ___:\n            raise ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1006,7 +1021,8 @@
       "explanationVi": "Cần cập nhật `w - lr * grad` để đi xuống đáy parabol và dừng sớm với `ValueError` khi phát hiện phân kỳ.",
       "negativeMutants": [
         "import math\ndef minimize_quadratic(w0, lr, steps):\n    w = float(w0)\n    for _ in range(steps):\n        w = w - lr * 2.0 * (w - 3.0)\n    return w\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-09-mcq-kl",
@@ -1061,7 +1077,8 @@
         }
       ],
       "referenceSolution": "$D_{KL}(P\\|Q) == D_{KL}(Q\\|P)$ với mọi cặp $P, Q$",
-      "explanationVi": "KL Divergence bất đối xứng: trong thực nghiệm ta thu được hai giá trị khác nhau khi đảo vai trò $P$ và $Q$."
+      "explanationVi": "KL Divergence bất đối xứng: trong thực nghiệm ta thu được hai giá trị khác nhau khi đảo vai trò $P$ và $Q$.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-09-fill-ce",
@@ -1117,7 +1134,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef cross_entropy(p: np.ndarray, q: np.ndarray, eps: float = 1e-12) -> float:\n    p = np.asarray(p, dtype=float)\n    q = np.clip(np.asarray(q, dtype=float), ___, 1.0)\n    return float(___)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef cross_entropy(p: np.ndarray, q: np.ndarray, eps: float = 1e-12) -> float:\n    p = ___\n    q = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1129,7 +1146,8 @@
       "explanationVi": "Kẹp `q` tại `[eps, 1.0]` giúp `np.log(q)` luôn hữu hạn.",
       "negativeMutants": [
         "import numpy as np\ndef cross_entropy(p, q, eps=1e-12):\n    p, q = np.asarray(p, dtype=float), np.asarray(q, dtype=float)\n    return float(-np.sum(p * np.log(q)))\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-10-debug-softmax-overflow",
@@ -1185,7 +1203,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef softmax_1d(logits: np.ndarray) -> np.ndarray:\n    z = np.asarray(logits, dtype=float)\n    z = ___\n    exps = np.exp(z)\n    return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef softmax_1d(logits: np.ndarray) -> np.ndarray:\n    z = ___\n    z = ___\n    exps = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1197,7 +1215,8 @@
       "explanationVi": "Trừ `np.max(z)` giữ giá trị mũ lớn nhất ở $e^0 = 1$, triệt tiêu hoàn toàn nguy cơ tràn `float64`.",
       "negativeMutants": [
         "import numpy as np\ndef softmax_1d(logits):\n    z = np.asarray(logits, dtype=float)\n    exps = np.exp(z)\n    return exps / np.sum(exps)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p03-10-bce-loss",
@@ -1253,7 +1272,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef binary_cross_entropy(y_true: np.ndarray, y_prob: np.ndarray, eps: float = 1e-12) -> float:\n    y = np.asarray(y_true, dtype=float)\n    p = np.clip(np.asarray(y_prob, dtype=float), ___, ___)\n    return float(-np.mean(___))\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef binary_cross_entropy(y_true: np.ndarray, y_prob: np.ndarray, eps: float = 1e-12) -> float:\n    y = ___\n    p = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1265,7 +1284,8 @@
       "explanationVi": "Cần kẹp cả 2 đầu `[eps, 1 - eps]` vì `log(1 - p)` cũng bị `-inf`/`NaN` khi `p == 1.0`.",
       "negativeMutants": [
         "import numpy as np\ndef binary_cross_entropy(y_true, y_prob, eps=1e-12):\n    y, p = np.asarray(y_true, dtype=float), np.asarray(y_prob, dtype=float)\n    return float(-np.mean(y * np.log(p) + (1.0 - y) * np.log(1.0 - p)))\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-01-mcq-leakage",
@@ -1320,7 +1340,8 @@
         }
       ],
       "referenceSolution": "`X_scaled = StandardScaler().fit_transform(X)` rồi mới chạy `cross_val_score(clf, X_scaled, y, cv=5)`",
-      "explanationVi": "Fit `StandardScaler` trên toàn bộ `X` trước khi chia CV làm `mean` và `std` của mọi validation fold bị rò rỉ vào tập train."
+      "explanationVi": "Fit `StandardScaler` trên toàn bộ `X` trước khi chia CV làm `mean` và `std` của mọi validation fold bị rò rỉ vào tập train.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-01-fit-train-scaler",
@@ -1376,7 +1397,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef fit_transform_split(X_train: np.ndarray, X_val: np.ndarray):\n    X_tr = np.asarray(X_train, dtype=float)\n    X_va = np.asarray(X_val, dtype=float)\n    mu = X_tr.mean(axis=0)\n    sigma = X_tr.std(axis=0)\n    safe_sigma = ___\n    return (X_tr - mu) / ___, (X_va - mu) / ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef fit_transform_split(X_train: np.ndarray, X_val: np.ndarray):\n    X_tr = ___\n    X_va = ___\n    mu = ___\n    sigma = ___\n    safe_sigma = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1388,7 +1409,8 @@
       "explanationVi": "Tính `mu` và `sigma` độc lập trên `X_train` ngăn chặn hoàn toàn rò rỉ thống kê từ `X_val` (như điểm `1000.0`).",
       "negativeMutants": [
         "import numpy as np\ndef fit_transform_split(X_train, X_val):\n    all_x = np.vstack([X_train, X_val])\n    mu, sd = all_x.mean(axis=0), np.where(all_x.std(axis=0) == 0, 1.0, all_x.std(axis=0))\n    return (X_train - mu) / sd, (X_val - mu) / sd\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-02-fill-gd",
@@ -1444,7 +1466,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\nfor _ in range(steps):\n    err = (X @ w + b) - y\n    grad_w = (2.0 / n) * (___)\n    grad_b = (2.0 / n) * ___\n    w -= lr * grad_w\n    b -= lr * grad_b\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef fit_linear_gd(X: np.ndarray, y: np.ndarray, lr: float = 0.05, steps: int = 400):\n    X = ___\n    y = ___\n    w = ___\n    b = ___\n    n = ___\n    for _ in ___:\n        err = ___\n        grad_w = ___\n        grad_b = ___\n        w - = ___\n        b - = ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -1456,7 +1478,8 @@
       "explanationVi": "Cần cập nhật cả `w` bằng `X.T @ err` và `b` bằng `np.mean(err)` theo đúng hệ số $2/n$.",
       "negativeMutants": [
         "import numpy as np\ndef fit_linear_gd(X, y, lr=0.05, steps=400):\n    X, y = np.asarray(X, dtype=float), np.asarray(y, dtype=float)\n    w, b, n = np.zeros(X.shape[1]), 0.0, len(X)\n    for _ in range(steps):\n        err = (X @ w + b) - y\n        w -= lr * (2.0 / n) * (X.T @ err)\n    return w, float(b)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-02-r2-score",
@@ -1512,7 +1535,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef r2_score_np(y_true: np.ndarray, y_pred: np.ndarray) -> float:\n    yt = np.asarray(y_true, dtype=float)\n    yp = np.asarray(y_pred, dtype=float)\n    ss_res = float(np.sum((yt - yp) ** 2))\n    ss_tot = ___\n    if ss_tot == 0.0:\n        return ___\n    return 1.0 - ss_res / ss_tot\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef r2_score_np(y_true: np.ndarray, y_pred: np.ndarray) -> float:\n    yt = ___\n    yp = ___\n    ss_res = ___\n    ss_tot = ___\n    if ___:\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1524,7 +1547,8 @@
       "explanationVi": "Xử lý mẫu số `ss_tot == 0.0` ngăn `NaN` khi toàn bộ nhãn thật có cùng một giá trị.",
       "negativeMutants": [
         "import numpy as np\ndef r2_score_np(y_true, y_pred):\n    yt, yp = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)\n    return float(1.0 - np.sum((yt - yp) ** 2) / np.sum((yt - yt.mean()) ** 2))\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-03-debug-sigmoid",
@@ -1580,7 +1604,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef safe_sigmoid(z: np.ndarray) -> np.ndarray:\n    z = np.clip(___, -500.0, ___)\n    return 1.0 / (1.0 + np.exp(-z))\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef safe_sigmoid(z: np.ndarray) -> np.ndarray:\n    z = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1592,7 +1616,8 @@
       "explanationVi": "`np.clip(z, -500.0, 500.0)` giữ `exp` nằm gọn trong phạm vi `float64` với độ chính xác tuyệt đối ở vùng bão hòa.",
       "negativeMutants": [
         "import numpy as np\ndef safe_sigmoid(z):\n    return 1.0 / (1.0 + np.exp(np.asarray(z, dtype=float)))\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-03-predict-threshold",
@@ -1633,12 +1658,12 @@
         {
           "level": 4,
           "labelVi": "Mức 4 — Truy vết bước",
-          "contentVi": "Khi hạ ngưỡng xuống `0.4`, mẫu mang giá trị `0.45` ở vị trí thứ hai trong mảng cũng vượt qua điều kiện ngưỡng."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán tác động của ngưỡng phân loại $\\tau$\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
           "labelVi": "Mức 5 — Chốt kiểm tra",
-          "contentVi": "Kiểm tra lại mảng kết quả 4 phần tử gồm vị trí 0 giữ nguyên `0` và ba vị trí sau chuyển thành `1`."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -1647,7 +1672,8 @@
         }
       ],
       "referenceSolution": "Tăng thêm mẫu vị trí index 1 thành `[0, 1, 1, 1]` (tăng Recall)",
-      "explanationVi": "Hạ ngưỡng $\\tau$ từ 0.5 xuống 0.4 làm mẫu `0.45` vượt ngưỡng thành `1`, giúp bắt đủ 2/2 ca dương thật."
+      "explanationVi": "Hạ ngưỡng $\\tau$ từ 0.5 xuống 0.4 làm mẫu `0.45` vượt ngưỡng thành `1`, giúp bắt đủ 2/2 ca dương thật.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-04-mcq-pipeline",
@@ -1702,7 +1728,8 @@
         }
       ],
       "referenceSolution": "Đặt `OneHotEncoder(handle_unknown='ignore')` bên trong `ColumnTransformer` của `Pipeline` và chỉ `.fit()` trên `train`",
-      "explanationVi": "Thiết kế này học bộ từ điển chỉ từ `X_train` và mã hóa hạng mục mới ở test thành vector 0 an toàn."
+      "explanationVi": "Thiết kế này học bộ từ điển chỉ từ `X_train` và mã hóa hạng mục mới ở test thành vector 0 an toàn.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-04-coldstart-ohe",
@@ -1758,7 +1785,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef one_hot_fit_transform(train_cats: list[str], test_cats: list[str]):\n    classes = sorted(set(train_cats))\n    idx_map = {c: i for i, c in enumerate(classes)}\n    def encode(items):\n        mat = np.zeros((len(items), len(classes)), dtype=float)\n        for r, item in enumerate(items):\n            if ___:\n                mat[___] = 1.0\n        return mat\n    return encode(train_cats), ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef one_hot_fit_transform(train_cats: list[str], test_cats: list[str]):\n    classes = ___\n    idx_map = ___\n    def encode(items):\n        mat = ___\n        for r, item in ___:\n            if ___:\n                mat[r, idx_map[item]] = ___\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1770,7 +1797,8 @@
       "explanationVi": "Chỉ xây bộ ánh xạ `idx_map` từ `train_cats`; bỏ qua hạng mục chưa gặp trong `test_cats` giúp giữ đúng số cột và chống rò rỉ schema.",
       "negativeMutants": [
         "import numpy as np\ndef one_hot_fit_transform(train_cats, test_cats):\n    classes = sorted(set(train_cats) | set(test_cats))\n    idx_map = {c: i for i, c in enumerate(classes)}\n    def encode(items):\n        mat = np.zeros((len(items), len(classes)), dtype=float)\n        for r, item in enumerate(items):\n            mat[r, idx_map[item]] = 1.0\n        return mat\n    return encode(train_cats), encode(test_cats)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-05-predict-pca",
@@ -1827,7 +1855,8 @@
         }
       ],
       "referenceSolution": "`1.0` (100%)",
-      "explanationVi": "Vì cột 2 tỷ lệ tuyệt đối với cột 1, không gian thực của dữ liệu chỉ có chiều 1 nên thành phần chính đầu tiên giữ trọn 100% phương sai."
+      "explanationVi": "Vì cột 2 tỷ lệ tuyệt đối với cột 1, không gian thực của dữ liệu chỉ có chiều 1 nên thành phần chính đầu tiên giữ trọn 100% phương sai.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-05-kmeans-step",
@@ -1883,7 +1912,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\nlabels = np.argmin(___, axis=1)\nfor k in range(len(centroids)):\n    mask = (labels == k)\n    if ___:\n        centroids[k] = pts[mask].mean(axis=0)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef kmeans_step(pts: np.ndarray, centroids: np.ndarray):\n    pts = ___\n    centroids = ___\n    dists = ___\n    labels = ___\n    for k in ___:\n        mask = ___\n        if ___:\n            centroids[k] = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1895,7 +1924,8 @@
       "explanationVi": "Kiểm tra `np.any(mask)` bảo vệ tâm cụm rỗng khỏi thành `NaN` khi phân cụm.",
       "negativeMutants": [
         "import numpy as np\ndef kmeans_step(pts, centroids):\n    pts = np.asarray(pts, dtype=float)\n    centroids = np.asarray(centroids, dtype=float).copy()\n    dists = np.linalg.norm(pts[:, None, :] - centroids[None, :, :], axis=2)\n    labels = np.argmin(dists, axis=1)\n    for k in range(len(centroids)):\n        centroids[k] = pts[labels == k].mean(axis=0)\n    return labels, centroids\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-06-mcq-diagnosis",
@@ -1950,7 +1980,8 @@
         }
       ],
       "referenceSolution": "Underfitting (High Bias) — cần tăng năng lực mô hình hoặc thêm đặc trưng tốt hơn",
-      "explanationVi": "Ngay trên tập train mô hình đã sai 15%, chứng tỏ nó quá đơn giản (High Bias), cần mô hình biểu diễn tốt hơn thay vì điều chuẩn mạnh thêm."
+      "explanationVi": "Ngay trên tập train mô hình đã sai 15%, chứng tỏ nó quá đơn giản (High Bias), cần mô hình biểu diễn tốt hơn thay vì điều chuẩn mạnh thêm.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-06-poly-gap",
@@ -2004,7 +2035,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef diagnose_fit(train_err: float, val_err: float, baseline_err: float = 0.05) -> str:\n    gap = val_err - train_err\n    if ___:\n        return 'OVERFITTING'\n    if ___:\n        return 'UNDERFITTING'\n    return 'GOOD_FIT'\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef diagnose_fit(train_err: float, val_err: float, baseline_err: float = 0.05) -> str:\n    gap = ___\n    if ___:\n        return ___\n    if ___:\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2016,7 +2047,8 @@
       "explanationVi": "Tách biệt rõ lỗi ngay trên train (Bias) và khoảng cách train–val (Variance).",
       "negativeMutants": [
         "def diagnose_fit(train_err, val_err, baseline_err=0.05):\n    if train_err > baseline_err:\n        return 'UNDERFITTING'\n    return 'GOOD_FIT'\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-07-fill-ridge",
@@ -2072,7 +2104,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\nmse = float(np.mean(((X @ w + b) - y) ** 2))\npenalty = lam * float(___)\nreturn mse + penalty\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef ridge_loss(X: np.ndarray, y: np.ndarray, w: np.ndarray, b: float, lam: float) -> float:\n    X = ___\n    y = ___\n    w = ___\n    mse = ___\n    penalty = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2084,7 +2116,8 @@
       "explanationVi": "Chỉ đưa `w` vào `lam * np.sum(w ** 2)` giữ nguyên khả năng dịch chuyển mức nền của bias `b`.",
       "negativeMutants": [
         "import numpy as np\ndef ridge_loss(X, y, w, b, lam):\n    X, y, w = np.asarray(X, dtype=float), np.asarray(y, dtype=float), np.asarray(w, dtype=float)\n    mse = float(np.mean(((X @ w + b) - y) ** 2))\n    return mse + lam * (float(np.sum(w ** 2)) + b ** 2)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-07-early-stopping",
@@ -2138,7 +2171,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\nfor epoch, loss in enumerate(val_losses):\n    if loss < best_loss - 1e-6:\n        best_loss = loss\n        best_epoch = epoch\n        wait = ___\n    else:\n        wait += 1\n    if wait >= patience:\n        return ___, epoch\nreturn ___, len(val_losses) - 1\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef early_stop_epoch(val_losses: list[float], patience: int):\n    best_loss = ___\n    best_epoch = ___\n    wait = ___\n    for epoch, loss in ___:\n        if ___:\n            best_loss = ___\n            best_epoch = ___\n            wait = ___\n        else:\n            wait + = ___\n        if ___:\n            return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2150,7 +2183,8 @@
       "explanationVi": "Cần reset `wait = 0` khi có kỷ lục mới và luôn trả về `best_epoch` (vị trí checkpoint cần khôi phục).",
       "negativeMutants": [
         "def early_stop_epoch(val_losses, patience):\n    best_loss, best_epoch, wait = float('inf'), 0, 0\n    for epoch, loss in enumerate(val_losses):\n        if loss < best_loss - 1e-6:\n            best_loss, best_epoch = loss, epoch\n        else:\n            wait += 1\n        if wait >= patience:\n            return best_epoch, epoch\n    return best_epoch, len(val_losses) - 1\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-08-mcq-paradox",
@@ -2205,7 +2239,8 @@
         }
       ],
       "referenceSolution": "Accuracy = 99%, nhưng Recall(lỗi) = 0.0 và F1(lỗi) = 0.0 (mô hình vô dụng)",
-      "explanationVi": "Nghịch lý Accuracy: đoán toàn lớp đa số đạt 99% Accuracy nhưng bỏ sót 100% các ca lỗi thật."
+      "explanationVi": "Nghịch lý Accuracy: đoán toàn lớp đa số đạt 99% Accuracy nhưng bỏ sót 100% các ca lỗi thật.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-08-pr-metrics",
@@ -2261,7 +2296,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef classification_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> tuple[float, float, float]:\n    yt, yp = np.asarray(y_true), np.asarray(y_pred)\n    tp = int(np.sum((yt == 1) & (yp == 1)))\n    fp = ___\n    fn = ___\n    p = tp / (tp + fp) if (tp + fp) > 0 else 0.0\n    r = ___\n    f1 = (2.0 * p * r / (p + r)) if (p + r) > 0 else 0.0\n    return float(p), float(r), float(f1)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef classification_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> tuple[float, float, float]:\n    yt = ___\n    yp = ___\n    tp = ___\n    fp = ___\n    fn = ___\n    p = ___\n    r = ___\n    f1 = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2273,7 +2308,8 @@
       "explanationVi": "Các trường hợp `tp + fp == 0` hay `p + r == 0` xảy ra thường xuyên ở dữ liệu lệch nên phải luôn rào mẫu số.",
       "negativeMutants": [
         "import numpy as np\ndef classification_metrics(y_true, y_pred):\n    yt, yp = np.asarray(y_true), np.asarray(y_pred)\n    tp = int(np.sum((yt == 1) & (yp == 1)))\n    fp = int(np.sum((yt == 0) & (yp == 1)))\n    fn = int(np.sum((yt == 1) & (yp == 0)))\n    p, r = tp / (tp + fp), tp / (tp + fn)\n    return float(p), float(r), float(2 * p * r / (p + r))\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-08-pr-auc",
@@ -2329,7 +2365,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef average_precision_np(y_true: np.ndarray, y_scores: np.ndarray) -> float:\n    yt = np.asarray(y_true, dtype=int)\n    ys = np.asarray(y_scores, dtype=float)\n    pos_total = int(np.sum(yt == 1))\n    if pos_total == 0:\n        return 0.0\n    order = np.argsort(-ys, kind='mergesort')\n    y_sorted = ___\n    precisions = np.cumsum(y_sorted) / ___\n    return float(np.sum(___) / pos_total)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef average_precision_np(y_true: np.ndarray, y_scores: np.ndarray) -> float:\n    yt = ___\n    ys = ___\n    pos_total = ___\n    if ___:\n        return ___\n    order = ___\n    y_sorted = ___\n    tp_cum = ___\n    precisions = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2341,7 +2377,8 @@
       "explanationVi": "Average Precision đánh giá độ chính xác tích lũy tại từng mốc tìm được một mẫu dương thật, nhạy cảm trực tiếp với thứ tự xếp hạng lớp hiếm.",
       "negativeMutants": [
         "import numpy as np\ndef average_precision_np(y_true, y_scores):\n    yt = np.asarray(y_true, dtype=int)\n    precisions = np.cumsum(yt) / np.arange(1, len(yt) + 1)\n    return float(np.mean(precisions))\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-09-mcq-ensemble",
@@ -2396,7 +2433,8 @@
         }
       ],
       "referenceSolution": "Random Forest chạy song song nhiều cây trên mẫu bootstrap để giảm Variance; Gradient Boosting xây từng cây nối tiếp sửa phần dư để giảm Bias",
-      "explanationVi": "Random Forest dùng Bagging song song giảm phương sai của cây sâu; Gradient Boosting dùng cây nông nối tiếp giảm dần độ chệch."
+      "explanationVi": "Random Forest dùng Bagging song song giảm phương sai của cây sâu; Gradient Boosting dùng cây nông nối tiếp giảm dần độ chệch.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-09-gini-impurity",
@@ -2452,7 +2490,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef gini_impurity(labels: np.ndarray) -> float:\n    arr = np.asarray(labels)\n    if arr.size == 0:\n        return 0.0\n    _, counts = np.unique(arr, return_counts=True)\n    probs = ___\n    return float(1.0 - ___)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef gini_impurity(labels: np.ndarray) -> float:\n    arr = ___\n    if ___:\n        return ___\n    _, counts = ___\n    probs = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2464,7 +2502,8 @@
       "explanationVi": "Gini đo xác suất phân loại sai nếu gán ngẫu nhiên theo phân phối lớp trong nút: $1 - \\sum p_c^2$.",
       "negativeMutants": [
         "import numpy as np\ndef gini_impurity(labels):\n    arr = np.asarray(labels)\n    _, counts = np.unique(arr, return_counts=True)\n    probs = counts / arr.size\n    return float(np.sum(probs ** 2))\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-10-mcq-ablation",
@@ -2519,7 +2558,8 @@
         }
       ],
       "referenceSolution": "Giữ nguyên tập chia CV, seed và thuật toán baseline; chỉ thêm duy nhất `F_new` vào `ColumnTransformer` và so Val/CV F1",
-      "explanationVi": "Chỉ khi cố định mọi yếu tố khác, sự chênh lệch Val/CV F1 mới phản ánh đúng giá trị của đặc trưng `F_new`."
+      "explanationVi": "Chỉ khi cố định mọi yếu tố khác, sự chênh lệch Val/CV F1 mới phản ánh đúng giá trị của đặc trưng `F_new`.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p04-10-slice-error",
@@ -2575,7 +2615,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef worst_error_slice(y_true: np.ndarray, y_pred: np.ndarray, slices: list[str]) -> str:\n    yt, yp, sl = np.asarray(y_true), np.asarray(y_pred), np.asarray(slices)\n    best_name, best_err = '', -1.0\n    for name in sorted(set(slices)):\n        mask = (sl == name)\n        err = float(np.mean(___))\n        if ___:\n            best_err, best_name = err, name\n    return best_name\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef worst_error_slice(y_true: np.ndarray, y_pred: np.ndarray, slices: list[str]) -> str:\n    yt = ___\n    yp = ___\n    sl = ___\n    best_name, best_err = ___\n    for name in ___:\n        mask = ___\n        err = ___\n        if ___:\n            best_err = ___\n            best_name = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2587,7 +2627,8 @@
       "explanationVi": "Duyệt theo `sorted(set(slices))` và cập nhật nghiêm ngặt `err > best_err` bảo đảm tìm đúng slice yếu nhất và tie-break theo alphabet.",
       "negativeMutants": [
         "import numpy as np\ndef worst_error_slice(y_true, y_pred, slices):\n    yt, yp, sl = np.asarray(y_true), np.asarray(y_pred), np.asarray(slices)\n    best_name, best_err = '', 2.0\n    for name in sorted(set(slices)):\n        err = float(np.mean(yt[sl == name] != yp[sl == name]))\n        if err < best_err:\n            best_err, best_name = err, name\n    return best_name\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-01-predict-grad",
@@ -2644,7 +2685,8 @@
         }
       ],
       "referenceSolution": "12.0",
-      "explanationVi": "Đạo hàm của $x^2$ tại $x=2$ là $4.0$. Vì vòng lặp không gọi `x.grad.zero_()`, sau 3 lần `.backward()` giá trị cộng dồn thành $4 + 4 + 4 = 12.0$."
+      "explanationVi": "Đạo hàm của $x^2$ tại $x=2$ là $4.0$. Vì vòng lặp không gọi `x.grad.zero_()`, sau 3 lần `.backward()` giá trị cộng dồn thành $4 + 4 + 4 = 12.0$.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-01-debug-zero-grad",
@@ -2700,7 +2742,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\nfor _ in range(steps):\n    loss = (w - 3.0) ** 2\n    loss.backward()\n    with ___:\n        w -= lr * w.grad\n    ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\n\ndef gd_step_pytorch(w_init: float, lr: float = 0.2, steps: int = 30) -> float:\n    w = ___\n    for _ in ___:\n        loss = ___\n        # ... ___\n        # ... ___\n            w - = ___\n        # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2712,7 +2754,8 @@
       "explanationVi": "Cập nhật trọng số phải nằm trong `torch.no_grad()` để không ghi vào đồ thị Autograd, và phải gọi `w.grad.zero_()` sau mỗi bước.",
       "negativeMutants": [
         "import torch\ndef gd_step_pytorch(w_init, lr=0.2, steps=30):\n    w = torch.tensor([w_init], dtype=torch.float32, requires_grad=True)\n    for _ in range(steps):\n        ((w - 3.0) ** 2).backward()\n        with torch.no_grad():\n            w -= lr * w.grad\n    return float(w.item())\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-02-mcq-collapse",
@@ -2767,7 +2810,8 @@
         }
       ],
       "referenceSolution": "Toàn bộ 5 tầng gộp lại chỉ tương đương đúng 1 tầng tuyến tính duy nhất $x @ W_{\\text{eff}}$",
-      "explanationVi": "Tính kết hợp của phép nhân ma trận làm 5 tầng tuyến tính liên tiếp suy biến về một ánh xạ tuyến tính đơn lẻ, không giải được bài toán phi tuyến như XOR."
+      "explanationVi": "Tính kết hợp của phép nhân ma trận làm 5 tầng tuyến tính liên tiếp suy biến về một ánh xạ tuyến tính đơn lẻ, không giải được bài toán phi tuyến như XOR.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-02-mlp-forward",
@@ -2835,7 +2879,8 @@
       "explanationVi": "Chỉ đặt ReLU giữa các tầng ẩn; tầng đầu ra giữ nguyên logits thô để biểu diễn cả giá trị âm lẫn dương.",
       "negativeMutants": [
         "import numpy as np\ndef mlp_forward(X, W1, b1, W2, b2):\n    h = np.maximum(0.0, np.asarray(X, dtype=float) @ W1 + b1)\n    return np.maximum(0.0, h @ W2 + b2)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-03-mcq-logits",
@@ -2892,7 +2937,8 @@
         }
       ],
       "referenceSolution": "`nn.Linear(hidden, 10)` trả về **logits thô** (không thêm Softmax)",
-      "explanationVi": "PyTorch `nn.CrossEntropyLoss` đã gộp LogSoftmax + NLLLoss bên trong nên yêu cầu đầu vào là logits chưa qua Softmax."
+      "explanationVi": "PyTorch `nn.CrossEntropyLoss` đã gộp LogSoftmax + NLLLoss bên trong nên yêu cầu đầu vào là logits chưa qua Softmax.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-03-build-module",
@@ -2948,7 +2994,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\nclass ClassifierMLP(nn.Module):\n    def __init__(self, in_dim: int, hidden_dim: int, num_classes: int):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Linear(___, ___),\n            ___,\n            nn.Linear(___, ___),\n        )\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\nclass ClassifierMLP(nn.Module):\n    def __init__(self, in_dim: int, hidden_dim: int, num_classes: int):\n        # ... ___\n        self.net = ___\n            # ... ___\n            # ... ___\n            # ... ___\n        # ... ___\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return ___\n```"
         },
         {
           "level": 6,
@@ -2960,7 +3006,8 @@
       "explanationVi": "Gọi `super().__init__()` để đăng ký tham số, dùng `nn.Sequential` gọn nhẹ và trả thẳng logits thô cho `CrossEntropyLoss`.",
       "negativeMutants": [
         "import torch\nimport torch.nn as nn\nclass ClassifierMLP(nn.Module):\n    def __init__(self, in_dim, hidden_dim, num_classes):\n        super().__init__()\n        self.net = nn.Sequential(nn.Linear(in_dim, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, num_classes), nn.ReLU())\n    def forward(self, x):\n        return self.net(x)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-04-fill-backprop",
@@ -3016,7 +3063,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef linear_backward(X: np.ndarray, W: np.ndarray, dY: np.ndarray):\n    dX = dY @ ___\n    dW = ___ @ dY\n    db = np.sum(dY, axis=___)\n    return dX, dW, db\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef linear_backward(X: np.ndarray, W: np.ndarray, dY: np.ndarray):\n    dX = ___\n    dW = ___\n    db = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -3028,7 +3075,8 @@
       "explanationVi": "Cộng gradient của bias dọc theo trục batch (`axis=0`) vì một vector bias dùng chung cho cả batch $B$ mẫu.",
       "negativeMutants": [
         "import numpy as np\ndef linear_backward(X, W, dY):\n    return dY @ W.T, X.T @ dY, np.mean(dY, axis=0)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-04-coldstart-relu-backward",
@@ -3084,7 +3132,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef relu_backward(dA: np.ndarray, Z: np.ndarray) -> np.ndarray:\n    return np.where(___, np.asarray(dA, dtype=float), ___)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef relu_backward(dA: np.ndarray, Z: np.ndarray) -> np.ndarray:\n    return ___\n```"
         },
         {
           "level": 6,
@@ -3096,7 +3144,8 @@
       "explanationVi": "Cẩn thận: phải kiểm tra điều kiện trên **đầu vào tiền kích hoạt `Z > 0`**, không phải trên `dA > 0`!",
       "negativeMutants": [
         "import numpy as np\ndef relu_backward(dA, Z):\n    return np.where(np.asarray(dA) > 0.0, np.asarray(dA, dtype=float), 0.0)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-05-mcq-adamw",
@@ -3153,7 +3202,8 @@
         }
       ],
       "referenceSolution": "`AdamW` tách riêng Weight Decay khỏi phần thích ứng gradient, và `scheduler.step()` luôn gọi SAU `optimizer.step()`",
-      "explanationVi": "AdamW giữ weight decay đúng tỷ lệ bất kể biên độ gradient từng tham số, và scheduler luôn cập nhật sau khi optimizer đã cập nhật trọng số."
+      "explanationVi": "AdamW giữ weight decay đúng tỷ lệ bất kể biên độ gradient từng tham số, và scheduler luôn cập nhật sau khi optimizer đã cập nhật trọng số.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-05-debug-scheduler",
@@ -3209,7 +3259,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\nfor _ in range(epochs):\n    lrs.append(round(opt.param_groups[0]['lr'], 4))\n    opt.zero_grad(set_to_none=True)\n    (m(torch.ones(1, 2)).sum()).backward()\n    ___\n    ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef train_schedule_lrs(epochs: int = 4) -> list[float]:\n    m = ___\n    opt = ___\n    sched = ___\n    lrs = ___\n    for _ in ___:\n        # ... ___\n        opt.zero_grad(set_to_none = ___\n        # ... ___\n        # ... ___\n        # ... ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -3221,7 +3271,8 @@
       "explanationVi": "Gọi `sched.step()` sau `opt.step()` bảo đảm epoch 0 và 1 dùng đủ `lr=0.1` trước khi giảm một nửa ở epoch 2.",
       "negativeMutants": [
         "import torch\nimport torch.nn as nn\ndef train_schedule_lrs(epochs=4):\n    m = nn.Linear(2, 1)\n    opt = torch.optim.SGD(m.parameters(), lr=0.1)\n    sched = torch.optim.lr_scheduler.StepLR(opt, step_size=2, gamma=0.5)\n    lrs = []\n    for _ in range(epochs):\n        lrs.append(round(opt.param_groups[0]['lr'], 4))\n        sched.step(); opt.zero_grad(); (m(torch.ones(1, 2)).sum()).backward(); opt.step()\n    return lrs\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-06-mcq-windows",
@@ -3278,7 +3329,8 @@
         }
       ],
       "referenceSolution": "Đặt `num_workers=0` (hoặc `num_workers=2` bên trong `if __name__ == '__main__':`), `shuffle=True` riêng cho Train và `shuffle=False` cho Val/Test",
-      "explanationVi": "Windows không hỗ trợ `fork`; dùng `num_workers=0..2` trong `__main__` và `shuffle=False` ở Val/Test ngăn tràn 16GB RAM và lỗi `spawn`."
+      "explanationVi": "Windows không hỗ trợ `fork`; dùng `num_workers=0..2` trong `__main__` và `shuffle=False` ở Val/Test ngăn tràn 16GB RAM và lỗi `spawn`.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-06-custom-dataset",
@@ -3334,7 +3386,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\nclass PairDataset(Dataset):\n    def __init__(self, features: torch.Tensor, labels: torch.Tensor):\n        if ___:\n            raise ValueError('Số lượng mẫu và nhãn phải bằng nhau.')\n        self.features, self.labels = features, labels\n\n    def __len__(self) -> int:\n        return ___\n\n    def __getitem__(self, idx: int):\n        return self.features[idx].___(), self.labels[idx].___()\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nfrom torch.utils.data import Dataset\n\nclass PairDataset(Dataset):\n    def __init__(self, features: torch.Tensor, labels: torch.Tensor):\n        if ___:\n            raise ___\n        self.features = ___\n        self.labels = ___\n\n    def __len__(self) -> int:\n        return ___\n\n    def __getitem__(self, idx: int):\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -3346,7 +3398,8 @@
       "explanationVi": "Kiểm tra độ dài đồng bộ ngay trong `__init__` và chuẩn hóa `float32`/`long` giúp tránh lỗi `dtype` khi đưa vào mô hình.",
       "negativeMutants": [
         "import torch\nfrom torch.utils.data import Dataset\nclass PairDataset(Dataset):\n    def __init__(self, features, labels):\n        self.features, self.labels = features, labels\n    def __len__(self):\n        return len(self.features)\n    def __getitem__(self, idx):\n        return self.features[idx], self.labels[idx]\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-07-mcq-eval",
@@ -3403,7 +3456,8 @@
         }
       ],
       "referenceSolution": "Dropout vẫn tắt ngẫu nhiên 50% neuron và BatchNorm vẫn dùng thống kê batch hiện tại thay vì running stats, làm kết quả đánh giá nhiễu và kém ổn định",
-      "explanationVi": "Cần cả `model.eval()` (điều khiển Dropout/BatchNorm) và `torch.no_grad()` (tắt lưu đồ thị để tiết kiệm VRAM 8GB)."
+      "explanationVi": "Cần cả `model.eval()` (điều khiển Dropout/BatchNorm) và `torch.no_grad()` (tắt lưu đồ thị để tiết kiệm VRAM 8GB).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-07-debug-eval-loop",
@@ -3459,7 +3513,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef evaluate_logits(model: nn.Module, x: torch.Tensor) -> torch.Tensor:\n    ___\n    with ___:\n        return model(x)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef evaluate_logits(model: nn.Module, x: torch.Tensor) -> torch.Tensor:\n    # ... ___\n    # ... ___\n        return ___\n```"
         },
         {
           "level": 6,
@@ -3471,7 +3525,8 @@
       "explanationVi": "Cả `model.eval()` và `torch.no_grad()` cùng hiện diện bảo đảm đầu ra tất định và nhẹ bộ nhớ VRAM.",
       "negativeMutants": [
         "import torch\nimport torch.nn as nn\ndef evaluate_logits(model, x):\n    with torch.no_grad():\n        return model(x)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-08-mcq-vram",
@@ -3528,7 +3583,8 @@
         }
       ],
       "referenceSolution": "Bật AMP `fp16` + giảm `micro_batch_size=16` và dùng **Gradient Accumulation** `accum_steps=4`",
-      "explanationVi": "AMP fp16 cắt giảm ~40–50% bộ nhớ activation, còn micro-batch 16 tích lũy 4 bước giữ nguyên kích thước batch hiệu dụng 64."
+      "explanationVi": "AMP fp16 cắt giảm ~40–50% bộ nhớ activation, còn micro-batch 16 tích lũy 4 bước giữ nguyên kích thước batch hiệu dụng 64.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-08-checkpoint-io",
@@ -3584,7 +3640,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef save_checkpoint_bytes(model: nn.Module, epoch: int, best_val: float) -> bytes:\n    buf = io.BytesIO()\n    torch.save({'epoch': epoch, 'best_val': best_val, 'model': ___}, buf)\n    return ___\n\ndef load_checkpoint_bytes(raw_bytes: bytes, model: nn.Module) -> tuple[int, float]:\n    ckpt = torch.load(io.BytesIO(raw_bytes), map_location='cpu', weights_only=True)\n    model.___(ckpt['model'])\n    return int(ckpt['epoch']), float(ckpt['best_val'])\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport io\nimport torch\nimport torch.nn as nn\n\ndef save_checkpoint_bytes(model: nn.Module, epoch: int, best_val: float) -> bytes:\n    buf = ___\n    # ... ___\n    return ___\n\ndef load_checkpoint_bytes(raw_bytes: bytes, model: nn.Module) -> tuple[int, float]:\n    ckpt = ___\n    # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -3596,7 +3652,8 @@
       "explanationVi": "Lưu gói `state_dict` cùng metadata (`epoch`, `best_val`) giúp tương thích chéo giữa CPU/GPU và an toàn với `weights_only=True`.",
       "negativeMutants": [
         "import io, torch\ndef save_checkpoint_bytes(model, epoch, best_val):\n    buf = io.BytesIO(); torch.save(model, buf); return buf.getvalue()\ndef load_checkpoint_bytes(raw_bytes, model):\n    return 0, 0.0\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-09-predict-dropout",
@@ -3639,12 +3696,12 @@
         {
           "level": 4,
           "labelVi": "Mức 4 — Truy vết bước",
-          "contentVi": "Chuyển sang chế độ `eval()`, Dropout ngừng tắt phần tử và không thực hiện phép chia bù nào cả."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán giá trị phần tử giữ lại trong Inverted Dropout\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
           "labelVi": "Mức 5 — Chốt kiểm tra",
-          "contentVi": "Vì vậy ở `eval()`, giá trị tensor `1.0` đi xuyên qua lớp Dropout mà không thay đổi."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -3653,7 +3710,8 @@
         }
       ],
       "referenceSolution": "Lúc train là `2.0` (do chia cho `1 - 0.5`), lúc eval là `1.0`",
-      "explanationVi": "Inverted Dropout chia cho `(1 - p)` ngay khi train để khi `eval()` không cần nhân hệ số gì thêm."
+      "explanationVi": "Inverted Dropout chia cho `(1 - p)` ngay khi train để khi `eval()` không cần nhân hệ số gì thêm.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-09-debug-bn-bs1",
@@ -3709,7 +3767,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef build_train_loader(ds: TensorDataset, batch_size: int) -> DataLoader:\n    return DataLoader(ds, batch_size=batch_size, shuffle=True, drop_last=___, num_workers=0)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nfrom torch.utils.data import DataLoader, TensorDataset\n\ndef build_train_loader(ds: TensorDataset, batch_size: int) -> DataLoader:\n    return ___\n```"
         },
         {
           "level": 6,
@@ -3721,7 +3779,8 @@
       "explanationVi": "Bật `drop_last=True` riêng cho `train_loader` loại bỏ batch lẻ 1 mẫu làm sập `BatchNorm` (còn tập val/test luôn giữ `drop_last=False` và chạy dưới `model.eval()` nên không bao giờ bị lỗi này).",
       "negativeMutants": [
         "import torch\nfrom torch.utils.data import DataLoader, TensorDataset\ndef build_train_loader(ds, batch_size):\n    return DataLoader(ds, batch_size=batch_size, shuffle=False, drop_last=False, num_workers=0)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-10-mcq-nan",
@@ -3778,7 +3837,8 @@
         }
       ],
       "referenceSolution": "Lỗi `Target 5 is out of bounds` vì 5 lớp bắt buộc phải đánh chỉ số từ `0` đến `4` (`0..C-1`)",
-      "explanationVi": "PyTorch đánh chỉ số lớp từ `0` tới `C - 1`. Luôn kiểm tra `assert ((targets >= 0) & (targets < C)).all()` trước khi train."
+      "explanationVi": "PyTorch đánh chỉ số lớp từ `0` tới `C - 1`. Luôn kiểm tra `assert ((targets >= 0) & (targets < C)).all()` trước khi train.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p05-10-debug-targets",
@@ -3834,7 +3894,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ny = torch.tensor(___, dtype=torch.long)\nfor _ in range(40):\n    opt.zero_grad(set_to_none=True)\n    loss = crit(model(x), y)\n    loss.backward()\n    torch.nn.utils.___(model.parameters(), max_norm=1.0)\n    opt.step()\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef run_sanity_check() -> float:\n    # ... ___\n    model = ___\n    opt = ___\n    crit = ___\n    x = ___\n    y = ___\n    for _ in ___:\n        opt.zero_grad(set_to_none = ___\n        loss = ___\n        # ... ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -3846,7 +3906,8 @@
       "explanationVi": "Chuyển nhãn về `0..C-1` và cắt gradient ở `max_norm=1.0` giúp bước sanity check chạy ổn định và tái lập chính xác.",
       "negativeMutants": [
         "import torch\nimport torch.nn as nn\ndef run_sanity_check():\n    torch.manual_seed(42)\n    model = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 3))\n    opt = torch.optim.AdamW(model.parameters(), lr=0.05)\n    x, y = torch.randn(6, 4), torch.tensor([1, 2, 3, 1, 2, 3], dtype=torch.long)\n    loss = nn.CrossEntropyLoss()(model(x), y)\n    return float(loss.item())\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-01-predict-reshape",
@@ -3903,7 +3964,8 @@
         }
       ],
       "referenceSolution": "`[[1, 0], [0, 1]]` (trộn lẫn các giá trị R, G, B nối tiếp nhau trong bộ nhớ!)",
-      "explanationVi": "`reshape` giữ nguyên thứ tự byte phẳng nên làm trộn lẫn 3 kênh màu; bắt buộc dùng `np.transpose(img, (2, 0, 1))`."
+      "explanationVi": "`reshape` giữ nguyên thứ tự byte phẳng nên làm trộn lẫn 3 kênh màu; bắt buộc dùng `np.transpose(img, (2, 0, 1))`.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-01-hwc-to-chw",
@@ -3959,7 +4021,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef bgr_hwc_to_rgb_chw(img_bgr: np.ndarray) -> np.ndarray:\n    rgb = img_bgr[:, :, ___]\n    chw = np.transpose(rgb, (___)).astype(np.float32)\n    return chw / np.float32(___)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef bgr_hwc_to_rgb_chw(img_bgr: np.ndarray) -> np.ndarray:\n    rgb = ___\n    chw = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -3971,7 +4033,8 @@
       "explanationVi": "Đảo `[:, :, ::-1]` đổi OpenCV BGR sang RGB, `np.transpose(..., (2, 0, 1))` giữ nguyên từng mặt phẳng kênh, và `np.float32(255.0)` giữ nguyên `dtype=float32`.",
       "negativeMutants": [
         "import numpy as np\ndef bgr_hwc_to_rgb_chw(img_bgr):\n    return img_bgr.reshape(3, img_bgr.shape[0], img_bgr.shape[1]).astype(np.float32) / np.float32(255.0)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-02-mcq-aug",
@@ -4029,7 +4092,8 @@
         }
       ],
       "referenceSolution": "Nhân bản mỗi ảnh thành 5 phiên bản xoay/cắt ngẫu nhiên rồi mới chạy `train_test_split` trên toàn bộ thư mục",
-      "explanationVi": "Augment trước split làm biến thể của ảnh validation xuất hiện trong tập train, khiến điểm validation cao giả tạo."
+      "explanationVi": "Augment trước split làm biến thể của ảnh validation xuất hiện trong tập train, khiến điểm validation cao giả tạo.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-02-build-transforms",
@@ -4086,7 +4150,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef build_cv_transforms(img_size: int):\n    mean, std = [0.5, 0.5, 0.5], [0.5, 0.5, 0.5]\n    train_tf = v2.Compose([\n        v2.Resize((img_size, img_size), antialias=True),\n        ___,\n        v2.ToDtype(torch.float32, scale=True),\n        v2.Normalize(mean=mean, std=std),\n    ])\n    eval_tf = v2.Compose([\n        ___,\n        v2.ToDtype(torch.float32, scale=True),\n        v2.Normalize(mean=mean, std=std),\n    ])\n    return train_tf, eval_tf\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nfrom torchvision.transforms import v2\n\ndef build_cv_transforms(img_size: int):\n    mean, std = ___\n    train_tf = ___\n        v2.Resize((img_size, img_size), antialias = ___\n        v2.RandomHorizontalFlip(p = ___\n        v2.ToDtype(torch.float32, scale = ___\n        v2.Normalize(mean = ___\n    # ... ___\n    eval_tf = ___\n        v2.Resize((img_size, img_size), antialias = ___\n        v2.ToDtype(torch.float32, scale = ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -4098,7 +4162,8 @@
       "explanationVi": "Tách riêng `train_tf` và `eval_tf` kèm `ToDtype(..., scale=True)` bảo đảm tính bất định chỉ nằm ở lúc train và giữ chuẩn dải số thực cho mạng.",
       "negativeMutants": [
         "import torch\nfrom torchvision.transforms import v2\ndef build_cv_transforms(img_size):\n    tf = v2.Compose([v2.Resize((img_size, img_size)), v2.RandomHorizontalFlip(0.5), v2.ToDtype(torch.float32, scale=False)])\n    return tf, tf\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-03-numeric-shape",
@@ -4153,7 +4218,8 @@
         }
       ],
       "referenceSolution": "32 x 32",
-      "explanationVi": "$\\lfloor (64 + 2(2) - 5) / 2 \\rfloor + 1 = \\lfloor 63/2 \\rfloor + 1 = 31 + 1 = 32$."
+      "explanationVi": "$\\lfloor (64 + 2(2) - 5) / 2 \\rfloor + 1 = \\lfloor 63/2 \\rfloor + 1 = 31 + 1 = 32$.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-03-conv2d-pad",
@@ -4209,7 +4275,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef conv2d_2d(img: np.ndarray, kernel: np.ndarray, padding: int = 0, stride: int = 1) -> np.ndarray:\n    img, kernel = np.asarray(img, dtype=float), np.asarray(kernel, dtype=float)\n    H, W = img.shape; kh, kw = kernel.shape\n    padded = np.pad(img, padding, mode='constant') if padding > 0 else img\n    h_out = ___\n    w_out = ___\n    out = np.zeros((h_out, w_out), dtype=float)\n    for i in range(h_out):\n        for j in range(w_out):\n            patch = padded[___]\n            out[i, j] = np.sum(patch * kernel)\n    return out\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef conv2d_2d(img: np.ndarray, kernel: np.ndarray, padding: int = 0, stride: int = 1) -> np.ndarray:\n    img = ___\n    kernel = ___\n    H, W = ___\n    kh, kw = ___\n    padded = ___\n    h_out = ___\n    w_out = ___\n    out = ___\n    for i in ___:\n        for j in ___:\n            patch = ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -4221,7 +4287,8 @@
       "explanationVi": "Cắt lát theo `i * stride` và đệm 0 bằng `np.pad` giúp xử lý đồng nhất cả `padding > 0` lẫn `stride > 1`.",
       "negativeMutants": [
         "import numpy as np\ndef conv2d_2d(img, kernel, padding=0, stride=1):\n    img, kernel = np.asarray(img, dtype=float), np.asarray(kernel, dtype=float)\n    H, W = img.shape; kh, kw = kernel.shape\n    padded = np.pad(img, padding, mode='constant') if padding > 0 else img\n    h_out = (H + 2 * padding - kh) // stride + 1; w_out = (W + 2 * padding - kw) // stride + 1\n    out = np.zeros((h_out, w_out), dtype=float)\n    for i in range(h_out):\n        for j in range(w_out):\n            out[i, j] = np.sum(padded[i:i+kh, j:j+kw] * kernel)\n    return out\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-04-mcq-rf",
@@ -4276,7 +4343,8 @@
         }
       ],
       "referenceSolution": "Giảm mạnh số tham số tầng đầu ra (chống overfitting) và cho phép mạng nhận nhiều kích thước ảnh đầu vào",
-      "explanationVi": "GAP gộp toàn không gian mỗi kênh về 1 giá trị, loại bỏ nút thắt cổ chai hàng trăm nghìn tham số của `Flatten -> Linear`."
+      "explanationVi": "GAP gộp toàn không gian mỗi kênh về 1 giá trị, loại bỏ nút thắt cổ chai hàng trăm nghìn tham số của `Flatten -> Linear`.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-04-pool-gap",
@@ -4332,7 +4400,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef maxpool2x2_and_gap(feat_chw: np.ndarray):\n    f = np.asarray(feat_chw, dtype=float)\n    C, H, W = f.shape\n    pooled = f.reshape(C, H // 2, 2, W // 2, 2).max(axis=(___, ___))\n    gap = f.mean(axis=(___, ___))\n    return pooled, gap\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef maxpool2x2_and_gap(feat_chw: np.ndarray):\n    f = ___\n    C, H, W = ___\n    pooled = ___\n    gap = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -4344,7 +4412,8 @@
       "explanationVi": "Tách khối `(H//2, 2, W//2, 2)` cho phép vector hóa MaxPool 2x2 cực nhanh trong NumPy không cần vòng lặp.",
       "negativeMutants": [
         "import numpy as np\ndef maxpool2x2_and_gap(feat_chw):\n    f = np.asarray(feat_chw, dtype=float)\n    C, H, W = f.shape\n    return f.reshape(C, H // 2, 2, W // 2, 2).mean(axis=(2, 4)), f.mean(axis=(0, 1))\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-05-predict-cnn",
@@ -4387,7 +4456,7 @@
         {
           "level": 4,
           "labelVi": "Mức 4 — Truy vết bước",
-          "contentVi": "Tiếp theo, `AdaptiveAvgPool2d((1, 1))` nén mọi chiều không gian về `1 x 1` nên tensor mang dạng 4 chiều `(8, 32, 1, 1)`."
+          "contentVi": "Thuật toán suy luận cho bài \"Truy vết Shape qua từng khối của SmallCNN\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
@@ -4401,7 +4470,8 @@
         }
       ],
       "referenceSolution": "`(8, 32)`",
-      "explanationVi": "Sau `AdaptiveAvgPool2d((1,1))` thu được `(8, 32, 1, 1)` và `torch.flatten(x, 1)` thu gọn thành `(8, 32)` sẵn sàng cho `nn.Linear(32, num_classes)`."
+      "explanationVi": "Sau `AdaptiveAvgPool2d((1,1))` thu được `(8, 32, 1, 1)` và `torch.flatten(x, 1)` thu gọn thành `(8, 32)` sẵn sàng cho `nn.Linear(32, num_classes)`.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-05-build-small-cnn",
@@ -4457,7 +4527,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\nclass CompactCNN(nn.Module):\n    def __init__(self, num_classes: int):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Conv2d(3, 16, kernel_size=3, padding=1, bias=False), nn.BatchNorm2d(16), nn.ReLU(inplace=True), nn.MaxPool2d(2),\n            nn.Conv2d(16, 32, kernel_size=3, padding=1, bias=False), nn.BatchNorm2d(32), nn.ReLU(inplace=True),\n            ___,\n            nn.Flatten(1),\n            nn.Linear(___, num_classes),\n        )\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.net(x)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\nclass CompactCNN(nn.Module):\n    def __init__(self, num_classes: int):\n        # ... ___\n        self.net = ___\n            nn.Conv2d(3, 16, kernel_size = ___\n            # ... ___\n            nn.ReLU(inplace = ___\n            # ... ___\n            nn.Conv2d(16, 32, kernel_size = ___\n            # ... ___\n            nn.ReLU(inplace = ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -4469,7 +4539,8 @@
       "explanationVi": "Dùng `AdaptiveAvgPool2d((1, 1))` + `Flatten(1)` thay cho `Flatten` cứng giúp mạng chạy ở mọi kích thước ảnh và chỉ tốn 5,334 tham số.",
       "negativeMutants": [
         "import torch\nimport torch.nn as nn\nclass CompactCNN(nn.Module):\n    def __init__(self, num_classes):\n        super().__init__()\n        self.net = nn.Sequential(nn.Conv2d(3, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2), nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.Flatten(), nn.Linear(32*16*16, num_classes))\n    def forward(self, x):\n        return self.net(x)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-06-mcq-arch",
@@ -4527,7 +4598,8 @@
         }
       ],
       "referenceSolution": "MobileNetV3-Small (~1.5M tham số nhờ Depthwise Separable Convolution)",
-      "explanationVi": "MobileNetV3-Small nhẹ gấp ~7x ResNet-18 và ~18x ConvNeXt-Tiny, tối ưu cho độ trễ thấp."
+      "explanationVi": "MobileNetV3-Small nhẹ gấp ~7x ResNet-18 và ~18x ConvNeXt-Tiny, tối ưu cho độ trễ thấp.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-06-resblock-proj",
@@ -4583,7 +4655,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\n        if stride == 1 and in_ch == out_ch:\n            self.shortcut = nn.Identity()\n        else:\n            self.shortcut = nn.Sequential(\n                nn.Conv2d(in_ch, out_ch, kernel_size=___, stride=___, bias=False),\n                nn.BatchNorm2d(out_ch),\n            )\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return torch.relu(self.f(x) + ___)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\nclass ResBlockDown(nn.Module):\n    def __init__(self, in_ch: int, out_ch: int, stride: int = 1):\n        # ... ___\n        self.f = ___\n            nn.Conv2d(in_ch, out_ch, 3, stride = ___\n            # ... ___\n            nn.ReLU(inplace = ___\n            nn.Conv2d(out_ch, out_ch, 3, stride = ___\n            # ... ___\n        # ... ___\n        if ___:\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -4595,7 +4667,8 @@
       "explanationVi": "Dùng `1x1 Conv` có cùng `stride` ở nhánh tắt căn chỉnh cả số kênh `out_ch` và kích thước không gian trước phép cộng residual.",
       "negativeMutants": [
         "import torch\nimport torch.nn as nn\nclass ResBlockDown(nn.Module):\n    def __init__(self, in_ch, out_ch, stride=1):\n        super().__init__()\n        self.f = nn.Sequential(nn.Conv2d(in_ch, out_ch, 3, stride=stride, padding=1, bias=False), nn.BatchNorm2d(out_ch), nn.ReLU(), nn.Conv2d(out_ch, out_ch, 3, padding=1, bias=False), nn.BatchNorm2d(out_ch))\n        self.shortcut = nn.Identity()\n    def forward(self, x):\n        return torch.relu(self.f(x) + self.shortcut(x))\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-07-debug-freeze",
@@ -4652,7 +4725,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef build_frozen_resnet18(num_classes: int) -> nn.Module:\n    m = models.resnet18(weights=None)\n    for p in m.parameters():\n        p.requires_grad = ___\n    m.fc = ___\n    return m\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch.nn as nn\nimport torchvision.models as models\n\ndef build_frozen_resnet18(num_classes: int) -> nn.Module:\n    m = ___\n    for p in ___:\n        p.requires_grad = ___\n    m.fc = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -4664,7 +4737,8 @@
       "explanationVi": "Đóng băng trước khi thay `m.fc` giữ nguyên toàn bộ backbone và mở riêng đầu ra mới để train an toàn ở Stage 1.",
       "negativeMutants": [
         "import torch.nn as nn\nimport torchvision.models as models\ndef build_frozen_resnet18(num_classes):\n    m = models.resnet18(weights=None)\n    m.fc = nn.Linear(m.fc.in_features, num_classes)\n    return m\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-07-diff-lr",
@@ -4721,7 +4795,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef make_finetune_optimizer(model: nn.Module, backbone_lr: float = 1e-4, head_lr: float = 1e-3) -> torch.optim.Optimizer:\n    for p in model.layer4.parameters():\n        p.requires_grad = True\n    for p in model.fc.parameters():\n        ___\n    return torch.optim.AdamW([\n        {'params': model.layer4.parameters(), 'lr': ___},\n        {'params': model.fc.parameters(), 'lr': ___},\n    ])\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef make_finetune_optimizer(model: nn.Module, backbone_lr: float = 1e-4, head_lr: float = 1e-3) -> torch.optim.Optimizer:\n    for p in ___:\n        p.requires_grad = ___\n    for p in ___:\n        p.requires_grad = ___\n    return ___\n        # ... ___\n        # ... ___\n    # ... ___\n```"
         },
         {
           "level": 6,
@@ -4733,7 +4807,8 @@
       "explanationVi": "Cấp `backbone_lr` nhỏ hơn 10 lần cho `layer4` bảo tồn bộ trích xuất đặc trưng đã học, còn `head_lr` cao hơn giúp lớp phân loại mới hội tụ nhanh.",
       "negativeMutants": [
         "import torch\ndef make_finetune_optimizer(model, backbone_lr=1e-4, head_lr=1e-3):\n    return torch.optim.AdamW(model.parameters(), lr=head_lr)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-08-mcq-calib",
@@ -4790,7 +4865,8 @@
         }
       ],
       "referenceSolution": "Overconfident (tự tin thái quá) — có thể hiệu chuẩn bằng Temperature Scaling (`logits / T` với $T > 1$ khớp trên Validation)",
-      "explanationVi": "`mean_conf = 0.95` cao hơn nhiều `acc = 0.65` cho thấy mạng tự tin thái quá; Temperature Scaling với $T > 1$ làm mềm phân phối Softmax giúp khớp thực tế."
+      "explanationVi": "`mean_conf = 0.95` cao hơn nhiều `acc = 0.65` cho thấy mạng tự tin thái quá; Temperature Scaling với $T > 1$ làm mềm phân phối Softmax giúp khớp thực tế.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-08-cm-ece",
@@ -4846,7 +4922,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef eval_confusion_and_top1(logits: torch.Tensor, targets: torch.Tensor, num_classes: int):\n    preds = logits.___(dim=1)\n    top1 = float((preds == targets).float().mean().item())\n    cm = torch.zeros((num_classes, num_classes), dtype=torch.int64)\n    for t, p in zip(targets.tolist(), preds.tolist()):\n        cm[___, ___] += 1\n    return top1, cm\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\n\ndef eval_confusion_and_top1(logits: torch.Tensor, targets: torch.Tensor, num_classes: int):\n    preds = ___\n    top1 = ___\n    cm = ___\n    for t, p in ___:\n        cm[t, p] + = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -4858,7 +4934,8 @@
       "explanationVi": "Quy ước `cm[true, pred]` giúp hàng thể hiện nhãn thực tế (tính Recall theo hàng) và cột thể hiện dự đoán (tính Precision theo cột).",
       "negativeMutants": [
         "import torch\ndef eval_confusion_and_top1(logits, targets, num_classes):\n    preds = logits.argmax(dim=1)\n    cm = torch.zeros((num_classes, num_classes), dtype=torch.int64)\n    for t, p in zip(targets.tolist(), preds.tolist()):\n        cm[p, t] += 1\n    return float((preds == targets).float().mean().item()), cm\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-09-mcq-shortcut",
@@ -4915,7 +4992,8 @@
         }
       ],
       "referenceSolution": "Ghi nhận lỗi **Shortcut Learning**; bổ sung ảnh phản ví dụ (thuyền trên bãi cạn, xe tải gần bờ biển) hoặc crop sát đối tượng",
-      "explanationVi": "Chỉ thay đổi dữ liệu và kiểm tra lại Saliency mới xóa được bẫy học đường tắt theo nền ảnh."
+      "explanationVi": "Chỉ thay đổi dữ liệu và kiểm tra lại Saliency mới xóa được bẫy học đường tắt theo nền ảnh.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-09-saliency-fn",
@@ -4971,7 +5049,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef compute_saliency(model: nn.Module, img_1chw: torch.Tensor, target_class: int) -> torch.Tensor:\n    model.eval()\n    model.zero_grad(set_to_none=True)\n    x = img_1chw.detach().clone().requires_grad_(True)\n    logits = model(x)\n    logits[0, ___].backward()\n    return x.grad.detach().abs().max(dim=___).values\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef compute_saliency(model: nn.Module, img_1chw: torch.Tensor, target_class: int) -> torch.Tensor:\n    # ... ___\n    model.zero_grad(set_to_none = ___\n    x = ___\n    logits = ___\n    # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -4983,7 +5061,8 @@
       "explanationVi": "Dùng `detach().clone().requires_grad_(True)` bảo toàn tensor ảnh đầu vào sạch sẽ và `.detach()` trên đầu ra để không giữ đồ thị.",
       "negativeMutants": [
         "import torch\nimport torch.nn as nn\ndef compute_saliency(model, img_1chw, target_class):\n    model.eval()\n    img_1chw.requires_grad_(True)\n    model(img_1chw)[0, target_class].backward()\n    return img_1chw.grad.abs().max(dim=1).values\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-10-mcq-package",
@@ -5040,7 +5119,8 @@
         }
       ],
       "referenceSolution": "`model.state_dict()`, danh sách `class_names` theo đúng chỉ số `0..C-1`, và cấu hình tiền xử lý tất định (`img_size`, `mean`, `std`) + bật `eval()` & `inference_mode()`",
-      "explanationVi": "Đóng gói đồng bộ trọng số, từ điển lớp và pipeline tiền xử lý tất định giúp dự đoán tái lập 100% ở mọi nơi."
+      "explanationVi": "Đóng gói đồng bộ trọng số, từ điển lớp và pipeline tiền xử lý tất định giúp dự đoán tái lập 100% ở mọi nơi.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p06-10-predict-fn",
@@ -5097,7 +5177,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "```python\ndef predict_image(model: nn.Module, eval_tf, img_3hw: torch.Tensor, class_names: list[str]) -> tuple[str, float]:\n    model.eval()\n    x = eval_tf(img_3hw).unsqueeze(___)\n    with torch.inference_mode():\n        probs = torch.softmax(___, dim=1)[0]\n    idx = int(probs.argmax().item())\n    return class_names[idx], float(___)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef predict_image(model: nn.Module, eval_tf, img_3hw: torch.Tensor, class_names: list[str]) -> tuple[str, float]:\n    # ... ___\n    x = ___\n    # ... ___\n        probs = ___\n    idx = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -5109,7 +5189,8 @@
       "explanationVi": "Kết hợp `model.eval()`, `eval_tf`, `.unsqueeze(0)` và `torch.inference_mode()` giúp suy luận ảnh đơn an toàn và tất định.",
       "negativeMutants": [
         "import torch\ndef predict_image(model, eval_tf, img_3hw, class_names):\n    x = eval_tf(img_3hw).unsqueeze(0)\n    probs = torch.softmax(model(x), dim=1)[0]\n    idx = int(probs.argmax().item())\n    return class_names[idx], float(probs[idx].item())\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     }
   ]
 }

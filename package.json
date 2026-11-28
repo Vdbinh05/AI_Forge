@@ -17,6 +17,8 @@
     "validate:content": "node scripts/validate-content/validate.mjs",
     "verify:sources": "node scripts/verify-sources/verify-sources.mjs",
     "verify:examples": "python scripts/check-examples/verify.py",
+    "verify:exercise": "node scripts/verify-exercise/verify.mjs",
+    "verify:projects": "node scripts/verify-projects/verify.mjs",
     "verify:all": "node scripts/verify-all.mjs"
   },
   "dependencies": {

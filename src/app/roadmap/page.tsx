@@ -21,26 +21,36 @@ const KIND_LABEL_VI: Record<string, string> = {
 export default function RoadmapPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [progress, setProgress] = useState<LessonProgress[]>([]);
+  const [extraDone, setExtraDone] = useState<string[]>([]);
 
   useEffect(() => {
     let active = true;
-    void Promise.all([ensureInitializedStorage(), db.lessonProgress.toArray()]).then(
-      ([{ profile: p }, lp]) => {
-        if (!active) return;
-        setProfile(p);
-        setProgress(lp);
-      },
-    );
+    void Promise.all([
+      ensureInitializedStorage(),
+      db.lessonProgress.toArray(),
+      db.assessmentResults.toArray(),
+      db.completedProjects.toArray(),
+    ]).then(([{ profile: p }, lp, assessRes, projRes]) => {
+      if (!active) return;
+      setProfile(p);
+      setProgress(lp);
+      setExtraDone([
+        ...(p.diagnosticResult ? ['assess-diag-00'] : []),
+        ...assessRes.filter((r) => r.passed).map((r) => r.assessmentId),
+        ...projRes.map((pr) => pr.id),
+      ]);
+    });
     return () => {
       active = false;
     };
   }, []);
 
-  const completedSet = new Set(
-    progress
+  const completedSet = new Set([
+    ...progress
       .filter((p) => p.masteryState === 'MASTERED' || p.masteryState === 'PRACTICED')
       .map((p) => p.lessonId),
-  );
+    ...extraDone,
+  ]);
 
   const adaptive = buildAdaptiveSchedule({
     diagnostic: profile?.diagnosticResult ?? null,
@@ -55,8 +65,8 @@ export default function RoadmapPage() {
           Lộ trình học thích ứng ({adaptive.coreWeeksCount} tuần cốt lõi + Phần mở rộng)
         </h1>
         <p className="text-sm mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
-          12 tuần đầu cốt lõi (4.760 phút &lt;= 5.040 phút trần) bao phủ Phase 0–6, Mini-Project
-          1–5, Portfolio Project 1 (Image Classifier, 240 phút), Track A DSA 01–06, Track B Tiếng
+          12 tuần đầu cốt lõi (4.720 phút &lt;= 5.040 phút trần) bao phủ Phase 0–6, Mini-Project
+          1–5, Portfolio Project 1 (Image Classifier — chia mượt giữa Tuần 12 và Tuần 13), Track A DSA 01–06, Track B Tiếng
           Anh 01–12 và bộ đệm ôn tập hằng tuần (&gt;= 30 phút/tuần). Nếu chẩn đoán Phase 0 kích hoạt{' '}
           <strong>Luyện tập tăng cường</strong> ở nhiều lĩnh vực, lộ trình tự giãn mượt sang ~13–14
           tuần mà vẫn giữ trần tối đa &lt;= 420 phút/tuần. Các tuần 13–22 dành cho Phần mở rộng

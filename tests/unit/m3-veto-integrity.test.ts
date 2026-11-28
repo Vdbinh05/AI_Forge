@@ -89,26 +89,60 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
     expect(maxShare(readingCounts)).toBeLessThanOrEqual(0.35);
   });
 
-  it('enforces 6 unique hints per exercise with zero L1-L5 choice-index spoilers and keeps 0 HUMAN_REVIEWED', () => {
+  it('enforces 6 unique hints per exercise with zero L1-L5 spoilers/code leaks and honest translationStatus across all banks', () => {
     const spoilerRe = /(chọn|đáp án|phương án|lựa chọn)\s*(đầu tiên|thứ\s*\d+|\d+)/i;
+    const codingModalities = new Set(['FILL_BLANK', 'DEBUG_REPAIR', 'COLD_START']);
+    const validStatuses = new Set(['AI_TECHNICALLY_REVIEWED', 'VIETNAMESE_AUTHORED', 'MACHINE_TRANSLATED']);
     const exFiles = fs.readdirSync(path.join(ROOT, 'content/exercises')).filter((f) => f.endsWith('.json'));
     let totalExercises = 0;
     for (const f of exFiles) {
       const data = readJson<{
-        exercises: Array<{ id: string; hints: Array<{ level: number; contentVi: string }> }>;
+        exercises: Array<{
+          id: string;
+          modality: string;
+          referenceSolution: string;
+          translationStatus?: string;
+          hints: Array<{ level: number; contentVi: string }>;
+        }>;
       }>(path.join('content/exercises', f));
       for (const ex of data.exercises) {
         totalExercises += 1;
+        expect(validStatuses.has(ex.translationStatus ?? ''), `${ex.id} missing honest translationStatus`).toBe(true);
         const uniqueTexts = new Set(ex.hints.map((h) => h.contentVi.trim()));
         expect(uniqueTexts.size, `${ex.id} must have 6 distinct hints`).toBe(6);
+        const refTrim = (ex.referenceSolution ?? '').trim();
         for (const h of ex.hints) {
           if (h.level <= 5) {
             expect(h.contentVi, `${ex.id} L${h.level} leaks choice index`).not.toMatch(spoilerRe);
+            if (codingModalities.has(ex.modality) && refTrim.length > 20) {
+              expect(h.contentVi, `${ex.id} L${h.level} leaks full referenceSolution`).not.toContain(refTrim);
+            }
           }
         }
       }
     }
     expect(totalExercises).toBe(258);
+
+    const glossaryFiles = fs.readdirSync(path.join(ROOT, 'content/glossary')).filter((f) => f.endsWith('.json'));
+    let glossaryCount = 0;
+    for (const gf of glossaryFiles) {
+      const gData = readJson<{ entries: Array<{ id: string; translationStatus?: string }> }>(
+        path.join('content/glossary', gf),
+      );
+      for (const term of gData.entries) {
+        glossaryCount += 1;
+        expect(validStatuses.has(term.translationStatus ?? ''), `${term.id} missing translationStatus`).toBe(true);
+      }
+    }
+    expect(glossaryCount).toBe(153);
+
+    const readings = readJson<{
+      readings: Array<{ id: string; translationStatus?: string }>;
+    }>('content/english/readings.json');
+    expect(readings.readings).toHaveLength(14);
+    for (const r of readings.readings) {
+      expect(validStatuses.has(r.translationStatus ?? ''), `${r.id} missing translationStatus`).toBe(true);
+    }
 
     const allContentJson = listFilesRecursive(path.join(ROOT, 'content'), '.json');
     for (const jf of allContentJson) {
@@ -117,7 +151,7 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
     }
   });
 
-  it('verifies HIDDEN anti-hardcode test on ex-p01-02-stdin-summary, 118+ negativeMutants, CODE_DEBUG solutions, and ASCII KaTeX \\text{}', () => {
+  it('verifies HIDDEN anti-hardcode test, 164/164 coding negativeMutants, CODE_DEBUG solutions, and ASCII KaTeX \\text{}', () => {
     const p01Vert = readJson<{
       exercises: Array<{
         id: string;
@@ -129,17 +163,27 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
     expect(stdinEx).toBeDefined();
     expect((stdinEx?.testCases ?? []).some((tc) => tc.visibility === 'HIDDEN')).toBe(true);
 
+    const codingModalities = new Set(['FILL_BLANK', 'DEBUG_REPAIR', 'COLD_START']);
+    let totalCoding = 0;
     let totalMutants = 0;
     const exFiles = fs.readdirSync(path.join(ROOT, 'content/exercises')).filter((f) => f.endsWith('.json'));
     for (const f of exFiles) {
-      const data = readJson<{ exercises: Array<{ negativeMutants?: string[] }> }>(
-        path.join('content/exercises', f),
-      );
+      const data = readJson<{
+        exercises: Array<{ id: string; modality: string; negativeMutants?: string[] }>;
+      }>(path.join('content/exercises', f));
       for (const ex of data.exercises) {
+        if (codingModalities.has(ex.modality)) {
+          totalCoding += 1;
+          expect(
+            ex.negativeMutants?.length ?? 0,
+            `Coding exercise ${ex.id} must have >= 1 negativeMutant`,
+          ).toBeGreaterThanOrEqual(1);
+        }
         totalMutants += ex.negativeMutants?.length ?? 0;
       }
     }
-    expect(totalMutants).toBeGreaterThanOrEqual(115);
+    expect(totalCoding).toBe(164);
+    expect(totalMutants).toBeGreaterThanOrEqual(170);
 
     const assessFiles = fs.readdirSync(path.join(ROOT, 'content/assessments')).filter((f) => f.endsWith('.json'));
     let codeDebugCount = 0;

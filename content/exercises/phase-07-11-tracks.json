@@ -56,7 +56,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cần điền:\n```python\nif norm < ___:\n    return [0.0 for _ in vec]\nreturn [___ / ___ for x in vec]\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport math\n\ndef safe_l2_normalize(vec: list[float]) -> list[float]:\n    norm = ___\n    if ___:\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -72,7 +72,8 @@
       "negativeMutants": [
         "import math\ndef safe_l2_normalize(vec):\n    norm = math.sqrt(sum(x * x for x in vec))\n    return [x / norm for x in vec]\n",
         "import math\ndef safe_l2_normalize(vec):\n    return [0.0 for _ in vec]\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-01-coldstart-equiv",
@@ -138,7 +139,8 @@
       ],
       "negativeMutants": [
         "def rank_by_cosine_and_l2(q, docs):\n    l2_idx = min(range(len(docs)), key=lambda i: sum((a - b) ** 2 for a, b in zip(q, docs[i])))\n    return (l2_idx, l2_idx, l2_idx)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-02-mcq-eval-mode",
@@ -194,7 +196,8 @@
       "skillIds": [
         "skill-cv-retrieval-faiss"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-02-debug-extractor",
@@ -247,7 +250,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cần hoàn thiện:\n```python\ndef extract_unit_features(model, x):\n    model.___()\n    with torch.___():\n        feats = model(x).float()\n        return F.normalize(feats, p=2, dim=-1).___()\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ndef extract_unit_features(model: nn.Module, x: torch.Tensor) -> torch.Tensor:\n    # ... ___\n    # ... ___\n        feats = ___\n        return ___\n```"
         },
         {
           "level": 6,
@@ -263,7 +266,8 @@
       "negativeMutants": [
         "import torch\nimport torch.nn.functional as F\ndef extract_unit_features(model, x):\n    with torch.no_grad():\n        return F.normalize(model(x).float(), p=2, dim=-1).cpu()\n",
         "import torch\ndef extract_unit_features(model, x):\n    model.eval()\n    with torch.no_grad():\n        return model(x).float().cpu()\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-03-predict-argpart",
@@ -321,7 +325,8 @@
       "skillIds": [
         "skill-cv-retrieval-faiss"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-03-coldstart-exact-knn",
@@ -374,7 +379,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef exact_knn_topk(q, bank, k):\n    if k <= 0 or len(bank) == 0:\n        return []\n    # Chuẩn hóa L2 cho q và bank rồi tính tích vô hướng\n    # Cắt top-k an toàn và sắp giảm dần\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef exact_knn_topk(q: np.ndarray, bank: np.ndarray, k: int) -> list[int]:\n    if ___:\n        return ___\n    q_u = ___\n    b_u = ___\n    scores = ___\n    k = ___\n    top = ___\n    top = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -389,7 +394,8 @@
       ],
       "negativeMutants": [
         "import numpy as np\ndef exact_knn_topk(q, bank, k):\n    b_u = bank / np.maximum(np.linalg.norm(bank, axis=1, keepdims=True), 1e-12)\n    q_u = q / max(float(np.linalg.norm(q)), 1e-12)\n    scores = b_u @ q_u\n    return [int(i) for i in np.argpartition(-scores, k - 1)[:k]]\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-04-mcq-ann-tradeoff",
@@ -445,7 +451,8 @@
       "skillIds": [
         "skill-cv-retrieval-faiss"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-04-coldstart-ivf-probe",
@@ -498,7 +505,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef gather_ivf_candidates(q, centroids, inv_lists, nprobe):\n    if nprobe <= 0 or len(centroids) == 0:\n        return []\n    # Tính điểm giữa centroids và q, lấy top nprobe cụm\n    # Gom các ID từ inv_lists rồi trả về danh sách đã sắp xếp\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef gather_ivf_candidates(q: np.ndarray, centroids: np.ndarray, inv_lists: dict[int, list[int]], nprobe: int) -> list[int]:\n    if ___:\n        return ___\n    scores = ___\n    top_c = ___\n    out: list[int] = ___\n    for cid in ___:\n        # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -513,7 +520,8 @@
       ],
       "negativeMutants": [
         "import numpy as np\ndef gather_ivf_candidates(q, centroids, inv_lists, nprobe):\n    scores = centroids @ q\n    top_c = np.argsort(scores)[:min(nprobe, len(centroids))]\n    out = []\n    for cid in top_c:\n        out.extend(inv_lists.get(int(cid), []))\n    return sorted(out)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-05-mcq-windows-faiss",
@@ -569,7 +577,8 @@
       "skillIds": [
         "skill-cv-retrieval-faiss"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-05-debug-faiss-contract",
@@ -622,7 +631,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cần sửa:\n```python\ndef prepare_faiss_vectors(x):\n    arr = np.ascontiguousarray(x, dtype=___)\n    norms = np.maximum(np.linalg.norm(arr, axis=1, keepdims=True), np.float32(1e-12))\n    return (arr / norms).astype(___, copy=False)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef prepare_faiss_vectors(x: np.ndarray) -> np.ndarray:\n    arr = ___\n    norms = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -637,7 +646,8 @@
       ],
       "negativeMutants": [
         "import numpy as np\ndef prepare_faiss_vectors(x):\n    return np.ascontiguousarray(x, dtype=np.float32)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-06-mcq-milvus-arch",
@@ -693,7 +703,8 @@
       "skillIds": [
         "skill-cv-clip-milvus"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-06-coldstart-filter-search",
@@ -744,7 +755,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef filtered_cosine_search(records, q, min_year, allowed_cats, k):\n    if k <= 0:\n        return []\n    # Lọc bản ghi đạt min_year và allowed_cats\n    # Tính dot product với q, sắp xếp (-score, id) và lấy top k ID\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef filtered_cosine_search(records: list[dict], q: list[float], min_year: int, allowed_cats: set[str], k: int) -> list[int]:\n    if ___:\n        return ___\n    scored = ___\n    for r in ___:\n        if ___:\n            sc = ___\n            # ... ___\n    scored.sort(key = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -756,6 +767,10 @@
       "explanationVi": "Khớp ngữ nghĩa (Vector) kết hợp ràng buộc thuộc tính (Scalar Filter) là ưu thế chính của Vector DB như Milvus.",
       "skillIds": [
         "skill-cv-clip-milvus"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def filtered_cosine_search(records, q, min_year, allowed_cats, k):\n    return [r['id'] for r in records[:k]]\n"
       ]
     },
     {
@@ -812,7 +827,8 @@
       "skillIds": [
         "skill-cv-clip-milvus"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-07-fill-crossmodal",
@@ -880,7 +896,8 @@
       ],
       "negativeMutants": [
         "import torch\nimport torch.nn.functional as F\ndef cross_modal_topk(text_emb, image_bank, k):\n    sims = (text_emb @ image_bank.T).squeeze(0)\n    _, idx = torch.topk(sims, k=min(k, image_bank.size(0)))\n    return idx.tolist()\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-08-predict-map",
@@ -936,7 +953,8 @@
       "skillIds": [
         "skill-cv-clip-milvus"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p07-08-coldstart-eval",
@@ -1002,7 +1020,8 @@
       ],
       "negativeMutants": [
         "def eval_image_to_image(query_ids, pred_lists, gt_sets, k):\n    hits, aps = [], []\n    for qid, preds, gt in zip(query_ids, pred_lists, gt_sets):\n        clean = preds[:k]\n        hits.append(1.0 if any(p in gt for p in clean) else 0.0)\n        rel, ap_sum = 0, 0.0\n        for rank, p in enumerate(clean, start=1):\n            if p in gt:\n                rel += 1\n                ap_sum += rel / rank\n        aps.append(ap_sum / max(min(len(gt), k), 1))\n    return round(sum(hits) / len(hits), 4), round(sum(aps) / len(aps), 4)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-01-predict-maskpool",
@@ -1058,7 +1077,8 @@
       "skillIds": [
         "skill-rag-engineering"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-01-debug-pooling",
@@ -1111,7 +1131,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cần sửa:\n```python\ndef mean_pool_l2(hidden, mask):\n    m = mask[..., None].astype(np.float32)\n    pooled = np.sum(___, axis=1) / np.maximum(___, 1e-9)\n    norms = np.maximum(np.linalg.norm(pooled, axis=1, keepdims=True), 1e-12)\n    return (pooled / norms).astype(np.float32)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef mean_pool_l2(hidden: np.ndarray, mask: np.ndarray) -> np.ndarray:\n    m = ___\n    pooled = ___\n    norms = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1126,7 +1146,8 @@
       ],
       "negativeMutants": [
         "import numpy as np\ndef mean_pool_l2(hidden, mask):\n    pooled = np.mean(hidden, axis=1)\n    norms = np.maximum(np.linalg.norm(pooled, axis=1, keepdims=True), 1e-12)\n    return (pooled / norms).astype(np.float32)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-02-debug-chunk-loop",
@@ -1177,7 +1198,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung kiểm soát vòng lặp:\n```python\nif size <= 0 or overlap < 0 or overlap >= size:\n    raise ValueError(...)\nwhile i < len(words):\n    ...\n    if i + size >= len(words): ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef chunk_words(words: list[str], size: int, overlap: int) -> list[list[str]]:\n    if ___:\n        raise ___\n    if ___:\n        return ___\n    res, i, step = ___\n    while ___:\n        # ... ___\n        if ___:\n            # ... ___\n        i + = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1192,7 +1213,8 @@
       ],
       "negativeMutants": [
         "def chunk_words(words, size, overlap):\n    if overlap >= size: raise ValueError('bad')\n    res, i = [], 0\n    while i < len(words):\n        res.append(words[i : i + size])\n        i += size - overlap\n    return res\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-02-coldstart-heading-chunker",
@@ -1255,6 +1277,10 @@
       "explanationVi": "Tách chunk theo ranh giới tiêu đề giúp mỗi chunk giữ nguyên ngữ cảnh mục và không cắt đứt giữa câu.",
       "skillIds": [
         "skill-rag-engineering"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def split_markdown_sections(doc_id, md_text):\n    return [{'chunk_id': f'{doc_id}#s{i}', 'section': ln[3:].strip(), 'body': ''} for i, ln in enumerate(md_text.splitlines()) if ln.startswith('## ')]\n"
       ]
     },
     {
@@ -1311,7 +1337,8 @@
       "skillIds": [
         "skill-rag-engineering"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-03-coldstart-rrf",
@@ -1362,7 +1389,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef rrf_fuse(lists, k=60, top_n=5):\n    scores = {}\n    for ranking in lists:\n        seen = set()\n        # Duyệt rank từ 1: bỏ qua nếu đã trong seen, ngược lại cộng 1.0 / (k + rank)\n    # Sắp xếp (-score, doc_id) và lấy top_n ID\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef rrf_fuse(lists: list[list[str]], k: int = 60, top_n: int = 5) -> list[str]:\n    scores: dict[str, float] = ___\n    for ranking in ___:\n        seen: set[str] = ___\n        for rank, doc_id in ___:\n            if ___:\n                # ... ___\n            # ... ___\n            scores[doc_id] = ___\n    ordered = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1377,7 +1404,8 @@
       ],
       "negativeMutants": [
         "def rrf_fuse(lists, k=60, top_n=5):\n    scores = {}\n    for ranking in lists:\n        for rank, doc_id in enumerate(ranking, start=1):\n            scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)\n    ordered = sorted(scores.items(), key=lambda x: (-x[1], x[0]))\n    return [doc_id for doc_id, _ in ordered[:top_n]]\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-04-mcq-hallucination",
@@ -1433,7 +1461,8 @@
       "skillIds": [
         "skill-rag-engineering"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-04-coldstart-citation-guard",
@@ -1505,7 +1534,8 @@
       ],
       "negativeMutants": [
         "import re\ndef citation_guard(answer, retrieved, min_score=0.5):\n    valid = {c['chunk_id'] for c in retrieved}\n    cited = re.findall(r'\\[([^\\[\\]]+)\\]', answer)\n    if not cited or any(cid not in valid for cid in cited):\n        return False, 'MISSING_OR_INVALID_CITATION'\n    return True, 'OK'\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-05-mcq-rag-matrix",
@@ -1561,7 +1591,8 @@
       "skillIds": [
         "skill-rag-engineering"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-05-coldstart-mrr-faith",
@@ -1612,7 +1643,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef score_rag_metrics(items):\n    if not items:\n        return 0.0, 0.0\n    # Với mỗi mục: tính MRR (1/(idx+1) nếu có gold_id) và tỷ lệ supported_claims\n    # Trả về trung bình cộng hai danh sách làm tròn 4 chữ số\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef score_rag_metrics(items: list[dict]) -> tuple[float, float]:\n    if ___:\n        return ___\n    mrrs, faiths = ___\n    for it in ___:\n        preds = ___\n        g = ___\n        # ... ___\n        sc = ___\n        # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1627,7 +1658,8 @@
       ],
       "negativeMutants": [
         "def score_rag_metrics(items):\n    mrrs, faiths = [], []\n    for it in items:\n        preds, g = it['retrieved_ids'], it['gold_id']\n        mrrs.append(1.0 / max(preds.index(g), 1) if g in preds else 0.0)\n        sc = it['supported_claims']\n        faiths.append(sum(sc) / len(sc) if sc else 0.0)\n    return round(sum(mrrs) / len(items), 4), round(sum(faiths) / len(items), 4)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-06-mcq-fastapi-async",
@@ -1683,7 +1715,8 @@
       "skillIds": [
         "skill-fastapi-docker"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-06-debug-api-contract",
@@ -1752,6 +1785,10 @@
       "explanationVi": "Kiểm tra đầu vào chặt chẽ (422) và readiness gate (503) bảo vệ pipeline AI phía sau.",
       "skillIds": [
         "skill-fastapi-docker"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def dispatch_ask(payload, state):\n    k = payload.get('top_k', 5)\n    if not isinstance(k, int):\n        return 422, 'INVALID_TOP_K'\n    return 200, 'OK'\n"
       ]
     },
     {
@@ -1808,7 +1845,8 @@
       "skillIds": [
         "skill-fastapi-docker"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-07-fill-logger",
@@ -1859,7 +1897,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung điền trống:\n```python\n    payload = {\n        'request_id': req_id,\n        'latency_ms': ___,\n        'status': status,\n        'top_score': ___,\n    }\n    return json.dumps(___, ensure_ascii=False)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport json\n\ndef build_access_log(req_id: str, latency_ms: float, status: str, top_score: float) -> str:\n    payload = ___\n        # ... ___\n        # ... ___\n        # ... ___\n        # ... ___\n    # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1871,6 +1909,10 @@
       "explanationVi": "Structured JSON log giúp hệ thống thu thập log phân tích độ trễ và tỉ lệ từ chối tự động.",
       "skillIds": [
         "skill-fastapi-docker"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "import json\ndef build_access_log(req_id, latency_ms, status, top_score):\n    return json.dumps({'request_id': req_id, 'latency_ms': latency_ms, 'status': status, 'top_score': top_score})\n"
       ]
     },
     {
@@ -1927,7 +1969,8 @@
       "skillIds": [
         "skill-fastapi-docker"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p08-08-coldstart-pii-guard",
@@ -1990,6 +2033,10 @@
       "explanationVi": "Kết hợp rate limiting và che PII trước khi lưu log hoặc chuyển tiếp xuống pipeline RAG.",
       "skillIds": [
         "skill-fastapi-docker"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def sanitize_and_check_limit(text, client_id, counts, limit):\n    if counts.get(client_id, 0) > limit:\n        return False, ''\n    return True, text\n"
       ]
     },
     {
@@ -2028,12 +2075,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Với $d_k = 100$, mẫu số tỷ lệ $\\sqrt{d_k}$ bằng $10$, nên bình phương hằng số chia là $100$."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán phương sai của QK^T trước và sau khi chia sqrt(d_k)\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Chia phương sai tổng ban đầu cho bình phương của $\\sqrt{100}$ để tìm phương sai sau chuẩn hóa, rồi đối chiếu cặp hai con số tương ứng."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -2046,7 +2093,8 @@
       "skillIds": [
         "skill-transformers-vlm"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p09-01-coldstart-sdpa",
@@ -2115,7 +2163,8 @@
       "negativeMutants": [
         "import numpy as np\ndef sdpa_numpy(Q, K, V):\n    logits = Q @ K.T\n    shifted = logits - np.max(logits, axis=-1, keepdims=True)\n    exps = np.exp(shifted)\n    return (exps / np.sum(exps, axis=-1, keepdims=True)) @ V\n",
         "import numpy as np\ndef sdpa_numpy(Q, K, V):\n    logits = (Q @ K.T) / np.sqrt(Q.shape[-1])\n    exps = np.exp(logits)\n    return (exps / np.sum(exps, axis=-1, keepdims=True)) @ V\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p09-02-debug-causal-mask",
@@ -2168,7 +2217,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cần sửa:\n```python\ndef causal_weights(logits):\n    T = logits.shape[0]\n    future = np.triu(np.ones((T, T), dtype=bool), k=___)\n    masked = np.where(future, -1e9, logits)\n    # Tính softmax theo hàng trên masked\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef causal_weights(logits: np.ndarray) -> np.ndarray:\n    T = ___\n    future = ___\n    masked = ___\n    shifted = ___\n    exps = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2183,7 +2232,8 @@
       ],
       "negativeMutants": [
         "import numpy as np\ndef causal_weights(logits):\n    T = logits.shape[0]\n    future = np.triu(np.ones((T, T), dtype=bool), k=0)\n    masked = np.where(future, -1e9, logits)\n    shifted = masked - np.max(masked, axis=-1, keepdims=True)\n    exps = np.exp(shifted)\n    return exps / np.sum(exps, axis=-1, keepdims=True)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p09-02-coldstart-future-test",
@@ -2248,6 +2298,10 @@
       "explanationVi": "Bài kiểm thử bất biến nhiễu token cuối là công cụ kiểm chứng độc lập cực mạnh chống rò rỉ tương lai.",
       "skillIds": [
         "skill-transformers-vlm"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def verify_causality(attn_fn, T=4, D=6):\n    return True\n"
       ]
     },
     {
@@ -2301,7 +2355,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung sửa lỗi:\n```python\ndef split_heads(x, num_heads):\n    B, T, D = x.shape\n    assert D % num_heads == 0\n    d_k = D // num_heads\n    return x.view(___).transpose(___)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\n\ndef split_heads(x: torch.Tensor, num_heads: int) -> torch.Tensor:\n    B, T, D = ___\n    # ... ___\n    d_k = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2316,7 +2370,8 @@
       ],
       "negativeMutants": [
         "import torch\ndef split_heads(x, num_heads):\n    B, T, D = x.shape\n    return x.view(B, num_heads, T, D // num_heads)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p09-03-mcq-mha-params",
@@ -2372,7 +2427,8 @@
       "skillIds": [
         "skill-transformers-vlm"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p09-04-predict-vit-tokens",
@@ -2410,12 +2466,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Khi chiều dài chuỗi token $T$ tăng xấp xỉ $4$ lần, kích thước ma trận tự chú ý $T \\times T$ tăng theo bình phương hệ số phóng đại đó."
+          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán kích thước chuỗi ViT khi tăng độ phân giải ảnh gấp đôi\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Đếm tổng số token lẻ ở phần cộng `[CLS]` và bình phương hệ số 4 lần để xác định độ tăng của ma trận attention."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -2428,7 +2484,8 @@
       "skillIds": [
         "skill-transformers-vlm"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p09-04-fill-patch-embed",
@@ -2481,7 +2538,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung điền trống:\n```python\nself.proj = nn.Conv2d(3, dim, kernel_size=___, stride=___)\n...\nreturn torch.cat([cls, patches], dim=___) + self.pos_embed\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\nclass ViTPatchEmbed(nn.Module):\n    def __init__(self, img_size: int = 32, patch_size: int = 8, dim: int = 16):\n        # ... ___\n        n_patches = ___\n        self.proj = ___\n        self.cls_token = ___\n        self.pos_embed = ___\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        B = ___\n        patches = ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -2493,6 +2550,10 @@
       "explanationVi": "`Conv2d(3, dim, patch_size, patch_size)` tính song song toàn bộ mảnh ảnh không chồng lấn chỉ trong một lớp.",
       "skillIds": [
         "skill-transformers-vlm"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "import torch, torch.nn as nn\nclass ViTPatchEmbed(nn.Module):\n    def __init__(self, img_size=32, patch_size=8, dim=16):\n        super().__init__()\n        self.proj = nn.Conv2d(3, dim, kernel_size=patch_size, stride=patch_size)\n    def forward(self, x):\n        return self.proj(x).flatten(2).transpose(1, 2)\n"
       ]
     },
     {
@@ -2549,7 +2610,8 @@
       "skillIds": [
         "skill-transformers-vlm"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p09-05-debug-clip-loss",
@@ -2618,7 +2680,8 @@
       "negativeMutants": [
         "import torch\nimport torch.nn.functional as F\ndef clip_loss(img_emb, txt_emb, scale):\n    s = min(float(scale), 100.0)\n    logits = s * (img_emb @ txt_emb.T)\n    labels = torch.arange(logits.size(0), device=logits.device)\n    return 0.5 * (F.cross_entropy(logits, labels) + F.cross_entropy(logits.T, labels))\n",
         "import torch\nimport torch.nn.functional as F\ndef clip_loss(img_emb, txt_emb, scale):\n    u = F.normalize(img_emb, p=2, dim=-1)\n    v = F.normalize(txt_emb, p=2, dim=-1)\n    logits = min(float(scale), 100.0) * (u @ v.T)\n    labels = torch.arange(logits.size(0), device=logits.device)\n    return F.cross_entropy(logits, labels)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p09-06-predict-vlm-tokens",
@@ -2656,7 +2719,7 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Cộng thêm `45` token câu hỏi văn bản vào tổng số visual tokens của hai bức ảnh vừa tính được."
+          "contentVi": "Thuật toán suy luận cho bài \"Tính tổng chiều dài chuỗi đầu vào VLM kiểu LLaVA\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
@@ -2674,7 +2737,8 @@
       "skillIds": [
         "skill-transformers-vlm"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p09-06-coldstart-cross-attn",
@@ -2739,6 +2803,10 @@
       "explanationVi": "Visual Resampler nén hàng trăm patch ảnh thành số lượng query token cố định, giúp giảm mạnh KV-Cache của VLM trên 8GB VRAM.",
       "skillIds": [
         "skill-transformers-vlm"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "import torch, torch.nn as nn\nclass VisualResampler(nn.Module):\n    def __init__(self, dim=32, num_queries=8, num_heads=4):\n        super().__init__()\n        self.queries = nn.Parameter(torch.zeros(1, num_queries, dim))\n    def forward(self, vis_tokens):\n        return vis_tokens\n"
       ]
     },
     {
@@ -2795,7 +2863,8 @@
       "skillIds": [
         "skill-transformers-vlm"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p09-07-debug-lora-freeze",
@@ -2848,7 +2917,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung sửa hai dòng trong hàm khởi tạo:\n```python\nself.base = nn.Linear(in_f, out_f, bias=False)\nself.base.weight.___(False)\nself.A = nn.Parameter(torch.randn(r, in_f) * 0.02)\nself.B = nn.Parameter(torch.___(out_f, r))\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\nclass FixedLoRA(nn.Module):\n    def __init__(self, in_f: int, out_f: int, r: int = 4, alpha: int = 8):\n        # ... ___\n        self.base = ___\n        # ... ___\n        self.A = ___\n        self.B = ___\n        self.scale = ___\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return ___\n```"
         },
         {
           "level": 6,
@@ -2864,7 +2933,8 @@
       "negativeMutants": [
         "import torch\nimport torch.nn as nn\nclass FixedLoRA(nn.Module):\n    def __init__(self, in_f, out_f, r=4, alpha=8):\n        super().__init__()\n        self.base = nn.Linear(in_f, out_f, bias=False)\n        self.A = nn.Parameter(torch.randn(r, in_f) * 0.02)\n        self.B = nn.Parameter(torch.zeros(out_f, r))\n        self.scale = alpha / r\n    def forward(self, x):\n        return self.base(x) + ((x @ self.A.T) @ self.B.T) * self.scale\n",
         "import torch\nimport torch.nn as nn\nclass FixedLoRA(nn.Module):\n    def __init__(self, in_f, out_f, r=4, alpha=8):\n        super().__init__()\n        self.base = nn.Linear(in_f, out_f, bias=False)\n        self.base.weight.requires_grad_(False)\n        self.A = nn.Parameter(torch.randn(r, in_f) * 0.02)\n        self.B = nn.Parameter(torch.randn(out_f, r) * 0.02)\n        self.scale = alpha / r\n    def forward(self, x):\n        return self.base(x) + ((x @ self.A.T) @ self.B.T) * self.scale\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p09-08-predict-kv-cache",
@@ -2907,7 +2977,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Đổi từ bytes sang **MiB** bằng cách chia cho `1024^2 = 2^20` để ra giá trị cuối cùng."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -2920,7 +2990,8 @@
       "skillIds": [
         "skill-transformers-vlm"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p09-08-coldstart-quantize",
@@ -2973,7 +3044,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef quantize_dequantize_int8(w):\n    # 1. Tính max_abs theo từng hàng (clamp >= 1e-8) và scale = max_abs / 127.0\n    # 2. Lượng tử hóa sang int8 trong [-127, 127]\n    # 3. Giải lượng tử về float32 và trả về bộ 3 (q, scale, recon)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\n\ndef quantize_dequantize_int8(w: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:\n    max_abs = ___\n    scale = ___\n    q = ___\n    recon = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2988,7 +3059,8 @@
       ],
       "negativeMutants": [
         "import torch\ndef quantize_dequantize_int8(w):\n    max_abs = w.abs().amax(dim=-1, keepdim=True).clamp(min=1e-8)\n    scale = max_abs / 127.0\n    q = torch.clamp(torch.round(w / scale), -127, 127)\n    return q, scale, q.float() * scale\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p10-01-debug-iou-neg",
@@ -3054,7 +3126,8 @@
       ],
       "negativeMutants": [
         "def box_iou(a, b):\n    w = min(a[2], b[2]) - max(a[0], b[0])\n    h = min(a[3], b[3]) - max(a[1], b[1])\n    inter = max(0.0, w * h)\n    area_a = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])\n    area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])\n    return inter / max(area_a + area_b - inter, 1e-12)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p10-01-coldstart-nms",
@@ -3120,7 +3193,8 @@
       ],
       "negativeMutants": [
         "def _iou(a, b):\n    w = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))\n    h = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))\n    return (w * h) / max((a[2]-a[0])*(a[3]-a[1]) + (b[2]-b[0])*(b[3]-b[1]) - w*h, 1e-12)\ndef class_aware_nms(detections, iou_thresh=0.5):\n    ordered = sorted(detections, key=lambda d: -d['score'])\n    kept = []\n    while ordered:\n        cur = ordered.pop(0)\n        kept.append(cur)\n        ordered = [d for d in ordered if _iou(cur['box'], d['box']) <= iou_thresh]\n    return [d['id'] for d in kept]\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p10-02-mcq-seg-types",
@@ -3176,7 +3250,8 @@
       "skillIds": [
         "skill-cv-seg-tao"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p10-02-coldstart-panoptic-merge",
@@ -3239,6 +3314,10 @@
       "explanationVi": "Thuật toán hậu xử lý hợp nhất Panoptic chuẩn đảm bảo mỗi pixel chỉ có duy nhất 1 cặp `(class, instance_id)`.",
       "skillIds": [
         "skill-cv-seg-tao"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def compose_panoptic(stuff_map, instances, overlap_thresh=0.5):\n    return stuff_map, [[0] * len(stuff_map[0]) for _ in stuff_map]\n"
       ]
     },
     {
@@ -3295,7 +3374,8 @@
       "skillIds": [
         "skill-cv-seg-tao"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p10-03-coldstart-boundary",
@@ -3348,7 +3428,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef _bound(m):\n    p = np.pad(m, 1, mode='constant', constant_values=False)\n    # interior: pixel dương mà cả 4 hàng xóm dịch 1 bước trên p đều True\n    # boundary = m & (~interior)\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef _iou_dice(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:\n    inter = ___\n    sa, sb = ___\n    union = ___\n    if ___:\n        return ___\n    return ___\n\ndef _bound(m: np.ndarray) -> np.ndarray:\n    p = ___\n    interior = ___\n    return ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -3363,7 +3443,8 @@
       ],
       "negativeMutants": [
         "import numpy as np\ndef seg_metrics(pred, gt):\n    pm, gm = pred.astype(bool), gt.astype(bool)\n    inter = int(np.logical_and(pm, gm).sum())\n    sa, sb = int(pm.sum()), int(gm.sum())\n    union = sa + sb - inter\n    if union == 0:\n        return 1.0, 1.0, 1.0\n    iou = inter / union\n    return round(iou, 4), round(iou, 4), round(iou, 4)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p10-04-debug-unet-cat",
@@ -3431,7 +3512,8 @@
       ],
       "negativeMutants": [
         "import torch\nimport torch.nn as nn\nimport torch.nn.functional as F\nclass UNetDecoderStep(nn.Module):\n    def __init__(self, low_ch, skip_ch, out_ch):\n        super().__init__()\n        self.conv = nn.Conv2d(low_ch + skip_ch, out_ch, kernel_size=3, padding=1)\n    def forward(self, low, skip):\n        up = F.interpolate(low, scale_factor=2, mode='bilinear', align_corners=False)\n        return self.conv(torch.cat([up, skip], dim=1))\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p10-04-coldstart-query-mask",
@@ -3496,6 +3578,10 @@
       "explanationVi": "Cơ chế nhân Query-Pixel là hạt nhân của cả Mask2Former và SAM Mask Decoder.",
       "skillIds": [
         "skill-cv-seg-tao"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "import torch\ndef decode_query_masks(query_embeds, pixel_feats):\n    return torch.einsum('bqd,bdhw->bqhw', query_embeds, pixel_feats)\n"
       ]
     },
     {
@@ -3552,7 +3638,8 @@
       "skillIds": [
         "skill-cv-seg-tao"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p10-05-fill-sam-cache",
@@ -3615,6 +3702,10 @@
       "explanationVi": "Cache embedding theo `img_id` tái hiện đúng nguyên lý tiết kiệm >95% FLOPs của SAM.",
       "skillIds": [
         "skill-cv-seg-tao"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "class CachedSAMRunner:\n    def __init__(self):\n        self.current_img_id = None\n        self.cached_embed = None\n        self.encode_count = 0\n    def set_image(self, img_id):\n        self.current_img_id = img_id\n        self.cached_embed = img_id\n        self.encode_count += 1\n    def predict(self, prompt_xy):\n        return str(prompt_xy)\n"
       ]
     },
     {
@@ -3671,7 +3762,8 @@
       "skillIds": [
         "skill-cv-seg-tao"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p10-06-coldstart-spec-check",
@@ -3722,7 +3814,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef audit_tao_pipeline(cfg):\n    warnings = []\n    # 4 lệnh if độc lập cho: REQUIRE_WSL2_DOCKER, MISSING_RETRAIN, ENGINE_ARCH_MISMATCH, VRAM_RISK_8GB\n    return warnings\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef audit_tao_pipeline(cfg: dict) -> list[str]:\n    w = ___\n    if ___:\n        # ... ___\n    if ___:\n        # ... ___\n    if ___:\n        # ... ___\n    if ___:\n        # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -3734,6 +3826,10 @@
       "explanationVi": "Tự động kiểm tra các ràng buộc thực thi TAO và TensorRT trước khi khởi chạy container.",
       "skillIds": [
         "skill-cv-seg-tao"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def audit_tao_pipeline(cfg):\n    return []\n"
       ]
     },
     {
@@ -3790,7 +3886,8 @@
       "skillIds": [
         "skill-research-methods"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p11-01-coldstart-paper-audit",
@@ -3841,7 +3938,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef review_paper_notes(note):\n    # ok = kiểm tra 5 khóa 5C khác rỗng sau strip()\n    # flags = [] -> kiểm tra 3 cờ SINGLE_SEED, NO_ABLATION, MISSING_LIMITATIONS\n    return ok, flags\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef review_paper_notes(note: dict) -> tuple[bool, list[str]]:\n    req = ___\n    ok = ___\n    flags = ___\n    if ___:\n        # ... ___\n    if ___:\n        # ... ___\n    if ___:\n        # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -3853,6 +3950,10 @@
       "explanationVi": "Tập thói quen soi 3 cờ đỏ giúp đọc phản biện bài báo sắc bén hơn.",
       "skillIds": [
         "skill-research-methods"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def review_paper_notes(note):\n    return True, []\n"
       ]
     },
     {
@@ -3909,7 +4010,8 @@
       "skillIds": [
         "skill-research-methods"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p11-02-coldstart-rq-validator",
@@ -3972,6 +4074,10 @@
       "explanationVi": "Bảo đảm mọi giả thuyết trong `proj-research-ext` đều có cơ chế rõ ràng và tiêu chí bác bỏ.",
       "skillIds": [
         "skill-research-methods"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def validate_hypothesis(h):\n    return h.get('seeds', 0) >= 0\n"
       ]
     },
     {
@@ -4028,7 +4134,8 @@
       "skillIds": [
         "skill-research-methods"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p11-03-debug-split-audit",
@@ -4079,7 +4186,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung sửa lỗi:\n```python\ndef is_fair_comparison(base, prop):\n    return (\n        base['split_hash'] == prop['split_hash']\n        and ___ and ___\n        and base['tuning_runs'] >= ___\n    )\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef is_fair_comparison(base: dict, prop: dict) -> bool:\n    return ___\n        base['split_hash'] = ___\n        and base['selected_on'] = ___\n        and prop['selected_on'] = ___\n        and base['tuning_runs'] > = ___\n    # ... ___\n```"
         },
         {
           "level": 6,
@@ -4094,7 +4201,8 @@
       ],
       "negativeMutants": [
         "def is_fair_comparison(base, prop):\n    return base['split_hash'] == prop['split_hash'] and base['selected_on'] == 'val' and prop['selected_on'] == 'val'\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p11-04-predict-ablation",
@@ -4132,12 +4240,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Nguyên tắc tối giản khoa học trong Ablation là mạnh dạn loại bỏ thành phần không mang lại giá trị thực chất thay vì cố nhồi vào kiến trúc cuối."
+          "contentVi": "Thuật toán suy luận cho bài \"Đọc bảng Ablation xác định thành phần vô ích\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Chọn đúng thành phần gây hại cả hiệu năng điểm số lẫn tốc độ suy luận trong bảng thí nghiệm."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -4150,7 +4258,8 @@
       "skillIds": [
         "skill-research-methods"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p11-04-fill-seed",
@@ -4160,24 +4269,23 @@
       "titleVi": "Hoàn thiện hàm khóa đồng bộ Seed tái lập đa thư viện",
       "promptMarkdownVi": "Điền chỗ trống để `lock_all_seeds(seed)` khóa đồng bộ `random`, `numpy` và `torch` giúp tái lập kết quả.",
       "estMinutes": 5,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [
-        "numpy",
-        "torch"
+        "numpy"
       ],
-      "starterCode": "import random\nimport numpy as np\nimport torch\n\ndef lock_all_seeds(seed: int = 42) -> None:\n    random.seed(___)\n    np.random.seed(___)\n    torch.manual_seed(___)\n",
+      "starterCode": "import random\nimport numpy as np\n\ndef lock_all_seeds(seed: int = 42, torch_mod=None) -> None:\n    random.seed(___)\n    np.random.seed(___)\n    if torch_mod is not None:\n        torch_mod.manual_seed(___)\n",
       "testCases": [
         {
           "id": "tc-1",
-          "nameVi": "Gọi lại lock_all_seeds cho chuỗi số giống hệt nhau",
+          "nameVi": "Gọi lại lock_all_seeds cho chuỗi số giống hệt nhau trên random, NumPy và optional torch_mod",
           "visibility": "VISIBLE",
-          "testCode": "lock_all_seeds(7)\na = (random.random(), float(np.random.rand()), float(torch.rand(1)))\nlock_all_seeds(7)\nb = (random.random(), float(np.random.rand()), float(torch.rand(1)))\nassert a == b"
+          "testCode": "class _FakeTorch:\n    def __init__(self):\n        self.seeds = []\n    def manual_seed(self, s):\n        self.seeds.append(s)\nft = _FakeTorch()\nlock_all_seeds(7, torch_mod=ft)\na = (random.random(), float(np.random.rand()))\nlock_all_seeds(7, torch_mod=ft)\nb = (random.random(), float(np.random.rand()))\nassert a == b and ft.seeds == [7, 7]"
         },
         {
           "id": "tc-2",
-          "nameVi": "Seed khác cho kết quả khác",
+          "nameVi": "Seed khác cho giá trị NumPy khác nhau",
           "visibility": "HIDDEN",
-          "testCode": "lock_all_seeds(1); x = float(torch.rand(1))\nlock_all_seeds(2); y = float(torch.rand(1))\nassert x != y"
+          "testCode": "lock_all_seeds(1); x = float(np.random.rand())\nlock_all_seeds(2); y = float(np.random.rand())\nassert x != y"
         }
       ],
       "hints": [
@@ -4212,14 +4320,15 @@
           "contentVi": "```python\nimport random\nimport numpy as np\nimport torch\n\ndef lock_all_seeds(seed: int = 42) -> None:\n    random.seed(seed)\n    np.random.seed(seed)\n    torch.manual_seed(seed)\n```"
         }
       ],
-      "referenceSolution": "import random\nimport numpy as np\nimport torch\n\ndef lock_all_seeds(seed: int = 42) -> None:\n    random.seed(seed)\n    np.random.seed(seed)\n    torch.manual_seed(seed)\n",
+      "referenceSolution": "import random\nimport numpy as np\n\ndef lock_all_seeds(seed: int = 42, torch_mod=None) -> None:\n    random.seed(seed)\n    np.random.seed(seed)\n    if torch_mod is not None:\n        torch_mod.manual_seed(seed)\n",
       "explanationVi": "Khóa đồng bộ cả 3 thư viện đảm bảo quá trình chia mẫu, augmentation và khởi tạo trọng số đều tái lập được.",
       "skillIds": [
         "skill-research-methods"
       ],
       "negativeMutants": [
-        "import random, numpy as np, torch\ndef lock_all_seeds(seed=42):\n    random.seed(seed)\n    np.random.seed(seed)\n"
-      ]
+        "import random, numpy as np\ndef lock_all_seeds(seed=42, torch_mod=None):\n    random.seed(seed)\n"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p11-04-coldstart-ablation",
@@ -4282,6 +4391,10 @@
       "explanationVi": "Tự động lọc bỏ các thành phần không mang lại cải thiện thực chất giúp thiết kế hệ thống gọn gàng.",
       "skillIds": [
         "skill-research-methods"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def select_worthwhile_modules(base_score, scores, min_gain=0.01):\n    return [k for k, v in scores.items() if v > base_score]\n"
       ]
     },
     {
@@ -4338,7 +4451,8 @@
       "skillIds": [
         "skill-research-methods"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p11-05-coldstart-bootstrap",
@@ -4406,7 +4520,8 @@
       ],
       "negativeMutants": [
         "import numpy as np\ndef paired_bootstrap_summary(m0, m1, n_boot=1000, seed=42):\n    diffs = m1 - m0\n    return round(float(diffs.mean()), 4), -1.0, 1.0, False\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p11-06-mcq-spurious",
@@ -4462,7 +4577,8 @@
       "skillIds": [
         "skill-research-methods"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-p11-06-coldstart-slice-gap",
@@ -4525,6 +4641,10 @@
       "explanationVi": "Đo `worst_acc` và `bias_gap` ngăn chỉ số tổng hợp cao che khuất lỗi trên nhóm thiểu số.",
       "skillIds": [
         "skill-research-methods"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def slice_bias_report(records):\n    return 1.0, 1.0, 0.0\n"
       ]
     },
     {
@@ -4581,7 +4701,8 @@
       "skillIds": [
         "skill-dsa-complexity-linear"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-01-coldstart-linear-dup",
@@ -4632,7 +4753,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef first_duplicate(nums):\n    seen = set()\n    # Duyệt từng phần tử: nếu đã nằm trong seen trả về ngay, ngược lại thêm vào seen\n    return None\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef first_duplicate(nums: list[int]) -> int | None:\n    seen: set[int] = ___\n    for x in ___:\n        if ___:\n            return ___\n        # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -4647,7 +4768,8 @@
       ],
       "negativeMutants": [
         "def first_duplicate(nums):\n    for i, x in enumerate(nums):\n        if x in nums[i+1:]:\n            return x\n    return None\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-02-debug-abba-window",
@@ -4698,7 +4820,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung sửa lỗi:\n```python\nif ch in last_seen and ___:\n    left = last_seen[ch] + 1\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef length_of_longest_unique(s: str) -> int:\n    last_seen: dict[str, int] = ___\n    left = ___\n    best = ___\n    for right, ch in ___:\n        if ___:\n            left = ___\n        last_seen[ch] = ___\n        best = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -4713,7 +4835,8 @@
       ],
       "negativeMutants": [
         "def length_of_longest_unique(s):\n    last_seen, left, best = {}, 0, 0\n    for right, ch in enumerate(s):\n        if ch in last_seen:\n            left = last_seen[ch] + 1\n        last_seen[ch] = right\n        best = max(best, right - left + 1)\n    return best\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-02-coldstart-max-subarray-k",
@@ -4764,7 +4887,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef max_sum_window(nums, k):\n    win = sum(nums[:k])\n    best = win\n    # Vòng lặp i chạy từ k đến len(nums)-1: cập nhật win và best\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef max_sum_window(nums: list[int], k: int) -> int:\n    win = ___\n    best = ___\n    for i in ___:\n        win + = ___\n        if ___:\n            best = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -4779,7 +4902,8 @@
       ],
       "negativeMutants": [
         "def max_sum_window(nums, k):\n    win = sum(nums[:k])\n    best = 0\n    for i in range(k, len(nums)):\n        win += nums[i] - nums[i - k]\n        best = max(best, win)\n    return best\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-03-debug-prefix-zero",
@@ -4845,7 +4969,8 @@
       ],
       "negativeMutants": [
         "def subarray_sum(nums, k):\n    counts = {0: 1}\n    prefix = ans = 0\n    for x in nums:\n        prefix += x\n        counts[prefix] = counts.get(prefix, 0) + 1\n        ans += counts.get(prefix - k, 0)\n    return ans\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-03-coldstart-two-sum",
@@ -4911,7 +5036,8 @@
       ],
       "negativeMutants": [
         "def two_sum(nums, target):\n    seen = {v: i for i, v in enumerate(nums)}\n    for i, val in enumerate(nums):\n        if target - val in seen:\n            return (i, seen[target - val])\n    return None\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-04-debug-fast-slow",
@@ -4962,7 +5088,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung sửa 1 dòng vòng lặp:\n```python\nwhile fast is not None and ___:\n    slow = slow.next\n    fast = fast.next.next\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nclass ListNode:\n    def __init__(self, val: int = 0, next=None):\n        self.val = ___\n        self.next = ___\n\ndef has_cycle(head: ListNode | None) -> bool:\n    slow = ___\n    fast = ___\n    while ___:\n        slow = ___\n        fast = ___\n        if ___:\n            return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -4977,7 +5103,8 @@
       ],
       "negativeMutants": [
         "def has_cycle(head):\n    slow = fast = head\n    while fast is not None:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast: return True\n    return False\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-04-coldstart-mono-stack",
@@ -5028,7 +5155,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef days_to_warmer(temps):\n    ans = [0] * len(temps)\n    stack = []\n    # Với từng (i, t): rút các chỉ số ở đỉnh stack có temps nhỏ hơn t và gán ans[prev] = i - prev\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef days_to_warmer(temps: list[int]) -> list[int]:\n    ans = ___\n    stack: list[int] = ___\n    for i, t in ___:\n        while ___:\n            prev = ___\n            ans[prev] = ___\n        # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -5043,7 +5170,8 @@
       ],
       "negativeMutants": [
         "def days_to_warmer(temps):\n    ans = [0] * len(temps)\n    stack = []\n    for i, t in enumerate(temps):\n        while stack and temps[stack[-1]] <= t:\n            prev = stack.pop()\n            ans[prev] = i - prev\n        stack.append(i)\n    return ans\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-05-debug-backtrack-copy",
@@ -5094,7 +5222,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung sửa 1 dòng:\n```python\nif len(path) == len(nums):\n    res.append(___)\n    return\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef permute_nums(nums: list[int]) -> list[list[int]]:\n    res: list[list[int]] = ___\n    used = ___\n    path: list[int] = ___\n    def bt() -> None:\n        if ___:\n            # ... ___\n            # ... ___\n        for i in ___:\n            if ___:\n                used[i] = ___\n                # ... ___\n                # ... ___\n                # ... ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -5109,7 +5237,8 @@
       ],
       "negativeMutants": [
         "def permute_nums(nums):\n    res, used, path = [], [False]*len(nums), []\n    def bt():\n        if len(path) == len(nums): res.append(path); return\n        for i in range(len(nums)):\n            if not used[i]:\n                used[i] = True; path.append(nums[i]); bt(); path.pop(); used[i] = False\n    bt()\n    return res\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-05-fill-bsearch",
@@ -5160,7 +5289,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung điền trống:\n```python\nlo, hi = 0, ___\nwhile lo < hi:\n    mid = lo + (hi - lo) // 2\n    if nums[mid] >= target:\n        hi = ___\n    else:\n        lo = ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef lower_bound(nums: list[int], target: int) -> int:\n    lo, hi = ___\n    while ___:\n        mid = ___\n        if ___:\n            hi = ___\n        else:\n            lo = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -5175,7 +5304,8 @@
       ],
       "negativeMutants": [
         "def lower_bound(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo < hi:\n        mid = lo + (hi - lo) // 2\n        if nums[mid] >= target: hi = mid\n        else: lo = mid + 1\n    return lo\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-05-coldstart-bs-answer",
@@ -5241,7 +5371,8 @@
       ],
       "negativeMutants": [
         "def min_batch_capacity(sizes, max_batches):\n    return max(sizes)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-06-predict-heap-sort",
@@ -5297,7 +5428,8 @@
       "skillIds": [
         "skill-dsa-complexity-linear"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-06-coldstart-topk-freq",
@@ -5348,7 +5480,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef top_k_frequent(nums, k):\n    if k <= 0: return []\n    # Đếm bằng Counter(nums); đẩy (freq, -val) vào min-heap và pop khi len > k\n    # Sắp xếp giảm dần theo freq, tăng dần theo val rồi trích kết quả\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport heapq\nfrom collections import Counter\n\ndef top_k_frequent(nums: list[int], k: int) -> list[int]:\n    if ___:\n        return ___\n    heap: list[tuple[int, int]] = ___\n    for val, freq in ___:\n        # ... ___\n        if ___:\n            # ... ___\n    heap.sort(key = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -5360,6 +5492,10 @@
       "explanationVi": "Dùng tuple `(freq, -val)` trong Min-Heap vừa đảm bảo $O(N \\log K)$ vừa giữ đúng thứ tự hòa tần suất.",
       "skillIds": [
         "skill-dsa-complexity-linear"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def top_k_frequent(nums, k):\n    return list(dict.fromkeys(nums))[:k]\n"
       ]
     },
     {
@@ -5411,7 +5547,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung hàm kiểm tra:\n```python\ndef validate_bst(root):\n    def check(node, low, high):\n        if node is None: return True\n        if not (low < node.val < high): return False\n        return check(node.left, ___, ___) and check(node.right, ___, ___)\n    return check(root, float('-inf'), float('inf'))\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nclass TreeNode:\n    def __init__(self, val: int, left=None, right=None):\n        self.val = ___\n        self.left = ___\n        self.right = ___\n\ndef validate_bst(root: TreeNode | None) -> bool:\n    def check(node, low: float, high: float) -> bool:\n        if ___:\n            return ___\n        if ___:\n            return ___\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -5426,7 +5562,8 @@
       ],
       "negativeMutants": [
         "def validate_bst(root):\n    if root is None: return True\n    if root.left and root.left.val >= root.val: return False\n    if root.right and root.right.val <= root.val: return False\n    return validate_bst(root.left) and validate_bst(root.right)\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-07-coldstart-inorder-kth",
@@ -5477,7 +5614,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef kth_smallest(root, k):\n    stack, cur = [], root\n    while cur is not None or stack:\n        # Đẩy hết nhánh trái vào stack; pop 1 nút, giảm k, trả về nếu k==0, rẽ phải\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nclass TreeNode:\n    def __init__(self, val: int, left=None, right=None):\n        self.val = ___\n        self.left = ___\n        self.right = ___\n\ndef kth_smallest(root: TreeNode, k: int) -> int:\n    stack = ___\n    cur = ___\n    while ___:\n        while ___:\n            # ... ___\n            cur = ___\n        cur = ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -5489,6 +5626,10 @@
       "explanationVi": "Inorder lặp với stack dừng sớm ngay tại nút thứ $k$ trong $O(H + k)$ thời gian.",
       "skillIds": [
         "skill-dsa-trees-graphs-dp"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def kth_smallest(root, k):\n    return root.val\n"
       ]
     },
     {
@@ -5540,7 +5681,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung sửa lỗi:\n```python\nif start == target: return 0\nvisited = {start}\n# Khi duyệt v: chỉ xử lý khi v chưa nằm trong visited -> thêm vào visited và append hàng đợi\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nfrom collections import deque\n\ndef shortest_steps(adj: dict[str, list[str]], start: str, target: str) -> int:\n    if ___:\n        return ___\n    q = ___\n    visited = ___\n    while ___:\n        u, d = ___\n        for v in ___:\n            if ___:\n                return ___\n            if ___:\n                # ... ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -5555,7 +5696,8 @@
       ],
       "negativeMutants": [
         "from collections import deque\ndef shortest_steps(adj, start, target):\n    q = deque([(start, 0)])\n    visited = {start}\n    while q:\n        u, d = q.popleft()\n        for v in adj.get(u, []):\n            if v == target: return d + 1\n            if v not in visited: visited.add(v); q.append((v, d + 1))\n    return -1\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-08-coldstart-bipartite",
@@ -5621,7 +5763,8 @@
       ],
       "negativeMutants": [
         "from collections import deque\ndef is_bipartite(n, edges):\n    if n == 0: return True\n    adj = [[] for _ in range(n)]\n    for u, v in edges:\n        adj[u].append(v); adj[v].append(u)\n    color = [-1] * n\n    color[0] = 0\n    q = deque([0])\n    while q:\n        u = q.popleft()\n        for v in adj[u]:\n            if color[v] == -1: color[v] = 1 - color[u]; q.append(v)\n            elif color[v] == color[u]: return False\n    return True\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-09-debug-kahn-dir",
@@ -5672,7 +5815,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung sửa 2 vùng:\n```python\nfor course, pre in prereqs:\n    # Nối cạnh pre -> course và tăng in_deg của course\n...\nreturn order if ___ else []\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nfrom collections import deque\n\ndef course_order(n: int, prereqs: list[tuple[int, int]]) -> list[int]:\n    adj: list[list[int]] = ___\n    in_deg = ___\n    for course, pre in ___:\n        # ... ___\n        in_deg[course] + = ___\n    q = ___\n    order = ___\n    while ___:\n        u = ___\n        # ... ___\n        for v in ___:\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -5687,7 +5830,8 @@
       ],
       "negativeMutants": [
         "from collections import deque\ndef course_order(n, prereqs):\n    adj = [[] for _ in range(n)]\n    in_deg = [0] * n\n    for course, pre in prereqs:\n        adj[pre].append(course); in_deg[course] += 1\n    q = deque([i for i in range(n) if in_deg[i] == 0])\n    order = []\n    while q:\n        u = q.popleft(); order.append(u)\n        for v in adj[u]:\n            in_deg[v] -= 1\n            if in_deg[v] == 0: q.append(v)\n    return order\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-09-coldstart-dijkstra",
@@ -5738,7 +5882,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef shortest_weighted_path(n, edges, src, dst):\n    # Dựng adj[u].append((v, w)), dist = [inf]*n, dist[src]=0, pq=[(0, src)]\n    # Trong while pq: kiểm tra stale (d > dist[u]), dừng sớm nếu u == dst, thư giãn cạnh\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport heapq\n\ndef shortest_weighted_path(n: int, edges: list[tuple[int, int, int]], src: int, dst: int) -> int:\n    adj: list[list[tuple[int, int]]] = ___\n    for u, v, w in ___:\n        # ... ___\n    dist = ___\n    dist[src] = ___\n    pq: list[tuple[int, int]] = ___\n    while ___:\n        d, u = ___\n        if ___:\n            # ... ___\n        if ___:\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
         },
         {
           "level": 6,
@@ -5750,6 +5894,10 @@
       "explanationVi": "Dijkstra với `heapq` và kiểm tra `d > dist[u]` chạy ổn định trong $O((V + E) \\log V)$.",
       "skillIds": [
         "skill-dsa-trees-graphs-dp"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def shortest_weighted_path(n, edges, src, dst):\n    return 0 if src == dst else -1\n"
       ]
     },
     {
@@ -5788,12 +5936,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Ngược lại, Quy hoạch động thử mọi đồng nhỏ hơn để tái sử dụng kết quả con tối ưu: kiểm tra xem có hai đồng nào cộng vừa khít `11` không!"
+          "contentVi": "Thuật toán suy luận cho bài \"So sánh kết quả Tham lam vs Quy hoạch động cho Coin Change\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Đếm tổng số đồng của hai phương án (Greedy chọn đồng lớn nhất trước vs DP tối ưu toàn cục) để chọn cặp số đúng."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -5806,7 +5954,8 @@
       "skillIds": [
         "skill-dsa-trees-graphs-dp"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-dsa-10-coldstart-lcs",
@@ -5857,7 +6006,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef lcs_length(s1, s2):\n    m, n = len(s1), len(s2)\n    dp = [[0] * (n + 1) for _ in range(m + 1)]\n    # Lặp i=1..m, j=1..n cập nhật công thức chuyển trạng thái 2 nhánh\n    return dp[m][n]\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef lcs_length(s1: str, s2: str) -> int:\n    m, n = ___\n    dp = ___\n    for i in ___:\n        for j in ___:\n            if ___:\n                dp[i][j] = ___\n            else:\n                dp[i][j] = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -5872,7 +6021,8 @@
       ],
       "negativeMutants": [
         "def lcs_length(s1, s2):\n    return sum(1 for c in set(s1) if c in set(s2))\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-01-mcq-err-meaning",
@@ -5910,7 +6060,7 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Loại ngay các phương án nói về import hàm dựng sẵn, lỗi thụt lề (`IndentationError`), hay tràn bộ nhớ."
+          "contentVi": "Thuật toán suy luận cho bài \"Giải nghĩa chính xác thông báo lỗi Python tiếng Anh\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
@@ -5928,7 +6078,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-01-coldstart-err-parser",
@@ -5991,6 +6142,10 @@
       "explanationVi": "Dùng dict mapping sạch gọn để nhận diện loại ngoại lệ ngay ở dòng cuối Traceback.",
       "skillIds": [
         "skill-eng-technical"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def classify_py_error(err_line):\n    return 'OTHER'\n"
       ]
     },
     {
@@ -6047,7 +6202,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-02-predict-tb",
@@ -6085,12 +6241,12 @@
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Do vậy nếu chỉ chăm chăm nhìn Khung B mà bỏ qua Khung A thì bạn sẽ không bao giờ sửa được nguyên nhân gốc."
+          "contentVi": "Thuật toán suy luận cho bài \"Xác định dòng code gốc gây lỗi trong Chained Exception\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Xác định đúng khung nằm phía trên mang nguyên nhân gây lỗi ban đầu để xử lý trước tiên."
+          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
         },
         {
           "level": 6,
@@ -6103,7 +6259,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-02-coldstart-tb-filter",
@@ -6166,6 +6323,10 @@
       "explanationVi": "Tự động lọc bỏ khung hệ thống chỉ ra ngay vị trí mã nguồn dự án cần mở ra sửa.",
       "skillIds": [
         "skill-eng-technical"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def extract_project_frame(tb_text):\n    return tb_text.splitlines()[0] if tb_text else ''\n"
       ]
     },
     {
@@ -6222,7 +6383,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-03-coldstart-semver-check",
@@ -6285,6 +6447,10 @@
       "explanationVi": "So sánh SemVer giúp phát hiện sớm rủi ro nâng cấp gói phá vỡ API cũ.",
       "skillIds": [
         "skill-eng-technical"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def check_upgrade_safety(pinned_ver, new_ver):\n    return 'SAFE_MINOR_OR_SAME'\n"
       ]
     },
     {
@@ -6341,7 +6507,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-04-coldstart-sig-parser",
@@ -6404,6 +6571,10 @@
       "explanationVi": "Hiểu rõ vai trò dấu `/` và `*` giúp đọc mọi tài liệu NumPy/PyTorch/Python 3.13 chính xác.",
       "skillIds": [
         "skill-eng-technical"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def parse_signature_params(sig):\n    return {'positional_only': [], 'standard': [], 'keyword_only': []}\n"
       ]
     },
     {
@@ -6460,7 +6631,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-05-coldstart-math-mapper",
@@ -6511,7 +6683,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef map_math_phrase(phrase):\n    low = phrase.lower()\n    # 4 điều kiện kiểm tra cụm khóa theo thứ tự đặc tả, mặc định trả 'OTHER'\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef map_math_phrase(phrase: str) -> str:\n    low = ___\n    if ___:\n        return ___\n    if ___:\n        return ___\n    if ___:\n        return ___\n    if ___:\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -6523,6 +6695,10 @@
       "explanationVi": "Luyện nhận diện nhanh giới từ toán học tiếng Anh.",
       "skillIds": [
         "skill-eng-technical"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def map_math_phrase(phrase):\n    return 'OTHER'\n"
       ]
     },
     {
@@ -6579,7 +6755,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-06-fill-loss",
@@ -6630,7 +6807,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung điền trống:\n```python\nif any(math.isnan(x) for x in train_losses) or train_losses[-1] > ___:\n    return 'DIVERGED'\nif train_losses[-1] < train_losses[0] * 0.5 and val_losses[-1] > ___:\n    return 'OVERFITTING'\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport math\n\ndef diagnose_curves(train_losses: list[float], val_losses: list[float]) -> str:\n    if ___:\n        return ___\n    if ___:\n        return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -6642,6 +6819,10 @@
       "explanationVi": "Ghép trực tiếp hình dạng đường cong sang thuật ngữ tiếng Anh kỹ thuật chuẩn.",
       "skillIds": [
         "skill-eng-technical"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def diagnose_curves(train_losses, val_losses):\n    return 'NORMAL'\n"
       ]
     },
     {
@@ -6705,6 +6886,10 @@
       "explanationVi": "Tự động tạo câu mô tả log chính xác theo chuẩn viết kỹ thuật tiếng Anh.",
       "skillIds": [
         "skill-eng-technical"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def format_opt_note(lr, train_start, train_end, is_nan=False):\n    return f'Training converged from {train_start:.2f} to {train_end:.2f}.'\n"
       ]
     },
     {
@@ -6761,7 +6946,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-07-coldstart-leak-audit",
@@ -6812,7 +6998,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef has_pipeline_leakage(steps):\n    fitted = set()\n    # Duyệt tuần tự (stage, op, split): bắt fit/fit_transform trên val/test/all và bắt transform chưa fit\n    return False\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef has_pipeline_leakage(steps: list[tuple[str, str, str]]) -> bool:\n    fitted = ___\n    for stage, op, split in ___:\n        if ___:\n            if ___:\n                return ___\n            if ___:\n                # ... ___\n        elif ___:\n            return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -6827,7 +7013,8 @@
       ],
       "negativeMutants": [
         "def has_pipeline_leakage(steps):\n    for stage, op, split in steps:\n        if op in {'fit', 'fit_transform'} and split in {'val', 'test', 'all'}: return True\n    return False\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-08-mcq-modelcard",
@@ -6883,7 +7070,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-08-coldstart-card-check",
@@ -6934,7 +7122,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef validate_model_card_sections(md_text):\n    low = md_text.lower()\n    # Lọc các mục trong ('intended use', 'out-of-scope', 'evaluation', 'limitations') còn thiếu trong low\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef validate_model_card_sections(md_text: str) -> list[str]:\n    low = ___\n    required = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -6946,6 +7134,10 @@
       "explanationVi": "Checklist tự động bảo đảm README của Portfolio Projects luôn đủ các phần đánh giá và giới hạn chuẩn.",
       "skillIds": [
         "skill-eng-technical"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def validate_model_card_sections(md_text):\n    return []\n"
       ]
     },
     {
@@ -7002,7 +7194,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-09-coldstart-torch-err",
@@ -7065,6 +7258,10 @@
       "explanationVi": "Phân loại tự động giúp hình thành phản xạ đọc nhanh lỗi PyTorch tiếng Anh.",
       "skillIds": [
         "skill-eng-technical"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def triage_torch_runtime_error(msg):\n    return 'SHAPE'\n"
       ]
     },
     {
@@ -7121,7 +7318,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-10-debug-loop",
@@ -7187,7 +7385,8 @@
       ],
       "negativeMutants": [
         "def find_loop_bugs(events):\n    bugs = []\n    if 'backward' in events and 'zero_grad' not in events:\n        bugs.append('MISSING_ZERO_GRAD')\n    return bugs\n"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-10-coldstart-ckpt-audit",
@@ -7250,6 +7449,10 @@
       "explanationVi": "Áp dụng ngay thực hành tải checkpoint an toàn và tương thích đa thiết bị.",
       "skillIds": [
         "skill-eng-technical"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def audit_torch_load(call_str, target_device):\n    return []\n"
       ]
     },
     {
@@ -7306,7 +7509,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-11-coldstart-abstract-tagger",
@@ -7357,7 +7561,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef classify_abstract_moves(sentences):\n    out = []\n    # Với mỗi câu: lower(), kiểm tra thứ tự GAP -> METHOD -> RESULT -> CONTEXT\n    return out\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef classify_abstract_moves(sentences: list[str]) -> list[str]:\n    out = ___\n    for s in ___:\n        low = ___\n        if ___:\n            # ... ___\n        elif ___:\n            # ... ___\n        elif ___:\n            # ... ___\n        else:\n            # ... ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -7369,6 +7573,10 @@
       "explanationVi": "Tự động nhận diện cấu trúc 4 bước giúp phân tích bất kỳ Abstract AI nào chỉ trong vài phút.",
       "skillIds": [
         "skill-eng-technical"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def classify_abstract_moves(sentences):\n    return ['CONTEXT'] * len(sentences)\n"
       ]
     },
     {
@@ -7425,7 +7633,8 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "testCases": []
+      "testCases": [],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "ex-eng-12-coldstart-pitch-linter",
@@ -7476,7 +7685,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc:\n```python\ndef score_pitch_rubric(text):\n    low = text.lower()\n    # Khai báo 4 cặp (tên_nhãn, tuple_từ_khóa); lọc missing bằng not any(k in low ...)\n    return 4 - len(missing), missing\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef score_pitch_rubric(text: str) -> tuple[int, list[str]]:\n    low = ___\n    rules = ___\n        # ... ___\n        # ... ___\n        # ... ___\n        # ... ___\n    # ... ___\n    missing = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -7488,6 +7697,10 @@
       "explanationVi": "Linter giúp bạn tự kiểm tra phần giới thiệu dự án bằng tiếng Anh trước khi nộp hồ sơ hoặc phỏng vấn.",
       "skillIds": [
         "skill-eng-technical"
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED",
+      "negativeMutants": [
+        "def score_pitch_rubric(text):\n    return 4, []\n"
       ]
     }
   ]

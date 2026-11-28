@@ -6,6 +6,10 @@ import type { UserProfile } from '@/types/domain';
 import { CAREER_TARGETS } from '@/lib/content/curriculum';
 import { db, ensureInitializedStorage, resetAllProgress } from '@/lib/storage/db';
 import { exportBackupBundle, importBackupBundle } from '@/lib/storage/backup';
+import {
+  MAX_WEEKLY_BUDGET_MINUTES,
+  MIN_WEEKLY_BUDGET_MINUTES,
+} from '@/lib/scheduling/planner';
 import { applyThemeChoice, type ThemeChoice } from '@/components/AppShell';
 
 export default function SettingsPage() {
@@ -46,7 +50,10 @@ export default function SettingsPage() {
     e.preventDefault();
     setErrorMsg('');
     const current = profile ?? (await ensureInitializedStorage()).profile;
-    const clampedBudget = Math.min(420, Math.max(60, Math.round(weeklyBudget)));
+    const clampedBudget = Math.min(
+      MAX_WEEKLY_BUDGET_MINUTES,
+      Math.max(MIN_WEEKLY_BUDGET_MINUTES, Math.round(weeklyBudget)),
+    );
     const updated: UserProfile = {
       ...current,
       displayName: displayName.trim() || current.displayName,
@@ -179,8 +186,8 @@ export default function SettingsPage() {
             <input
               id="profile-budget"
               type="number"
-              min={60}
-              max={420}
+              min={MIN_WEEKLY_BUDGET_MINUTES}
+              max={MAX_WEEKLY_BUDGET_MINUTES}
               value={weeklyBudget}
               onChange={(e) => setWeeklyBudget(Number(e.target.value))}
               className="w-full rounded-md border px-3 py-2 text-sm font-mono tabular-nums"

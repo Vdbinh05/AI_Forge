@@ -63,7 +63,8 @@
       "summaryRubricVi": [
         "Nêu được `list` là khả biến và phép sửa in-place thay đổi object chung (trả về `None` ở `.sort()`)",
         "Nêu được `int`/`str` bất biến và Python có kiểm kiểu chặt nên không tự ép kiểu khi `+`"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w02",
@@ -128,7 +129,8 @@
         "Bước 1: Đọc dòng cuối cùng xác định loại Exception và thông điệp",
         "Bước 2: Đi ngược lên khung gần đáy nhất thuộc mã nguồn dự án (bỏ qua `site-packages`)",
         "Bước 3: Nếu có thông báo `direct cause`, kiểm tra khối ngoại lệ phía trên"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w03",
@@ -193,7 +195,8 @@
         "Kiểm tra điều kiện OS/Docker/WSL2 và License trong README",
         "Kiểm tra Breaking Changes / Deprecated APIs trong Changelog",
         "Phân biệt workaround tạm thời với root fix và chuẩn bị MRE nếu hỏi Issue"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w04",
@@ -257,7 +260,8 @@
       "summaryRubricVi": [
         "`view` (slicing cơ bản) chia sẻ bộ nhớ với mảng gốc; `copy` (boolean mask) tách biệt",
         "Dùng `.loc[mask, col]` thay cho chained indexing để tránh `SettingWithCopyWarning`"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w05",
@@ -321,7 +325,8 @@
       "summaryRubricVi": [
         "Giải thích đúng Posterior $P(\\theta|X)$, Likelihood $P(X|\\theta)$, Prior $P(\\theta)$",
         "Nêu được phép chiếu trực giao cho điểm gần nhất theo bình phương khoảng cách $L_2$ trong không gian con"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w06",
@@ -384,7 +389,8 @@
       "summaryPromptVi": "Tóm tắt 3 trạng thái lỗi của Loss Curve (`diverges`, `plateaus`, `overfitting`) bằng tiếng Việt kèm một cách khắc phục cho mỗi trạng thái.",
       "summaryRubricVi": [
         "Mô tả đúng `diverges` (hạ LR / gradient clipping), `plateaus` (tăng LR / kiểm tra gradient), và `overfitting` (weight decay / regularization)"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w07",
@@ -448,7 +454,8 @@
       "summaryRubricVi": [
         "Nêu rõ thống kê `mean/std` của tập val/test lọt vào tập train",
         "Giải thích kết quả validation cao giả tạo nhưng tụt khi gặp dữ liệu mới (unseen data)"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w08",
@@ -512,7 +519,8 @@
       "summaryRubricVi": [
         "Thước đo phù hợp mất cân bằng lớp & phân tách theo subgroup slices (không chỉ aggregate accuracy)",
         "Ghi rõ `Out-of-Scope Uses` / domain shift và độ trễ p50/p95"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w09",
@@ -577,7 +585,8 @@
         "Device: gán lại `x = x.to(device)` để đồng bộ `cuda:0`",
         "Layout: chuyển sang `(B, C, H, W)` cho `Conv2d`",
         "Graph: dùng `loss.item()` khi cộng log để không rò rỉ VRAM"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w10",
@@ -641,7 +650,8 @@
       "summaryRubricVi": [
         "`eval()` đổi hành vi Dropout/BatchNorm; `no_grad()` tắt lưu đồ thị tiết kiệm VRAM",
         "Lưu `state_dict()` giúp di động, còn `weights_only=True` giúp tải checkpoint an toàn hơn"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w11",
@@ -705,7 +715,8 @@
       "summaryRubricVi": [
         "Nêu được ViT áp dụng pure Transformer lên chuỗi mảnh ảnh cố định (image patches)",
         "Nêu rõ điều kiện: cần pre-training quy mô lớn mới vượt qua việc thiếu inductive bias của CNN"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w12",
@@ -769,7 +780,8 @@
       "summaryRubricVi": [
         "Nêu rõ ràng buộc/bài toán (chống leakage, RTX 4060 8GB)",
         "Nêu cách tiếp cận (ResNet-18, fp16 AMP) + phân tích lỗi (confusion matrix/failure slices) + kết quả thực đo"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w18",
@@ -833,7 +845,8 @@
       "summaryRubricVi": [
         "Cả hai đều kiểm soát độ lớn logit trước `softmax`/`cross_entropy` để giữ gradient ổn định",
         "Nêu rõ CLIP chuẩn hóa $L_2$ lên mặt cầu đơn vị và kẹp nhiệt độ $\\le 100$"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "reading-w20",
@@ -897,7 +910,8 @@
       "summaryRubricVi": [
         "Baseline công bằng (cùng tuning/split) và Ablation cô lập từng thành phần",
         "Đo bất định đa seed / Bootstrap CI và trình bày Error Analysis + Limitations trung thực"
-      ]
+      ],
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     }
   ]
 }

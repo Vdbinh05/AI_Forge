@@ -8,7 +8,8 @@
       "category": "Visual Search",
       "definitionVi": "Chia vector $\\mathbf{x}$ cho chuẩn Euclid của nó: $\\hat{\\mathbf{x}} = \\frac{\\mathbf{x}}{\\max(\\|\\mathbf{x}\\|_2, \\epsilon)}$ để $\\|\\hat{\\mathbf{x}}\\|_2 = 1$. Khi mọi vector đã chuẩn hóa L2, tích vô hướng $\\hat{\\mathbf{q}}\\cdot\\hat{\\mathbf{x}}$ bằng đúng Cosine Similarity và thứ tự xếp hạng trùng khít nghịch đảo khoảng cách $L_2$: $\\|\\hat{\\mathbf{q}}-\\hat{\\mathbf{x}}\\|_2^2 = 2 - 2(\\hat{\\mathbf{q}}\\cdot\\hat{\\mathbf{x}})$.",
       "cppAnalogyVi": "Tương tự chuẩn hóa vector hướng (unit normal) trong đồ họa 3D C++ kèm kiểm tra `norm > 1e-12` để tránh chia 0.",
-      "exampleCode": "norm = max(sum(v*v for v in x) ** 0.5, 1e-12)\nunit_x = [v / norm for v in x]"
+      "exampleCode": "norm = max(sum(v*v for v in x) ** 0.5, 1e-12)\nunit_x = [v / norm for v in x]",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p07-euclidean-distance",
@@ -16,7 +17,8 @@
       "termVi": "Khoảng cách Euclid (Khoảng cách L2)",
       "category": "Visual Search",
       "definitionVi": "Đo độ dài đoạn thẳng nối hai điểm trong không gian $d$ chiều: $d_2(\\mathbf{a}, \\mathbf{b}) = \\sqrt{\\sum_{i=1}^d (a_i - b_i)^2}$. Khác Cosine ở chỗ $L_2$ nhạy với độ lớn vector (magnitude) nếu vector chưa được chuẩn hóa.",
-      "exampleCode": "dist_sq = sum((a - b) ** 2 for a, b in zip(va, vb))"
+      "exampleCode": "dist_sq = sum((a - b) ** 2 for a, b in zip(va, vb))",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p07-feature-embedding",
@@ -24,315 +26,360 @@
       "termVi": "Vector biểu diễn đặc trưng (Embedding)",
       "category": "Visual Search",
       "definitionVi": "Vector số thực mật (ví dụ 512 hoặc 768 chiều) trích xuất từ tầng áp chót của CNN/ViT/CLIP hoặc mô hình câu, mã hóa ngữ nghĩa ảnh/văn bản thành tọa độ hình học.",
-      "exampleCode": "with torch.no_grad():\n    emb = torch.nn.functional.normalize(backbone(img), dim=-1)"
+      "exampleCode": "with torch.no_grad():\n    emb = torch.nn.functional.normalize(backbone(img), dim=-1)",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p07-exact-knn",
       "termEn": "Exact k-Nearest Neighbors (Flat Search)",
       "termVi": "Tìm kiếm láng giềng gần nhất chính xác (Exact kNN)",
       "category": "Visual Search",
-      "definitionVi": "So sánh truy vấn với toàn bộ $N$ vector trong kho ($O(N \\cdot d)$ phép tính) để đảm bảo Recall@K = 100%, làm đường cơ sở (baseline) kiểm chứng độ chính xác trước khi chuyển sang ANN."
+      "definitionVi": "So sánh truy vấn với toàn bộ $N$ vector trong kho ($O(N \\cdot d)$ phép tính) để đảm bảo Recall@K = 100%, làm đường cơ sở (baseline) kiểm chứng độ chính xác trước khi chuyển sang ANN.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p07-ann",
       "termEn": "Approximate Nearest Neighbor (ANN)",
       "termVi": "Tìm kiếm láng giềng gần đúng (ANN)",
       "category": "Visual Search",
-      "definitionVi": "Họ thuật toán lập chỉ mục (IVF, HNSW, PQ) chấp nhận đánh đổi một tỷ lệ nhỏ Recall (ví dụ 95–99%) để giảm độ trễ tìm kiếm từ $O(N)$ xuống $O(\\log N)$ hoặc sub-linear trên tập hàng triệu vector."
+      "definitionVi": "Họ thuật toán lập chỉ mục (IVF, HNSW, PQ) chấp nhận đánh đổi một tỷ lệ nhỏ Recall (ví dụ 95–99%) để giảm độ trễ tìm kiếm từ $O(N)$ xuống $O(\\log N)$ hoặc sub-linear trên tập hàng triệu vector.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p07-ivf-pq",
       "termEn": "IVF & Product Quantization (IVF-PQ)",
       "termVi": "Phân cụm đảo ngược (IVF) & Lượng tử hóa tích (PQ)",
       "category": "Visual Search",
-      "definitionVi": "IVF chia không gian thành `nlist` cụm Voronoi bằng K-Means và chỉ quét `nprobe` cụm gần nhất; PQ nén từng đoạn vector thành mã code ngắn để tiết kiệm RAM (hữu ích trong giới hạn 16GB RAM)."
+      "definitionVi": "IVF chia không gian thành `nlist` cụm Voronoi bằng K-Means và chỉ quét `nprobe` cụm gần nhất; PQ nén từng đoạn vector thành mã code ngắn để tiết kiệm RAM (hữu ích trong giới hạn 16GB RAM).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p07-hnsw",
       "termEn": "HNSW (Hierarchical Navigable Small World)",
       "termVi": "Đồ thị tìm kiếm đa tầng HNSW",
       "category": "Visual Search",
-      "definitionVi": "Cấu trúc đồ thị phân tầng giúp nhảy nhanh từ bước thô ở tầng trên xuống lân cận chi tiết ở tầng đáy (`M`, `efConstruction`, `efSearch`). Đạt Recall rất cao nhưng tốn RAM hơn IVF-PQ."
+      "definitionVi": "Cấu trúc đồ thị phân tầng giúp nhảy nhanh từ bước thô ở tầng trên xuống lân cận chi tiết ở tầng đáy (`M`, `efConstruction`, `efSearch`). Đạt Recall rất cao nhưng tốn RAM hơn IVF-PQ.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p07-milvus-lite",
       "termEn": "Milvus Lite vs Milvus Standalone",
       "termVi": "Milvus Lite (nhúng CPU) và Milvus Standalone (Docker/WSL2)",
       "category": "Visual Search",
-      "definitionVi": "Milvus Lite chạy nhúng nhẹ dựa trên tệp cục bộ cho nguyên mẫu; Milvus Standalone đầy đủ tính năng phân tán/index cần Docker Compose trên Linux hoặc Windows 11 WSL2."
+      "definitionVi": "Milvus Lite chạy nhúng nhẹ dựa trên tệp cục bộ cho nguyên mẫu; Milvus Standalone đầy đủ tính năng phân tán/index cần Docker Compose trên Linux hoặc Windows 11 WSL2.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p07-clip",
       "termEn": "CLIP / OpenCLIP Dual Encoder",
       "termVi": "Bộ mã hóa kép ảnh-văn bản CLIP / OpenCLIP",
       "category": "Visual Search",
-      "definitionVi": "Hai encoder riêng biệt (Image Encoder + Text Encoder) ánh xạ ảnh và câu mô tả vào cùng một không gian embedding chuẩn hóa L2, cho phép tìm ảnh bằng văn bản (zero-shot cross-modal retrieval)."
+      "definitionVi": "Hai encoder riêng biệt (Image Encoder + Text Encoder) ánh xạ ảnh và câu mô tả vào cùng một không gian embedding chuẩn hóa L2, cho phép tìm ảnh bằng văn bản (zero-shot cross-modal retrieval).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p07-recall-at-k",
       "termEn": "Recall@K & mAP (Mean Average Precision)",
       "termVi": "Thước đo truy xuất Recall@K và mAP",
       "category": "Visual Search",
-      "definitionVi": "Recall@K đo tỷ lệ truy vấn có ít nhất một kết quả đúng (hoặc tỷ lệ tài liệu đúng tìm được) trong top $K$; mAP đo trung bình diện tích dưới đường cong Precision-Recall xét cả thứ tự xếp hạng."
+      "definitionVi": "Recall@K đo tỷ lệ truy vấn có ít nhất một kết quả đúng (hoặc tỷ lệ tài liệu đúng tìm được) trong top $K$; mAP đo trung bình diện tích dưới đường cong Precision-Recall xét cả thứ tự xếp hạng.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p08-tokenization",
       "termEn": "Subword Tokenization (BPE / WordPiece)",
       "termVi": "Tách từ con (Subword Tokenization)",
       "category": "RAG & NLP",
-      "definitionVi": "Tách văn bản thành các mảnh từ phổ biến (tokens) thay vì tách theo dấu cách đơn thuần, giúp từ điển gọn, xử lý được từ hiếm và quyết định giới hạn context window của embedding/LLM."
+      "definitionVi": "Tách văn bản thành các mảnh từ phổ biến (tokens) thay vì tách theo dấu cách đơn thuần, giúp từ điển gọn, xử lý được từ hiếm và quyết định giới hạn context window của embedding/LLM.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p08-chunking",
       "termEn": "Document Chunking & Overlap",
       "termVi": "Phân đoạn tài liệu có vùng gối đầu",
       "category": "RAG & NLP",
-      "definitionVi": "Cắt tài liệu dài thành các đoạn (`chunk_size` token/ký tự) kèm vùng gối đầu (`chunk_overlap`) để không làm đứt gãy ngữ cảnh ở ranh giới câu trước khi nhúng vector."
+      "definitionVi": "Cắt tài liệu dài thành các đoạn (`chunk_size` token/ký tự) kèm vùng gối đầu (`chunk_overlap`) để không làm đứt gãy ngữ cảnh ở ranh giới câu trước khi nhúng vector.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p08-bm25",
       "termEn": "BM25 Lexical Retrieval",
       "termVi": "Truy xuất từ khóa thưa BM25",
       "category": "RAG & NLP",
-      "definitionVi": "Thuật toán xếp hạng văn bản dựa trên tần suất từ có bão hòa (TF) và nghịch đảo tần suất tài liệu (IDF), rất mạnh khi truy vấn mã lỗi, tên hàm, hoặc mã sản phẩm chính xác."
+      "definitionVi": "Thuật toán xếp hạng văn bản dựa trên tần suất từ có bão hòa (TF) và nghịch đảo tần suất tài liệu (IDF), rất mạnh khi truy vấn mã lỗi, tên hàm, hoặc mã sản phẩm chính xác.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p08-hybrid-rrf",
       "termEn": "Hybrid Retrieval & Reciprocal Rank Fusion (RRF)",
       "termVi": "Truy xuất lai và hợp nhất hạng RRF",
       "category": "RAG & NLP",
-      "definitionVi": "Kết hợp điểm/thứ hạng từ BM25 (từ khóa) và Dense Vector (ngữ nghĩa) bằng công thức $\\text{RRF}(d) = \\sum_{r} \\frac{1}{k + \\text{rank}_r(d)}$ (thường $k=60$) không cần chuẩn hóa thang điểm hai bộ tìm kiếm."
+      "definitionVi": "Kết hợp điểm/thứ hạng từ BM25 (từ khóa) và Dense Vector (ngữ nghĩa) bằng công thức $\\text{RRF}(d) = \\sum_{r} \\frac{1}{k + \\text{rank}_r(d)}$ (thường $k=60$) không cần chuẩn hóa thang điểm hai bộ tìm kiếm.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p08-reranking",
       "termEn": "Cross-Encoder Reranking",
       "termVi": "Xếp hạng lại bằng Cross-Encoder",
       "category": "RAG & NLP",
-      "definitionVi": "Giai đoạn 2 trong RAG: đưa cặp `[query, passage]` vào cùng một Transformer để tính attention chéo trên top-20/50 ứng viên, chính xác hơn Bi-Encoder nhưng chậm hơn nên không chạy trên toàn kho."
+      "definitionVi": "Giai đoạn 2 trong RAG: đưa cặp `[query, passage]` vào cùng một Transformer để tính attention chéo trên top-20/50 ứng viên, chính xác hơn Bi-Encoder nhưng chậm hơn nên không chạy trên toàn kho.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p08-grounded-citation",
       "termEn": "Grounded Citation & Insufficient-Evidence Refusal",
       "termVi": "Trích dẫn có căn cứ và từ chối khi thiếu bằng chứng",
       "category": "RAG & NLP",
-      "definitionVi": "Ràng buộc câu trả lời RAG chỉ sử dụng thông tin từ các đoạn truy xuất kèm `[doc_id:chunk_id]`; nếu độ liên quan dưới ngưỡng hoặc ngữ cảnh thiếu dữ kiện, hệ thống phải từ chối trả lời thay vì bịa đặt."
+      "definitionVi": "Ràng buộc câu trả lời RAG chỉ sử dụng thông tin từ các đoạn truy xuất kèm `[doc_id:chunk_id]`; nếu độ liên quan dưới ngưỡng hoặc ngữ cảnh thiếu dữ kiện, hệ thống phải từ chối trả lời thay vì bịa đặt.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p08-hallucination",
       "termEn": "Answer Faithfulness vs Retrieval Recall",
       "termVi": "Độ trung thực câu trả lời vs Độ phủ truy xuất",
       "category": "RAG & NLP",
-      "definitionVi": "Retrieval Recall đo việc tìm đúng đoạn tài liệu chứa đáp án; Answer Faithfulness đo xem mọi khẳng định trong câu trả lời có được ngữ cảnh truy xuất chứng minh hay bị LLM tự suy diễn (hallucination)."
+      "definitionVi": "Retrieval Recall đo việc tìm đúng đoạn tài liệu chứa đáp án; Answer Faithfulness đo xem mọi khẳng định trong câu trả lời có được ngữ cảnh truy xuất chứng minh hay bị LLM tự suy diễn (hallucination).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p08-fastapi-pydantic",
       "termEn": "FastAPI & Pydantic Validation",
       "termVi": "Dịch vụ API FastAPI và kiểm schema Pydantic",
       "category": "AI Engineering",
-      "definitionVi": "Framework Python bất đồng bộ xây dựng REST API cho mô hình AI, tự động kiểm kiểu dữ liệu đầu vào/ra bằng Pydantic v2 và sinh tài liệu OpenAPI."
+      "definitionVi": "Framework Python bất đồng bộ xây dựng REST API cho mô hình AI, tự động kiểm kiểu dữ liệu đầu vào/ra bằng Pydantic v2 và sinh tài liệu OpenAPI.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p08-docker-container",
       "termEn": "Docker Container & Structured Logging",
       "termVi": "Đóng gói Docker & Ghi log JSON có cấu trúc",
       "category": "AI Engineering",
-      "definitionVi": "Đóng gói môi trường ứng dụng AI thành container tái lập kèm log JSON (`request_id`, `latency_ms`, `top_score`) giúp truy vết lỗi sản xuất dễ dàng."
+      "definitionVi": "Đóng gói môi trường ứng dụng AI thành container tái lập kèm log JSON (`request_id`, `latency_ms`, `top_score`) giúp truy vết lỗi sản xuất dễ dàng.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p08-prompt-injection",
       "termEn": "Prompt Injection & PII Redaction",
       "termVi": "Tấn công chèn lệnh Prompt và che dữ liệu nhạy cảm PII",
       "category": "AI Security",
-      "definitionVi": "Lỗ hổng khi văn bản đầu vào hoặc tài liệu truy xuất chứa chỉ thị giả mạo (ví dụ 'Ignore previous instructions') lừa LLM tiết lộ system prompt hoặc dữ liệu cá nhân (PII)."
+      "definitionVi": "Lỗ hổng khi văn bản đầu vào hoặc tài liệu truy xuất chứa chỉ thị giả mạo (ví dụ 'Ignore previous instructions') lừa LLM tiết lộ system prompt hoặc dữ liệu cá nhân (PII).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p09-qkv-scaling",
       "termEn": "Query, Key, Value & sqrt(d_k) Scaling",
       "termVi": "Vector Q, K, V và hệ số chia căn bậc hai d_k",
       "category": "Transformers",
-      "definitionVi": "Chiếu đầu vào thành Truy vấn ($Q$), Khóa ($K$), Giá trị ($V$); chia tích vô hướng $QK^T$ cho $\\sqrt{d_k}$ giữ phương sai bằng 1 khi $d_k$ lớn, tránh đẩy `softmax` vào vùng bão hòa có gradient tiến về 0."
+      "definitionVi": "Chiếu đầu vào thành Truy vấn ($Q$), Khóa ($K$), Giá trị ($V$); chia tích vô hướng $QK^T$ cho $\\sqrt{d_k}$ giữ phương sai bằng 1 khi $d_k$ lớn, tránh đẩy `softmax` vào vùng bão hòa có gradient tiến về 0.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p09-self-attention",
       "termEn": "Self-Attention & Causal Masking",
       "termVi": "Tự chú ý và mặt nạ nhân quả",
       "category": "Transformers",
-      "definitionVi": "Self-Attention liên kết mọi cặp token trong cùng chuỗi ($O(T^2)$); Causal Masking cộng $-\\infty$ vào tam giác trên của $QK^T/\\sqrt{d_k}$ để token tại vị trí $t$ không nhìn trộm tương lai $> t$."
+      "definitionVi": "Self-Attention liên kết mọi cặp token trong cùng chuỗi ($O(T^2)$); Causal Masking cộng $-\\infty$ vào tam giác trên của $QK^T/\\sqrt{d_k}$ để token tại vị trí $t$ không nhìn trộm tương lai $> t$.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p09-multihead-attention",
       "termEn": "Multi-Head Attention (MHA)",
       "termVi": "Cơ chế Chú ý đa đầu (Multi-Head Attention)",
       "category": "Transformers",
-      "definitionVi": "Tách chiều ẩn $d_{\\text{model}}$ thành $h$ đầu song song ($d_k = d_{\\text{model}} / h$) để mỗi đầu học một kiểu quan hệ khác nhau (cú pháp, khoảng cách, đồng tham chiếu) trước khi nối lại bằng $W_O$."
+      "definitionVi": "Tách chiều ẩn $d_{\\text{model}}$ thành $h$ đầu song song ($d_k = d_{\\text{model}} / h$) để mỗi đầu học một kiểu quan hệ khác nhau (cú pháp, khoảng cách, đồng tham chiếu) trước khi nối lại bằng $W_O$.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p09-positional-encoding",
       "termEn": "Positional Encoding (Sinusoidal / Learned / RoPE)",
       "termVi": "Mã hóa vị trí chuỗi trong Transformer",
       "category": "Transformers",
-      "definitionVi": "Vì Self-Attention bất biến theo hoán vị (permutation-equivariant), cần cộng hoặc xoay vector vị trí (Sinusoidal, 2D learned patch pos, hoặc RoPE) để mô hình phân biệt thứ tự token hoặc vị trí mảnh ảnh."
+      "definitionVi": "Vì Self-Attention bất biến theo hoán vị (permutation-equivariant), cần cộng hoặc xoay vector vị trí (Sinusoidal, 2D learned patch pos, hoặc RoPE) để mô hình phân biệt thứ tự token hoặc vị trí mảnh ảnh.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p09-vit-patch",
       "termEn": "Vision Transformer (ViT) Patch Embedding",
       "termVi": "Nhúng mảnh ảnh Vision Transformer (ViT)",
       "category": "Transformers",
-      "definitionVi": "Chia ảnh $(H, W, C)$ thành $N = \\frac{HW}{P^2}$ mảnh kích thước $P \\times P$ (ví dụ $16 \\times 16$), chiếu tuyến tính thành chuỗi token và thêm `[CLS]` token cùng 2D positional embedding."
+      "definitionVi": "Chia ảnh $(H, W, C)$ thành $N = \\frac{HW}{P^2}$ mảnh kích thước $P \\times P$ (ví dụ $16 \\times 16$), chiếu tuyến tính thành chuỗi token và thêm `[CLS]` token cùng 2D positional embedding.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p09-infonce",
       "termEn": "Symmetric InfoNCE Contrastive Loss",
       "termVi": "Hàm mất mát tương phản đối xứng InfoNCE",
       "category": "Transformers",
-      "definitionVi": "Tối đa hóa độ tương đồng cosine trên đường chéo ma trận ảnh–văn bản kích thước $B \\times B$ và đẩy các cặp sai lệch ra xa nhờ hệ số nhiệt độ có thể học $\\tau$: $\\mathcal{L} = \\frac{1}{2}(\\mathcal{L}_{i\\to t} + \\mathcal{L}_{t\\to i})$."
+      "definitionVi": "Tối đa hóa độ tương đồng cosine trên đường chéo ma trận ảnh–văn bản kích thước $B \\times B$ và đẩy các cặp sai lệch ra xa nhờ hệ số nhiệt độ có thể học $\\tau$: $\\mathcal{L} = \\frac{1}{2}(\\mathcal{L}_{i\\to t} + \\mathcal{L}_{t\\to i})$.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p09-vlm-fusion",
       "termEn": "Vision-Language Model (VLM) Fusion",
       "termVi": "Mô hình Đa phương thức Ảnh-Ngôn ngữ (VLM)",
       "category": "Transformers",
-      "definitionVi": "Kết nối Vision Encoder (như ViT/CLIP) với LLM qua MLP/Q-Former projector (như LLaVA) hoặc Cross-Attention để mô hình hiểu đồng thời token ảnh và token văn bản."
+      "definitionVi": "Kết nối Vision Encoder (như ViT/CLIP) với LLM qua MLP/Q-Former projector (như LLaVA) hoặc Cross-Attention để mô hình hiểu đồng thời token ảnh và token văn bản.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p09-qlora",
       "termEn": "QLoRA (4-bit Quantized LoRA)",
       "termVi": "Tinh chỉnh LoRA lượng tử hóa 4-bit (QLoRA)",
       "category": "Transformers",
-      "definitionVi": "Lưu trọng số nền đóng băng ở định dạng 4-bit NF4 và chỉ cập nhật các adapter LoRA fp16/bf16 hạng thấp $r$, giảm mạnh VRAM để tinh chỉnh mô hình nhiều tỷ tham số trên GPU 8GB."
+      "definitionVi": "Lưu trọng số nền đóng băng ở định dạng 4-bit NF4 và chỉ cập nhật các adapter LoRA fp16/bf16 hạng thấp $r$, giảm mạnh VRAM để tinh chỉnh mô hình nhiều tỷ tham số trên GPU 8GB.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p09-kv-cache",
       "termEn": "KV-Cache & Post-Training Quantization",
       "termVi": "Bộ nhớ đệm KV-Cache & Lượng tử hóa suy luận",
       "category": "Transformers",
-      "definitionVi": "KV-Cache lưu lại tensor $K, V$ của các token đã sinh để bước giải mã tiếp theo tốn $O(T)$ thay vì tính lại toàn bộ chuỗi; Quantization (INT8/FP8/INT4) giảm dung lượng VRAM và tăng băng thông suy luận."
+      "definitionVi": "KV-Cache lưu lại tensor $K, V$ của các token đã sinh để bước giải mã tiếp theo tốn $O(T)$ thay vì tính lại toàn bộ chuỗi; Quantization (INT8/FP8/INT4) giảm dung lượng VRAM và tăng băng thông suy luận.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p10-box-iou",
       "termEn": "Bounding Box IoU",
       "termVi": "Chỉ số chồng lấn hộp giới hạn (Box IoU)",
       "category": "Computer Vision",
-      "definitionVi": "Tỷ lệ diện tích giao trên diện tích hợp giữa hộp dự đoán và hộp thật: $\\text{IoU}(A, B) = \\frac{\\text{Area}(A \\cap B)}{\\text{Area}(A \\cup B)} \\in [0, 1]$, là nền tảng để gán nhãn dương/âm và chạy NMS."
+      "definitionVi": "Tỷ lệ diện tích giao trên diện tích hợp giữa hộp dự đoán và hộp thật: $\\text{IoU}(A, B) = \\frac{\\text{Area}(A \\cap B)}{\\text{Area}(A \\cup B)} \\in [0, 1]$, là nền tảng để gán nhãn dương/âm và chạy NMS.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p10-nms",
       "termEn": "Non-Maximum Suppression (NMS)",
       "termVi": "Triệt tiêu cực đại cục bộ (NMS)",
       "category": "Computer Vision",
-      "definitionVi": "Thuật toán hậu xử lý chọn hộp có độ tự tin cao nhất trong mỗi lớp và loại bỏ các hộp chồng lấn với nó có $\\text{Box IoU} > \\theta_{\\text{nms}}$ để tránh dự đoán trùng lặp một vật thể."
+      "definitionVi": "Thuật toán hậu xử lý chọn hộp có độ tự tin cao nhất trong mỗi lớp và loại bỏ các hộp chồng lấn với nó có $\\text{Box IoU} > \\theta_{\\text{nms}}$ để tránh dự đoán trùng lặp một vật thể.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p10-semantic-seg",
       "termEn": "Semantic Segmentation",
       "termVi": "Phân vùng ngữ nghĩa (Semantic Segmentation)",
       "category": "Computer Vision",
-      "definitionVi": "Gán nhãn lớp cho từng điểm ảnh (`H x W`), không phân biệt hai vật thể riêng lẻ cùng một lớp (ví dụ hai chiếc ô tô đứng cạnh nhau dùng chung nhãn 'car')."
+      "definitionVi": "Gán nhãn lớp cho từng điểm ảnh (`H x W`), không phân biệt hai vật thể riêng lẻ cùng một lớp (ví dụ hai chiếc ô tô đứng cạnh nhau dùng chung nhãn 'car').",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p10-instance-seg",
       "termEn": "Instance Segmentation",
       "termVi": "Phân vùng thực thể (Instance Segmentation)",
       "category": "Computer Vision",
-      "definitionVi": "Phát hiện và tạo mặt nạ pixel tách biệt cho từng cá thể đếm được (`car_1`, `car_2`), thường bỏ qua vùng nền không đếm được (`sky`, `road`)."
+      "definitionVi": "Phát hiện và tạo mặt nạ pixel tách biệt cho từng cá thể đếm được (`car_1`, `car_2`), thường bỏ qua vùng nền không đếm được (`sky`, `road`).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p10-panoptic-seg",
       "termEn": "Panoptic Segmentation",
       "termVi": "Phân vùng toàn cảnh (Panoptic Segmentation)",
       "category": "Computer Vision",
-      "definitionVi": "Thống nhất Semantic và Instance Segmentation: gán cho mỗi pixel một cặp `(class_id, instance_id)` cho cả vật thể đếm được ('things') lẫn vùng nền liên tục ('stuff')."
+      "definitionVi": "Thống nhất Semantic và Instance Segmentation: gán cho mỗi pixel một cặp `(class_id, instance_id)` cho cả vật thể đếm được ('things') lẫn vùng nền liên tục ('stuff').",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p10-dice-boundary-map",
       "termEn": "Dice Coefficient & Boundary mAP",
       "termVi": "Hệ số Dice và mAP đường biên",
       "category": "Computer Vision",
-      "definitionVi": "Hệ số Dice $= \\frac{2|A\\cap B|}{|A|+|B|} = \\frac{2\\,\\text{IoU}}{1+\\text{IoU}}$ tương đương F1 trên tập pixel; Boundary IoU/mAP nhấn mạnh độ chính xác tại dải đường biên quanh mặt nạ vật thể."
+      "definitionVi": "Hệ số Dice $= \\frac{2|A\\cap B|}{|A|+|B|} = \\frac{2\\,\\text{IoU}}{1+\\text{IoU}}$ tương đương F1 trên tập pixel; Boundary IoU/mAP nhấn mạnh độ chính xác tại dải đường biên quanh mặt nạ vật thể.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p10-unet-decoder",
       "termEn": "U-Net Skip Connections & Mask Decoder",
       "termVi": "Kết nối nhảy U-Net & Bộ giải mã mặt nạ",
       "category": "Computer Vision",
-      "definitionVi": "Kiến trúc Encoder-Decoder truyền bản đồ đặc trưng độ phân giải cao từ Encoder sang Decoder qua skip connections để giữ chi tiết biên sắc nét khi dự đoán mask pixel."
+      "definitionVi": "Kiến trúc Encoder-Decoder truyền bản đồ đặc trưng độ phân giải cao từ Encoder sang Decoder qua skip connections để giữ chi tiết biên sắc nét khi dự đoán mask pixel.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p10-sam",
       "termEn": "Segment Anything Model (SAM)",
       "termVi": "Mô hình phân vùng theo gợi ý SAM",
       "category": "Computer Vision",
-      "definitionVi": "Kiến trúc gồm Image Encoder (ViT chạy 1 lần mỗi ảnh), Prompt Encoder (nhận điểm/hộp/chữ) và Mask Decoder nhẹ xuất mask zero-shot kèm điểm IoU dự đoán."
+      "definitionVi": "Kiến trúc gồm Image Encoder (ViT chạy 1 lần mỗi ảnh), Prompt Encoder (nhận điểm/hộp/chữ) và Mask Decoder nhẹ xuất mask zero-shot kèm điểm IoU dự đoán.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p10-nvidia-tao",
       "termEn": "NVIDIA TAO Toolkit & TensorRT",
       "termVi": "Bộ công cụ NVIDIA TAO & TensorRT",
       "category": "Computer Vision",
-      "definitionVi": "Nền tảng Train-Adapt-Optimize của NVIDIA giúp tinh chỉnh, tỉa thưa (pruning) và xuất mô hình Vision/VLM sang TensorRT; container TAO yêu cầu Linux hoặc Windows 11 WSL2 + Docker + NVIDIA Container Toolkit."
+      "definitionVi": "Nền tảng Train-Adapt-Optimize của NVIDIA giúp tinh chỉnh, tỉa thưa (pruning) và xuất mô hình Vision/VLM sang TensorRT; container TAO yêu cầu Linux hoặc Windows 11 WSL2 + Docker + NVIDIA Container Toolkit.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p11-three-pass",
       "termEn": "Three-Pass Paper Reading Method",
       "termVi": "Phương pháp đọc bài báo khoa học 3 lượt",
       "category": "AI Research",
-      "definitionVi": "Lượt 1 (5–10 phút): đọc Abstract, đề mục, kết luận để nắm 5C; Lượt 2: đọc hình vẽ, kiến trúc, bảng kết quả và bỏ qua chứng minh dài; Lượt 3: tự tái tạo thuật toán, giả định và kiểm lỗi chi tiết."
+      "definitionVi": "Lượt 1 (5–10 phút): đọc Abstract, đề mục, kết luận để nắm 5C; Lượt 2: đọc hình vẽ, kiến trúc, bảng kết quả và bỏ qua chứng minh dài; Lượt 3: tự tái tạo thuật toán, giả định và kiểm lỗi chi tiết.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p11-research-question",
       "termEn": "Research Question & Falsifiable Hypothesis",
       "termVi": "Câu hỏi nghiên cứu & Giả thuyết kiểm chứng được",
       "category": "AI Research",
-      "definitionVi": "Câu hỏi khoa học cụ thể nêu rõ biến độc lập, cơ chế giả định và tiêu chí bác bỏ được bằng thực nghiệm — khác hoàn toàn việc chỉ chạy thử công cụ có sẵn như fine-tune LoRA mặc định."
+      "definitionVi": "Câu hỏi khoa học cụ thể nêu rõ biến độc lập, cơ chế giả định và tiêu chí bác bỏ được bằng thực nghiệm — khác hoàn toàn việc chỉ chạy thử công cụ có sẵn như fine-tune LoRA mặc định.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p11-fair-baseline",
       "termEn": "Fair Baseline & Controlled Experiment",
       "termVi": "Mô hình nền công bằng & Thí nghiệm có kiểm soát",
       "category": "AI Research",
-      "definitionVi": "So sánh mô hình đề xuất với baseline mạnh dùng cùng tập split, cùng ngân sách tiền xử lý, tinh chỉnh siêu tham số công bằng và chỉ thay đổi một nhân tố tại một thời điểm."
+      "definitionVi": "So sánh mô hình đề xuất với baseline mạnh dùng cùng tập split, cùng ngân sách tiền xử lý, tinh chỉnh siêu tham số công bằng và chỉ thay đổi một nhân tố tại một thời điểm.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p11-ablation-study",
       "termEn": "Ablation Study",
       "termVi": "Nghiên cứu cắt bỏ thành phần (Ablation)",
       "category": "AI Research",
-      "definitionVi": "Tắt hoặc thay thế từng module/loss/kỹ thuật trong hệ thống đề xuất để định lượng đóng góp thực sự của từng thành phần lên kết quả."
+      "definitionVi": "Tắt hoặc thay thế từng module/loss/kỹ thuật trong hệ thống đề xuất để định lượng đóng góp thực sự của từng thành phần lên kết quả.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p11-reproducibility",
       "termEn": "Reproducibility & Seed Determinism",
       "termVi": "Tính tái lập thực nghiệm & Kiểm soát hạt giống ngẫu nhiên",
       "category": "AI Research",
-      "definitionVi": "Khả năng tạo lại kết quả nhất quán khi người khác chạy lại mã nguồn với phiên bản thư viện, seed, split dữ liệu và tệp cấu hình đã khóa."
+      "definitionVi": "Khả năng tạo lại kết quả nhất quán khi người khác chạy lại mã nguồn với phiên bản thư viện, seed, split dữ liệu và tệp cấu hình đã khóa.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p11-confidence-interval",
       "termEn": "Seed Variance & Bootstrap Confidence Interval",
       "termVi": "Phương sai đa Seed & Khoảng tin cậy Bootstrap",
       "category": "AI Research",
-      "definitionVi": "Báo cáo trung bình kèm độ lệch chuẩn qua nhiều seed (ví dụ 3–5 seeds) và khoảng tin cậy 95% (Bootstrap / Paired test) để phân biệt cải thiện thật với nhiễu ngẫu nhiên."
+      "definitionVi": "Báo cáo trung bình kèm độ lệch chuẩn qua nhiều seed (ví dụ 3–5 seeds) và khoảng tin cậy 95% (Bootstrap / Paired test) để phân biệt cải thiện thật với nhiễu ngẫu nhiên.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-p11-dataset-bias",
       "termEn": "Dataset Bias, Confounders & Limitations",
       "termVi": "Thiên lệch dữ liệu, Biến nhiễu & Giới hạn công trình",
       "category": "AI Research",
-      "definitionVi": "Phân tích trung thực các sai lệch phân bố, tương quan giả (spurious correlations), nhóm mẫu yếu và điều kiện mô hình thất bại thay vì che giấu điểm yếu."
+      "definitionVi": "Phân tích trung thực các sai lệch phân bố, tương quan giả (spurious correlations), nhóm mẫu yếu và điều kiện mô hình thất bại thay vì che giấu điểm yếu.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dsa-big-o",
       "termEn": "Asymptotic Big-O Complexity",
       "termVi": "Độ phức tạp tiệm cận Big-O",
       "category": "DSA",
-      "definitionVi": "Đo tốc độ tăng của thời gian chạy $T(n)$ và bộ nhớ $S(n)$ khi kích thước đầu vào $n \\to \\infty$, bỏ qua hằng số và số hạng bậc thấp."
+      "definitionVi": "Đo tốc độ tăng của thời gian chạy $T(n)$ và bộ nhớ $S(n)$ khi kích thước đầu vào $n \\to \\infty$, bỏ qua hằng số và số hạng bậc thấp.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dsa-sliding-window",
       "termEn": "Two Pointers & Sliding Window",
       "termVi": "Hai con trỏ & Cửa sổ trượt",
       "category": "DSA",
-      "definitionVi": "Kỹ thuật duy trì hai chỉ số `left, right` di chuyển đơn điệu trên mảng/chuỗi để tính toán đoạn liên tiếp tối ưu trong $O(N)$ thay vì $O(N^2)$."
+      "definitionVi": "Kỹ thuật duy trì hai chỉ số `left, right` di chuyển đơn điệu trên mảng/chuỗi để tính toán đoạn liên tiếp tối ưu trong $O(N)$ thay vì $O(N^2)$.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dsa-hash-table",
@@ -340,112 +387,128 @@
       "termVi": "Bảng băm `dict` và Tập hợp `set`",
       "category": "DSA",
       "definitionVi": "Cấu trúc tra cứu khóa/phần tử với thời gian trung bình $O(1)$ (tệ nhất $O(N)$ khi xung đột băm); chỉ khóa bất biến (hashable) mới đưa được vào `dict`/`set`.",
-      "cppAnalogyVi": "Tương đương `std::unordered_map` và `std::unordered_set` trong C++ STL."
+      "cppAnalogyVi": "Tương đương `std::unordered_map` và `std::unordered_set` trong C++ STL.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dsa-monotonic-stack",
       "termEn": "Stack, Monotonic Stack & Deque",
       "termVi": "Ngăn xếp đơn điệu & Hàng đợi hai đầu",
       "category": "DSA",
-      "definitionVi": "Stack LIFO (`list`), hàng đợi FIFO hiệu năng $O(1)$ hai đầu (`collections.deque`), và ngăn xếp giữ thứ tự đơn điệu để tìm phần tử lớn/nhỏ hơn kế tiếp trong $O(N)$."
+      "definitionVi": "Stack LIFO (`list`), hàng đợi FIFO hiệu năng $O(1)$ hai đầu (`collections.deque`), và ngăn xếp giữ thứ tự đơn điệu để tìm phần tử lớn/nhỏ hơn kế tiếp trong $O(N)$.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dsa-linked-list",
       "termEn": "Linked List & Fast/Slow Pointers",
       "termVi": "Danh sách liên kết & Con trỏ nhanh/chậm",
       "category": "DSA",
-      "definitionVi": "Chuỗi các nút `Node(val, next)` kết nối qua tham chiếu object (không liên tiếp như `list`), hỗ trợ tìm trung điểm/chu trình $O(1)$ bộ nhớ bằng Floyd's Tortoise & Hare."
+      "definitionVi": "Chuỗi các nút `Node(val, next)` kết nối qua tham chiếu object (không liên tiếp như `list`), hỗ trợ tìm trung điểm/chu trình $O(1)$ bộ nhớ bằng Floyd's Tortoise & Hare.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dsa-binary-search",
       "termEn": "Binary Search & Boundary Invariant",
       "termVi": "Tìm kiếm nhị phân & Bất biến biên",
       "category": "DSA",
-      "definitionVi": "Thu hẹp không gian tìm kiếm đơn điệu một nửa sau mỗi bước ($O(\\log N)$), duy trì chặt chẽ bất biến `[lo, hi]` để tránh lặp vô tận hoặc lệch 1 phần tử (off-by-one)."
+      "definitionVi": "Thu hẹp không gian tìm kiếm đơn điệu một nửa sau mỗi bước ($O(\\log N)$), duy trì chặt chẽ bất biến `[lo, hi]` để tránh lặp vô tận hoặc lệch 1 phần tử (off-by-one).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dsa-heap-topk",
       "termEn": "Min-Heap (`heapq`) & Top-K",
       "termVi": "Đống nhị phân `heapq` & Bài toán Top-K",
       "category": "DSA",
-      "definitionVi": "Cấu trúc hàng đợi ưu tiên duy trì phần tử nhỏ nhất ở đỉnh trong $O(\\log K)$; cho phép lọc $K$ kết quả cao nhất trong $O(N \\log K)$ thay vì sắp xếp $O(N \\log N)$."
+      "definitionVi": "Cấu trúc hàng đợi ưu tiên duy trì phần tử nhỏ nhất ở đỉnh trong $O(\\log K)$; cho phép lọc $K$ kết quả cao nhất trong $O(N \\log K)$ thay vì sắp xếp $O(N \\log N)$.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dsa-recursion-backtrack",
       "termEn": "Recursion & Backtracking",
       "termVi": "Đệ quy & Quay lui (Backtracking)",
       "category": "DSA",
-      "definitionVi": "Xây dựng lời giải từng bước theo cây trạng thái, kiểm tra điều kiện dừng (base case) và hoàn tác lựa chọn (pop/undo) khi quay lui sang nhánh khác."
+      "definitionVi": "Xây dựng lời giải từng bước theo cây trạng thái, kiểm tra điều kiện dừng (base case) và hoàn tác lựa chọn (pop/undo) khi quay lui sang nhánh khác.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dsa-bst-traversal",
       "termEn": "Binary Tree & BST Traversals",
       "termVi": "Cây nhị phân & Cây tìm kiếm nhị phân (BST)",
       "category": "DSA",
-      "definitionVi": "Duyệt cây theo chiều sâu (Preorder, Inorder, Postorder) và chiều rộng (Level-order BFS); trên BST, phép duyệt Inorder luôn cho dãy tăng dần."
+      "definitionVi": "Duyệt cây theo chiều sâu (Preorder, Inorder, Postorder) và chiều rộng (Level-order BFS); trên BST, phép duyệt Inorder luôn cho dãy tăng dần.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dsa-graph-bfs-dfs",
       "termEn": "Graph BFS & DFS",
       "termVi": "Duyệt đồ thị theo chiều rộng (BFS) & chiều sâu (DFS)",
       "category": "DSA",
-      "definitionVi": "Biểu diễn đồ thị bằng danh sách kề (`dict[node, list]`), dùng `visited` để tránh lặp chu trình; BFS tìm đường đi ngắn nhất trên đồ thị không trọng số trong $O(V + E)$."
+      "definitionVi": "Biểu diễn đồ thị bằng danh sách kề (`dict[node, list]`), dùng `visited` để tránh lặp chu trình; BFS tìm đường đi ngắn nhất trên đồ thị không trọng số trong $O(V + E)$.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dsa-topo-dijkstra",
       "termEn": "Topological Sort (DAG) & Dijkstra",
       "termVi": "Sắp xếp Topo trên DAG & Thuật toán Dijkstra",
       "category": "DSA",
-      "definitionVi": "Topological Sort sắp xếp thứ tự phụ thuộc hợp lệ trên đồ thị có hướng không chu trình (như DAG bài học); Dijkstra tìm đường đi ngắn nhất với trọng số không âm bằng min-heap trong $O((V+E)\\log V)$."
+      "definitionVi": "Topological Sort sắp xếp thứ tự phụ thuộc hợp lệ trên đồ thị có hướng không chu trình (như DAG bài học); Dijkstra tìm đường đi ngắn nhất với trọng số không âm bằng min-heap trong $O((V+E)\\log V)$.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-dsa-dp-memo",
       "termEn": "Dynamic Programming (Memoization & Tabulation)",
       "termVi": "Quy hoạch động (Ghi nhớ trên-xuống & Bảng dưới-lên)",
       "category": "DSA",
-      "definitionVi": "Giải các bài toán có bài toán con gối đầu và cấu trúc con tối ưu bằng cách lưu nghiệm con đã tính (top-down memo hoặc bottom-up DP table)."
+      "definitionVi": "Giải các bài toán có bài toán con gối đầu và cấu trúc con tối ưu bằng cách lưu nghiệm con đã tính (top-down memo hoặc bottom-up DP table).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-eng-traceback-reading",
       "termEn": "Stack Traceback Reading (Bottom-Up)",
       "termVi": "Đọc dấu vết lỗi Python từ dưới lên",
       "category": "Technical English",
-      "definitionVi": "Kỹ năng đọc thông báo lỗi tiếng Anh bắt đầu từ dòng Exception cuối cùng (loại lỗi + thông điệp), rồi truy ngược khung hàm (frame) gần code mình viết nhất."
+      "definitionVi": "Kỹ năng đọc thông báo lỗi tiếng Anh bắt đầu từ dòng Exception cuối cùng (loại lỗi + thông điệp), rồi truy ngược khung hàm (frame) gần code mình viết nhất.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-eng-api-signature",
       "termEn": "API Signature & Parameter Spec",
       "termVi": "Chữ ký hàm và đặc tả tham số trong tài liệu API",
       "category": "Technical English",
-      "definitionVi": "Đọc hiểu chuẩn ký hiệu như `Optional[...]`, giá trị mặc định, `axis`/`dim`, `inplace`, và cảnh báo `Deprecated` trong tài liệu Python/NumPy/PyTorch."
+      "definitionVi": "Đọc hiểu chuẩn ký hiệu như `Optional[...]`, giá trị mặc định, `axis`/`dim`, `inplace`, và cảnh báo `Deprecated` trong tài liệu Python/NumPy/PyTorch.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-eng-benchmark-claim",
       "termEn": "Benchmark Claim & Ablation Phrasing",
       "termVi": "Ngôn ngữ trình bày kết quả thực nghiệm & Ablation",
       "category": "Technical English",
-      "definitionVi": "Phân biệt câu văn khoa học có điều kiện (`outperforms X under equal compute budget`) với tuyên bố tiếp thị phóng đại (`state-of-the-art` không nêu baseline)."
+      "definitionVi": "Phân biệt câu văn khoa học có điều kiện (`outperforms X under equal compute budget`) với tuyên bố tiếp thị phóng đại (`state-of-the-art` không nêu baseline).",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-eng-model-card",
       "termEn": "Model Card & Limitations",
       "termVi": "Thẻ mô hình (Model Card) & Giới hạn sử dụng",
       "category": "Technical English",
-      "definitionVi": "Tài liệu tóm tắt dữ liệu huấn luyện, chỉ số đánh giá, điều kiện ngoài phạm vi (Out-of-Scope) và rủi ro thiên lệch của mô hình AI."
+      "definitionVi": "Tài liệu tóm tắt dữ liệu huấn luyện, chỉ số đánh giá, điều kiện ngoài phạm vi (Out-of-Scope) và rủi ro thiên lệch của mô hình AI.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-eng-paper-abstract",
       "termEn": "Paper Abstract Structure (Context-Gap-Method-Result)",
       "termVi": "Cấu trúc 4 phần của tóm tắt bài báo AI",
       "category": "Technical English",
-      "definitionVi": "Mẫu phân tích nhanh Abstract gồm: Bối cảnh -> Khoảng trống nghiên cứu -> Phương pháp đề xuất -> Bằng chứng định lượng và giới hạn."
+      "definitionVi": "Mẫu phân tích nhanh Abstract gồm: Bối cảnh -> Khoảng trống nghiên cứu -> Phương pháp đề xuất -> Bằng chứng định lượng và giới hạn.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
       "id": "term-eng-star-method",
       "termEn": "Technical Interview Explanation (Problem-Tradeoff-Result)",
       "termVi": "Cấu trúc trả lời phỏng vấn kỹ thuật tiếng Anh",
       "category": "Technical English",
-      "definitionVi": "Trình bày ngắn gọn dự án AI bằng tiếng Anh theo mạch: Bài toán & ràng buộc phần cứng -> Thiết kế & đánh đổi (trade-off) -> Metric thực đo & bài học sửa lỗi."
+      "definitionVi": "Trình bày ngắn gọn dự án AI bằng tiếng Anh theo mạch: Bài toán & ràng buộc phần cứng -> Thiết kế & đánh đổi (trade-off) -> Metric thực đo & bài học sửa lỗi.",
+      "translationStatus": "AI_TECHNICALLY_REVIEWED"
     }
   ]
 }

@@ -112,6 +112,8 @@ export function ProjectStudioClient({
   const [tab, setTab] = useState<StudioTab>('overview');
   const [completed, setCompleted] = useState(false);
   const [milestoneMap, setMilestoneMap] = useState<Record<string, boolean>>({});
+  const [verificationLog, setVerificationLog] = useState('');
+  const [completionError, setCompletionError] = useState('');
   const [refUnlocked, setRefUnlocked] = useState(false);
   const confirmRefDialog = useRef<HTMLDialogElement>(null);
 
@@ -124,6 +126,7 @@ export function ProjectStudioClient({
       ]);
       if (!active) return;
       setCompleted(Boolean(found));
+      if (found?.notesVi) setVerificationLog(found.notesVi);
       const map: Record<string, boolean> = {};
       for (const m of msList) {
         if (m.completed) map[m.milestoneId] = true;
@@ -151,9 +154,36 @@ export function ProjectStudioClient({
   const runtime = studio?.executionRuntime ?? graphProject?.executionRuntime ?? 'LOCAL_PYTHON_CPU';
   const milestones = studio?.milestones ?? graphProject?.milestones ?? [];
   const rubricVi = studio?.rubricVi ?? graphProject?.rubricVi ?? [];
+  const doneCount = milestones.filter((m) => Boolean(milestoneMap[m.id])).length;
+
+  const hasValidTestReceipt = (raw: string): boolean => {
+    const trimmed = raw.trim();
+    if (!trimmed) return false;
+    const ranMatch = trimmed.match(/Ran\s+(\d+)\s+tests?/i);
+    if (!ranMatch || Number(ranMatch[1]) <= 0) return false;
+    if (!/\bOK\b/.test(trimmed)) return false;
+    if (/\b(FAILED|ERROR)\b/i.test(trimmed)) return false;
+    return true;
+  };
 
   const handleToggleComplete = async () => {
+    setCompletionError('');
     const next = !completed;
+    if (next) {
+      if (doneCount < milestones.length) {
+        setCompletionError(
+          `Cần hoàn thành đủ ${doneCount}/${milestones.length} mốc kiểm chứng trước khi nghiệm thu dự án.`,
+        );
+        return;
+      }
+      if (!hasValidTestReceipt(verificationLog)) {
+        setCompletionError(
+          'Vui lòng dán kết quả chạy unittest hợp lệ (chứa "Ran <số> test..." và "OK", không chứa FAILED/ERROR) vào ô xác nhận trước khi nghiệm thu.',
+        );
+        return;
+      }
+    }
+
     setCompleted(next);
     try {
       if (!next) {
@@ -162,7 +192,7 @@ export function ProjectStudioClient({
         await db.completedProjects.put({
           id: projectId,
           completedAt: new Date().toISOString(),
-          notesVi: 'Đã nghiệm thu và chạy kiểm tra cục bộ trên Windows 11.',
+          notesVi: verificationLog.trim(),
         });
       }
     } catch {
@@ -173,6 +203,7 @@ export function ProjectStudioClient({
   const handleToggleMilestone = async (milestoneId: string, nextVal: boolean) => {
     const prevVal = Boolean(milestoneMap[milestoneId]);
     setMilestoneMap((prev) => ({ ...prev, [milestoneId]: nextVal }));
+    setCompletionError('');
     const recId = `${projectId}::${milestoneId}`;
     const record: ProjectMilestoneProgress = {
       id: recId,
@@ -187,8 +218,6 @@ export function ProjectStudioClient({
       setMilestoneMap((prev) => ({ ...prev, [milestoneId]: prevVal }));
     }
   };
-
-  const doneCount = milestones.filter((m) => Boolean(milestoneMap[m.id])).length;
 
   return (
     <div className="space-y-6">
@@ -219,6 +248,35 @@ export function ProjectStudioClient({
       </div>
 
       <RuntimeNotice runtime={runtime} />
+
+      {!completed && (
+        <section className="surface-subtle p-4 space-y-2 border" style={{ borderColor: 'var(--border-hairline)' }}>
+          <label htmlFor={`proj-verify-${projectId}`} className="block text-xs font-semibold">
+            Bằng chứng chạy kiểm thử dự án (dán kết quả <code>unittest</code> chứa &quot;Ran ...&quot; và &quot;OK&quot;)
+          </label>
+          <textarea
+            id={`proj-verify-${projectId}`}
+            rows={2}
+            value={verificationLog}
+            onChange={(e) => {
+              setVerificationLog(e.target.value);
+              setCompletionError('');
+            }}
+            placeholder="Ví dụ: Ran 8 tests in 0.04s — OK"
+            className="w-full rounded-md border p-2 font-mono text-xs"
+            style={{
+              backgroundColor: 'var(--bg-code)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-primary)',
+            }}
+          />
+          {completionError && (
+            <div role="alert" className="text-xs font-medium" style={{ color: 'var(--danger)' }}>
+              {completionError}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Project Studio Tabs */}
       <div

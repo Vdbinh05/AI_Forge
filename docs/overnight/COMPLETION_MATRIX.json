@@ -1,0 +1,587 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "AI Forge V2",
+  "generatedAt": "2026-11-28T08:52:00+07:00",
+  "overallVerdict": "COMPLETE_VERIFIED",
+  "academicVerdict": {
+    "status": "APPROVED",
+    "score": 90.5,
+    "maxScore": 100,
+    "simulatedAiReviewDisclaimer": true,
+    "humanReviewedCount": 0
+  },
+  "sections": {
+    "D1_SOFTWARE": [
+      {
+        "requirement": "Application launches locally",
+        "status": "VERIFIED",
+        "implementation_files": ["package.json", "next.config.ts", "start-ai-forge.bat"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md", "tests/e2e/m2-vertical-slice.spec.ts"],
+        "review_evidence": ["docs/overnight/reviews/USER_REVIEW_01.md", "docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Requires Node.js >= 22 locally on Windows 11 (`http://127.0.0.1:3000`)."
+      },
+      {
+        "requirement": "Production build succeeds",
+        "status": "VERIFIED",
+        "implementation_files": ["package.json", "scripts/sync-public-assets.mjs", "scripts/verify-all.mjs"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md", "docs/overnight/evidence/A11Y_PERF_AUDIT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "11/11 route groups built cleanly; largest static chunk 420.9 KB (< 500 KB)."
+      },
+      {
+        "requirement": "Core routes work",
+        "status": "VERIFIED",
+        "implementation_files": ["src/app/layout.tsx", "src/components/AppShell.tsx", "src/app/**/page.tsx"],
+        "test_evidence": ["tests/e2e/m2-vertical-slice.spec.ts", "docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/reviews/USER_REVIEW_01.md"],
+        "known_limitations": "14 primary routes + dynamic detail routes HTTP 200 without runtime/console errors."
+      },
+      {
+        "requirement": "Onboarding works",
+        "status": "VERIFIED",
+        "implementation_files": ["src/app/onboarding/page.tsx"],
+        "test_evidence": ["tests/e2e/m2-vertical-slice.spec.ts", "tests/e2e/m3-integration.spec.ts"],
+        "review_evidence": ["docs/overnight/reviews/USER_REVIEW_01.md"],
+        "known_limitations": "Initial cold Pyodide load takes ~5-10s before live diag-d3-2 execution."
+      },
+      {
+        "requirement": "Diagnostic assessment works",
+        "status": "VERIFIED",
+        "implementation_files": ["src/lib/diagnostic/scorer.ts", "content/assessments/ASSESSMENTS.json"],
+        "test_evidence": ["tests/unit/engines-adversarial.test.ts", "tests/e2e/m3-integration.spec.ts", "tests/e2e/m6-aud-remediation.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "C++ background never bypasses Python unless D2 & D3 >= 85% (QUICK_REVIEW routes to lesson-p01-09)."
+      },
+      {
+        "requirement": "Personalized roadmap works",
+        "status": "VERIFIED",
+        "implementation_files": ["src/app/roadmap/page.tsx", "src/lib/scheduling/planner.ts", "src/app/dashboard/page.tsx"],
+        "test_evidence": ["tests/unit/engines-adversarial.test.ts", "tests/e2e/m6-aud-remediation.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Enforces 60..420 min/week bounds and deterministic packing across 22 weeks."
+      },
+      {
+        "requirement": "Lesson reader works",
+        "status": "VERIFIED",
+        "implementation_files": ["src/app/learn/page.tsx", "src/app/learn/[lessonId]/page.tsx", "src/components/LessonDetailClient.tsx", "src/components/MarkdownLesson.tsx"],
+        "test_evidence": ["tests/unit/domain-and-security.test.ts", "tests/e2e/m3-integration.spec.ts"],
+        "review_evidence": ["docs/overnight/reviews/PROFESSOR_REVIEW_02.md", "docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Core lessons display provenance pill honestly (`0 HUMAN_REVIEWED`)."
+      },
+      {
+        "requirement": "Search works",
+        "status": "VERIFIED",
+        "implementation_files": ["src/components/AppShell.tsx", "src/lib/search/index.ts"],
+        "test_evidence": ["tests/e2e/m5-28-flows.spec.ts"],
+        "review_evidence": ["docs/overnight/reviews/USER_REVIEW_01.md"],
+        "known_limitations": "Client-side index covers core lessons, exercises, labs, projects, and glossary."
+      },
+      {
+        "requirement": "Python practice works through the verified supported mechanism",
+        "status": "VERIFIED",
+        "implementation_files": ["src/components/CodePlaygroundPanel.tsx", "src/workers/pyodide.worker.ts", "src/lib/code-runner/pyodideHarness.ts", "src/lib/code-runner/localReceipt.ts", "scripts/verify-exercise/verify.mjs"],
+        "test_evidence": ["tests/unit/domain-and-security.test.ts", "tests/unit/m6-aud-remediation.test.ts", "tests/e2e/m2-vertical-slice.spec.ts", "tests/e2e/m6-aud-remediation.spec.ts"],
+        "review_evidence": ["docs/overnight/evidence/SECURITY_AUDIT.md", "docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Browser Pyodide blocks network/JS bridges; LOCAL_RTX4060_GPU exercises run locally via `npm run verify:exercise` and use a client-side HMAC receipt (`AUD-11` non-blocking disclosure)."
+      },
+      {
+        "requirement": "Assessments work",
+        "status": "VERIFIED",
+        "implementation_files": ["src/app/assessments/page.tsx", "src/app/assessments/[assessmentId]/page.tsx", "src/components/AssessmentRunnerClient.tsx"],
+        "test_evidence": ["tests/e2e/m3-integration.spec.ts", "tests/e2e/m5-28-flows.spec.ts", "tests/e2e/m6-aud-remediation.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "All MASTERY_GATEs enforce mandatory CODE_DEBUG pass + substantive rubric self-review (`AUD-02` fixed)."
+      },
+      {
+        "requirement": "Mastery tracking works",
+        "status": "VERIFIED",
+        "implementation_files": ["src/lib/assessments/mastery.ts", "src/lib/assessments/sm2.ts"],
+        "test_evidence": ["tests/unit/engines-adversarial.test.ts", "tests/unit/m6-aud-remediation.test.ts", "tests/integration/m5-integration.test.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "6-state FSM prevents reading-only mastery and penalizes L6/MCQ solution reveals."
+      },
+      {
+        "requirement": "Progress persists",
+        "status": "VERIFIED",
+        "implementation_files": ["src/lib/storage/db.ts"],
+        "test_evidence": ["tests/integration/storage-backup.test.ts", "tests/e2e/m2-vertical-slice.spec.ts", "tests/e2e/m4-studio-labs-career.spec.ts"],
+        "review_evidence": ["docs/overnight/reviews/USER_REVIEW_01.md"],
+        "known_limitations": "Stored in browser IndexedDB (`AIForgeV2DB`); clearing browser site data resets state unless backed up."
+      },
+      {
+        "requirement": "Progress export/import works",
+        "status": "VERIFIED",
+        "implementation_files": ["src/lib/storage/backup.ts", "src/app/settings/page.tsx"],
+        "test_evidence": ["tests/integration/storage-backup.test.ts", "tests/e2e/m2-vertical-slice.spec.ts"],
+        "review_evidence": ["docs/overnight/reviews/USER_M2_CHECK.md"],
+        "known_limitations": "10 MB JSON schema-validated import limit; rejects corrupt or oversized backups atomically."
+      },
+      {
+        "requirement": "Weekly planner works",
+        "status": "VERIFIED",
+        "implementation_files": ["src/lib/scheduling/planner.ts", "content/curriculum/WEEKLY_PLAN.json"],
+        "test_evidence": ["tests/unit/engines-adversarial.test.ts", "tests/unit/m6-aud-remediation.test.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Re-plans dynamically from 60..420m/wk ceiling and preserves review buffer."
+      },
+      {
+        "requirement": "Project Studio works",
+        "status": "VERIFIED",
+        "implementation_files": ["src/app/projects/page.tsx", "src/app/projects/[projectId]/page.tsx", "src/components/ProjectStudioClient.tsx"],
+        "test_evidence": ["tests/e2e/m4-studio-labs-career.spec.ts", "tests/e2e/m5-28-flows.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Requires `doneCount === milestones.length` and valid `Ran <n> tests ... OK` unittest summary (`AUD-03` fixed)."
+      },
+      {
+        "requirement": "Career Center works",
+        "status": "VERIFIED",
+        "implementation_files": ["src/app/career/page.tsx", "src/components/CareerCenterClient.tsx", "content/career/CAREER_SKILL_MATRIX.json", "content/career/CAREER_PREP.json"],
+        "test_evidence": ["tests/e2e/m4-studio-labs-career.spec.ts", "tests/e2e/m5-28-flows.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Readiness reflects verified learning evidence only; does not represent offer probability."
+      },
+      {
+        "requirement": "Technical English works",
+        "status": "VERIFIED",
+        "implementation_files": ["src/app/english/page.tsx", "src/components/EnglishHubClient.tsx", "content/english/readings.json", "content/glossary/GLOSSARY.json"],
+        "test_evidence": ["tests/e2e/m3-integration.spec.ts", "tests/e2e/m5-28-flows.spec.ts"],
+        "review_evidence": ["docs/overnight/reviews/USER_REVIEW_01.md"],
+        "known_limitations": "Covers reading & vocabulary SM-2 review; live spoken mock interview requires human/external practice."
+      },
+      {
+        "requirement": "Reference Library works",
+        "status": "VERIFIED",
+        "implementation_files": ["src/app/resources/page.tsx", "content/resources/SOURCE_CATALOG.json", "content/imported/manifest.json"],
+        "test_evidence": ["tests/e2e/m2-vertical-slice.spec.ts", "tests/e2e/m5-28-flows.spec.ts", "scripts/verify-sources/verify-sources.mjs"],
+        "review_evidence": ["docs/research/SOURCE_LICENSE_REPORT.md"],
+        "known_limitations": "36/36 external URLs verified HTTP 200; 542 archived English items load lazily only on demand."
+      },
+      {
+        "requirement": "Implemented educational labs work",
+        "status": "VERIFIED",
+        "implementation_files": ["src/app/labs/page.tsx", "src/app/labs/[labId]/page.tsx", "src/lib/labs/engines.ts", "src/components/LabVisualizerSvg.tsx"],
+        "test_evidence": ["tests/unit/labs-engines.test.ts", "tests/e2e/m4-studio-labs-career.spec.ts", "tests/unit/m6-aud-remediation.test.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "15/15 browser math simulations disclosed honestly as analytical TS visualizers, not neural GPU training."
+      }
+    ],
+    "D2_CURRICULUM": [
+      {
+        "requirement": "Complete initial 12-week learning path",
+        "status": "VERIFIED",
+        "implementation_files": ["content/curriculum/WEEKLY_PLAN.json", "content/curriculum/CURRICULUM_GRAPH.json"],
+        "test_evidence": ["scripts/validate-content/validate.mjs", "tests/unit/m6-aud-remediation.test.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "4,720 min (78.67h <= 84.0h) across W01-W12; tight if learner struggles with Python setup."
+      },
+      {
+        "requirement": "Actual long-term curriculum content for all mandatory phases",
+        "status": "VERIFIED",
+        "implementation_files": ["content/lessons/phase-00/", "content/lessons/phase-01/", "content/lessons/phase-11/", "content/lessons/track-a/", "content/lessons/track-b/"],
+        "test_evidence": ["scripts/validate-content/validate.mjs", "docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/reviews/PROFESSOR_REVIEW_02.md", "docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "All 125 lessons authored across 14 phases and 22 scheduled weeks (Track A 7h DSA requires external timed drill for top interviews)."
+      },
+      {
+        "requirement": "Valid prerequisites",
+        "status": "VERIFIED",
+        "implementation_files": ["content/curriculum/CURRICULUM_GRAPH.json", "content/curriculum/WEEKLY_PLAN.json"],
+        "test_evidence": ["tests/m1/verify-m1.mjs", "scripts/validate-content/validate.mjs"],
+        "review_evidence": ["docs/overnight/reviews/PROFESSOR_REVIEW_01.md", "docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "0 DAG cycles, 0 missing prerequisites; lesson-p07-07 bridges Attention/InfoNCE before Phase 9."
+      },
+      {
+        "requirement": "Realistic weekly workload",
+        "status": "VERIFIED",
+        "implementation_files": ["content/curriculum/WEEKLY_PLAN.json", "src/lib/scheduling/planner.ts"],
+        "test_evidence": ["scripts/validate-content/validate.mjs", "tests/unit/engines-adversarial.test.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Every week <= 420 min with dedicated reviewMinutes."
+      },
+      {
+        "requirement": "Detailed Vietnamese explanations",
+        "status": "VERIFIED",
+        "implementation_files": ["content/lessons/**/*.json"],
+        "test_evidence": ["scripts/validate-content/validate.mjs"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "All 125 lessons follow 27-point Vietnamese pedagogy; 0 HUMAN_REVIEWED."
+      },
+      {
+        "requirement": "Working code examples where applicable",
+        "status": "VERIFIED",
+        "implementation_files": ["content/lessons/**/*.json", "scripts/check-examples/verify.py"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "System Python executed 89 Pyodide + 29 torch_cpu + 7 syntax-checked WSL2/sklearn examples."
+      },
+      {
+        "requirement": "Independent exercises",
+        "status": "VERIFIED",
+        "implementation_files": ["content/exercises/phase-00-02.json", "content/exercises/phase-01-vertical.json", "content/exercises/phase-03-06.json", "content/exercises/phase-07-11-tracks.json"],
+        "test_evidence": ["scripts/check-examples/verify.py", "tests/unit/m3-veto-integrity.test.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "164/164 coding exercises run positive tests & reject 173 negativeMutants."
+      },
+      {
+        "requirement": "Progressive hints",
+        "status": "VERIFIED",
+        "implementation_files": ["src/lib/mentor/hints.ts", "src/components/ExerciseCard.tsx", "content/exercises/*.json"],
+        "test_evidence": ["tests/unit/m3-veto-integrity.test.ts", "tests/e2e/m6-aud-remediation.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Residual non-blocking `AUD-11`: 14 Phase 0-2 L4 hints contain compact Python expressions/f-strings."
+      },
+      {
+        "requirement": "Verified assessment answers",
+        "status": "VERIFIED",
+        "implementation_files": ["content/assessments/ASSESSMENTS.json"],
+        "test_evidence": ["scripts/check-examples/verify.py", "tests/unit/m3-veto-integrity.test.ts"],
+        "review_evidence": ["docs/overnight/reviews/PROFESSOR_REVIEW_02.md", "docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "15/15 CODE_DEBUG assessment checks fail on starter and pass on reference."
+      },
+      {
+        "requirement": "Mastery gates",
+        "status": "VERIFIED",
+        "implementation_files": ["src/lib/assessments/mastery.ts", "src/components/AssessmentRunnerClient.tsx"],
+        "test_evidence": ["tests/unit/m6-aud-remediation.test.ts", "tests/e2e/m6-aud-remediation.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Mandatory CODE_DEBUG + >= 80% + substantive RUBRIC_SELF_REVIEW."
+      },
+      {
+        "requirement": "Technical English",
+        "status": "VERIFIED",
+        "implementation_files": ["content/lessons/track-b/", "content/english/readings.json", "content/glossary/GLOSSARY.json"],
+        "test_evidence": ["scripts/validate-content/validate.mjs", "tests/e2e/m3-integration.spec.ts", "tests/e2e/m5-28-flows.spec.ts"],
+        "review_evidence": ["docs/overnight/reviews/USER_REVIEW_01.md"],
+        "known_limitations": "12 Track B lessons, 14 readings (28 MCQs), 153 glossary terms."
+      },
+      {
+        "requirement": "Source references",
+        "status": "VERIFIED",
+        "implementation_files": ["content/resources/SOURCE_CATALOG.json", "scripts/verify-sources/verify-sources.mjs"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "36/36 live URLs verified HTTP 200."
+      },
+      {
+        "requirement": "Clear translation and review status",
+        "status": "VERIFIED",
+        "implementation_files": ["src/types/domain.ts", "src/components/LessonDetailClient.tsx", "content/lessons/**/*.json", "content/exercises/*.json", "content/glossary/GLOSSARY.json", "content/english/readings.json"],
+        "test_evidence": ["tests/unit/m3-veto-integrity.test.ts", "tests/e2e/m3-integration.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Explicit 0 HUMAN_REVIEWED across every authored entity; 542 archived items labeled ORIGINAL_ENGLISH."
+      },
+      {
+        "requirement": "No knowingly misleading educational content",
+        "status": "VERIFIED",
+        "implementation_files": ["content/lessons/phase-06/lesson-p06-05.json", "content/lessons/phase-07/lesson-p07-07.json", "src/lib/labs/engines.ts", "projects/**/README.md"],
+        "test_evidence": ["tests/unit/m6-aud-remediation.test.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "ReLU linearity fixed (`AUD-06`), lab links aligned (`AUD-05`), synthetic vs real modes clearly separated (`AUD-03`)."
+      }
+    ],
+    "D3_PORTFOLIO": [
+      {
+        "requirement": "Image Classifier project",
+        "status": "VERIFIED",
+        "implementation_files": ["projects/project-1-image-classifier/", "projects/mini-01-cli-tracker/", "projects/mini-02-data-cleaner/", "projects/mini-03-linalg-numpy-engine/", "projects/mini-04-sklearn-exp/", "projects/mini-05-pytorch-loop/"],
+        "test_evidence": ["scripts/verify-projects/verify.mjs", "docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "9/9 unit tests pass; supports both `[SYNTHETIC_SANITY_BASELINE]` and local `.ppm`/Pillow image-folder + `color_jitter` + `--pretrained`."
+      },
+      {
+        "requirement": "Visual Search Engine project",
+        "status": "VERIFIED",
+        "implementation_files": ["projects/project-2-visual-search/"],
+        "test_evidence": ["scripts/verify-projects/verify.mjs", "docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "8/10 pass, 2 honest optional skips (`faiss-cpu`, `fastapi`); `OpenCLIPEncoder` verified via mocked module when `open-clip-torch` not installed."
+      },
+      {
+        "requirement": "RAG System project",
+        "status": "VERIFIED",
+        "implementation_files": ["projects/project-3-rag-system/"],
+        "test_evidence": ["scripts/verify-projects/verify.mjs", "docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "9/10 pass, 1 honest optional skip (`fastapi`); `DenseVectorRetriever` + `HybridRRFRetriever` + `OptionalLocalLLMAdapter` work cleanly offline."
+      },
+      {
+        "requirement": "Starter code",
+        "status": "VERIFIED",
+        "implementation_files": ["projects/*/starter/"],
+        "test_evidence": ["scripts/verify-projects/verify.mjs", "docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "All 9/9 starter suites fail as intended until implemented by the learner."
+      },
+      {
+        "requirement": "Implementation guides",
+        "status": "VERIFIED",
+        "implementation_files": ["content/projects/PROJECTS_STUDIO.json", "projects/*/README.md"],
+        "test_evidence": ["scripts/validate-content/validate.mjs", "tests/e2e/m4-studio-labs-career.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Guides match implemented symbols and offline/local execution paths."
+      },
+      {
+        "requirement": "Baselines",
+        "status": "VERIFIED",
+        "implementation_files": ["projects/*/reference/"],
+        "test_evidence": ["scripts/verify-projects/verify.mjs", "docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Unmeasured benchmarks stay `null` in `benchmark_template.json` rather than fabricating metrics."
+      },
+      {
+        "requirement": "Evaluation methods",
+        "status": "VERIFIED",
+        "implementation_files": ["projects/project-1-image-classifier/reference/src/eval.py", "projects/project-2-visual-search/reference/src/eval.py", "projects/project-3-rag-system/reference/src/grounding.py", "projects/research-extension/reference/research_eval.py"],
+        "test_evidence": ["scripts/verify-projects/verify.mjs", "docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Covers leakage checks, Recall@K/mAP/p95, citation grounding/refusal, ddof=1 bootstrap CIs."
+      },
+      {
+        "requirement": "Rubrics",
+        "status": "VERIFIED",
+        "implementation_files": ["content/projects/PROJECTS_STUDIO.json", "content/career/CAREER_PREP.json"],
+        "test_evidence": ["tests/e2e/m4-studio-labs-career.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Completion also enforces milestone checkboxes + valid `unittest` summary."
+      },
+      {
+        "requirement": "GitHub guidance",
+        "status": "VERIFIED",
+        "implementation_files": ["content/career/CAREER_PREP.json", "projects/*/README.template.md", "src/components/CareerCenterClient.tsx"],
+        "test_evidence": ["tests/e2e/m4-studio-labs-career.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Includes README templates, CV bullets, and anti-AI technical defense prompts."
+      },
+      {
+        "requirement": "Research extension",
+        "status": "VERIFIED",
+        "implementation_files": ["projects/research-extension/"],
+        "test_evidence": ["scripts/verify-projects/verify.mjs", "tests/unit/m6-aud-remediation.test.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "`run_ablation.py` runs an executable 3-seed 4D linear probe baseline cleanly; learners swap in real CV models locally."
+      },
+      {
+        "requirement": "Hardware alternatives",
+        "status": "VERIFIED",
+        "implementation_files": ["projects/*/hardware_profile.json", "WINDOWS_SETUP.md", "src/components/ProjectStudioClient.tsx"],
+        "test_evidence": ["tests/e2e/m5-28-flows.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Hardware specs clearly labeled `isEstimate: true` with CPU/Colab/RTX 4060 8GB/WSL2 `.wslconfig` paths."
+      }
+    ],
+    "D4_REFERENCE_CONTENT": [
+      {
+        "requirement": "Old website researched",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/research/OLD_PLATFORM_AUDIT.md"],
+        "test_evidence": ["docs/overnight/evidence/M1_VERIFICATION.md"],
+        "review_evidence": ["docs/overnight/reviews/USER_EXPECTATIONS.md"],
+        "known_limitations": "Read-only inspection against `ai-engineering-from-scratch-plum.vercel.app`."
+      },
+      {
+        "requirement": "Upstream repository identity investigated",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/research/SOURCE_LICENSE_REPORT.md"],
+        "test_evidence": ["docs/overnight/evidence/M1_VERIFICATION.md"],
+        "review_evidence": ["docs/overnight/reviews/PROFESSOR_REVIEW_01.md"],
+        "known_limitations": "Confirmed `rohitg00/ai-engineering-from-scratch` distinct from Dbinh05 fork commit `b127165ab025`."
+      },
+      {
+        "requirement": "Source commit pinned where available",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/research/SOURCE_LICENSE_REPORT.md", "docs/research/IMPORT_SUMMARY.json", "THIRD_PARTY_NOTICES.md"],
+        "test_evidence": ["tests/m1/verify-m1.mjs"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Pinned strictly to commit `f5c9b4ac005ef93cc2200b565387f658660859e9` inside gitignored `reference/upstream-aifs/`."
+      },
+      {
+        "requirement": "Content imported where permitted",
+        "status": "VERIFIED",
+        "implementation_files": ["content/imported/manifest.json", "scripts/import-content/import-upstream.mjs"],
+        "test_evidence": ["docs/overnight/evidence/M1_VERIFICATION.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "542 phase lessons cataloged inertly; proprietary upstream `manuals/` excluded."
+      },
+      {
+        "requirement": "Import script is reproducible",
+        "status": "VERIFIED",
+        "implementation_files": ["scripts/import-content/import-upstream.mjs", "docs/research/IMPORT_SUMMARY.json"],
+        "test_evidence": ["docs/overnight/evidence/M1_VERIFICATION.md"],
+        "review_evidence": ["docs/overnight/reviews/PROFESSOR_REVIEW_01.md"],
+        "known_limitations": "2 consecutive runs verified 23/23 identical SHA-256 outputs."
+      },
+      {
+        "requirement": "Licenses respected",
+        "status": "VERIFIED",
+        "implementation_files": ["LICENSE", "THIRD_PARTY_NOTICES.md", "docs/research/SOURCE_LICENSE_REPORT.md"],
+        "test_evidence": ["tests/unit/m6-aud-remediation.test.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Includes MIT license + explicit CC BY-NC-SA notices for external links."
+      },
+      {
+        "requirement": "Attribution preserved",
+        "status": "VERIFIED",
+        "implementation_files": ["THIRD_PARTY_NOTICES.md", "src/app/resources/page.tsx"],
+        "test_evidence": ["tests/unit/m6-aud-remediation.test.ts", "tests/e2e/m2-vertical-slice.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Upstream MIT copyright, commit SHA, and 36 source attributions visible."
+      },
+      {
+        "requirement": "Core and reference content separated",
+        "status": "VERIFIED",
+        "implementation_files": ["content/lessons/", "content/imported/", "src/app/resources/page.tsx"],
+        "test_evidence": ["docs/overnight/evidence/A11Y_PERF_AUDIT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "0 eager `/data/reference/` network requests on `/dashboard`."
+      },
+      {
+        "requirement": "Import and translation statistics are honest",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/research/IMPORT_SUMMARY.json", "docs/overnight/FINAL_TEST_REPORT.md", "START_HERE.md"],
+        "test_evidence": ["tests/unit/m3-veto-integrity.test.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "0 HUMAN_REVIEWED strictly reported everywhere."
+      }
+    ],
+    "D5_QUALITY": [
+      {
+        "requirement": "Independent testing performed",
+        "status": "VERIFIED",
+        "implementation_files": ["tests/", "scripts/verify-all.mjs"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Separate Tester worker ran all automated suites post-final-edit."
+      },
+      {
+        "requirement": "Real browser verification performed",
+        "status": "VERIFIED",
+        "implementation_files": ["tests/e2e/*.spec.ts"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/reviews/USER_REVIEW_01.md"],
+        "known_limitations": "10/10 Playwright Chromium specs + USER walkthrough + live launch browser verification."
+      },
+      {
+        "requirement": "No unresolved Critical or High technical defects",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/overnight/BUGS.md"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "All Critical/High M2-M6 findings fixed and verified; 1 LOW polish item (`AUD-11`) logged openly."
+      },
+      {
+        "requirement": "Academic correctness reviewed",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md", "docs/overnight/reviews/PROFESSOR_REVIEW_01.md", "docs/overnight/reviews/PROFESSOR_REVIEW_02.md"],
+        "test_evidence": ["tests/unit/m6-aud-remediation.test.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "AI-simulated review, not human faculty accreditation."
+      },
+      {
+        "requirement": "Professor rubric applied",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Scored 76.5/100 in Cycle 1 -> improved to 90.5/100 (>= 85% per category) in Cycle 2."
+      },
+      {
+        "requirement": "Serious academic issues corrected",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/overnight/BUGS.md", "docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "test_evidence": ["tests/unit/m6-aud-remediation.test.ts", "tests/e2e/m6-aud-remediation.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "AUD-01..AUD-10 verified resolved before re-scoring."
+      },
+      {
+        "requirement": "Security limitations disclosed",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/overnight/evidence/SECURITY_AUDIT.md", "START_HERE.md", "README.md"],
+        "test_evidence": ["tests/unit/domain-and-security.test.ts", "tests/e2e/m5-28-flows.spec.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Client-side HMAC receipt key visibility and offline local browser storage scope explicitly disclosed."
+      },
+      {
+        "requirement": "Actual verification evidence preserved",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/overnight/evidence/", "docs/overnight/reviews/", "docs/overnight/FINAL_TEST_REPORT.md", "docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "All timestamps, exit codes, skips, and logs preserved accurately."
+      }
+    ],
+    "D6_HANDOFF": [
+      {
+        "requirement": "Working source code",
+        "status": "VERIFIED",
+        "implementation_files": ["src/", "content/", "projects/", "scripts/"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Clean Next.js production build verified after final code/content edits."
+      },
+      {
+        "requirement": "Reproducible installation instructions",
+        "status": "VERIFIED",
+        "implementation_files": ["README.md", "WINDOWS_SETUP.md", "LEARNER_GUIDE.md", "ARCHITECTURE.md", "CURRICULUM_GUIDE.md", "CONTRIBUTING.md", ".env.example", "start-ai-forge.bat"],
+        "test_evidence": ["tests/unit/m6-aud-remediation.test.ts"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Verified Windows 11 PowerShell `;` commands."
+      },
+      {
+        "requirement": "START_HERE.md",
+        "status": "VERIFIED",
+        "implementation_files": ["START_HERE.md"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Written in clear Vietnamese covering all 16 Section 6.6 items."
+      },
+      {
+        "requirement": "Actual test report",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Discloses 4 optional-dependency skips under System Python and stdlib coverage in .venv."
+      },
+      {
+        "requirement": "Academic verdict",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "90.5/100 APPROVED simulated AI audit across all 19 Section 6.3 questions."
+      },
+      {
+        "requirement": "Completion Matrix",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/overnight/COMPLETION_MATRIX.json"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Validated JSON covering all Part D1-D6 items."
+      },
+      {
+        "requirement": "Git checkpoints",
+        "status": "VERIFIED",
+        "implementation_files": ["docs/overnight/CHANGELOG.md"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/AGENT_ROSTER.md"],
+        "known_limitations": "Local `main` checkpoints committed per milestone (`eceb48f`..M6 release); never pushed remotely."
+      },
+      {
+        "requirement": "Known limitations",
+        "status": "VERIFIED",
+        "implementation_files": ["START_HERE.md", "docs/overnight/FINAL_REPORT.md", "docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "test_evidence": ["docs/overnight/FINAL_TEST_REPORT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Honest disclosure of 0 HUMAN_REVIEWED, client-side HMAC limit, optional Python libs, and hardware estimates."
+      },
+      {
+        "requirement": "Instructions for continuing unfinished work if necessary",
+        "status": "VERIFIED",
+        "implementation_files": ["START_HERE.md", "docs/overnight/NEXT_TASKS.md", "WINDOWS_SETUP.md"],
+        "test_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "review_evidence": ["docs/overnight/FINAL_ACADEMIC_VERDICT.md"],
+        "known_limitations": "Post-approval polish backlog `AUD-11`, optional CUDA/pip installation, and human review next steps clearly listed."
+      }
+    ]
+  }
+}

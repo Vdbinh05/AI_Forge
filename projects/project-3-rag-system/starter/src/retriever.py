@@ -45,3 +45,31 @@ class HybridBM25Retriever:
         # kết hợp score = bm25_weight * norm_bm25 + (1 - bm25_weight) * tfidf_cosine
         # (hoặc nếu query không có token trùng -> score = 0.0), trả về top_k sắp xếp giảm dần.
         raise NotImplementedError("TODO(5): Hoàn thiện HybridBM25Retriever.retrieve()")
+
+
+class DenseVectorRetriever:
+    """Offline deterministic hashed n-gram + projection dense retriever (zero external APIs)."""
+
+    def __init__(self, dim: int = 64) -> None:
+        self.dim = max(16, int(dim))
+        self.chunks: list[TextChunk] = []
+
+    def index(self, chunks: Sequence[TextChunk]) -> None:
+        # TODO(14): Mã hóa từng chunk thành vector dense dim chiều đã chuẩn hóa L2.
+        raise NotImplementedError("TODO(14): Hoàn thiện DenseVectorRetriever.index()")
+
+    def retrieve(self, query: str, top_k: int = 3) -> list[RetrievalHit]:
+        raise NotImplementedError("TODO(14): Hoàn thiện DenseVectorRetriever.retrieve()")
+
+
+class HybridRRFRetriever:
+    """Reciprocal Rank Fusion (RRF) combining sparse BM25+TF-IDF and dense cosine retrieval."""
+
+    def __init__(self, rrf_k: int = 60) -> None:
+        self.rrf_k = rrf_k
+
+    def index(self, chunks: Sequence[TextChunk]) -> None:
+        raise NotImplementedError("TODO(15): Hoàn thiện HybridRRFRetriever.index()")
+
+    def retrieve(self, query: str, top_k: int = 3) -> list[RetrievalHit]:
+        raise NotImplementedError("TODO(15): Hoàn thiện HybridRRFRetriever.retrieve()")

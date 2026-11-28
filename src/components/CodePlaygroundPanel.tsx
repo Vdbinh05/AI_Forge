@@ -17,6 +17,7 @@ import {
 } from '@/lib/mentor/hints';
 import { RuntimeNotice } from '@/components/RuntimeNotice';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
+import { verifyLocalExerciseReceipt } from '@/lib/code-runner/localReceipt';
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react').then((m) => m.default), {
   ssr: false,
@@ -51,6 +52,8 @@ export function CodePlaygroundPanel({
   const [hintState, setHintState] = useState<HintLadderRevealState>(() =>
     createInitialHintState(exercise?.id ?? 'playground'),
   );
+  const [receiptInput, setReceiptInput] = useState('');
+  const [receiptFeedback, setReceiptFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
   const confirmSolutionDialogRef = useRef<HTMLDialogElement>(null);
 
   const canRunInBrowser = executionRuntime === 'PYODIDE_BROWSER';
@@ -115,6 +118,64 @@ export function CodePlaygroundPanel({
     confirmSolutionDialogRef.current?.close();
   };
 
+  const handleVerifyLocalReceipt = async () => {
+    if (!exercise) return;
+    const parsed = verifyLocalExerciseReceipt(receiptInput, exercise.id);
+    if (!parsed.valid) {
+      setReceiptFeedback({
+        ok: false,
+        msg: parsed.errorVi ?? 'Biên lai cục bộ không hợp lệ.',
+      });
+      return;
+    }
+
+    const total = exercise.testCases.length;
+    const verifiedResult: PythonRunResult = {
+      status: 'completed',
+      stdout: `Đã xác minh biên lai cục bộ (${receiptInput.trim()}): ${total}/${total} test case đạt & chặn toàn bộ negativeMutants.`,
+      stderr: '',
+      truncated: false,
+      testResults: exercise.testCases.map((tc) => ({
+        id: tc.id,
+        nameVi: tc.nameVi,
+        visibility: tc.visibility,
+        passed: true,
+        error: '',
+      })),
+      passedCount: total,
+      totalCount: total,
+      allPassed: true,
+      errorHintVi: null,
+      durationMs: 1,
+    };
+
+    setStatus('completed');
+    setResult(verifiedResult);
+    setReceiptFeedback({
+      ok: true,
+      msg: `Đã xác minh biên lai cục bộ hợp lệ cho ${exercise.id} (${total}/${total} test case đạt).`,
+    });
+
+    if (onAttemptRecorded) {
+      const attempt: CodingAttempt = {
+        id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        exerciseId: exercise.id,
+        lessonId: exercise.lessonId,
+        code,
+        passed: true,
+        passedTests: total,
+        totalTests: total,
+        stdout: verifiedResult.stdout,
+        stderr: '',
+        maxHintLevelUsed: hintState.highestLevelRevealed,
+        usedSolutionReveal: hintState.usedSolutionReveal,
+        durationMs: 1,
+        createdAt: new Date().toISOString(),
+      };
+      await onAttemptRecorded(attempt, verifiedResult);
+    }
+  };
+
   const visibleHints = exercise ? getVisibleHints(exercise, hintState.highestLevelRevealed) : [];
   const nextHintLevel = Math.min(6, hintState.highestLevelRevealed + 1) as 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -159,16 +220,70 @@ export function CodePlaygroundPanel({
 
       {!canRunInBrowser && (
         <div
-          className="rounded-md border p-3 text-sm"
+          className="rounded-md border p-3 text-sm space-y-2.5"
           style={{
             backgroundColor: 'var(--warning-soft)',
             borderColor: 'var(--warning)',
             color: 'var(--text-primary)',
           }}
         >
-          Bài thực hành này yêu cầu môi trường cục bộ trên Windows 11 (không chạy trong Pyodide trình
-          duyệt để đảm bảo trung thực phần cứng). Bạn vẫn có thể xem mã tham khảo bên dưới và chạy
-          lệnh trong PowerShell <code>.venv</code>.
+          <div>
+            Bài thực hành này yêu cầu môi trường cục bộ trên Windows 11 (không chạy trong Pyodide trình
+            duyệt để đảm bảo trung thực phần cứng). Bạn hãy lưu bài làm vào tệp Python trên máy rồi
+            chạy bộ kiểm thử thực tế với negative mutants:
+          </div>
+          {exercise && (
+            <div className="space-y-2 pt-1 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
+              <pre
+                className="rounded border px-2.5 py-1.5 text-xs font-mono overflow-x-auto m-0"
+                style={{ backgroundColor: 'var(--bg-code)', borderColor: 'var(--border-hairline)' }}
+              >
+                {`npm run verify:exercise -- ${exercise.id} solution.py`}
+              </pre>
+              <div className="space-y-1.5">
+                <label
+                  htmlFor={`local-receipt-${exercise.id}`}
+                  className="block text-xs font-semibold"
+                >
+                  Xác nhận kết quả chạy cục bộ (Local Receipt)
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    id={`local-receipt-${exercise.id}`}
+                    type="text"
+                    value={receiptInput}
+                    onChange={(e) => {
+                      setReceiptInput(e.target.value);
+                      setReceiptFeedback(null);
+                    }}
+                    placeholder={`AIFORGE-RECEIPT-V1:${exercise.id}:...`}
+                    className="flex-1 min-w-[220px] rounded-md border px-2.5 py-1.5 font-mono text-xs"
+                    style={{
+                      backgroundColor: 'var(--bg-code)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleVerifyLocalReceipt}
+                    className="btn-primary text-xs"
+                  >
+                    Xác minh biên lai cục bộ
+                  </button>
+                </div>
+                {receiptFeedback && (
+                  <div
+                    role="status"
+                    className="text-xs font-medium"
+                    style={{ color: receiptFeedback.ok ? 'var(--success)' : 'var(--danger)' }}
+                  >
+                    {receiptFeedback.msg}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

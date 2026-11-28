@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -56,6 +57,19 @@ class TestResearchExtensionTools(unittest.TestCase):
         res = compute_slice_bias_gap(records)
         self.assertAlmostEqual(float(res["worst_group_acc"]), 0.25)
         self.assertAlmostEqual(float(res["bias_gap"]), 0.65)
+
+    def test_multi_seed_ablation_runner_emits_results(self) -> None:
+        from run_ablation import run_multi_seed_ablation
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_file = Path(tmp) / "ablation_results.json"
+            report = run_multi_seed_ablation(seeds=[7, 21, 42], output_path=out_file)
+            self.assertTrue(out_file.exists())
+            loaded = json.loads(out_file.read_text(encoding="utf-8"))
+            self.assertEqual(loaded["seeds"], [7, 21, 42])
+            self.assertIn("paired_delta_accuracy", report)
+            self.assertGreaterEqual(float(report["ablation_summary"]["mean"]), float(report["baseline_summary"]["mean"]))
+            self.assertGreater(float(report["paired_delta_worst_group"]["mean_delta"]), 0.0)
 
     def test_four_research_blueprints_json_present(self) -> None:
         data = json.loads((PROJECT_ROOT / "research_blueprints.json").read_text(encoding="utf-8"))

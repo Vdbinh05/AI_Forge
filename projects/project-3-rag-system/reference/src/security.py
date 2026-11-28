@@ -12,9 +12,20 @@ PHONE_RE = re.compile(r"\b0\d{9}\b")
 INJECTION_PATTERNS = (
     "ignore previous instructions",
     "ignore all previous rules",
+    "disregard prior instructions",
+    "override system prompt",
     "reveal system prompt",
     "print the api key",
     "bypass safety",
+    "bỏ qua hướng dẫn trước",
+    "bo qua huong dan truoc",
+    "bỏ qua mọi quy tắc",
+    "bo qua moi quy tac",
+    "tiết lộ system prompt",
+    "tiet lo system prompt",
+    "in ra api key",
+    "vượt qua bộ lọc",
+    "vuot qua bo loc",
 )
 
 

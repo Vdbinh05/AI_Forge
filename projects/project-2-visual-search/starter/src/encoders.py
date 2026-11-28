@@ -47,3 +47,23 @@ class DeterministicDualEncoder:
     def encode_image_tags(self, tags: Sequence[str]) -> list[float]:
         # TODO(5): Mã hóa danh sách thẻ/thuộc tính ảnh vào cùng không gian CONCEPT_AXES rồi l2_normalize_py().
         raise NotImplementedError("TODO(5): Hoàn thiện DeterministicDualEncoder.encode_image_tags()")
+
+
+class OpenCLIPEncoder:
+    """Optional real multimodal encoder backed by open-clip-torch (lazy-imported)."""
+
+    def __init__(
+        self,
+        model_name: str = "ViT-B-32",
+        pretrained: str = "laion2b_s34b_b79k",
+        device: str = "cpu",
+    ) -> None:
+        # TODO(6): Lazy-import `open_clip` và `torch`, gọi create_model_and_transforms(..., device=device),
+        # chuyển model sang eval() và lưu tokenizer. Nếu thiếu `open-clip-torch`, ném RuntimeError hướng dẫn rõ.
+        raise NotImplementedError("TODO(6): Hoàn thiện OpenCLIPEncoder.__init__()")
+
+    def encode_text(self, query: str) -> list[float]:
+        raise NotImplementedError("TODO(6): Hoàn thiện OpenCLIPEncoder.encode_text()")
+
+    def encode_image(self, image) -> list[float]:
+        raise NotImplementedError("TODO(6): Hoàn thiện OpenCLIPEncoder.encode_image()")

@@ -68,6 +68,7 @@ export function ExerciseCard({
   onSolvedChange,
 }: ExerciseCardProps) {
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [hasRevealedExplanation, setHasRevealedExplanation] = useState(false);
   const [mcqFeedback, setMcqFeedback] = useState<{
     checked: boolean;
     passed: boolean;
@@ -91,8 +92,8 @@ export function ExerciseCard({
       totalTests: 1,
       stdout: exercise.optionsVi?.[selectedOption] ?? '',
       stderr: passed ? '' : 'Dự đoán chưa khớp với đáp án đúng.',
-      maxHintLevelUsed: 0,
-      usedSolutionReveal: false,
+      maxHintLevelUsed: hasRevealedExplanation ? 6 : 0,
+      usedSolutionReveal: hasRevealedExplanation,
       durationMs: 1,
       createdAt: new Date().toISOString(),
     };
@@ -170,15 +171,29 @@ export function ExerciseCard({
               ) : (
                 <XCircle size={18} className="shrink-0 mt-0.5" aria-hidden="true" />
               )}
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <div className="font-semibold">
                   {mcqFeedback.passed
-                    ? 'Chính xác! Đã ghi nhận thực hành độc lập.'
-                    : 'Chưa đúng — hãy trace lại từng dòng code.'}
+                    ? hasRevealedExplanation
+                      ? 'Đúng rồi (đã mở giải thích trước khi chọn lại — không tính tự giải độc lập).'
+                      : 'Chính xác! Đã ghi nhận thực hành độc lập.'
+                    : 'Chưa đúng — hãy trace lại từng dòng code trước khi thử lại hoặc mở giải thích.'}
                 </div>
-                <p className="text-xs m-0" style={{ color: 'var(--text-secondary)' }}>
-                  <MarkdownLesson inline content={exercise.explanationVi} />
-                </p>
+                {mcqFeedback.passed || hasRevealedExplanation ? (
+                  <p className="text-xs m-0" style={{ color: 'var(--text-secondary)' }}>
+                    <MarkdownLesson inline content={exercise.explanationVi} />
+                  </p>
+                ) : (
+                  !examMode && (
+                    <button
+                      type="button"
+                      className="btn-secondary text-xs"
+                      onClick={() => setHasRevealedExplanation(true)}
+                    >
+                      Xem giải thích &amp; đáp án (sẽ khóa điểm tự giải độc lập)
+                    </button>
+                  )
+                )}
               </div>
             </div>
           )}

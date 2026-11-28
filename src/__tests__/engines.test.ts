@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash, createHmac } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,14 +11,25 @@ import { db, ensureInitializedStorage, resetAllProgress } from '@/lib/storage/db
 import { exportBackupBundle, importBackupBundle, MAX_BACKUP_BYTES } from '@/lib/storage/backup';
 import { getAssessmentSpec } from '@/lib/content/curriculum';
 import { scoreDiagnosticAssessment } from '@/lib/diagnostic/scorer';
-import { buildAdaptiveSchedule } from '@/lib/scheduling/planner';
+import {
+  buildAdaptiveSchedule,
+  MAX_WEEKLY_BUDGET_MINUTES,
+  MIN_WEEKLY_BUDGET_MINUTES,
+} from '@/lib/scheduling/planner';
 import {
   aggregateSkillEvidence,
   applyReadingProgress,
   computeLessonMasteryState,
   gradeAssessmentSubmission,
   updateSm2ReviewSchedule,
+  validateRubricSelfReview,
 } from '@/lib/assessments/mastery';
+import {
+  createLocalExerciseReceipt,
+  hmacSha256Hex,
+  sha256Hex,
+  verifyLocalExerciseReceipt,
+} from '@/lib/code-runner/localReceipt';
 import {
   PyodideRunnerClient,
   type WorkerLike,
@@ -439,5 +451,177 @@ print(json.dumps({
     expect(parsed.safeRuntimeError).toBe('');
     expect(parsed.safeTestsPassed).toBe(true);
     expect(JSON.parse(parsed.safeStdout)).toEqual({ sqrt: 3, sqlite: true });
+  });
+});
+
+describe('8. M6 Local Receipt, Mastery Gate & Adaptive Planner Guards', () => {
+  it('computes RFC 6234 SHA-256 / RFC 2104 HMAC-SHA256 matching Node crypto and verifies local receipts', () => {
+    expect(sha256Hex('ai-forge-v2')).toBe(
+      createHash('sha256').update('ai-forge-v2', 'utf8').digest('hex'),
+    );
+    expect(hmacSha256Hex('secret-key', 'payload-1')).toBe(
+      createHmac('sha256', 'secret-key').update('payload-1', 'utf8').digest('hex'),
+    );
+
+    const validReceipt = createLocalExerciseReceipt({
+      exerciseId: 'ex-p11-04-fill-seed',
+      code: 'def set_seed(seed=42):\n    return seed\n',
+      passedTests: 3,
+      totalTests: 3,
+      mutantsVerified: true,
+    });
+    expect(validReceipt.startsWith('AIFORGE-RECEIPT-V1:ex-p11-04-fill-seed:')).toBe(true);
+
+    const ok = verifyLocalExerciseReceipt(validReceipt, 'ex-p11-04-fill-seed');
+    expect(ok.valid).toBe(true);
+    expect(ok.passedTests).toBe(3);
+    expect(ok.totalTests).toBe(3);
+
+    // Reject wrong exercise ID
+    expect(verifyLocalExerciseReceipt(validReceipt, 'ex-p01-01-hello').valid).toBe(false);
+
+    // Reject tampered signature
+    const tamperedSig = `${validReceipt.slice(0, -4)}0000`;
+    expect(verifyLocalExerciseReceipt(tamperedSig, 'ex-p11-04-fill-seed').valid).toBe(false);
+
+    // Reject partial pass or unverified negativeMutants even if freshly signed
+    const partialReceipt = createLocalExerciseReceipt({
+      exerciseId: 'ex-p11-04-fill-seed',
+      code: 'pass',
+      passedTests: 2,
+      totalTests: 3,
+      mutantsVerified: true,
+    });
+    expect(verifyLocalExerciseReceipt(partialReceipt, 'ex-p11-04-fill-seed').valid).toBe(false);
+
+    const noMutantReceipt = createLocalExerciseReceipt({
+      exerciseId: 'ex-p11-04-fill-seed',
+      code: 'pass',
+      passedTests: 3,
+      totalTests: 3,
+      mutantsVerified: false,
+    });
+    expect(verifyLocalExerciseReceipt(noMutantReceipt, 'ex-p11-04-fill-seed').valid).toBe(false);
+  });
+
+  it('enforces MASTERY_GATE CODE_DEBUG hard gate and rejects trivial/spam RUBRIC_SELF_REVIEW', () => {
+    const gate = getAssessmentSpec('assess-p01-mastery');
+    expect(gate).toBeDefined();
+    if (!gate) return;
+
+    const rubricQ = gate.questions.find((q) => q.type === 'RUBRIC_SELF_REVIEW');
+    expect(rubricQ).toBeDefined();
+    if (!rubricQ) return;
+
+    // Reject <40 chars, word-spam, and off-topic filler
+    expect(validateRubricSelfReview('0.0 là falsy ok', rubricQ)).toBe(false);
+    expect(
+      validateRubricSelfReview(
+        'falsy falsy falsy falsy falsy falsy falsy falsy falsy falsy falsy',
+        rubricQ,
+      ),
+    ).toBe(false);
+    expect(
+      validateRubricSelfReview(
+        'Hôm nay trời đẹp quá nhưng đoạn văn này không hề nhắc tới Python hay điều kiện gì cả.',
+        rubricQ,
+      ),
+    ).toBe(false);
+    expect(
+      validateRubricSelfReview(
+        'Giá trị 0.0 là falsy trong Python nên câu lệnh if not lr bỏ sót 0.0, cần dùng is None để phân biệt.',
+        rubricQ,
+      ),
+    ).toBe(true);
+
+    // Passing `p01-q5: true` without running CODE_DEBUG tests must fail both CODE_DEBUG and the gate
+    const failNoCodeDebug = gradeAssessmentSubmission({
+      assessment: gate,
+      answers: {
+        'p01-q1': 0,
+        'p01-q2': [0, 2, 3],
+        'p01-q3': -4,
+        'p01-q4':
+          'Giá trị 0.0 là falsy trong Python nên if not lr bỏ sót 0.0, còn is None kiểm tra đúng None.',
+        'p01-q5': true,
+      },
+      passedCodeQuestionIds: [],
+    });
+    expect(failNoCodeDebug.details.find((d) => d.questionId === 'p01-q5')?.correct).toBe(false);
+    expect(failNoCodeDebug.codeDebugTotal).toBe(1);
+    expect(failNoCodeDebug.codeDebugPassedCount).toBe(0);
+    expect(failNoCodeDebug.codeDebugGateFailed).toBe(true);
+    expect(failNoCodeDebug.passed).toBe(false);
+
+    const passWithCodeDebug = gradeAssessmentSubmission({
+      assessment: gate,
+      answers: {
+        'p01-q1': 0,
+        'p01-q2': [0, 2, 3],
+        'p01-q3': -4,
+        'p01-q4':
+          'Giá trị 0.0 là falsy trong Python nên if not lr bỏ sót 0.0, còn is None kiểm tra đúng None.',
+      },
+      passedCodeQuestionIds: ['p01-q5'],
+    });
+    expect(passWithCodeDebug.codeDebugGateFailed).toBe(false);
+    expect(passWithCodeDebug.codeDebugPassedCount).toBe(1);
+    expect(passWithCodeDebug.passed).toBe(true);
+  });
+
+  it('activates QUICK_REVIEW starting at lesson-p01-09 and enforces 60..420 min/week budgets', () => {
+    const diag = getAssessmentSpec('assess-diag-00');
+    expect(diag).toBeDefined();
+    if (!diag) return;
+
+    const answers: Record<string, unknown> = {};
+    const passedCodeIds: string[] = [];
+    for (const q of diag.questions) {
+      if (q.type === 'SINGLE_CHOICE') answers[q.id] = q.correctIndex;
+      else if (q.type === 'MULTI_SELECT') answers[q.id] = q.correctIndices;
+      else if (q.type === 'NUMERIC') answers[q.id] = q.numericAnswer;
+      else if (q.type === 'RUBRIC_SELF_REVIEW') {
+        answers[q.id] =
+          'Kiểm tra lại cú pháp Python, tham chiếu mutable, đọc traceback từ dưới lên và chuẩn hóa dữ liệu không làm rò rỉ tập test.';
+      } else if (q.type === 'CODE_DEBUG') {
+        passedCodeIds.push(q.id);
+      }
+    }
+
+    const strongResult = scoreDiagnosticAssessment({
+      questions: diag.questions,
+      answers,
+      aiHabitSelfReport: 'never',
+      durationMinutes: 14,
+      passedCodeQuestionIds: passedCodeIds,
+    });
+    expect(strongResult.placements.D1_CPP_LOGIC).toBe('QUICK_REVIEW');
+    expect(strongResult.placements.D2_PY_SYNTAX).toBe('QUICK_REVIEW');
+    expect(strongResult.placements.D3_CODE_REPAIR).toBe('QUICK_REVIEW');
+    expect(strongResult.recommendedStartingLessonId).toBe('lesson-p01-09');
+
+    const fastPlan = buildAdaptiveSchedule({
+      diagnostic: strongResult,
+      weeklyBudgetMinutes: MIN_WEEKLY_BUDGET_MINUTES,
+    });
+    expect(MIN_WEEKLY_BUDGET_MINUTES).toBe(60);
+    expect(MAX_WEEKLY_BUDGET_MINUTES).toBe(420);
+    const allFastRefs = fastPlan.weeks.flatMap((w) => w.activities.map((item) => item.refId));
+    expect(allFastRefs).not.toContain('lesson-p01-01');
+    expect(allFastRefs).not.toContain('lesson-p01-08');
+    expect(allFastRefs).toContain('lesson-p01-09');
+    for (const w of fastPlan.weeks) {
+      expect(w.totalMinutes).toBeLessThanOrEqual(60);
+      expect(w.reviewMinutes).toBeGreaterThanOrEqual(15);
+    }
+
+    const cappedPlan = buildAdaptiveSchedule({
+      diagnostic: strongResult,
+      weeklyBudgetMinutes: 999,
+    });
+    for (const w of cappedPlan.weeks) {
+      expect(w.totalMinutes).toBeLessThanOrEqual(MAX_WEEKLY_BUDGET_MINUTES);
+      expect(w.reviewMinutes).toBeGreaterThanOrEqual(25);
+    }
   });
 });

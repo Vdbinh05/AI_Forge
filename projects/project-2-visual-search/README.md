@@ -12,7 +12,7 @@
 Xây dựng pipeline tìm kiếm đa phương thức (**Text-to-Image** và **Image-to-Image**) chuẩn kỹ thuật công nghiệp (hướng FPT AI / Smart Cloud):
 
 1. **Bộ mã hóa Đặc trưng & Chuẩn hóa L2 (`encoders.py`)**:
-   - Biểu diễn ảnh tổng hợp / feature vector và truy vấn văn bản cùng không gian chung $d$ chiều (có sẵn bộ mã hóa nhẹ deterministic chạy offline không cần tải OpenCLIP 350MB+ khi chạy smoke test, kèm adapter `OpenCLIPEncoder` thật).
+   - Tách rõ **`DeterministicDualEncoder`** (baseline nhẹ chạy offline hoàn toàn trong CI/smoke test không cần tải weight 350MB+) và **`OpenCLIPEncoder`** (tùy chọn tải `open-clip-torch` ViT-B-32 khi chạy với ảnh thật trên RTX 4060 / CPU).
    - Chuẩn hóa vector đơn vị L2 an toàn (`eps=1e-12`).
 2. **Tương đương Toán học Cosine vs L2 & Exact kNN (`indexing.py`)**:
    - Kiểm chứng đẳng thức $\|\hat{\mathbf{u}} - \hat{\mathbf{v}}\|_2^2 = 2 - 2\langle \hat{\mathbf{u}}, \hat{\mathbf{v}}\rangle$: thứ hạng Top-K theo Cosine Similarity **trùng khớp tuyệt đối** với thứ hạng tăng dần theo Euclidean L2 khi và chỉ khi vector đã chuẩn hóa L2.

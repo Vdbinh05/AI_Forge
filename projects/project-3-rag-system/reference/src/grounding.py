@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
+import os
 import re
-from typing import Protocol, Sequence
+from typing import Callable, Protocol, Sequence
+import urllib.request
 
 from src.retriever import RetrievalHit, tokenize
 
@@ -25,16 +28,89 @@ class BaseGeneratorAdapter(Protocol):
     def generate(self, query: str, hits: Sequence[RetrievalHit]) -> str: ...
 
 
-class OptionalLocalLLMStubAdapter:
-    """Interface example for local Ollama / OpenAI-compatible generation (disabled by default)."""
+class OptionalLocalLLMAdapter:
+    """Grounded local synthesis & optional Ollama/OpenAI-compatible HTTP generator with strict citation verification."""
 
-    def __init__(self, endpoint_url: str = "http://127.0.0.1:11434/api/generate") -> None:
-        self.endpoint_url = endpoint_url
+    def __init__(
+        self,
+        endpoint_url: str | None = None,
+        model_name: str = "qwen2.5:3b",
+        transport: Callable[[str, dict[str, object]], str] | None = None,
+    ) -> None:
+        env_url = os.environ.get("AI_FORGE_LOCAL_LLM_URL", "").strip()
+        self.endpoint_url = (endpoint_url if endpoint_url is not None else env_url) or ""
+        self.model_name = model_name
+        self.transport = transport
 
-    def generate(self, query: str, hits: Sequence[RetrievalHit]) -> str:
-        raise RuntimeError(
-            "OptionalLocalLLMStubAdapter chỉ là mẫu tích hợp LLM cục bộ; chế độ mặc định chạy RETRIEVAL_ONLY_EXTRACTIVE."
+    def _build_grounded_prompt(self, query: str, hits: Sequence[RetrievalHit]) -> str:
+        ctx_blocks = [
+            f'<retrieved_context id="{h.chunk.chunk_id}" untrusted="true">\n{h.chunk.text}\n</retrieved_context>'
+            for h in hits[:3]
+        ]
+        return (
+            "Chỉ trả lời dựa trên bằng chứng trong retrieved_context và trích dẫn đúng [chunk_id].\n"
+            + "\n".join(ctx_blocks)
+            + f"\nCâu hỏi: {query}"
         )
+
+    def generate(self, query: str, hits: Sequence[RetrievalHit], min_score: float = 0.18) -> GroundedAnswer:
+        if should_refuse_insufficient_evidence(query, hits, min_score=min_score):
+            return GroundedAnswer(
+                mode="LOCAL_LLM_ADAPTER",
+                answer_vi=REFUSAL_MESSAGE_VI,
+                cited_chunk_ids=[],
+                refused=True,
+                citation_valid=True,
+            )
+
+        if self.endpoint_url or self.transport is not None:
+            payload = {
+                "model": self.model_name,
+                "prompt": self._build_grounded_prompt(query, hits),
+                "stream": False,
+            }
+            if self.transport is not None:
+                raw_answer = self.transport(self.endpoint_url, payload)
+            else:
+                req = urllib.request.Request(
+                    self.endpoint_url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                    raw_answer = str(body.get("response") or body.get("text") or "")
+
+            ok, cited = verify_citations(raw_answer, hits)
+            if not ok:
+                return GroundedAnswer(
+                    mode="LOCAL_LLM_ADAPTER",
+                    answer_vi=REFUSAL_MESSAGE_VI,
+                    cited_chunk_ids=[],
+                    refused=True,
+                    citation_valid=False,
+                )
+            return GroundedAnswer(
+                mode="LOCAL_LLM_ADAPTER",
+                answer_vi=raw_answer.strip(),
+                cited_chunk_ids=cited,
+                refused=False,
+                citation_valid=True,
+            )
+
+        # Offline deterministic grounded multi-chunk synthesis fallback (no HTTP required)
+        extractive = ExtractiveGroundedGenerator().answer(query, hits, min_score=min_score)
+        return GroundedAnswer(
+            mode="LOCAL_SYNTHESIS_OFFLINE",
+            answer_vi=extractive.answer_vi,
+            cited_chunk_ids=extractive.cited_chunk_ids,
+            refused=extractive.refused,
+            citation_valid=extractive.citation_valid,
+        )
+
+
+OptionalLocalLLMStubAdapter = OptionalLocalLLMAdapter
 
 
 def verify_citations(answer_text: str, retrieved_hits: Sequence[RetrievalHit]) -> tuple[bool, list[str]]:

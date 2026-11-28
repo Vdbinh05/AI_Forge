@@ -74,6 +74,6 @@
     "src-ml-google-crash-course",
     "src-ml-stanford-cs229"
   ],
-  "recommendedReviewActivityVi": "Mở `/labs/lab-06-overfitting` (hoặc thử tăng giảm `deg` trên `/playground`) để quan sát đường cong khớp nhiễu.",
+  "recommendedReviewActivityVi": "Mở `/labs/lab-06-poly-overfitting` (hoặc thử tăng giảm `deg` trên `/playground`) để quan sát đường cong khớp nhiễu.",
   "diagramMermaidOrSvgNote": "Đồ thị chữ U: Trục X là độ phức tạp mô hình; Train error giảm mãi, Val error giảm rồi vồng lên lại ở vùng Overfitting."
 }

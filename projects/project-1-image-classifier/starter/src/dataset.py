@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 import random
 from typing import Sequence
 
@@ -15,6 +16,7 @@ class ImageSampleRecord:
     group_id: str
     label: int
     pattern_name: str
+    image_path: str | None = None
 
 
 def make_synthetic_image_records(
@@ -98,6 +100,23 @@ def compute_train_channel_stats(train_tensors) -> tuple[list[float], list[float]
     raise NotImplementedError("TODO(4): Hoàn thiện compute_train_channel_stats()")
 
 
+def load_image_folder_records(data_dir: str | Path) -> tuple[list[ImageSampleRecord], list[str]]:
+    """Load class-subfolder image records (<root>/<class_name>/<group>_*.ppm|.png|.jpg)."""
+    # TODO(5): Đọc thư mục con từng lớp trong data_dir, gán label theo thứ tự tên lớp, tạo ImageSampleRecord
+    # với group_id suy ra từ tiền tố trước '_' của tên tệp để ảnh cùng nhóm không rò rỉ sang tập khác.
+    raise NotImplementedError("TODO(5): Hoàn thiện load_image_folder_records()")
+
+
+def load_image_tensor(path: str | Path, image_size: int = 32):
+    """Load local PPM/RGB image tensor resized to (3, image_size, image_size) in [0, 1]."""
+    raise NotImplementedError("TODO(6): Hoàn thiện load_image_tensor()")
+
+
+def apply_deterministic_color_jitter(img, seed_val: int):
+    """Apply subtle deterministic brightness/contrast jitter strictly on train split."""
+    raise NotImplementedError("TODO(7): Hoàn thiện apply_deterministic_color_jitter()")
+
+
 class SyntheticVisionDataset:
     """Lightweight PyTorch-compatible Dataset keeping train augmentation and normalization leak-free."""
 
@@ -125,9 +144,15 @@ class SyntheticVisionDataset:
         import torch
 
         rec = self.records[idx]
-        x = render_synthetic_tensor(rec, image_size=self.image_size, seed=self.seed)
+        x = (
+            load_image_tensor(rec.image_path, image_size=self.image_size)
+            if rec.image_path
+            else render_synthetic_tensor(rec, image_size=self.image_size, seed=self.seed)
+        )
         if self.transform_cfg["random_horizontal_flip"] and ((idx + self.seed) % 2 == 0):
             x = torch.flip(x, dims=[2])
+        if self.transform_cfg["color_jitter"]:
+            x = apply_deterministic_color_jitter(x, idx + self.seed)
         mean_t = torch.tensor(self.mean, dtype=torch.float32).view(3, 1, 1)
         std_t = torch.tensor(self.std, dtype=torch.float32).view(3, 1, 1)
         x = (x - mean_t) / torch.clamp(std_t, min=1e-6)

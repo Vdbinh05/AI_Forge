@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
+import hashlib
 import math
 import re
 from typing import Sequence
@@ -144,3 +145,116 @@ class HybridBM25Retriever:
 
         hits.sort(key=lambda h: (-h.score, h.chunk.chunk_id))
         return hits[: max(1, int(top_k))]
+
+
+class DenseVectorRetriever:
+    """Offline deterministic hashed n-gram + random-projection L2-normalized dense retriever (zero external APIs)."""
+
+    def __init__(self, dim: int = 64) -> None:
+        self.dim = max(16, int(dim))
+        self.chunks: list[TextChunk] = []
+        self._chunk_vecs: list[list[float]] = []
+
+    def _embed(self, text: str) -> list[float]:
+        toks = tokenize(text, drop_stopwords=True)
+        features: list[str] = list(toks)
+        # Character 3-grams give fuzzy semantic/morphology tolerance across Vietnamese diacritics/typos
+        norm_str = " ".join(toks)
+        for i in range(max(0, len(norm_str) - 2)):
+            features.append(norm_str[i : i + 3])
+        if not features:
+            return [0.0] * self.dim
+
+        vec = [0.0] * self.dim
+        for feat in features:
+            digest = hashlib.blake2b(feat.encode("utf-8"), digest_size=8).digest()
+            idx1 = int.from_bytes(digest[:4], "little") % self.dim
+            idx2 = int.from_bytes(digest[4:], "little") % self.dim
+            sign1 = 1.0 if (digest[0] & 1) == 0 else -1.0
+            sign2 = 1.0 if (digest[4] & 1) == 0 else -1.0
+            weight = 1.5 if len(feat) > 3 else 0.35
+            vec[idx1] += sign1 * weight
+            vec[idx2] += sign2 * (weight * 0.5)
+
+        norm = math.sqrt(sum(v * v for v in vec))
+        if norm < 1e-12:
+            return [0.0] * self.dim
+        return [v / norm for v in vec]
+
+    def index(self, chunks: Sequence[TextChunk]) -> None:
+        self.chunks = list(chunks)
+        self._chunk_vecs = [self._embed(f"{ch.title} {ch.text}") for ch in self.chunks]
+
+    def retrieve(self, query: str, top_k: int = 3) -> list[RetrievalHit]:
+        if not self.chunks:
+            return []
+        q_vec = self._embed(query)
+        if not any(q_vec):
+            return []
+        hits: list[RetrievalHit] = []
+        for ch, d_vec in zip(self.chunks, self._chunk_vecs):
+            cos = max(0.0, sum(a * b for a, b in zip(q_vec, d_vec)))
+            hits.append(
+                RetrievalHit(
+                    chunk=ch,
+                    bm25_score=0.0,
+                    tfidf_cosine=round(cos, 4),
+                    score=round(cos, 4),
+                )
+            )
+        hits.sort(key=lambda h: (-h.score, h.chunk.chunk_id))
+        return hits[: max(1, int(top_k))]
+
+
+class HybridRRFRetriever:
+    """Reciprocal Rank Fusion (RRF) combining sparse BM25+TF-IDF and dense cosine retrieval."""
+
+    def __init__(self, rrf_k: int = 60) -> None:
+        self.rrf_k = max(1, int(rrf_k))
+        self.sparse = HybridBM25Retriever()
+        self.dense = DenseVectorRetriever()
+        self._chunks: list[TextChunk] = []
+
+    def index(self, chunks: Sequence[TextChunk]) -> None:
+        self._chunks = list(chunks)
+        self.sparse.index(self._chunks)
+        self.dense.index(self._chunks)
+
+    def retrieve(self, query: str, top_k: int = 3) -> list[RetrievalHit]:
+        if not self._chunks:
+            return []
+        pool_k = min(len(self._chunks), max(10, top_k * 3))
+        sparse_hits = self.sparse.retrieve(query, top_k=pool_k)
+        dense_hits = self.dense.retrieve(query, top_k=pool_k)
+
+        by_id: dict[str, TextChunk] = {ch.chunk_id: ch for ch in self._chunks}
+        rrf_scores: dict[str, float] = {}
+        bm25_map: dict[str, float] = {}
+        dense_map: dict[str, float] = {}
+
+        for rank, h in enumerate(sparse_hits, start=1):
+            cid = h.chunk.chunk_id
+            bm25_map[cid] = h.bm25_score
+            if h.score > 0:
+                rrf_scores[cid] = rrf_scores.get(cid, 0.0) + 1.0 / (self.rrf_k + rank)
+
+        for rank, h in enumerate(dense_hits, start=1):
+            cid = h.chunk.chunk_id
+            dense_map[cid] = h.tfidf_cosine
+            if h.score > 0:
+                rrf_scores[cid] = rrf_scores.get(cid, 0.0) + 1.0 / (self.rrf_k + rank)
+
+        max_rrf = max(rrf_scores.values()) if rrf_scores else 0.0
+        merged: list[RetrievalHit] = []
+        for cid, raw_rrf in rrf_scores.items():
+            norm_score = (raw_rrf / max_rrf) if max_rrf > 0 else 0.0
+            merged.append(
+                RetrievalHit(
+                    chunk=by_id[cid],
+                    bm25_score=round(bm25_map.get(cid, 0.0), 4),
+                    tfidf_cosine=round(dense_map.get(cid, 0.0), 4),
+                    score=round(norm_score, 4),
+                )
+            )
+        merged.sort(key=lambda h: (-h.score, h.chunk.chunk_id))
+        return merged[: max(1, int(top_k))]

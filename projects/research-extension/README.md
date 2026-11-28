@@ -32,10 +32,12 @@ research-extension/
 ├── hardware_profile.json       # Ước tính RTX 4060 8GB / 16GB RAM / WSL2 / Colab
 ├── starter/
 │   ├── __init__.py
-│   └── research_eval.py        # Bộ tính mean±std, Bootstrap 95% CI, Paired Delta & Slice Bias Gap
+│   ├── research_eval.py        # Bộ tính mean±std, Bootstrap 95% CI, Paired Delta & Slice Bias Gap
+│   └── run_ablation.py         # Khung chạy thí nghiệm đa seed + ablation 1 biến
 ├── reference/
 │   ├── __init__.py
-│   └── research_eval.py
+│   ├── research_eval.py
+│   └── run_ablation.py         # Script chạy thật >= 3 seeds và xuất ablation_results.json
 └── tests/
     └── test_research_tools.py
 ```

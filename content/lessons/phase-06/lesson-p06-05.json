@@ -59,7 +59,7 @@
       "optionsVi": [
         "`torch.flatten(x)` (duỗi gộp cả trục batch)",
         "`x.transpose(0, 1)` (đổi trục batch và kênh)",
-        "`nn.ReLU()(x)` (áp dụng hàm kích hoạt tuyến tính)",
+        "`nn.ReLU()(x)` (áp dụng hàm kích hoạt phi tuyến tính)",
         "`torch.flatten(x, 1)`"
       ],
       "correctIndex": 3,

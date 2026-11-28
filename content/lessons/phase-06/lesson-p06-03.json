@@ -74,6 +74,6 @@
     "src-cv-stanford-cs231n",
     "src-dl-d2l"
   ],
-  "recommendedReviewActivityVi": "Mở `/labs/lab-09-convolution` để tự kéo chọn kernel phát hiện cạnh ngang/dọc và đổi Padding/Stride.",
+  "recommendedReviewActivityVi": "Mở `/labs/lab-09-conv2d` để tự kéo chọn kernel phát hiện cạnh ngang/dọc và đổi Padding/Stride.",
   "diagramMermaidOrSvgNote": "Ảnh HxW + viền Padding P -> Kernel KxK trượt bước Stride S -> Feature Map H_out x W_out."
 }

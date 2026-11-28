@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from src.ingestion import ParsedDocument, chunk_document, parse_document_file, strip_unsafe_markup
-from src.retriever import HybridBM25Retriever
+from src.retriever import DenseVectorRetriever, HybridBM25Retriever, HybridRRFRetriever
 
 
 class TestIngestionAndRetrieval(unittest.TestCase):
@@ -49,6 +49,18 @@ class TestIngestionAndRetrieval(unittest.TestCase):
         self.assertEqual(len(hits), 2)
         self.assertEqual(hits[0].chunk.doc_id, "rtx4060_guide")
         self.assertGreater(hits[0].score, 0.25)
+
+        dense = DenseVectorRetriever()
+        dense.index(chunks)
+        dense_hits = dense.retrieve("amp fp16 vram 8gb", top_k=2)
+        self.assertGreaterEqual(len(dense_hits), 1)
+        self.assertGreater(dense_hits[0].score, 0.1)
+
+        hybrid = HybridRRFRetriever()
+        hybrid.index(chunks)
+        rrf_hits = hybrid.retrieve("Windows 11 faiss-cpu VRAM", top_k=2)
+        self.assertEqual(len(rrf_hits), 2)
+        self.assertGreater(rrf_hits[0].score, 0.5)
 
 
 if __name__ == "__main__":

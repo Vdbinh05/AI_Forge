@@ -72,6 +72,6 @@
   "sourceIds": [
     "src-cv-stanford-cs231n"
   ],
-  "recommendedReviewActivityVi": "Mở `/labs/lab-08-image-pixels` để quan sát trực tiếp giá trị R, G, B trên lưới pixel và tác động của chuẩn hóa.",
+  "recommendedReviewActivityVi": "Mở `/labs/lab-08-rgb-tensor` để quan sát trực tiếp giá trị R, G, B trên lưới pixel và tác động của chuẩn hóa.",
   "diagramMermaidOrSvgNote": "HWC uint8 [0..255] -> transpose(2,0,1) -> float32 / 255.0 -> Normalize(mean, std) -> CHW."
 }

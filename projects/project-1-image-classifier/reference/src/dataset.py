@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 import random
 from typing import Sequence
 
@@ -15,6 +16,7 @@ class ImageSampleRecord:
     group_id: str
     label: int
     pattern_name: str
+    image_path: str | None = None
 
 
 def make_synthetic_image_records(
@@ -155,6 +157,97 @@ def compute_train_channel_stats(train_tensors) -> tuple[list[float], list[float]
     return [float(m) for m in mean], [float(s) for s in std]
 
 
+def load_image_folder_records(data_dir: str | Path) -> tuple[list[ImageSampleRecord], list[str]]:
+    """Load class-subfolder image records (<root>/<class_name>/<group>_*.ppm|.png|.jpg)."""
+    root = Path(data_dir)
+    if not root.is_dir():
+        raise FileNotFoundError(f"Không tìm thấy thư mục dữ liệu ảnh: {root}")
+    allowed_exts = {".ppm", ".png", ".jpg", ".jpeg", ".bmp"}
+    class_dirs = sorted([d for d in root.iterdir() if d.is_dir()], key=lambda p: p.name)
+    if not class_dirs:
+        raise ValueError(f"Thư mục {root} không có thư mục con theo lớp nào.")
+
+    records: list[ImageSampleRecord] = []
+    class_names = [d.name for d in class_dirs]
+    for label_idx, cls_dir in enumerate(class_dirs):
+        files = sorted([p for p in cls_dir.iterdir() if p.is_file() and p.suffix.lower() in allowed_exts])
+        for img_path in files:
+            stem_prefix = img_path.stem.split("_")[0] if "_" in img_path.stem else img_path.stem
+            records.append(
+                ImageSampleRecord(
+                    sample_id=f"{cls_dir.name}/{img_path.name}",
+                    group_id=f"{cls_dir.name}_{stem_prefix}",
+                    label=label_idx,
+                    pattern_name=cls_dir.name,
+                    image_path=str(img_path),
+                )
+            )
+    if not records:
+        raise ValueError(f"Không tìm thấy tệp ảnh hợp lệ trong {root}")
+    return records, class_names
+
+
+def _read_binary_ppm(path: Path):
+    import torch
+
+    raw = path.read_bytes()
+    pos = 0
+    tokens: list[bytes] = []
+    while len(tokens) < 4 and pos < len(raw):
+        while pos < len(raw) and raw[pos] in b" \t\r\n":
+            pos += 1
+        if pos < len(raw) and raw[pos] == ord("#"):
+            while pos < len(raw) and raw[pos] != ord("\n"):
+                pos += 1
+            continue
+        start = pos
+        while pos < len(raw) and raw[pos] not in b" \t\r\n":
+            pos += 1
+        if start < pos:
+            tokens.append(raw[start:pos])
+    if len(tokens) < 4 or tokens[0] != b"P6":
+        raise ValueError(f"Chỉ hỗ trợ PPM nhị phân P6 khi không có Pillow: {path}")
+    width, height, maxval = int(tokens[1]), int(tokens[2]), int(tokens[3])
+    pos += 1
+    pixels = raw[pos : pos + width * height * 3]
+    if len(pixels) != width * height * 3:
+        raise ValueError(f"Dữ liệu pixel PPM không đủ kích thước trong {path}")
+    arr = torch.tensor(list(pixels), dtype=torch.float32).view(height, width, 3) / float(max(1, maxval))
+    return arr.permute(2, 0, 1).contiguous()
+
+
+def load_image_tensor(path: str | Path, image_size: int = 32):
+    import torch
+    import torch.nn.functional as F
+
+    p = Path(path)
+    if p.suffix.lower() == ".ppm":
+        tensor = _read_binary_ppm(p)
+    else:
+        from PIL import Image
+        import numpy as np
+
+        with Image.open(p) as im:
+            rgb = im.convert("RGB")
+            arr = np.asarray(rgb, dtype=np.float32) / 255.0
+            tensor = torch.from_numpy(arr).permute(2, 0, 1).contiguous()
+    if tensor.shape[1] != image_size or tensor.shape[2] != image_size:
+        tensor = F.interpolate(
+            tensor.unsqueeze(0), size=(image_size, image_size), mode="bilinear", align_corners=False
+        ).squeeze(0)
+    return torch.clamp(tensor, 0.0, 1.0)
+
+
+def apply_deterministic_color_jitter(img, seed_val: int):
+    import torch
+
+    delta = ((seed_val % 7) - 3) * 0.03
+    contrast = 1.0 + (((seed_val % 5) - 2) * 0.05)
+    mean_pix = img.mean(dim=(1, 2), keepdim=True)
+    jittered = (img - mean_pix) * contrast + mean_pix + delta
+    return torch.clamp(jittered, 0.0, 1.0)
+
+
 class SyntheticVisionDataset:
     def __init__(
         self,
@@ -180,9 +273,14 @@ class SyntheticVisionDataset:
         import torch
 
         rec = self.records[idx]
-        x = render_synthetic_tensor(rec, image_size=self.image_size, seed=self.seed)
+        if rec.image_path:
+            x = load_image_tensor(rec.image_path, image_size=self.image_size)
+        else:
+            x = render_synthetic_tensor(rec, image_size=self.image_size, seed=self.seed)
         if self.transform_cfg["random_horizontal_flip"] and ((idx + self.seed) % 2 == 0):
             x = torch.flip(x, dims=[2])
+        if self.transform_cfg["color_jitter"]:
+            x = apply_deterministic_color_jitter(x, idx + self.seed)
         mean_t = torch.tensor(self.mean, dtype=torch.float32).view(3, 1, 1)
         std_t = torch.tensor(self.std, dtype=torch.float32).view(3, 1, 1)
         x = (x - mean_t) / torch.clamp(std_t, min=1e-6)

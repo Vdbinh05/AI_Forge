@@ -8,6 +8,20 @@ import {
   type WeekPlanEntry,
 } from '@/lib/content/curriculum';
 
+export const MIN_WEEKLY_BUDGET_MINUTES = 60;
+export const MAX_WEEKLY_BUDGET_MINUTES = 420;
+
+const PHASE1_QUICK_REVIEW_SKIP_IDS = new Set([
+  'lesson-p01-01',
+  'lesson-p01-02',
+  'lesson-p01-03',
+  'lesson-p01-04',
+  'lesson-p01-05',
+  'lesson-p01-06',
+  'lesson-p01-07',
+  'lesson-p01-08',
+]);
+
 export interface AdaptiveWeekPlan extends WeekPlanEntry {
   adaptationNotesVi: string[];
 }
@@ -168,12 +182,18 @@ function packSegmentWeeks(options: {
   const { activities, startWeek, segment, ceiling, baseWeeks, hasExtras, defaultFocusPhase } =
     options;
 
-  const minReview = hasExtras ? Math.min(45, Math.max(25, Math.round(ceiling * 0.12))) : 25;
-  const targetReview = Math.min(45, Math.max(minReview, Math.round(ceiling * 0.13)));
+  const minReview =
+    ceiling >= 120
+      ? hasExtras
+        ? Math.min(45, Math.max(25, Math.round(ceiling * 0.12)))
+        : 25
+      : Math.max(15, Math.round(ceiling * 0.25));
+  const targetReview =
+    ceiling >= 120 ? Math.min(45, Math.max(minReview, Math.round(ceiling * 0.13))) : minReview;
   const maxStudyBudget =
     hasExtras && segment === 'core-12w'
-      ? Math.max(60, ceiling - Math.max(targetReview, 55))
-      : Math.max(60, ceiling - minReview);
+      ? Math.max(30, ceiling - Math.max(targetReview, Math.min(55, Math.round(ceiling * 0.25))))
+      : Math.max(30, ceiling - minReview);
 
   const normalizedQueue = splitOversizedActivities(activities, maxStudyBudget);
   const packed: AdaptiveWeekPlan[] = [];
@@ -198,8 +218,11 @@ function packSegmentWeeks(options: {
       cursor += 1;
     }
 
-    const availableForReview = Math.max(25, ceiling - studyMinutes);
-    const reviewMinutes = Math.min(availableForReview, Math.max(minReview, Math.min(45, availableForReview)));
+    const remainingBudget = Math.max(0, ceiling - studyMinutes);
+    const reviewMinutes = Math.min(
+      remainingBudget,
+      ceiling >= 120 ? Math.max(minReview, Math.min(45, remainingBudget)) : Math.max(minReview, remainingBudget),
+    );
     const weekNumber = startWeek + localIdx;
 
     weekActivities.push({
@@ -247,17 +270,23 @@ function packSegmentWeeks(options: {
 }
 
 /**
- * Generates a personalized weekly roadmap strictly preserving <= weeklyBudgetMinutes (<= 420m/wk)
- * and reviewMinutes >= 25m/wk across ALL weeks (Core + Extension) and all budget ceilings (240..420).
+ * Generates a personalized weekly roadmap strictly preserving <= weeklyBudgetMinutes (60..420m/wk)
+ * and structured spaced review across ALL weeks (Core + Extension; >= 25m/wk for budgets >= 120m).
  */
 export function buildAdaptiveSchedule(options: {
   diagnostic: DiagnosticResult | null;
   weeklyBudgetMinutes?: number;
   completedRefIds?: Set<string>;
 }): AdaptiveScheduleResult {
-  const ceiling = Math.min(420, Math.max(240, options.weeklyBudgetMinutes ?? 420));
+  const ceiling = Math.min(
+    MAX_WEEKLY_BUDGET_MINUTES,
+    Math.max(MIN_WEEKLY_BUDGET_MINUTES, options.weeklyBudgetMinutes ?? MAX_WEEKLY_BUDGET_MINUTES),
+  );
   const completed = options.completedRefIds ?? new Set<string>();
   const diagnostic = options.diagnostic;
+  const quickReviewPhase1 =
+    diagnostic?.placements.D2_PY_SYNTAX === 'QUICK_REVIEW' &&
+    diagnostic?.placements.D3_CODE_REPAIR === 'QUICK_REVIEW';
 
   const coreBaseWeeks = WEEKLY_PLAN.weeks.filter((w) => w.segment === 'core-12w');
   const extensionWeeks = WEEKLY_PLAN.weeks.filter((w) => w.segment !== 'core-12w');
@@ -277,11 +306,14 @@ export function buildAdaptiveSchedule(options: {
 
   const totalExtraCount = Array.from(extrasByPhase.values()).reduce((sum, list) => sum + list.length, 0);
 
-  // Build ordered Core stream with phase-aligned drill injection
+  // Build ordered Core stream with phase-aligned drill injection and optional QUICK_REVIEW Phase 1 skip
   const coreActivities: WeeklyActivity[] = [];
   for (const w of coreBaseWeeks) {
     for (const act of w.activities) {
       if (act.kind === 'review') continue;
+      if (quickReviewPhase1 && PHASE1_QUICK_REVIEW_SKIP_IDS.has(act.refId)) {
+        continue;
+      }
       const actPhase = inferActivityPhaseId(act.refId);
       const pendingForPhase = extrasByPhase.get(actPhase);
       if (pendingForPhase && pendingForPhase.length > 0) {
@@ -296,7 +328,7 @@ export function buildAdaptiveSchedule(options: {
   }
 
   let packedCoreWeeks: AdaptiveWeekPlan[];
-  if (totalExtraCount === 0 && ceiling === 420) {
+  if (totalExtraCount === 0 && !quickReviewPhase1 && ceiling === MAX_WEEKLY_BUDGET_MINUTES) {
     packedCoreWeeks = coreBaseWeeks.map((w) => ({
       ...w,
       activities: w.activities.map((a) => ({ ...a })),
@@ -314,12 +346,19 @@ export function buildAdaptiveSchedule(options: {
       hasExtras: totalExtraCount > 0,
       defaultFocusPhase: 'phase-06',
     });
+    if (quickReviewPhase1 && packedCoreWeeks[0]) {
+      packedCoreWeeks[0].adaptationNotesVi.unshift(
+        'Python đạt QUICK_REVIEW: rút gọn bài cơ bản Phase 1 (p01-01..08), bắt đầu từ p01-09 & giữ p01-09..16 + Mini-Project 1.',
+      );
+    }
   }
 
   const coreCount = packedCoreWeeks.length;
   let shiftedExtensions: AdaptiveWeekPlan[];
+  const minExtReview = ceiling >= 120 ? 25 : 15;
   const extensionFitsCeiling =
-    ceiling === 420 && extensionWeeks.every((w) => w.totalMinutes <= ceiling && w.reviewMinutes >= 25);
+    ceiling === MAX_WEEKLY_BUDGET_MINUTES &&
+    extensionWeeks.every((w) => w.totalMinutes <= ceiling && w.reviewMinutes >= minExtReview);
 
   if (extensionFitsCeiling) {
     shiftedExtensions = extensionWeeks.map((w, idx) => {
