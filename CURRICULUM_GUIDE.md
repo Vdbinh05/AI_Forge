@@ -1,6 +1,6 @@
 # AI Forge V2 — Curriculum & Career Track Guide
 
-AI Forge V2 delivers a **125-lesson authored Vietnamese curriculum** (isolated from the **542-lesson read-only upstream reference archive** under `content/imported/`) designed around a **fixed 7 hours/week (`420 min/week`)** study budget across **22 scheduled weeks** (Core 12-week path `4,720 min <= 5,040 min` + Weeks 13–22 extension).
+AI Forge V2 delivers a **125-lesson authored Vietnamese curriculum** (isolated from the **542-lesson read-only upstream reference archive** under `content/imported/`) designed around a **fixed 7 hours/week (`420 min/week`)** study budget across **22 scheduled weeks** (see [CURRICULUM_SPEC.md](docs/research/CURRICULUM_SPEC.md) for the activity totals and the Week 13 Computer Vision gate).
 
 > **Review & Provenance Transparency:** `0 HUMAN_REVIEWED` across all `125` authored lessons (`VIETNAMESE_AUTHORED` / `AI_TECHNICALLY_REVIEWED`), `258` exercises, `153` glossary items, and `14` English readings. Upstream imported metadata in `content/imported/` carries `ORIGINAL_ENGLISH` / `UNREVIEWED_IMPORT`.
 

@@ -7,20 +7,14 @@ import {
   type WeeklyActivity,
   type WeekPlanEntry,
 } from '@/lib/content/curriculum';
+import {
+  getMissingPrerequisites,
+  hasPythonQuickReview,
+  PHASE1_QUICK_REVIEW_SKIP_IDS,
+} from '@/lib/curriculum/prerequisites';
 
 export const MIN_WEEKLY_BUDGET_MINUTES = 60;
 export const MAX_WEEKLY_BUDGET_MINUTES = 420;
-
-const PHASE1_QUICK_REVIEW_SKIP_IDS = new Set([
-  'lesson-p01-01',
-  'lesson-p01-02',
-  'lesson-p01-03',
-  'lesson-p01-04',
-  'lesson-p01-05',
-  'lesson-p01-06',
-  'lesson-p01-07',
-  'lesson-p01-08',
-]);
 
 export interface AdaptiveWeekPlan extends WeekPlanEntry {
   adaptationNotesVi: string[];
@@ -276,7 +270,8 @@ function packSegmentWeeks(options: {
 export function buildAdaptiveSchedule(options: {
   diagnostic: DiagnosticResult | null;
   weeklyBudgetMinutes?: number;
-  completedRefIds?: Set<string>;
+  completedRefIds?: ReadonlySet<string>;
+  quickReviewCredit?: boolean;
 }): AdaptiveScheduleResult {
   const ceiling = Math.min(
     MAX_WEEKLY_BUDGET_MINUTES,
@@ -284,9 +279,7 @@ export function buildAdaptiveSchedule(options: {
   );
   const completed = options.completedRefIds ?? new Set<string>();
   const diagnostic = options.diagnostic;
-  const quickReviewPhase1 =
-    diagnostic?.placements.D2_PY_SYNTAX === 'QUICK_REVIEW' &&
-    diagnostic?.placements.D3_CODE_REPAIR === 'QUICK_REVIEW';
+  const quickReviewPhase1 = options.quickReviewCredit ?? hasPythonQuickReview(diagnostic);
 
   const coreBaseWeeks = WEEKLY_PLAN.weeks.filter((w) => w.segment === 'core-12w');
   const extensionWeeks = WEEKLY_PLAN.weeks.filter((w) => w.segment !== 'core-12w');
@@ -392,7 +385,9 @@ export function buildAdaptiveSchedule(options: {
   for (const w of allWeeks) {
     for (const act of w.activities) {
       const baseRefId = act.refId.split('__part')[0] ?? act.refId;
-      if (act.kind !== 'review' && !completed.has(baseRefId)) {
+      // Reinforcement drills are scheduled practice, with no completion record of their own.
+      if (act.kind !== 'review' && act.kind !== 'practice-drill' && !completed.has(baseRefId) &&
+        getMissingPrerequisites(baseRefId, completed).length === 0) {
         nextRecommendedRefId = baseRefId;
         break;
       }

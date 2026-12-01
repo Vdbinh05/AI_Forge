@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Compass, Play } from 'lucide-react';
-import type { DiagnosticResult, UserProfile } from '@/types/domain';
+import type { DiagnosticResult } from '@/types/domain';
 import { getAssessmentSpec } from '@/lib/content/curriculum';
 import {
   DIAGNOSTIC_DOMAIN_LABELS_VI,
@@ -11,7 +11,8 @@ import {
   type DiagnosticDomain,
 } from '@/lib/diagnostic/scorer';
 import { getSharedPyodideClient } from '@/lib/code-runner/pyodideClient';
-import { db, ensureInitializedStorage } from '@/lib/storage/db';
+import { sha256Hex } from '@/lib/code-runner/localReceipt';
+import { createDefaultUserProfile, db, ensureInitializedStorage } from '@/lib/storage/db';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 
 const PLACEMENT_LABELS_VI: Record<string, string> = {
@@ -23,7 +24,6 @@ const PLACEMENT_LABELS_VI: Record<string, string> = {
 
 export default function OnboardingPage() {
   const diagnosticAssessment = getAssessmentSpec('assess-diag-00');
-  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [codeInputs, setCodeInputs] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
@@ -36,12 +36,12 @@ export default function OnboardingPage() {
     }
     return initial;
   });
-  const [codeFeedback, setCodeFeedback] = useState<Record<string, { passed: boolean; msg: string }>>({});
-  const [passedCodeIds, setPassedCodeIds] = useState<string[]>([]);
+  const [codeFeedback, setCodeFeedback] = useState<Record<string, { code: string; passed: boolean; msg: string }>>({});
   const [aiHabit, setAiHabit] =
     useState<DiagnosticResult['aiHabitSelfReport']>('frequent');
   const [result, setResult] = useState<DiagnosticResult | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const resultSectionRef = useRef<HTMLElement>(null);
   const shouldScrollResultRef = useRef(false);
 
@@ -62,7 +62,6 @@ export default function OnboardingPage() {
     let active = true;
     void ensureInitializedStorage().then(({ profile: loaded }) => {
       if (!active) return;
-      setProfile(loaded);
       if (loaded.diagnosticResult) {
         setResult(loaded.diagnosticResult);
         setAiHabit(loaded.diagnosticResult.aiHabitSelfReport);
@@ -90,53 +89,60 @@ export default function OnboardingPage() {
     setCodeFeedback((prev) => ({
       ...prev,
       [questionId]: {
+        code,
         passed: ok,
         msg: ok
           ? `Đạt ${runResult.passedCount}/${runResult.totalCount} test cases.`
           : runResult.stderr || runResult.testResults.find((t) => !t.passed)?.error || 'Chưa đạt test.',
       },
     }));
-    if (ok) {
-      setPassedCodeIds((prev) => Array.from(new Set([...prev, questionId])));
-      setAnswers((prev) => ({ ...prev, [questionId]: true }));
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
+    setSaveError(false);
     setSaving(true);
     try {
+      const verifiedCodeAnswers = Object.fromEntries(Object.entries(codeFeedback)
+        .filter(([id, feedback]) => feedback.passed && feedback.code === codeInputs[id])
+        .map(([id, feedback]) => [id, feedback.code]));
+      const submittedAnswers = { ...answers, ...verifiedCodeAnswers };
       const computed = scoreDiagnosticAssessment({
         questions: diagnosticAssessment.questions,
-        answers,
-        passedCodeQuestionIds: passedCodeIds,
+        answers: submittedAnswers,
+        passedCodeQuestionIds: Object.keys(verifiedCodeAnswers),
         aiHabitSelfReport: aiHabit,
         durationMinutes: 15,
       });
 
-      const current = profile ?? (await ensureInitializedStorage()).profile;
-      const updatedProfile: UserProfile = {
-        ...current,
-        onboardingCompleted: true,
-        diagnosticResult: computed,
-        updatedAt: new Date().toISOString(),
-      };
-      await db.userProfile.put(updatedProfile);
-      await db.assessmentResults.put({
-        id: `res-diag-${Date.now()}`,
-        assessmentId: 'assess-diag-00',
-        score:
-          Object.values(computed.domainScores).reduce((a, b) => a + b, 0) /
-          Math.max(1, Object.keys(computed.domainScores).length),
-        passed: true,
-        examMode: true,
-        domainBreakdown: computed.domainScores,
-        answers,
-        completedAt: computed.completedAt,
+      await db.transaction('rw', db.userProfile, db.assessmentResults, async () => {
+        const current = (await db.userProfile.get('learner-primary')) ?? createDefaultUserProfile();
+        await db.userProfile.put({
+          ...current,
+          onboardingCompleted: true,
+          diagnosticResult: computed,
+          updatedAt: new Date().toISOString(),
+        });
+        await db.assessmentResults.put({
+          id: `res-diag-${crypto.randomUUID()}`,
+          assessmentId: 'assess-diag-00',
+          score:
+            Object.values(computed.domainScores).reduce((a, b) => a + b, 0) /
+            Math.max(1, Object.keys(computed.domainScores).length),
+          passed: true,
+          examMode: true,
+          domainBreakdown: computed.domainScores,
+          answers: submittedAnswers,
+          codeQuestionDigests: Object.fromEntries(Object.entries(verifiedCodeAnswers)
+            .map(([id, code]) => [id, sha256Hex(code)])),
+          completedAt: computed.completedAt,
+        });
       });
-      setProfile(updatedProfile);
       shouldScrollResultRef.current = true;
       setResult(computed);
+    } catch {
+      setSaveError(true);
     } finally {
       setSaving(false);
     }
@@ -159,6 +165,8 @@ export default function OnboardingPage() {
         </p>
       </div>
 
+      {saveError && <p role="alert">Chưa lưu được kết quả chẩn đoán. Hãy nộp lại để thử lần nữa.</p>}
+
       {result && (
         <section
           ref={resultSectionRef}
@@ -172,8 +180,7 @@ export default function OnboardingPage() {
               <span>Kết quả chẩn đoán đã lưu</span>
             </h2>
             <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
-              Rủi ro lệ thuộc AI: <strong>{result.aiDependencyRisk}</strong> · Core Path:{' '}
-              <strong>{result.estimatedCoreWeeks} tuần</strong>
+              Rủi ro lệ thuộc AI: <strong>{result.aiDependencyRisk}</strong>
             </span>
           </div>
 
@@ -365,7 +372,7 @@ export default function OnboardingPage() {
                   </button>
                   {(() => {
                     const fb = codeFeedback[q.id];
-                    if (!fb) return null;
+                    if (!fb || fb.code !== codeInputs[q.id]) return null;
                     return (
                       <span
                         className="text-xs font-medium"

@@ -105,7 +105,27 @@ export class PyodideRunnerClient {
     const timeoutMs = request.timeoutMs ?? DEFAULT_PYODIDE_TIMEOUT_MS;
     const reqId = `py-${++this.runCounter}`;
     const startedAt = Date.now();
-    const worker = this.ensureWorker();
+    const totalCount = request.testCases?.length ?? 0;
+    const blockedRun = (reason: string): PythonRunResult => ({
+      status: 'error',
+      stdout: '',
+      stderr: reason,
+      truncated: false,
+      testResults: [],
+      passedCount: 0,
+      totalCount,
+      allPassed: false,
+      errorHintVi: null,
+      durationMs: Date.now() - startedAt,
+    });
+    if (this.pendingReject) return blockedRun('Một lượt chạy Python đang diễn ra. Hãy đợi lượt đó kết thúc.');
+
+    let worker: WorkerLike;
+    try {
+      worker = this.ensureWorker();
+    } catch {
+      return blockedRun('Không khởi chạy được Web Worker Python. Hãy tải lại ứng dụng và thử lại.');
+    }
 
     return new Promise<PythonRunResult>((resolve) => {
       let settled = false;
@@ -156,9 +176,8 @@ export class PyodideRunnerClient {
         if (msg.type === 'RESULT') {
           const results = msg.testResults ?? [];
           const passedCount = results.filter((t) => t.passed).length;
-          const totalCount = results.length;
-          const hasStderr = Boolean(msg.stderr && msg.stderr.trim().length > 0);
-          const allPassed = !hasStderr && (totalCount === 0 || passedCount === totalCount);
+          const hasStderr = Boolean(msg.stderr?.trim());
+          const allPassed = !hasStderr && results.length === totalCount && passedCount === totalCount;
 
           finish({
             status: 'completed',
@@ -173,6 +192,8 @@ export class PyodideRunnerClient {
             durationMs: msg.durationMs ?? Date.now() - startedAt,
           });
         } else if (msg.type === 'ERROR') {
+          worker.terminate();
+          this.worker = null;
           const capped = capOutputText(msg.error ?? 'Lỗi khởi chạy Pyodide Worker.');
           finish({
             status: 'error',
@@ -190,6 +211,8 @@ export class PyodideRunnerClient {
       };
 
       const onError = (event: { message?: string }) => {
+        worker.terminate();
+        this.worker = null;
         const msg = event.message ?? 'Lỗi không xác định trong Pyodide Web Worker.';
         finish({
           status: 'error',

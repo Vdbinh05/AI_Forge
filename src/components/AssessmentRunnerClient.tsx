@@ -2,33 +2,22 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { liveQuery } from 'dexie';
 import { ArrowLeft, CheckCircle2, Play, ShieldAlert } from 'lucide-react';
-import {
-  GRAPH_ASSESSMENTS,
-  GRAPH_LESSONS,
-  GRAPH_PROJECTS,
-  type AssessmentSpec,
-} from '@/lib/content/curriculum';
-import {
-  aggregateSkillEvidence,
-  computeLessonMasteryState,
-  gradeAssessmentSubmission,
-  type GradedAssessmentOutcome,
-} from '@/lib/assessments/mastery';
+import { GRAPH_ASSESSMENTS, GRAPH_LESSONS, type AssessmentSpec } from '@/lib/content/curriculum';
+import type { GradedAssessmentOutcome } from '@/lib/assessments/mastery';
+import { getMissingPrerequisites } from '@/lib/curriculum/prerequisites';
 import { getSharedPyodideClient } from '@/lib/code-runner/pyodideClient';
-import { db, ensureInitializedStorage } from '@/lib/storage/db';
+import { saveMasterySubmission } from '@/lib/storage/assessmentProgress';
+import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 
 export function AssessmentRunnerClient({
   assessmentId,
   spec,
-  exerciseIdsBySkill,
-  exerciseIdsByLesson,
 }: {
   assessmentId: string;
   spec: AssessmentSpec | null;
-  exerciseIdsBySkill: Record<string, string[]>;
-  exerciseIdsByLesson: Record<string, string[]>;
 }) {
   const graphNode = GRAPH_ASSESSMENTS.find((a) => a.id === assessmentId);
 
@@ -45,16 +34,21 @@ export function AssessmentRunnerClient({
     return initialCode;
   });
   const [codeFeedback, setCodeFeedback] = useState<
-    Record<string, { passed: boolean; msg: string }>
+    Record<string, { code: string; passed: boolean; msg: string }>
   >({});
-  const [passedCodeIds, setPassedCodeIds] = useState<string[]>([]);
+  const [completedRefIds, setCompletedRefIds] = useState<ReadonlySet<string> | null>(null);
+  const [submitMessage, setSubmitMessage] = useState('');
   const [outcome, setOutcome] = useState<GradedAssessmentOutcome | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const outcomeSectionRef = useRef<HTMLElement>(null);
   const shouldScrollOutcomeRef = useRef(false);
 
   useEffect(() => {
-    void ensureInitializedStorage();
+    const subscription = liveQuery(readCurriculumProgress).subscribe({
+      next: (snapshot) => setCompletedRefIds(snapshot.completedRefIds),
+      error: () => setSubmitMessage('Không thể đọc tiến độ đã lưu. Hãy tải lại trang để thử lại.'),
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -103,6 +97,7 @@ export function AssessmentRunnerClient({
     setCodeFeedback((prev) => ({
       ...prev,
       [questionId]: {
+        code,
         passed: ok,
         msg: ok
           ? `Đạt ${runResult.passedCount}/${runResult.totalCount} test cases.`
@@ -111,109 +106,34 @@ export function AssessmentRunnerClient({
             'Chưa đạt test.',
       },
     }));
-    if (ok) {
-      setPassedCodeIds((prev) => Array.from(new Set([...prev, questionId])));
-      setAnswers((prev) => ({ ...prev, [questionId]: code }));
-    }
   };
+
+  const missingPrerequisites = getMissingPrerequisites(spec.id, completedRefIds ?? new Set());
+  const isReady = completedRefIds !== null && missingPrerequisites.length === 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setSubmitMessage('');
     try {
-      const graded = gradeAssessmentSubmission({
+      const verifiedCodeAnswers = Object.fromEntries(spec.questions
+        .filter((question) => question.type === 'CODE_DEBUG' &&
+          codeFeedback[question.id]?.passed && codeFeedback[question.id]?.code === codeInputs[question.id])
+        .map((question) => [question.id, codeInputs[question.id]]));
+      const result = await saveMasterySubmission({
         assessment: spec,
-        answers,
-        passedCodeQuestionIds: passedCodeIds,
+        answers: { ...answers, ...verifiedCodeAnswers },
+        passedCodeQuestionIds: Object.keys(verifiedCodeAnswers),
       });
-
-      await db.assessmentResults.put({
-        id: `res-${spec.id}-${Date.now()}`,
-        assessmentId: spec.id,
-        score: graded.score,
-        passed: graded.passed,
-        examMode: spec.examModeDefault,
-        domainBreakdown: graded.domainBreakdown,
-        answers,
-        completedAt: new Date().toISOString(),
-      });
-
-      if (graded.passed) {
-        const allAttempts = await db.codingAttempts.toArray();
-        const phaseLessons = GRAPH_LESSONS.filter((l) => l.phaseId === spec.phaseId).map(
-          (l) => l.id,
-        );
-        for (const lid of phaseLessons) {
-          const existing = await db.lessonProgress.get(lid);
-          const attemptsForLesson = allAttempts.filter((a) => a.lessonId === lid);
-          const requiredIds = exerciseIdsByLesson[lid] ?? [];
-          const nextState = computeLessonMasteryState({
-            viewedAt: existing?.viewedAt ?? new Date().toISOString(),
-            completedReading: existing?.completedReading ?? false,
-            attemptsForLesson,
-            requiredExerciseIds: requiredIds,
-            passedGateAssessment: true,
-          });
-          await db.lessonProgress.put({
-            lessonId: lid,
-            masteryState: nextState,
-            viewedAt: existing?.viewedAt ?? new Date().toISOString(),
-            completedReading: existing?.completedReading ?? false,
-            bookmarked: existing?.bookmarked ?? false,
-            noteMarkdown: existing?.noteMarkdown ?? '',
-            passedExerciseIds: existing?.passedExerciseIds ?? [],
-            independentSolveExerciseIds: existing?.independentSolveExerciseIds ?? [],
-            lastScore: graded.score,
-            updatedAt: new Date().toISOString(),
-          });
-        }
+      if (!result.outcome) {
+        setOutcome(null);
+        setSubmitMessage('Tiến độ vừa thay đổi. Hãy hoàn thành các mục tiên quyết để nộp bài.');
+        return;
       }
-
-      const [allAttempts, allResults, completedProj] = await Promise.all([
-        db.codingAttempts.toArray(),
-        db.assessmentResults.toArray(),
-        db.completedProjects.toArray(),
-      ]);
-      const completedProjIds = completedProj.map((p) => p.id);
-      for (const skillId of spec.skillIds) {
-        const linkedExIds = exerciseIdsBySkill[skillId] ?? [];
-        const linkedAssessIds = GRAPH_ASSESSMENTS.filter((ga) =>
-          ga.skillIds.includes(skillId),
-        ).map((ga) => ga.id);
-        const linkedProjIds = GRAPH_PROJECTS.filter((gp) => gp.skillIds.includes(skillId)).map(
-          (gp) => gp.id,
-        );
-
-        const evidence = aggregateSkillEvidence({
-          skillId,
-          attempts: allAttempts,
-          assessmentResults: allResults,
-          completedProjectIds: completedProjIds,
-          linkedExerciseIds: linkedExIds,
-          linkedAssessmentIds: linkedAssessIds.length > 0 ? linkedAssessIds : [spec.id],
-          linkedProjectIds: linkedProjIds,
-        });
-        await db.skillEvidence.put(evidence);
-      }
-
-      if (graded.passed) {
-        const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-        await db.reviewSchedules.put({
-          id: `rev-${spec.id}`,
-          itemId: spec.id,
-          itemType: 'LESSON',
-          titleVi: `Ôn tập lại kiến thức: ${spec.titleVi}`,
-          dueAt: tomorrow,
-          intervalDays: 1,
-          easeFactor: 2.5,
-          repetitions: 1,
-          lapses: 0,
-          lastReviewedAt: new Date().toISOString(),
-        });
-      }
-
       shouldScrollOutcomeRef.current = true;
-      setOutcome(graded);
+      setOutcome(result.outcome);
+    } catch {
+      setSubmitMessage('Chưa thể lưu kết quả. Vui lòng nộp lại bài kiểm tra.');
     } finally {
       setSubmitting(false);
     }
@@ -252,7 +172,30 @@ export function AssessmentRunnerClient({
         </div>
       )}
 
-      {outcome && (
+      {submitMessage && <p role="alert">{submitMessage}</p>}
+
+      {!isReady && (
+        <section aria-label="Điều kiện tiên quyết" className="surface-card p-4">
+          {completedRefIds === null ? (
+            <p role="status">Đang kiểm tra tiến độ đã lưu…</p>
+          ) : (
+            <>
+              <h2 className="text-base font-semibold m-0">Xem trước bài kiểm tra</h2>
+              <p>Hoàn thành các mục sau để làm bài chính thức và lưu kết quả.</p>
+              <ul>
+                {missingPrerequisites.map((requirement) => (
+                  <li key={requirement.id}>
+                    <Link href={requirement.href}>{requirement.titleVi}</Link>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/roadmap">Xem thứ tự học trong lộ trình</Link>
+            </>
+          )}
+        </section>
+      )}
+
+      {outcome && isReady && (
         <section
           ref={outcomeSectionRef}
           tabIndex={-1}
@@ -330,7 +273,7 @@ export function AssessmentRunnerClient({
         </section>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      {isReady && <form onSubmit={handleSubmit} className="space-y-4">
         {spec.questions.map((q, index) => (
           <fieldset key={q.id} className="surface-card p-5 space-y-3">
             <legend className="text-xs font-mono px-1" style={{ color: 'var(--text-muted)' }}>
@@ -471,7 +414,7 @@ export function AssessmentRunnerClient({
                   </button>
                   {(() => {
                     const fb = codeFeedback[q.id];
-                    if (!fb) return null;
+                    if (!fb || fb.code !== codeInputs[q.id]) return null;
                     return (
                       <span
                         className="text-xs font-medium"
@@ -492,7 +435,7 @@ export function AssessmentRunnerClient({
         <button type="submit" disabled={submitting} className="btn-primary">
           {submitting ? 'Đang chấm bài...' : 'Nộp bài kiểm tra & Lưu kết quả'}
         </button>
-      </form>
+      </form>}
     </div>
   );
 }

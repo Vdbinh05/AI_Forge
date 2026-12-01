@@ -3,15 +3,17 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Briefcase, CheckCircle2, ExternalLink, FileCode2, MessageSquareText, ShieldCheck } from 'lucide-react';
-import type { AssessmentResult, CodingAttempt, SkillEvidence, UserProfile } from '@/types/domain';
+import type { CodingAttempt, SkillEvidence, UserProfile } from '@/types/domain';
 import type { CareerPrepSpec } from '@/lib/content/serverContent';
-import { CAREER_MATRIX_META, CAREER_TARGETS } from '@/lib/content/curriculum';
+import { CAREER_MATRIX_META, CAREER_TARGETS, GRAPH_ASSESSMENTS } from '@/lib/content/curriculum';
 import {
   CAREER_EPISTEMIC_NOTE_VI,
   CAREER_REQUIREMENT_VI,
   CAREER_TARGET_VI,
 } from '@/lib/content/careerTranslations';
-import { db, ensureInitializedStorage } from '@/lib/storage/db';
+import { createDefaultUserProfile, db } from '@/lib/storage/db';
+import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
+import { deriveSkillEvidence } from '@/lib/curriculum/prerequisites';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 import { safeExternalUrl } from '@/lib/security/urls';
 
@@ -29,7 +31,7 @@ export function CareerCenterClient({ prep }: { prep: CareerPrepSpec | null }) {
   const [tab, setTab] = useState<CareerTab>('matrix');
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [attempts, setAttempts] = useState<CodingAttempt[]>([]);
-  const [assessments, setAssessments] = useState<AssessmentResult[]>([]);
+  const [passedAssessmentIds, setPassedAssessmentIds] = useState(new Set<string>());
   const [skillEvidence, setSkillEvidence] = useState<SkillEvidence[]>([]);
   const [completedProjects, setCompletedProjects] = useState<Set<string>>(new Set());
 
@@ -39,19 +41,15 @@ export function CareerCenterClient({ prep }: { prep: CareerPrepSpec | null }) {
 
   useEffect(() => {
     let active = true;
-    void ensureInitializedStorage().then(async ({ profile: p }) => {
-      const [att, res, skills, proj] = await Promise.all([
-        db.codingAttempts.toArray(),
-        db.assessmentResults.toArray(),
-        db.skillEvidence.toArray(),
-        db.completedProjects.toArray(),
-      ]);
+    void readCurriculumProgress().then((progress) => {
       if (!active) return;
-      setProfile(p);
-      setAttempts(att);
-      setAssessments(res);
-      setSkillEvidence(skills);
-      setCompletedProjects(new Set(proj.map((item) => item.id)));
+      setProfile(progress.profile);
+      setAttempts(progress.codingAttempts);
+      setPassedAssessmentIds(new Set(GRAPH_ASSESSMENTS
+        .map((assessment) => assessment.id)
+        .filter((id) => progress.completedRefIds.has(id))));
+      setSkillEvidence(deriveSkillEvidence(progress));
+      setCompletedProjects(new Set(progress.completedProjectIds));
     });
     return () => {
       active = false;
@@ -59,17 +57,15 @@ export function CareerCenterClient({ prep }: { prep: CareerPrepSpec | null }) {
   }, []);
 
   const handleSelectTarget = async (targetId: string) => {
-    const existing = profile ?? (await ensureInitializedStorage()).profile;
-    const updated: UserProfile = {
-      ...existing,
-      activeCareerTargetId: targetId,
-      updatedAt: new Date().toISOString(),
-    };
-    await db.userProfile.put(updated);
+    const updated = await db.transaction('rw', db.userProfile, async () => {
+      const existing = (await db.userProfile.get('learner-primary')) ?? createDefaultUserProfile();
+      const next = { ...existing, activeCareerTargetId: targetId, updatedAt: new Date().toISOString() };
+      await db.userProfile.put(next);
+      return next;
+    });
     setProfile(updated);
   };
 
-  const passedAssessmentIds = new Set(assessments.filter((a) => a.passed).map((a) => a.assessmentId));
   const masteredSkillIds = new Set(
     skillEvidence.filter((s) => s.masteryState === 'MASTERED').map((s) => s.skillId),
   );

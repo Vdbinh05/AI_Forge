@@ -19,9 +19,14 @@ import { RuntimeNotice } from '@/components/RuntimeNotice';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 import { verifyLocalExerciseReceipt } from '@/lib/code-runner/localReceipt';
 
-const MonacoEditor = dynamic(() => import('@monaco-editor/react').then((m) => m.default), {
-  ssr: false,
-});
+const MonacoEditor = dynamic(
+  async () => {
+    const { default: Editor, loader } = await import('@monaco-editor/react');
+    loader.config({ paths: { vs: '/monaco/vs' } });
+    return Editor;
+  },
+  { ssr: false },
+);
 
 export interface CodePlaygroundPanelProps {
   titleVi: string;
@@ -49,6 +54,8 @@ export function CodePlaygroundPanel({
   const [usePlainEditor, setUsePlainEditor] = useState(true);
   const [status, setStatus] = useState<PythonRunnerStatus>('idle');
   const [result, setResult] = useState<PythonRunResult | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [hintState, setHintState] = useState<HintLadderRevealState>(() =>
     createInitialHintState(exercise?.id ?? 'playground'),
   );
@@ -58,8 +65,23 @@ export function CodePlaygroundPanel({
 
   const canRunInBrowser = executionRuntime === 'PYODIDE_BROWSER';
 
+  const recordAttempt = async (attempt: CodingAttempt, runResult: PythonRunResult) => {
+    setIsSaving(true);
+    try {
+      await onAttemptRecorded?.(attempt, runResult);
+      return true;
+    } catch {
+      setSaveError('Chưa lưu được tiến độ. Hãy thử lại để ghi nhận kết quả.');
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleRun = async () => {
     const client = getSharedPyodideClient();
+    setSaveError(null);
+    setResult(null);
     setStatus('running');
     const runResult = await client.run({
       code,
@@ -68,10 +90,7 @@ export function CodePlaygroundPanel({
       testCases: exercise?.testCases ?? [],
       timeoutMs: 5000,
     });
-    setStatus(runResult.status);
-    setResult(runResult);
-
-    if (exercise && onAttemptRecorded) {
+    if (exercise && onAttemptRecorded && runResult.status === 'completed') {
       const attempt: CodingAttempt = {
         id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         exerciseId: exercise.id,
@@ -87,8 +106,13 @@ export function CodePlaygroundPanel({
         durationMs: runResult.durationMs,
         createdAt: new Date().toISOString(),
       };
-      await onAttemptRecorded(attempt, runResult);
+      if (!(await recordAttempt(attempt, runResult))) {
+        setStatus('error');
+        return;
+      }
     }
+    setStatus(runResult.status);
+    setResult(runResult);
   };
 
   const handleStop = () => {
@@ -101,6 +125,7 @@ export function CodePlaygroundPanel({
     setCode(initialCode);
     setStdin(initialStdin);
     setResult(null);
+    setSaveError(null);
     setStatus('idle');
   };
 
@@ -119,7 +144,10 @@ export function CodePlaygroundPanel({
   };
 
   const handleVerifyLocalReceipt = async () => {
-    if (!exercise) return;
+    if (!exercise || isSaving) return;
+    setSaveError(null);
+    setResult(null);
+    setReceiptFeedback(null);
     const parsed = verifyLocalExerciseReceipt(receiptInput, exercise.id);
     if (!parsed.valid) {
       setReceiptFeedback({
@@ -149,13 +177,6 @@ export function CodePlaygroundPanel({
       durationMs: 1,
     };
 
-    setStatus('completed');
-    setResult(verifiedResult);
-    setReceiptFeedback({
-      ok: true,
-      msg: `Đã xác minh biên lai cục bộ hợp lệ cho ${exercise.id} (${total}/${total} test case đạt).`,
-    });
-
     if (onAttemptRecorded) {
       const attempt: CodingAttempt = {
         id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -172,8 +193,14 @@ export function CodePlaygroundPanel({
         durationMs: 1,
         createdAt: new Date().toISOString(),
       };
-      await onAttemptRecorded(attempt, verifiedResult);
+      if (!(await recordAttempt(attempt, verifiedResult))) return;
     }
+    setStatus('completed');
+    setResult(verifiedResult);
+    setReceiptFeedback({
+      ok: true,
+      msg: `Đã xác minh biên lai cục bộ hợp lệ cho ${exercise.id} (${total}/${total} test case đạt).`,
+    });
   };
 
   const visibleHints = exercise ? getVisibleHints(exercise, hintState.highestLevelRevealed) : [];
@@ -198,18 +225,18 @@ export function CodePlaygroundPanel({
             className="btn-primary"
           >
             <Play size={15} aria-hidden="true" />
-            <span>{status === 'running' ? 'Đang chạy...' : 'Chạy code'}</span>
+            <span>{isSaving ? 'Đang lưu...' : status === 'running' ? 'Đang chạy...' : 'Chạy code'}</span>
           </button>
           <button
             type="button"
             onClick={handleStop}
-            disabled={status !== 'running'}
+            disabled={status !== 'running' || isSaving}
             className="btn-secondary"
           >
             <Square size={15} aria-hidden="true" />
             <span>Dừng</span>
           </button>
-          <button type="button" onClick={handleReset} className="btn-secondary">
+          <button type="button" onClick={handleReset} disabled={isSaving} className="btn-secondary">
             <RotateCcw size={15} aria-hidden="true" />
             <span>Đặt lại</span>
           </button>
@@ -217,6 +244,9 @@ export function CodePlaygroundPanel({
       </div>
 
       <RuntimeNotice runtime={executionRuntime} />
+      {saveError && (
+        <p role="alert" className="text-sm" style={{ color: 'var(--danger)' }}>{saveError}</p>
+      )}
 
       {!canRunInBrowser && (
         <div
@@ -267,9 +297,10 @@ export function CodePlaygroundPanel({
                   <button
                     type="button"
                     onClick={handleVerifyLocalReceipt}
+                    disabled={isSaving}
                     className="btn-primary text-xs"
                   >
-                    Xác minh biên lai cục bộ
+                    {isSaving ? 'Đang lưu...' : 'Xác minh biên lai cục bộ'}
                   </button>
                 </div>
                 {receiptFeedback && (
@@ -319,6 +350,7 @@ export function CodePlaygroundPanel({
             <MonacoEditor
               height="260px"
               defaultLanguage="python"
+              loading={<span role="status">Đang mở trình soạn thảo Monaco…</span>}
               value={code}
               onChange={(val) => setCode(val ?? '')}
               options={{

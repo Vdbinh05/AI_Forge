@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { seedPriorCurriculumProgress } from './curriculumFixture';
 
 const ALL_14_ROUTES = [
   '/dashboard',
@@ -211,6 +212,7 @@ test.describe('Milestone 2 Browser Verification (14 Routes, Lazy Loading, Securi
     await expect(page.getByText(/Trạng thái: PRACTICED/i)).toBeVisible();
 
     // Step 9 & 10: /assessments/assess-p01-mastery (Exam Mode, 5 question types -> MASTERED)
+    await seedPriorCurriculumProgress(page, 'assess-p01-mastery');
     await page.goto('/assessments/assess-p01-mastery', { waitUntil: 'networkidle' });
     await expect(page.getByText(/Exam Mode đang bật/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /Mở gợi ý/i })).toHaveCount(0);

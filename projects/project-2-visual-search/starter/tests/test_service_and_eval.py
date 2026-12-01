@@ -63,9 +63,18 @@ class TestEvalAndService(unittest.TestCase):
         from src.api import create_fastapi_app
 
         svc = VisualSearchService([{"item_id": "i1", "tags": ["cat", "indoor"], "category": "pets"}])
-        client = TestClient(create_fastapi_app(svc))
+        app = create_fastapi_app(svc)
+        operation = app.openapi()["paths"]["/search/text"]["post"]
+        self.assertIn("application/json", operation["requestBody"]["content"])
+
+        client = TestClient(app)
+        for invalid_top_k in (True, "2", 0):
+            with self.subTest(top_k=invalid_top_k):
+                invalid = client.post("/search/text", json={"query": "cat", "top_k": invalid_top_k})
+                self.assertEqual(invalid.status_code, 422)
+
         res = client.post("/search/text", json={"query": "cat", "top_k": 1})
-        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.status_code, 200, res.text)
 
 
 if __name__ == "__main__":

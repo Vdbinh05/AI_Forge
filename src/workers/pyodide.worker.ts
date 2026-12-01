@@ -1,6 +1,9 @@
 /// <reference lib="webworker" />
 import { capOutputText, translatePythonErrorToVi } from '../lib/code-runner/errorHints';
 import { HARNESS_PYTHON } from '../lib/code-runner/pyodideHarness';
+import pyodidePackages from '../lib/code-runner/pyodidePackages.json';
+
+const pyodidePath = '/pyodide/';
 
 interface WorkerRunPayload {
   id: string;
@@ -24,7 +27,11 @@ interface WorkerInitPayload {
 type WorkerIncoming = WorkerRunPayload | WorkerInitPayload;
 
 interface PyodideInstance {
-  loadPackage: (pkgs: string | string[]) => Promise<void>;
+  loadPackage: (
+    pkgs: string[],
+    options: { checkIntegrity: boolean },
+  ) => Promise<unknown>;
+  loadedPackages: Record<string, string>;
   globals: {
     set: (name: string, value: unknown) => void;
     get: (name: string) => unknown;
@@ -47,7 +54,11 @@ function lockDownLearnerEnvironment(): void {
     Object.defineProperty(globalThis, 'fetch', {
       value: (...args: Parameters<typeof fetch>) => {
         if (allowTrustedPackageLoad && originalFetch) {
-          return originalFetch(...args);
+          const input = args[0];
+          const url = new URL(input instanceof Request ? input.url : input, self.location.href);
+          if (url.origin === self.location.origin && url.pathname.startsWith(pyodidePath)) {
+            return originalFetch(...args);
+          }
         }
         throw new Error('Sandbox đã khóa fetch trong trình thực thi Python trình duyệt.');
       },
@@ -74,18 +85,40 @@ function lockDownLearnerEnvironment(): void {
 async function getPyodideRuntime(): Promise<PyodideInstance> {
   if (!pyodidePromise) {
     pyodidePromise = (async () => {
-      const origin = self.location?.origin ?? '';
-      const pyodideUrl = `${origin}/pyodide/pyodide.mjs`;
+      const baseUrl = new URL(pyodidePath, self.location.origin).href;
+      const pyodideUrl = new URL('pyodide.mjs', baseUrl).href;
       const mod = (await import(/* webpackIgnore: true */ pyodideUrl)) as {
-        loadPyodide: (opts: { indexURL: string }) => Promise<PyodideInstance>;
+        loadPyodide: (opts: { indexURL: string; packageBaseUrl: string }) => Promise<PyodideInstance>;
       };
-      const pyodide = await mod.loadPyodide({
-        indexURL: `${origin}/pyodide/`,
-      });
-      return pyodide;
+      return mod.loadPyodide({ indexURL: baseUrl, packageBaseUrl: baseUrl });
     })();
   }
   return pyodidePromise;
+}
+
+async function loadLearnerPackages(pyodide: PyodideInstance, requested: string[]): Promise<void> {
+  const unsupported = requested.filter((name) => !pyodidePackages.includes(name));
+  if (unsupported.length > 0) {
+    throw new Error(`Chưa hỗ trợ gói trình duyệt: ${unsupported.join(', ')}.`);
+  }
+  const missing = requested.filter((name) => !Object.hasOwn(pyodide.loadedPackages, name));
+  if (missing.length === 0) return;
+
+  allowTrustedPackageLoad = true;
+  try {
+    await pyodide.loadPackage(missing, { checkIntegrity: true });
+    if (missing.some((name) => !Object.hasOwn(pyodide.loadedPackages, name))) {
+      throw new Error('Pyodide chưa tải đủ gói.');
+    }
+  } catch (error) {
+    throw new Error(
+      `Không tải được gói Pyodide cục bộ (${missing.join(', ')}). ` +
+        'Hãy chạy npm.cmd run sync:assets, khởi động lại ứng dụng và thử lại.',
+      { cause: error },
+    );
+  } finally {
+    allowTrustedPackageLoad = false;
+  }
 }
 
 self.addEventListener('message', async (event: MessageEvent<WorkerIncoming>) => {
@@ -113,17 +146,7 @@ self.addEventListener('message', async (event: MessageEvent<WorkerIncoming>) => 
       const pyodide = await getPyodideRuntime();
       lockDownLearnerEnvironment();
 
-      const pkgs = (msg.requiredPackages ?? []).filter((p) => p === 'numpy' || p === 'sqlite3');
-      if (pkgs.length > 0) {
-        allowTrustedPackageLoad = true;
-        try {
-          await pyodide.loadPackage(pkgs);
-        } catch {
-          // If offline wheel unavailable, let Python execution surface ModuleNotFoundError cleanly
-        } finally {
-          allowTrustedPackageLoad = false;
-        }
-      }
+      await loadLearnerPackages(pyodide, msg.requiredPackages ?? []);
 
       await pyodide.runPythonAsync(HARNESS_PYTHON);
       pyodide.globals.set('_af_user_code', msg.code);
@@ -171,17 +194,7 @@ self.addEventListener('message', async (event: MessageEvent<WorkerIncoming>) => 
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      const errorHint = translatePythonErrorToVi(message);
-      self.postMessage({
-        id: msg.id,
-        type: 'RESULT',
-        stdout: '',
-        stderr: message,
-        truncated: false,
-        testResults: [],
-        errorHintVi: errorHint?.hintVi ?? null,
-        durationMs: Math.round(performance.now() - start),
-      });
+      self.postMessage({ id: msg.id, type: 'ERROR', error: message });
     }
   }
 });

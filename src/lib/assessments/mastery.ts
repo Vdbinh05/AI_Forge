@@ -108,7 +108,7 @@ export function validateRubricSelfReview(
  * Evaluates an Assessment (Diagnostic or Mastery Gate) deterministically.
  */
 export function gradeAssessmentSubmission(options: {
-  assessment: AssessmentSpec;
+  assessment: Pick<AssessmentSpec, 'kind' | 'questions' | 'passThreshold'>;
   answers: Record<string, unknown>;
   passedCodeQuestionIds?: string[];
 }): GradedAssessmentOutcome {

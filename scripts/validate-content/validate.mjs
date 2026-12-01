@@ -9,6 +9,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildEvidenceIndex, evidenceIndexPath } from './evidence-index.mjs';
 
 const ROOT = process.cwd();
 const args = new Set(process.argv.slice(2));
@@ -307,26 +308,99 @@ if (graph) {
   }
 }
 
-// --- Rule 12 (from checklist): WEEKLY_PLAN.json <= 420m/wk & reviewMinutes >= 25 ---
+// --- Rule 12: pacing, curriculum coverage and prerequisite chronology ---
 const weekly = readJson('content/curriculum/WEEKLY_PLAN.json');
 if (weekly) {
-  for (const w of weekly.weeks ?? []) {
-    const sum = (w.activities ?? []).reduce((a, b) => a + b.minutes, 0);
-    if (sum > 420) {
-      err(`Week ${w.week} exceeds 420 minutes/week budget: ${sum}m`);
+  const weeks = weekly.weeks ?? [];
+  const scheduled = new Map();
+  let order = 0;
+  let totalMinutes = 0;
+  let first12Minutes = 0;
+  let classifierFinishWeek;
+  let cvGateWeek;
+  for (const [index, week] of weeks.entries()) {
+    const activities = week.activities ?? [];
+    const minutes = activities.reduce((total, activity) => total + activity.minutes, 0);
+    const reviewMinutes = activities.filter((activity) => activity.kind === 'review')
+      .reduce((total, activity) => total + activity.minutes, 0);
+    const lessonIds = activities.filter((activity) => activity.kind === 'lesson').map((activity) => activity.refId);
+    const gateIds = activities.filter((activity) => ['assessment', 'project'].includes(activity.kind))
+      .map((activity) => activity.refId);
+    const expectedSegment = index < 12 ? 'core-12w' : 'extension-post-w12';
+    if (week.week !== index + 1 || week.segment !== expectedSegment) {
+      err(`Unexpected week/order segment in WEEKLY_PLAN.json at position ${index + 1}`);
     }
-    if ((w.reviewMinutes ?? 0) < 25) {
-      err(`Week ${w.week} reviewMinutes < 25: ${w.reviewMinutes}`);
+    if (minutes > 420 || week.maxAllowedMinutes !== 420 || reviewMinutes < 25) {
+      err(`Week ${week.week} must fit 420 minutes and keep at least 25 minutes of review (total=${minutes}, review=${reviewMinutes})`);
     }
-    for (const lid of w.lessonIds ?? []) {
-      if (!graphLessonsMap.has(lid)) {
-        err(`WEEKLY_PLAN.json week ${w.week} references unknown lessonId ${lid}`);
+    if (week.totalMinutes !== minutes || week.reviewMinutes !== reviewMinutes ||
+        week.lessonCount !== lessonIds.length || JSON.stringify(week.lessonIds) !== JSON.stringify(lessonIds) ||
+        JSON.stringify(week.gateIds) !== JSON.stringify(gateIds)) {
+      err(`Week ${week.week} derived minutes/IDs differ from its activities`);
+    }
+    totalMinutes += minutes;
+    if (index < 12) first12Minutes += minutes;
+    for (const activity of activities) {
+      if (!Number.isInteger(activity.minutes) || activity.minutes < 1) {
+        err(`Week ${week.week} has invalid duration for ${activity.refId}`);
+      }
+      if (activity.kind === 'review') continue;
+      const node = activity.kind === 'lesson' ? graphLessonsMap.get(activity.refId)
+        : activity.kind === 'assessment' ? graphAssessmentsMap.get(activity.refId)
+        : activity.kind === 'project' ? graphProjectsMap.get(activity.refId) : undefined;
+      if (!node) err(`Week ${week.week} has unknown ${activity.kind} activity ${activity.refId}`);
+      const span = scheduled.get(activity.refId) ?? { first: order, last: order, minutes: 0, count: 0 };
+      span.last = order++;
+      span.minutes += activity.minutes;
+      span.count += 1;
+      scheduled.set(activity.refId, span);
+      if (activity.refId === 'proj-1-image-classifier') classifierFinishWeek = week.week;
+      if (activity.refId === 'assess-p06-mastery') cvGateWeek = week.week;
+    }
+  }
+  if (first12Minutes > 5040 || weekly.weeklyCeilingMinutes !== 420 || weekly.core12WeekMaxMinutes !== 5040 ||
+      weekly.coreWeeksCount !== 12 || weekly.totalWeeks !== weeks.length ||
+      weekly.core12WeekPlannedMinutes !== first12Minutes || weekly.totalPlannedMinutes !== totalMinutes) {
+    err('WEEKLY_PLAN.json aggregate totals/ceilings do not match scheduled activities');
+  }
+
+  for (const node of [...graphLessonsMap.values(), ...graphAssessmentsMap.values(), ...graphProjectsMap.values()]) {
+    const span = scheduled.get(node.id);
+    if (!span || span.minutes !== node.estMinutes) {
+      err(`Scheduled minutes for ${node.id} (${span?.minutes ?? 'missing'}) do not match its ${node.estMinutes}-minute estimate`);
+      continue;
+    }
+    if (!graphProjectsMap.has(node.id) && span.count !== 1) {
+      err(`Expected one scheduled occurrence of ${node.id}, found ${span.count}`);
+    }
+    for (const id of node.prerequisites) {
+      const prerequisite = scheduled.get(id);
+      if (!prerequisite || prerequisite.last >= span.first) {
+        err(`Prerequisite ${id} must finish before the first scheduled activity for ${node.id}`);
       }
     }
-    for (const gid of w.gateIds ?? []) {
-      if (!graphAssessmentsMap.has(gid) && !graphProjectsMap.has(gid)) {
-        err(`WEEKLY_PLAN.json week ${w.week} references unknown gateId ${gid}`);
-      }
+  }
+
+  const doc = fs.readFileSync(path.join(ROOT, 'docs/research/CURRICULUM_SPEC.md'), 'utf8');
+  const checkedRows = [
+    `| Tổng phút tuần 1–12 | ${first12Minutes} |`,
+    `| Tổng phút toàn lịch | ${totalMinutes} |`,
+    `| Tuần hoàn tất Image Classifier | ${classifierFinishWeek} |`,
+    `| Tuần đánh giá Computer Vision | ${cvGateWeek} |`,
+  ];
+  for (const row of checkedRows) {
+    if (!doc.includes(row)) err(`CURRICULUM_SPEC.md is out of date, expected ${row}`);
+  }
+}
+
+const evidenceIndex = readJson(evidenceIndexPath);
+if (evidenceIndex && JSON.stringify(evidenceIndex) !== JSON.stringify(buildEvidenceIndex(ROOT))) {
+  err(`${evidenceIndexPath} is stale. Run node scripts/validate-content/evidence-index.mjs to regenerate it.`);
+}
+if (evidenceIndex) {
+  for (const assessment of graphAssessmentsMap.values()) {
+    if (assessment.id !== 'assess-diag-00' && !evidenceIndex.assessments[assessment.id]) {
+      err(`Missing assessment grading rules for ${assessment.id} in ${evidenceIndexPath}`);
     }
   }
 }
@@ -987,11 +1061,28 @@ if (!fs.existsSync(path.join(ROOT, projectsStudioPath))) {
     }
     if (psIds.has(p.id)) err(`${projectsStudioPath} duplicate project id ${p.id}`);
     psIds.add(p.id);
-    if (!graphProjectsMap.has(p.id)) {
+    const graphProject = graphProjectsMap.get(p.id);
+    if (!graphProject) {
       err(`${projectsStudioPath} unknown project id ${p.id} not in CURRICULUM_GRAPH.json`);
+    }
+    if (graphProject && p.estMinutes !== graphProject.estMinutes) {
+      err(`${projectsStudioPath} project ${p.id} estimated minutes differ from the curriculum graph`);
     }
     if (!Array.isArray(p.starterFilesPreview) || p.starterFilesPreview.length === 0 || !Array.isArray(p.referenceFilesPreview) || p.referenceFilesPreview.length === 0) {
       err(`${projectsStudioPath} project ${p.id} missing starterFilesPreview or referenceFilesPreview`);
+    } else {
+      for (const preview of [...p.starterFilesPreview, ...p.referenceFilesPreview]) {
+        const source = typeof preview?.path === 'string' ? path.resolve(ROOT, preview.path) : '';
+        const insideProjects = source.startsWith(`${path.join(ROOT, 'projects')}${path.sep}`);
+        if (!insideProjects || !fs.existsSync(source) || !fs.statSync(source).isFile()) {
+          err(`${projectsStudioPath} project ${p.id} missing preview source ${preview?.path}`);
+          continue;
+        }
+        const normalize = (value) => value.replace(/\r\n/g, '\n').trimEnd();
+        if (typeof preview.code !== 'string' || normalize(preview.code) !== normalize(fs.readFileSync(source, 'utf8'))) {
+          err(`${projectsStudioPath} project ${p.id} preview differs from ${preview.path}`);
+        }
+      }
     }
     const { starterFilesPreview: _starterFiles, ...nonStarterFields } = p;
     void _starterFiles;

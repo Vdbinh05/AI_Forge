@@ -95,7 +95,7 @@ def _aiforge_execute(user_code, stdin_text, test_cases_json):
             tc_vis = tc["visibility"]
             tc_code = tc["testCode"]
             try:
-                exec(compile(tc_code, f"<test_{tc_id}>", "exec"), namespace)
+                exec(compile(tc_code, f"<test_{tc_id}>", "exec", optimize=0), namespace.copy())
                 test_results.append({
                     "id": tc_id,
                     "nameVi": tc_name,

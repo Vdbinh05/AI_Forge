@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { liveQuery } from 'dexie';
 import { ArrowLeft, Bookmark, CheckCircle2, Clock } from 'lucide-react';
 import type { Exercise, GlossaryEntry, Lesson, LessonProgress } from '@/types/domain';
 import {
@@ -11,12 +12,23 @@ import {
   getSourcesForLesson,
 } from '@/lib/content/curriculum';
 import { applyReadingProgress } from '@/lib/assessments/mastery';
+import { getLessonMasteryGateId, getMissingPrerequisites } from '@/lib/curriculum/prerequisites';
+import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
 import { db, ensureInitializedStorage } from '@/lib/storage/db';
 import { CodePlaygroundPanel } from '@/components/CodePlaygroundPanel';
 import { ExerciseCard } from '@/components/ExerciseCard';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 import { RuntimeNotice } from '@/components/RuntimeNotice';
 import { safeExternalUrl } from '@/lib/security/urls';
+
+function updateLessonProgress(lessonId: string, update: (current: LessonProgress) => LessonProgress) {
+  return db.transaction('rw', db.lessonProgress, async () => {
+    const existing = await db.lessonProgress.get(lessonId);
+    const next = update(existing ?? applyReadingProgress(undefined, lessonId, false));
+    await db.lessonProgress.put(next);
+    return next;
+  });
+}
 
 export function LessonDetailClient({
   lessonId,
@@ -34,37 +46,38 @@ export function LessonDetailClient({
   const phase = graphNode ? getPhaseById(graphNode.phaseId) : undefined;
   const mod = graphNode ? getModuleById(graphNode.moduleId) : undefined;
 
-  const [progress, setProgress] = useState<LessonProgress | undefined>(undefined);
+  const [snapshot, setSnapshot] = useState<Awaited<ReturnType<typeof readCurriculumProgress>>>();
   const [noteText, setNoteText] = useState('');
   const [quizChoice, setQuizChoice] = useState<Record<string, number>>({});
   const [quizChecked, setQuizChecked] = useState<Record<string, boolean>>({});
   const [noteSavedMsg, setNoteSavedMsg] = useState('');
-
-  const reloadProgress = async () => {
-    const existing = await db.lessonProgress.get(lessonId);
-    setProgress(existing);
-    if (existing) {
-      setNoteText(existing.noteMarkdown);
-    }
-  };
+  const [progressError, setProgressError] = useState('');
+  const progress = snapshot?.officialLessonProgress.find((item) => item.lessonId === lessonId);
+  const missingPrerequisites = snapshot ? getMissingPrerequisites(lessonId, snapshot.completedRefIds) : [];
 
   useEffect(() => {
     let active = true;
-    if (!lessonId) return;
-    void ensureInitializedStorage().then(async () => {
-      const existing = await db.lessonProgress.get(lessonId);
-      if (!active) return;
-      if (!existing && graphNode) {
+    if (!graphNode) return;
+    const subscription = ensureInitializedStorage().then(async () => {
+      const existing = await db.transaction('rw', db.lessonProgress, async () => {
+        const saved = await db.lessonProgress.get(lessonId);
+        if (saved) return saved;
         const initial = applyReadingProgress(undefined, lessonId, false);
         await db.lessonProgress.put(initial);
-        if (active) setProgress(initial);
-      } else {
-        setProgress(existing);
-        if (existing) setNoteText(existing.noteMarkdown);
-      }
+        return initial;
+      });
+      if (!active) return;
+      setNoteText(existing.noteMarkdown);
+      return liveQuery(readCurriculumProgress).subscribe({
+        next: setSnapshot,
+        error: () => setProgressError('Chưa đọc được tiến độ. Hãy tải lại trang.'),
+      });
+    }).catch(() => {
+      if (active) setProgressError('Chưa mở được dữ liệu học tập. Hãy tải lại trang.');
     });
     return () => {
       active = false;
+      void subscription.then((current) => current?.unsubscribe());
     };
   }, [lessonId, graphNode]);
 
@@ -80,48 +93,37 @@ export function LessonDetailClient({
     );
   }
 
-  const handleMarkRead = async () => {
-    const existing = await db.lessonProgress.get(lessonId);
-    const updated = applyReadingProgress(existing, lessonId, true);
-    await db.lessonProgress.put(updated);
-    setProgress(updated);
+  const saveProgress = async (update: (current: LessonProgress) => LessonProgress) => {
+    setProgressError('');
+    try {
+      await updateLessonProgress(lessonId, update);
+      return true;
+    } catch {
+      setProgressError('Chưa lưu được tiến độ bài học. Hãy thử lại.');
+      return false;
+    }
   };
+  const handleMarkRead = () => saveProgress((current) => applyReadingProgress(current, lessonId, true));
 
-  const handleToggleBookmark = async () => {
-    const existing =
-      (await db.lessonProgress.get(lessonId)) ?? applyReadingProgress(undefined, lessonId, false);
-    const updated: LessonProgress = {
-      ...existing,
-      bookmarked: !existing.bookmarked,
+  const handleToggleBookmark = () => saveProgress((current) => ({
+      ...current,
+      bookmarked: !current.bookmarked,
       updatedAt: new Date().toISOString(),
-    };
-    await db.lessonProgress.put(updated);
-    setProgress(updated);
-  };
+  }));
 
   const handleSaveNote = async () => {
-    const existing =
-      (await db.lessonProgress.get(lessonId)) ?? applyReadingProgress(undefined, lessonId, false);
-    const updated: LessonProgress = {
-      ...existing,
+    setNoteSavedMsg('');
+    const saved = await saveProgress((current) => ({
+      ...current,
       noteMarkdown: noteText,
       updatedAt: new Date().toISOString(),
-    };
-    await db.lessonProgress.put(updated);
-    setProgress(updated);
-    setNoteSavedMsg('Đã lưu ghi chú.');
+    }));
+    if (saved) setNoteSavedMsg('Đã lưu ghi chú.');
   };
 
   const exerciseIds = exercises.map((ex) => ex.id);
-  const phaseGateMatch = lessonId.match(/^lesson-p(\d{2})-/);
-  const nextGateHref =
-    phaseGateMatch && phaseGateMatch[1] && phaseGateMatch[1] !== '00'
-      ? `/assessments/assess-p${phaseGateMatch[1]}-mastery`
-      : lessonId.startsWith('lesson-dsa-')
-        ? '/assessments/assess-dsa-mastery'
-        : lessonId.startsWith('lesson-eng-')
-          ? '/assessments/assess-eng-mastery'
-          : '/assessments/assess-p01-mastery';
+  const gateId = getLessonMasteryGateId(lessonId);
+  const nextGateHref = gateId ? `/assessments/${gateId}` : '/onboarding';
 
   return (
     <div className="space-y-6">
@@ -183,6 +185,15 @@ export function LessonDetailClient({
         </div>
       </div>
 
+      {progressError && <p role="alert">{progressError}</p>}
+      {missingPrerequisites.length > 0 && (
+        <aside aria-label="Điều kiện tiên quyết" className="surface-card p-4 text-sm">
+          <p className="mt-0">Bạn có thể xem trước bài này. Lộ trình ghi nhận bài sau khi bạn hoàn thành:</p>
+          <ul className="mb-0 pl-5">
+            {missingPrerequisites.map((item) => <li key={item.id}><Link href={item.href}>{item.titleVi}</Link></li>)}
+          </ul>
+        </aside>
+      )}
       <RuntimeNotice runtime={graphNode.executionRuntime} />
 
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start gap-6">
@@ -345,7 +356,6 @@ export function LessonDetailClient({
                     key={ex.id}
                     exercise={ex}
                     lessonExerciseIds={exerciseIds}
-                    onSolvedChange={reloadProgress}
                   />
                 ))}
               </section>

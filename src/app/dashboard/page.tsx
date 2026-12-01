@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { liveQuery } from 'dexie';
 import { ArrowRight, BookOpen, Compass, Clock, ShieldCheck } from 'lucide-react';
 import { db, ensureInitializedStorage } from '@/lib/storage/db';
-import type { LessonProgress, ReviewSchedule, UserProfile } from '@/types/domain';
+import { curriculumProgressTables, readCurriculumProgress } from '@/lib/storage/curriculumProgress';
 import {
   CAREER_TARGETS,
   GRAPH_ASSESSMENTS,
@@ -13,52 +14,49 @@ import {
   getLessonNode,
 } from '@/lib/content/curriculum';
 import { CAREER_TARGET_VI } from '@/lib/content/careerTranslations';
+import { getCurriculumActivityHref } from '@/lib/curriculum/prerequisites';
 import { buildAdaptiveSchedule } from '@/lib/scheduling/planner';
 
+async function readDashboardProgress() {
+  return db.transaction('r', [...curriculumProgressTables, db.reviewSchedules], async () => {
+    const [curriculum, reviews] = await Promise.all([
+      readCurriculumProgress(),
+      db.reviewSchedules.toArray(),
+    ]);
+    return { ...curriculum, reviews };
+  });
+}
+
 export default function DashboardPage() {
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [progressList, setProgressList] = useState<LessonProgress[]>([]);
-  const [dueReviews, setDueReviews] = useState<ReviewSchedule[]>([]);
-  const [passedAssessments, setPassedAssessments] = useState<string[]>([]);
-  const [completedProjects, setCompletedProjects] = useState<string[]>([]);
+  const [snapshot, setSnapshot] = useState<Awaited<ReturnType<typeof readDashboardProgress>>>();
+  const [storageError, setStorageError] = useState(false);
 
   useEffect(() => {
     let active = true;
-    async function load() {
-      const { profile: loadedProfile } = await ensureInitializedStorage();
-      const [progress, reviews, assessRes, projRes] = await Promise.all([
-        db.lessonProgress.toArray(),
-        db.reviewSchedules.toArray(),
-        db.assessmentResults.toArray(),
-        db.completedProjects.toArray(),
-      ]);
+    const subscription = ensureInitializedStorage().then(() => {
       if (!active) return;
-      const nowIso = new Date().toISOString();
-      setProfile(loadedProfile);
-      setProgressList(progress);
-      setDueReviews(reviews.filter((r) => r.dueAt <= nowIso));
-      setPassedAssessments(assessRes.filter((r) => r.passed).map((r) => r.assessmentId));
-      setCompletedProjects(projRes.map((p) => p.id));
-    }
-    void load();
+      return liveQuery(readDashboardProgress).subscribe({
+        next: setSnapshot,
+        error: () => setStorageError(true),
+      });
+    }).catch(() => {
+      if (active) setStorageError(true);
+    });
     return () => {
       active = false;
+      void subscription.then((current) => current?.unsubscribe());
     };
   }, []);
 
-  const completedRefIds = new Set<string>([
-    ...progressList
-      .filter((p) => p.masteryState === 'MASTERED' || p.masteryState === 'PRACTICED')
-      .map((p) => p.lessonId),
-    ...(profile?.diagnosticResult ? ['assess-diag-00'] : []),
-    ...passedAssessments,
-    ...completedProjects,
-  ]);
-
+  const profile = snapshot?.profile;
+  const progressList = snapshot?.officialLessonProgress ?? [];
+  const nowIso = new Date().toISOString();
+  const dueReviews = snapshot?.reviews.filter((review) => review.dueAt <= nowIso) ?? [];
   const schedule = buildAdaptiveSchedule({
     diagnostic: profile?.diagnosticResult ?? null,
     weeklyBudgetMinutes: profile?.weeklyBudgetMinutes ?? 420,
-    completedRefIds,
+    completedRefIds: snapshot?.completedRefIds,
+    quickReviewCredit: snapshot?.quickReviewCredit,
   });
 
   const week1 = schedule.weeks[0];
@@ -69,23 +67,15 @@ export default function DashboardPage() {
   const activeCareer =
     CAREER_TARGETS.find((t) => t.id === profile?.activeCareerTargetId) ?? CAREER_TARGETS[0];
 
-  const fallbackLessonId =
-    profile?.diagnosticResult?.recommendedStartingLessonId ?? 'lesson-p00-01';
-  const nextRefId = schedule.nextRecommendedRefId ?? fallbackLessonId;
-  const nextLesson = getLessonNode(nextRefId);
+  const nextRefId = schedule.nextRecommendedRefId;
+  const nextLesson = nextRefId ? getLessonNode(nextRefId) : undefined;
   const nextAssess = GRAPH_ASSESSMENTS.find((a) => a.id === nextRefId);
   const nextProj = GRAPH_PROJECTS.find((p) => p.id === nextRefId);
-  const nextHref = nextAssess
-    ? `/assessments/${nextRefId}`
-    : nextProj
-      ? `/projects/${nextRefId}`
-      : nextLesson
-        ? `/learn/${nextRefId}`
-        : nextRefId.startsWith('drill-')
-          ? '/practice'
-          : `/learn/${fallbackLessonId}`;
   const nextLabel =
     nextLesson?.titleVi ?? nextAssess?.titleVi ?? nextProj?.titleVi ?? nextRefId;
+  const cvGateWeek = schedule.weeks.findLast((week) => week.activities.some(
+    (activity) => activity.refId.split('__part')[0] === 'assess-p06-mastery',
+  ))?.week;
 
   return (
     <div className="space-y-6">
@@ -102,17 +92,25 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {!profile?.diagnosticResult && (
+          {snapshot && !profile?.diagnosticResult && (
             <Link href="/onboarding" className="btn-primary no-underline">
               <Compass size={16} aria-hidden="true" />
               <span>Làm bài chẩn đoán đầu vào</span>
             </Link>
           )}
-          <Link href={nextHref} className="btn-secondary no-underline">
-            <BookOpen size={16} aria-hidden="true" />
-            <span>Học tiếp: {nextLabel}</span>
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
+          {storageError ? (
+            <span role="alert">Chưa đọc được tiến độ. Hãy tải lại trang.</span>
+          ) : snapshot && nextRefId ? (
+            <Link href={getCurriculumActivityHref(nextRefId)} className="btn-secondary no-underline">
+              <BookOpen size={16} aria-hidden="true" />
+              <span>Học tiếp: {nextLabel}</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          ) : snapshot ? (
+            <Link href="/roadmap">Xem tiến độ lộ trình</Link>
+          ) : (
+            <span role="status">Đang tải tiến độ học tập…</span>
+          )}
         </div>
       </div>
 
@@ -153,7 +151,7 @@ export default function DashboardPage() {
           </div>
           <div className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
             {profile?.diagnosticResult
-              ? `Ước tính Core Path: ${profile.diagnosticResult.estimatedCoreWeeks} tuần`
+              ? `Cổng Computer Vision dự kiến ở tuần ${cvGateWeek ?? schedule.coreWeeksCount}`
               : 'Mở /onboarding để xếp lộ trình từ thực lực thật'}
           </div>
         </div>
@@ -184,12 +182,8 @@ export default function DashboardPage() {
           </div>
           <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
             {(week1?.activities ?? []).map((act) => {
-              const targetHref =
-                act.kind === 'lesson'
-                  ? `/learn/${act.refId}`
-                  : act.kind === 'assessment'
-                    ? `/assessments/${act.refId}`
-                    : '/notes';
+              const baseId = act.refId.split('__part')[0] ?? act.refId;
+              const targetHref = act.kind === 'review' ? '/notes' : getCurriculumActivityHref(baseId);
               return (
                 <div
                   key={act.refId}

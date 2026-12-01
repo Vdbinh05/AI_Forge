@@ -73,9 +73,9 @@ def exec_suite(code_src):
     ns = {"__name__": "__main__", "input": _mock_in, "_aiforge_user_code": code_src}
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        exec(compile(code_src, "<learner_solution.py>", "exec"), ns)
+        exec(compile(code_src, "<learner_solution.py>", "exec", optimize=0), ns)
         for tc in test_cases:
-            exec(compile(tc["testCode"], f"<test_{tc['id']}>", "exec"), ns)
+            exec(compile(tc["testCode"], f"<test_{tc['id']}>", "exec", optimize=0), ns.copy())
     return out.getvalue()
 
 passed_tests = 0
@@ -104,7 +104,7 @@ print(json.dumps({
 `;
 
 const pythonExe = process.env.AIFORGE_PYTHON || 'python';
-const res = spawnSync(pythonExe, ['-c', pyDriver], {
+const res = spawnSync(pythonExe, ['-X', 'utf8', '-c', pyDriver], {
   cwd: ROOT,
   input: JSON.stringify({
     userCode: learnerCode,
@@ -113,11 +113,12 @@ const res = spawnSync(pythonExe, ['-c', pyDriver], {
     negativeMutants: exercise.negativeMutants ?? [],
   }),
   encoding: 'utf8',
+  timeout: 60_000,
 });
 
 if (res.status !== 0) {
   console.error(`Verification FAILED for ${exerciseId}:`);
-  console.error(res.stdout || res.stderr || `Exit ${res.status}`);
+  console.error(res.error?.message || res.stdout || res.stderr || `Exit ${res.status}`);
   process.exit(res.status ?? 1);
 }
 

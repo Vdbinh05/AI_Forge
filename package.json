@@ -19,13 +19,17 @@
     "verify:examples": "python scripts/check-examples/verify.py",
     "verify:exercise": "node scripts/verify-exercise/verify.mjs",
     "verify:projects": "node scripts/verify-projects/verify.mjs",
-    "verify:all": "node scripts/verify-all.mjs"
+    "verify:all": "node scripts/verify-all.mjs",
+    "sync:assets:check": "node scripts/sync-public-assets.mjs --check",
+    "prestart": "node scripts/sync-public-assets.mjs --check",
+    "test:e2e:localhost": "playwright test -c tests/e2e/playwright.config.ts localhost-only.spec.ts"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "dexie": "^4.4.7",
     "katex": "^0.16.21",
     "lucide-react": "^1.82.0",
+    "monaco-editor": "0.58.0",
     "next": "^16.4.6",
     "pyodide": "^0.29.5",
     "react": "^19.3.1",

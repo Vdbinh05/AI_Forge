@@ -9,8 +9,19 @@ import {
   db,
   ensureInitializedStorage,
 } from '@/lib/storage/db';
+import {
+  deriveLessonProgress,
+  deriveSkillEvidence,
+  resolveCurriculumProgress,
+} from '@/lib/curriculum/prerequisites';
 
 export const MAX_BACKUP_BYTES = 10 * 1024 * 1024; // 10 MB
+
+const backupTables = [
+  db.userProfile, db.curriculumVersion, db.lessonProgress, db.codingAttempts,
+  db.assessmentResults, db.skillEvidence, db.studySessions, db.reviewSchedules,
+  db.completedProjects, db.projectMilestones,
+];
 
 export async function exportBackupBundle(): Promise<BackupExportBundle> {
   await ensureInitializedStorage();
@@ -26,7 +37,7 @@ export async function exportBackupBundle(): Promise<BackupExportBundle> {
     reviewSchedules,
     completedProjects,
     projectMilestones,
-  ] = await Promise.all([
+  ] = await db.transaction('r', backupTables, () => Promise.all([
     db.userProfile.get('learner-primary'),
     db.curriculumVersion.get('active-curriculum'),
     db.lessonProgress.toArray(),
@@ -37,7 +48,7 @@ export async function exportBackupBundle(): Promise<BackupExportBundle> {
     db.reviewSchedules.toArray(),
     db.completedProjects.toArray(),
     db.projectMilestones.toArray(),
-  ]);
+  ]));
 
   const rawBundle: BackupExportBundle = {
     schemaVersion: SCHEMA_VERSION,
@@ -84,23 +95,21 @@ export async function importBackupBundle(rawJsonText: string): Promise<BackupExp
     );
   }
 
-  const bundle = validation.data;
+  const savedBundle = validation.data;
+  const curriculumProgress = resolveCurriculumProgress({
+    ...savedBundle,
+    diagnosticResult: savedBundle.userProfile.diagnosticResult,
+  });
+  const bundle: BackupExportBundle = {
+    ...savedBundle,
+    lessonProgress: deriveLessonProgress(savedBundle.lessonProgress, curriculumProgress),
+    skillEvidence: deriveSkillEvidence(curriculumProgress),
+  };
   const importedAt = new Date().toISOString();
 
   await db.transaction(
     'rw',
-    [
-      db.userProfile,
-      db.lessonProgress,
-      db.codingAttempts,
-      db.assessmentResults,
-      db.skillEvidence,
-      db.studySessions,
-      db.reviewSchedules,
-      db.completedProjects,
-      db.projectMilestones,
-      db.curriculumVersion,
-    ],
+    backupTables,
     async () => {
       await Promise.all([
         db.userProfile.clear(),

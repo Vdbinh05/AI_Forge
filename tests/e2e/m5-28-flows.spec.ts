@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { seedPriorCurriculumProgress } from './curriculumFixture';
 
 test.describe('Milestone 5 — Additional Required Browser Flows (Flows 20–28)', () => {
   test('Flows 20-23, 25-28: Failed gate -> retake, SM-2 queue, keyboard nav, search, settings clamp, flashcard SM-2, project->career evidence & safe links', async ({
@@ -46,6 +47,7 @@ test.describe('Milestone 5 — Additional Required Browser Flows (Flows 20–28)
     await page.getByRole('button', { name: /Lưu cài đặt/i }).click();
 
     // Flow 20: Failed Mastery Gate -> Remediation explanations -> Retake & Pass
+    await seedPriorCurriculumProgress(page, 'assess-p01-mastery');
     await page.goto('/assessments/assess-p01-mastery', { waitUntil: 'networkidle' });
     await page.locator('fieldset', { hasText: 'Câu 1/5' }).getByRole('radio').nth(1).check(); // wrong
     await page.locator('fieldset', { hasText: 'Câu 2/5' }).getByRole('checkbox').nth(1).check(); // wrong
@@ -118,6 +120,8 @@ test.describe('Milestone 5 — Additional Required Browser Flows (Flows 20–28)
     await expect(page).toHaveURL(/\/(learn|assessments|projects|labs|english)/);
 
     // Flow 27: Gated Project completion (AUD-03: milestones + unittest receipt) -> /career live evidence update + clean hardware labels & no raw backticks (UX-M5-02, UX-M5-04)
+    await page.goto('/career');
+    await expect(page.locator('main')).toContainText('Dự án đã hoàn thành: 1');
     await page.goto('/projects/proj-1-image-classifier', { waitUntil: 'networkidle' });
     const projMainText = await page.locator('main').innerText();
     expect(projMainText).not.toContain('isEstimate:');
@@ -150,7 +154,7 @@ test.describe('Milestone 5 — Additional Required Browser Flows (Flows 20–28)
     await page.getByRole('button', { name: /Đánh dấu hoàn thành dự án/i }).click();
     await expect(page.getByRole('button', { name: /Đã nghiệm thu/i })).toBeVisible();
     await page.goto('/career', { waitUntil: 'networkidle' });
-    await expect(page.locator('main')).toContainText('Dự án đã hoàn thành: 1');
+    await expect(page.locator('main')).toContainText('Dự án đã hoàn thành: 2');
     await expect(page.locator('main')).toContainText('Dự án nghiệm thu: 1/2');
     await expect(page.locator('main')).toContainText('Dự án nghiệm thu: 1/3');
 

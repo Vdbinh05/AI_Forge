@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { seedPriorCurriculumProgress } from './curriculumFixture';
 
 const SPOTCHECK_LESSONS = [
   '/learn/lesson-p03-03',
@@ -45,7 +46,8 @@ test.describe('Milestone 3 Integration & UX-M2-01..06 Browser Verification', () 
     // UX-M2-02: /roadmap and /career render localized Vietnamese descriptions
     await page.goto('/roadmap', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: /Lộ trình học thích ứng/i })).toBeVisible();
-    await expect(page.locator('main')).toContainText(/12 tuần đầu cốt lõi/i);
+    await expect(page.locator('main')).toContainText(/4\.680 phút trong 12 tuần đầu/i);
+    await expect(page.locator('main')).toContainText(/Tuần 13 hoàn tất Image Classifier rồi mở cổng Computer Vision/i);
     await expect(page.locator('main')).not.toContainText(/Baseline FULL_STUDY initial 12 weeks/i);
 
     await page.goto('/career', { waitUntil: 'networkidle' });
@@ -145,6 +147,10 @@ test.describe('Milestone 3 Integration & UX-M2-01..06 Browser Verification', () 
       const res = await page.goto(url, { waitUntil: 'domcontentloaded' });
       expect(res?.status(), `Failed loading ${url}`).toBe(200);
       await expect(page.getByText(/Exam Mode đang bật/i)).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Xem trước bài kiểm tra' })).toBeVisible();
+      await expect(page.locator('main fieldset')).toHaveCount(0);
+      await seedPriorCurriculumProgress(page, url.split('/').at(-1)!);
+      await page.reload();
       await expect(page.locator('main fieldset').first()).toBeVisible();
     }
 

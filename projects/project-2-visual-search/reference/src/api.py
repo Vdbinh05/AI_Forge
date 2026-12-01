@@ -1,7 +1,5 @@
 """Reference framework-agnostic VisualSearchService & optional FastAPI endpoint template."""
 
-from __future__ import annotations
-
 from typing import Sequence
 
 from src.encoders import DeterministicDualEncoder
@@ -83,9 +81,11 @@ def create_fastapi_app(service: VisualSearchService):
     from fastapi import FastAPI, HTTPException
     from pydantic import BaseModel, Field
 
+    # Keep function-local request annotations evaluated when the route is registered.
+
     class TextSearchRequest(BaseModel):
         query: str = Field(min_length=1, max_length=500)
-        top_k: int = Field(default=5, ge=1, le=50)
+        top_k: int = Field(default=5, ge=1, le=50, strict=True)
         category: str | None = None
 
     app = FastAPI(title="AI Forge Visual Search API", version="1.0.0")

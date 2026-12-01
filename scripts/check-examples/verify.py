@@ -81,9 +81,10 @@ def run_code_with_stdin(code: str, test_cases: list[dict], stdin_default: str, l
     out_buf = io.StringIO()
     err_buf = io.StringIO()
     with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
-        exec(compile(code, label, "exec"), ns)
+        exec(compile(code, label, "exec", optimize=0), ns)
         for tc in test_cases:
-            exec(compile(tc["testCode"], f"{label}_{tc['id']}", "exec"), ns)
+            # Fixture imports and names cannot repair missing globals in learner functions.
+            exec(compile(tc["testCode"], f"{label}_{tc['id']}", "exec", optimize=0), ns.copy())
     return out_buf.getvalue()
 
 
@@ -94,13 +95,14 @@ def syntax_check(code: str, label: str) -> None:
 
 failures: list[str] = []
 stats = {
-    "lessons_exec_cpu_pyodide": 0,
-    "lessons_exec_torch_cpu": 0,
+    "lessons_native_regular_track": 0,
+    "lessons_native_gpu_track": 0,
     "lessons_syntax_only": 0,
     "lessons_non_python": 0,
-    "exercises_exec_cpu_pyodide": 0,
-    "exercises_exec_torch_cpu": 0,
+    "exercises_native_regular_track": 0,
+    "exercises_native_gpu_track": 0,
     "exercises_syntax_only": 0,
+    "negative_empty_verified": 0,
     "negative_starter_verified": 0,
     "negative_mutants_verified": 0,
     "assessment_debug_starter_failed": 0,
@@ -155,9 +157,9 @@ for lf in lesson_files:
                     )
                     continue
             if runtime == "LOCAL_RTX4060_GPU":
-                stats["lessons_exec_torch_cpu"] += 1
+                stats["lessons_native_gpu_track"] += 1
             else:
-                stats["lessons_exec_cpu_pyodide"] += 1
+                stats["lessons_native_regular_track"] += 1
         except Exception as exc:
             failures.append(f"Lesson example {lf.name} runtime execution failed: {exc}")
     else:
@@ -190,17 +192,29 @@ for ef in ex_files:
         runtime = ex.get("executionRuntime", "PYODIDE_BROWSER")
         can_exec, _ = can_execute_locally(req_pkgs, runtime)
 
+        if not test_cases:
+            failures.append(f"Exercise {ex_id} ({ef.name}) missing testCases")
+            continue
+
         if can_exec:
             # Positive test: referenceSolution MUST pass all testCases
             try:
                 run_code_with_stdin(ref_code, test_cases, stdin_default, ex_id)
                 if runtime == "LOCAL_RTX4060_GPU":
-                    stats["exercises_exec_torch_cpu"] += 1
+                    stats["exercises_native_gpu_track"] += 1
                 else:
-                    stats["exercises_exec_cpu_pyodide"] += 1
+                    stats["exercises_native_regular_track"] += 1
             except Exception as exc:
                 failures.append(f"Exercise {ex_id} ({ef.name}) referenceSolution failed: {exc}")
                 continue
+
+            # Every executable exercise must reject a blank submission.
+            try:
+                run_code_with_stdin("", test_cases, stdin_default, f"{ex_id}_empty")
+            except Exception:
+                stats["negative_empty_verified"] += 1
+            else:
+                failures.append(f"Empty submission unexpectedly passed all tests for {ex_id} ({ef.name})")
 
             # Negative mutant 1: starterCode MUST fail testCases
             if starter_code:
@@ -293,7 +307,7 @@ if failures:
 print(
     "Python verification PASSED "
     f"({'phase02' if SCOPE_PHASE02 else 'full'}): "
-    f"lessons(cpu_pyodide={stats['lessons_exec_cpu_pyodide']}, torch_cpu={stats['lessons_exec_torch_cpu']}, syntax_only={stats['lessons_syntax_only']}, non_py={stats['lessons_non_python']}), "
-    f"exercises(cpu_pyodide={stats['exercises_exec_cpu_pyodide']}, torch_cpu={stats['exercises_exec_torch_cpu']}, syntax_only={stats['exercises_syntax_only']}), "
-    f"negative_checks(starter={stats['negative_starter_verified']}, mutants={stats['negative_mutants_verified']}, assess_starter_fail={stats['assessment_debug_starter_failed']}, assess_ref_pass={stats['assessment_debug_ref_passed']}, assess_syntax={stats['assessment_debug_syntax_only']})."
+    f"lessons(native_regular_track={stats['lessons_native_regular_track']}, native_gpu_track={stats['lessons_native_gpu_track']}, syntax_only={stats['lessons_syntax_only']}, non_py={stats['lessons_non_python']}), "
+    f"exercises(native_regular_track={stats['exercises_native_regular_track']}, native_gpu_track={stats['exercises_native_gpu_track']}, syntax_only={stats['exercises_syntax_only']}), "
+    f"negative_checks(empty={stats['negative_empty_verified']}, starter={stats['negative_starter_verified']}, mutants={stats['negative_mutants_verified']}, assess_starter_fail={stats['assessment_debug_starter_failed']}, assess_ref_pass={stats['assessment_debug_ref_passed']}, assess_syntax={stats['assessment_debug_syntax_only']})."
 )

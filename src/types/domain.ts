@@ -376,6 +376,7 @@ export const AssessmentResultSchema = z.object({
   examMode: z.boolean(),
   domainBreakdown: z.record(z.string(), z.number().min(0).max(1)),
   answers: z.record(z.string(), z.unknown()),
+  codeQuestionDigests: z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/)).optional(),
   completedAt: z.string().min(1),
 });
 export type AssessmentResult = z.infer<typeof AssessmentResultSchema>;

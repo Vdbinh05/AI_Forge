@@ -3116,7 +3116,7 @@
       "moduleId": "mod-p06-cv-transfer",
       "titleVi": "Portfolio Project 1: Bộ phân loại ảnh (Image Classifier)",
       "titleEn": "Portfolio Project 1: Image Classifier",
-      "estMinutes": 240,
+      "estMinutes": 280,
       "prerequisites": [
         "lesson-p06-10"
       ],

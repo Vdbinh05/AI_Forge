@@ -238,15 +238,23 @@ export const GRAPH_LESSONS: GraphLessonNode[] = curriculumGraphJson.nodes as Gra
 export const GRAPH_ASSESSMENTS: GraphAssessmentNode[] = curriculumGraphJson.assessments as GraphAssessmentNode[];
 export const GRAPH_PROJECTS: GraphProjectNode[] = curriculumGraphJson.projects as GraphProjectNode[];
 
+const scheduledWeeks: WeekPlanEntry[] = weeklyPlanJson.weeks.map((week) => ({
+  ...week,
+  totalMinutes: week.activities.reduce((total, activity) => total + activity.minutes, 0),
+  reviewMinutes: week.activities.filter((activity) => activity.kind === 'review')
+    .reduce((total, activity) => total + activity.minutes, 0),
+  lessonCount: week.activities.filter((activity) => activity.kind === 'lesson').length,
+}));
+
 export const WEEKLY_PLAN = {
   schemaVersion: weeklyPlanJson.schemaVersion,
   version: weeklyPlanJson.version,
   weeklyCeilingMinutes: weeklyPlanJson.weeklyCeilingMinutes,
   coreWeeksCount: weeklyPlanJson.coreWeeksCount,
-  core12WeekPlannedMinutes: weeklyPlanJson.core12WeekPlannedMinutes,
-  totalWeeks: weeklyPlanJson.totalWeeks,
-  honestScopeDisclosure: weeklyPlanJson.honestScopeDisclosure,
-  weeks: weeklyPlanJson.weeks as WeekPlanEntry[],
+  core12WeekPlannedMinutes: scheduledWeeks.slice(0, 12).reduce((sum, week) => sum + week.totalMinutes, 0),
+  totalPlannedMinutes: scheduledWeeks.reduce((sum, week) => sum + week.totalMinutes, 0),
+  totalWeeks: scheduledWeeks.length,
+  weeks: scheduledWeeks,
 };
 
 export const SOURCES: Resource[] = sourceCatalogJson.sources as Resource[];

@@ -80,13 +80,13 @@
           "id": "tc-1",
           "nameVi": "Tổ hợp đúng giá trị 1D",
           "visibility": "VISIBLE",
-          "testCode": "out = combine_features(0.5, np.array([2.0, 4.0]), 2.0, np.array([1.0, -1.0]))\nassert out.shape == (2,) and np.allclose(out, [3.0, 0.0])"
+          "testCode": "import numpy as np\nout = combine_features(0.5, np.array([2.0, 4.0]), 2.0, np.array([1.0, -1.0]))\nassert out.shape == (2,) and np.allclose(out, [3.0, 0.0])"
         },
         {
           "id": "tc-2",
           "nameVi": "Chặn sai shape hoặc 2D",
           "visibility": "HIDDEN",
-          "testCode": "try:\n    combine_features(1.0, np.array([1.0, 2.0]), 1.0, np.array([[1.0], [2.0]]))\n    assert False, 'Must raise ValueError'\nexcept ValueError:\n    pass"
+          "testCode": "import numpy as np\ntry:\n    combine_features(1.0, np.array([1.0, 2.0]), 1.0, np.array([[1.0], [2.0]]))\n    assert False, 'Must raise ValueError'\nexcept ValueError:\n    pass"
         }
       ],
       "hints": [
@@ -207,13 +207,13 @@
           "id": "tc-1",
           "nameVi": "Đúng shape và giá trị (2, 2)",
           "visibility": "VISIBLE",
-          "testCode": "X = np.array([[1.0, 2.0], [0.0, 1.0]])\nW = np.array([[2.0, -1.0], [0.5, 3.0]])\nb = np.array([1.0, -1.0])\nY = linear_forward(X, W, b)\nassert Y.shape == (2, 2) and np.allclose(Y, [[1.0, 5.5], [0.0, 2.0]])"
+          "testCode": "import numpy as np\nX = np.array([[1.0, 2.0], [0.0, 1.0]])\nW = np.array([[2.0, -1.0], [0.5, 3.0]])\nb = np.array([1.0, -1.0])\nY = linear_forward(X, W, b)\nassert Y.shape == (2, 2) and np.allclose(Y, [[1.0, 5.5], [0.0, 2.0]])"
         },
         {
           "id": "tc-2",
           "nameVi": "Batch khác số đặc trưng (3, 4) -> (3, 2)",
           "visibility": "HIDDEN",
-          "testCode": "X = np.ones((3, 4))\nW = np.full((2, 4), 2.0)\nb = np.array([0.0, 1.0])\nY = linear_forward(X, W, b)\nassert Y.shape == (3, 2) and np.allclose(Y, np.tile([8.0, 9.0], (3, 1)))"
+          "testCode": "import numpy as np\nX = np.ones((3, 4))\nW = np.full((2, 4), 2.0)\nb = np.array([0.0, 1.0])\nY = linear_forward(X, W, b)\nassert Y.shape == (3, 2) and np.allclose(Y, np.tile([8.0, 9.0], (3, 1)))"
         }
       ],
       "hints": [
@@ -282,7 +282,7 @@
           "id": "tc-2",
           "nameVi": "Zero-vector trả 0.0 không phải NaN",
           "visibility": "VISIBLE",
-          "testCode": "res = cosine_sim([0.0, 0.0], [1.0, 2.0])\nassert not np.isnan(res) and res == 0.0"
+          "testCode": "import numpy as np\nres = cosine_sim([0.0, 0.0], [1.0, 2.0])\nassert not np.isnan(res) and res == 0.0"
         },
         {
           "id": "tc-3",
@@ -351,13 +351,13 @@
           "id": "tc-1",
           "nameVi": "Chuẩn L2 từng hàng bằng 1.0",
           "visibility": "VISIBLE",
-          "testCode": "X = np.array([[3.0, 4.0], [1.0, 0.0]])\nN = l2_normalize_rows(X)\nassert np.allclose(np.linalg.norm(N, axis=1), [1.0, 1.0]) and np.allclose(N[0], [0.6, 0.8])"
+          "testCode": "import numpy as np\nX = np.array([[3.0, 4.0], [1.0, 0.0]])\nN = l2_normalize_rows(X)\nassert np.allclose(np.linalg.norm(N, axis=1), [1.0, 1.0]) and np.allclose(N[0], [0.6, 0.8])"
         },
         {
           "id": "tc-2",
           "nameVi": "Hàng zero giữ nguyên 0 không NaN",
           "visibility": "HIDDEN",
-          "testCode": "X = np.array([[0.0, 0.0], [5.0, 12.0]])\nN = l2_normalize_rows(X)\nassert not np.isnan(N).any() and np.allclose(N[0], [0.0, 0.0]) and np.allclose(N[1], [5/13, 12/13])"
+          "testCode": "import numpy as np\nX = np.array([[0.0, 0.0], [5.0, 12.0]])\nN = l2_normalize_rows(X)\nassert not np.isnan(N).any() and np.allclose(N[0], [0.0, 0.0]) and np.allclose(N[1], [5/13, 12/13])"
         }
       ],
       "hints": [
@@ -478,7 +478,7 @@
           "id": "tc-1",
           "nameVi": "Chiếu [3, 4] lên [2, 0] cho [3, 0]",
           "visibility": "VISIBLE",
-          "testCode": "p = project_vector([3.0, 4.0], [2.0, 0.0])\nassert np.allclose(p, [3.0, 0.0])"
+          "testCode": "import numpy as np\np = project_vector([3.0, 4.0], [2.0, 0.0])\nassert np.allclose(p, [3.0, 0.0])"
         },
         {
           "id": "tc-2",
@@ -728,13 +728,13 @@
           "id": "tc-1",
           "nameVi": "Cột thường chuẩn hóa mean=0 std=1",
           "visibility": "VISIBLE",
-          "testCode": "X = np.array([[1.0, 5.0], [3.0, 5.0], [5.0, 5.0]])\nZ = zscore_columns(X)\nassert np.allclose(Z[:, 0].mean(), 0.0) and np.allclose(Z[:, 0].std(), 1.0)"
+          "testCode": "import numpy as np\nX = np.array([[1.0, 5.0], [3.0, 5.0], [5.0, 5.0]])\nZ = zscore_columns(X)\nnp.testing.assert_allclose(Z, [[-np.sqrt(1.5), 0.0], [0.0, 0.0], [np.sqrt(1.5), 0.0]], rtol=1e-7, atol=1e-7)"
         },
         {
           "id": "tc-2",
           "nameVi": "Cột hằng số thành 0.0 không có NaN",
           "visibility": "HIDDEN",
-          "testCode": "X = np.array([[1.0, 5.0], [3.0, 5.0], [5.0, 5.0]])\nZ = zscore_columns(X)\nassert not np.isnan(Z).any() and np.allclose(Z[:, 1], [0.0, 0.0, 0.0])"
+          "testCode": "import numpy as np\nX = np.array([[8.0, -1.0, 4.0], [4.0, -1.0, 10.0]])\nZ = zscore_columns(X)\nnp.testing.assert_allclose(Z, [[1.0, 0.0, -1.0], [-1.0, 0.0, 1.0]], rtol=1e-7, atol=1e-7)"
         }
       ],
       "hints": [
@@ -772,7 +772,8 @@
       "referenceSolution": "import numpy as np\n\ndef zscore_columns(X: np.ndarray) -> np.ndarray:\n    X = np.asarray(X, dtype=float)\n    mean = X.mean(axis=0)\n    std = X.std(axis=0)\n    safe_std = np.where(std == 0.0, 1.0, std)\n    return (X - mean) / safe_std\n",
       "explanationVi": "`np.where(std == 0.0, 1.0, std)` giữ cột hằng số bằng `0.0` sạch sẽ mà không ảnh hưởng các cột khác.",
       "negativeMutants": [
-        "import numpy as np\ndef zscore_columns(X):\n    X = np.asarray(X, dtype=float)\n    return (X - X.mean(axis=0)) / X.std(axis=0)\n"
+        "import numpy as np\ndef zscore_columns(X):\n    X = np.asarray(X, dtype=float)\n    return (X - X.mean(axis=0)) / X.std(axis=0)\n",
+        "import numpy as np\ndef zscore_columns(X):\n    X = np.asarray(X, dtype=float)\n    std = X.std(axis=0)\n    return (X.mean(axis=0) - X) / np.where(std == 0.0, 1.0, std)\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -853,13 +854,13 @@
           "id": "tc-1",
           "nameVi": "Gradient chính xác trên hàm bậc 2",
           "visibility": "VISIBLE",
-          "testCode": "w = np.array([2.0, -3.0])\ng = central_diff_grad(lambda x: float(x[0]**2 + 3*x[1]**2), w)\nassert np.allclose(g, [4.0, -18.0], atol=1e-7)"
+          "testCode": "import numpy as np\nw = np.array([2.0, -3.0])\ng = central_diff_grad(lambda x: float(x[0]**2 + 3*x[1]**2), w)\nassert np.allclose(g, [4.0, -18.0], atol=1e-7)"
         },
         {
           "id": "tc-2",
           "nameVi": "Không làm biến đổi vector w gốc",
           "visibility": "HIDDEN",
-          "testCode": "w = np.array([1.5, 2.5])\n_ = central_diff_grad(lambda x: float(np.sum(x**3)), w)\nassert np.allclose(w, [1.5, 2.5])"
+          "testCode": "import numpy as np\nw = np.array([1.5, 2.5])\n_ = central_diff_grad(lambda x: float(np.sum(x**3)), w)\nassert np.allclose(w, [1.5, 2.5])"
         }
       ],
       "hints": [
@@ -1101,13 +1102,13 @@
           "id": "tc-1",
           "nameVi": "P=[1,0], Q=[0.8,0.2] -> -ln(0.8)",
           "visibility": "VISIBLE",
-          "testCode": "assert abs(cross_entropy([1, 0], [0.8, 0.2]) - (-np.log(0.8))) < 1e-8"
+          "testCode": "import numpy as np\nassert abs(cross_entropy([1, 0], [0.8, 0.2]) - (-np.log(0.8))) < 1e-8"
         },
         {
           "id": "tc-2",
           "nameVi": "Q chứa 0.0 không sinh NaN/inf",
           "visibility": "HIDDEN",
-          "testCode": "val = cross_entropy([1.0, 0.0], [0.0, 1.0])\nassert np.isfinite(val) and val > 20.0"
+          "testCode": "import numpy as np\nval = cross_entropy([1.0, 0.0], [0.0, 1.0])\nassert np.isfinite(val) and val > 20.0"
         }
       ],
       "hints": [
@@ -1170,13 +1171,13 @@
           "id": "tc-1",
           "nameVi": "Logits thường tổng bằng 1",
           "visibility": "VISIBLE",
-          "testCode": "p = softmax_1d([2.0, 1.0, 0.0])\nassert np.isclose(np.sum(p), 1.0) and abs(p[0] - 0.66524096) < 1e-6"
+          "testCode": "import numpy as np\np = softmax_1d([2.0, 1.0, 0.0])\nassert np.isclose(np.sum(p), 1.0) and abs(p[0] - 0.66524096) < 1e-6"
         },
         {
           "id": "tc-2",
           "nameVi": "Logits lớn [1000, 1001, 999] không bị NaN",
           "visibility": "HIDDEN",
-          "testCode": "p = softmax_1d([1000.0, 1001.0, 999.0])\nassert not np.isnan(p).any() and np.allclose(p, softmax_1d([1.0, 2.0, 0.0]))"
+          "testCode": "import numpy as np\np = softmax_1d([1000.0, 1001.0, 999.0])\nassert not np.isnan(p).any() and np.allclose(p, softmax_1d([1.0, 2.0, 0.0]))"
         }
       ],
       "hints": [
@@ -1239,13 +1240,13 @@
           "id": "tc-1",
           "nameVi": "Tính đúng giá trị BCE trung bình",
           "visibility": "VISIBLE",
-          "testCode": "y = np.array([1.0, 0.0])\np = np.array([0.9, 0.2])\nexpected = -0.5 * (np.log(0.9) + np.log(0.8))\nassert abs(binary_cross_entropy(y, p) - expected) < 1e-8"
+          "testCode": "import numpy as np\ny = np.array([1.0, 0.0])\np = np.array([0.9, 0.2])\nexpected = -0.5 * (np.log(0.9) + np.log(0.8))\nassert abs(binary_cross_entropy(y, p) - expected) < 1e-8"
         },
         {
           "id": "tc-2",
           "nameVi": "An toàn với xác suất 0.0 và 1.0",
           "visibility": "HIDDEN",
-          "testCode": "val = binary_cross_entropy([1.0, 0.0], [0.0, 1.0])\nassert np.isfinite(val) and val > 20.0"
+          "testCode": "import numpy as np\nval = binary_cross_entropy([1.0, 0.0], [0.0, 1.0])\nassert np.isfinite(val) and val > 20.0"
         }
       ],
       "hints": [
@@ -1364,13 +1365,13 @@
           "id": "tc-1",
           "nameVi": "X_train có mean=0, std=1; X_val dùng chung thống kê train",
           "visibility": "VISIBLE",
-          "testCode": "tr = np.array([[10.0], [20.0], [30.0]])\nva = np.array([[50.0]])\ntr_s, va_s = fit_transform_split(tr, va)\nassert np.allclose(tr_s.mean(axis=0), [0.0]) and np.allclose(tr_s.std(axis=0), [1.0])\n# (50 - 20) / std([10,20,30]) = 30 / sqrt(200/3) = 3.6742346\nassert abs(va_s[0, 0] - (30.0 / np.std([10.0, 20.0, 30.0]))) < 1e-6"
+          "testCode": "import numpy as np\ntr = np.array([[10.0], [20.0], [30.0]])\nva = np.array([[50.0]])\ntr_s, va_s = fit_transform_split(tr, va)\nassert np.allclose(tr_s.mean(axis=0), [0.0]) and np.allclose(tr_s.std(axis=0), [1.0])\n# (50 - 20) / std([10,20,30]) = 30 / sqrt(200/3) = 3.6742346\nassert abs(va_s[0, 0] - (30.0 / np.std([10.0, 20.0, 30.0]))) < 1e-6"
         },
         {
           "id": "tc-2",
           "nameVi": "Không rò rỉ từ outlier X_val và an toàn cột hằng số",
           "visibility": "HIDDEN",
-          "testCode": "tr = np.array([[1.0, 5.0], [3.0, 5.0]])\nva = np.array([[1000.0, 5.0]])\ntr_s, va_s = fit_transform_split(tr, va)\nassert np.allclose(tr_s, [[-1.0, 0.0], [1.0, 0.0]]) and np.allclose(va_s, [[998.0, 0.0]])"
+          "testCode": "import numpy as np\ntr = np.array([[1.0, 5.0], [3.0, 5.0]])\nva = np.array([[1000.0, 5.0]])\ntr_s, va_s = fit_transform_split(tr, va)\nassert np.allclose(tr_s, [[-1.0, 0.0], [1.0, 0.0]]) and np.allclose(va_s, [[998.0, 0.0]])"
         }
       ],
       "hints": [
@@ -1433,13 +1434,13 @@
           "id": "tc-1",
           "nameVi": "Khớp y = 2x + 1",
           "visibility": "VISIBLE",
-          "testCode": "X = np.array([[1.0], [2.0], [3.0], [4.0]])\ny = np.array([3.0, 5.0, 7.0, 9.0])\nw, b = fit_linear_gd(X, y, lr=0.05, steps=500)\nassert abs(w[0] - 2.0) < 1e-2 and abs(b - 1.0) < 1e-2"
+          "testCode": "import numpy as np\nX = np.array([[1.0], [2.0], [3.0], [4.0]])\ny = np.array([3.0, 5.0, 7.0, 9.0])\nw, b = fit_linear_gd(X, y, lr=0.05, steps=500)\nassert abs(w[0] - 2.0) < 1e-2 and abs(b - 1.0) < 1e-2"
         },
         {
           "id": "tc-2",
           "nameVi": "Dữ liệu 2 đặc trưng",
           "visibility": "HIDDEN",
-          "testCode": "X = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [2.0, 1.0]])\ny = 3.0 * X[:, 0] - 2.0 * X[:, 1] + 0.5\nw, b = fit_linear_gd(X, y, lr=0.1, steps=800)\nassert np.allclose(w, [3.0, -2.0], atol=1e-2) and abs(b - 0.5) < 1e-2"
+          "testCode": "import numpy as np\nX = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [2.0, 1.0]])\ny = 3.0 * X[:, 0] - 2.0 * X[:, 1] + 0.5\nw, b = fit_linear_gd(X, y, lr=0.1, steps=800)\nassert np.allclose(w, [3.0, -2.0], atol=1e-2) and abs(b - 0.5) < 1e-2"
         }
       ],
       "hints": [
@@ -1577,7 +1578,7 @@
           "id": "tc-2",
           "nameVi": "Không NaN/overflow warning ở z=-1000 và z=+1000",
           "visibility": "HIDDEN",
-          "testCode": "import warnings\nwith warnings.catch_warnings():\n    warnings.simplefilter('error', RuntimeWarning)\n    out = safe_sigmoid(np.array([-1000.0, 1000.0]))\nassert np.isfinite(out).all() and np.allclose(out, [0.0, 1.0], atol=1e-9)"
+          "testCode": "import numpy as np\nimport warnings\nwith warnings.catch_warnings():\n    warnings.simplefilter('error', RuntimeWarning)\n    out = safe_sigmoid(np.array([-1000.0, 1000.0]))\nassert np.isfinite(out).all() and np.allclose(out, [0.0, 1.0], atol=1e-9)"
         }
       ],
       "hints": [
@@ -1752,13 +1753,13 @@
           "id": "tc-1",
           "nameVi": "Mã hóa chuẩn trên train và test quen thuộc",
           "visibility": "VISIBLE",
-          "testCode": "tr, te = one_hot_fit_transform(['HN', 'DN', 'HN'], ['DN', 'HN'])\n# sorted vocab: ['DN', 'HN']\nassert np.allclose(tr, [[0, 1], [1, 0], [0, 1]]) and np.allclose(te, [[1, 0], [0, 1]])"
+          "testCode": "import numpy as np\ntr, te = one_hot_fit_transform(['HN', 'DN', 'HN'], ['DN', 'HN'])\n# sorted vocab: ['DN', 'HN']\nassert np.allclose(tr, [[0, 1], [1, 0], [0, 1]]) and np.allclose(te, [[1, 0], [0, 1]])"
         },
         {
           "id": "tc-2",
           "nameVi": "Hạng mục mới ở test trả vector 0 không leak vào vocab",
           "visibility": "HIDDEN",
-          "testCode": "tr, te = one_hot_fit_transform(['A', 'B'], ['C', 'A'])\nassert tr.shape == (2, 2) and te.shape == (2, 2)\nassert np.allclose(te, [[0, 0], [1, 0]])"
+          "testCode": "import numpy as np\ntr, te = one_hot_fit_transform(['A', 'B'], ['C', 'A'])\nassert tr.shape == (2, 2) and te.shape == (2, 2)\nassert np.allclose(te, [[0, 0], [1, 0]])"
         }
       ],
       "hints": [
@@ -1879,13 +1880,13 @@
           "id": "tc-1",
           "nameVi": "Cập nhật đúng 2 tâm cụm",
           "visibility": "VISIBLE",
-          "testCode": "pts = np.array([[0., 0.], [2., 0.], [10., 0.], [12., 0.]])\nc = np.array([[0., 0.], [12., 0.]])\nlbl, nc = kmeans_step(pts, c)\nassert lbl.tolist() == [0, 0, 1, 1] and np.allclose(nc, [[1., 0.], [11., 0.]])"
+          "testCode": "import numpy as np\npts = np.array([[0., 0.], [2., 0.], [10., 0.], [12., 0.]])\nc = np.array([[0., 0.], [12., 0.]])\nlbl, nc = kmeans_step(pts, c)\nassert lbl.tolist() == [0, 0, 1, 1] and np.allclose(nc, [[1., 0.], [11., 0.]])"
         },
         {
           "id": "tc-2",
           "nameVi": "Cụm rỗng không gây NaN",
           "visibility": "HIDDEN",
-          "testCode": "pts = np.array([[0., 0.], [1., 0.]])\nc = np.array([[0.2, 0.], [100., 100.]])\nlbl, nc = kmeans_step(pts, c)\nassert not np.isnan(nc).any() and np.allclose(nc[1], [100., 100.])"
+          "testCode": "import numpy as np\npts = np.array([[0., 0.], [1., 0.]])\nc = np.array([[0.2, 0.], [100., 100.]])\nlbl, nc = kmeans_step(pts, c)\nassert not np.isnan(nc).any() and np.allclose(nc[1], [100., 100.])"
         }
       ],
       "hints": [
@@ -2071,13 +2072,13 @@
           "id": "tc-1",
           "nameVi": "Tính đúng MSE + lam*sum(w^2)",
           "visibility": "VISIBLE",
-          "testCode": "X = np.array([[1.0, 0.0], [0.0, 1.0]])\ny = np.array([1.0, 2.0])\nassert abs(ridge_loss(X, y, [1.0, 2.0], 0.0, 0.5) - 2.5) < 1e-9"
+          "testCode": "import numpy as np\nX = np.array([[1.0, 0.0], [0.0, 1.0]])\ny = np.array([1.0, 2.0])\nassert abs(ridge_loss(X, y, [1.0, 2.0], 0.0, 0.5) - 2.5) < 1e-9"
         },
         {
           "id": "tc-2",
           "nameVi": "Bias b không bị phạt thêm",
           "visibility": "HIDDEN",
-          "testCode": "X = np.array([[0.0], [0.0]])\ny = np.array([10.0, 10.0])\nassert abs(ridge_loss(X, y, [0.0], 10.0, 5.0) - 0.0) < 1e-9"
+          "testCode": "import numpy as np\nX = np.array([[0.0], [0.0]])\ny = np.array([10.0, 10.0])\nassert abs(ridge_loss(X, y, [0.0], 10.0, 5.0) - 0.0) < 1e-9"
         }
       ],
       "hints": [
@@ -2582,7 +2583,7 @@
           "id": "tc-1",
           "nameVi": "Tìm đúng slice night có tỷ lệ lỗi cao nhất",
           "visibility": "VISIBLE",
-          "testCode": "yt = np.array([1, 1, 0, 0, 1])\nyp = np.array([1, 1, 1, 1, 1])\nsl = ['day', 'day', 'night', 'night', 'day']\nassert worst_error_slice(yt, yp, sl) == 'night'"
+          "testCode": "import numpy as np\nyt = np.array([1, 1, 0, 0, 1])\nyp = np.array([1, 1, 1, 1, 1])\nsl = ['day', 'day', 'night', 'night', 'day']\nassert worst_error_slice(yt, yp, sl) == 'night'"
         },
         {
           "id": "tc-2",
@@ -2834,13 +2835,13 @@
           "id": "tc-1",
           "nameVi": "Tính đúng đầu ra giữ nguyên giá trị âm ở logits cuối",
           "visibility": "VISIBLE",
-          "testCode": "X = np.array([[1.0, -2.0]])\nW1 = np.array([[1.0, -1.0], [0.0, 1.0]])\nb1 = np.array([0.0, 0.0])\nW2 = np.array([[-2.0], [1.0]])\nb2 = np.array([0.5])\n# Z1 = [[1, -3]] -> H = [[1, 0]] -> out = [[-1.5]]\nassert np.allclose(mlp_forward(X, W1, b1, W2, b2), [[-1.5]])"
+          "testCode": "import numpy as np\nX = np.array([[1.0, -2.0]])\nW1 = np.array([[1.0, -1.0], [0.0, 1.0]])\nb1 = np.array([0.0, 0.0])\nW2 = np.array([[-2.0], [1.0]])\nb2 = np.array([0.5])\n# Z1 = [[1, -3]] -> H = [[1, 0]] -> out = [[-1.5]]\nassert np.allclose(mlp_forward(X, W1, b1, W2, b2), [[-1.5]])"
         },
         {
           "id": "tc-2",
           "nameVi": "Batch 2 mẫu shape (2, 2)",
           "visibility": "HIDDEN",
-          "testCode": "X = np.ones((2, 3)); W1 = np.ones((3, 4)); b1 = np.zeros(4); W2 = np.ones((4, 2)); b2 = np.array([1.0, -1.0])\n# H = 3 -> H@W2 = 12 -> + b2 = [13, 11]\nassert np.allclose(mlp_forward(X, W1, b1, W2, b2), [[13.0, 11.0], [13.0, 11.0]])"
+          "testCode": "import numpy as np\nX = np.ones((2, 3)); W1 = np.ones((3, 4)); b1 = np.zeros(4); W2 = np.ones((4, 2)); b2 = np.array([1.0, -1.0])\n# H = 3 -> H@W2 = 12 -> + b2 = [13, 11]\nassert np.allclose(mlp_forward(X, W1, b1, W2, b2), [[13.0, 11.0], [13.0, 11.0]])"
         }
       ],
       "hints": [
@@ -2961,13 +2962,13 @@
           "id": "tc-1",
           "nameVi": "Đầu ra đúng shape (4, 3) và giữ được giá trị âm (logits)",
           "visibility": "VISIBLE",
-          "testCode": "m = ClassifierMLP(6, 10, 3)\nwith torch.no_grad():\n    for p in m.parameters(): p.fill_(-0.5)\nout = m(torch.ones(4, 6))\nassert out.shape == (4, 3) and bool((out < 0).all())"
+          "testCode": "import torch\nm = ClassifierMLP(6, 10, 3)\nwith torch.no_grad():\n    for p in m.parameters(): p.fill_(-0.5)\nout = m(torch.ones(4, 6))\nassert out.shape == (4, 3) and bool((out < 0).all())"
         },
         {
           "id": "tc-2",
           "nameVi": "Số tham số chính xác và tương thích CrossEntropyLoss",
           "visibility": "HIDDEN",
-          "testCode": "m = ClassifierMLP(8, 16, 5)\nassert sum(p.numel() for p in m.parameters()) == (8*16+16 + 16*5+5)\nloss = nn.CrossEntropyLoss()(m(torch.randn(2, 8)), torch.tensor([0, 4]))\nassert bool(torch.isfinite(loss))"
+          "testCode": "import torch\nimport torch.nn as nn\nm = ClassifierMLP(8, 16, 5)\nassert sum(p.numel() for p in m.parameters()) == (8*16+16 + 16*5+5)\nloss = nn.CrossEntropyLoss()(m(torch.randn(2, 8)), torch.tensor([0, 4]))\nassert bool(torch.isfinite(loss))"
         }
       ],
       "hints": [
@@ -3030,13 +3031,13 @@
           "id": "tc-1",
           "nameVi": "Đúng shape và giá trị (2, 3), (3, 2), (2,)",
           "visibility": "VISIBLE",
-          "testCode": "X = np.array([[1., 2., 0.], [0., 1., -1.]])\nW = np.array([[2., 0.], [1., -1.], [0., 3.]])\ndY = np.array([[1., 2.], [-1., 1.]])\ndX, dW, db = linear_backward(X, W, dY)\nassert dX.shape == X.shape and dW.shape == W.shape and db.shape == (2,)\nassert np.allclose(dW, [[1., 2.], [1., 5.], [1., -1.]]) and np.allclose(db, [0., 3.])"
+          "testCode": "import numpy as np\nX = np.array([[1., 2., 0.], [0., 1., -1.]])\nW = np.array([[2., 0.], [1., -1.], [0., 3.]])\ndY = np.array([[1., 2.], [-1., 1.]])\ndX, dW, db = linear_backward(X, W, dY)\nassert dX.shape == X.shape and dW.shape == W.shape and db.shape == (2,)\nassert np.allclose(dW, [[1., 2.], [1., 5.], [1., -1.]]) and np.allclose(db, [0., 3.])"
         },
         {
           "id": "tc-2",
           "nameVi": "Kiểm chứng bằng sai phân trung tâm dX",
           "visibility": "HIDDEN",
-          "testCode": "X = np.array([[1.0, -2.0]]); W = np.array([[3.0], [4.0]]); dY = np.array([[2.0]])\ndX, dW, db = linear_backward(X, W, dY)\nassert np.allclose(dX, [[6.0, 8.0]]) and np.allclose(dW, [[2.0], [-4.0]]) and np.allclose(db, [2.0])"
+          "testCode": "import numpy as np\nX = np.array([[1.0, -2.0]]); W = np.array([[3.0], [4.0]]); dY = np.array([[2.0]])\ndX, dW, db = linear_backward(X, W, dY)\nassert np.allclose(dX, [[6.0, 8.0]]) and np.allclose(dW, [[2.0], [-4.0]]) and np.allclose(db, [2.0])"
         }
       ],
       "hints": [
@@ -3099,13 +3100,13 @@
           "id": "tc-1",
           "nameVi": "Cắt đúng gradient ở Z <= 0",
           "visibility": "VISIBLE",
-          "testCode": "dA = np.array([5.0, -3.0, 2.0])\nZ = np.array([1.0, 0.0, -0.5])\nassert np.allclose(relu_backward(dA, Z), [5.0, 0.0, 0.0])"
+          "testCode": "import numpy as np\ndA = np.array([5.0, -3.0, 2.0])\nZ = np.array([1.0, 0.0, -0.5])\nassert np.allclose(relu_backward(dA, Z), [5.0, 0.0, 0.0])"
         },
         {
           "id": "tc-2",
           "nameVi": "Không làm thay đổi mảng dA đầu vào",
           "visibility": "HIDDEN",
-          "testCode": "dA = np.array([1.0, 2.0]); Z = np.array([-1.0, 1.0])\n_ = relu_backward(dA, Z)\nassert np.allclose(dA, [1.0, 2.0])"
+          "testCode": "import numpy as np\ndA = np.array([1.0, -2.0])\nZ = np.array([-1.0, 1.0])\nnp.testing.assert_allclose(relu_backward(dA, Z), [0.0, -2.0], rtol=1e-7, atol=1e-7)\nnp.testing.assert_array_equal(dA, [1.0, -2.0])"
         }
       ],
       "hints": [
@@ -3143,7 +3144,8 @@
       "referenceSolution": "import numpy as np\n\ndef relu_backward(dA: np.ndarray, Z: np.ndarray) -> np.ndarray:\n    return np.where(np.asarray(Z) > 0.0, np.asarray(dA, dtype=float), 0.0)\n",
       "explanationVi": "Cẩn thận: phải kiểm tra điều kiện trên **đầu vào tiền kích hoạt `Z > 0`**, không phải trên `dA > 0`!",
       "negativeMutants": [
-        "import numpy as np\ndef relu_backward(dA, Z):\n    return np.where(np.asarray(dA) > 0.0, np.asarray(dA, dtype=float), 0.0)\n"
+        "import numpy as np\ndef relu_backward(dA, Z):\n    return np.where(np.asarray(dA) > 0.0, np.asarray(dA, dtype=float), 0.0)\n",
+        "def relu_backward(dA, Z):\n    return [5.0, 0.0, 0.0] if len(dA) == 3 else [0.0, 0.0]\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -3232,7 +3234,7 @@
           "id": "tc-2",
           "nameVi": "Không phát sinh UserWarning khi step đúng thứ tự",
           "visibility": "HIDDEN",
-          "testCode": "import warnings\nwith warnings.catch_warnings():\n    warnings.simplefilter('error', UserWarning)\n    res = train_schedule_lrs(4)\nassert res == [0.1, 0.1, 0.05, 0.05]"
+          "testCode": "import warnings\nimport torch\nfrom unittest.mock import patch\n\nevents = []\nopt_step = torch.optim.SGD.step\nsched_step = torch.optim.lr_scheduler.StepLR.step\n\ndef record_opt_step(opt, *args, **kwargs):\n    events.append('optimizer')\n    return opt_step(opt, *args, **kwargs)\n\ndef record_sched_step(scheduler, *args, **kwargs):\n    if scheduler.last_epoch >= 0:\n        events.append('scheduler')\n    return sched_step(scheduler, *args, **kwargs)\n\nwith warnings.catch_warnings(), patch.object(torch.optim.SGD, 'step', record_opt_step), patch.object(torch.optim.lr_scheduler.StepLR, 'step', record_sched_step):\n    warnings.simplefilter('error', UserWarning)\n    result = train_schedule_lrs(7)\nassert result == [0.1, 0.1, 0.05, 0.05, 0.025, 0.025, 0.0125]\nassert events == ['optimizer', 'scheduler'] * 7\nassert train_schedule_lrs(0) == []"
         }
       ],
       "hints": [
@@ -3270,7 +3272,8 @@
       "referenceSolution": "import torch\nimport torch.nn as nn\n\ndef train_schedule_lrs(epochs: int = 4) -> list[float]:\n    m = nn.Linear(2, 1)\n    opt = torch.optim.SGD(m.parameters(), lr=0.1)\n    sched = torch.optim.lr_scheduler.StepLR(opt, step_size=2, gamma=0.5)\n    lrs = []\n    for _ in range(epochs):\n        lrs.append(round(opt.param_groups[0]['lr'], 4))\n        opt.zero_grad(set_to_none=True)\n        (m(torch.ones(1, 2)).sum()).backward()\n        opt.step()\n        sched.step()\n    return lrs\n",
       "explanationVi": "Gọi `sched.step()` sau `opt.step()` bảo đảm epoch 0 và 1 dùng đủ `lr=0.1` trước khi giảm một nửa ở epoch 2.",
       "negativeMutants": [
-        "import torch\nimport torch.nn as nn\ndef train_schedule_lrs(epochs=4):\n    m = nn.Linear(2, 1)\n    opt = torch.optim.SGD(m.parameters(), lr=0.1)\n    sched = torch.optim.lr_scheduler.StepLR(opt, step_size=2, gamma=0.5)\n    lrs = []\n    for _ in range(epochs):\n        lrs.append(round(opt.param_groups[0]['lr'], 4))\n        sched.step(); opt.zero_grad(); (m(torch.ones(1, 2)).sum()).backward(); opt.step()\n    return lrs\n"
+        "import torch\nimport torch.nn as nn\ndef train_schedule_lrs(epochs=4):\n    m = nn.Linear(2, 1)\n    opt = torch.optim.SGD(m.parameters(), lr=0.1)\n    sched = torch.optim.lr_scheduler.StepLR(opt, step_size=2, gamma=0.5)\n    lrs = []\n    for _ in range(epochs):\n        lrs.append(round(opt.param_groups[0]['lr'], 4))\n        sched.step(); opt.zero_grad(); (m(torch.ones(1, 2)).sum()).backward(); opt.step()\n    return lrs\n",
+        "def train_schedule_lrs(epochs=4):\n    return [round(0.1 * 0.5 ** (i // 2), 4) for i in range(epochs)]\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -3353,13 +3356,13 @@
           "id": "tc-1",
           "nameVi": "DataLoader gom batch chuẩn dtype float32 và int64",
           "visibility": "VISIBLE",
-          "testCode": "from torch.utils.data import DataLoader\nds = PairDataset(torch.ones(5, 3, dtype=torch.float64), torch.tensor([0, 1, 0, 1, 0]))\nloader = DataLoader(ds, batch_size=2, shuffle=False, num_workers=0)\nxb, yb = next(iter(loader))\nassert xb.shape == (2, 3) and xb.dtype == torch.float32 and yb.dtype == torch.long and len(ds) == 5"
+          "testCode": "import torch\nfrom torch.utils.data import DataLoader\nds = PairDataset(torch.ones(5, 3, dtype=torch.float64), torch.tensor([0, 1, 0, 1, 0]))\nloader = DataLoader(ds, batch_size=2, shuffle=False, num_workers=0)\nxb, yb = next(iter(loader))\nassert xb.shape == (2, 3) and xb.dtype == torch.float32 and yb.dtype == torch.long and len(ds) == 5"
         },
         {
           "id": "tc-2",
           "nameVi": "Lệch chiều features và labels ném ValueError",
           "visibility": "HIDDEN",
-          "testCode": "try:\n    PairDataset(torch.ones(5, 3), torch.tensor([0, 1]))\n    assert False\nexcept ValueError:\n    pass"
+          "testCode": "import torch\ntry:\n    PairDataset(torch.ones(5, 3), torch.tensor([0, 1]))\n    assert False\nexcept ValueError:\n    pass"
         }
       ],
       "hints": [
@@ -3480,13 +3483,13 @@
           "id": "tc-1",
           "nameVi": "Đầu ra lặp lại giống hệt nhau qua Dropout và requires_grad=False",
           "visibility": "VISIBLE",
-          "testCode": "m = nn.Sequential(nn.Linear(4, 8), nn.Dropout(0.5), nn.Linear(8, 2))\nx = torch.randn(3, 4)\no1 = evaluate_logits(m, x)\no2 = evaluate_logits(m, x)\nassert torch.allclose(o1, o2) and (not o1.requires_grad)"
+          "testCode": "import torch\nimport torch.nn as nn\nm = nn.Sequential(nn.Linear(4, 8), nn.Dropout(0.5), nn.Linear(8, 2))\nx = torch.randn(3, 4)\no1 = evaluate_logits(m, x)\no2 = evaluate_logits(m, x)\nassert torch.allclose(o1, o2) and (not o1.requires_grad)"
         },
         {
           "id": "tc-2",
           "nameVi": "Đặt model.training về False",
           "visibility": "HIDDEN",
-          "testCode": "m = nn.Sequential(nn.Linear(2, 2), nn.Dropout(0.5))\nm.train()\n_ = evaluate_logits(m, torch.ones(2, 2))\nassert not m.training"
+          "testCode": "import torch\nimport torch.nn as nn\nm = nn.Sequential(nn.Linear(2, 2), nn.Dropout(0.5))\nm.train()\n_ = evaluate_logits(m, torch.ones(2, 2))\nassert not m.training"
         }
       ],
       "hints": [
@@ -3607,13 +3610,13 @@
           "id": "tc-1",
           "nameVi": "Lưu và khôi phục đúng trọng số + metadata",
           "visibility": "VISIBLE",
-          "testCode": "m1 = nn.Linear(3, 2)\nwith torch.no_grad(): m1.weight.fill_(2.5)\nblob = save_checkpoint_bytes(m1, 7, 0.91)\nm2 = nn.Linear(3, 2)\nep, val = load_checkpoint_bytes(blob, m2)\nassert ep == 7 and abs(val - 0.91) < 1e-6 and torch.allclose(m1.weight, m2.weight)"
+          "testCode": "import torch\nimport torch.nn as nn\nm1 = nn.Linear(3, 2)\nwith torch.no_grad(): m1.weight.fill_(2.5)\nblob = save_checkpoint_bytes(m1, 7, 0.91)\nm2 = nn.Linear(3, 2)\nep, val = load_checkpoint_bytes(blob, m2)\nassert ep == 7 and abs(val - 0.91) < 1e-6 and torch.allclose(m1.weight, m2.weight)"
         },
         {
           "id": "tc-2",
           "nameVi": "Không chứa object model pickle trực tiếp (dùng dict state_dict)",
           "visibility": "HIDDEN",
-          "testCode": "m1 = nn.Linear(2, 2)\nblob = save_checkpoint_bytes(m1, 3, 0.75)\nloaded = torch.load(io.BytesIO(blob), map_location='cpu', weights_only=True)\nassert isinstance(loaded, dict) and 'model' in loaded"
+          "testCode": "import io\nimport torch\nimport torch.nn as nn\nm1 = nn.Linear(2, 2)\nblob = save_checkpoint_bytes(m1, 3, 0.75)\nloaded = torch.load(io.BytesIO(blob), map_location='cpu', weights_only=True)\nassert isinstance(loaded, dict) and 'model' in loaded"
         }
       ],
       "hints": [
@@ -3734,13 +3737,13 @@
           "id": "tc-1",
           "nameVi": "Không lỗi BatchNorm1d khi len(ds)=9, batch_size=4",
           "visibility": "VISIBLE",
-          "testCode": "import torch.nn as nn\nds = TensorDataset(torch.randn(9, 4))\nloader = build_train_loader(ds, 4)\nbn = nn.BatchNorm1d(4); bn.train()\nfor (xb,) in loader:\n    _ = bn(xb)"
+          "testCode": "from torch.utils.data import DataLoader, TensorDataset\nimport torch\nimport torch.nn as nn\nds = TensorDataset(torch.randn(9, 4))\nloader = build_train_loader(ds, 4)\nbn = nn.BatchNorm1d(4); bn.train()\nfor (xb,) in loader:\n    _ = bn(xb)"
         },
         {
           "id": "tc-2",
           "nameVi": "Mỗi batch đều có kích thước >= 2",
           "visibility": "HIDDEN",
-          "testCode": "ds = TensorDataset(torch.randn(9, 4))\nloader = build_train_loader(ds, 4)\nassert all(len(xb) == 4 for (xb,) in loader) and len(loader) == 2"
+          "testCode": "from torch.utils.data import DataLoader, TensorDataset\nimport torch\nds = TensorDataset(torch.randn(9, 4))\nloader = build_train_loader(ds, 4)\nassert all(len(xb) == 4 for (xb,) in loader) and len(loader) == 2"
         }
       ],
       "hints": [
@@ -3861,13 +3864,13 @@
           "id": "tc-1",
           "nameVi": "Không lỗi IndexError và loss < 0.1 sau 40 bước",
           "visibility": "VISIBLE",
-          "testCode": "final_loss = run_sanity_check()\nassert final_loss < 0.1"
+          "testCode": "import math\nfinal_loss = run_sanity_check()\nassert not isinstance(final_loss, bool) and math.isfinite(final_loss)\nassert 0 <= final_loss < 0.1"
         },
         {
           "id": "tc-2",
           "nameVi": "Tái lập kết quả giữa 2 lần gọi (seed cố định)",
           "visibility": "HIDDEN",
-          "testCode": "assert abs(run_sanity_check() - run_sanity_check()) < 1e-7"
+          "testCode": "import torch\nfrom unittest.mock import patch\n\nevents = []\nclip = torch.nn.utils.clip_grad_norm_\nadam_step = torch.optim.AdamW.step\n\ndef record_clip(parameters, max_norm, *args, **kwargs):\n    assert max_norm == 1.0\n    events.append('clip')\n    return clip(parameters, max_norm, *args, **kwargs)\n\ndef record_step(optimizer, *args, **kwargs):\n    events.append('step')\n    return adam_step(optimizer, *args, **kwargs)\n\n# Run after patching so module-level and function-local imports both see the same fixtures.\nwith patch.object(torch.nn.utils, 'clip_grad_norm_', record_clip), patch.object(torch.optim.AdamW, 'step', record_step):\n    learner = {'__name__': '__main__'}\n    exec(compile(_aiforge_user_code, '<training_candidate>', 'exec'), learner)\n    observed = learner['run_sanity_check']()\nassert len(events) >= 2 and events == ['clip', 'step'] * (len(events) // 2)\nassert 0 <= observed < 0.1 and abs(observed - run_sanity_check()) < 1e-7"
         }
       ],
       "hints": [
@@ -3905,7 +3908,8 @@
       "referenceSolution": "import torch\nimport torch.nn as nn\n\ndef run_sanity_check() -> float:\n    torch.manual_seed(42)\n    model = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 3))\n    opt = torch.optim.AdamW(model.parameters(), lr=0.05)\n    crit = nn.CrossEntropyLoss()\n    x = torch.randn(6, 4)\n    y = torch.tensor([0, 1, 2, 0, 1, 2], dtype=torch.long)\n    for _ in range(40):\n        opt.zero_grad(set_to_none=True)\n        loss = crit(model(x), y)\n        loss.backward()\n        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)\n        opt.step()\n    return float(loss.item())\n",
       "explanationVi": "Chuyển nhãn về `0..C-1` và cắt gradient ở `max_norm=1.0` giúp bước sanity check chạy ổn định và tái lập chính xác.",
       "negativeMutants": [
-        "import torch\nimport torch.nn as nn\ndef run_sanity_check():\n    torch.manual_seed(42)\n    model = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 3))\n    opt = torch.optim.AdamW(model.parameters(), lr=0.05)\n    x, y = torch.randn(6, 4), torch.tensor([1, 2, 3, 1, 2, 3], dtype=torch.long)\n    loss = nn.CrossEntropyLoss()(model(x), y)\n    return float(loss.item())\n"
+        "import torch\nimport torch.nn as nn\ndef run_sanity_check():\n    torch.manual_seed(42)\n    model = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 3))\n    opt = torch.optim.AdamW(model.parameters(), lr=0.05)\n    x, y = torch.randn(6, 4), torch.tensor([1, 2, 3, 1, 2, 3], dtype=torch.long)\n    loss = nn.CrossEntropyLoss()(model(x), y)\n    return float(loss.item())\n",
+        "def run_sanity_check():\n    return 0.0\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -3988,13 +3992,13 @@
           "id": "tc-1",
           "nameVi": "Đảo đúng BGR -> RGB và HWC -> CHW",
           "visibility": "VISIBLE",
-          "testCode": "# BGR=(0, 0, 255) tức là Đỏ thuần trong RGB=(255, 0, 0)\nbgr = np.zeros((2, 3, 3), dtype=np.uint8)\nbgr[:, :, 2] = 255\nrgb_chw = bgr_hwc_to_rgb_chw(bgr)\nassert rgb_chw.shape == (3, 2, 3) and rgb_chw.dtype == np.float32\nassert np.allclose(rgb_chw[0], 1.0) and np.allclose(rgb_chw[1:], 0.0)"
+          "testCode": "import numpy as np\n# BGR=(0, 0, 255) tức là Đỏ thuần trong RGB=(255, 0, 0)\nbgr = np.zeros((2, 3, 3), dtype=np.uint8)\nbgr[:, :, 2] = 255\nrgb_chw = bgr_hwc_to_rgb_chw(bgr)\nassert rgb_chw.shape == (3, 2, 3) and rgb_chw.dtype == np.float32\nassert np.allclose(rgb_chw[0], 1.0) and np.allclose(rgb_chw[1:], 0.0)"
         },
         {
           "id": "tc-2",
           "nameVi": "Không trộn pixel như reshape khi H != W",
           "visibility": "HIDDEN",
-          "testCode": "bgr = np.arange(2 * 4 * 3, dtype=np.uint8).reshape(2, 4, 3)\nrgb_chw = bgr_hwc_to_rgb_chw(bgr)\nassert np.allclose(rgb_chw[0], bgr[:, :, 2].astype(np.float32) / 255.0)"
+          "testCode": "import numpy as np\nbgr = np.arange(2 * 4 * 3, dtype=np.uint8).reshape(2, 4, 3)\nrgb_chw = bgr_hwc_to_rgb_chw(bgr)\nassert np.allclose(rgb_chw[0], bgr[:, :, 2].astype(np.float32) / 255.0)"
         }
       ],
       "hints": [
@@ -4117,13 +4121,13 @@
           "id": "tc-1",
           "nameVi": "Đúng kích thước, dtype float32 và dải giá trị [-1, 1]",
           "visibility": "VISIBLE",
-          "testCode": "tr_tf, ev_tf = build_cv_transforms(32)\nimg = torch.randint(0, 256, (3, 40, 48), dtype=torch.uint8)\no_tr = tr_tf(img); o_ev = ev_tf(img)\nassert o_tr.shape == (3, 32, 32) and o_ev.shape == (3, 32, 32)\nassert o_ev.dtype == torch.float32 and float(o_ev.min()) >= -1.01 and float(o_ev.max()) <= 1.01"
+          "testCode": "import torch\ntr_tf, ev_tf = build_cv_transforms(32)\nimg = torch.randint(0, 256, (3, 40, 48), dtype=torch.uint8)\no_tr = tr_tf(img); o_ev = ev_tf(img)\nassert o_tr.shape == (3, 32, 32) and o_ev.shape == (3, 32, 32)\nassert o_ev.dtype == torch.float32 and float(o_ev.min()) >= -1.01 and float(o_ev.max()) <= 1.01"
         },
         {
           "id": "tc-2",
           "nameVi": "eval_tf tất định 100%, train_tf có RandomHorizontalFlip",
           "visibility": "HIDDEN",
-          "testCode": "tr_tf, ev_tf = build_cv_transforms(32)\nimg = torch.arange(3*40*40, dtype=torch.uint8).reshape(3, 40, 40) % 255\nassert torch.equal(ev_tf(img), ev_tf(img))\nassert any('Flip' in type(t).__name__ for t in tr_tf.transforms)"
+          "testCode": "import torch\ntr_tf, ev_tf = build_cv_transforms(32)\nimg = torch.arange(3*40*40, dtype=torch.uint8).reshape(3, 40, 40) % 255\nassert torch.equal(ev_tf(img), ev_tf(img))\nassert any('Flip' in type(t).__name__ for t in tr_tf.transforms)"
         }
       ],
       "hints": [
@@ -4242,13 +4246,13 @@
           "id": "tc-1",
           "nameVi": "Padding=1 giữ nguyên kích thước 3x3 với kernel 3x3",
           "visibility": "VISIBLE",
-          "testCode": "img = np.ones((3, 3))\nker = np.ones((3, 3))\nout = conv2d_2d(img, ker, padding=1, stride=1)\nassert out.shape == (3, 3) and np.allclose(out, [[4., 6., 4.], [6., 9., 6.], [4., 6., 4.]])"
+          "testCode": "import numpy as np\nimg = np.ones((3, 3))\nker = np.ones((3, 3))\nout = conv2d_2d(img, ker, padding=1, stride=1)\nassert out.shape == (3, 3) and np.allclose(out, [[4., 6., 4.], [6., 9., 6.], [4., 6., 4.]])"
         },
         {
           "id": "tc-2",
           "nameVi": "Stride=2 giảm đúng kích thước 5x5 -> 2x2",
           "visibility": "HIDDEN",
-          "testCode": "img = np.arange(25, dtype=float).reshape(5, 5)\nker = np.eye(3)\nout = conv2d_2d(img, ker, padding=0, stride=2)\n# (0,0): 0+6+12=18; (0,2): 2+8+14=24; (2,0): 10+16+22=48; (2,2): 12+18+24=54\nassert out.shape == (2, 2) and np.allclose(out, [[18., 24.], [48., 54.]])"
+          "testCode": "import numpy as np\nimg = np.arange(25, dtype=float).reshape(5, 5)\nker = np.eye(3)\nout = conv2d_2d(img, ker, padding=0, stride=2)\n# (0,0): 0+6+12=18; (0,2): 2+8+14=24; (2,0): 10+16+22=48; (2,2): 12+18+24=54\nassert out.shape == (2, 2) and np.allclose(out, [[18., 24.], [48., 54.]])"
         }
       ],
       "hints": [
@@ -4367,13 +4371,13 @@
           "id": "tc-1",
           "nameVi": "Đúng MaxPool (2, 2, 2) và GAP (2,)",
           "visibility": "VISIBLE",
-          "testCode": "x = np.arange(2 * 4 * 4, dtype=float).reshape(2, 4, 4)\nmp, gap = maxpool2x2_and_gap(x)\nassert mp.shape == (2, 2, 2) and gap.shape == (2,)\nassert np.allclose(mp[0], [[5., 7.], [13., 15.]]) and np.allclose(gap, [7.5, 23.5])"
+          "testCode": "import numpy as np\nx = np.arange(2 * 4 * 4, dtype=float).reshape(2, 4, 4)\nmp, gap = maxpool2x2_and_gap(x)\nassert mp.shape == (2, 2, 2) and gap.shape == (2,)\nassert np.allclose(mp[0], [[5., 7.], [13., 15.]]) and np.allclose(gap, [7.5, 23.5])"
         },
         {
           "id": "tc-2",
           "nameVi": "Chính xác với bản đồ 3 kênh (3, 2, 4)",
           "visibility": "HIDDEN",
-          "testCode": "x = np.ones((3, 2, 4)) * 4.0\nx[1, 0, 1] = 9.0\nmp, gap = maxpool2x2_and_gap(x)\nassert mp.shape == (3, 1, 2) and mp[1, 0, 0] == 9.0 and abs(gap[1] - (7*4+9)/8) < 1e-8"
+          "testCode": "import numpy as np\nx = np.ones((3, 2, 4)) * 4.0\nx[1, 0, 1] = 9.0\nmp, gap = maxpool2x2_and_gap(x)\nassert mp.shape == (3, 1, 2) and mp[1, 0, 0] == 9.0 and abs(gap[1] - (7*4+9)/8) < 1e-8"
         }
       ],
       "hints": [
@@ -4494,7 +4498,7 @@
           "id": "tc-1",
           "nameVi": "Đúng shape (4, 6) trên ảnh 32x32 và 64x64",
           "visibility": "VISIBLE",
-          "testCode": "m = CompactCNN(6)\nassert m(torch.randn(4, 3, 32, 32)).shape == (4, 6)\nassert m(torch.randn(2, 3, 64, 64)).shape == (2, 6)"
+          "testCode": "import torch\nm = CompactCNN(6)\nassert m(torch.randn(4, 3, 32, 32)).shape == (4, 6)\nassert m(torch.randn(2, 3, 64, 64)).shape == (2, 6)"
         },
         {
           "id": "tc-2",
@@ -4622,13 +4626,13 @@
           "id": "tc-1",
           "nameVi": "Đổi kênh 16->32 và stride=2 không lỗi shape",
           "visibility": "VISIBLE",
-          "testCode": "blk = ResBlockDown(16, 32, stride=2)\nout = blk(torch.randn(2, 16, 32, 32))\nassert out.shape == (2, 32, 16, 16)"
+          "testCode": "import torch\nblk = ResBlockDown(16, 32, stride=2)\nout = blk(torch.randn(2, 16, 32, 32))\nassert out.shape == (2, 32, 16, 16)"
         },
         {
           "id": "tc-2",
           "nameVi": "Giữ nguyên kênh 16->16 stride=1 dùng Identity (0 thêm tham số)",
           "visibility": "HIDDEN",
-          "testCode": "b1 = ResBlockDown(16, 16, stride=1)\nassert b1(torch.randn(2, 16, 16, 16)).shape == (2, 16, 16, 16)\nassert sum(p.numel() for p in b1.shortcut.parameters()) == 0"
+          "testCode": "import torch\nb1 = ResBlockDown(16, 16, stride=1)\nassert b1(torch.randn(2, 16, 16, 16)).shape == (2, 16, 16, 16)\nassert sum(p.numel() for p in b1.shortcut.parameters()) == 0"
         }
       ],
       "hints": [
@@ -4762,13 +4766,13 @@
           "id": "tc-1",
           "nameVi": "Đúng 2 param_groups và đúng tốc độ học từng nhóm",
           "visibility": "VISIBLE",
-          "testCode": "import torchvision.models as models\nm = models.resnet18(weights=None)\nfor p in m.parameters(): p.requires_grad = False\nm.fc = nn.Linear(m.fc.in_features, 3)\nopt = make_finetune_optimizer(m, 1e-4, 1e-3)\nassert len(opt.param_groups) == 2 and opt.param_groups[0]['lr'] == 1e-4 and opt.param_groups[1]['lr'] == 1e-3"
+          "testCode": "import torch.nn as nn\nimport torchvision.models as models\nm = models.resnet18(weights=None)\nfor p in m.parameters(): p.requires_grad = False\nm.fc = nn.Linear(m.fc.in_features, 3)\nopt = make_finetune_optimizer(m, 1e-4, 1e-3)\nassert len(opt.param_groups) == 2 and opt.param_groups[0]['lr'] == 1e-4 and opt.param_groups[1]['lr'] == 1e-3"
         },
         {
           "id": "tc-2",
           "nameVi": "layer4 và fc bật requires_grad=True, layer1 vẫn False",
           "visibility": "HIDDEN",
-          "testCode": "import torchvision.models as models\nm = models.resnet18(weights=None)\nfor p in m.parameters(): p.requires_grad = False\nm.fc = nn.Linear(m.fc.in_features, 3)\n_ = make_finetune_optimizer(m, 2e-4, 2e-3)\nassert all(p.requires_grad for p in m.layer4.parameters()) and (not any(p.requires_grad for p in m.layer1.parameters()))"
+          "testCode": "import torch.nn as nn\nimport torchvision.models as models\nm = models.resnet18(weights=None)\nfor p in m.parameters(): p.requires_grad = False\nm.fc = nn.Linear(m.fc.in_features, 3)\n_ = make_finetune_optimizer(m, 2e-4, 2e-3)\nassert all(p.requires_grad for p in m.layer4.parameters()) and (not any(p.requires_grad for p in m.layer1.parameters()))"
         }
       ],
       "hints": [
@@ -4889,13 +4893,13 @@
           "id": "tc-1",
           "nameVi": "Tính đúng Top-1 và ma trận nhầm lẫn 3x3",
           "visibility": "VISIBLE",
-          "testCode": "logits = torch.tensor([[5., 0., 0.], [0., 5., 0.], [4., 1., 0.], [0., 0., 5.]])\ntargets = torch.tensor([0, 0, 0, 2])\nacc, cm = eval_confusion_and_top1(logits, targets, 3)\nassert abs(acc - 0.75) < 1e-6 and cm.dtype == torch.int64 and cm.shape == (3, 3)\nassert cm[0, 0] == 2 and cm[0, 1] == 1 and cm[2, 2] == 1"
+          "testCode": "import torch\nlogits = torch.tensor([[5., 0., 0.], [0., 5., 0.], [4., 1., 0.], [0., 0., 5.]])\ntargets = torch.tensor([0, 0, 0, 2])\nacc, cm = eval_confusion_and_top1(logits, targets, 3)\nassert abs(acc - 0.75) < 1e-6 and cm.dtype == torch.int64 and cm.shape == (3, 3)\nassert cm[0, 0] == 2 and cm[0, 1] == 1 and cm[2, 2] == 1"
         },
         {
           "id": "tc-2",
           "nameVi": "Không nhầm hàng/cột true vs pred",
           "visibility": "HIDDEN",
-          "testCode": "logits = torch.tensor([[0., 1.]])\ntargets = torch.tensor([0])\nacc, cm = eval_confusion_and_top1(logits, targets, 2)\nassert acc == 0.0 and cm[0, 1] == 1 and cm[1, 0] == 0"
+          "testCode": "import torch\nlogits = torch.tensor([[0., 1.]])\ntargets = torch.tensor([0])\nacc, cm = eval_confusion_and_top1(logits, targets, 2)\nassert acc == 0.0 and cm[0, 1] == 1 and cm[1, 0] == 0"
         }
       ],
       "hints": [
@@ -5016,13 +5020,13 @@
           "id": "tc-1",
           "nameVi": "Trả về shape (1, H, W) không âm và không gắn đồ thị",
           "visibility": "VISIBLE",
-          "testCode": "m = nn.Sequential(nn.Conv2d(3, 4, 3, padding=1), nn.ReLU(), nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(), nn.Linear(4, 3))\nx = torch.randn(1, 3, 8, 8)\nsal = compute_saliency(m, x, 1)\nassert sal.shape == (1, 8, 8) and (not sal.requires_grad) and bool((sal >= 0).all()) and float(sal.max()) > 0"
+          "testCode": "import torch\nimport torch.nn as nn\nm = nn.Sequential(nn.Conv2d(3, 4, 3, padding=1), nn.ReLU(), nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(), nn.Linear(4, 3))\nx = torch.randn(1, 3, 8, 8)\nsal = compute_saliency(m, x, 1)\nassert sal.shape == (1, 8, 8) and (not sal.requires_grad) and bool((sal >= 0).all()) and float(sal.max()) > 0"
         },
         {
           "id": "tc-2",
           "nameVi": "Không làm thay đổi requires_grad hay .grad của tensor x gốc",
           "visibility": "HIDDEN",
-          "testCode": "m = nn.Sequential(nn.Conv2d(3, 2, 3, padding=1), nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(), nn.Linear(2, 2))\nx = torch.randn(1, 3, 6, 6)\nsal = compute_saliency(m, x, 0)\nassert (not x.requires_grad) and (x.grad is None) and (not m.training)"
+          "testCode": "import torch\nimport torch.nn as nn\nm = nn.Sequential(nn.Conv2d(3, 2, 3, padding=1), nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(), nn.Linear(2, 2))\nx = torch.randn(1, 3, 6, 6)\nsal = compute_saliency(m, x, 0)\nassert (not x.requires_grad) and (x.grad is None) and (not m.training)"
         }
       ],
       "hints": [
@@ -5144,13 +5148,13 @@
           "id": "tc-1",
           "nameVi": "Trả về nhãn hợp lệ và xác suất [0, 1] trên ảnh chữ nhật",
           "visibility": "VISIBLE",
-          "testCode": "from torchvision.transforms import v2\nm = nn.Sequential(nn.Conv2d(3, 4, 3, padding=1), nn.Dropout(0.5), nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(), nn.Linear(4, 3))\nev = v2.Compose([v2.Resize((16, 16), antialias=True), v2.ToDtype(torch.float32, scale=True)])\nimg = torch.randint(0, 256, (3, 20, 30), dtype=torch.uint8)\nlbl, conf = predict_image(m, ev, img, ['a', 'b', 'c'])\nassert lbl in ('a', 'b', 'c') and 0.0 <= conf <= 1.0 and (not m.training)"
+          "testCode": "import torch\nimport torch.nn as nn\nfrom torchvision.transforms import v2\nm = nn.Sequential(nn.Conv2d(3, 4, 3, padding=1), nn.Dropout(0.5), nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(), nn.Linear(4, 3))\nev = v2.Compose([v2.Resize((16, 16), antialias=True), v2.ToDtype(torch.float32, scale=True)])\nimg = torch.randint(0, 256, (3, 20, 30), dtype=torch.uint8)\nlbl, conf = predict_image(m, ev, img, ['a', 'b', 'c'])\nassert lbl in ('a', 'b', 'c') and 0.0 <= conf <= 1.0 and (not m.training)"
         },
         {
           "id": "tc-2",
           "nameVi": "Kết quả tất định qua Dropout khi lặp lại 2 lần",
           "visibility": "HIDDEN",
-          "testCode": "from torchvision.transforms import v2\nm = nn.Sequential(nn.Conv2d(3, 4, 3, padding=1), nn.Dropout(0.5), nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(), nn.Linear(4, 2))\nm.train()\nev = v2.Compose([v2.Resize((16, 16), antialias=True), v2.ToDtype(torch.float32, scale=True)])\nimg = torch.ones((3, 16, 16), dtype=torch.uint8) * 128\nassert predict_image(m, ev, img, ['x', 'y']) == predict_image(m, ev, img, ['x', 'y'])"
+          "testCode": "import torch\nimport torch.nn as nn\nfrom torchvision.transforms import v2\nm = nn.Sequential(nn.Conv2d(3, 4, 3, padding=1), nn.Dropout(0.5), nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(), nn.Linear(4, 2))\nm.train()\nev = v2.Compose([v2.Resize((16, 16), antialias=True), v2.ToDtype(torch.float32, scale=True)])\nimg = torch.ones((3, 16, 16), dtype=torch.uint8) * 128\nassert predict_image(m, ev, img, ['x', 'y']) == predict_image(m, ev, img, ['x', 'y'])"
         }
       ],
       "hints": [

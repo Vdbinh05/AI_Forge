@@ -1,7 +1,7 @@
 # Portfolio Project 1: Bộ phân loại ảnh PyTorch & Transfer Learning (`proj-1-image-classifier`)
 
 - **Phase**: Phase 6 — Thị giác máy tính cốt lõi (`phase-06`)
-- **Thời lượng ước tính**: `240 phút` (4 giờ — tách thành 3–4 phiên trong Tuần 11–12)
+- **Thời lượng ước tính**: `280 phút` (180 phút ở tuần 12 và 100 phút ở tuần 13)
 - **Môi trường thực thi**: `LOCAL_RTX4060_GPU` (hỗ trợ chạy smoke test trên CPU offline, tự bật AMP `fp16` trên RTX 4060 8GB VRAM, có hướng dẫn Google Colab dự phòng)
 - **Kỹ năng rèn luyện**: `skill-cv-cnn-transfer`, `skill-dl-pytorch`
 

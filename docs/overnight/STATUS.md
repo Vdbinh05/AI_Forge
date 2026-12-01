@@ -1,5 +1,7 @@
 # AI FORGE V2 — CURRENT STATUS
 
+Đợt ổn định V2.1 tiếp nối bản bàn giao tại `7e2ee71`. Tình trạng và kết quả hiện hành nằm ở [hồ sơ ổn định](../stabilization/STATUS.md). Phần bên dưới ghi trạng thái lịch sử của Milestone 6.
+
 - **Last Updated**: 2026-11-28T08:57:00+07:00
 - **Active Milestone**: All 6 Milestones Complete (`M0`–`M6` `VERIFIED`)
 - **Git Branch / Commit**: `main` (committing final M6 release checkpoint)

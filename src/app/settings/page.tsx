@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, RotateCcw, Upload } from 'lucide-react';
 import type { UserProfile } from '@/types/domain';
 import { CAREER_TARGETS } from '@/lib/content/curriculum';
-import { db, ensureInitializedStorage, resetAllProgress } from '@/lib/storage/db';
+import { createDefaultUserProfile, db, ensureInitializedStorage, resetAllProgress } from '@/lib/storage/db';
 import { exportBackupBundle, importBackupBundle } from '@/lib/storage/backup';
 import {
   MAX_WEEKLY_BUDGET_MINUTES,
@@ -13,7 +13,6 @@ import {
 import { applyThemeChoice, type ThemeChoice } from '@/components/AppShell';
 
 export default function SettingsPage() {
-  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [displayName, setDisplayName] = useState('');
   const [weeklyBudget, setWeeklyBudget] = useState(420);
   const [careerTargetId, setCareerTargetId] = useState('career-fpt-ai-intern');
@@ -23,7 +22,6 @@ export default function SettingsPage() {
   const resetDialogRef = useRef<HTMLDialogElement>(null);
 
   const applyLoadedProfile = (p: UserProfile) => {
-    setProfile(p);
     setDisplayName(p.displayName);
     setWeeklyBudget(p.weeklyBudgetMinutes);
     setCareerTargetId(p.activeCareerTargetId);
@@ -49,24 +47,29 @@ export default function SettingsPage() {
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    const current = profile ?? (await ensureInitializedStorage()).profile;
+    setStatusMsg('');
     const clampedBudget = Math.min(
       MAX_WEEKLY_BUDGET_MINUTES,
       Math.max(MIN_WEEKLY_BUDGET_MINUTES, Math.round(weeklyBudget)),
     );
-    const updated: UserProfile = {
-      ...current,
-      displayName: displayName.trim() || current.displayName,
-      weeklyBudgetMinutes: clampedBudget,
-      activeCareerTargetId: careerTargetId,
-      themePreference: themePref,
-      updatedAt: new Date().toISOString(),
-    };
-    await db.userProfile.put(updated);
-    setProfile(updated);
-    const mappedTheme: ThemeChoice = themePref === 'system' ? 'light dark' : themePref;
-    applyThemeChoice(mappedTheme);
-    setStatusMsg('Đã lưu cài đặt hồ sơ học tập.');
+    try {
+      await db.transaction('rw', db.userProfile, async () => {
+        const current = (await db.userProfile.get('learner-primary')) ?? createDefaultUserProfile();
+        await db.userProfile.put({
+          ...current,
+          displayName: displayName.trim() || current.displayName,
+          weeklyBudgetMinutes: clampedBudget,
+          activeCareerTargetId: careerTargetId,
+          themePreference: themePref,
+          updatedAt: new Date().toISOString(),
+        });
+      });
+      const mappedTheme: ThemeChoice = themePref === 'system' ? 'light dark' : themePref;
+      applyThemeChoice(mappedTheme);
+      setStatusMsg('Đã lưu cài đặt hồ sơ học tập.');
+    } catch {
+      setErrorMsg('Chưa lưu được cài đặt. Hãy thử lại.');
+    }
   };
 
   const handleExportJson = async () => {

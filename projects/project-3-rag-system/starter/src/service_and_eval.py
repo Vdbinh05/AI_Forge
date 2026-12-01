@@ -1,7 +1,5 @@
 """Two-axis RAG evaluation (Recall@K/MRR vs Citation Precision/Faithfulness/Refusal) & FastAPI endpoint (Starter)."""
 
-from __future__ import annotations
-
 import time
 from typing import Sequence
 
@@ -49,9 +47,11 @@ def create_fastapi_app(service: RAGService):
     from fastapi import FastAPI, HTTPException, Request
     from pydantic import BaseModel, Field
 
+    # Keep function-local request annotations evaluated when the route is registered.
+
     class RagQueryRequest(BaseModel):
         question: str = Field(min_length=1, max_length=500)
-        top_k: int = Field(default=3, ge=1, le=10)
+        top_k: int = Field(default=3, ge=1, le=10, strict=True)
 
     app = FastAPI(title="AI Forge Grounded RAG API", version="1.0.0")
 

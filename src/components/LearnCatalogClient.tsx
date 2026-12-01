@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { db, ensureInitializedStorage } from '@/lib/storage/db';
 import type { LessonProgress } from '@/types/domain';
 import { GRAPH_LESSONS, PHASES } from '@/lib/content/curriculum';
+import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
 
 const MASTERY_LABELS_VI: Record<string, string> = {
   NOT_STARTED: 'Chưa học',
@@ -22,8 +22,7 @@ export function LearnCatalogClient({ authoredIds }: { authoredIds: string[] }) {
 
   useEffect(() => {
     let active = true;
-    void ensureInitializedStorage().then(async () => {
-      const list = await db.lessonProgress.toArray();
+    void readCurriculumProgress().then(({ officialLessonProgress: list }) => {
       if (!active) return;
       const map: Record<string, LessonProgress> = {};
       for (const item of list) map[item.lessonId] = item;

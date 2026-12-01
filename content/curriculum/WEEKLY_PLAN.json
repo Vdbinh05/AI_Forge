@@ -4,10 +4,10 @@
   "weeklyCeilingMinutes": 420,
   "coreWeeksCount": 12,
   "core12WeekMaxMinutes": 5040,
-  "core12WeekPlannedMinutes": 4720,
+  "core12WeekPlannedMinutes": 4680,
   "totalWeeks": 22,
   "totalPlannedMinutes": 8515,
-  "honestScopeDisclosure": "Baseline FULL_STUDY initial 12 weeks (4720 min / 78.67 hours <= 84 hours) realistically cover Phases 0-6, Mini-Projects 1-5, Portfolio Project 1 (Image Classifier part 1 in W12 = 180m + part 2 in W13 = 100m), Track A DSA 01-06, Track B English 01-12, and weekly spaced review (>= 30 min/week). If EXTRA_PRACTICE triggers across multiple domains in Phase 0 Diagnostic, the adaptive planner smoothly extends Core Path completion to ~13-14 weeks while preserving <= 420 min/week and review buffers. Weeks 13-22 schedule the Phase 7-11 Career & Research Extension at <= 420 min/week.",
+  "honestScopeDisclosure": "Lịch chuẩn dành 12 tuần đầu cho nền tảng, thực hành và phần đầu của Image Classifier. Tuần 13 hoàn tất dự án trước khi làm Cổng thông thạo Computer Vision. Lịch thích ứng giữ trần thời gian mỗi tuần và dành chỗ để ôn tập.",
   "weeks": [
     {
       "week": 1,
@@ -902,7 +902,7 @@
       "week": 12,
       "segment": "core-12w",
       "focusPhase": "phase-06",
-      "titleVi": "Tuần 12: Error Analysis CV, Portfolio Project 1 (Phần 1) & Mastery Phase 6",
+      "titleVi": "Tuần 12: Phân tích lỗi CV & Portfolio Project 1 (Phần 1)",
       "activities": [
         {
           "refId": "lesson-p06-09",
@@ -923,12 +923,6 @@
           "minutes": 180
         },
         {
-          "refId": "assess-p06-mastery",
-          "kind": "assessment",
-          "titleVi": "Cổng Mastery Phase 6: Computer Vision Core",
-          "minutes": 40
-        },
-        {
           "refId": "lesson-eng-12",
           "kind": "lesson",
           "titleVi": "English 12: Giao tiếp phỏng vấn kỹ thuật & Tóm tắt dự án CV",
@@ -942,7 +936,7 @@
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 375,
+      "totalMinutes": 335,
       "reviewMinutes": 50,
       "lessonCount": 3,
       "lessonIds": [
@@ -951,21 +945,26 @@
         "lesson-eng-12"
       ],
       "gateIds": [
-        "proj-1-image-classifier",
-        "assess-p06-mastery"
+        "proj-1-image-classifier"
       ]
     },
     {
       "week": 13,
       "segment": "extension-post-w12",
       "focusPhase": "phase-06 / phase-07",
-      "titleVi": "Tuần 13 (Mở rộng): Hoàn thiện Portfolio Project 1, Mastery English & Vector Embeddings",
+      "titleVi": "Tuần 13: Hoàn thiện Portfolio Project 1, Mastery CV & Technical English",
       "activities": [
         {
           "refId": "proj-1-image-classifier",
           "kind": "project",
           "titleVi": "Portfolio Project 1 (Phần 2): Error Analysis, ECE & README",
           "minutes": 100
+        },
+        {
+          "refId": "assess-p06-mastery",
+          "kind": "assessment",
+          "titleVi": "Cổng Mastery Phase 6: Computer Vision Core",
+          "minutes": 40
         },
         {
           "refId": "assess-eng-mastery",
@@ -1005,7 +1004,7 @@
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 355,
+      "totalMinutes": 395,
       "reviewMinutes": 45,
       "lessonCount": 4,
       "lessonIds": [
@@ -1016,6 +1015,7 @@
       ],
       "gateIds": [
         "proj-1-image-classifier",
+        "assess-p06-mastery",
         "assess-eng-mastery"
       ]
     },

@@ -69,6 +69,7 @@ export function runPythonProjectsCheck(rootDir = process.cwd()) {
       cwd: refCmd.cwd,
       env: refCmd.env,
       encoding: 'utf8',
+      timeout: 120_000,
     });
     const refCombined = `${refRes.stdout ?? ''}\n${refRes.stderr ?? ''}`;
     const refCounts = parseUnittestOutput(refCombined);
@@ -79,10 +80,17 @@ export function runPythonProjectsCheck(rootDir = process.cwd()) {
       cwd: starterCmd.cwd,
       env: starterCmd.env,
       encoding: 'utf8',
+      timeout: 120_000,
     });
 
-    const refOk = refRes.status === 0 && refCounts.ran > 0;
-    const starterFailedAsExpected = starterRes.status !== 0;
+    const starterCombined = `${starterRes.stdout ?? ''}\n${starterRes.stderr ?? ''}`;
+    const starterCounts = parseUnittestOutput(starterCombined);
+    const refOk = refRes.status === 0 && refCounts.ran > refCounts.skipped;
+    const starterFailedAsExpected =
+      starterRes.status === 1 &&
+      starterCounts.ran === refCounts.ran &&
+      /^FAILED \(.*(?:failures|errors)=\d+/m.test(starterCombined) &&
+      !/\bunittest\.loader\._FailedTest\b/.test(starterCombined);
 
     if (refOk) refPassedCount += 1;
     if (starterFailedAsExpected) starterFailedCount += 1;
@@ -90,10 +98,13 @@ export function runPythonProjectsCheck(rootDir = process.cwd()) {
     const projectOk = refOk && starterFailedAsExpected;
     const skipNote = refCounts.skipped > 0 ? `, skipped=${refCounts.skipped}` : '';
     console.log(
-      `  [project] ${dirName}: reference=${refOk ? 'PASS' : 'FAIL'} (${refCounts.ran} tests${skipNote}), starter=${starterFailedAsExpected ? 'FAIL (expected)' : 'UNEXPECTED PASS'}`,
+      `  [project] ${dirName}: reference=${refOk ? 'PASS' : 'FAIL'} (${refCounts.ran} tests${skipNote}), starter=${starterFailedAsExpected ? 'FAIL (expected)' : 'FAILURE NOT VERIFIED'}`,
     );
-    if (!projectOk) {
-      console.error(refCombined.trim());
+    if (!refOk) {
+      console.error(refRes.error?.message || refCombined.trim());
+    }
+    if (!starterFailedAsExpected) {
+      console.error(starterRes.error?.message || starterCombined.trim());
     }
     results.push({ name: dirName, ok: projectOk });
   }

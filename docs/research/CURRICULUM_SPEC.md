@@ -30,26 +30,22 @@ AI Forge V2 strictly separates competency definitions from instructional modules
 
 ---
 
-## 2. Honest Pacing & 12-Week Scope (`<= 420 min/week`)
+## 2. Thời lượng chuẩn và điều kiện tiên quyết
 
-Respecting the learner's fixed **7 hours/week (`420 min/week`)** budget (`84 hours = 5,040 min` max over 12 weeks) and weak-to-mid English reading speed:
+Lịch chuẩn lấy thời lượng từ từng hoạt động trong [WEEKLY_PLAN.json](../../content/curriculum/WEEKLY_PLAN.json). Mỗi tuần có tối đa 420 phút. Thời lượng bao gồm đọc bài, thực hành code, ôn tập, tiếng Anh kỹ thuật, thuật toán, bài đánh giá và dự án. Lịch thích ứng giữ trần thời gian đã chọn và kéo dài lộ trình khi cần học bổ sung.
 
-### Part A — Initial 12-Week Core Path (`Weeks 1–12`: `4,760 min` / `79.33 hours`, `<= 7` Phase-1 lessons/week in W1–W3, `review-w* >= 30 min` every week)
-- **Weeks 1–3 (`1,110 min`)**: Phase 0 Diagnostic (`assess-diag-00`) + **Phase 1 Python Recovery decompressed across 3 weeks (`5 + 5 + 6 = 16` lessons with realistic `30–50 min` allocations + `mini-p01-cli-tracker` + `assess-p01-mastery`)** + DSA `01` + English `01–03` + `review-w01..03` (`60m`, `75m`, `50m`).
-- **Weeks 4–5 (`770 min`)**: **Phase 2 Engineering & Data Foundations** (`PowerShell`, `Git`, `.venv`, `Logging`, `NumPy`, `Pandas`, `Matplotlib`, `Data Cleaning + Anti-Leakage Note`, `SQL`, `REST API`) + Mini-Project 2 + `assess-p02-mastery` + DSA `02` + English `04–05` + `review-w04` (`45m`) & `review-w05` (`70m`), starting Phase 3 (`01–02`).
-- **Weeks 6–7 (`820 min`)**: **Phase 3 Mathematics for AI** (`03–10`) + Mini-Project 3 + `assess-p03-mastery` + start **Phase 4 (`lesson-p04-01` Splits & Data Leakage FIRST, `02–03`)** + DSA `03–04` + English `06–07` + `review-w06` (`45m`) & `review-w07` (`65m`).
-- **Weeks 8–9 (`820 min`)**: Complete **Phase 4 Classical ML** (`04–10` + Mini-Project 4 + `assess-p04-mastery`) + start **Phase 5 Deep Learning with PyTorch** (`01–06`) + DSA `05` + English `08–09` + `review-w08` (`30m`) & `review-w09` (`55m`).
-- **Weeks 10–12 (`1,240 min`)**: Complete **Phase 5 PyTorch** (`07–10` + Mini-Project 5 + `assess-p05-mastery`) + **Phase 6 Computer Vision Core** (`lesson-p06-05` small CNN scratch -> `lesson-p06-06` ResNet/MobileNet/ConvNeXt-Tiny -> Transfer Learning -> Evaluation -> Error Analysis -> Packaging) + **Portfolio Project 1: Image Classifier (`proj-1-image-classifier`, `240 min = 4 hours`)** + `assess-p06-mastery` + DSA `06` + English `10–12` + `review-w10..12` (`60m`, `55m`, `30m`).
+| Chỉ số | Giá trị |
+|---|---:|
+| Tổng phút tuần 1–12 | 4680 |
+| Tổng phút toàn lịch | 8515 |
+| Tuần hoàn tất Image Classifier | 13 |
+| Tuần đánh giá Computer Vision | 13 |
 
-### Adaptive `EXTRA_PRACTICE` Extension Rule
-Baseline 12 weeks (`4,760 min`) assumes `FULL_STUDY`. When Phase 0 Diagnostic triggers `EXTRA_PRACTICE` across multiple core domains (e.g., Phase 1 + Phase 3 + Track B), the adaptive planner **never breaks `<= 420 min/week`** and **never deletes `review-w*` buffers**; instead, it smoothly extends Core Path completion to **~13–14 weeks** while keeping every single week `<= 420 min`.
+Tuần 1–3 phục hồi Python, tuần 4–5 học nền tảng kỹ thuật và dữ liệu, tuần 6–7 học toán cho AI và bắt đầu Machine Learning cổ điển. Tuần 8–11 tiếp tục Machine Learning, PyTorch và Computer Vision. Tuần 12 có 180 phút cho phần đầu dự án Image Classifier. Tuần 13 có 100 phút để hoàn tất dự án và 40 phút để làm cổng Computer Vision ngay sau đó. Tổng thời lượng dự án là 280 phút. Chặng hướng nghiệp và nghiên cứu tiếp tục đến tuần 22.
 
-### Part B — Long-Horizon Career & Research Extension (`Weeks 13–22`, Also Strictly `<= 420 min/week` & `review-w* >= 25 min`)
-AI Forge V2 **explicitly does NOT fake-compress Phases 7–11 into the first 84 hours**:
-- **Weeks 13–15 (`1,195 min`)**: `assess-eng-mastery` (Week 13 immediately after Week 12 English completion) + Phase 7 (`Embeddings`, `ANN`, `faiss-cpu`, `Milvus Lite/Docker`, `CLIP/OpenCLIP`, `Recall@K/mAP`) + **Portfolio Project 2: Visual Search Engine (`300m`, split 150m+150m)** + Track A DSA `07–10` + `assess-dsa-mastery` + start Phase 8 (`01–02`).
-- **Weeks 16–17 (`760 min`)**: Complete Phase 8 (`Hybrid Retrieval/Rerank`, `Grounded Citations`, `RAG Faithfulness`, `FastAPI`, `Docker`, `Security`) + **Portfolio Project 3: Grounded RAG System (`300m`)** + `assess-p08-mastery` -> **Target A (FPT AI Engineer Intern) Technical Portfolio Complete (~Week 17)**.
-- **Weeks 18–20 (`1,150 min`)**: Phase 9 (`Attention/QKV`, `Self/Multi-Head Attention`, `Transformers`, `ViT`, `CLIP Internals`, `VLMs`, `LoRA 8GB VRAM`, `Efficiency`) + `assess-p09-mastery` + Phase 10 (`Detection + Box IoU + NMS`, `Semantic/Instance/Panoptic Segmentation`, `Mask IoU/Dice`, `SAM`, `NVIDIA TAO Toolkit + WSL2/Docker`) + `assess-p10-mastery` + start Phase 11 (`01–02`) -> **Target B (NVIDIA TAO Research Intern) Technical Alignment (~Week 20)**.
-- **Weeks 21–22 (`730 min`)**: Complete Phase 11 (`Baselines`, `Ablations`, `Statistical Uncertainty`, `Bias/Ethics/Writing`) + `assess-p11-mastery` + **University Research Extension (`proj-research-ext`, `320m`)** -> **Target C (Qualcomm Research Residency / University ML Research) Preparation (~Week 22)**.
+Người học có thể mở trước bài học hoặc xem thông tin của bài đánh giá. Đề đánh giá chính thức mở khi hồ sơ đã có các điều kiện tiên quyết trong [CURRICULUM_GRAPH.json](../../content/curriculum/CURRICULUM_GRAPH.json). Một bài học được tính vào lộ trình khi đánh dấu đã đọc hoặc có bài tập đạt độc lập. Dự án được tính khi có xác nhận hoàn thành và đủ mốc kiểm chứng. Nút **Học tiếp** xét từng điều kiện theo lộ trình. Bài chẩn đoán có thể làm ngay, còn bài định hướng vẫn là một bước bắt buộc trong lịch. Nhánh ôn nhanh tuần đầu thay thế tín chỉ cho tám bài Python cơ bản theo kết quả chẩn đoán.
+
+Khi nhập bản sao lưu, ứng dụng giữ lịch sử, lời giải, ghi chú và mốc dự án rồi xác định lại trạng thái thông thạo dựa trên bằng chứng hiện có trên máy.
 
 ---
 

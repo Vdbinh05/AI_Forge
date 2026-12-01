@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
+import { seedPriorCurriculumProgress } from './curriculumFixture';
 
 const EX05_REF_SOLUTION = `import torch
 
@@ -102,6 +103,7 @@ test.describe('Milestone 6 Cycle 1 Browser Regressions (AUD-01, AUD-02, AUD-04, 
     await expect(page.getByText(/Trạng thái: PRACTICED/i)).toBeVisible();
 
     // 3. AUD-02: MASTERY_GATE fails weak 16-char rubric AND fails if CODE_DEBUG is unpassed even with >=80% score
+    await seedPriorCurriculumProgress(page, 'assess-p05-mastery');
     await page.goto('/assessments/assess-p05-mastery', { waitUntil: 'networkidle' });
     const rubricDetails = page.locator('details', { hasText: /Tiêu chí tự đối chiếu/i });
     await expect(rubricDetails).toBeVisible();

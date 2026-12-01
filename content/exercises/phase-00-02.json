@@ -467,13 +467,13 @@
           "id": "tc-1",
           "nameVi": "Chuyển [r, c] thành tuple để đưa vào set",
           "visibility": "VISIBLE",
-          "testCode": "assert count_unique_coords([[0, 1], [1, 0], [0, 1]]) == 2"
+          "testCode": "result = count_unique_coords([[0, 1], [1, 0], [0, 1]])\nassert isinstance(result, int) and not isinstance(result, bool) and result == 2"
         },
         {
           "id": "tc-2",
-          "nameVi": "Danh sách rỗng trả về 0",
+          "nameVi": "Kiểu int với danh sách rỗng và tọa độ âm có phần tử lặp",
           "visibility": "HIDDEN",
-          "testCode": "assert count_unique_coords([]) == 0"
+          "testCode": "for coords, expected in [([], 0), ([[-3, 2], [2, -3], [-3, 2], [3, 2], [3, 2]], 3), ([[1, 1], [1, 1]], 1)]:\n    result = count_unique_coords(coords)\n    assert isinstance(result, int) and not isinstance(result, bool) and result == expected"
         }
       ],
       "hints": [
@@ -512,7 +512,8 @@
       "explanationVi": "Chuyển `list` sang `tuple` giúp đối tượng trở nên hashable để khử trùng trong $O(N)$.",
       "translationStatus": "VIETNAMESE_AUTHORED",
       "negativeMutants": [
-        "def count_unique_coords(coords):\n    return len(coords)\n"
+        "def count_unique_coords(coords):\n    return len(coords)\n",
+        "def count_unique_coords(coords):\n    return float(len({tuple(p) for p in coords}))\n"
       ]
     },
     {
@@ -925,13 +926,13 @@
           "id": "tc-1",
           "nameVi": "Giữ nguyên tiếng Việt trong chuỗi JSON",
           "visibility": "VISIBLE",
-          "testCode": "out = encode_report({'ten': 'Phục hồi'}); assert 'Phục hồi' in out and json.loads(out)['ten'] == 'Phục hồi'"
+          "testCode": "import json\nout = encode_report({'ten': 'Phục hồi'}); assert 'Phục hồi' in out and json.loads(out)['ten'] == 'Phục hồi'"
         },
         {
           "id": "tc-2",
           "nameVi": "Xử lý số và boolean hợp lệ",
           "visibility": "HIDDEN",
-          "testCode": "assert json.loads(encode_report({'ok': True, 'n': 3})) == {'ok': True, 'n': 3}"
+          "testCode": "import json\ndecoded = json.loads(encode_report({'ok': True, 'n': 3}))\nassert decoded['ok'] is True and type(decoded['n']) is int and decoded['n'] == 3"
         }
       ],
       "hints": [
@@ -1595,13 +1596,13 @@
           "id": "tc-1",
           "nameVi": "Tính đúng precision thông thường",
           "visibility": "VISIBLE",
-          "testCode": "assert abs(compute_precision(3, 1) - 0.75) < 1e-9"
+          "testCode": "result = compute_precision(3, 1)\nassert isinstance(result, float) and abs(result - 0.75) < 1e-9"
         },
         {
           "id": "tc-2",
-          "nameVi": "Mẫu bằng 0 không gây ZeroDivisionError",
+          "nameVi": "Xử lý mẫu bằng 0, toàn sai, toàn đúng và các tỉ lệ phân số khác",
           "visibility": "HIDDEN",
-          "testCode": "assert compute_precision(0, 0) == 0.0"
+          "testCode": "import math\nfor tp, fp, expected in [(0, 0, 0.0), (0, 7, 0.0), (9, 0, 1.0), (2, 6, 0.25), (5, 10, 1.0 / 3.0)]:\n    result = compute_precision(tp, fp)\n    assert isinstance(result, float) and math.isclose(result, expected, rel_tol=1e-9, abs_tol=1e-12)"
         }
       ],
       "hints": [
@@ -1639,7 +1640,8 @@
       "referenceSolution": "def compute_precision(tp: int, fp: int) -> float:\n    denom = tp + fp\n    if denom == 0:\n        return 0.0\n    return tp / denom\n",
       "explanationVi": "Tách `denom` và xử lý biên `0` giúp hàm an toàn khi mô hình không dự đoán mẫu dương nào.",
       "negativeMutants": [
-        "def precision_score(tp: int, fp: int) -> float:\n    return tp / (tp + fp)\n"
+        "def compute_precision(tp: int, fp: int) -> float:\n    return tp / (tp + fp)\n",
+        "def compute_precision(tp, fp):\n    return 0.75 if tp or fp else 0.0\n"
       ],
       "translationStatus": "VIETNAMESE_AUTHORED"
     },

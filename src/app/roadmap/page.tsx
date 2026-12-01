@@ -2,15 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { liveQuery } from 'dexie';
 import { Clock } from 'lucide-react';
-import { db, ensureInitializedStorage } from '@/lib/storage/db';
-import type { LessonProgress, UserProfile } from '@/types/domain';
-import { PHASES } from '@/lib/content/curriculum';
+import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
+import { PHASES, WEEKLY_PLAN } from '@/lib/content/curriculum';
+import { getCurriculumActivityHref, getMissingPrerequisites } from '@/lib/curriculum/prerequisites';
 import { buildAdaptiveSchedule } from '@/lib/scheduling/planner';
 
 const KIND_LABEL_VI: Record<string, string> = {
   lesson: 'Bài học',
   assessment: 'Kiểm tra',
+  project: 'Dự án',
   'mini-project': 'Mini-Project',
   'portfolio-project': 'Portfolio',
   'research-extension': 'Nghiên cứu',
@@ -19,43 +21,21 @@ const KIND_LABEL_VI: Record<string, string> = {
 };
 
 export default function RoadmapPage() {
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [progress, setProgress] = useState<LessonProgress[]>([]);
-  const [extraDone, setExtraDone] = useState<string[]>([]);
+  const [progress, setProgress] = useState<Awaited<ReturnType<typeof readCurriculumProgress>>>();
 
   useEffect(() => {
-    let active = true;
-    void Promise.all([
-      ensureInitializedStorage(),
-      db.lessonProgress.toArray(),
-      db.assessmentResults.toArray(),
-      db.completedProjects.toArray(),
-    ]).then(([{ profile: p }, lp, assessRes, projRes]) => {
-      if (!active) return;
-      setProfile(p);
-      setProgress(lp);
-      setExtraDone([
-        ...(p.diagnosticResult ? ['assess-diag-00'] : []),
-        ...assessRes.filter((r) => r.passed).map((r) => r.assessmentId),
-        ...projRes.map((pr) => pr.id),
-      ]);
-    });
-    return () => {
-      active = false;
-    };
+    const subscription = liveQuery(readCurriculumProgress).subscribe(setProgress);
+    return () => subscription.unsubscribe();
   }, []);
 
-  const completedSet = new Set([
-    ...progress
-      .filter((p) => p.masteryState === 'MASTERED' || p.masteryState === 'PRACTICED')
-      .map((p) => p.lessonId),
-    ...extraDone,
-  ]);
+  const completedSet = progress?.completedRefIds ?? new Set<string>();
+  const profile = progress?.profile;
 
   const adaptive = buildAdaptiveSchedule({
     diagnostic: profile?.diagnosticResult ?? null,
     weeklyBudgetMinutes: profile?.weeklyBudgetMinutes ?? 420,
     completedRefIds: completedSet,
+    quickReviewCredit: progress?.quickReviewCredit,
   });
 
   return (
@@ -65,12 +45,10 @@ export default function RoadmapPage() {
           Lộ trình học thích ứng ({adaptive.coreWeeksCount} tuần cốt lõi + Phần mở rộng)
         </h1>
         <p className="text-sm mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
-          12 tuần đầu cốt lõi (4.720 phút &lt;= 5.040 phút trần) bao phủ Phase 0–6, Mini-Project
-          1–5, Portfolio Project 1 (Image Classifier — chia mượt giữa Tuần 12 và Tuần 13), Track A DSA 01–06, Track B Tiếng
-          Anh 01–12 và bộ đệm ôn tập hằng tuần (&gt;= 30 phút/tuần). Nếu chẩn đoán Phase 0 kích hoạt{' '}
-          <strong>Luyện tập tăng cường</strong> ở nhiều lĩnh vực, lộ trình tự giãn mượt sang ~13–14
-          tuần mà vẫn giữ trần tối đa &lt;= 420 phút/tuần. Các tuần 13–22 dành cho Phần mở rộng
-          Hướng nghiệp &amp; Nghiên cứu (Phase 7–11).
+          Lịch chuẩn dành {WEEKLY_PLAN.core12WeekPlannedMinutes.toLocaleString('vi-VN')} phút trong
+          12 tuần đầu. Tuần 13 hoàn tất Image Classifier rồi mở cổng Computer Vision. Phần mở rộng
+          hướng nghiệp và nghiên cứu tiếp tục đến tuần {WEEKLY_PLAN.totalWeeks}. Lịch cá nhân có thể
+          dài hơn tùy kết quả chẩn đoán và quỹ thời gian mỗi tuần.
         </p>
       </div>
 
@@ -103,7 +81,10 @@ export default function RoadmapPage() {
               <div>
                 <h2 className="text-base font-semibold m-0">{week.titleVi}</h2>
                 <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  Phân đoạn: {week.segment === 'core-12w' ? 'Lộ trình Cốt lõi' : 'Mở rộng Hướng nghiệp'} ·{' '}
+                  Phân đoạn: {week.segment === 'core-12w' ? 'Lộ trình Cốt lõi'
+                    : week.activities.some((activity) => activity.refId.split('__part')[0] === 'assess-p06-mastery')
+                      ? 'Hoàn tất Computer Vision và chuyển sang hướng nghiệp'
+                      : 'Mở rộng Hướng nghiệp'} ·{' '}
                   {week.focusPhase}
                 </div>
               </div>
@@ -134,15 +115,10 @@ export default function RoadmapPage() {
             <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
               {week.activities.map((act) => {
                 const baseRefId = act.refId.split('__part')[0] ?? act.refId;
-                const href =
-                  act.kind === 'lesson'
-                    ? `/learn/${baseRefId}`
-                    : act.kind === 'assessment'
-                      ? `/assessments/${baseRefId}`
-                      : act.kind.includes('project')
-                        ? `/projects/${baseRefId}`
-                        : '/practice';
+                const href = getCurriculumActivityHref(baseRefId);
                 const done = completedSet.has(baseRefId);
+                const preview = progress && !done && baseRefId !== 'assess-diag-00' &&
+                  getMissingPrerequisites(baseRefId, completedSet).length > 0;
                 return (
                   <div
                     key={`${week.week}-${act.refId}`}
@@ -153,9 +129,9 @@ export default function RoadmapPage() {
                         className="text-xs font-mono shrink-0"
                         style={{ color: done ? 'var(--success)' : 'var(--text-muted)' }}
                       >
-                        {done ? '[XONG]' : `[${KIND_LABEL_VI[act.kind] ?? act.kind}]`}
+                        {done ? '[XONG]' : preview ? '[Xem trước]' : `[${KIND_LABEL_VI[act.kind] ?? act.kind}]`}
                       </span>
-                      {act.kind === 'review' || act.kind === 'practice-drill' ? (
+                      {act.kind === 'review' ? (
                         <span>{act.titleVi}</span>
                       ) : (
                         <Link href={href} className="font-medium no-underline hover:underline truncate">
