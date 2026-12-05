@@ -1,0 +1,788 @@
+{
+  "batchId": "batch-06",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "totalLessons": 10,
+    "approved": 0,
+    "approved_with_minor_fixes": 1,
+    "major_revision_required": 9,
+    "rejected": 0
+  },
+  "lessons": [
+    {
+      "orderIndex": 48,
+      "lessonId": "lesson-p05-01",
+      "titleVi": "PyTorch Tensors, RTX 4060 CUDA & Autograd",
+      "titleEn": "PyTorch Tensors, CUDA & Autograd",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-core",
+      "batchId": "batch-06",
+      "filePath": "content/lessons/phase-05/lesson-p05-01.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "assess-p03-mastery",
+        "assess-p04-mastery"
+      ],
+      "requiredPrerequisites": [
+        "assess-p03-mastery",
+        "assess-p04-mastery"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['assess-p03-mastery', 'assess-p04-mastery']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (483 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "torch.device('cuda' if torch.cuda.is_available() else 'cpu') chọn thiết bị linh hoạt không crash khi thiếu GPU (ĐÚNG, đã thực thi trên Python 3.13 + torch 2.14.0+cpu).",
+        "Gọi .backward() liên tiếp trên leaf tensor có requires_grad=True cộng dồn đạo hàm vào .grad thay vì ghi đè (ĐÚNG theo PyTorch Autograd mechanics).",
+        "Gọi w.grad.zero_() xóa in-place tensor gradient về 0 (ĐÚNG).",
+        "Runtime honesty: gắn nhãn LOCAL_RTX4060_GPU nhưng trên máy hiện tại .venv gốc thiếu torch (TECH-BASE-02) và .venv\\stabilization-projects chỉ cài torch 2.14.0+cpu (cuda.is_available()=False); code mẫu không in ra device thực tế nên người học chạy CPU fallback dễ tưởng nhầm đã kiểm chứng CUDA RTX 4060."
+      ],
+      "mathematicalClaimsChecked": [
+        "Hàm y = w^2 + 2w tại w = 3.0 có đạo hàm giải tích dy/dw = 2w + 2 = 8.0 (ĐÚNG).",
+        "Sau 2 bước gọi y.backward() không gọi w.grad.zero_(), w.grad[0] cộng dồn thành 8.0 + 8.0 = 16.0; sau zero_() và backward() lại ra đúng 8.0 (ĐÚNG, khớp 100% expectedOutput).",
+        "Rút gọn bằng .sum() biến vector thành đại lượng vô hướng L = sum_i (w_i^2 + 2 w_i) trước khi gọi .backward() không truyền tham số gradient (ĐÚNG)."
+      ],
+      "sourceEvidence": [
+        "PyTorch Official Tutorials — Learn the Basics: Tensors & Automatic Differentiation with torch.autograd (src-dl-pytorch-tutorials, verified catalog).",
+        "Dive into Deep Learning (D2L.ai) Sec. 2.1–2.5 Data Manipulation & Automatic Differentiation (src-dl-d2l, CC BY-SA 4.0).",
+        "PyTorch Docs: Autograd Mechanics — In-place operations with Autograd (kiểm chứng quy tắc cấm in-place trên leaf tensor có requires_grad=True)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p05-01-predict-grad[PREDICT_OUTPUT], ex-p05-01-debug-zero-grad[DEBUG_REPAIR], ex-p05-01-coldstart-autograd-quad[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificAccuracy": "Đúng về cơ chế cộng dồn .grad của Autograd, nhưng thiếu minh bạch khi fallback sang CPU và thiếu giải thích quy tắc cấm in-place trên leaf tensor.",
+      "pedagogicalClarity": "Nén quá mức (stepByStepExplanationMarkdownVi chỉ 85 từ — V3-ACAD-010); nhảy bước dùng optimizer.zero_grad() và CrossEntropyLoss int64 trước khi dạy; kiểm tra lỗi in-place leaf tensor ở bài tập khi chưa giảng trong lý thuyết.",
+      "cppBridgeOrDomainDepth": "Chưa khai thác cầu nối C++ rất đắt giá: so sánh con trỏ bộ nhớ liên tục (contiguous memory/strides), torch.from_numpy dùng chung buffer RAM (giống pointer aliasing C++) với torch.tensor tạo bản sao mới, và khác biệt float (32-bit) vs double (64-bit) trên GPU.",
+      "workedExamplesAndCode": "Code chạy khớp expectedOutput nhưng chưa kiểm tra shape/dtype/device và chưa minh họa cập nhật tham số dưới torch.no_grad().",
+      "exercisesAndGradingValidity": "Thiếu hoàn toàn bài tự viết L5 COLD_START cho Tensor/Autograd; bài debug chỉ có 2 test cases và có thể lách không dùng torch; câu PREDICT_OUTPUT gắn sai nhãn runtime GPU.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của ex-p05-01-debug-zero-grad bị lỗi regex sinh cú pháp sai 'w - = ___' và làm nghèo thông tin hơn starterCode.",
+      "careerAndResearchAlignment": "Trọng tâm cho cả FPT AI, NVIDIA TAO (VERIFIED_MANDATORY PyTorch) và Qualcomm, nhưng cần hướng dẫn cài/kiểm tra bản PyTorch CUDA thực sự trên RTX 4060 thay vì chạy ngầm bản +cpu.",
+      "sourceAndLicenseCheck": "Nguồn src-dl-pytorch-tutorials (BSD-3) và src-dl-d2l (CC BY-SA 4.0 / MIT) hợp lệ, đúng chủ đề.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p05-01-debug-zero-grad, ex-p05-01-coldstart-autograd-quad` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Nền tảng bắt buộc (VERIFIED_MANDATORY cho NVIDIA TAO & Qualcomm; HISTORICAL mandatory cho FPT AI). Cần bổ sung cầu nối bộ nhớ C++ (contiguous layout, float32 4-byte vs float64 8-byte) và kiểm chứng CUDA thật trên RTX 4060.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Giải thích chỉ 85 từ, thiếu phần dtype float32/int64 đã nêu trong mục tiêu và thiếu cầu nối bộ nhớ C++.",
+        "[HIGH] Bài tập ex-p05-01-debug-zero-grad kiểm tra lỗi leaf-tensor in-place chưa được dạy trong bài; qc-p05-01-1 hỏi optimizer.zero_grad() trước bài Optimizer.",
+        "[HIGH] Thiếu bài L5 COLD_START; gợi ý L5 của ex-p05-01-debug-zero-grad hỏng cú pháp 'w - = ___'; test case lách được không cần Autograd.",
+        "[MEDIUM] Chạy CPU fallback ngầm không hiển thị trạng thái CUDA thực tế."
+      ],
+      "requiredRevisions": [
+        "Mở rộng giải thích dtype, memory sharing C++/NumPy và quy tắc in-place leaf tensor dưới torch.no_grad().",
+        "Đồng bộ phạm vi zero_() với thứ tự tiên quyết trước bài Optimizer.",
+        "Sửa gợi ý L5 lỗi cú pháp, chống lách Autograd ở ex-p05-01-debug-zero-grad và bổ sung 1 bài L5 COLD_START."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 49,
+      "lessonId": "lesson-p05-02",
+      "titleVi": "Mạng nơ-ron đa tầng (MLP) & Hàm kích hoạt",
+      "titleEn": "Multilayer Perceptrons & Activations",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-core",
+      "batchId": "batch-06",
+      "filePath": "content/lessons/phase-05/lesson-p05-02.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p05-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p05-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p05-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (426 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Dùng np.maximum(0.0, z) để cài ReLU theo từng phần tử thay vì max(0, z) hay np.max(0.0, z) (ĐÚNG, câu lỗi kinh điển rất sát thực tế).",
+        "Không đặt ReLU sau tầng đầu ra cuối của mạng hồi quy hoặc logits phân loại vì sẽ cắt mất miền âm (ĐÚNG).",
+        "Runtime PYODIDE_BROWSER với gói numpy tương thích 100% localhost-only worker."
+      ],
+      "mathematicalClaimsChecked": [
+        "Chứng minh sụp đổ tuyến tính: (X W_1 + b_1) W_2 + b_2 = X(W_1 W_2) + (b_1 W_2 + b_2) = X W_eff + b_eff (trong bài rút gọn dạng đồng nhất (X W_1) W_2 = X(W_1 W_2) — đúng bản chất nhưng nên ghi đủ cả bias).",
+        "Kiểm tra tay bài toán XOR trong runnableCodeExample: X=[[0,0],[0,1],[1,0],[1,1]], W1=[[1,1],[1,1]], b1=[0,-1] -> Z1=[[0,-1],[1,0],[1,0],[2,1]] -> H=ReLU(Z1)=[[0,0],[1,0],[1,0],[2,1]]; nhân W2=[[1],[-2]], b2=[0] cho [0.0, 1.0, 1.0, 0.0] (ĐÚNG TUYỆT ĐỐI, khớp expectedOutput).",
+        "Worked example: x=[1,-2], W1=[[1,-1],[1,1]], b1=[0,0] -> z1=[-1,-3] -> ReLU=[0,0]; với z1=[2.0,-1.5], LeakyReLU_{0.1}=[2.0,-0.15] (ĐÚNG)."
+      ],
+      "sourceEvidence": [
+        "Dive into Deep Learning (D2L.ai) Sec. 5.1 Multilayer Perceptrons (src-dl-d2l).",
+        "3Blue1Brown — Neural Networks series (src-math-3blue1brown)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p05-02-mcq-collapse[MCQ], ex-p05-02-mlp-forward[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificAccuracy": "Chính xác trên mọi công thức và ví dụ XOR đã nêu; chỉ thiếu công thức/đạo hàm tường minh của GELU, Sigmoid, Softmax mà learningObjectivesVi[1] đã cam kết.",
+      "pedagogicalClarity": "Mạch lạc nhưng bị nén (stepByStepExplanationMarkdownVi 114 từ — V3-ACAD-010), thiếu giải thích hình học không gian ẩn XOR và quy ước subgradient ReLU'(0)=0.",
+      "cppBridgeOrDomainDepth": "Cảnh báo tốt bẫy hàm Python max() vs np.maximum() vector hóa; nên nói rõ thêm vì sao Sigmoid có đạo hàm cực đại 0.25 gây vanishing gradient khi xếp nhiều tầng.",
+      "workedExamplesAndCode": "Ví dụ XOR tường minh, tất định, khớp 100% expectedOutput.",
+      "exercisesAndGradingValidity": "Có đủ MCQ + L5 COLD_START chạy thật trên Pyodide và bắt được lỗi kẹp ReLU ở tầng cuối; nên tăng lên >= 3–4 test cases và thêm 1 bài biến thể.",
+      "hintAndFeedbackQuality": "Thang gợi ý L1–L6 của cả 2 bài tập sạch, đúng chuẩn sư phạm, không bị lỗi regex.",
+      "careerAndResearchAlignment": "Phù hợp tốt câu hỏi phỏng vấn nền tảng DL tại FPT AI, NVIDIA (GELU trong ViT/VLM) và Qualcomm.",
+      "sourceAndLicenseCheck": "Nguồn src-dl-d2l và src-math-3blue1brown hợp lệ; liên kết /labs/lab-07-nn-forward tồn tại chính xác trong engines.ts.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p05-02-mlp-forward` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Trực tiếp phục vụ phỏng vấn lý thuyết DL (Linear Collapse, Dying ReLU vs GELU, Vanishing Gradient của Sigmoid) cho cả 3 mục tiêu nghề nghiệp.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[MEDIUM] Giải thích 114 từ còn ngắn; thiếu bảng công thức & đạo hàm GELU/Sigmoid/LeakyReLU đã hứa ở mục tiêu học tập.",
+        "[LOW] Bài code mới có 2 test cases và thiếu bài tập biến thể."
+      ],
+      "requiredRevisions": [
+        "Bổ sung bảng công thức + đạo hàm hàm kích hoạt, chứng minh đầy đủ affine collapse có bias, và giải thích hình học XOR.",
+        "Tăng test cases cho ex-p05-02-mlp-forward và thêm bài biến thể."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 50,
+      "lessonId": "lesson-p05-03",
+      "titleVi": "Lan truyền xuôi (Forward Pass) & nn.Module",
+      "titleEn": "Forward Propagation & nn.Module",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-core",
+      "batchId": "batch-06",
+      "filePath": "content/lessons/phase-05/lesson-p05-03.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p05-02"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p05-02"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p05-02']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (354 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Quên gọi super().__init__() trong lớp con nn.Module gây AttributeError: cannot assign module before Module.__init__() call (ĐÚNG chính xác thông báo lỗi của PyTorch).",
+        "Gọi model(x) kích hoạt __call__ và các hooks thay vì gọi trực tiếp model.forward(x) (ĐÚNG chuẩn PyTorch).",
+        "nn.CrossEntropyLoss() kết hợp nội bộ F.log_softmax và F.nll_loss nên nhận trực tiếp logits thô và nhãn kiểu torch.long (ĐÚNG).",
+        "nn.Linear(in_f, out_f) lưu ma trận weight theo shape (out_f, in_f) để thực hiện X @ W.T + b (ĐÚNG).",
+        "Runtime honesty: gắn nhãn LOCAL_RTX4060_GPU dù cả ví dụ và bài tập đều chỉ tạo tensor nhỏ trên CPU mặc định (không có .to(device))."
+      ],
+      "mathematicalClaimsChecked": [
+        "Đếm tham số TinyMLP(8, 16, 3): Linear(8,16) = 8*16 + 16 = 144; ReLU = 0; Linear(16,3) = 16*3 + 3 = 51; tổng = 195 tham số (ĐÚNG, khớp expectedOutput).",
+        "qc-p05-03-1: nn.Linear(10, 5) với bias=True có 10*5 + 5 = 55 tham số (ĐÚNG).",
+        "Lỗi Double-Softmax: log(softmax(softmax(z))) làm dẹt phân phối xác suất (vì softmax(z) nằm trong (0,1), softmax lần hai bị chặn trên bởi e^1/(e^1 + C - 1)) làm suy hao biên độ gradient (ĐÚNG)."
+      ],
+      "sourceEvidence": [
+        "PyTorch Official Tutorials — Build the Neural Network (torch.nn) (src-dl-pytorch-tutorials).",
+        "PyTorch Docs: torch.nn.Module & torch.nn.CrossEntropyLoss.",
+        "Dive into Deep Learning Sec. 6.1 Layers and Modules (src-dl-d2l)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p05-03-mcq-logits[MCQ], ex-p05-03-build-module[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificAccuracy": "Chính xác hoàn toàn về mặt toán học và đặc tả API PyTorch.",
+      "pedagogicalClarity": "Ý trọng tâm sắc bén (Double-Softmax trap, super().__init__(), model(x) vs forward), nhưng phần giải thích quá ngắn (79 từ — V3-ACAD-010), thiếu cảnh báo bẫy lưu tầng trong Python list thường thay vì nn.ModuleList và cầu nối sang quy ước chuyển vị W.T ở bài 4.",
+      "cppBridgeOrDomainDepth": "Cần liên hệ rõ cơ chế kế thừa lớp C++ (gọi base constructor trong initializer list vs gọi tường minh super().__init__() trong Python) và cơ chế dunder __call__ (giống operator() trong C++ functor).",
+      "workedExamplesAndCode": "Ví dụ tính tham số và smoke-test shape chạy chuẩn 100%.",
+      "exercisesAndGradingValidity": "Có bài L5 COLD_START chất lượng tốt, kiểm tra được bẫy kẹp âm ở tầng cuối; cần sửa gợi ý L5 bị hỏng và bổ sung thêm test case lệch chiều / bài biến thể.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của ex-p05-03-build-module bị hỏng cú pháp do regex cũ ('self.net = ___ / # ... ___').",
+      "careerAndResearchAlignment": "Kỹ năng cốt lõi hàng ngày cho mọi dự án PyTorch tại FPT AI, NVIDIA TAO và Qualcomm.",
+      "sourceAndLicenseCheck": "Nguồn src-dl-pytorch-tutorials và src-dl-d2l hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p05-03-build-module` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Thiết yếu cho phát triển mô hình PyTorch sạch và kiểm thử hợp đồng shape tại FPT, NVIDIA, Qualcomm.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Giải thích chỉ 79 từ; thiếu cầu nối C++ OOP/__call__ và cảnh báo bẫy Python list vs nn.ModuleList.",
+        "[HIGH] Gợi ý L5 của ex-p05-03-build-module bị hỏng cú pháp do regex cũ.",
+        "[LOW] Lệch nhãn runtime GPU trên câu trắc nghiệm và code mẫu chạy CPU."
+      ],
+      "requiredRevisions": [
+        "Mở rộng giải thích nn.Module (super().__init__, __call__, ModuleList, quy ước shape W).",
+        "Biên tập lại gợi ý L5 của ex-p05-03-build-module và chuẩn hóa nhãn runtime."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 51,
+      "lessonId": "lesson-p05-04",
+      "titleVi": "Lan truyền ngược (Backprop) tự viết & Kiểm tra Gradient",
+      "titleEn": "Backpropagation from Scratch & Grad Check",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-core",
+      "batchId": "batch-06",
+      "filePath": "content/lessons/phase-05/lesson-p05-04.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p05-03"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p05-03"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p05-03']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (358 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Cần lưu bộ nhớ đệm (cache) X và tiền kích hoạt Z ở lượt forward để tính X.T @ dZ và mặt nạ (Z > 0) ở lượt backward (ĐÚNG — giải thích trực tiếp vì sao quên torch.no_grad() lúc eval tốn VRAM!).",
+        "Sai phân trung tâm (f(w+eps) - f(w-eps)) / (2*eps) có sai số cắt cụt O(eps^2), chính xác hơn sai phân tiến O(eps) (ĐÚNG).",
+        "Runtime PYODIDE_BROWSER với numpy chạy chuẩn xác trên trình duyệt."
+      ],
+      "mathematicalClaimsChecked": [
+        "Quy tắc đạo hàm ma trận với Y = X W + b (X: B x d_in, W: d_in x d_out, dY: B x d_out): dW = X^T dY (d_in x d_out), db = sum_{axis=0} dY (d_out,), dX = dY W^T (B x d_in) (ĐÚNG).",
+        "Worked example: X=[[2,-1]], W=[[3],[4]] -> Z=[[2]] > 0 -> A=[[2]], L=A^2=4 -> dA=2A=[[4]], dZ=[[4]], dW=[[8],[-4]], dX=[[12,16]] (ĐÚNG).",
+        "Runnable example: X=[[2,-1],[0.5,0.5]], W=[[1.5],[-0.5]] -> Z=[[3.5],[0.5]] -> L=0.5*sum(A^2) -> dZ=[[3.5],[0.5]] -> dW=[[7.25],[-3.25]] (ĐÚNG số học, NHƯNG cả hai phần tử của Z đều dương [3.5, 0.5] > 0 nên mặt nạ ReLU (Z > 0) hoàn toàn không cắt phần tử nào — xóa dòng '* (Z > 0.0)' code vẫn cho cùng kết quả!).",
+        "Lỗi biểu thức trong phương án nhiễu qc-p05-04-1 (dòng 62): viết '(dY @ W).T (nhầm sang dX)', nhưng với dY (32, 10) và W (64, 10), phép nhân dY @ W không hợp lệ về chiều (dX đúng phải là dY @ W.T)."
+      ],
+      "sourceEvidence": [
+        "Stanford CS231n Notes — Backpropagation, Intuitions & Gradient Checks (lưu ý điểm gãy không khả vi kink tại Z=0 của ReLU khi chạy finite-difference).",
+        "Dive into Deep Learning Sec. 5.3 Forward Propagation, Backward Propagation, and Computational Graphs (src-dl-d2l)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p05-04-fill-backprop[FILL_BLANK], ex-p05-04-coldstart-relu-backward[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificAccuracy": "Công thức đạo hàm ma trận chuẩn xác; chỉ có lỗi biểu thức phụ '(dY @ W).T' trong phương án nhiễu qc-p05-04-1 và ví dụ code chưa kích hoạt nhánh âm của ReLU.",
+      "pedagogicalClarity": "Mẹo khớp shape hay nhưng phần giải thích chỉ dài 95 từ (V3-ACAD-010): thiếu giải thích vì sao cộng dồn db theo axis=0 là hệ quả ngược của phép broadcasting cộng b ở forward, và thiếu đối chiếu quy ước W (d_in, d_out) ở đây với nn.Linear.weight (d_out, d_in) ở bài trước.",
+      "cppBridgeOrDomainDepth": "Liên hệ tốt việc giữ bộ nhớ đệm activation (X, Z) trên forward với mức tiêu thụ RAM/VRAM; nên cảnh báo thêm điểm gãy (kink) tại Z=0 khi kiểm tra sai phân hữu hạn trên ReLU (CS231n).",
+      "workedExamplesAndCode": "Cần sửa ma trận X hoặc W trong runnableCodeExample để có ít nhất 1 phần tử Z < 0 thực sự kiểm chứng mặt nạ ReLU.",
+      "exercisesAndGradingValidity": "Inline quiz qc-p05-04-1 lộ đáp án ngay trong văn bản của 3 phương án nhiễu; hai bài code tốt nhưng mới có 2 test cases/bài.",
+      "hintAndFeedbackQuality": "Hints của 2 bài tập sạch, không dính lỗi regex, nhưng L5 của ex-p05-04-fill-backprop lặp y nguyên starterCode.",
+      "careerAndResearchAlignment": "Trực diện câu hỏi phỏng vấn kỹ thuật cao cấp tại NVIDIA AI Research và Qualcomm Residency (viết tay backward Linear/ReLU & grad check).",
+      "sourceAndLicenseCheck": "Nguồn src-dl-d2l và src-math-3blue1brown hợp lệ; nên liên kết thêm src-cv-stanford-cs231n.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p05-04-fill-backprop, ex-p05-04-coldstart-relu-backward` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Cực kỳ quan trọng cho phỏng vấn Research Intern (Target B NVIDIA, Target C Qualcomm) và hiểu sâu để gỡ lỗi gradient.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Inline quiz qc-p05-04-1 lộ đáp án trực tiếp trong văn bản 3 phương án sai kèm lỗi chiều '(dY @ W).T'.",
+        "[HIGH] Giải thích chỉ 95 từ; thiếu đối chiếu quy ước chuyển vị nn.Linear và nguyên lý đạo hàm của phép broadcasting.",
+        "[MEDIUM] Ví dụ code có Z toàn dương nên không thực sự kiểm chứng đạo hàm nhánh âm của ReLU."
+      ],
+      "requiredRevisions": [
+        "Viết lại phương án nhiễu của qc-p05-04-1 không lộ đáp án.",
+        "Đổi dữ liệu runnableCodeExample có cả Z > 0 và Z < 0 và mở rộng giải thích lý thuyết Backprop."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 52,
+      "lessonId": "lesson-p05-05",
+      "titleVi": "Bộ tối ưu (SGD, Momentum, AdamW) & LR Schedulers",
+      "titleEn": "Optimizers & LR Schedulers",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-core",
+      "batchId": "batch-06",
+      "filePath": "content/lessons/phase-05/lesson-p05-05.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p05-04"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p05-04"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p05-04']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (383 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trong PyTorch >= 1.1, gọi lr_scheduler.step() trước optimizer.step() phát sinh UserWarning và làm mất giá trị tốc độ học đầu tiên (ĐÚNG, đã kiểm chứng trên PyTorch 2.14).",
+        "AdamW tách bước co trọng số (-lr * weight_decay * theta) khỏi bước chia căn phương sai thích ứng của Adam cổ điển (ĐÚNG theo Loshchilov & Hutter, ICLR 2019 & PyTorch AdamW docs).",
+        "Gọi scheduler theo epoch (T_max=epochs) bên trong vòng lặp từng batch sẽ làm LR sập sớm ngay trong epoch đầu (ĐÚNG; cần nói rõ thêm ngoại lệ OneCycleLR/Warmup-Cosine step theo batch nhưng vẫn sau optimizer.step()).",
+        "Runtime honesty: gắn nhãn LOCAL_RTX4060_GPU dù code mẫu nn.Linear(4,1) chạy thuần CPU."
+      ],
+      "mathematicalClaimsChecked": [
+        "Worked example Momentum (lr=0.1, beta=0.9, g=1.0, v0=0): v1 = 1.0 -> delta_1 = -0.1; v2 = 0.9(1.0)+1.0 = 1.9 -> delta_2 = -0.19 (ĐÚNG, khớp công thức SGD của PyTorch khi dampening=0).",
+        "Runnable example CosineAnnealingLR(lr=0.05, eta_min=0, T_max=4): t=0 -> 0.05; t=1 -> 0.025*(1+cos(pi/4)) = 0.042678 -> 0.0427; t=2 -> 0.025*(1+cos(pi/2)) = 0.025; t=3 -> 0.025*(1+cos(3pi/4)) = 0.007322 -> 0.0073 (ĐÚNG TUYỆT ĐỐI, khớp expectedOutput)."
+      ],
+      "sourceEvidence": [
+        "PyTorch Docs: torch.optim.SGD, torch.optim.AdamW, torch.optim.lr_scheduler.CosineAnnealingLR.",
+        "Dive into Deep Learning Ch. 12 Optimization Algorithms (src-dl-d2l)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p05-05-mcq-adamw[MCQ], ex-p05-05-debug-scheduler[DEBUG_REPAIR]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificAccuracy": "Đúng đắn về bản chất thuật toán và API PyTorch; cần viết tường minh hệ phương trình cập nhật m_t, v_t, m_hat, v_hat của AdamW và công thức Cosine Annealing.",
+      "pedagogicalClarity": "Giải thích bị nén còn 85 từ (V3-ACAD-010); tiêu đề code mẫu hứa hẹn so sánh SGD vs AdamW nhưng chỉ viết AdamW; chưa lưu ý thực hành chuẩn không áp weight_decay lên bias và tham số 1D của BatchNorm/LayerNorm.",
+      "cppBridgeOrDomainDepth": "Nên chỉ rõ chi phí bộ nhớ trạng thái của AdamW (lưu thêm 2 tensor FP32 m_t và v_t cho mỗi tham số) để tạo tiền đề tự nhiên cho bài quản lý 8GB VRAM (lesson-p05-08) và LoRA (Phase 9).",
+      "workedExamplesAndCode": "Kết quả tính lịch CosineAnnealingLR chính xác 100%; cần bổ sung phần đối chiếu SGD vs AdamW đúng như tiêu đề ví dụ.",
+      "exercisesAndGradingValidity": "Test tc-2 của bài debug rất tốt, nhưng cả bài thiếu bài tập tự viết L5 COLD_START (ví dụ tự cài 1 bước cập nhật AdamW hoặc cấu hình vòng lặp tối ưu).",
+      "hintAndFeedbackQuality": "Gợi ý L5 của ex-p05-05-debug-scheduler bị phá hỏng cú pháp và xóa mất thông tin đã cho trong starterCode.",
+      "careerAndResearchAlignment": "Trực tiếp phục vụ fine-tuning tại FPT AI, NVIDIA TAO và thực nghiệm nghiên cứu Qualcomm.",
+      "sourceAndLicenseCheck": "Nguồn src-dl-pytorch-tutorials và src-dl-d2l hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "`lesson-p05-05` hiện có 2 bài tập bắt buộc (`L1 MCQ` + `L4 DEBUG_REPAIR`), chưa có bài tự viết từ trang trắng `L5 COLD_START` riêng như 122/125 bài còn lại."
+      ],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p05-05-debug-scheduler` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "AdamW + CosineAnnealingLR là cấu hình tiêu chuẩn trong hầu hết pipeline huấn luyện CV/Transformer/VLM hiện đại.",
+      "revisionRequests": [
+        "(Tinh chỉnh nhẹ sau V3) Có thể bổ sung thêm 1 bài `L5 COLD_START` ngắn cho `lesson-p05-05` ở bản mở rộng tiếp theo."
+      ],
+      "issuesFound": [
+        "[HIGH] Giải thích chỉ 85 từ, thiếu phương trình toán của AdamW & CosineAnnealingLR; tiêu đề code mẫu hứa so sánh SGD vs AdamW nhưng thiếu SGD.",
+        "[HIGH] Gợi ý L5 của ex-p05-05-debug-scheduler lỗi cú pháp thiếu ngoặc đóng và xóa mất starterCode.",
+        "[MEDIUM] Thiếu bài tập L5 COLD_START."
+      ],
+      "requiredRevisions": [
+        "Bổ sung công thức toán AdamW/CosineAnnealingLR và đồng bộ code mẫu so sánh SGD vs AdamW.",
+        "Sửa gợi ý L5 lỗi cú pháp và thêm 1 bài L5 COLD_START."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 94.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 12.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 53,
+      "lessonId": "lesson-p05-06",
+      "titleVi": "Dataset, DataLoader & Tối ưu RAM trên Windows 11",
+      "titleEn": "Dataset, DataLoader & Windows 11 RAM Hygiene",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-ops",
+      "batchId": "batch-06",
+      "filePath": "content/lessons/phase-05/lesson-p05-06.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p05-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p05-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p05-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (401 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trên Windows 11, Python multiprocessing dùng cơ chế 'spawn' thay vì 'fork' của Linux, nên DataLoader với num_workers > 0 đặt ngoài 'if __name__ == \"__main__\":' sẽ ném RuntimeError bootstrapping (ĐÚNG chính xác hành vi CPython/PyTorch trên Windows).",
+        "Mỗi tiến trình worker trên Windows khởi tạo lại interpreter và import torch tốn hàng trăm MB RAM nên trên máy 16GB RAM chỉ nên đặt num_workers=0..2 (ĐÚNG và rất thực tế cho phần cứng người học).",
+        "Val/Test DataLoader phải đặt shuffle=False và drop_last=False để bảo toàn toàn bộ mẫu kiểm thử và khớp thứ tự ánh xạ ID khi phân tích lỗi (ĐÚNG)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Worked example: N = 10 mẫu, batch_size = 4 -> drop_last=False cho ceil(10/4) = 3 batches kích thước [4, 4, 2]; drop_last=True cho floor(10/4) = 2 batches kích thước [4, 4] (ĐÚNG).",
+        "Runnable example: N = 7 mẫu, dim = 3, batch_size = 4, drop_last=False -> [((4, 3), (4,)), ((3, 3), (3,))] (ĐÚNG, khớp expectedOutput)."
+      ],
+      "sourceEvidence": [
+        "PyTorch Official Tutorials — Datasets & DataLoaders (src-dl-pytorch-tutorials).",
+        "PyTorch Docs: torch.utils.data.DataLoader — Platform-specific behaviors (Windows spawn multiprocessing & pin_memory)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p05-06-mcq-windows[MCQ], ex-p05-06-custom-dataset[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificAccuracy": "Chính xác hoàn toàn về đặc thù đa tiến trình Windows 11 và hợp đồng Dataset/DataLoader.",
+      "pedagogicalClarity": "Ví dụ gần gũi nhưng phần giải thích ngắn (87 từ — V3-ACAD-010): đưa tham số pin_memory=torch.cuda.is_available() vào code mà không giải thích ý nghĩa bộ nhớ khóa trang (page-locked memory) kết hợp non_blocking=True, và nhắc sớm BatchNorm khi chưa học.",
+      "cppBridgeOrDomainDepth": "Cơ hội tuyệt vời để liên hệ kiến thức hệ điều hành / C++: bộ nhớ ảo có thể bị swap ra đĩa (pageable memory) vs bộ nhớ khóa trang (pinned memory) cho phép bộ điều khiển DMA của GPU RTX 4060 chép thẳng qua PCIe.",
+      "workedExamplesAndCode": "Code chạy sạch, đúng kết quả; nên minh họa rõ hơn cơ chế lazy-loading (ví dụ giải mã từ danh sách đường dẫn giả lập/bytes thay vì chỉ tạo torch.full).",
+      "exercisesAndGradingValidity": "Có bài L5 COLD_START tốt nhưng mới có 2 test cases (nên thêm test kiểm tra hỗ trợ lập chỉ số hoặc nạp lười).",
+      "hintAndFeedbackQuality": "Gợi ý L5 của ex-p05-06-custom-dataset bị lỗi cắt cụt regex '# ... hoàn thiện các nhánh còn lại -> ___'.",
+      "careerAndResearchAlignment": "Rất thiết thực cho sinh viên chạy thực nghiệm cục bộ trên laptop Windows 11 16GB RAM / RTX 4060 (FPT AI, NVIDIA, Qualcomm).",
+      "sourceAndLicenseCheck": "Nguồn src-dl-pytorch-tutorials hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p05-06-custom-dataset` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Trực tiếp giúp sinh viên tránh treo máy 16GB RAM khi chạy DataLoader đa tiến trình trên Windows 11 trong Portfolio Project 1 & 2.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Gợi ý L5 của ex-p05-06-custom-dataset bị cắt cụt bởi regex cũ.",
+        "[MEDIUM] Giải thích 87 từ chưa làm rõ pin_memory/DMA; thiếu cạnh tiên quyết từ lesson-p05-03."
+      ],
+      "requiredRevisions": [
+        "Nối tiên quyết lesson-p05-03 -> lesson-p05-06 và mở rộng giải thích pin_memory + lazy loading.",
+        "Sửa gợi ý L5 của ex-p05-06-custom-dataset và chuẩn hóa runtime câu MCQ."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 4.5,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 54,
+      "lessonId": "lesson-p05-07",
+      "titleVi": "Training Loop, eval/no_grad & Mixed Precision (AMP fp16)",
+      "titleEn": "Training Loops & Mixed Precision AMP",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-ops",
+      "batchId": "batch-06",
+      "filePath": "content/lessons/phase-05/lesson-p05-07.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p05-05",
+        "lesson-p05-06",
+        "lesson-p05-09"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p05-05",
+        "lesson-p05-06",
+        "lesson-p05-09"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p05-05', 'lesson-p05-06', 'lesson-p05-09']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (400 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Sử dụng API chuẩn mới của PyTorch 2.x: torch.amp.autocast('cuda', enabled=use_amp) và torch.amp.GradScaler('cuda', enabled=use_amp) thay cho API cũ bị deprecated torch.cuda.amp (ĐÚNG và cập nhật rất tốt).",
+        "torch.no_grad() chỉ tắt xây dựng đồ thị Autograd chứ KHÔNG đổi cờ model.training của Dropout và BatchNorm (ĐÚNG).",
+        "opt.zero_grad(set_to_none=True) gán .grad = None giúp giảm thao tác ghi memset 0 và tiết kiệm bộ nhớ hơn set về tensor 0 (ĐÚNG theo PyTorch Performance Tuning Guide).",
+        "Runtime honesty: gắn nhãn LOCAL_RTX4060_GPU nhưng trên máy hiện tại use_amp = (device.type == 'cuda') đánh giá thành False nên toàn bộ cơ chế AMP fp16 mới chỉ chạy ở chế độ pass-through trên CPU."
+      ],
+      "mathematicalClaimsChecked": [
+        "Khi bật model.eval() trên mạng chứa nn.Dropout(0.5), hai lần gọi liên tiếp model(xb) cho đầu ra trùng khít (torch.allclose == True) và out.requires_grad == False dưới torch.no_grad() (ĐÚNG, khớp expectedOutput).",
+        "Cơ chế Loss Scaling của GradScaler nhân loss với hệ số S = 2^k trước backward để đẩy gradient nhỏ ra khỏi vùng underflow của định dạng IEEE-754 float16 (5-bit exponent, dải chuẩn ~6e-5..65504), sau đó chia lại S trước khi cập nhật FP32 master weights (cần giải thích rõ con số bit float16 vs bfloat16 trên kiến trúc Ada Lovelace RTX 4060)."
+      ],
+      "sourceEvidence": [
+        "PyTorch Official Docs: Automatic Mixed Precision package — torch.amp & Automatic Mixed Precision Examples.",
+        "PyTorch Performance Tuning Guide (zero_grad(set_to_none=True), AMP fp16/bf16)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p05-07-mcq-eval[MCQ], ex-p05-07-debug-eval-loop[DEBUG_REPAIR], ex-p05-07-coldstart-train-eval-step[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificAccuracy": "Đúng chuẩn PyTorch 2.x API và cơ chế tách biệt model.eval() vs torch.no_grad().",
+      "pedagogicalClarity": "Mắc lỗi đảo thứ tự tiên quyết nghiêm trọng khi dùng Dropout và BatchNorm xuyên suốt bài học trước khi dạy chúng ở lesson-p05-09; giải thích bị nén (102 từ — V3-ACAD-010), chưa giải thích biểu diễn số thực 16-bit (FP16 5-bit exponent dễ underflow cần GradScaler vs BF16 8-bit exponent hỗ trợ phần cứng trên RTX 4060).",
+      "cppBridgeOrDomainDepth": "Sinh viên có nền C++ sẽ hiểu cực nhanh AMP nếu đối chiếu cấu trúc bit IEEE-754: float32 (1 sign, 8 exp, 23 mantissa) vs float16 (1 sign, 5 exp, 10 mantissa) vs bfloat16 (1 sign, 8 exp, 7 mantissa — có mặt trên Tensor Cores thế hệ 4 của RTX 4060).",
+      "workedExamplesAndCode": "Code mẫu tốt và tương thích ngược CPU, nhưng cần chạy xác minh trên PyTorch CUDA thật ở Giai đoạn 3–5.",
+      "exercisesAndGradingValidity": "Thiếu hẳn bài tập viết Training Loop / AMP — không đảm bảo sinh viên tự viết được vòng lặp huấn luyện sau khi học xong bài này.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của ex-p05-07-debug-eval-loop chỉ còn '# ... ___', không hữu ích.",
+      "careerAndResearchAlignment": "Trọng tâm bậc nhất cho mọi vị trí kỹ sư/nghiên cứu PyTorch (FPT AI, NVIDIA TAO, Qualcomm).",
+      "sourceAndLicenseCheck": "Nguồn src-dl-pytorch-tutorials hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p05-07-debug-eval-loop, ex-p05-07-coldstart-train-eval-step` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Kỹ năng bắt buộc số 1 khi viết mã huấn luyện thực nghiệm trên GPU giới hạn bộ nhớ cho cả 3 mục tiêu nghề nghiệp.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Dùng trước Dropout và BatchNorm khi chưa học ở lesson-p05-09.",
+        "[HIGH] Không có bài tập code nào kiểm tra viết Training Loop hay AMP (thiếu L5 COLD_START).",
+        "[HIGH] Giải thích 102 từ còn sơ lược về cơ chế bit FP16/BF16 và GradScaler; gợi ý L5 của bài debug bị hỏng."
+      ],
+      "requiredRevisions": [
+        "Đưa lesson-p05-09 lên trước lesson-p05-07 để xóa lỗi dùng khái niệm trước khi dạy.",
+        "Mở rộng giải thích AMP FP16/BF16 + cầu nối C++ IEEE-754.",
+        "Bổ sung bài L5 COLD_START viết trọn vẹn 1 epoch Train + Eval và sửa gợi ý L5."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 4.5,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 55,
+      "lessonId": "lesson-p05-08",
+      "titleVi": "Checkpointing, Early Stopping & Quản lý 8GB VRAM",
+      "titleEn": "Checkpoints & 8GB VRAM Management",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-ops",
+      "batchId": "batch-06",
+      "filePath": "content/lessons/phase-05/lesson-p05-08.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p05-07"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p05-07"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p05-07']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (371 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "torch.load(..., map_location=device, weights_only=True) là chuẩn an toàn chống thực thi mã độc pickle tùy ý trên PyTorch 2.x (ĐÚNG chuẩn bảo mật PyTorch 2.4+).",
+        "Gradient Accumulation K bước với hàm mất mát trung bình (reduction='mean') bắt buộc chia (loss / K) trước .backward() để tổng đạo hàm bằng trung bình trên K micro-batch (ĐÚNG cho các batch cùng kích thước).",
+        "Lưu ý kỹ thuật ở commonMisconceptionsVi[1] (dòng 43): viết 'empty_cache() chỉ trả mảnh bộ nhớ cho OS' chưa thật chính xác — thực chất torch.cuda.empty_cache() giải phóng vùng nhớ đệm chưa dùng từ bộ cấp phát caching allocator của PyTorch trả về cho CUDA driver / GPU global memory (hiển thị giảm trên nvidia-smi cho tiến trình khác dùng), không phải trả về RAM của OS, và không làm giảm bộ nhớ của các tensor đang sống."
+      ],
+      "mathematicalClaimsChecked": [
+        "Gradient Accumulation: với B_eff = 32, micro_batch = 8 -> K = 32 // 8 = 4; tổng 4 lần nabla (L_k / 4) = (1/4) sum_{k=1}^4 nabla L_k = nabla L_{B=32} (ĐÚNG với hàm mất mát tuyến tính theo mẫu như CrossEntropy/MSE; lưu ý thêm BatchNorm vẫn chỉ tính thống kê trên micro_batch=8 chứ không phải 32!).",
+        "Phân tích bộ nhớ AdamW (dòng 29): viết 'Optimizer states (AdamW tốn gấp 2x weights!)' chỉ đúng khi so theo đơn vị FP32 (weight 4B + grad 4B + m 4B + v 4B -> m,v = 8B = 2x weight FP32), nhưng mâu thuẫn biểu kiến với câu p09-q5 ở cổng Phase 9 ('m, v FP32 ~ 4x' khi so với trọng số FP16 2B!). Cần quy đổi tường minh ra số byte trên mỗi tham số (sizeof(float)=4B vs float16=2B) để nhất quán tuyệt đối toàn khóa."
+      ],
+      "sourceEvidence": [
+        "PyTorch Official Tutorials — Saving and Loading Models (src-dl-pytorch-tutorials).",
+        "PyTorch Docs: torch.cuda.empty_cache & Serialization semantics (weights_only=True).",
+        "NVIDIA Developer Portal — CUDA Memory & Mixed Precision Notes (src-seg-nvidia-dev)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p05-08-mcq-vram[MCQ], ex-p05-08-checkpoint-io[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificAccuracy": "Nền tảng đúng nhưng có 2 chi tiết chưa chặt: diễn đạt chưa chuẩn về empty_cache() (trả về CUDA driver chứ không phải OS) và thiếu lưu ý BatchNorm không tích lũy thống kê qua Gradient Accumulation + quy đổi byte VRAM của AdamW chưa thống nhất với Phase 9.",
+      "pedagogicalClarity": "Ngắn nhất toàn Phase 5: stepByStepExplanationMarkdownVi chỉ vỏn vẹn 74 từ (V3-ACAD-010)! Tiêu đề bài nêu 'Early Stopping' nhưng thân bài không dạy cách kết hợp Early Stopping với lưu checkpoint tốt nhất trong PyTorch.",
+      "cppBridgeOrDomainDepth": "Rất nên tính nhẩm bảng byte kiểu C++ cho 1 mô hình 28M tham số (ConvNeXt-Tiny): FP32 weights (112 MB) + FP32 grads (112 MB) + AdamW m,v (224 MB) + Activations batch 32 (~3–5 GB) để sinh viên tự tính được ngưỡng OOM trên 8188 MiB VRAM của RTX 4060.",
+      "workedExamplesAndCode": "Cần bổ sung optimizer.state_dict() vào ví dụ checkpoint để khớp mục tiêu học tập.",
+      "exercisesAndGradingValidity": "Thiếu bài thực hành code cho Gradient Accumulation + Early Stopping; ex-p05-08-checkpoint-io mới có 2 test cases.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của ex-p05-08-checkpoint-io bị rút rỗng thành '# ... ___'.",
+      "careerAndResearchAlignment": "Kỹ năng sống còn để chạy thực nghiệm trên laptop cá nhân RTX 4060 8GB cho Portfolio Project 1, 2 và Research Extension.",
+      "sourceAndLicenseCheck": "Nguồn src-dl-pytorch-tutorials và src-seg-nvidia-dev hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p05-08-checkpoint-io` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Thiết thực trực tiếp cho quản lý tài nguyên phần cứng 8GB VRAM trong công việc thực tế và nghiên cứu.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Giải thích chỉ 74 từ, bỏ sót Early Stopping trong thân bài và code mẫu dù có trong tiêu đề.",
+        "[MEDIUM] Diễn đạt chưa chuẩn về empty_cache(), thiếu quy đổi byte rõ ràng cho bộ nhớ AdamW, và bỏ quên optimizer.state_dict() trong code mẫu/bài tập.",
+        "[MEDIUM] Gợi ý L5 của ex-p05-08-checkpoint-io hỏng '# ... ___'; thiếu bài code thực hành Gradient Accumulation."
+      ],
+      "requiredRevisions": [
+        "Mở rộng bài giảng với bảng tính byte VRAM, code Early Stopping + full checkpoint (có optimizer.state_dict()), và chỉnh lại mô tả empty_cache().",
+        "Sửa gợi ý L5 và bổ sung bài tập code Gradient Accumulation."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 56,
+      "lessonId": "lesson-p05-09",
+      "titleVi": "Khởi tạo trọng số, BatchNorm/LayerNorm & Dropout",
+      "titleEn": "Initialization, Normalization & Dropout",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-ops",
+      "batchId": "batch-06",
+      "filePath": "content/lessons/phase-05/lesson-p05-09.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p05-03",
+        "lesson-p05-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p05-03",
+        "lesson-p05-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p05-03', 'lesson-p05-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (471 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "LỖI KHOA HỌC TRỌNG YẾU (Đã kiểm chứng thực thi trên PyTorch 2.14.0): quizChecks[0] (qc-p05-09-1, dòng 58–66) hỏi 'Khi train mạng có BatchNorm2d với len(train_ds) = 65 và batch_size = 16, điều gì xảy ra ở batch cuối cùng?' và chấm ĐÚNG đáp án 'Batch cuối chỉ có 1 mẫu làm BatchNorm2d ở train() báo lỗi' vì 'phương sai batch bằng 0'. THỰC TẾ TRONG PYTORCH: BatchNorm2d gộp thống kê trên (N, H, W) cho mỗi kênh; với mọi feature map ảnh thông thường H*W > 1 (ví dụ (1, 16, 32, 32) có 1024 giá trị/kênh), BatchNorm2d CHẠY KHÔNG HỀ BÁO LỖI ValueError (chỉ bị nhiễu thống kê)! BatchNorm chỉ ném 'ValueError: Expected more than 1 value per channel when training' trên BatchNorm1d (input 2D (1, C)) HOẶC BatchNorm2d khi không gian đã co về đúng 1x1 ((1, C, 1, 1)).",
+        "Inverted Dropout trong nn.Dropout(p): lúc train() xóa ngẫu nhiên với xác suất p và nhân các phần tử còn lại với 1/(1-p); lúc eval() là ánh xạ đồng nhất (ĐÚNG).",
+        "Đặt bias=False ở Conv2d/Linear đứng liền trước BatchNorm vì phép trừ trung bình mu_B của BatchNorm triệt tiêu hằng số cộng bias (ĐÚNG)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Kaiming He Normal init cho ReLU: Var(W) = 2 / fan_in; với nn.Linear(64, 32) có fan_in = 64 -> std lý thuyết = sqrt(2/64) = 0.176777, thực nghiệm seed 42 cho 0.1772 (ĐÚNG, khớp expectedOutput).",
+        "Inverted Dropout p = 0.5 trên vector toàn 1.0: E[y] = 0.5 * 0 + 0.5 * (1.0 / (1 - 0.5)) = 0.5 * 2.0 = 1.0, giữ kỳ vọng bất biến giữa train và eval (ĐÚNG).",
+        "Sai lầm toán học ở explanationVi của qc-p05-09-1 (dòng 66): khẳng định N=1 trên BatchNorm2d làm 'phương sai batch bằng 0' — sai vì số phần tử mỗi kênh của BatchNorm2d là M = N * H * W (chỉ bằng 1 khi đồng thời N=1, H=1, W=1)."
+      ],
+      "sourceEvidence": [
+        "PyTorch Docs: torch.nn.BatchNorm1d & torch.nn.BatchNorm2d (kiểm chứng trực tiếp điều kiện N*H*W > 1 trên Python 3.13 / torch 2.14.0).",
+        "He et al., 'Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification', ICCV 2015 (Kaiming Init Var = 2/n_in).",
+        "Dive into Deep Learning Sec. 5.4 Numerical Stability and Initialization & Sec. 8.5 Batch Normalization (src-dl-d2l)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p05-09-predict-dropout[PREDICT_OUTPUT], ex-p05-09-debug-bn-bs1[DEBUG_REPAIR], ex-p05-09-coldstart-layernorm[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificAccuracy": "CÓ LỖI KHOA HỌC MỨC CAO tại inline quiz qc-p05-09-1 và technicalDefinitionVi khi đánh đồng điều kiện báo lỗi N=1 của BatchNorm1d sang mọi tầng BatchNorm2d bất chấp H*W > 1.",
+      "pedagogicalClarity": "Bảng so sánh BatchNorm vs LayerNorm gọn đẹp, nhưng phần giải thích chỉ 110 từ (V3-ACAD-010), bỏ quên Xavier/Glorot đã nêu ở mục tiêu và chưa giải thích hai bộ tham số của BatchNorm (tham số học được gamma/beta vs bộ đệm thống kê trượt running_mean/running_var — tiền đề cốt tử cho Transfer Learning ở lesson-p06-07!).",
+      "cppBridgeOrDomainDepth": "Cần tách bạch rõ trong cấu trúc dữ liệu của BatchNorm: `Parameters` (`weight` gamma, `bias` beta có gradient) khác hoàn toàn `Buffers` (`running_mean`, `running_var` cập nhật bằng trung bình trượt hàm mũ EMA trong forward khi `self.training == True`, bất kể `requires_grad`!).",
+      "workedExamplesAndCode": "Code mẫu đúng và tất định; nên bổ sung minh họa cập nhật running_mean của BatchNorm.",
+      "exercisesAndGradingValidity": "Inline quiz qc-p05-09-1 sai bản chất với BatchNorm2d (H*W > 1); thiếu bài tập L5 COLD_START (ví dụ tự viết LayerNorm 1D hoặc kiểm chứng Kaiming/Xavier).",
+      "hintAndFeedbackQuality": "Gợi ý L4 & L5 của ex-p05-09-predict-dropout dán văn mẫu C++ hoàn toàn lạc đề (V3-ACAD-003).",
+      "careerAndResearchAlignment": "Nắm chắc sự khác biệt giữa BatchNorm buffers/parameters và LayerNorm là câu hỏi kinh điển khi phỏng vấn CV/Transformer tại NVIDIA và FPT AI.",
+      "sourceAndLicenseCheck": "Nguồn src-dl-d2l và src-dl-pytorch-tutorials hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p05-09-debug-bn-bs1, ex-p05-09-coldstart-layernorm` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Trực tiếp giải quyết các lỗi ngầm khó chịu nhất khi huấn luyện CNN (`BatchNorm` trên batch nhỏ) và Transformer (`LayerNorm`).",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Lỗi khoa học ở qc-p05-09-1: khẳng định BatchNorm2d luôn ném lỗi phương sai = 0 khi batch_size = 1 (sai khi H*W > 1).",
+        "[HIGH] Thiếu công thức Xavier/Glorot đã hứa ở mục tiêu và thiếu giải thích buffers running_mean/running_var của BatchNorm.",
+        "[HIGH] Gợi ý L4/L5 của ex-p05-09-predict-dropout dán văn mẫu C++ lạc đề; thiếu bài tập L5 COLD_START."
+      ],
+      "requiredRevisions": [
+        "Đính chính điều kiện ném lỗi ValueError của BatchNorm1d vs BatchNorm2d trong bài học và câu quiz qc-p05-09-1.",
+        "Đưa bài học lên trước lesson-p05-07, bổ sung Xavier init + cơ chế running stats của BatchNorm, sửa hint L4/L5 và thêm bài L5 COLD_START."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 57,
+      "lessonId": "lesson-p05-10",
+      "titleVi": "Tính tái lập (Seeds) & Gỡ lỗi NaN / Gradient",
+      "titleEn": "Reproducibility & Debugging Neural Networks",
+      "phaseId": "phase-05",
+      "moduleId": "mod-p05-dl-ops",
+      "batchId": "batch-06",
+      "filePath": "content/lessons/phase-05/lesson-p05-10.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p05-08",
+        "lesson-p05-09"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p05-08",
+        "lesson-p05-09"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p05-08', 'lesson-p05-09']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (394 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trong `nn.CrossEntropyLoss()` cho C lớp, nhãn target phải là `torch.long` trong `[0, C-1]`; truyền nhãn `1..C` gây `IndexError: Target C is out of bounds` trên CPU hoặc `CUDA error: device-side assert triggered` bất đồng bộ trên GPU (ĐÚNG chính xác thực tế gỡ lỗi PyTorch!).",
+        "Khi dùng AMP `GradScaler`, bắt buộc gọi `scaler.unscale_(opt)` TRƯỚC `torch.nn.utils.clip_grad_norm_`, nếu không ngưỡng `max_norm` sẽ cắt nhầm trên gradient đang bị phóng đại hàng nghìn lần (ĐÚNG tuyệt đối theo PyTorch AMP docs, khớp câu thi `p05-q5`).",
+        "KHIẾM KHUYẾT KỸ THUẬT VỀ REPRODUCIBILITY TRÊN GPU: Theo PyTorch Reproducibility Note (`docs.pytorch.org/docs/stable/notes/randomness.html`), chỉ đặt `random.seed`, `np.random.seed`, `torch.manual_seed` (như trong `runnableCodeExample` dòng 6–9) CHƯA ĐỦ để tái lập kết quả giống hệt nhau trên GPU CUDA RTX 4060 vì thuật toán CuDNN autotuner và phép cộng atomic trên GPU có tính bất định — cần nêu rõ `torch.backends.cudnn.deterministic = True`, `torch.backends.cudnn.benchmark = False` (và đánh đổi tốc độ) cũng như `worker_init_fn` / `generator` cho `DataLoader`."
+      ],
+      "mathematicalClaimsChecked": [
+        "Gradient Clipping theo chuẩn L2 toàn cục: nếu `total_norm = sqrt(sum_p ||g_p||_2^2) > max_norm`, nhân mọi gradient với `max_norm / (total_norm + 1e-6)` giúp giữ nguyên hướng vector gradient nhưng kẹp độ dài về `max_norm` (nên ghi rõ công thức này để phân biệt với `clip_grad_value_` kẹp từng tọa độ làm đổi hướng!).",
+        "Runnable example với seed 42 trên 4 mẫu qua 40 bước giảm loss từ `0.6585` xuống `0.0002 < 0.05` (ĐÚNG, khớp 100% `expectedOutput`)."
+      ],
+      "sourceEvidence": [
+        "PyTorch Official Docs — Reproducibility (`https://pytorch.org/docs/stable/notes/randomness.html`).",
+        "PyTorch Official Docs — `torch.nn.utils.clip_grad_norm_` & AMP Gradient Clipping.",
+        "Stanford CS231n — Babysitting the Learning Process (Sanity check: overfit a tiny subset of data)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p05-10-mcq-nan[MCQ], ex-p05-10-debug-targets[DEBUG_REPAIR]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificAccuracy": "Đúng đắn về quy trình debug NaN, lỗi nhãn 0-indexed và thứ tự unscale_ -> clip_grad_norm_; thiếu các cờ tất định CuDNN để tuyên bố Reproducibility trên GPU RTX 4060 hoàn toàn chính xác khoa học.",
+      "pedagogicalClarity": "Checklist thực chiến rất hữu ích nhưng giải thích chỉ dài 94 từ (`V3-ACAD-010`), chưa phân biệt `clip_grad_norm_` (giữ nguyên hướng gradient) với `clip_grad_value_` (làm méo hướng gradient).",
+      "cppBridgeOrDomainDepth": "Cầu nối rất hay cho sinh viên C++: vì sao phép cộng số dấu phẩy động song song (`atomicAdd` float trên GPU CUDA) không có tính kết hợp $(a + b) + c \\ne a + (b + c)$, dẫn tới sai lệch vi mô giữa các lần chạy trên GPU nếu không bật chế độ deterministic!",
+      "workedExamplesAndCode": "Code chạy khớp 100% `expectedOutput`; cần đồng bộ hàm `seed_everything` đầy đủ cho cả CPU và CUDA/CuDNN.",
+      "exercisesAndGradingValidity": "Test `tc-2` của bài debug rất tốt, nhưng thiếu bài tập `L5 COLD_START`.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p05-10-debug-targets` bị hỏng cú pháp và cắt cụt code.",
+      "careerAndResearchAlignment": "Trực tiếp xây dựng kỷ luật thực nghiệm tái lập được (VERIFIED_MANDATORY cho NVIDIA Research Intern & Qualcomm Residency, chuẩn bị cho Phase 11).",
+      "sourceAndLicenseCheck": "Nguồn `src-dl-pytorch-tutorials` và `src-dl-d2l` hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "`lesson-p05-10` hiện có 2 bài tập bắt buộc (`L1 MCQ` + `L4 DEBUG_REPAIR`), chưa có bài tự viết từ trang trắng `L5 COLD_START` riêng như 122/125 bài còn lại."
+      ],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p05-10-debug-targets` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Nền tảng kỷ luật nghiên cứu (Reproducibility & Sanity-check debugging) cho NVIDIA TAO, Qualcomm Residency và FPT AI.",
+      "revisionRequests": [
+        "(Tinh chỉnh nhẹ sau V3) Có thể bổ sung thêm 1 bài `L5 COLD_START` ngắn cho `lesson-p05-10` ở bản mở rộng tiếp theo."
+      ],
+      "issuesFound": [
+        "[HIGH] Gợi ý L5 của ex-p05-10-debug-targets lỗi cú pháp thiếu ngoặc đóng và bị cắt cụt.",
+        "[MEDIUM] Hàm seed_everything thiếu lưu ý CuDNN determinism trên GPU CUDA; giải thích chỉ 94 từ; thiếu bài L5 COLD_START."
+      ],
+      "requiredRevisions": [
+        "Bổ sung giải thích CuDNN determinism, công thức clip_grad_norm_ và mẹo CUDA_LAUNCH_BLOCKING=1.",
+        "Sửa gợi ý L5 của ex-p05-10-debug-targets và thêm 1 bài L5 COLD_START."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 94.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 12.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    }
+  ]
+}

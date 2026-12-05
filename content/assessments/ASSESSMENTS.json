@@ -24,7 +24,7 @@
             "Tổng = 9, độ phức tạp O(N)",
             "Tổng = 9, độ phức tạp O(N^2)",
             "Tổng = 8, độ phức tạp O(N)",
-            "Tổng = 10, độ phức tạp O(1)"
+            "Tổng = 10 (lấy trùng phần tử cực đại 5 + 5), độ phức tạp O(N)"
           ],
           "correctIndex": 0,
           "explanationVi": "Hai phần tử lớn nhất là 5 và 4 (tổng 9), tìm được trong 1 lượt duyệt $O(N)$ bằng cách giữ `max1`, `max2`.",
@@ -219,7 +219,7 @@
             "$(128 \\times 128)$ và đi cùng hướng $+\\nabla L$",
             "$(10 \\times 32)$ và đi ngược hướng $-\\nabla L$",
             "$(32 \\times 10)$ và đi ngược hướng $-\\nabla L$",
-            "Không nhân được hai ma trận này"
+            "$(32 \\times 10)$ và đi cùng hướng $+\\nabla L$"
           ],
           "correctIndex": 2,
           "explanationVi": "Kích thước tích $(m \\times k)(k \\times n) = (m \\times n) = (32 \\times 10)$; để giảm hàm mất mát $L$, ta cập nhật ngược dấu gradient $-\\eta \\nabla L$.",
@@ -537,7 +537,7 @@
           "testCases": [
             {
               "id": "p02-s1",
-              "nameVi": "Lọc >= min_score và sắp xếp theo id",
+              "nameVi": "Lọc >= min_score và sắp xếp tăng dần theo id",
               "visibility": "VISIBLE",
               "testCode": "import sqlite3; c = sqlite3.connect(':memory:'); c.execute('CREATE TABLE items(id INT, score REAL)'); c.executemany('INSERT INTO items VALUES (?,?)', [(2, 0.8), (1, 0.8), (3, 0.5)]); assert query_above(c, 0.8) == [1, 2]"
             },
@@ -546,11 +546,47 @@
               "nameVi": "Trống khi không có bản ghi đạt",
               "visibility": "HIDDEN",
               "testCode": "import sqlite3; c = sqlite3.connect(':memory:'); c.execute('CREATE TABLE items(id INT, score REAL)'); c.execute('INSERT INTO items VALUES (1, 0.2)'); assert query_above(c, 0.9) == []"
+            },
+            {
+              "id": "p02-s3",
+              "nameVi": "Bắt buộc dùng truy vấn tham số hóa dấu ? (chặn ghép chuỗi / f-string SQLi)",
+              "visibility": "HIDDEN",
+              "testCode": "import sqlite3\nclass _ConnProxy:\n    def __init__(self, real):\n        self._real = real\n        self.calls = []\n    def execute(self, sql, params=()):\n        self.calls.append((sql, tuple(params)))\n        return self._real.execute(sql, params)\n    def cursor(self):\n        real_cur = self._real.cursor()\n        outer = self\n        class _CurProxy:\n            def execute(self_c, sql, params=()):\n                outer.calls.append((sql, tuple(params)))\n                return real_cur.execute(sql, params)\n            def fetchall(self_c):\n                return real_cur.fetchall()\n        return _CurProxy()\nc = sqlite3.connect(':memory:')\nc.execute('CREATE TABLE items(id INT, score REAL)')\nc.executemany('INSERT INTO items VALUES (?,?)', [(4, 0.95), (2, 0.91)])\npx = _ConnProxy(c)\nassert query_above(px, 0.9) == [2, 4]\nassert px.calls and '?' in px.calls[0][0] and px.calls[0][1] == (0.9,), 'Truy vấn SQL bắt buộc dùng placeholder ? và truyền tuple (min_score,) tách rời!'"
             }
           ],
           "explanationVi": "Sửa `>` thành `>=`, thêm `ORDER BY id ASC`, và truyền tham số `(min_score,)` qua `?`.",
           "points": 1,
           "referenceSolution": "def query_above(conn, min_score: float) -> list[int]:\n    rows = conn.execute(\n        \"SELECT id FROM items WHERE score >= ? ORDER BY id ASC\",\n        (min_score,),\n    ).fetchall()\n    return [r[0] for r in rows]\n"
+        },
+        {
+          "id": "p02-q7",
+          "domain": "P02_MATPLOTLIB",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Khi xuất hàng loạt biểu đồ đường cong Loss sang tệp PNG trong vòng lặp đánh giá trên máy 16GB RAM (không mở cửa sổ GUI), thực hành nào là **chuẩn mực nhất**?",
+          "optionsVi": [
+            "Dùng backend `'Agg'`, vẽ qua `fig, ax = plt.subplots()`, lưu `fig.savefig(...)` rồi gọi `plt.close(fig)` ngay sau mỗi biểu đồ",
+            "Gọi `plt.show()` sau mỗi biểu đồ để tạm dừng vòng lặp chờ người dùng đóng tay từng cửa sổ",
+            "Cộng dồn tất cả các lần vẽ vào chung một biến `plt` toàn cục mà không bao giờ gọi `plt.close()`",
+            "Tăng `dpi=1200` cho mọi biểu đồ nháp để ảnh chiếm tối đa bộ nhớ đệm"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Giao diện OO `fig, ax = plt.subplots()` kết hợp backend `'Agg'` và `plt.close(fig)` ngăn chặn triệt để lỗi treo GUI và rò rỉ bộ nhớ RAM.",
+          "points": 1
+        },
+        {
+          "id": "p02-q8",
+          "domain": "P02_HTTP_JSON",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Client gửi yêu cầu `POST /predict` với body JSON đúng cú pháp `{\"query\": \"mèo\", \"top_k\": true}`. Server kiểm tra đầu vào chuẩn mực nên xử lý như thế nào?",
+          "optionsVi": [
+            "Chấp nhận `top_k = 1` vì trong Python `isinstance(True, int)` là `True`",
+            "Trả về mã `422 Unprocessable Entity` (từ chối kiểu `bool` đội lốt `int` trước khi gọi mô hình)",
+            "Để mặc hàm suy luận tự ném ngoại lệ chưa bắt và trả `500 Internal Server Error`",
+            "Trả về mã `200 OK` nhưng âm thầm bỏ qua toàn bộ yêu cầu và trả kết quả rỗng"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "JSON hợp lệ về cú pháp nhưng sai kiểu/ràng buộc dữ liệu (`bool` không phải số lượng `top_k` hợp lệ) phải bị chặn ở biên với mã `422`.",
+          "points": 1
         }
       ]
     }

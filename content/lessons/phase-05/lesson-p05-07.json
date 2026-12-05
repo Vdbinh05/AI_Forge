@@ -10,7 +10,8 @@
   ],
   "prerequisites": [
     "lesson-p05-05",
-    "lesson-p05-06"
+    "lesson-p05-06",
+    "lesson-p05-09"
   ],
   "executionRuntime": "LOCAL_RTX4060_GPU",
   "requiredPackages": [
@@ -26,9 +27,9 @@
   "careerRelevanceVi": "Mọi bài tập đánh giá năng lực PyTorch ở FPT AI và NVIDIA đều kiểm tra khả năng viết tay Training/Evaluation loop sạch kèm AMP fp16.",
   "quickRecallVi": "Nhớ lại `lesson-p05-01` (zero_grad & no_grad) và `lesson-p05-05` (optimizer.step). Bài này ghép tất cả thành quy trình công nghiệp hoàn chỉnh.",
   "everydayAnalogyVi": "`model.train()` là lúc thi đấu tập (bật Dropout tập trung chống phụ thuộc, BatchNorm đo từng batch). `model.eval()` + `torch.no_grad()` là lúc chấm điểm thực tế: tắt mọi nhiễu tập luyện và cất máy quay ghi đồ thị để tiết kiệm tối đa bộ nhớ!",
-  "technicalDefinitionVi": "**Training Loop & AMP `fp16`**:\n- **Train step**: `model.train()` $\\to$ `opt.zero_grad(set_to_none=True)` $\\to$ `with torch.amp.autocast('cuda', enabled=use_amp): logits = model(x); loss = crit(logits, y)` $\\to$ `scaler.scale(loss).backward()` $\\to$ `scaler.step(opt)` $\\to$ `scaler.update()`.\n- **Eval step**: `model.eval()` VÀ `with torch.no_grad():` (khi `use_amp=False` trên CPU, `autocast` và `GradScaler` tự động chạy chế độ pass-through không lỗi).",
-  "stepByStepExplanationMarkdownVi": "### 1. Năm bước bất di bất dịch trong vòng Train với AMP\n1. `opt.zero_grad(set_to_none=True)` (tiết kiệm ghi bộ nhớ hơn zero).\n2. `with torch.amp.autocast('cuda', enabled=use_amp):` tính `logits` và `loss`.\n3. `scaler.scale(loss).backward()` (nhân hệ số tránh underflow gradient fp16).\n4. `scaler.step(opt)` (tự động bỏ qua bước nếu phát hiện inf/nan).\n5. `scaler.update()`.\n\n### 2. Hai lỗi hay quên nhất ở vòng Validation\n- Quên `model.eval()`: Dropout vẫn tắt ngẫu nhiên 50% neuron khiến val accuracy nhảy loạn và thấp giả tạo!\n- Quên `with torch.no_grad():`: PyTorch vẫn giữ toàn bộ activation đồ thị trong VRAM cho đến khi hết 8GB VRAM (OOM)!",
-  "workedExampleMarkdownVi": "Với mô hình có `nn.Dropout(0.5)` và `model.train()`:\n- Gọi `model(x)` 2 lần trên CÙNG một ảnh `x` sẽ cho 2 kết quả **khác nhau** do Dropout tắt ngẫu nhiên.\n- Chuyển `model.eval()` + `with torch.no_grad():` rồi gọi `model(x)` 2 lần: kết quả **giống hệt nhau tuyệt đối** (`torch.allclose == True`) và `out.requires_grad == False`.",
+  "technicalDefinitionVi": "**Train vs Eval Loop Separation & Mixed Precision AMP (`FP16` vs `BF16`)**:\n- **Hai cơ chế độc lập khi đánh giá**:\n  1. `model.eval()` đặt cờ `self.training = False` cho các tầng nhạy trạng thái như `Dropout` và `BatchNorm` (sẽ mổ xẻ cơ chế nội bộ chi tiết ở `lesson-p05-09`; nhớ gọi lại `model.train()` khi sang epoch mới!).\n  2. `with torch.no_grad():` tắt ghi vết đồ thị Autograd, tiết kiệm `50–70%` VRAM vì không lưu các tensor kích hoạt trung gian.\n- **Định dạng dấu phẩy động 16-bit trên GPU RTX 4060 (Ada Lovelace)**:\n  - **FP16**: `1` bit dấu + `5` bit mũ + `10` bit định trị (dải động hẹp $\\approx 6\\times 10^{-5} .. 65504$, bắt buộc đi kèm **`GradScaler`** nhân phóng đại loss chống hụt số 0 của gradient!).\n  - **BF16 (`bfloat16`)**: `1` bit dấu + **`8` bit mũ** (rộng y hệt FP32!) + `7` bit định trị — được Tensor Cores của RTX 4060 hỗ trợ phần cứng, rất khó tràn số mũ!",
+  "stepByStepExplanationMarkdownVi": "### 1. Phân tách rạch ròi Chu trình `train_one_epoch` và `evaluate`\n\nLỗi ngầm nguy hiểm nhất trong mã nguồn PyTorch của sinh viên là trộn lẫn trạng thái giữa huấn luyện và kiểm định. Bạn phải nắm vững sự khác biệt hoàn toàn giữa hai câu lệnh luôn đi đôi lúc đánh giá:\n1. **`model.eval()` (và `model.train()`)**: Chỉ bật/tắt biến cờ boolean `module.training` bên trong các tầng có hai chế độ hoạt động như `nn.Dropout` (tắt bỏ neuron lúc train, giữ nguyên 100% lúc eval) và `nn.BatchNorm` (dùng thống kê trung bình tích lũy lúc eval). **`model.eval()` KHÔNG HỀ tắt Autograd!** Nếu chỉ gọi `model.eval()` mà quên `torch.no_grad()`, toàn bộ đồ thị đạo hàm khổng lồ vẫn tích tụ làm nổ 8GB VRAM chỉ sau vài batch Validation!\n2. **`with torch.no_grad():`**: Chỉ tắt bộ máy xây dựng đồ thị đạo hàm (`requires_grad=False` cho mọi kết quả trung gian), **KHÔNG HỀ đổi cờ `model.training`**! Nếu có `no_grad()` mà quên `model.eval()`, `Dropout` vẫn bắn rụng ngẫu nhiên một nửa neuron lúc chấm điểm Validation!\n\n### 2. Giải phẫu Mixed Precision (AMP) trên GPU RTX 4060 8GB VRAM: `FP16`, `BF16` và `GradScaler`\n\nNhân Tensor Cores thế hệ Ada Lovelace trên laptop RTX 4060 xử lý phép nhân ma trận/tích chập 16-bit nhanh gấp đôi 32-bit và giảm gần một nửa bộ nhớ lưu trữ các bản đồ kích hoạt trung gian:\n- **`torch.amp.autocast('cuda', enabled=use_amp)`**: Tự động chọn độ chính xác thông minh cho từng toán tử — các phép nhân nặng (`Linear`, `Conv2d`, `MatMul`) chạy ở `16-bit` siêu tốc, trong khi các phép nhạy sai số tích lũy (`CrossEntropyLoss`, `Softmax`, `LayerNorm`, tổng chuỗi) tự động giữ ở **`float32`** an toàn!\n- **Tại sao `fp16` cần `GradScaler`?** Số thực `float16` chỉ có `5` bit phần mũ (cực đại `65.504`, cực tiểu chuẩn hóa $\\approx 6.1 \\times 10^{-5}$). Ở giai đoạn hội tụ, nhiều đạo hàm nhỏ cỡ $10^{-6}$ bị hụt về đúng `0.0` (*underflow*). `scaler.scale(loss).backward()` nhân phóng đại `loss` lên hàng nghìn lần để đẩy toàn bộ đạo hàm dịch lên vùng biểu diễn an toàn của `fp16`, sau đó `scaler.step(opt)` tự động chia trả lại tỷ lệ thật (và tự bỏ qua bước cập nhật nếu phát hiện `inf`/`NaN`!) trước khi `scaler.update()` điều chỉnh hệ số nhân cho bước sau. *(Lưu ý thêm: RTX 4060 còn hỗ trợ `dtype=torch.bfloat16` có đủ 8 bit mũ như `float32` nên rất bền vững trước tràn số!).*",
+  "workedExampleMarkdownVi": "Trên mạng có tầng `nn.Dropout(0.5)`:\n- Khi ở `model.train()`, hai lần truyền cùng một đầu vào `xb` cho ra hai tensor khác nhau và mang `requires_grad=True`.\n- Khi chuyển sang `model.eval()` bọc trong `with torch.no_grad():`, `out1` và `out2` bằng nhau tuyệt đối (`torch.allclose == True`) và `out1.requires_grad == False`.",
   "runnableCodeExample": {
     "titleVi": "Training & Eval Loop chuẩn AMP fp16 (tương thích cả RTX 4060 CUDA và CPU)",
     "language": "python",
@@ -49,9 +50,10 @@
     "Gọi `loss.backward()` trực tiếp thay vì `scaler.scale(loss).backward()` khi bật `AMP fp16`, làm gradient nhỏ bị làm tròn thành 0."
   ],
   "debuggingInstructionsVi": "Viết hàm kiểm tra 2 dòng: `assert not model.training` và `assert not out.requires_grad` ngay trong hàm `evaluate()`.",
-  "guidedPracticeExerciseId": "ex-p05-07-mcq-eval",
+  "guidedPracticeExerciseId": "ex-p05-07-debug-eval-loop",
   "independentPracticeExerciseIds": [
-    "ex-p05-07-debug-eval-loop"
+    "ex-p05-07-mcq-eval",
+    "ex-p05-07-coldstart-train-eval-step"
   ],
   "quizChecks": [
     {
@@ -67,7 +69,7 @@
       "explanationVi": "Hai cơ chế này độc lập nhau: `eval()` chỉnh hành vi tầng như Dropout/BatchNorm, còn `no_grad()` tắt Autograd để giảm mạnh VRAM."
     }
   ],
-  "masteryGateRuleVi": "Phân biệt chuẩn `eval()` vs `no_grad()` (`ex-p05-07-mcq-eval`) và sửa thành công hàm đánh giá bị thiếu `eval()`/`no_grad()` (`ex-p05-07-debug-eval-loop`).",
+  "masteryGateRuleVi": "Phân biệt rõ vai trò độc lập của `model.eval()` và `torch.no_grad()` (`ex-p05-07-mcq-eval`), sửa hàm suy luận đánh giá (`ex-p05-07-debug-eval-loop`) và tự viết chu trình khép kín Train + Eval an toàn trạng thái (`ex-p05-07-coldstart-train-eval-step`).",
   "vocabularyKeys": [
     "term-p05-amp-fp16",
     "term-p05-autograd"
@@ -76,5 +78,5 @@
     "src-dl-pytorch-tutorials"
   ],
   "recommendedReviewActivityVi": "Ghi nhớ quy tắc cặp đôi bắt buộc: `evaluate()` = `model.eval()` + `torch.no_grad()`; quay lại train nhớ gọi `model.train()`.",
-  "diagramMermaidOrSvgNote": "Vòng đời 1 epoch: [model.train() + autocast + scaler] -> [model.eval() + no_grad()] -> lặp lại."
+  "diagramMermaidOrSvgNote": "So sánh cấu trúc bit IEEE-754 giải thích vì sao `AMP fp16` cần `GradScaler`:\n- `FP32 (32-bit)`: `[1 sign | 8 exponent | 23 mantissa]` ──► Dải mũ cực rộng $\\pm 3.4 \\times 10^{38}$ (tốn 4 byte/số)\n- `FP16 (16-bit)`: `[1 sign | 5 exponent | 10 mantissa]` ──► Chỉ 5 bit mũ ($\\max = 65504$)! Gradient nhỏ `< 6e-5` bị tụt về 0 ──► Cần **`GradScaler`** nhân `loss * S` trước `.backward()` rồi chia trả lại trước `opt.step()`!\n- `BF16 (16-bit)`: `[1 sign | 8 exponent |  7 mantissa]` ──► Giữ nguyên 8 bit mũ của FP32 trên RTX 4060!"
 }

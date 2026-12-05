@@ -4,7 +4,7 @@
   "moduleId": "mod-p08-prod-security",
   "titleVi": "Docker, Structured Logging & Triển khai dịch vụ",
   "titleEn": "Docker, Logging & Deployment Fundamentals",
-  "estMinutes": 50,
+  "estMinutes": 65,
   "skillIds": [
     "skill-fastapi-docker"
   ],
@@ -24,7 +24,7 @@
   "quickRecallVi": "Ở `lesson-p08-06`, ta đã đóng gói REST API bằng FastAPI; giờ ta đóng gói nó thành container tái lập được ở mọi máy.",
   "everydayAnalogyVi": "`.dockerignore` giống như danh sách đồ **không** nhét vào vali trước khi bay (không mang nguyên cả tủ quần áo `.venv/` hay kho ảnh raw 10GB), còn **Structured JSON Log** giống như hộp đen máy bay ghi rõ từng dòng có mã chuyến bay (`request_id`), thời gian bay (`latency_ms`) để tra cứu tự động thay vì chữ viết tay lộn xộn.",
   "technicalDefinitionVi": "**Containerized AI Service & Observability**:\n- **Multi-stage Dockerfile**: Giai đoạn `builder` cài bánh xe Python sạch; giai đoạn `runtime` dùng `python:3.13-slim`, tạo user không phải `root`, và chạy `uvicorn`.\n- **`.dockerignore`**: Bắt buộc chặn `.venv/`, `__pycache__/`, `.git/`, `*.pt` nếu tải model động hoặc mount volume riêng.\n- **Observability**: Ghi log chuẩn JSON ra `stdout` (không log nội dung PII thô!) kèm `/healthz` (tiến trình sống) và `/readyz` (model/FAISS đã nạp xong).",
-  "stepByStepExplanationMarkdownVi": "### 1. Mẫu `Dockerfile` chuẩn Python nhẹ & an toàn\n\n```dockerfile\nFROM python:3.13-slim AS runtime\nWORKDIR /app\nRUN useradd --create-home appuser\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app/ ./app/\nUSER appuser\nEXPOSE 8000\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n```\n\n### 2. Ràng buộc Windows 11 WSL2 + 16GB RAM\n\n- Docker trên Windows 11 chạy qua backend **WSL2**. Nếu không giới hạn trong `%UserProfile%\\.wslconfig` (`memory=6GB`), WSL2 có thể chiếm quá nửa 16GB RAM.\n- Luôn phân biệt `/healthz` (`200 OK` ngay khi uvicorn chạy) và `/readyz` (chỉ trả `200` sau khi `app.state.index` đã nạp xong, tránh load balancer gửi traffic khi model còn đang tải).\n\n### 3. Structured JSON Logs\n\nThay vì `print(\"Loi roi!\")`, luôn ghi dòng JSON phẳng: `{\"ts\": ..., \"request_id\": \"req-9f1a\", \"latency_ms\": 42.3, \"top_score\": 0.78, \"status\": \"GROUNDED\"}`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Mẫu Multi-stage `Dockerfile` 2 tầng thực thụ (`builder` + `runtime`)\n\nMột lỗi phổ biến là gọi tên *Multi-stage build* nhưng chỉ viết một lệnh `FROM` duy nhất. Trong triển khai dịch vụ AI/Python chuẩn sản xuất, ta tách **2 tầng độc lập** để trình biên dịch C/C++ (`gcc`, `build-essential`) chỉ nằm ở tầng `builder` và biến mất hoàn toàn khỏi ảnh `runtime` cuối cùng:\n\n```dockerfile\n# Stage 1: Builder — cài đặt dependencies sạch vào /opt/venv\nFROM python:3.13-slim AS builder\nWORKDIR /build\nRUN python -m venv /opt/venv\nENV PATH=\"/opt/venv/bin:$PATH\"\nCOPY requirements.txt .\nRUN pip install --no-cache-dir --upgrade pip && \\\n    pip install --no-cache-dir -r requirements.txt\n\n# Stage 2: Runtime — image siêu gọn, chạy quyền non-root + HEALTHCHECK\nFROM python:3.13-slim AS runtime\nWORKDIR /app\nENV PATH=\"/opt/venv/bin:$PATH\" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1\nRUN useradd --create-home --uid 10001 appuser\nCOPY --from=builder /opt/venv /opt/venv\nCOPY --chown=appuser:appuser app/ ./app/\nUSER appuser\nEXPOSE 8000\nHEALTHCHECK --interval=30s --timeout=5s --retries=3 \\\n  CMD python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')\" || exit 1\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n```\n\n### 2. Ràng buộc Windows 11 WSL2 (`16GB RAM`), `/healthz` vs `/readyz` & JSON Logging\n\n- **Kiểm soát RAM WSL2**: Docker Desktop chạy nhân Linux trong máy ảo `vmmemWSL`. Hãy cấu hình `%UserProfile%\\.wslconfig` (`memory=6GB`) và bắt buộc loại `.venv/`, `.git/`, `__pycache__/`, `data_raw/` trong `.dockerignore` (tránh chép nhầm tệp nhị phân `.exe`/`.pyd` Windows vào container Linux!).\n- **Tách Liveness (`/healthz`) và Readiness (`/readyz`)**: `/healthz` trả `200` ngay khi tiến trình `uvicorn` sống; `/readyz` chỉ trả `200` khi `app.state.index_ready == True` (nếu đang nạp FAISS/SBERT thì trả `503` để bộ cân bằng tải chưa đẩy request vào).\n- **Thực hành kép (`V3-ACAD-014`)**: Các bài tập trên trình duyệt giúp bạn rèn Structured JSON Logger và viết bộ kiểm toán tĩnh `Dockerfile`/`.dockerignore`; khi mở terminal WSL2, hãy chạy `docker build -t rag-api:v1 .` và `curl -i http://127.0.0.1:8000/readyz` để nghiệm thu thực tế.",
   "workedExampleMarkdownVi": "Kiểm tra file `.dockerignore` tối thiểu cho dự án RAG trên Windows 11:\n\n1. `.venv/` (tránh copy file `.exe` của Windows vào container Linux — chắc chắn hỏng!).\n2. `.git/` & `tests/` (không cần trong image runtime).\n3. `*.log`, `__pycache__/`, `.pytest_cache/`.\nGiảm dung lượng build context từ ~1.8 GB xuống còn < 15 MB!",
   "runnableCodeExample": {
     "titleVi": "Bộ định dạng Structured JSON Logger & Kiểm tra cấu hình .dockerignore (Python thuần)",
@@ -48,7 +48,8 @@
   "debuggingInstructionsVi": "Kiểm tra danh sách tệp thực sự được gửi vào Docker context bằng `docker build --no-cache` quan sát dòng `transferring context`: nếu lớn hơn 50MB cho mã nguồn API thuần, bạn đang quên `.dockerignore`.",
   "guidedPracticeExerciseId": "ex-p08-07-mcq-docker-hygiene",
   "independentPracticeExerciseIds": [
-    "ex-p08-07-fill-logger"
+    "ex-p08-07-fill-logger",
+    "ex-p08-07-coldstart-docker-audit"
   ],
   "quizChecks": [
     {
@@ -64,15 +65,17 @@
       "explanationVi": "Container `python:3.13-slim` chạy hạt nhân Linux nên cần cài lại gói Linux sạch từ `requirements.txt`, không thể tái sử dụng `.venv/` Windows."
     }
   ],
-  "masteryGateRuleVi": "Nắm vững quy tắc `.dockerignore` / non-root / readiness (L1) và hoàn thiện bộ Structured Logger chuẩn JSON (L3).",
+  "masteryGateRuleVi": "Nắm vững quy tắc Multi-stage Dockerfile, `.dockerignore` & non-root (L1), hoàn thiện Structured JSON Logger (L3), và tự viết bộ kiểm tra hợp đồng an toàn Dockerfile + cổng `/healthz` vs `/readyz` (L5).",
   "vocabularyKeys": [
     "term-p08-docker-container",
     "term-p08-fastapi-pydantic",
     "term-venv"
   ],
   "sourceIds": [
+    "src-api-fastapi-docs",
     "src-tool-mit-missing",
     "src-py-cs50p"
   ],
-  "recommendedReviewActivityVi": "Tạo sẵn file `.dockerignore` và `Dockerfile` mẫu trên giấy/note để tích hợp vào Portfolio Project 3."
+  "recommendedReviewActivityVi": "Tạo sẵn file `.dockerignore` và `Dockerfile` mẫu trên giấy/note để tích hợp vào Portfolio Project 3.",
+  "diagramMermaidOrSvgNote": "Kiến trúc Multi-stage Build & Health Probes:\n`Stage 1: builder (pip install -> /opt/venv)` ──`COPY --from=builder`──► `Stage 2: runtime (USER appuser)`\n                                                                              ├──► `/healthz` (200: tiến trình sống)\n                                                                              └──► `/readyz`  (200 khi nạp xong FAISS, 503 khi đang nạp)"
 }

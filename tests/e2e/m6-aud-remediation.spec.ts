@@ -18,6 +18,15 @@ def gd_step_pytorch(w_init: float, lr: float = 0.2, steps: int = 30) -> float:
     return float(w.item())
 `;
 
+const EX05_COLD_SOLUTION = `import torch
+
+def autograd_quadratic_grad(A: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
+    w = x.detach().clone().float().requires_grad_(True)
+    loss = 0.5 * torch.dot(w, A.detach().float() @ w)
+    loss.backward()
+    return w.grad.detach()
+`;
+
 const P05_Q7_REF_SOLUTION = `import math
 
 def stable_log_softmax_nll(logits: list[float], target_idx: int) -> float:
@@ -62,6 +71,7 @@ test.describe('Milestone 6 Cycle 1 Browser Regressions (AUD-01, AUD-02, AUD-04, 
     // 2. AUD-01: LOCAL_RTX4060_GPU lesson rejects forged receipt & accepts real verify:exercise receipt -> PRACTICED
     const tmpDir = mkdtempSync(path.join(tmpdir(), 'aiforge-e2e-aud01-'));
     let realReceipt = '';
+    let realColdReceipt = '';
     try {
       const refPath = path.join(tmpDir, 'solution.py');
       writeFileSync(refPath, EX05_REF_SOLUTION, 'utf8');
@@ -77,6 +87,21 @@ test.describe('Milestone 6 Cycle 1 Browser Regressions (AUD-01, AUD-02, AUD-04, 
           .map((l) => l.trim())
           .find((l) => l.startsWith('AIFORGE-RECEIPT-V1:ex-p05-01-debug-zero-grad:')) ?? '';
       expect(realReceipt).toBeTruthy();
+
+      const coldPath = path.join(tmpDir, 'cold.py');
+      writeFileSync(coldPath, EX05_COLD_SOLUTION, 'utf8');
+      const coldCli = spawnSync(
+        'node',
+        ['scripts/verify-exercise/verify.mjs', 'ex-p05-01-coldstart-autograd-quad', coldPath],
+        { cwd: process.cwd(), encoding: 'utf8' },
+      );
+      expect(coldCli.status, `CLI error: ${coldCli.stderr}\n${coldCli.stdout}`).toBe(0);
+      realColdReceipt =
+        (coldCli.stdout ?? '')
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .find((l) => l.startsWith('AIFORGE-RECEIPT-V1:ex-p05-01-coldstart-autograd-quad:')) ?? '';
+      expect(realColdReceipt).toBeTruthy();
     } finally {
       rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -85,21 +110,45 @@ test.describe('Milestone 6 Cycle 1 Browser Regressions (AUD-01, AUD-02, AUD-04, 
     await page.getByRole('button', { name: /Đánh dấu đã đọc/i }).click();
     await expect(page.getByText(/Trạng thái: LEARNING/i)).toBeVisible();
 
-    // Debug panel must block Pyodide Run & reject forged receipt while keeping LEARNING
+    // Debug panel must block Pyodide Run & reject mismatched editor code hash AND forged signature while keeping LEARNING
     const debugPanel = page.locator('section[aria-label*="Sửa lỗi Autograd"]');
     await expect(debugPanel.getByRole('button', { name: /Chạy code/i })).toBeDisabled();
     const receiptInput = page.locator('#local-receipt-ex-p05-01-debug-zero-grad');
-    await receiptInput.fill(
-      'AIFORGE-RECEIPT-V1:ex-p05-01-debug-zero-grad:0123456789abcdef:2:2:1:000000000000000000000000',
-    );
+
+    // V3-ACAD-009: Authentic receipt MUST fail while editor code != verified code (codeSha256Prefix mismatch)
+    await receiptInput.fill(realReceipt);
+    await debugPanel.getByRole('button', { name: /Xác minh biên lai cục bộ/i }).click();
+    await expect(debugPanel.getByRole('status')).toContainText('không khớp với tệp đã tạo biên lai');
+    await expect(page.getByText(/Trạng thái: LEARNING/i)).toBeVisible();
+
+    // Fill matching verified code, then test forged HMAC signature -> rejected with signature mismatch
+    await debugPanel.locator('#code-editor-ex-p05-01-debug-zero-grad').fill(EX05_REF_SOLUTION);
+    const forgedSameHash = `${realReceipt.slice(0, -24)}000000000000000000000000`;
+    await receiptInput.fill(forgedSameHash);
     await debugPanel.getByRole('button', { name: /Xác minh biên lai cục bộ/i }).click();
     await expect(debugPanel.getByRole('status')).toContainText('Chữ ký biên lai không khớp');
     await expect(page.getByText(/Trạng thái: LEARNING/i)).toBeVisible();
 
-    // Paste authentic CLI receipt -> unlocks PRACTICED
+    // Paste authentic CLI receipt with matching editor code -> verifies 1/2 core exercises (stays LEARNING until 2/2)
     await receiptInput.fill(realReceipt);
     await debugPanel.getByRole('button', { name: /Xác minh biên lai cục bộ/i }).click();
     await expect(debugPanel.getByRole('status')).toContainText('Đã xác minh biên lai cục bộ hợp lệ');
+    await expect(page.getByText(/Trạng thái: LEARNING/i)).toBeVisible();
+
+    // Solve 2/3 core exercise (PREDICT_OUTPUT) -> still LEARNING until 3/3 core exercise is also verified
+    await page.getByRole('radiogroup').getByRole('radio').nth(1).check();
+    await page.getByRole('button', { name: /Kiểm tra dự đoán/i }).click();
+    await expect(page.locator('main')).toContainText('Chính xác! Đã ghi nhận thực hành độc lập.');
+    await expect(page.getByText(/Trạng thái: LEARNING/i)).toBeVisible();
+
+    // Verify 3/3 core exercise (ex-p05-01-coldstart-autograd-quad) -> elevates lesson-p05-01 to PRACTICED
+    const coldEditor = page.locator('#code-editor-ex-p05-01-coldstart-autograd-quad');
+    await coldEditor.fill(EX05_COLD_SOLUTION);
+    await page.locator('#local-receipt-ex-p05-01-coldstart-autograd-quad').fill(realColdReceipt);
+    await page
+      .locator('article', { has: coldEditor })
+      .getByRole('button', { name: /Xác minh biên lai cục bộ/i })
+      .click();
     await expect(page.getByText(/Trạng thái: PRACTICED/i)).toBeVisible();
 
     // 3. AUD-02: MASTERY_GATE fails weak 16-char rubric AND fails if CODE_DEBUG is unpassed even with >=80% score
@@ -143,12 +192,8 @@ test.describe('Milestone 6 Cycle 1 Browser Regressions (AUD-01, AUD-02, AUD-04, 
     await page.getByRole('button', { name: /Nộp bài kiểm tra/i }).click();
     await expect(page.locator('main')).toContainText(/100% — ĐẠT CỔNG MASTERY/i);
 
-    // Return to GPU lesson: stays ASSESSMENT_PASSED until remaining guided PREDICT_OUTPUT is also solved -> MASTERED!
+    // Return to GPU lesson: with 2/2 core exercises solved independently + gate passed -> MASTERED!
     await page.goto('/learn/lesson-p05-01', { waitUntil: 'networkidle' });
-    await expect(page.getByText(/Trạng thái: ASSESSMENT_PASSED/i)).toBeVisible();
-    await page.getByRole('radiogroup').getByRole('radio').nth(1).check();
-    await page.getByRole('button', { name: /Kiểm tra dự đoán/i }).click();
-    await expect(page.locator('main')).toContainText('Chính xác! Đã ghi nhận thực hành độc lập.');
     await expect(page.getByText(/Trạng thái: MASTERED/i)).toBeVisible();
 
     // 4. AUD-08: QUICK_REVIEW placement routes to lesson-p01-09 & updates /dashboard CTA dynamically
@@ -191,7 +236,7 @@ test.describe('Milestone 6 Cycle 1 Browser Regressions (AUD-01, AUD-02, AUD-04, 
     await expect(page.locator('main a[href="/learn/lesson-p01-01"]')).toHaveCount(0);
     await expect(page.locator('main a[href="/learn/lesson-p01-08"]')).toHaveCount(0);
 
-    // Before lesson-p00-01 is practiced, /dashboard recommends lesson-p00-01; after practicing p00-01, CTA dynamically skips p01-01..08 to lesson-eng-01
+    // Before all core exercises of lesson-p00-01 are practiced, /dashboard recommends lesson-p00-01; solving 1/2 keeps p00-01; solving 2/2 skips p01-01..08 to lesson-eng-01
     await page.goto('/dashboard', { waitUntil: 'networkidle' });
     await expect(page.locator('main a', { hasText: /Học tiếp:/i }).first()).toHaveAttribute(
       'href',
@@ -201,6 +246,19 @@ test.describe('Milestone 6 Cycle 1 Browser Regressions (AUD-01, AUD-02, AUD-04, 
     await page.getByRole('radiogroup').getByRole('radio').nth(1).check();
     await page.getByRole('button', { name: /Kiểm tra dự đoán/i }).click();
     await expect(page.locator('main')).toContainText('Chính xác! Đã ghi nhận thực hành độc lập.');
+
+    await page.goto('/dashboard', { waitUntil: 'networkidle' });
+    await expect(page.locator('main a', { hasText: /Học tiếp:/i }).first()).toHaveAttribute(
+      'href',
+      '/learn/lesson-p00-01',
+    );
+
+    await page.goto('/practice/ex-p00-01-hello-budget', { waitUntil: 'networkidle' });
+    await page
+      .locator('#code-editor-ex-p00-01-hello-budget')
+      .fill('def remaining_budget(spent_minutes):\n    return max(0, 420 - spent_minutes)\n');
+    await page.getByRole('button', { name: /Chạy code/i }).click();
+    await expect(page.getByText(/test case đạt/i)).toBeVisible({ timeout: 30_000 });
 
     await page.goto('/dashboard', { waitUntil: 'networkidle' });
     const updatedCtaHref = await page

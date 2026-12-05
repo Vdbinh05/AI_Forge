@@ -9,7 +9,8 @@
     "skill-eng-technical"
   ],
   "prerequisites": [
-    "lesson-eng-02"
+    "lesson-eng-02",
+    "lesson-p01-13"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [],
@@ -21,10 +22,10 @@
   ],
   "whyItMattersVi": "Nhiều sinh viên làm theo một repo GitHub cũ rồi kẹt hàng giờ vì không đọc mục `Breaking Changes` trong Changelog hoặc bỏ qua một dòng ghi chú `Linux only — Windows users see Issue #42` trong README.",
   "careerRelevanceVi": "Kỹ năng đọc repo nguồn mở (FAISS, OpenCLIP, SAM, PEFT) để tìm đúng bản vá tương thích Windows 11 và Python 3.13.",
-  "quickRecallVi": "Ở `lesson-p02-02`, ta đã học Git branch/merge; ở bài này ta rèn đọc hiểu tiếng Anh trên GitHub trước khi tích hợp bất kỳ thư viện nào.",
+  "quickRecallVi": "Ở `lesson-p01-13` và đầu Phase 2, ta bắt đầu làm việc với các gói thư viện Python và kho mã nguồn; bài này rèn kỹ năng đọc hiểu README, Issues và Changelogs tiếng Anh trước khi cài đặt.",
   "everydayAnalogyVi": "Đọc README và CHANGELOG giống như đọc hướng dẫn lắp ráp và tem cảnh báo điện áp (`220V vs 110V`) trước khi cắm thiết bị mới vào ổ điện: mất 2 phút đọc trước nhưng cứu bạn khỏi cháy máy (hỏng `.venv`).",
-  "technicalDefinitionVi": "**GitHub Docs & Issue Literacy**:\n- **SemVer & Breaking Changes**: Định dạng `MAJOR.MINOR.PATCH` (`v2.0.0` thường chứa `Breaking Change` làm gãy code v1).\n- **MRE (Minimal Reproducible Example)**: Đoạn code ngắn gọn nhất đủ tái tạo bug (không đính kèm cả repo 50MB!).\n- **Workaround vs Root Fix**: Giải pháp tạm thời để chạy được (`workaround`) vs bản sửa lỗi triệt để ở gốc.",
-  "stepByStepExplanationMarkdownVi": "### 1. Từ vựng vàng trong GitHub Issues & Changelogs\n\n| Cụm từ tiếng Anh | Ý nghĩa thực tế khi cài đặt dự án |\n|---|---|\n| **`Breaking change`** | Thay đổi làm code viết cho phiên bản cũ bị lỗi — phải kiểm tra phiên bản trong `requirements.txt` |\n| **`Workaround`** | Cách lách/khắc phục tạm thời (ví dụ đặt `num_workers=0` trên Windows) |\n| **`Cannot reproduce` / `Works on my machine`** | Người bảo trì không tái hiện được lỗi vì bạn thiếu thông tin OS/CUDA/Python version |\n| **`Deprecated`** | Vẫn chạy được hiện tại nhưng sẽ bị xóa ở bản lớn tiếp theo |\n| **`Pinned version`** | Khóa cứng số phiên bản (`torch==2.5.1`) hoặc mã commit (`f5c9b4a`) để bảo đảm tái lập |\n\n### 2. Checklist 60 giây trước khi clone một repo AI\n\nKiểm tra 4 dòng: (1) `License` (MIT/Apache vs Non-Commercial), (2) `Python & CUDA requirement`, (3) `OS support` (Windows native hay đòi hỏi Linux/Docker), (4) ngày commit gần nhất.",
+  "technicalDefinitionVi": "**GitHub Docs, SemVer & Issue Literacy**:\n- **Semantic Versioning (`MAJOR.MINOR.PATCH`)**: Từ `1.0.0` trở đi, tăng `MAJOR` báo hiệu **Breaking Change** (phá vỡ tương thích ngược), `MINOR` thêm tính năng tương thích ngược, `PATCH` sửa lỗi. **Ngoại lệ sống còn nhánh `0.y.z`**: trong giai đoạn phát triển ban đầu (`MAJOR == 0`, rất phổ biến ở thư viện AI mới!), tăng `MINOR` (như `0.13.0 -> 0.14.0`) hoàn toàn được phép chứa **Breaking Changes**!\n- **MRE (Minimal Reproducible Example)**: Đoạn mã tự chạy ngắn gọn nhất (~15–30 dòng dùng tensor giả lập) đủ tái tạo chính xác lỗi mà không cần tải tập dữ liệu 20GB.\n- **Workaround vs Root Fix**: Cách lách tạm thời ở phía người dùng để chạy được việc (`workaround`) so với bản vá triệt để trong mã nguồn thư viện (`fix`).",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng từ vựng sống còn trong GitHub Release Notes & Issues\n\nMột kỹ sư AI giỏi tiết kiệm hàng chục giờ gỡ lỗi cài đặt trên Windows 11 / RTX 4060 chỉ nhờ đọc đúng 5 tín hiệu tiếng Anh sau trước khi gõ `pip install`:\n\n| Thuật ngữ trên GitHub | Ý nghĩa kỹ thuật & Hành động chuẩn |\n|---|---|\n| **`Breaking change` / `Removed`** | Tham số hoặc hàm cũ đã bị xóa hoặc đổi chữ ký; phải đối chiếu phiên bản trong `requirements.txt` và sửa lời gọi hàm (cảnh giác cả bản nâng `0.x -> 0.y`!). |\n| **`Deprecated`** | API vẫn tạm chạy được ở bản hiện tại nhưng sẽ bị gỡ ở bản tới; cần chuyển dần sang hàm thay thế được gợi ý sau từ *\"Use X instead\"*. |\n| **`Unsupported on native Windows`** | Gói phụ thuộc nhân C++/POSIX Linux (như `milvus-lite`, `vllm`, hoặc container TAO); không cố ép cài trên PowerShell mà chuyển sang **WSL2 Ubuntu + Docker**. |\n| **`Workaround`** | Giải pháp tình thế đã được cộng đồng kiểm chứng trong mục Issues (ví dụ đặt `num_workers=0` hoặc khóa cứng `setuptools<81`). |\n| **`Cannot reproduce` (`needs MRE`)** | Bảo trì viên không tái hiện được lỗi do người báo thiếu phiên bản OS / Python / CUDA hoặc chưa rút gọn thành đoạn MRE độc lập. |\n\n### 2. Quy trình 60 giây thẩm định một Repo AI mã nguồn mở\n\nTrước khi tích hợp bất kỳ repo nghiên cứu nào trên GitHub vào dự án: (1) Kiểm tra tệp **`LICENSE`** (`MIT`, `Apache-2.0`, `BSD` cho phép thương mại vs `CC-BY-NC` / `AGPL` hạn chế nghiêm ngặt); (2) Đọc `pyproject.toml` / `requirements.txt` xem dải phiên bản Python & PyTorch; (3) Gõ từ khóa `'Windows'` hoặc `'RTX'` vào ô tìm kiếm của tab **Issues** để biết trước các bẫy biên dịch wheel C++/CUDA; (4) Đọc mục `Limitations` cuối `README.md`. *(Bài đọc thực hành đi kèm: `reading-w03` ~15 phút trên `/english`).*",
   "workedExampleMarkdownVi": "Đọc đoạn Changelog thực tế:\n`v0.14.0 — BREAKING: Removed deprecated 'use_cuda' flag; pass device='cuda' instead. Windows wheels require Python <= 3.13.`\n\n- Tác động: Code cũ gọi `Model(use_cuda=True)` sẽ ném `TypeError: unexpected keyword argument 'use_cuda'`.\n- Hành động: Sửa thành `Model(device='cuda')`.",
   "runnableCodeExample": {
     "titleVi": "Trích xuất thông tin License, Breaking Changes & Windows Warning từ README/Changelog (Python thuần)",
@@ -72,5 +73,6 @@
     "src-tool-pro-git",
     "src-eng-google-tech-writing"
   ],
-  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 3 (`reading-w03`) trên `/english` và tóm tắt một GitHub Issue mẫu bằng 2 câu."
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 3 (`reading-w03`) trên `/english` và tóm tắt một GitHub Issue mẫu bằng 2 câu.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    REPO[\"GitHub Repo / Release Changelog\"] --> LIC[\"1. Check License (MIT/Apache vs Non-Commercial)\"]\n    LIC --> SEM[\"2. Check SemVer: MAJOR bump hoac 0.x -> 0.y co BREAKING CHANGE?\"]\n    SEM --> ENV[\"3. Check OS/CUDA: Native Windows .venv hay bat buoc WSL2 + Docker?\"]\n```"
 }

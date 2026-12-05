@@ -4,12 +4,14 @@
   "moduleId": "mod-p09-attention-vit",
   "titleVi": "Kiến trúc Transformer & Vision Transformers (ViT)",
   "titleEn": "Transformer Blocks & Vision Transformers (ViT)",
-  "estMinutes": 50,
+  "estMinutes": 55,
   "skillIds": [
     "skill-transformers-vlm"
   ],
   "prerequisites": [
-    "lesson-p09-03"
+    "lesson-p09-03",
+    "lesson-p06-03",
+    "lesson-p05-09"
   ],
   "executionRuntime": "LOCAL_RTX4060_GPU",
   "requiredPackages": [
@@ -25,19 +27,19 @@
   "careerRelevanceVi": "Trọng tâm trực tiếp cho NVIDIA TAO Multi-Modal Model Development và phân tích paper ViT (`An Image is Worth 16x16 Words`) ở Phase 11.",
   "quickRecallVi": "Ở `lesson-p09-03`, Transformer Block nhận chuỗi 2D `(T, D)` và xuất ra chuỗi cùng kích thước `(T, D)` nhờ Multi-Head Attention.",
   "everydayAnalogyVi": "CNN giống như nhìn bức tranh qua một kính lúp nhỏ trượt từng ô rồi ghép dần các chi tiết thành tổng thể. Còn **ViT** cắt bức ảnh thành một bộ xếp hình gồm $14\\times 14 = 196$ miếng vuông (`16x16` pixel), đánh số vị trí từng miếng, rồi cho tất cả 196 miếng trò chuyện trực tiếp với nhau ngay từ tầng đầu tiên!",
-  "technicalDefinitionVi": "**Vision Transformer (ViT, Dosovitskiy et al. 2021)**: Chia ảnh $x \\in \\mathbb{R}^{H\\times W\\times C}$ thành $N = \\frac{HW}{P^2}$ mảnh phẳng $x_p \\in \\mathbb{R}^{N \\times (P^2 C)}$, chiếu tuyến tính về chiều $D$, ghép thêm vector lớp `[CLS]` $\\mathbf{x}_{\\text{class}} \\in \\mathbb{R}^D$ và cộng bảng vị trí $\\mathbf{E}_{\\text{pos}} \\in \\mathbb{R}^{(N+1)\\times D}$, sau đó truyền qua $L$ khối Pre-LN Transformer:\n$$\\mathbf{z}'_\\ell = \\text{MHA}(\\text{LN}(\\mathbf{z}_{\\ell-1})) + \\mathbf{z}_{\\ell-1}, \\quad \\mathbf{z}_\\ell = \\text{MLP}(\\text{LN}(\\mathbf{z}'_\\ell)) + \\mathbf{z}'_\\ell$$",
-  "stepByStepExplanationMarkdownVi": "### 1. Từ ảnh $(B, 3, 224, 224)$ thành chuỗi token ViT-B/16\n\n1. Kích thước mảnh $P = 16$: số mảnh theo mỗi chiều là $224 / 16 = 14$, tổng số patch $N = 14 \\times 14 = 196$.\n2. Phép chiếu mảnh: dùng `nn.Conv2d(3, D, kernel_size=16, stride=16)` cho ra `(B, D, 14, 14)`, duỗi phẳng hai chiều không gian và chuyển vị về `(B, 196, D)` — toán học tương đương hoàn toàn việc cắt mảnh rồi nhân `Linear(3*16*16, D)`!\n3. Ghép `[CLS]` token mở rộng theo batch `(B, 1, D)` $\\to$ **`(B, 197, D)`**.\n4. Cộng `pos_embed` `(1, 197, D)`.\n\n### 2. Pre-LN vs Post-LN & CNN vs ViT\n\n- **Pre-LN** (`x + Block(LN(x))`) giúp luồng gradient chạy thẳng qua nhánh residual không bị chặn bởi LayerNorm, huấn luyện ổn định hơn Post-LN.\n- **CNN vs ViT**: CNN có translation equivariance sẵn nên học tốt trên tập nhỏ; ViT ít giả định cục bộ hơn nên học vượt trội khi có pre-training lớn (ImageNet-21k / CLIP 400M) và dễ hòa nhập với LLM token trong VLM.",
+  "technicalDefinitionVi": "**Vision Transformer (ViT, Dosovitskiy et al., ICLR 2021)**: Chia ảnh $x \\in \\mathbb{R}^{C \\times H \\times W}$ thành $N = \\frac{HW}{P^2}$ mảnh không chồng lấn $x_p \\in \\mathbb{R}^{N \\times (P^2 C)}$, chiếu tuyến tính về chiều $D$, ghép vector phân loại `[CLS]` $\\mathbf{x}_{\\text{class}} \\in \\mathbb{R}^D$ và cộng bảng vị trí học được $\\mathbf{E}_{\\text{pos}} \\in \\mathbb{R}^{(N+1)\\times D}$, rồi truyền qua $L$ khối **Pre-LN Transformer** kèm chuẩn hóa cuối cùng (Phương trình 1–4):\n$$\\mathbf{z}_0 = [\\mathbf{x}_{\\text{class}}; \\, x_p^1 \\mathbf{E}; \\dots; \\, x_p^N \\mathbf{E}] + \\mathbf{E}_{\\text{pos}}$$\n$$\\mathbf{z}'_\\ell = \\text{MHA}(\\text{LN}(\\mathbf{z}_{\\ell-1})) + \\mathbf{z}_{\\ell-1}, \\quad \\mathbf{z}_\\ell = \\text{MLP}(\\text{LN}(\\mathbf{z}'_\\ell)) + \\mathbf{z}'_\\ell, \\quad \\mathbf{y} = \\text{LN}(\\mathbf{z}_L^0)$$",
+  "stepByStepExplanationMarkdownVi": "### 1. Giải phẫu bước Patchify `(B, 3, 224, 224) -> (B, 197, D)`\n\n1. **Chia lưới mảnh không chồng lấn**: Với ảnh `224x224` và kích thước mảnh $P = 16$, mỗi cạnh có $224 / 16 = 14$ mảnh, tổng cộng $N = 14 \\times 14 = 196$ patches.\n2. **Tối ưu phép chiếu mảnh bằng `Conv2d`**: Thay vì cắt thủ công 196 ô `3x16x16` rồi đưa qua `Linear(768, D)`, ta gọi một lớp `nn.Conv2d(3, D, kernel_size=16, stride=16)` duy nhất. Kernel trượt bước nhảy đúng bằng kích thước cửa sổ nên các mảnh tách rời tuyệt đối, xuất `(B, D, 14, 14)`, sau đó `.flatten(2).transpose(1, 2)` đưa về `(B, 196, D)` tận dụng tối đa cuDNN trên GPU!\n3. **Ghép `[CLS]` & Cộng `pos_embed`**: Mở rộng `self.cls_token` từ `(1, 1, D)` sang `(B, 1, D)` bằng `.expand(B, -1, -1)` (không nhân bản bộ nhớ!), ghép vào đầu chuỗi dọc `dim=1` thành **`(B, 197, D)`**, rồi cộng `self.pos_embed` `(1, 197, D)`.\n\n### 2. Kiến trúc Pre-LN & Vì sao bắt buộc có `LayerNorm` cuối trước `head`?\n\n- Trong **Post-LN** truyền thống (`LN(x + Sublayer(x))`), gradient từ loss phải đi xuyên qua đạo hàm của mọi lớp `LayerNorm`, rất dễ bất ổn ở các epoch đầu nếu thiếu warmup dài.\n- Trong **Pre-LN** (`x + Sublayer(LN(x))`), đường cao tốc nối tắt (residual stream) hoàn toàn thông suốt giúp gradient truyền thẳng từ tầng cuối về tầng đầu. Tuy nhiên, vì nhánh cộng dồn $\\mathbf{z}_\\ell = \\mathbf{z}_{\\ell-1} + \\Delta \\mathbf{z}_\\ell$ không được chuẩn hóa lại sau mỗi khối, phương sai của $\\mathbf{z}_L$ phình dần theo chiều sâu $\\sqrt{L}$! Do đó, phương trình (4) của bài báo ViT **bắt buộc đặt một lớp `self.norm_final = nn.LayerNorm(dim)` ngay trước `self.head`** ($\\mathbf{y} = \\text{LN}(\\mathbf{z}_L^0)$) để ổn định biên độ logit phân loại.\n\n### 3. Thiên kiến quy nạp (Inductive Bias) & Nội suy độ phân giải\n\nCNN cài cứng tính cục bộ và đồng biến tịnh tiến 2D nên học tốt ngay trên tập dữ liệu nhỏ (vài nghìn ảnh). ViT gần như không áp đặt cấu trúc hình học 2D ban đầu ngoại trừ bước cắt mảnh, cho phép `[CLS]` thu nhận **trường tiếp nhận toàn cục (global receptive field)** ngay từ tầng 1 — đổi lại ViT cần pre-train quy mô lớn (ImageNet-21k, CLIP 400M, DINOv2). Khi fine-tune ở độ phân giải cao hơn (ví dụ `224 -> 448`, chuỗi tăng từ `197` lên `785` và ma trận attention tăng $16\\times$!), ta giữ nguyên trọng số `patch_proj` và nội suy song tuyến tính 2D phần lưới `pos_embed[:, 1:]` từ `14x14` lên `28x28`.",
   "workedExampleMarkdownVi": "Với ảnh kích thước `(2, 3, 32, 32)`, `patch_size = 8`, `D = 24`:\n\n1. Số mảnh theo hàng/cột: $32 / 8 = 4 \\implies N = 4 \\times 4 = 16$ patches.\n2. Mỗi mảnh có $3 \\times 8 \\times 8 = 192$ giá trị pixel được chiếu sang vector chiều `24`.\n3. Sau khi nối `[CLS]` token: chuỗi đầu vào Transformer Encoder có shape **`(2, 17, 24)`**.",
   "runnableCodeExample": {
     "titleVi": "Cài đặt ViT Patch Embedding + [CLS] + Pre-LN Transformer Block bằng PyTorch",
     "language": "python",
-    "code": "import torch\nimport torch.nn as nn\n\ntorch.manual_seed(1)\n\nclass MiniViT(nn.Module):\n    def __init__(self, img_size: int = 32, patch_size: int = 8, in_ch: int = 3, dim: int = 24, heads: int = 4, num_classes: int = 5):\n        super().__init__()\n        assert img_size % patch_size == 0\n        num_patches = (img_size // patch_size) ** 2\n        self.patch_proj = nn.Conv2d(in_ch, dim, kernel_size=patch_size, stride=patch_size)\n        self.cls_token = nn.Parameter(torch.zeros(1, 1, dim))\n        self.pos_embed = nn.Parameter(torch.randn(1, 1 + num_patches, dim) * 0.02)\n        self.norm1 = nn.LayerNorm(dim)\n        self.attn = nn.MultiheadAttention(embed_dim=dim, num_heads=heads, batch_first=True)\n        self.norm2 = nn.LayerNorm(dim)\n        self.mlp = nn.Sequential(nn.Linear(dim, 4 * dim), nn.GELU(), nn.Linear(4 * dim, dim))\n        self.head = nn.Linear(dim, num_classes)\n\n    def forward(self, img: torch.Tensor) -> tuple[torch.Tensor, tuple[int, ...]]:\n        B = img.shape[0]\n        patches = self.patch_proj(img).flatten(2).transpose(1, 2)\n        cls_tokens = self.cls_token.expand(B, -1, -1)\n        x = torch.cat([cls_tokens, patches], dim=1) + self.pos_embed\n        h = self.norm1(x)\n        attn_out, _ = self.attn(h, h, h, need_weights=False)\n        x = x + attn_out\n        x = x + self.mlp(self.norm2(x))\n        logits = self.head(x[:, 0])\n        return logits, tuple(x.shape)\n\nvit = MiniViT()\nimgs = torch.randn(2, 3, 32, 32)\nlogits, seq_shape = vit(imgs)\nprint('Token sequence shape:', seq_shape)\nprint('Logits shape:', tuple(logits.shape))",
+    "code": "import torch\nimport torch.nn as nn\n\ntorch.manual_seed(1)\n\nclass MiniViT(nn.Module):\n    def __init__(self, img_size: int = 32, patch_size: int = 8, in_ch: int = 3, dim: int = 24, heads: int = 4, num_classes: int = 5):\n        super().__init__()\n        assert img_size % patch_size == 0\n        num_patches = (img_size // patch_size) ** 2\n        self.patch_proj = nn.Conv2d(in_ch, dim, kernel_size=patch_size, stride=patch_size)\n        self.cls_token = nn.Parameter(torch.zeros(1, 1, dim))\n        self.pos_embed = nn.Parameter(torch.randn(1, 1 + num_patches, dim) * 0.02)\n        self.norm1 = nn.LayerNorm(dim)\n        self.attn = nn.MultiheadAttention(embed_dim=dim, num_heads=heads, batch_first=True)\n        self.norm2 = nn.LayerNorm(dim)\n        self.mlp = nn.Sequential(nn.Linear(dim, 4 * dim), nn.GELU(), nn.Linear(4 * dim, dim))\n        self.norm_final = nn.LayerNorm(dim)\n        self.head = nn.Linear(dim, num_classes)\n\n    def forward(self, img: torch.Tensor) -> tuple[torch.Tensor, tuple[int, ...]]:\n        B = img.shape[0]\n        patches = self.patch_proj(img).flatten(2).transpose(1, 2)\n        cls_tokens = self.cls_token.expand(B, -1, -1)\n        x = torch.cat([cls_tokens, patches], dim=1) + self.pos_embed\n        h = self.norm1(x)\n        attn_out, _ = self.attn(h, h, h, need_weights=False)\n        x = x + attn_out\n        x = x + self.mlp(self.norm2(x))\n        cls_normed = self.norm_final(x[:, 0])\n        logits = self.head(cls_normed)\n        return logits, tuple(x.shape)\n\nvit = MiniViT()\nimgs = torch.randn(2, 3, 32, 32)\nlogits, seq_shape = vit(imgs)\nprint('Token sequence shape:', seq_shape)\nprint('Logits shape:', tuple(logits.shape), '| Final LN std:', round(vit.norm_final(torch.randn(1, 24) * 10.0).std(correction=0).item(), 4))",
     "lineExplanationsVi": [
-      "Dòng 11: Dùng `Conv2d` không chồng lấn (`kernel_size == stride == patch_size`) để cắt mảnh và chiếu tuyến tính trong 1 phép tính.",
-      "Dòng 22–24: Duỗi `(B, dim, H/P, W/P)` thành `(B, N, dim)`, ghép `[CLS]` và cộng `pos_embed`.",
-      "Dòng 25–29: Pre-LN Transformer block kèm skip connection và lấy đặc trưng tại vị trí `[CLS]` (`x[:, 0]`) để phân loại."
+      "Dòng 11–13: Cắt ảnh không chồng lấn bằng `Conv2d(in_ch, dim, patch_size, patch_size)` kèm `[CLS]` và `pos_embed`.",
+      "Dòng 18 & 30–31: Đặt `self.norm_final = nn.LayerNorm(dim)` chuẩn hóa vector `[CLS]` cuối luồng Pre-LN theo đúng Phương trình (4) của ViT.",
+      "Dòng 36–38: Kiểm tra kích thước chuỗi `(2, 17, 24)` (`16` patch + `1` `[CLS]`) và độ lệch chuẩn sau `LayerNorm` luôn ổn định quanh `1.0`."
     ],
-    "expectedOutput": "Token sequence shape: (2, 17, 24)\nLogits shape: (2, 5)"
+    "expectedOutput": "Token sequence shape: (2, 17, 24)\nLogits shape: (2, 5) | Final LN std: 1.0"
   },
   "commonMisconceptionsVi": [
     "Nghĩ rằng `Conv2d(3, D, kernel_size=P, stride=P)` khác với cắt mảnh + `Linear` (toán học giống nhau 100%, chỉ nhanh hơn trên GPU).",
@@ -50,7 +52,8 @@
   "debuggingInstructionsVi": "Luôn in `patches.shape` ngay sau `flatten(2).transpose(1, 2)` để kiểm tra đúng thứ tự `(B, N_patches, D)` trước khi cộng `pos_embed`.",
   "guidedPracticeExerciseId": "ex-p09-04-predict-vit-tokens",
   "independentPracticeExerciseIds": [
-    "ex-p09-04-fill-patch-embed"
+    "ex-p09-04-fill-patch-embed",
+    "ex-p09-04-coldstart-preln-block"
   ],
   "quizChecks": [
     {
@@ -66,7 +69,7 @@
       "explanationVi": "Số patch là $(224/16)^2 = 14^2 = 196$, cộng thêm 1 `[CLS]` token thành $197$ tokens."
     }
   ],
-  "masteryGateRuleVi": "Tính đúng số token ViT khi đổi ảnh/patch size (L2) và hoàn thiện lớp ViT Patch Embedding (L3).",
+  "masteryGateRuleVi": "Tính đúng chi phí chuỗi bậc hai khi tăng độ phân giải ViT (L2), hoàn thiện lớp `ViTPatchEmbed` khớp giá trị số (L3), và tự cài đặt khối `PreLNTransformerBlock` có luồng residual + gradient chuẩn (L5).",
   "vocabularyKeys": [
     "term-p09-vit-patch",
     "term-p09-positional-encoding",
@@ -77,5 +80,6 @@
     "src-cv-stanford-cs231n",
     "src-tfm-hf-learn"
   ],
-  "recommendedReviewActivityVi": "Đọc lại Mục 3.1 của paper ViT (`src-tfm-vit-paper`) đối chiếu từng dòng với lớp `MiniViT` vừa chạy."
+  "recommendedReviewActivityVi": "Đọc lại Mục 3.1 của paper ViT (`src-tfm-vit-paper`) đối chiếu từng dòng với lớp `MiniViT` vừa chạy.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    IMG[\"Image (B, 3, H, W)\"] --> CONV[\"Conv2d(k=P, s=P) + flatten + transpose -> (B, N, D)\"]\n    CONV --> CAT[\"Cat [CLS] + Cong pos_embed -> z_0 (B, N+1, D)\"]\n    CAT --> BLK[\"L khoi Pre-LN: z + MHA(LN(z)) -> z' + MLP(LN(z'))\"]\n    BLK --> FLN[\"Final LayerNorm y = LN(z_L[:, 0]) -> Linear Head\"]\n```"
 }

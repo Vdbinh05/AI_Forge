@@ -1,8 +1,5 @@
 import type { DiagnosticResult } from '@/types/domain';
 import {
-  GRAPH_ASSESSMENTS,
-  GRAPH_LESSONS,
-  GRAPH_PROJECTS,
   WEEKLY_PLAN,
   type WeeklyActivity,
   type WeekPlanEntry,
@@ -28,84 +25,96 @@ export interface AdaptiveScheduleResult {
   nextRecommendedRefId: string | null;
 }
 
-const DOMAIN_TO_PHASES: Record<string, string[]> = {
-  D2_PY_SYNTAX: ['phase-01'],
-  D3_CODE_REPAIR: ['phase-01'],
-  D4_GIT_CLI: ['phase-02'],
-  D5_MATH_AI: ['phase-03'],
-  D6_ML_HYGIENE: ['phase-04'],
-  D7_TECH_ENGLISH: ['track-b'],
-};
+interface AnchoredReinforcementDrill {
+  afterRefId: string;
+  fallbackBeforeRefId: string;
+  activity: WeeklyActivity;
+}
 
-const EXTRA_REINFORCEMENT_ACTIVITIES: Record<string, WeeklyActivity[]> = {
+const EXTRA_REINFORCEMENT_DRILLS: Record<string, AnchoredReinforcementDrill[]> = {
   D2_PY_SYNTAX: [
     {
-      refId: 'drill-p01-refs-memory',
-      kind: 'practice-drill',
-      titleVi: 'Luyện tập bổ sung: Tham chiếu Python, Aliasing & Trace tay',
-      minutes: 45,
+      afterRefId: 'lesson-p01-03',
+      fallbackBeforeRefId: 'assess-p01-mastery',
+      activity: {
+        refId: 'drill-p01-refs-memory',
+        kind: 'practice-drill',
+        titleVi: 'Luyện tập bổ sung: Tham chiếu Python, Aliasing & Trace tay',
+        minutes: 45,
+      },
     },
     {
-      refId: 'drill-p01-collections-debug',
-      kind: 'practice-drill',
-      titleVi: 'Luyện tập bổ sung: Slicing, Dict/Set & Debug không AI',
-      minutes: 45,
+      afterRefId: 'lesson-p01-08',
+      fallbackBeforeRefId: 'assess-p01-mastery',
+      activity: {
+        refId: 'drill-p01-collections-debug',
+        kind: 'practice-drill',
+        titleVi: 'Luyện tập bổ sung: Slicing, Dict/Set & Debug không AI',
+        minutes: 45,
+      },
     },
   ],
   D3_CODE_REPAIR: [
     {
-      refId: 'drill-p01-traceback-lab',
-      kind: 'practice-drill',
-      titleVi: 'Luyện tập bổ sung: Giải mã 8 Traceback phổ biến bằng tay',
-      minutes: 40,
+      afterRefId: 'lesson-p01-15',
+      fallbackBeforeRefId: 'assess-p01-mastery',
+      activity: {
+        refId: 'drill-p01-traceback-lab',
+        kind: 'practice-drill',
+        titleVi: 'Luyện tập bổ sung: Giải mã 8 Traceback phổ biến bằng tay',
+        minutes: 40,
+      },
     },
   ],
   D4_GIT_CLI: [
     {
-      refId: 'drill-p02-git-venv',
-      kind: 'practice-drill',
-      titleVi: 'Luyện tập bổ sung: PowerShell, .venv & Git branch/merge an toàn',
-      minutes: 40,
+      afterRefId: 'lesson-p02-04',
+      fallbackBeforeRefId: 'assess-p02-mastery',
+      activity: {
+        refId: 'drill-p02-git-venv',
+        kind: 'practice-drill',
+        titleVi: 'Luyện tập bổ sung: PowerShell, .venv & Git branch/merge an toàn',
+        minutes: 40,
+      },
     },
   ],
   D5_MATH_AI: [
     {
-      refId: 'drill-p03-vector-grad',
-      kind: 'practice-drill',
-      titleVi: 'Luyện tập bổ sung: Tích vô hướng, Ma trận & Gradient bằng số',
-      minutes: 45,
+      afterRefId: 'lesson-p03-08',
+      fallbackBeforeRefId: 'assess-p03-mastery',
+      activity: {
+        refId: 'drill-p03-vector-grad',
+        kind: 'practice-drill',
+        titleVi: 'Luyện tập bổ sung: Tích vô hướng, Ma trận & Gradient bằng số',
+        minutes: 45,
+      },
     },
   ],
   D6_ML_HYGIENE: [
     {
-      refId: 'drill-p04-leakage-audit',
-      kind: 'practice-drill',
-      titleVi: 'Luyện tập bổ sung: Phát hiện Data Leakage & Đánh giá lệch lớp',
-      minutes: 40,
+      afterRefId: 'lesson-p04-08',
+      fallbackBeforeRefId: 'assess-p04-mastery',
+      activity: {
+        refId: 'drill-p04-leakage-audit',
+        kind: 'practice-drill',
+        titleVi: 'Luyện tập bổ sung: Phát hiện Data Leakage & Đánh giá lệch lớp',
+        minutes: 40,
+      },
     },
   ],
   D7_TECH_ENGLISH: [
     {
-      refId: 'drill-eng-glossary',
-      kind: 'practice-drill',
-      titleVi: 'Luyện tập bổ sung: Đọc 15 thông báo lỗi & Glossary Anh-Việt',
-      minutes: 30,
+      afterRefId: 'lesson-eng-02',
+      fallbackBeforeRefId: 'lesson-eng-04',
+      activity: {
+        refId: 'drill-eng-glossary',
+        kind: 'practice-drill',
+        titleVi: 'Luyện tập bổ sung: Đọc 15 thông báo lỗi & Glossary Anh-Việt',
+        minutes: 30,
+      },
     },
   ],
 };
-
-function inferActivityPhaseId(refId: string): string {
-  const lesson = GRAPH_LESSONS.find((l) => l.id === refId);
-  if (lesson) return lesson.phaseId;
-  const assess = GRAPH_ASSESSMENTS.find((a) => a.id === refId);
-  if (assess) return assess.phaseId;
-  const proj = GRAPH_PROJECTS.find((p) => p.id === refId);
-  if (proj) return proj.phaseId;
-  if (refId.includes('eng')) return 'track-b';
-  if (refId.includes('dsa')) return 'track-a';
-  const match = refId.match(/p(\d{2})/);
-  return match ? `phase-${match[1]}` : 'phase-01';
-}
 
 function splitOversizedActivities(
   items: WeeklyActivity[],
@@ -215,7 +224,9 @@ function packSegmentWeeks(options: {
     const remainingBudget = Math.max(0, ceiling - studyMinutes);
     const reviewMinutes = Math.min(
       remainingBudget,
-      ceiling >= 120 ? Math.max(minReview, Math.min(45, remainingBudget)) : Math.max(minReview, remainingBudget),
+      ceiling >= 120
+        ? Math.max(minReview, Math.min(45, remainingBudget))
+        : Math.max(minReview, remainingBudget),
     );
     const weekNumber = startWeek + localIdx;
 
@@ -228,9 +239,7 @@ function packSegmentWeeks(options: {
 
     const baseRef = baseWeeks[Math.min(localIdx, Math.max(0, baseWeeks.length - 1))];
     const focusPhase =
-      localIdx < baseWeeks.length && baseRef
-        ? baseRef.focusPhase
-        : defaultFocusPhase;
+      localIdx < baseWeeks.length && baseRef ? baseRef.focusPhase : defaultFocusPhase;
     const baseTitleSuffix =
       localIdx < baseWeeks.length && baseRef
         ? baseRef.titleVi.replace(/^Tuần \d+:\s*/, '')
@@ -240,7 +249,9 @@ function packSegmentWeeks(options: {
 
     const notes: string[] = [];
     if (weekActivities.some((a) => a.kind === 'practice-drill')) {
-      notes.push('Đã chèn bài luyện tập tăng cường (EXTRA_PRACTICE) đúng giai đoạn tương ứng.');
+      notes.push(
+        'Đã xếp bài luyện tập tăng cường (EXTRA_PRACTICE) ngay sau các bài học nền tảng tương ứng.',
+      );
     }
     if (segment === 'core-12w' && weekNumber > 12) {
       notes.push(`Mở rộng lộ trình mượt để không vượt trần ${ceiling} phút/tuần.`);
@@ -266,6 +277,8 @@ function packSegmentWeeks(options: {
 /**
  * Generates a personalized weekly roadmap strictly preserving <= weeklyBudgetMinutes (60..420m/wk)
  * and structured spaced review across ALL weeks (Core + Extension; >= 25m/wk for budgets >= 120m).
+ * USR-B-03: Remedial EXTRA_PRACTICE drills are ALWAYS scheduled AFTER their prerequisite foundational
+ * lessons, never dumped at the top of Week 1 before lesson-p01-01.
  */
 export function buildAdaptiveSchedule(options: {
   diagnostic: DiagnosticResult | null;
@@ -284,22 +297,26 @@ export function buildAdaptiveSchedule(options: {
   const coreBaseWeeks = WEEKLY_PLAN.weeks.filter((w) => w.segment === 'core-12w');
   const extensionWeeks = WEEKLY_PLAN.weeks.filter((w) => w.segment !== 'core-12w');
 
-  // Map EXTRA_PRACTICE drills strictly to their target phases
-  const extrasByPhase = new Map<string, WeeklyActivity[]>();
+  // Collect anchored EXTRA_PRACTICE drills so each is placed AFTER its foundational lesson
+  const pendingDrills: AnchoredReinforcementDrill[] = [];
   if (diagnostic) {
     for (const [domain, placement] of Object.entries(diagnostic.placements)) {
       if (placement === 'EXTRA_PRACTICE') {
-        const targetPhase = (DOMAIN_TO_PHASES[domain] ?? ['phase-01'])[0] ?? 'phase-01';
-        const drills = EXTRA_REINFORCEMENT_ACTIVITIES[domain] ?? [];
-        const existing = extrasByPhase.get(targetPhase) ?? [];
-        extrasByPhase.set(targetPhase, [...existing, ...drills.map((d) => ({ ...d }))]);
+        const specList = EXTRA_REINFORCEMENT_DRILLS[domain] ?? [];
+        for (const item of specList) {
+          pendingDrills.push({
+            afterRefId: item.afterRefId,
+            fallbackBeforeRefId: item.fallbackBeforeRefId,
+            activity: { ...item.activity },
+          });
+        }
       }
     }
   }
 
-  const totalExtraCount = Array.from(extrasByPhase.values()).reduce((sum, list) => sum + list.length, 0);
+  const totalExtraCount = pendingDrills.length;
+  const insertedDrillIds = new Set<string>();
 
-  // Build ordered Core stream with phase-aligned drill injection and optional QUICK_REVIEW Phase 1 skip
   const coreActivities: WeeklyActivity[] = [];
   for (const w of coreBaseWeeks) {
     for (const act of w.activities) {
@@ -307,17 +324,35 @@ export function buildAdaptiveSchedule(options: {
       if (quickReviewPhase1 && PHASE1_QUICK_REVIEW_SKIP_IDS.has(act.refId)) {
         continue;
       }
-      const actPhase = inferActivityPhaseId(act.refId);
-      const pendingForPhase = extrasByPhase.get(actPhase);
-      if (pendingForPhase && pendingForPhase.length > 0) {
-        coreActivities.push(...pendingForPhase);
-        extrasByPhase.delete(actPhase);
+
+      // If an anchor lesson was skipped (e.g., quick review), inject before the fallback gate
+      for (const drill of pendingDrills) {
+        if (
+          !insertedDrillIds.has(drill.activity.refId) &&
+          drill.fallbackBeforeRefId === act.refId
+        ) {
+          coreActivities.push({ ...drill.activity });
+          insertedDrillIds.add(drill.activity.refId);
+        }
       }
+
       coreActivities.push({ ...act });
+
+      // Normal path: inject remedial drill immediately AFTER its foundational lesson
+      for (const drill of pendingDrills) {
+        if (!insertedDrillIds.has(drill.activity.refId) && drill.afterRefId === act.refId) {
+          coreActivities.push({ ...drill.activity });
+          insertedDrillIds.add(drill.activity.refId);
+        }
+      }
     }
   }
-  for (const remaining of extrasByPhase.values()) {
-    coreActivities.push(...remaining);
+
+  for (const drill of pendingDrills) {
+    if (!insertedDrillIds.has(drill.activity.refId)) {
+      coreActivities.push({ ...drill.activity });
+      insertedDrillIds.add(drill.activity.refId);
+    }
   }
 
   let packedCoreWeeks: AdaptiveWeekPlan[];
@@ -386,8 +421,12 @@ export function buildAdaptiveSchedule(options: {
     for (const act of w.activities) {
       const baseRefId = act.refId.split('__part')[0] ?? act.refId;
       // Reinforcement drills are scheduled practice, with no completion record of their own.
-      if (act.kind !== 'review' && act.kind !== 'practice-drill' && !completed.has(baseRefId) &&
-        getMissingPrerequisites(baseRefId, completed).length === 0) {
+      if (
+        act.kind !== 'review' &&
+        act.kind !== 'practice-drill' &&
+        !completed.has(baseRefId) &&
+        getMissingPrerequisites(baseRefId, completed).length === 0
+      ) {
         nextRecommendedRefId = baseRefId;
         break;
       }

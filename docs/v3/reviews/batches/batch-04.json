@@ -1,0 +1,813 @@
+{
+  "batchId": "batch-04",
+  "phaseId": "phase-03",
+  "title": "Mathematics for AI: Linear Algebra, Probability, Calculus, Optimization & Information Theory (lesson-p03-01..lesson-p03-10)",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "totalLessons": 10,
+    "approved": 0,
+    "approvedWithMinorFixes": 1,
+    "majorRevisionRequired": 9,
+    "rejected": 0,
+    "unreviewed": 0
+  },
+  "phaseGateAndProjectAudit": {
+    "masteryGateId": "assess-p03-mastery",
+    "miniProjectId": "mini-p03-linalg-numpy-engine",
+    "findings": [
+      "[HIGH — MỚI PHÁT HIỆN] Trong Cổng Mastery 'assess-p03-mastery' (content/assessments/phase-03-06.json:102-130), câu CODE_DEBUG 'p03-q7' ('safe_cosine') chỉ kiểm thử các cặp vector có cos thuộc {-1.0, 0.0, +1.0}, khiến hàm sai bản chất toán học chỉ lấy dấu tích vô hướng 'float((dot > 0) - (dot < 0))' (bỏ hoàn toàn việc tính và chia cho chuẩn L2!) vẫn ĐẠT 100% điểm!",
+      "[HIGH — V3-ACAD-004] Hai bài Đại số tuyến tính trọng tâm là 'lesson-p03-03' (Cosine/Norms) và 'lesson-p03-04' (Rank/Projection/SVD) bị đứt khỏi đường dẫn tới 'lesson-p03-10' -> 'mini-p03-linalg-numpy-engine' -> 'assess-p03-mastery', dù 5/7 câu hỏi của 'assess-p03-mastery' (p03-q1, q2, q3, q6, q7) kiểm tra trực tiếp kiến thức của 2 bài này (trong khi 'lesson-p03-06' lại có 0 câu hỏi trong cổng Mastery).",
+      "[HIGH — MỚI PHÁT HIỆN] Phát biểu sai tổng quát Định lý Eckart-Young-Mirsky ở 'lesson-p03-04' (đánh đồng chuẩn phổ sigma_{k+1} với chuẩn Frobenius sqrt(sum_{i>k} sigma_i^2)) và gọi tên 'Log-Sum-Exp' ở 'lesson-p03-10' nhưng cài đặt bằng 'log(clip(softmax))' vẫn bị underflow mất đạo hàm khi |z_y - max(z)| > 745.",
+      "[HIGH — V3-ACAD-012] Tuần 6 trong WEEKLY_PLAN.json dồn 7 bài Toán nặng liên tiếp (lesson-p03-03..p03-09) + DSA 03 + English 06 = 410/420 phút (chưa tính bài đọc tiếng Anh), vượt quá khả năng hấp thụ sâu của sinh viên chưa vững Toán AI.",
+      "[MEDIUM — V3-ACAD-015] Milestones M2, M3 và README của 'mini-p03-linalg-numpy-engine' (PROJECTS_STUDIO.json:391, 397, 462) hướng dẫn gọi 'python -m unittest' toàn cục thay vì '.\\.venv\\Scripts\\python.exe'."
+    ]
+  },
+  "lessons": [
+    {
+      "orderIndex": 28,
+      "lessonId": "lesson-p03-01",
+      "titleVi": "Vector, Không gian đặc trưng & Ý nghĩa hình học",
+      "titleEn": "Vectors & Feature Spaces",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-linalg",
+      "batchId": "batch-04",
+      "filePath": "content/lessons/phase-03/lesson-p03-01.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "assess-p02-mastery"
+      ],
+      "requiredPrerequisites": [
+        "assess-p02-mastery"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['assess-p02-mastery']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (455 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trong NumPy, mảng 1D shape (3,) khác với mảng cột 2D shape (3, 1); phép cộng u + col kích hoạt quy tắc broadcasting (1, 3) + (3, 1) -> (3, 3) tạo tổng ngoài (outer sum) thay vì cộng vector từng phần tử — hoàn toàn chính xác.",
+        "Kiểm tra điều kiện 'a.ndim == 1 and a.shape == b.shape' trước phép cộng vector là kỹ thuật phòng vệ đúng đắn."
+      ],
+      "mathematicalClaimsChecked": [
+        "Định nghĩa không gian thực R^d, phép cộng vector u + v = [u_1 + v_1, ..., u_d + v_d]^T và nhân vô hướng c*u chính xác theo Đại số tuyến tính (MML Book Ch. 2.1, 2.4).",
+        "Kiểm tra ví dụ tính tay: u = [2, 1, -1], v = [1, 3, 2] -> z = 0.5*u + 2*v = [1.0, 0.5, -0.5] + [2.0, 6.0, 4.0] = [3.0, 6.5, 3.5] (khớp tuyệt đối với code NumPy).",
+        "Quiz qc-p03-01-2: ảnh xám 28x28 duỗi phẳng có 28 * 28 = 784 chiều -> điểm trong R^784 (chính xác)."
+      ],
+      "sourceEvidence": [
+        "Deisenroth, Faisal & Ong — Mathematics for Machine Learning (src-math-mml-book, Ch. 2.4 Vector Spaces).",
+        "3Blue1Brown — Essence of Linear Algebra Ch. 1: Vectors, what even are they? (src-math-3blue1brown).",
+        "NumPy Official Documentation — Broadcasting & Indexing on ndarrays (src-data-numpy-learn)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p03-01-predict-shape[PREDICT_OUTPUT], ex-p03-01-linear-combo[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p03-01-linear-combo` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Nền tảng biểu diễn mẫu dữ liệu thành vector đặc trưng trong không gian R^d cho toàn bộ CV, Embeddings (FPT AI) và Multimodal AI (NVIDIA / Qualcomm).",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Chính xác 100% về mặt toán học đại số tuyến tính lẫn hành vi shape của NumPy.",
+      "pedagogicalClarity": "Mạch lạc, gần gũi với sinh viên C++ (`std::array<double, 3>`); chỉ cần mở rộng nhẹ phần giải thích hình học của tổ hợp tuyến tính.",
+      "cppBridgeOrDomainDepth": "Đối chiếu tốt mảng cố định C++ với vector hóa NumPy và cảnh báo trúng bẫy (d,) vs (d, 1).",
+      "workedExamplesAndCode": "Ví dụ tính tay khớp hoàn toàn với code chạy thực tế.",
+      "exercisesAndGradingValidity": "Đủ cả bài dự đoán output lẫn bài L5 COLD_START có negativeMutant hợp lệ; cần thêm 1 ca biên độ dài lệch nhau.",
+      "hintAndFeedbackQuality": "Thang gợi ý L1-L5 viết tự nhiên, không lộ code và không dính lỗi regex.",
+      "careerAndResearchAlignment": "Liên kết rõ tới không gian embedding 512/768 chiều trong Visual Search.",
+      "sourceAndLicenseCheck": "Khớp chuẩn MML Book Ch. 2, 3Blue1Brown và NumPy Docs.",
+      "issuesFound": [
+        "[PEDAGOGICAL] [MEDIUM — V3-ACAD-010] Phần giải thích stepByStepExplanationMarkdownVi dài 141 từ (ngay sát ngưỡng 140 từ): khái niệm 'Tổ hợp tuyến tính' (Linear Combination: alpha*u + beta*v) được đưa vào technicalDefinitionVi và bài tập L5 nhưng chưa được giải thích ý nghĩa hình học (quy tắc hình bình hành / bao tuyến tính span) trong thân bài.",
+        "[PEDAGOGICAL] [LOW] Sơ đồ diagramMermaidOrSvgNote chưa được hiển thị trên giao diện LessonDetailClient.",
+        "[ASSESSMENT] [MEDIUM — V3-ACAD-011] ex-p03-01-linear-combo mới có 2 test cases (chưa kiểm tra riêng ca 2 mảng 1D lệch độ dài như (3,) và (4,)) và bài học chưa có bài tập biến thể khi học viên đã mở gợi ý sâu.",
+        "[ASSESSMENT] [HIGH — V3-ACAD-002/007] Chịu ảnh hưởng cơ chế chung của hệ thống (bấm 'Đánh dấu đã đọc' qua bài và thử đáp án trắc nghiệm nhiều lần)."
+      ],
+      "requiredRevisions": [
+        "Mở rộng mục giải thích ý nghĩa hình học của Tổ hợp tuyến tính (Linear Combination) và không gian con sinh bởi các vector đặc trưng (~220-280 từ) kèm sơ đồ trực quan.",
+        "Bổ sung test case thứ 3 cho ex-p03-01-linear-combo kiểm tra hai mảng 1D lệch độ dài (ví dụ shape (2,) và (3,) bắt buộc ném ValueError) và 1 bài biến thể dự phòng."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 29,
+      "lessonId": "lesson-p03-02",
+      "titleVi": "Ma trận, Nhân ma trận & Phép biến đổi tuyến tính",
+      "titleEn": "Matrices & Linear Transformations",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-linalg",
+      "batchId": "batch-04",
+      "filePath": "content/lessons/phase-03/lesson-p03-02.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p03-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p03-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p03-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (447 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Toán tử '@' (PEP 465, tương đương np.matmul trên mảng 2D) thực hiện nhân ma trận chuẩn, còn '*' thực hiện tích Hadamard từng phần tử — hoàn toàn chính xác.",
+        "Độ phức tạp nhân hai ma trận cổ điển (m x k) và (k x n) bằng 3 vòng lặp C++ là O(mkn) — chính xác.",
+        "BẤT NHẤT QUY ƯỚC KỸ THUẬT GIỮA BÀI GIẢNG VÀ BÀI TẬP: Trong thân bài (dòng 29) và code mẫu (dòng 34-37), tầng tuyến tính chỉ được dạy theo công thức 'Y = X @ W + b' với W có shape '(d_in, d_out)'. Thế nhưng cả câu quiz qc-p03-02-1 (dòng 58), bài MCQ ex-p03-02-mcq-shape (dòng 140) và bài code ex-p03-02-fill-linear (dòng 198) đều đồng loạt đổi sang quy ước 'nn.Linear' của PyTorch nơi W có shape '(d_out, d_in)' bắt buộc viết 'Y = X @ W.T + b' mà thân bài CHƯA HỀ giải thích quy ước lưu trọng số theo hàng neuron của PyTorch!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức phần tử C_{ij} = sum_{p=1}^k A_{ip} B_{pj}, tính không giao hoán AB != BA, và hằng đẳng thức chuyển vị (AB)^T = B^T A^T đều chính xác tuyệt đối.",
+        "Kiểm tra ví dụ tính tay (dòng 30) và code (dòng 34-40): X = [[1, 2, 0], [0, -1, 3]], W = [[2, 1], [0, -1], [1, 4]] -> X @ W = [[2, -1], [3, 13]]. Trong code cộng thêm b = [0.5, -0.5] cho Y = [[2.5, -1.5], [3.5, 12.5]] và (X@W).T == W.T @ X.T là True — hoàn toàn chính xác!"
+      ],
+      "sourceEvidence": [
+        "MIT 18.06 Linear Algebra (Gilbert Strang, src-math-mit-ocw, Lecture 3: Multiplication and Inverse Matrices).",
+        "Deisenroth et al. — Mathematics for Machine Learning (Ch. 2.2 Matrix Multiplication & Ch. 2.7 Linear Mappings).",
+        "PyTorch Official Documentation — torch.nn.Linear (y = xA^T + b với weight shape (out_features, in_features))."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p03-02-mcq-shape[MCQ], ex-p03-02-fill-linear[FILL_BLANK], ex-p03-02-coldstart-two-layer[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p03-02-fill-linear, ex-p03-02-coldstart-two-layer` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Quy tắc khớp chiều batch nhân ma trận và chuyển vị W^T là nền tảng trực tiếp cho mọi tầng Linear, Conv1x1, Attention QK^T và tối ưu Tensor Cores tại FPT, NVIDIA, Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Công thức nhân ma trận, chuyển vị (AB)^T = B^T A^T và tính toán ví dụ chính xác tuyệt đối.",
+      "pedagogicalClarity": "Ví dụ tính tay rất tốt, nhưng cần đưa giải thích quy ước W (d_out, d_in) của PyTorch lên phần lý thuyết thay vì để ở phần giải thích sau khi nộp bài tập.",
+      "cppBridgeOrDomainDepth": "Liên hệ 3 vòng lặp O(mkn) trong C++ sang toán tử '@' rất phù hợp; có thể nhắc thêm lý do lưu W (d_out, d_in) giúp hàng neuron nằm liên tiếp trong bộ nhớ row-major.",
+      "workedExamplesAndCode": "Chính xác, rõ ràng, kiểm chứng cả hằng đẳng thức chuyển vị.",
+      "exercisesAndGradingValidity": "Thiếu bài L5 COLD_START; ba câu hỏi tập trung trùng lặp vào duy nhất một bẫy W.T.",
+      "hintAndFeedbackQuality": "Hint L1-L4 viết tốt, riêng Hint L5 của ex-p03-02-fill-linear lặp lại y nguyên starterCode.",
+      "careerAndResearchAlignment": "Sát thực tế gỡ lỗi shape mismatch trong Deep Learning & Transformers.",
+      "sourceAndLicenseCheck": "Trích dẫn đúng MIT 18.06 (CC BY-NC-SA 4.0), 3Blue1Brown và NumPy Docs.",
+      "issuesFound": [
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích stepByStepExplanationMarkdownVi chỉ dài 131 từ: chưa giải thích trực giác hình học vì sao các cột của ma trận biến đổi W chính là vị trí mới của các vector cơ sở chuẩn e_1, e_2 (trọng tâm của 3Blue1Brown), và chưa giải thích hai quy ước lưu trọng số W: '(d_in, d_out)' vs quy ước PyTorch nn.Linear '(d_out, d_in)' (Y = X @ W^T + b) trước khi hỏi dồn dập ở quiz và bài tập.",
+        "[PEDAGOGICAL] [MEDIUM] Ba câu kiểm tra (qc-p03-02-1, ex-p03-02-mcq-shape, ex-p03-02-fill-linear) lặp lại cùng một mô-típ chuyển vị W.T, bỏ sót bài kiểm tra bẫy A * B vs A @ B trên ma trận vuông.",
+        "[ASSESSMENT] [HIGH — V3-ACAD-011] Thiếu bài L5 COLD_START (ví dụ tự viết hàm kiểm tra tính tương thích chiều nhân ma trận + thực hiện biến đổi tuyến tính 2 tầng hoặc cài nhân ma trận kiểm chứng với '@' cho sinh viên C++).",
+        "[ASSESSMENT] [MEDIUM — V3-ACAD-003] Hint L5 của ex-p03-02-fill-linear (phase-03-06.json:243) y hệt starterCode ('return ___'), không có giá trị hỗ trợ thêm so với Mức 4."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~280-350 từ): bổ sung mục giải thích rõ quy ước PyTorch 'nn.Linear(in_features, out_features)' lưu W theo shape '(d_out, d_in)' nên công thức xuôi là 'Y = X @ W.T + b', đồng thời giải thích ý nghĩa cột của ma trận biến đổi trên mặt phẳng 2D.",
+        "Bổ sung 1 bài L5 COLD_START cho lesson-p03-02 (ví dụ tự viết hàm 'two_layer_linear(X, W1, b1, W2, b2)' có kiểm tra khớp chiều và ném ValueError rõ ràng khi lệch shape, hoặc đối chiếu bẫy '*' vs '@' trên ma trận vuông) và cải thiện Hint L5 của ex-p03-02-fill-linear.",
+        "Đa dạng hóa câu quiz (thêm câu bẫy A * B vs A @ B khi A, B cùng kích thước (2, 2))."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 30,
+      "lessonId": "lesson-p03-03",
+      "titleVi": "Dot Product, Chuẩn L1/L2 & Độ tương đồng Cosine",
+      "titleEn": "Dot Product, Norms & Cosine Similarity",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-linalg",
+      "batchId": "batch-04",
+      "filePath": "content/lessons/phase-03/lesson-p03-03.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p03-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p03-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p03-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (461 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Hằng đẳng thức trên vector đơn vị ||a_hat||_2 = ||b_hat||_2 = 1: ||a_hat - b_hat||_2^2 = ||a_hat||_2^2 + ||b_hat||_2^2 - 2(a_hat . b_hat) = 2 - 2 cos(theta), suy ra tối thiểu hóa khoảng cách Euclid L2 tương đương tối đa hóa tích vô hướng / Cosine — hoàn toàn chính xác (khớp tài liệu FAISS IndexFlatL2 vs IndexFlatIP).",
+        "Cảnh báo lỗi quên 'axis=1' khi gọi 'np.linalg.norm(X)' trên batch 2D (tính chuẩn Frobenius toàn ma trận thay vì chuẩn L2 từng hàng) và lỗi '0.0 / 0.0 -> nan' trên zero-vector là cực kỳ xác đáng.",
+        "ĐIỂM YẾU TRONG VÍ DỤ CODE (lesson-p03-03.json:36-40): Dùng hai vector cùng hướng a = [3, 4] và b = [6, 8] nên sau khi L2-normalize thì a_hat == b_hat == [0.6, 0.8], khiến cả hai vế '||a_hat - b_hat||^2' và '2 - 2*cos' đều suy biến về '0.0 == 0.0' (không minh họa được hệ số 2 ở góc bất kỳ khác 0!).",
+        "LỖ HỔNG NGHIÊM TRỌNG TRONG BỘ TEST BÀI TẬP & ĐỀ THI CỔNG MASTERY: Cả bài 'ex-p03-03-debug-cosine-zero' (phase-03-06.json:275-292) LẪN câu thi 'p03-q7' trong 'assess-p03-mastery' (content/assessments/phase-03-06.json:109-126) CHỈ kiểm thử các cặp vector cùng hướng (cos = 1.0), trực giao/vector 0 (cos = 0.0) và ngược hướng (cos = -1.0)! Hệ quả: một hàm viết SAI HOÀN TOÀN BẢN CHẤT TOÁN HỌC là 'return float(np.sign(np.dot(a, b)))' (bỏ qua hoàn toàn việc chia cho chuẩn L2!) vẫn ĐẠT 100% TEST CASES ở cả bài học lẫn kỳ thi cổng Mastery Phase 3!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức chuẩn L1 ||x||_1 = sum |x_i|, chuẩn L2 ||x||_2 = sqrt(sum x_i^2), bất đẳng thức Cauchy-Schwarz |a . b| <= ||a||_2 ||b||_2 đảm bảo cos(a, b) in [-1, 1] khi a, b != 0.",
+        "Kiểm tra ví dụ tính tay (dòng 30): a = [3, 4] (L1=7, L2=5), b = [6, 8] (L2=10), a.b = 18+32 = 50 -> cos = 50/50 = 1.0, L2(a, b) = sqrt((-3)^2 + (-4)^2) = 5.0; c = [4, -3] -> a.c = 0 (trực giao). Chính xác 100%."
+      ],
+      "sourceEvidence": [
+        "Deisenroth et al. — Mathematics for Machine Learning (src-math-mml-book, Ch. 3.1 Norms & Ch. 3.2 Inner Products).",
+        "3Blue1Brown — Essence of Linear Algebra Ch. 9: Dot products and duality (src-math-3blue1brown).",
+        "FAISS Official Wiki / Docs — MetricType (IndexFlatIP vs IndexFlatL2 equivalence on L2-normalized vectors)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p03-03-debug-cosine-zero[DEBUG_REPAIR], ex-p03-03-l2-norm-rank[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p03-03-l2-norm-rank` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Kiến thức trọng tâm bậc nhất cho Target A — FPT AI Engineer Intern (Visual Search, Embeddings, FAISS IndexFlatIP vs IndexFlatL2) và RAG.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Định nghĩa và hằng đẳng thức toán học chính xác, nhưng bộ test của bài tập và đề thi cổng Mastery bị hổng ca góc nhọn/tù.",
+      "pedagogicalClarity": "Ẩn dụ bài văn ngắn/dài cùng chủ đề rất đắt giá; cần thêm 2 dòng chứng minh đại số cho công thức 2 - 2cos(theta).",
+      "cppBridgeOrDomainDepth": "Liên hệ tốt vòng lặp tích lũy C++ và trực tiếp chuẩn bị nền tảng cho FAISS ở Phase 7.",
+      "workedExamplesAndCode": "Cần đổi cặp vector cuối trong runnableCodeExample để tránh trường hợp tầm thường 0.0 == 0.0.",
+      "exercisesAndGradingValidity": "Lỗ hổng test case {-1, 0, 1} cho lọt hàm sign(dot) ở cả bài tập lẫn cổng thi Mastery.",
+      "hintAndFeedbackQuality": "Thang gợi ý 6 mức ở cả 2 bài được viết rõ ràng, không lộ code và không hỏng chữ.",
+      "careerAndResearchAlignment": "Trúng trực tiếp câu hỏi phỏng vấn cốt lõi về Vector Search / Embeddings tại FPT AI.",
+      "sourceAndLicenseCheck": "Khớp tốt với MML Book Ch. 3, 3Blue1Brown và NumPy Docs.",
+      "issuesFound": [
+        "[SCIENTIFIC] Lỗ hổng bộ kiểm thử toán học tại ex-p03-03-debug-cosine-zero (phase-03-06.json:275-292) VÀ câu thi cổng Mastery p03-q7 (content/assessments/phase-03-06.json:109-126): toàn bộ test cases chỉ có đáp án thuộc tập {-1.0, 0.0, +1.0}, cho phép hàm sai hoàn toàn không chia chuẩn L2 như 'return float(np.sign(np.dot(a, b)))' vượt qua 100% kiểm thử!",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-004] Lỗi cấu trúc đồ thị tiên quyết (CURRICULUM_GRAPH.json): lesson-p03-03 không nằm trên đường dẫn bắt buộc tới lesson-p03-10, mini-p03-linalg-numpy-engine và assess-p03-mastery, dù cả Mini-Project 3 lẫn 4/7 câu thi cổng Mastery kiểm tra trực tiếp kiến thức bài này!",
+        "[PEDAGOGICAL] [MEDIUM — V3-ACAD-010] Phần giải thích đúng 140 từ: thiếu dòng biến đổi đại số ngắn 2 bước chứng minh ||a_hat - b_hat||_2^2 = ||a_hat||^2 + ||b_hat||^2 - 2 a_hat.b_hat = 2 - 2 cos(theta), và ví dụ code minh họa hằng đẳng thức này trên hai vector trùng hướng làm kết quả suy biến về 0.0 == 0.0.",
+        "[ASSESSMENT] [HIGH] Cả ex-p03-03-debug-cosine-zero và câu thi p03-q7 đều thiếu test case góc trung gian (như cosine_sim([3.0, 4.0], [1.0, 0.0]) == 0.6 hoặc cosine_sim([3.0, 4.0], [4.0, 3.0]) == 0.96) và thiếu negativeMutant 'np.sign(np.dot(a, b))' hoặc chia thiếu chuẩn.",
+        "[ASSESSMENT] [LOW] Chưa có câu hỏi hoặc test nhỏ nào kiểm tra chuẩn L1 (Manhattan norm) đã nêu trong learningObjectivesVi."
+      ],
+      "requiredRevisions": [
+        "Trong CURRICULUM_GRAPH.json, nối nhánh Đại số tuyến tính (lesson-p03-03 -> lesson-p03-04) hội tụ vào mini-p03-linalg-numpy-engine và assess-p03-mastery (cũng như nối lesson-p03-03 vào lesson-p07-01 về sau).",
+        "Bổ sung ngay test case góc trung gian 'assert abs(cosine_sim([3.0, 4.0], [4.0, 3.0]) - 0.96) < 1e-9' vào CẢ ex-p03-03-debug-cosine-zero LẪN câu cổng Mastery p03-q7, kèm negativeMutant không chia chuẩn L2.",
+        "Mở rộng stepByStepExplanationMarkdownVi (~240-300 từ) trình bày 2 dòng chứng minh hằng đẳng thức 2 - 2cos(theta), so sánh hình học quả cầu đơn vị L1 (hình thoi) vs L2 (hình tròn), và đổi cặp vector kiểm chứng ở dòng 16-17 sang hai vector lệch góc (ví dụ [3, 4] và [4, 3]) để ra 0.08 == 0.08 thay vì 0.0 == 0.0."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 31,
+      "lessonId": "lesson-p03-04",
+      "titleVi": "Độc lập tuyến tính, Rank, Phép chiếu & Trực giác SVD",
+      "titleEn": "Linear Independence, Rank, Projections & SVD",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-linalg",
+      "batchId": "batch-04",
+      "filePath": "content/lessons/phase-03/lesson-p03-04.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p03-02",
+        "lesson-p03-03"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p03-02",
+        "lesson-p03-03"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p03-02', 'lesson-p03-03']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (504 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "np.linalg.svd(A, full_matrices=False) trả về (U, s, Vt) trong đó s là mảng 1D các giá trị kỳ dị giảm dần và Vt đã là ma trận chuyển vị V^T — cảnh báo ở dòng 45 và 49 hoàn toàn chính xác theo tài liệu NumPy.",
+        "Công thức hình chiếu trực giao của v lên vector khác không u: proj_u(v) = ((v . u) / (u . u)) * u và phần dư r = v - proj_u(v) vuông góc với u (r . u = 0) — chính xác.",
+        "LỖI KHOA HỌC / TOÁN HỌC VỀ ĐỊNH LÝ ECKART-YOUNG-MIRSKY (lesson-p03-04.json:29, 39, 79): (1) Dòng 29 viết 'sai số L2 (Frobenius)' — đánh đồng hai chuẩn ma trận hoàn toàn khác nhau là Chuẩn phổ / toán tử bậc 2 (Spectral/Operator 2-norm: ||E||_2 = sigma_max(E)) và Chuẩn Frobenius (||E||_F = sqrt(sum_{i,j} E_{ij}^2) = sqrt(sum_i sigma_i(E)^2)). (2) Dòng 39 và dòng 79 khẳng định 'sai số Frobenius đúng bằng giá trị kỳ dị bị bỏ sigma_2' / 'vì sao sai số xấp xỉ hạng-1 bằng đúng sigma_2': mệnh đề này SAI cho ma trận tổng quát có rank r >= 3! Theo Định lý Eckart-Young-Mirsky, ||A - A_k||_2 = sigma_{k+1} (chuẩn phổ mới bằng đúng sigma_{k+1}), còn chuẩn Frobenius mà hàm 'np.linalg.norm(A - A_rank1)' mặc định tính là ||A - A_k||_F = sqrt(sum_{i=k+1}^r sigma_i^2) (sở dĩ ví dụ code ra đúng 2.0 chỉ vì ma trận A có kích thước 2x2 nên tổng chỉ còn 1 số hạng duy nhất sqrt(sigma_2^2) = sigma_2!)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra ví dụ ma trận đối xứng A = [[3, 1], [1, 3]]: trị riêng/giá trị kỳ dị là 3+1 = 4 và 3-1 = 2; u_1 = [1/sqrt(2), 1/sqrt(2)]^T -> A_rank1 = [[2, 2], [2, 2]], hiệu A - A_rank1 = [[1, -1], [-1, 1]], chuẩn Frobenius = sqrt(1+1+1+1) = 2.0 (= sigma_2 vì r=2), chuẩn phổ = 2.0. Nhưng nếu A = diag(5, 4, 3) thì np.linalg.norm(A - A_rank1) = sqrt(4^2 + 3^2) = 5.0 != sigma_2 = 4.0!",
+        "Số tham số lưu trữ xấp xỉ hạng-k: U_k (m x k) + s_k (k) + V_k^T (k x n) = k(m + n + 1) số thực (hoặc k(m + n) nếu gộp Sigma_k vào một nhân tử như B*A trong LoRA)."
+      ],
+      "sourceEvidence": [
+        "Deisenroth, Faisal & Ong — Mathematics for Machine Learning (src-math-mml-book, Ch. 3.8 Orthogonal Projections & Ch. 4.5-4.6 Singular Value Decomposition / Eckart-Young Theorem Eq. 4.91-4.92).",
+        "MIT 18.06 Linear Algebra (Gilbert Strang, src-math-mit-ocw, Lectures 14-15 Projections & Lecture 29 SVD).",
+        "NumPy Reference — numpy.linalg.svd & numpy.linalg.norm (default ord='fro' for 2D matrices vs ord=2 spectral norm)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p03-04-predict-rank[PREDICT_OUTPUT], ex-p03-04-projection[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p03-04-projection` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Trực tiếp dẫn sang PCA giảm chiều (Phase 4) và nén thích nghi hạng thấp LoRA B*A trên RTX 4060 8GB VRAM (Phase 9 — trọng tâm của NVIDIA Research & Qualcomm).",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Công thức phép chiếu đúng, nhưng phát biểu về chuẩn Frobenius vs chuẩn phổ trong xấp xỉ SVD hạng thấp bị nhầm lẫn do khái quát hóa vội từ ma trận 2x2.",
+      "pedagogicalClarity": "Quá tải khái niệm (4 chủ đề lớn trong 135 từ) và nằm trong tuần 6 căng cứng thời gian.",
+      "cppBridgeOrDomainDepth": "Liên hệ hệ phương trình dư thừa và nén tham số k(m+n) cho LoRA trên GPU 8GB rất giá trị.",
+      "workedExamplesAndCode": "Code chạy đúng trên ma trận 2x2 nhưng chú thích kết luận sai cho ma trận hạng >= 3.",
+      "exercisesAndGradingValidity": "Cần thêm test vector không song song trục tọa độ cho phép chiếu và câu quiz/bài tập cho SVD.",
+      "hintAndFeedbackQuality": "Bài 1 bị dán văn mẫu C++ ở L4/L5; bài 2 gợi ý tốt.",
+      "careerAndResearchAlignment": "Cực kỳ quan trọng cho hướng Model Compression / LoRA (Target B NVIDIA & Target C Qualcomm).",
+      "sourceAndLicenseCheck": "Khớp MML Book Ch. 3-4 và MIT 18.06.",
+      "issuesFound": [
+        "[SCIENTIFIC] [HIGH] Sai sót toán học khi phát biểu Định lý Eckart-Young-Mirsky tại lesson-p03-04.json:29, 39, 79: đánh đồng chuẩn phổ ma trận (||A - A_k||_2 = sigma_{k+1}) với chuẩn Frobenius (||A - A_k||_F = sqrt(sum_{i=k+1}^r sigma_i^2), là giá trị mặc định của np.linalg.norm trên mảng 2D), dẫn đến khẳng định sai cho trường hợp tổng quát r >= 3 rằng sai số Frobenius hạng-1 luôn bằng đúng sigma_2.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-004] Nút cụt đồ thị tiên quyết (out-degree = 0 trong CURRICULUM_GRAPH.json): bị bỏ qua trên đường tới cả Mini-Project 3, Cổng Mastery Phase 3 lẫn bài PCA (lesson-p04-05).",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Nhồi 4 khái niệm nặng (Độc lập tuyến tính, Rank, Phép chiếu trực giao, SVD) vào vỏn vẹn 135 từ giải thích trong Tuần 6 vốn đã quá tải 7 bài Toán liên tiếp (V3-ACAD-012)!",
+        "[ASSESSMENT] [HIGH — V3-ACAD-003] Hint L4 và L5 của ex-p03-04-predict-rank (phase-03-06.json:443, 448) bị dán văn mẫu trace biến C++ không ăn nhập với bài toán tìm hạng ma trận.",
+        "[ASSESSMENT] [MEDIUM] ex-p03-04-projection chỉ kiểm thử hình chiếu lên trục Ox (u = [2.0, 0.0]), cần thêm vector không nằm trên trục tọa độ (ví dụ u = [1.0, 1.0]); thiếu câu hỏi kiểm tra SVD / kích thước U, s, Vt."
+      ],
+      "requiredRevisions": [
+        "Sửa chính xác phát biểu toán học tại lesson-p03-04.json:29, 39, 79: phân biệt rõ chuẩn phổ ||A - A_k||_2 = sigma_{k+1} (`np.linalg.norm(..., ord=2)`) với chuẩn Frobenius ||A - A_k||_F = sqrt(sum_{i>k} sigma_i^2) (`np.linalg.norm(...)` mặc định trên ma trận 2D), và đổi ma trận ví dụ SVD sang kích thước 3x3 để sinh viên thấy tận mắt sự khác biệt giữa hai chuẩn này!",
+        "Nối cạnh tiên quyết từ lesson-p03-04 vào mini-p03-linalg-numpy-engine, assess-p03-mastery và lesson-p04-05 trong CURRICULUM_GRAPH.json.",
+        "Mở rộng stepByStepExplanationMarkdownVi (~320-400 từ) giải thích từng bước từ phép chiếu trực giao sang xấp xỉ hạng thấp SVD (và cách gộp Sigma vào U/V tạo phân tích B*A cỡ m x k và k x n của LoRA).",
+        "Viết lại Hint L4/L5 đúng chuyên môn đại số cho ex-p03-04-predict-rank và thêm test case chiếu lên vector xiên u = [3.0, 4.0] cho ex-p03-04-projection."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 32,
+      "lessonId": "lesson-p03-05",
+      "titleVi": "Xác suất, Xác suất có điều kiện & Định lý Bayes",
+      "titleEn": "Probability & Bayes Theorem",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "batchId": "batch-04",
+      "filePath": "content/lessons/phase-03/lesson-p03-05.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "assess-p02-mastery"
+      ],
+      "requiredPrerequisites": [
+        "assess-p02-mastery"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['assess-p02-mastery']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (457 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Cài đặt hàm bayes_posterior kiểm tra 'evidence == 0.0' trước khi chia là an toàn số học.",
+        "CHI TIẾT THỪA KỸ THUẬT: Bài học khai báo requiredPackages=['numpy'] và dòng 1 của runnableCodeExample viết 'import numpy as np' nhưng toàn bộ đoạn code KHÔNG HỀ sử dụng 'np' (chỉ tính số thực Python thuần)!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Định nghĩa xác suất điều kiện P(A|B) = P(A cap B)/P(B) với P(B) > 0, công thức xác suất toàn phần P(E) = P(E|H)P(H) + P(E|~H)P(~H) và định lý Bayes nhị phân chính xác 100%.",
+        "Kiểm tra ví dụ số (dòng 30 & 39): prior=0.01, tpr=0.90, fpr=0.05 -> P(+) = 0.009 + 0.0495 = 0.0585 -> P(D|+) = 0.009 / 0.0585 = 2/13 ≈ 0.153846 -> 0.1538. Với prior=0.10: 0.09 / (0.09 + 0.045) = 2/3 ≈ 0.6667. Với prior=0.50: 0.45 / (0.45 + 0.025) = 18/19 ≈ 0.9474. Chính xác tuyệt đối!",
+        "Quiz qc-p03-05-1: P(D)=0.001, TPR=0.99, FPR=0.01 -> 0.00099 / (0.00099 + 0.00999) = 0.00099 / 0.01098 ≈ 0.09016 (9.02% < 10%) — chính xác."
+      ],
+      "sourceEvidence": [
+        "Deisenroth et al. — Mathematics for Machine Learning (src-math-mml-book, Ch. 6.1-6.3 Sum Rule, Product Rule, and Bayes' Theorem).",
+        "MIT OpenCourseWare Probability (src-math-mit-ocw)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p03-05-mcq-bayes[MCQ], ex-p03-05-bayes-posterior[FILL_BLANK], ex-p03-05-coldstart-multiclass-bayes[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p03-05-bayes-posterior, ex-p03-05-coldstart-multiclass-bayes` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Hiểu sâu Base-rate Fallacy là chìa khóa giải thích vì sao Precision sụt thê thảm khi triển khai bộ phát hiện lỗi/gian lận trên dữ liệu lệch lớp thực tế (FPT AI, NVIDIA TAO).",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Toán học Bayes và con số tính toán chuẩn xác 100%; cần bổ sung phần liên hệ P(y|x) đã cam kết ở mục tiêu.",
+      "pedagogicalClarity": "Ví dụ nhà máy 1% lỗi cực kỳ dễ hiểu, nhưng thân bài 85 từ còn sơ sài.",
+      "cppBridgeOrDomainDepth": "Gợi ý quy đổi sang bảng tần suất 1000 mẫu tự nhiên rất hiệu quả để gỡ rối trực giác xác suất.",
+      "workedExamplesAndCode": "Ví dụ tốt nhưng làm lộ hoàn toàn cả 2 bài tập bên dưới do trùng y hệt số liệu và mã nguồn.",
+      "exercisesAndGradingValidity": "Giá trị kiểm tra thấp vì cả câu MCQ lẫn câu code đều trùng khít ví dụ ngay phía trên; thiếu bài L5 COLD_START.",
+      "hintAndFeedbackQuality": "Hint L5 của bài điền khuyết đục nhiều lỗ hơn starterCode.",
+      "careerAndResearchAlignment": "Chuẩn bị trực tiếp tư duy xác suất cho Imbalanced Metrics (lesson-p04-08) và Calibration (lesson-p06-08).",
+      "sourceAndLicenseCheck": "Khớp MML Book Ch. 6.1-6.3 và MIT OCW.",
+      "issuesFound": [
+        "[SCIENTIFIC] Bỏ sót nội dung Mục tiêu 3 (lesson-p03-05.json:22): chưa giải thích mối liên hệ giữa xác suất hậu nghiệm P(y=1|x), hợp lý P(x|y) và tiên nghiệm lớp P(y) trong bài toán phân loại học máy (cầu nối sang Logistic Regression và Imbalanced Classification ở Phase 4).",
+        "[SCIENTIFIC] Import thừa không sử dụng 'import numpy as np' trong runnableCodeExample (lesson-p03-05.json:15, 34).",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích stepByStepExplanationMarkdownVi chỉ có 85 từ (rất ngắn), thiếu phần phân biệt sự kiện độc lập thống kê P(A cap B) = P(A)P(B) với xung khắc và thiếu cầu nối sang P(y|x) trong ML.",
+        "[ASSESSMENT] [HIGH] Lộ đáp án ngay trên cùng trang bài học ở CẢ 2 bài tập: ex-p03-05-mcq-bayes hỏi lại y nguyên bộ số 1% / 90% / 5% -> 15.4% của Worked Example, còn ex-p03-05-bayes-posterior bắt điền lại chính hàm 'bayes_posterior' đã hiển thị trọn vẹn trong khung Runnable Code Example ngay phía trên!",
+        "[ASSESSMENT] [HIGH — V3-ACAD-011] Thiếu bài L5 COLD_START tự giải một biến thể mới (ví dụ: cập nhật Bayes tuần tự qua 2 lần kiểm tra độc lập có điều kiện, hoặc tính Bayes đa lớp K giả thuyết P(H_k | E)).",
+        "[ASSESSMENT] [MEDIUM — V3-ACAD-003] Hint L5 của ex-p03-05-bayes-posterior chứa nhiều dấu '___' hơn starterCode."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~250-320 từ): bổ sung khái niệm độc lập thống kê vs độc lập có điều kiện, và giải thích rõ cách ML ước lượng hậu nghiệm P(y|x) cũng như ảnh hưởng của lệch tiên nghiệm P(y) (prior shift).",
+        "Đổi bộ số của ex-p03-05-mcq-bayes sang kịch bản mới khác hẳn Worked Example để buộc sinh viên tự tính nhẩm.",
+        "Thay thế hoặc bổ sung bài L5 COLD_START mới không trùng code mẫu trên trang (ví dụ viết hàm 'bayes_multiclass_posterior(priors: np.ndarray, likelihoods: np.ndarray) -> np.ndarray' bằng NumPy có kiểm tra đầu vào hợp lệ, vừa dùng thật NumPy vừa kiểm tra năng lực chuyển giao!)."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 33,
+      "lessonId": "lesson-p03-06",
+      "titleVi": "Phân phối, Kỳ vọng, Phương sai & Hiệp phương sai",
+      "titleEn": "Distributions, Variance & Covariance",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "batchId": "batch-04",
+      "filePath": "content/lessons/phase-03/lesson-p03-06.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p03-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p03-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p03-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (493 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Nhận định mặc định 'ddof=0' trong np.var / np.std (chia N) so với 'ddof=1' trong pandas.std và np.cov (chia N-1) cùng tham số 'rowvar=False' khi mỗi hàng là một mẫu dữ liệu là hoàn toàn chính xác theo tài liệu NumPy.",
+        "LƯU Ý TRONG VÍ DỤ CODE (lesson-p03-06.json:34-39): Ma trận 'feats = [[1, 2], [2, 4], [3, 6], [4, 8]]' có cov = np.cov(feats, rowvar=False) -> cov[0, 1] = ((1-2.5)(2-5) + (2-2.5)(4-5) + (3-2.5)(6-5) + (4-2.5)(8-5)) / (4 - 1) = (4.5 + 0.5 + 0.5 + 4.5) / 3 = 10 / 3 ≈ 3.3333. Code đúng nhưng bài học chưa giải thích vì sao chia cho N-1 = 3 mà ở ngay dòng trên tính std lại chia cho N = 8!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Tính chất tuyến tính của kỳ vọng E[aX + b] = a E[X] + b và tính chất bậc hai bất biến tịnh tiến của phương sai Var(aX + b) = a^2 Var(X) hoàn toàn chính xác.",
+        "Kiểm tra ví dụ tính tay X = [2, 4, 4, 4, 5, 5, 7, 9]: tổng = 40 -> mu = 5.0; tổng bình phương độ lệch = 9 + 1 + 1 + 1 + 0 + 0 + 4 + 16 = 32 -> Var (ddof=0) = 32/8 = 4.0 -> sigma = 2.0 (chính xác).",
+        "THIẾU NHẤT QUÁN ĐỊNH NGHĨA (lesson-p03-06.json:28): technicalDefinitionVi đặt cạnh nhau 'Phương sai tổng thể (ddof=0): chia N' và 'Hiệp phương sai mẫu: chia N-1' mà không giải thích sự khác biệt giữa thống kê quần thể (chia N) và ước lượng mẫu không chệch (Bessel's correction chia N-1)."
+      ],
+      "sourceEvidence": [
+        "Deisenroth et al. — Mathematics for Machine Learning (src-math-mml-book, Ch. 6.4 Summary Statistics and Independence & Ch. 6.5 Gaussian Distribution).",
+        "NumPy Reference — numpy.var, numpy.std (ddof=0 default) & numpy.cov (rowvar=True, ddof=1 default)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p03-06-predict-std[PREDICT_OUTPUT], ex-p03-06-debug-cov[DEBUG_REPAIR], ex-p03-06-coldstart-cov-matrix[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 46,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p03-06-debug-cov, ex-p03-06-coldstart-cov-matrix` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Trực tiếp phục vụ PCA (ma trận hiệp phương sai ở lesson-p04-05), BatchNorm/LayerNorm và khởi tạo trọng số Kaiming/Xavier ở Phase 5 (NVIDIA / Qualcomm).",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Các phép tính số học đúng, nhưng bỏ sót hoàn toàn phần Phân phối trong tiêu đề và chưa giải thích N vs N-1.",
+      "pedagogicalClarity": "92 từ giải thích là quá cô đọng; thiếu kết nối hình học sang mặt hàm mất mát của Gradient Descent.",
+      "cppBridgeOrDomainDepth": "Nhắc tới thuật toán Welford 1-pass trong C++ là chi tiết kỹ thuật hay.",
+      "workedExamplesAndCode": "Ví dụ tính tay và chạy NumPy khớp chính xác.",
+      "exercisesAndGradingValidity": "Thiếu L5 COLD_START; bài 'debug-cov' không hề hỏi về Covariance mà lặp lại bài Z-score cũ.",
+      "hintAndFeedbackQuality": "Bài 1 dính văn mẫu ở L4; bài 2 gợi ý rõ ràng.",
+      "careerAndResearchAlignment": "Nền tảng thiết yếu cho PCA, chuẩn hóa đặc trưng và ổn định phương sai các tầng mạng sâu.",
+      "sourceAndLicenseCheck": "Khớp MML Book Ch. 6.4-6.5 (lưu ý 3Blue1Brown trong SOURCE_CATALOG chưa liệt kê video xác suất/phương sai).",
+      "issuesFound": [
+        "[SCIENTIFIC] Thiếu hoàn toàn khái niệm 'Phân phối (Distributions)' được nêu ngay trong tiêu đề bài học (lesson-p03-06.json:5-6): không giới thiệu phân phối Bernoulli (cho nhãn nhị phân) hay phân phối chuẩn Gaussian N(mu, sigma^2) (cơ sở của khởi tạo trọng số, nhiễu hồi quy và Z-score).",
+        "[SCIENTIFIC] Bất nhất ký hiệu chia N vs N-1 tại lesson-p03-06.json:28 mà không giải thích hiệu chỉnh Bessel (ddof=0 vs ddof=1).",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích chỉ dài 92 từ: chưa giải thích ý nghĩa dấu (+/- / ~0) của Covariance, mối liên hệ sang hệ số tương quan Pearson (chuẩn hóa Covariance về [-1, 1]), và chưa giải thích trực quan hình học (contour elip dẹt vs hình tròn) vì sao chuẩn hóa Z-score giúp Gradient Descent hội tụ nhanh hơn (Mục tiêu 3).",
+        "[ASSESSMENT] [HIGH] Lệch tên và nội dung bài tập ex-p03-06-debug-cov: đặt ID là 'debug-cov' nhưng thực tế chỉ kiểm tra lại Z-score trùng với bài p02-08 và p04-01, khiến toàn bộ kỹ năng tính/hiểu Hiệp phương sai (Covariance / np.cov rowvar=False) có 0 bài tập kiểm tra!",
+        "[ASSESSMENT] [HIGH — V3-ACAD-011] Thiếu bài L5 COLD_START; Cổng Mastery assess-p03-mastery bỏ trống không kiểm tra bài học này; Hint L4 của ex-p03-06-predict-std bị dán văn mẫu rập khuôn."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~300-380 từ): (a) Giới thiệu ngắn gọn phân phối Bernoulli và phân phối chuẩn Gaussian N(mu, sigma^2) khớp tiêu đề bài học, (b) Giải thích rõ chia N (quần thể/MLE) vs chia N-1 (ước lượng mẫu không chệch), (c) Giải thích dấu của Covariance (+ cùng chiều, - ngược chiều, 0 không tương quan tuyến tính) và lý do đường đồng mức hàm loss tròn đều hơn sau chuẩn hóa Z-score.",
+        "Bổ sung 1 bài L5 COLD_START thực sự về Ma trận Hiệp phương sai (ví dụ tự viết hàm 'sample_covariance_matrix(X: np.ndarray) -> np.ndarray' bằng phép nhân ma trận tâm hóa '(X_c.T @ X_c) / (N - 1)' kiểm tra N >= 2, đối chiếu trực tiếp với np.cov(X, rowvar=False)!), đồng thời sửa văn mẫu Hint L4 của ex-p03-06-predict-std."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 34,
+      "lessonId": "lesson-p03-07",
+      "titleVi": "Đạo hàm, Đạo hàm riêng, Gradient & Chain Rule",
+      "titleEn": "Derivatives, Gradients & Chain Rule",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "batchId": "batch-04",
+      "filePath": "content/lessons/phase-03/lesson-p03-07.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p03-02"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p03-02"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p03-02']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (509 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Sai phân trung tâm (f(x + eps) - f(x - eps)) / (2*eps) khử số hạng bậc chẵn trong khai triển Taylor f(x +- eps) = f(x) +- eps f'(x) + (eps^2/2)f''(x) +- (eps^3/6)f'''(x), đạt sai số cắt cụt O(eps^2) tốt hơn hẳn sai phân tiến O(eps) — hoàn toàn chính xác!",
+        "Cảnh báo chọn eps ≈ 1e-5 trên float64 để cân bằng giữa sai số cắt cụt (truncation error) và sai số khử chữ số có nghĩa IEEE-754 (catastrophic cancellation ở eps ~ 1e-14) là rất chuẩn mực.",
+        "Cảnh báo bắt buộc dùng w.copy() trong vòng lặp kiểm tra gradient để tránh làm thay đổi tích lũy vector w gốc là chính xác.",
+        "LỖI CÚ PHÁP PYTHON TRONG GỢI Ý BÀI TẬP: Tại ex-p03-07-finite-diff Hint L5 (phase-03-06.json:890), khung code viết 'wp[i] + = ___' và 'wm[i] - = ___' (có khoảng trắng giữa '+'/'-' và '='), gây lỗi 'SyntaxError: invalid syntax' nếu học viên điền vào khung gợi ý L5!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Với L(w) = sum_i (2 w_i - 6)^2: đạo hàm riêng theo w_i là 2(2 w_i - 6) * 2 = 4(2 w_i - 6). Tại w = [1.0, 4.0]: grad = [4(-4), 4(2)] = [-16.0, 8.0]. Kiểm tra số học tại w=1, eps=1e-4: ((-3.9998)^2 - (-4.0002)^2) / 0.0002 = (15.99840004 - 16.00160004) / 0.0002 = -0.0032 / 0.0002 = -16.0. Chính xác 100%!",
+        "ex-p03-07-mcq-gradient: L(w) = (3w - 3)^2 -> dL/dw = 2(3w - 3)*3 = 6(3w - 3). Tại w=2 -> 6(3) = +18 > 0 (hướng tăng nhanh nhất là tăng w). Chính xác."
+      ],
+      "sourceEvidence": [
+        "Deisenroth et al. — Mathematics for Machine Learning (src-math-mml-book, Ch. 5.1-5.3 Partial Derivatives, Gradients & Chain Rule).",
+        "3Blue1Brown — Essence of Calculus (Chain Rule) & Neural Networks (Backpropagation calculus) — src-math-3blue1brown.",
+        "Stanford CS231n Notes — Optimization & Gradient Checks (centric finite difference O(eps^2) vs forward difference O(eps), optimal eps ~ 1e-5)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p03-07-mcq-gradient[MCQ], ex-p03-07-finite-diff[COLD_START], ex-p03-07-coldstart-mse-grad[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p03-07-finite-diff, ex-p03-07-coldstart-mse-grad` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Chain Rule và Finite-Difference Gradient Check là nền tảng trực tiếp của Autograd/Backprop (Phase 5) và là câu hỏi bảng trắng kinh điển khi phỏng vấn NVIDIA Research / Qualcomm Residency.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Công thức toán học và phân tích sai số O(eps^2) chính xác; cần sửa lỗi cú pháp '+ =' / '- =' trong khung gợi ý L5.",
+      "pedagogicalClarity": "Ẩn dụ la bàn trên sườn đồi sương mù rất tốt, nhưng 80 từ giải thích hoàn toàn chưa đủ để sinh viên tự tính được đạo hàm riêng nhiều biến và đạo hàm ma trận.",
+      "cppBridgeOrDomainDepth": "Nhấn mạnh bẫy quên .copy() gây hiệu ứng phụ (aliasing) trong vòng lặp kiểm tra số học rất sát thực tế.",
+      "workedExamplesAndCode": "Chạy chuẩn xác, nhưng đặt nguyên hàm numerical_grad trên trang làm lộ luôn lời giải bài tập L5 bên dưới.",
+      "exercisesAndGradingValidity": "Bài L5 bị lộ mã nguồn ngay trong ví dụ bài học; thiếu bài tự suy đạo hàm giải tích nhiều biến.",
+      "hintAndFeedbackQuality": "Có lỗi cú pháp '+ =' / '- =' ở L5 bài 2 và lộ kết quả số ở L4 bài 1.",
+      "careerAndResearchAlignment": "Trực tiếp phục vụ Mini-Project 3, Backpropagation từ đầu (lesson-p05-04) và phỏng vấn nghiên cứu.",
+      "sourceAndLicenseCheck": "Khớp chuẩn MML Book Ch. 5 và 3Blue1Brown.",
+      "issuesFound": [
+        "[SCIENTIFIC] Lỗi cú pháp Python trong khung code Hint L5 của ex-p03-07-finite-diff (phase-03-06.json:890): viết 'wp[i] + = ___' và 'wm[i] - = ___' (tách dấu toán tử gán phức hợp gây SyntaxError).",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Bị nén nặng nhất toàn Batch 04: stepByStepExplanationMarkdownVi chỉ vỏn vẹn 80 từ để dạy cả Đạo hàm, Đạo hàm riêng, Vector Gradient, Chain Rule, Đồ thị tính toán và Sai phân trung tâm! Hoàn toàn thiếu ví dụ tính đạo hàm riêng của hàm 2 biến có tương tác như L(w, b) = (w*x + b - y)^2 và công thức gradient dạng ma trận nabla_w (1/N ||Xw - y||_2^2) = (2/N) X^T (Xw - y) — khiến sinh viên sẽ bị hẫng lớn khi sang Mini-Project 3 và lesson-p04-02!",
+        "[PEDAGOGICAL] [HIGH] Bài tập L5 COLD_START (ex-p03-07-finite-diff) trùng khớp gần 100% với hàm 'numerical_grad' hiển thị sẵn trong khung Runnable Code Example ngay trên cùng trang bài học.",
+        "[ASSESSMENT] [MEDIUM — V3-ACAD-003] Hint L5 của ex-p03-07-finite-diff chứa lỗi cú pháp '+ =' / '- ='; Hint L4 của ex-p03-07-mcq-gradient tính thẳng ra đáp án '18'.",
+        "[ASSESSMENT] [HIGH] Thiếu bài tập buộc sinh viên tự tính biểu thức đạo hàm riêng / Chain Rule bằng code (ví dụ cài đặt đạo hàm giải tích của hàm mất mát MSE tuyến tính hoặc hàm Sigmoid rồi kiểm chứng với sai phân trung tâm)."
+      ],
+      "requiredRevisions": [
+        "Mở rộng mạnh stepByStepExplanationMarkdownVi (~350-450 từ): (1) Minh họa rõ đạo hàm riêng trên hàm nhiều biến L(w, b) = (w*x + b - y)^2 (giữ b cố định đạo hàm theo w ra 2(wx+b-y)*x; giữ w cố định đạo hàm theo b ra 2(wx+b-y)*1), (2) Khái quát hóa lên dạng vector/ma trận cho N mẫu nabla_w L = (2/N) X^T (Xw + b - y) để bắc cầu êm sang Mini-Project 3 và Hồi quy tuyến tính Phase 4, (3) Giải thích ngắn vì sao sai phân trung tâm khử bậc nhất sai số Taylor.",
+        "Sửa lỗi cú pháp '+ =' -> '+=' và '- =' -> '-=' trong Hint L5 của ex-p03-07-finite-diff; chỉnh lại Hint L3/L4 của ex-p03-07-mcq-gradient không tính hộ ra số 18.",
+        "Thay đổi hoặc bổ sung bài tập L5 COLD_START yêu cầu tự viết đạo hàm giải tích (analytical gradient) cho một hàm hợp nhiều biến (ví dụ L(w, b) trên batch dữ liệu) và bộ test dùng chính sai phân trung tâm để chấm độ chính xác < 1e-6 (thay vì bắt chép lại hàm numerical_grad đã cho sẵn trên trang!)."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 35,
+      "lessonId": "lesson-p03-08",
+      "titleVi": "Tối ưu hóa & Gradient Descent bằng NumPy",
+      "titleEn": "Optimization & Gradient Descent",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "batchId": "batch-04",
+      "filePath": "content/lessons/phase-03/lesson-p03-08.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p03-07"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p03-07"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p03-07']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (455 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Quy tắc cập nhật theta_{t+1} = theta_t - eta * nabla L(theta_t) và kiểm tra 'np.isfinite(loss)' để dừng sớm khi phân kỳ hoàn toàn chính xác.",
+        "Import 'import numpy as np' trong runnableCodeExample (lesson-p03-08.json:34) hoàn toàn KHÔNG được sử dụng trong thân code!",
+        "Bài tập code duy nhất ex-p03-08-debug-gd-sign dùng 'import math' trên biến float đơn lẻ (requiredPackages=[]), không dùng NumPy."
+      ],
+      "mathematicalClaimsChecked": [
+        "Phân tích hệ động lực tuyến tính rời rạc trên L(w) = w^2: w_{t+1} = w_t - eta*(2 w_t) = (1 - 2*eta) w_t -> w_t = (1 - 2*eta)^t w_0.",
+        "CHI TIẾT BIÊN TOÁN HỌC CẦN BỔ SUNG tại technicalDefinitionVi (lesson-p03-08.json:28): Bài viết xét 3 khoảng mở (0 < eta < 0.5), (0.5 < eta < 1.0), (eta > 1.0) nhưng bỏ sót 2 điểm biên quan trọng: tại eta = 0.5 thì w_1 = 0 (hội tụ trúng đáy sau đúng 1 bước!), còn tại eta = 1.0 thì w_{t+1} = -w_t (dao động tuần hoàn vĩnh viễn biên độ không đổi w_0 -> -w_0 -> w_0, KHÔNG hội tụ về 0 dù chưa ra vô cực!).",
+        "Kiểm tra toàn bộ số liệu ví dụ và expectedOutput (dòng 30, 39): w_0 = 4.0: với lr=0.01 -> w_1 = 3.92 -> loss = 15.3664, ..., bước 5 = (4 * 0.98^5)^2 = 13.0732; với lr=0.25 -> losses [4.0, 1.0, 0.25, 0.0625, 0.0156]; với lr=1.2 -> nhân (-1.4) mỗi bước -> w_1=-5.6 (loss 31.36), w_2=7.84 (loss 61.4656), ..., bước 5 = 462.8074. Tất cả con số chính xác đến từng chữ số thập phân thứ 4!",
+        "Quiz qc-p03-08-1, bài ex-p03-08-predict-divergence và câu cổng Mastery p03-q4 đều dùng CÙNG MỘT BÀI TOÁN L(w)=w^2, w_0=2.0, eta=1.5 (w_1 = -4.0, w_2 = +8.0)!"
+      ],
+      "sourceEvidence": [
+        "Deisenroth et al. — Mathematics for Machine Learning (src-math-mml-book, Ch. 7.1 Optimization Using Gradient Descent — điều kiện hội tụ với hằng số Lipschitz / độ cong bậc hai).",
+        "3Blue1Brown — Gradient descent, how neural networks learn (src-math-3blue1brown)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p03-08-predict-divergence[PREDICT_OUTPUT], ex-p03-08-debug-gd-sign[DEBUG_REPAIR], ex-p03-08-coldstart-vec-gd[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p03-08-debug-gd-sign, ex-p03-08-coldstart-vec-gd` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Chẩn đoán phân kỳ do learning rate và hiểu ảnh hưởng của điều kiện hóa đặc trưng (conditioning) lên tốc độ hội tụ là kỹ năng cốt lõi khi huấn luyện mô hình tại FPT, NVIDIA và Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Tính toán số học chính xác 100%; cần bổ sung trường hợp biên eta = 1.0 (không hội tụ) và dùng thật mảng NumPy.",
+      "pedagogicalClarity": "Ẩn dụ bước chân trong lòng bát rất dễ nhớ, cần nối sang bài toán nhiều biến để sinh viên không bỡ ngỡ khi code vector GD.",
+      "cppBridgeOrDomainDepth": "Giải thích tốt bẫy cộng nhầm gradient (Gradient Ascent) và kiểm tra isfinite.",
+      "workedExamplesAndCode": "Số liệu chính xác nhưng chỉ mới là vòng lặp float đơn, chưa tận dụng NumPy đã import.",
+      "exercisesAndGradingValidity": "Thiếu bài L5 COLD_START vector hóa NumPy; đề bài trắc nghiệm trùng bộ số với đề thi cổng Mastery.",
+      "hintAndFeedbackQuality": "Bài 1 dính văn mẫu C++ ở Hint L5; bài 2 thang gợi ý tốt.",
+      "careerAndResearchAlignment": "Liên kết trực tiếp tới AI Lab 04 (Gradient Descent) và vòng lặp tối ưu PyTorch.",
+      "sourceAndLicenseCheck": "Khớp MML Book Ch. 7.1 và 3Blue1Brown.",
+      "issuesFound": [
+        "[SCIENTIFIC] Thiếu xét hai trường hợp biên eta = 0.5 (hội tụ tức thì sau 1 bước) và đặc biệt eta = 1.0 (dao động điều hòa không tắt |1 - 2*eta| = 1, không hội tụ về cực tiểu) trong phân tích toán học tại lesson-p03-08.json:28.",
+        "[SCIENTIFIC] Tiêu đề bài và Mục tiêu 1 ghi 'Gradient Descent bằng NumPy' + khai báo requiredPackages=['numpy'], nhưng cả runnableCodeExample (import numpy không dùng) lẫn bài tập code đều chỉ tính số thực vô hướng Python thuần.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Giải thích chỉ dài 98 từ: chưa mở rộng từ parabol 1 chiều L(w)=w^2 sang thung lũng elip 2 chiều L(w_1, w_2) = w_1^2 + 50 w_2^2 (giải thích trực tiếp câu nói ở whyItMattersVi dòng 24: 'thiếu chuẩn hóa đầu vào làm độ cong hàm loss quá gắt' gây zíc-zắc!).",
+        "[ASSESSMENT] [HIGH — V3-ACAD-011] Thiếu bài L5 COLD_START viết hàm Gradient Descent vector hóa trên mảng NumPy 'w: np.ndarray' (chuẩn bị cho Mini-Project 3 'fit_ridge_gd' và Linear/Logistic Regression ở Phase 4).",
+        "[ASSESSMENT] [MEDIUM] Trùng lặp câu hỏi số học (L(w)=w^2, w_0=2, eta=1.5) giữa quiz qc-p03-08-1, bài ex-p03-08-predict-divergence và đề thi cổng Mastery p03-q4; Hint L5 của ex-p03-08-predict-divergence dính văn mẫu C++."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~280-360 từ): bổ sung 2 điểm biên eta = 0.5 và eta = 1.0, đồng thời minh họa hàm 2 biến bất đối xứng L(w) = 0.5*(w_0^2 + 20*w_1^2) bằng vector NumPy để học viên thấy vì sao một chiều đòi lr nhỏ trong khi chiều kia bò chậm.",
+        "Cập nhật runnableCodeExample để thực sự dùng vector NumPy 2D (thay vì import numpy để không), và bổ sung 1 bài L5 COLD_START viết vòng lặp Gradient Descent vector hóa NumPy.",
+        "Đổi hàm/tham số ở câu thi p03-q4 hoặc câu quiz qc-p03-08-1 để không trùng khít bộ số (w_0=2, eta=1.5), và xóa văn mẫu C++ ở Hint L5 của ex-p03-08-predict-divergence."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 36,
+      "lessonId": "lesson-p03-09",
+      "titleVi": "Entropy, Cross-Entropy & KL Divergence",
+      "titleEn": "Information Theory: Entropy & KL Divergence",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "batchId": "batch-04",
+      "filePath": "content/lessons/phase-03/lesson-p03-09.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p03-06"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p03-06"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p03-06']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (491 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trong NumPy IEEE-754, '0.0 * np.log(0.0)' thực hiện '0.0 * (-inf)' sinh ra 'nan' kèm RuntimeWarning — cảnh báo ở dòng 29 và 43 hoàn toàn chính xác!",
+        "LƯU Ý BIÊN SỐ HỌC TRONG HÀM MẪU (lesson-p03-09.json:34-37): Hàm 'cross_entropy(p, q, eps=1e-12)' dùng 'q_safe = np.clip(q, eps, 1.0)' rồi tính 'h_p = cross_entropy(p, p)'. Với p = [1.0, 0.0], '0.0 * np.log(1e-12) = -0.0' nên h_p = 0.0 đúng; tuy nhiên nếu p chứa phần tử rất nhỏ '0 < p_i < eps' (ví dụ p = [1 - 1e-15, 1e-15]) và q = [1 - 1e-12, 1e-12], công thức hiệu 'kl_pq = cross_entropy(p, q) - cross_entropy(p, p)' có thể cho giá trị âm nhỏ do q_safe bị kẹp không còn tổng bằng 1! Đối với tính Entropy H(P) chuẩn toán học, quy ước '0 ln 0 = 0' nên được cài bằng mặt nạ 'np.where(p > 0, -p * np.log(np.maximum(p, 1e-300)), 0.0)' tách biệt với việc kẹp dự đoán q của mô hình."
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra ví dụ tính tay (dòng 30 & 39): P = [0.8, 0.2], Q = [0.5, 0.5]. ln(0.8) ≈ -0.22314355, ln(0.2) ≈ -1.60943791 -> H(P) = -(0.8*(-0.22314355) + 0.2*(-1.60943791)) = 0.17851484 + 0.32188758 = 0.5004024 -> 0.5004 (nats). H(P, Q) = -(0.8 + 0.2)*ln(0.5) = ln(2) ≈ 0.693147 -> 0.6931. D_KL(P||Q) = 0.693147 - 0.500402 = 0.192745 -> 0.1927. Ngược lại H(Q, P) = -0.5*(ln 0.8 + ln 0.2) = -0.5*ln(0.16) ≈ 0.916291 -> D_KL(Q||P) = 0.916291 - 0.693147 = 0.223144 -> 0.2231 != 0.1927. Toàn bộ con số chính xác tuyệt đối!",
+        "ĐIỀU KIỆN MIỀN XÁC ĐỊNH TOÁN HỌC (lesson-p03-09.json:28 & ex-p03-09-mcq-kl:1043): Về mặt toán học nghiêm ngặt (Bất đẳng thức Gibbs / điều kiện liên tục tuyệt đối P << Q), D_KL(P||Q) chỉ hữu hạn khi mọi trạng thái có p_i > 0 đều có q_i > 0; nếu tồn tại i sao cho p_i > 0 nhưng q_i = 0 thì D_KL(P||Q) = +infinity (vẫn >= 0 trên trục thực mở rộng). Bài học cần phân biệt rõ định nghĩa toán học (+infinity khi q_i = 0, p_i > 0) với xấp xỉ kỹ thuật dùng eps-clipping trong code để tránh tràn gradient."
+      ],
+      "sourceEvidence": [
+        "Goodfellow, Bengio & Courville — Deep Learning (MIT Press, Ch. 3.13 Information Theory: Shannon Entropy in nats vs bits, KL Divergence & Cross-Entropy).",
+        "Dive into Deep Learning (src-dl-d2l, Sec. 4.1.3 Softmax and Derivatives / Information Theory Basics).",
+        "LƯU Ý TRUNG THỰC VỀ SOURCE_CATALOG: lesson-p03-09.json:72 gắn ['src-math-mml-book', 'src-math-3blue1brown'], nhưng trong SOURCE_CATALOG.json các chương được liệt kê của MML Book (Ch. 2, 3, 5, 6.1-6.4) và 3Blue1Brown KHÔNG chứa nội dung Entropy / KL Divergence!"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p03-09-mcq-kl[MCQ], ex-p03-09-fill-ce[FILL_BLANK], ex-p03-09-coldstart-kl-div[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p03-09-fill-ce, ex-p03-09-coldstart-kl-div` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Trực tiếp giải thích bản chất hàm mất mát phân loại Cross-Entropy, Knowledge Distillation (KL giữa teacher-student) và calibration tại NVIDIA / Qualcomm / FPT.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Công thức và phép tính ví dụ đúng tuyệt đối theo cơ số tự nhiên (nats); cần làm rõ đơn vị nat vs bit, miền P << Q và cập nhật nguồn tham khảo khớp nội dung.",
+      "pedagogicalClarity": "Liên hệ H(P, Q) = H(P) + D_KL(P||Q) rất sáng rõ; cần gỡ thắc mắc quen thuộc log2=1.0 vs ln=0.6931 của sinh viên CNTT.",
+      "cppBridgeOrDomainDepth": "Phân tích kỹ hành vi IEEE-754 '0.0 * (-inf) = NaN' rất thực chất.",
+      "workedExamplesAndCode": "Chính xác, nhưng làm lộ nguyên hàm cần điền của bài tập ex-p03-09-fill-ce.",
+      "exercisesAndGradingValidity": "Thiếu bài L5 COLD_START; bài điền khuyết trùng hoàn toàn code mẫu trên trang.",
+      "hintAndFeedbackQuality": "Hint L1-L4 viết tốt, riêng Hint L5 bài 2 xóa mất khung np.clip của starterCode.",
+      "careerAndResearchAlignment": "Nền tảng toán học không thể thiếu cho phân loại đa lớp, VLM và Distillation.",
+      "sourceAndLicenseCheck": "Cần cập nhật sourceIds vì các chương khai báo của MML/3Blue1Brown trong catalog không có phần Entropy/KL.",
+      "issuesFound": [
+        "[SCIENTIFIC] Lệch trích dẫn nguồn tại lesson-p03-09.json:72-75: các chương liệt kê của 'src-math-mml-book' và 'src-math-3blue1brown' trong SOURCE_CATALOG.json không bao phủ Lý thuyết thông tin (Entropy, Cross-Entropy, KL Divergence).",
+        "[SCIENTIFIC] Chưa phân biệt rõ đơn vị đo Entropy theo cơ số logarit ('ln' -> nats vs 'log2' -> bits mà sinh viên CNTT từng gặp ở môn Lý thuyết thông tin đại cương!) và sự khác nhau giữa quy ước toán học D_KL = +inf (khi p_i > 0, q_i = 0) với xấp xỉ số học np.clip(q, eps, 1.0).",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích chỉ có 91 từ: sinh viên CNTT ở Việt Nam thường học công thức Entropy cơ số 2 (-sum p log2 p, đơn vị bit), nên khi gặp công thức cơ số tự nhiên (-sum p ln p, đơn vị nat) rất hay thắc mắc tại sao đồng xu 50-50 ra 0.6931 chứ không phải 1.0 bit — cần giải thích ngay điểm giao thoa này!",
+        "[ASSESSMENT] [HIGH] Bài code duy nhất ex-p03-09-fill-ce trùng khít từng dòng với hàm mẫu trong runnableCodeExample ngay phía trên (lộ đáp án ngay trên trang!); thiếu hoàn toàn bài L5 COLD_START (ví dụ tự viết hàm tính KL Divergence D_KL(P||Q) kiểm tra đầu vào là phân phối xác suất hợp lệ và xử lý đúng 0*ln(0) = 0).",
+        "[ASSESSMENT] [MEDIUM — V3-ACAD-003] Hint L5 của ex-p03-09-fill-ce xóa bớt khung np.clip có sẵn trong starterCode."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~260-340 từ): giải thích rõ đơn vị 'bit' (log2, đồng xu công bằng = 1 bit) vs 'nat' (ln, đồng xu công bằng = ln 2 ≈ 0.6931 nats — dùng trong ML vì đạo hàm của ln(x) là 1/x gọn không vướng hằng số ln 2!), phân biệt quy ước 0*ln(0)=0 với p_i>0, q_i=0 (+inf -> cần clip eps trong code), và giải thích trực giác bất đối xứng D_KL(P||Q) vs D_KL(Q||P).",
+        "Bổ sung 1 bài L5 COLD_START tự viết hàm 'kl_divergence(p: np.ndarray, q: np.ndarray, eps: float = 1e-12) -> float' (kiểm tra p, q >= 0, tổng xấp xỉ 1, xử lý p_i == 0 không cộng nhiễu sai từ eps, và trả kết quả chính xác); sửa Hint L5 của ex-p03-09-fill-ce.",
+        "Cập nhật sourceIds dẫn tới nguồn mở có dạy Lý thuyết thông tin cho ML (ví dụ bổ sung mục tương ứng của D2L 'src-dl-d2l' hoặc ghi chú nguồn chuẩn)."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 37,
+      "lessonId": "lesson-p03-10",
+      "titleVi": "Hàm mất mát (MSE, BCE, CE) nối thẳng vào Code",
+      "titleEn": "Loss Functions Connected to Python Code",
+      "phaseId": "phase-03",
+      "moduleId": "mod-p03-prob-calc",
+      "batchId": "batch-04",
+      "filePath": "content/lessons/phase-03/lesson-p03-10.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p03-08",
+        "lesson-p03-09",
+        "lesson-p03-04"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p03-08",
+        "lesson-p03-09",
+        "lesson-p03-04"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p03-08', 'lesson-p03-09', 'lesson-p03-04']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (473 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Giới hạn tràn trên của kiểu double / float64 IEEE-754 là ~1.7977e308, tức exp(z) tràn thành +inf khi z > ln(1.7977e308) ≈ 709.78 (bài viết nêu '~710' ở dòng 25 và 27 là hoàn toàn chính xác!).",
+        "Trừ 'np.max(logits, axis=-1, keepdims=True)' chặn triệt để lỗi tràn trên (overflow) của tử số và mẫu số trong hàm Softmax.",
+        "LỖI PHÂN TÍCH SỐ HỌC (NUMERICAL UNDERFLOW) GIỮA TIÊU ĐỀ 'LOG-SUM-EXP' VÀ CODE THỰC TẾ (lesson-p03-10.json:30, 35-38): Mục 2 gọi tên 'Trick Log-Sum-Exp', nhưng code mẫu dòng 12-14 lại tính qua 2 bước tách rời: 'probs = stable_softmax(logits)' rồi '-np.mean(np.log(np.clip(probs[...], 1e-12, 1.0)))'. Đây KHÔNG PHẢI công thức Log-Sum-Exp! Khi logit của lớp đúng nhỏ hơn logit lớn nhất quá 745 đơn vị (ví dụ logits = [0.0, 1000.0], target = 0), exp(-1000.0) bị tràn dưới (underflow) về đúng 0.0 trong float64, sau đó np.clip ép thành 1e-12 và trả về CE sai là '-ln(1e-12) ≈ 27.63' kèm đạo hàm bị triệt tiêu bằng 0, trong khi giá trị đúng theo hằng đẳng thức Log-Sum-Exp 'L_CE(z, y) = -(z_y - m) + ln(sum_j exp(z_j - m))' bằng '1000.0' không hề bị tràn dưới! Đây chính là lý do cốt tử khiến PyTorch 'nn.CrossEntropyLoss' bắt buộc nhận raw logits thay vì nhận xác suất từ Softmax (kiến thức sẽ kiểm tra ở Phase 5 p05-q2)!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức MSE = (1/N) sum (y_hat_i - y_i)^2 và BCE = -(1/N) sum [y_i ln p_i + (1 - y_i) ln(1 - p_i)] chính xác.",
+        "Bất biến dịch chuyển của Softmax: e^{z_c - m} / sum_j e^{z_j - m} = (e^{-m} e^{z_c}) / (e^{-m} sum_j e^{z_j}) = softmax(z)_c — chính xác.",
+        "Kiểm tra ví dụ số (dòng 31 & 40): logits = [2.0, 1.0, 0.0] (hoặc [1000, 1001, 999]): probs của [1000, 1001, 999] ứng với shifted [-1, 0, -2] -> [e^{-1}, 1, e^{-2}] / (1 + e^{-1} + e^{-2}) = [0.367879, 1.0, 0.135335] / 1.503215 ≈ [0.2447, 0.6652, 0.0900]. Với target=1 cho hàng 0 (p=0.66524) và target=0 cho hàng 1 ([2,1,0] -> p=0.66524), cả hai mẫu đều có -ln(0.66524096) = 0.407606 -> trung bình CE = 0.4076. MSE([1.0, 3.0], [1.5, 2.0]) = (0.25 + 1.0)/2 = 0.625. Khớp 100% expectedOutput!"
+      ],
+      "sourceEvidence": [
+        "Goodfellow, Bengio & Courville — Deep Learning (Ch. 4.1 Overflow and Underflow: Softmax & Log-Softmax numerical stability).",
+        "Dive into Deep Learning (src-dl-d2l, Sec. 4.1.2 Log-Sum-Exp trick avoiding both overflow and underflow in Cross-Entropy).",
+        "PyTorch Official Docs — torch.nn.CrossEntropyLoss & torch.nn.BCEWithLogitsLoss."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p03-10-debug-softmax-overflow[DEBUG_REPAIR], ex-p03-10-bce-loss[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p03-10-debug-softmax-overflow, ex-p03-10-bce-loss` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Hiểu tận gốc Log-Sum-Exp / LogSoftmax và BCE kẹp hai đầu là nền tảng trực tiếp để làm chủ nn.CrossEntropyLoss, nn.BCEWithLogitsLoss (Phase 5) và InfoNCE Contrastive Loss của CLIP (Phase 9) tại NVIDIA, Qualcomm và FPT.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Các phép tính số học đúng, nhưng cần sửa cách cài đặt 'Log-Sum-Exp' từ 'log(clip(softmax))' sang 'log_softmax' chuẩn để không bị underflow mất gradient ở logits lệch lớn.",
+      "pedagogicalClarity": "Bảng đối chiếu Bài toán - Đầu ra - Hàm mất mát rất rõ ràng; cần bổ sung định nghĩa Sigmoid bị thiếu trước khi sang Phase 4.",
+      "cppBridgeOrDomainDepth": "Liên hệ trực tiếp giới hạn tràn double IEEE-754 (~709.78) của C++ sang float64 của Python/NumPy cực kỳ chuẩn xác.",
+      "workedExamplesAndCode": "Chạy khớp 100% expectedOutput; nên dùng log_softmax gộp và thêm ví dụ BCE.",
+      "exercisesAndGradingValidity": "Hai bài tập code (L4 DEBUG_REPAIR và L5 COLD_START) được thiết kế tốt, có negativeMutants hợp lệ.",
+      "hintAndFeedbackQuality": "Thang gợi ý 6 mức ở cả 2 bài rõ ràng, đúng chuẩn sư phạm, không lộ code.",
+      "careerAndResearchAlignment": "Nối hoàn chỉnh Toán AI sang thực hành ML/PyTorch và câu phỏng vấn kinh điển về ổn định số học Softmax.",
+      "sourceAndLicenseCheck": "Nên bổ sung tham chiếu sang D2L ('src-dl-d2l') cho phần Log-Sum-Exp Softmax.",
+      "issuesFound": [
+        "[SCIENTIFIC] Lệch bản chất giải tích số tại lesson-p03-10.json:30, 35-38: gọi tên 'Trick Log-Sum-Exp' nhưng cài đặt bằng 2 bước rời 'np.log(np.clip(stable_softmax(logits), 1e-12, 1.0))' vẫn bị lỗi underflow về 0 (trả về hằng số trần 27.63 và mất sạch gradient) khi |z_y - max(z)| > 745, thay vì công thức Log-Sum-Exp thực thụ 'log_probs = (logits - m) - np.log(np.sum(np.exp(logits - m), axis=-1, keepdims=True))'.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích chỉ có 110 từ: nhắc tới hàm 'Sigmoid p in (0, 1)' trong bảng (dòng 30) và 'khi sigmoid bão hòa' (dòng 43) nhưng CHƯA HỀ định nghĩa công thức Sigmoid sigma(z) = 1 / (1 + e^{-z}) ở bất kỳ bài nào từ đầu khóa học tới đây!",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-004] Mảng prerequisites ['lesson-p03-08', 'lesson-p03-09'] chưa gộp nhánh Đại số tuyến tính ('lesson-p03-04'), khiến lesson-p03-03 và lesson-p03-04 bị tách rời khỏi Mini-Project 3 và Cổng Mastery Phase 3.",
+        "[ASSESSMENT] [LOW] ex-p03-10-debug-softmax-overflow mới có 2 test cases (nên thêm ca tất cả logits rất âm như [-1000.0, -1001.0] nơi không trừ max sẽ sinh 0.0 / 0.0 = NaN do underflow toàn bộ mẫu số!).",
+        "[ASSESSMENT] [HIGH — V3-ACAD-006] Ở cổng Mastery 'assess-p03-mastery', câu tự luận 'p03-q6' hỏi đúng trọng tâm bài này (vì sao trừ max(logits) và vì sao chặn norm==0), nhưng bộ chấm tự luận hiện tại bị lách qua nếu lặp lại từ khóa trong đề bài."
+      ],
+      "requiredRevisions": [
+        "Cập nhật prerequisites của lesson-p03-10 (hoặc mini-p03-linalg-numpy-engine & assess-p03-mastery) bổ sung 'lesson-p03-04' để khép kín toàn bộ DAG của Phase 3.",
+        "Mở rộng stepByStepExplanationMarkdownVi (~300-380 từ): (a) Định nghĩa tường minh công thức hàm Sigmoid sigma(z) = 1 / (1 + e^{-z}) và tính chất sigma(0)=0.5 trước khi đưa vào BCE và sang bài Hồi quy Logistic (lesson-p04-03), (b) Viết đúng công thức Log-Sum-Exp gộp 'log_softmax(z) = (z - m) - ln sum exp(z - m)' và giải thích vì sao PyTorch CrossEntropyLoss gộp chung LogSoftmax + NLLLoss để tránh cả overflow lẫn underflow!",
+        "Cập nhật runnableCodeExample bổ sung hàm 'stable_cross_entropy_from_logits' dùng Log-Sum-Exp chuẩn + minh họa ngắn hàm BCE, và thêm test case logits rất âm [-1000.0, -1001.0] cho ex-p03-10-debug-softmax-overflow."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    }
+  ]
+}

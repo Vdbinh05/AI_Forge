@@ -24,18 +24,19 @@
   "careerRelevanceVi": "Môi trường tái lập (`requirements.txt` / `.venv`) là tiêu chí đánh giá kỷ luật kỹ thuật cơ bản trong mọi bài nộp dự án FPT / NVIDIA.",
   "quickRecallVi": "Ở C++, mỗi project trỏ tới thư mục thư viện/CMake riêng để không đè bản `.dll`/`.lib` của nhau. Trong Python, `.venv` làm đúng nhiệm vụ cách ly thư mục `site-packages` đó.",
   "everydayAnalogyVi": "Dùng Python toàn cục giống pha chung mọi loại hóa chất vào một cốc duy nhất; `.venv` là mỗi thí nghiệm có một ống nghiệm thủy tinh riêng sạch sẽ và dán nhãn rõ công thức.",
-  "technicalDefinitionVi": "**Isolated Virtual Environment (`venv`)**: Lệnh `python -m venv .venv` tạo thư mục chứa bản sao/liên kết `python.exe` và thư mục `Lib\\site-packages` riêng biệt. Kích hoạt qua `.\\.venv\\Scripts\\Activate.ps1` trên PowerShell hoặc gọi thẳng `.\\.venv\\Scripts\\python.exe -m pip install ...`.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bộ lệnh chuẩn trên Windows 11 PowerShell\n\n```powershell\npython -m venv .venv; .\\.venv\\Scripts\\Activate.ps1; python -m pip install -U pip\n```\n\nLuôn dùng `python -m pip install ...` thay vì `pip install ...` để bảo đảm lệnh pip chạy **đúng bên trong trình thông dịch Python đang kích hoạt**.\n\n### 2. Đóng băng & Khôi phục gói\n\n- Tạo file danh sách gói: `python -m pip freeze > requirements.txt` (chỉ giữ các gói trực tiếp cần thiết khi làm dự án sạch).\n- Cài lại trên máy khác: `python -m pip install -r requirements.txt`.",
-  "workedExampleMarkdownVi": "Nếu một dự án cần `numpy==2.1.3` và `pytest==8.3.4`, bạn khai báo 2 dòng đó vào `requirements.txt`, kích hoạt `.venv` rồi chạy `python -m pip install -r requirements.txt` để máy nào cũng dựng đúng cùng phiên bản.",
+  "technicalDefinitionVi": "**Isolated Virtual Environment (`.venv`) & PEP 440 Dependency Pinning**:\n- Lệnh `py -3.13 -m venv .venv` tạo môi trường độc lập chứa `.venv\\Scripts\\python.exe` và `.venv\\Lib\\site-packages` tách rời hoàn toàn khỏi Python hệ thống.\n- Gọi trực tiếp `.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt` đảm bảo `pip` luôn cài đúng vào `.venv` hiện tại.\n- Đặc tả phiên bản chuẩn **PEP 440** hỗ trợ các toán tử `===`, `~=`, `==`, `!=`, `<=`, `>=`, `<`, `>` (cần cắt bỏ chú thích `# ...` trước khi phân tích).",
+  "stepByStepExplanationMarkdownVi": "### 1. Tạo và kích hoạt `.venv` chuẩn trên Windows 11 PowerShell\n\nTrong các dự án học máy và thị giác máy tính, mỗi dự án đòi hỏi tổ hợp phiên bản C-extension rất khắt khe (ví dụ `torch`, `torchvision`, `numpy`, `scipy`). Cài thư viện tràn lan ra toàn cục (`global site-packages`) chắc chắn dẫn tới cảnh nâng cấp thư viện cho dự án mới làm hỏng toàn bộ dự án cũ!\n- **Tạo môi trường ảo tại gốc dự án**: `python -m venv .venv`\n- **Kích hoạt trên PowerShell**: `.\\.venv\\Scripts\\Activate.ps1` (Nếu Windows lần đầu chặn chạy script `.ps1`, bật quyền an toàn cho tài khoản hiện tại bằng `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`).\n- **Quy tắc bất biến**: Kể cả khi quên chạy `Activate.ps1`, chỉ cần gọi tường minh `& \".\\.venv\\Scripts\\python.exe\" -m pip install ...` thì mọi thư viện luôn được cài đặt chính xác 100% vào `.venv`! Tuyệt đối không gõ `pip install` trơ trọi khi chưa kiểm tra dấu nhắc `(.venv)`.\n\n### 2. Ghim phiên bản tái lập (`requirements.txt`) theo chuẩn PEP 440\n\nTệp `requirements.txt` ghi lại hợp đồng phụ thuộc để đồng đội hoặc máy chấm tự động dựng lại đúng môi trường:\n- Dùng `==` để khóa cứng phiên bản đã kiểm thử ổn định (ví dụ `numpy==2.1.3`), hoặc dùng ràng buộc khoảng như `pytest>=8.0,<9.0` và tương thích bản vá `~=2.5.0`.\n- Theo chuẩn **PEP 440**, bộ toán tử so sánh phiên bản gồm `===`, `~=`, `==`, `!=`, `<=`, `>=`, `<`, `>`. Khi viết công cụ đọc `requirements.txt`, luôn nhớ **cắt bỏ phần comment sau dấu `#`** (`line.split(\"#\", 1)[0].strip()`) và ưu tiên tách các toán tử dài 2–3 ký tự trước toán tử 1 ký tự `<`, `>` để không cắt nhầm dấu `>=` thành `>` + `=2.0`!\n\n### 3. Kiểm tra dung lượng ổ đĩa & RAM 16GB trước khi tải gói GPU nặng\n\nMột bản cài đặt PyTorch kèm nhân CUDA trên Windows chiếm khoảng **2.5 GB – 4.0 GB** dung lượng tải và giải nén tạm trên ổ cứng, đồng thời giải nén song song có thể ngốn nhiều RAM. Trước khi cài các gói lớn, hãy kiểm tra dung lượng trống bằng `shutil.disk_usage(\".\")` trong Python (hoặc `Get-PSDrive D` trên PowerShell) để đảm bảo còn trống tối thiểu `8–10 GB`, tránh lỗi hỏng môi trường giữa chừng (`OSError: [Errno 28] No space left on device`).",
+  "workedExampleMarkdownVi": "Xét tệp `requirements.txt` có nội dung:\n```text\n# Thư viện tính toán cốt lõi\nnumpy==2.1.3\npytest>=8.0,<9.0  # chạy kiểm thử\nalbumentations~=1.4.0\n```\nSau khi loại dòng trống và cắt phần `# ...`, bộ phân tích PEP 440 tách chính xác tên gói và ràng buộc: `numpy` -> `('==', '2.1.3')`, `pytest` -> `('>=', '8.0,<9.0')`, `albumentations` -> `('~=', '1.4.0')`.",
   "runnableCodeExample": {
-    "titleVi": "Phân tích và kiểm tra xung đột phiên bản trong requirements.txt giả lập",
+    "titleVi": "Phân tích chuẩn PEP 440 cho requirements.txt và kiểm tra dung lượng ổ đĩa",
     "language": "python",
-    "code": "req_lines = [\"numpy==2.1.3\", \"pytest>=8.0,<9.0\", \"torch==2.6.0\"]\nparsed = {}\nfor line in req_lines:\n    for op in [\"==\", \">=\", \"<=\"]:\n        if op in line:\n            pkg, ver = line.split(op, 1)\n            parsed[pkg] = (op, ver)\n            break\nprint(\"Các gói đã ghim phiên bản:\", parsed)",
+    "code": "import re\nimport shutil\n\nREQ_PATTERN = re.compile(r\"^([A-Za-z0-9_.-]+)\\s*(===|~=|==|!=|<=|>=|<|>)(.+)$\")\nreq_lines = [\n    \"# Core dependencies\",\n    \"numpy==2.1.3\",\n    \"pytest>=8.0,<9.0  # test runner\",\n    \"scipy~=1.14.1\",\n]\n\nparsed = {}\nfor raw in req_lines:\n    clean = raw.split(\"#\", 1)[0].strip()\n    if not clean:\n        continue\n    m = REQ_PATTERN.match(clean)\n    if m:\n        pkg, op, ver = m.groups()\n        parsed[pkg] = (op, ver.strip())\n\nfree_gb = shutil.disk_usage(\".\").free / (1024 ** 3)\nprint(\"Đã ghim:\", parsed)\nprint(\"Kiểm tra ổ đĩa đọc thành công:\", free_gb >= 0.0)",
     "lineExplanationsVi": [
-      "Dòng 1: Danh sách gói chuẩn nên chỉ định toán tử phiên bản rõ ràng (`==` hoặc khoảng hợp lệ).",
-      "Dòng 2–8: Tách tên gói và ràng buộc phiên bản để kiểm tra tính nhất quán."
+      "Dòng 4: Biểu thức chính quy ưu tiên khớp toán tử dài (`===`, `~=`, `==`, `!=`, `<=`, `>=`) trước `<`, `>` theo đúng PEP 440.",
+      "Dòng 14: Cắt sạch chú thích `# ...` trên cùng dòng trước khi kiểm tra cú pháp phiên bản.",
+      "Dòng 22–24: Kiểm tra dung lượng trống ổ đĩa hiện tại bằng `shutil.disk_usage` (chuẩn bị trước khi cài các wheel lớn như PyTorch)."
     ],
-    "expectedOutput": "Các gói đã ghim phiên bản: {'numpy': ('==', '2.1.3'), 'pytest': ('>=', '8.0,<9.0'), 'torch': ('==', '2.6.0')}"
+    "expectedOutput": "Đã ghim: {'numpy': ('==', '2.1.3'), 'pytest': ('>=', '8.0,<9.0'), 'scipy': ('~=', '1.14.1')}\nKiểm tra ổ đĩa đọc thành công: True"
   },
   "commonMisconceptionsVi": [
     "Quên kích hoạt `.venv` sau khi mở cửa sổ Terminal mới rồi gõ `pip install` làm cài nhầm ra Python hệ thống.",
@@ -48,7 +49,8 @@
   "debuggingInstructionsVi": "Chạy `.\\.venv\\Scripts\\python.exe -m pip list` để kiểm tra danh sách gói thực sự nằm trong `.venv` hiện tại.",
   "guidedPracticeExerciseId": "ex-p02-03-requirements-pin",
   "independentPracticeExerciseIds": [
-    "ex-p02-03-venv-predict"
+    "ex-p02-03-venv-predict",
+    "ex-p02-03-coldstart-parse-reqs"
   ],
   "quizChecks": [
     {
@@ -64,7 +66,7 @@
       "explanationVi": "Gọi `python -m pip` trực tiếp từ `.\\.venv\\Scripts\\python.exe` loại bỏ hoàn toàn sự sai lệch PATH giữa `pip` và `python`."
     }
   ],
-  "masteryGateRuleVi": "Hoàn thành `ex-p02-03-requirements-pin`, `ex-p02-03-venv-predict` và dựng sạch một `.venv` cục bộ thử nghiệm.",
+  "masteryGateRuleVi": "Hoàn thành bài kiểm tra gói chưa ghim phiên bản (`ex-p02-03-requirements-pin`), chẩn đoán đúng lỗi lệch môi trường (`ex-p02-03-venv-predict`) và tự viết hàm trích xuất phiên bản ghim cứng (`ex-p02-03-coldstart-parse-reqs`).",
   "vocabularyKeys": [
     "term-venv",
     "term-p02-powershell"
@@ -74,5 +76,5 @@
     "src-tool-mit-missing"
   ],
   "recommendedReviewActivityVi": "Ghi chú lại lệnh tạo và kích hoạt `.venv` trên Windows 11 PowerShell mà không nhìn tài liệu.",
-  "diagramMermaidOrSvgNote": "Global Python vs Project-isolated .venv site-packages."
+  "diagramMermaidOrSvgNote": "Sự cô lập giữa Python hệ thống và `.venv` dự án trên ổ đĩa Windows 11:\n`C:\\Python313\\python.exe` (Hệ thống — giữ sạch tuyệt đối, KHÔNG `pip install`)\n        │ `python -m venv .venv`\n        ▼\n`D:\\Code Web\\StudyAI\\.venv\\`\n  ├── `Scripts\\python.exe`  ◄── Luôn gọi qua `python.exe -m pip ...`\n  └── `Lib\\site-packages\\`  ◄── Chứa riêng `numpy`, `torch`, `pytest` đã ghim phiên bản"
 }

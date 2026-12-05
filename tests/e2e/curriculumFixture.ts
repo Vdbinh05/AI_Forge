@@ -8,7 +8,7 @@ export async function seedPriorCurriculumProgress(page: Page, targetId: string, 
     opening.onsuccess = () => {
       const database = opening.result;
       const tx = database.transaction([
-        'lessonProgress', 'assessmentResults', 'completedProjects', 'projectMilestones',
+        'lessonProgress', 'codingAttempts', 'assessmentResults', 'completedProjects', 'projectMilestones',
       ], 'readwrite');
       tx.oncomplete = () => {
         database.close();
@@ -24,6 +24,10 @@ export async function seedPriorCurriculumProgress(page: Page, targetId: string, 
         request.onsuccess = () => {
           lessons.put({ ...progress, ...request.result, completedReading: true });
         };
+      }
+      const attempts = tx.objectStore('codingAttempts');
+      for (const attempt of fixture.codingAttempts) {
+        attempts.put(attempt);
       }
       for (const result of fixture.assessmentResults) tx.objectStore('assessmentResults').put(result);
       for (const milestone of fixture.projectMilestones) tx.objectStore('projectMilestones').put(milestone);

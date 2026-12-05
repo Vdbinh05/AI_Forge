@@ -4,12 +4,14 @@
   "moduleId": "mod-p09-vlm-lora",
   "titleVi": "Fine-Tuning hiệu quả tham số: LoRA & PEFT trên 8GB VRAM",
   "titleEn": "Parameter-Efficient Fine-Tuning & LoRA",
-  "estMinutes": 55,
+  "estMinutes": 60,
   "skillIds": [
     "skill-transformers-vlm"
   ],
   "prerequisites": [
-    "lesson-p09-06"
+    "lesson-p09-06",
+    "lesson-p05-05",
+    "lesson-p05-08"
   ],
   "executionRuntime": "LOCAL_RTX4060_GPU",
   "requiredPackages": [
@@ -25,19 +27,19 @@
   "careerRelevanceVi": "Cả Hugging Face PEFT (`LoRA`) và NVIDIA TAO đều dùng Parameter-Efficient Fine-Tuning làm luồng tinh chỉnh tiêu chuẩn cho Vision & Multi-Modal models.",
   "quickRecallVi": "Ở `lesson-p05-05` và `lesson-p05-08`, ta biết AdamW giữ thêm 2 biến trạng thái (`m`, `v`) ở fp32 cho **mỗi** tham số được huấn luyện (`requires_grad=True`).",
   "everydayAnalogyVi": "Full Fine-Tuning giống như in lại toàn bộ cuốn bách khoa toàn thư 1.000 trang mỗi khi có vài cập nhật chuyên ngành; còn **LoRA** giữ nguyên cuốn sách gốc đóng bìa cứng (`freeze W_0`) và chỉ kẹp thêm một tập giấy ghi chú mỏng vài trang (`B @ A`) ở những chương quan trọng.",
-  "technicalDefinitionVi": "**Low-Rank Adaptation (LoRA, Hu et al. 2021)**: Với lớp tuyến tính đóng băng $W_0 \\in \\mathbb{R}^{d_{\\text{out}} \\times d_{\\text{in}}}$, đặt hai ma trận hạng thấp $A \\in \\mathbb{R}^{r \\times d_{\\text{in}}}$ và $B \\in \\mathbb{R}^{d_{\\text{out}} \\times r}$ ($r \\ll \\min(d_{\\text{in}}, d_{\\text{out}})$):\n$$h = W_0 x + \\frac{\\alpha}{r} B (A x)$$\nKhởi tạo $A \\sim \\mathcal{N}(0, \\sigma^2)$ và $B = 0$ để tại bước 0, $\\Delta W = 0$ (mô hình giữ nguyên hành vi tiền huấn luyện ban đầu). Khi suy luận có thể gộp trực tiếp $W_{\\text{merged}} = W_0 + \\frac{\\alpha}{r} B A$ để **không tăng độ trễ suy luận**! **QLoRA** lượng tử hóa $W_0$ xuống **4-bit NF4** để cắt tiếp ~75% VRAM trọng số đóng băng.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bảng dự toán VRAM cho mô hình 3B tham số trên RTX 4060 8GB\n\n| Thành phần | Full Fine-Tuning (FP16 + AdamW) | LoRA FP16 ($r=8$, ~0.5% params) | QLoRA 4-bit NF4 ($r=8$) |\n|---|---|---|---|\n| Trọng số gốc $W_0$ | ~6.0 GB | ~6.0 GB | **~1.8 GB** (NF4) |\n| Gradients | ~6.0 GB | **~0.03 GB** | **~0.03 GB** |\n| AdamW States (`m, v` FP32) | ~24.0 GB | **~0.12 GB** | **~0.12 GB** |\n| Tổng trước Activations | ~36 GB (Nổ 8GB!) | ~6.15 GB (Khít sát!) | **~1.95 GB (An toàn!)** |\n\n### 2. Lưu ý thực chiến trên RTX 4060 8GB\n\n- Đặt `r = 8` hoặc `16`, `lora_alpha = 16` hoặc `32`, nhắm vào `q_proj, v_proj` (hoặc toàn bộ các lớp Linear của Attention/MLP).\n- Kết hợp `gradient_checkpointing_enable()` + `micro_batch_size = 1..2` + `gradient_accumulation_steps = 8..16`.\n- **Cảnh báo nghiên cứu (Xem trước Phase 11)**: Gọi `peft.get_peft_model` chạy LoRA mặc định trên 1 tập dữ liệu nhỏ là kỹ năng *kỹ thuật ứng dụng tốt*, **không** tự động là đóng góp nghiên cứu khoa học mới!",
+  "technicalDefinitionVi": "**Low-Rank Adaptation (LoRA — Hu et al., ICLR 2022, arXiv:2106.09685) & QLoRA (Dettmers et al., NeurIPS 2023)**: Với ma trận trọng số tiền huấn luyện đóng băng $W_0 \\in \\mathbb{R}^{d_{\\text{out}} \\times d_{\\text{in}}}$ (`requires_grad=False`), xấp xỉ độ cập nhật bằng tích hai ma trận hạng thấp $A \\in \\mathbb{R}^{r \\times d_{\\text{in}}}$ và $B \\in \\mathbb{R}^{d_{\\text{out}} \\times r}$ với $r \\ll \\min(d_{\\text{in}}, d_{\\text{out}})$:\n$$h = W_0 x + \\frac{\\alpha}{r} B (A x)$$\nKhởi tạo bất đối xứng $A \\sim \\mathcal{N}(0, \\sigma^2)$ và $B = 0$ để tại bước 0 có $\\Delta W = BA = 0$ (bảo toàn 100% đầu ra gốc) nhưng $\\nabla_B \\mathcal{L} \\neq 0$. Khi triển khai suy luận, gộp $W_{\\text{merged}} = W_0 + \\frac{\\alpha}{r} BA$ để **độ trễ phụ bằng 0**. **QLoRA** nén $W_0$ sang **4-bit NormalFloat (NF4)** kèm Double Quantization và giải lượng tử sang `bf16/fp16` ngay lúc nhân.",
+  "stepByStepExplanationMarkdownVi": "### 1. Giải toán ngân sách VRAM cho mô hình 3B trên RTX 4060 8GB\n\n| Thành phần bộ nhớ | Full Fine-Tuning (FP16 + AdamW) | LoRA FP16 ($r=8$, ~0.5% params) | QLoRA 4-bit NF4 ($r=8$) |\n|---|---|---|---|\n| Trọng số gốc $W_0$ | ~6.00 GB | ~6.00 GB | **~1.80 GB** (NF4 + scale) |\n| Đạo hàm (Gradients) | ~6.00 GB | **~0.03 GB** | **~0.03 GB** |\n| Trạng thái AdamW (`m, v` FP32 = 8B/param) | ~24.00 GB | **~0.12 GB** | **~0.12 GB** |\n| **Tổng trước Activations / KV** | **~36.0 GB (Tràn nổ 8GB!)** | ~6.15 GB (Khít sát trần!) | **~1.95 GB (Dư ~6GB cho batch!)** |\n\n### 2. Vì sao tuyệt đối cấm khởi tạo đồng thời $A = 0$ và $B = 0$?\n\nTheo quy tắc dây chuyền: $\\frac{\\partial \\mathcal{L}}{\\partial B} = \\frac{\\alpha}{r} \\frac{\\partial \\mathcal{L}}{\\partial h} (Ax)^T$ và $\\frac{\\partial \\mathcal{L}}{\\partial A} = \\frac{\\alpha}{r} B^T \\frac{\\partial \\mathcal{L}}{\\partial h} x^T$.\n- Nếu đặt **cả $A = 0$ và $B = 0$**: cả hai đạo hàm đều bằng **0 tuyệt đối** ngay bước đầu — nhánh LoRA rơi vào điểm yên ngựa chết (dead saddle point) và không bao giờ học được gì dù test `Step-0 output == base(x)` vẫn đi qua!\n- Đặt **$A \\sim \\mathcal{N}(0, \\sigma^2)$ và $B = 0$**: tại bước 0 đầu ra vẫn bằng $W_0 x$, nhưng $Ax \\neq 0$ nên $B$ nhận đạo hàm khác 0 ngay ở lượt `.backward()` đầu tiên, kéo theo $A$ nhận đạo hàm từ bước thứ 2 trở đi!\n\n### 3. Thuật toán Tích lũy Đạo hàm (Gradient Accumulation) chuẩn xác\n\nKhi 8GB VRAM chỉ chứa nổi `micro_batch_size = 2` nhưng ta cần `effective_batch_size = 16` ($K = 8$ bước tích lũy):\n1. **Phải chia `loss = raw_loss / accum_steps` TRƯỚC khi gọi `loss.backward()`**: vì `.backward()` cộng dồn (`+=`) vào `.grad`, nếu quên chia $K$, tổng gradient lớn gấp $K$ lần trung bình chuẩn (tương đương nhân nhầm `learning_rate` lên $K$ lần làm phân kỳ mô hình!).\n2. **Xử lý phần dư cuối Epoch**: Chỉ gọi `optimizer.step(); optimizer.zero_grad(set_to_none=True)` khi `(step + 1) % accum_steps == 0` **HOẶC** `step + 1 == len(dataloader)` (để không bỏ rơi các micro-batch lẻ ở cuối epoch — nhớ chia đúng số micro-batch của nhóm dư đó nếu cần chính xác tuyệt đối).\n3. **Nhắc nhở Phương pháp nghiên cứu**: Chỉ gọi `peft.get_peft_model` mặc định lên một tập ảnh mới là kỹ năng triển khai kỹ thuật tốt, chưa phải đóng góp khoa học mới nếu thiếu câu hỏi cơ chế và thực nghiệm kiểm soát (Phase 11).",
   "workedExampleMarkdownVi": "Cho lớp Linear có $d_{\\text{in}} = 1024, d_{\\text{out}} = 1024$:\n- Số tham số gốc $W_0$: $1024 \\times 1024 = 1{,}048{,}576$ tham số.\n- Dùng LoRA hạng $r = 8$: $A$ có $8 \\times 1024 = 8{,}192$, $B$ có $1024 \\times 8 = 8{,}192$ $\\implies$ tổng `16,384` tham số huấn luyện — giảm **$64\\times$** (chỉ còn $1.56\\%$!).",
   "runnableCodeExample": {
-    "titleVi": "Cài đặt LoRALinear từ đầu & kiểm tra Step-0 Identity + Weight Merge bằng PyTorch",
+    "titleVi": "Cài đặt LoRALinear, Gộp trọng số & Kiểm chứng Gradient Accumulation khớp Full-Batch (PyTorch)",
     "language": "python",
-    "code": "import torch\nimport torch.nn as nn\n\ntorch.manual_seed(0)\n\nclass LoRALinear(nn.Module):\n    def __init__(self, in_f: int, out_f: int, r: int = 4, alpha: int = 8):\n        super().__init__()\n        self.base = nn.Linear(in_f, out_f, bias=False)\n        self.base.weight.requires_grad_(False)\n        self.A = nn.Parameter(torch.randn(r, in_f) * 0.02)\n        self.B = nn.Parameter(torch.zeros(out_f, r))\n        self.scaling = alpha / r\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.base(x) + ((x @ self.A.T) @ self.B.T) * self.scaling\n\n    def merged_weight(self) -> torch.Tensor:\n        return self.base.weight + (self.B @ self.A) * self.scaling\n\nlayer = LoRALinear(64, 64, r=4, alpha=8)\nx = torch.randn(2, 64)\nprint('Step-0 diff vs base:', round((layer(x) - layer.base(x)).abs().max().item(), 8))\ntrainable = sum(p.numel() for p in layer.parameters() if p.requires_grad)\ntotal = sum(p.numel() for p in layer.parameters())\nprint(f'Trainable params: {trainable}/{total} ({trainable / total:.1%})')\nwith torch.no_grad():\n    layer.B.fill_(0.05)\n    diff_merge = (layer(x) - (x @ layer.merged_weight().T)).abs().max().item()\nprint('Merge exactness diff:', round(diff_merge, 7))",
+    "code": "import torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ntorch.manual_seed(0)\n\nclass LoRALinear(nn.Module):\n    def __init__(self, in_f: int, out_f: int, r: int = 4, alpha: int = 8):\n        super().__init__()\n        self.base = nn.Linear(in_f, out_f, bias=False)\n        self.base.weight.requires_grad_(False)\n        self.A = nn.Parameter(torch.randn(r, in_f) * 0.02)\n        self.B = nn.Parameter(torch.zeros(out_f, r))\n        self.scaling = alpha / r\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.base(x) + ((x @ self.A.T) @ self.B.T) * self.scaling\n\n    def merged_weight(self) -> torch.Tensor:\n        return self.base.weight + (self.B @ self.A) * self.scaling\n\nlayer = LoRALinear(32, 16, r=4, alpha=8)\nX_full = torch.randn(8, 32)\nY_full = torch.randn(8, 16)\nprint('Step-0 diff vs base:', round((layer(X_full) - layer.base(X_full)).abs().max().item(), 8))\n\n# Kiem chung 4 buoc micro-batch (size=2) chia accum_steps=4 khop tuyet doi 1 buoc full-batch (size=8)\nF.mse_loss(layer(X_full), Y_full).backward()\ngrad_B_full = layer.B.grad.clone()\nlayer.zero_grad(set_to_none=True)\n\naccum_steps = 4\nfor step in range(accum_steps):\n    xb = X_full[step * 2 : (step + 1) * 2]\n    yb = Y_full[step * 2 : (step + 1) * 2]\n    loss = F.mse_loss(layer(xb), yb) / accum_steps\n    loss.backward()\n\nprint('Grad B non-zero at step 0:', bool(grad_B_full.abs().sum().item() > 0))\nprint('Accumulated vs Full-batch grad max diff:', round((layer.B.grad - grad_B_full).abs().max().item(), 8))",
     "lineExplanationsVi": [
-      "Dòng 10–13: Khóa `base.weight.requires_grad_(False)` và khởi tạo `B = 0` nên ở bước 0 hiệu `layer(x) - base(x)` bằng đúng `0.0`.",
-      "Dòng 16: Nhân theo thứ tự `(x @ A.T) @ B.T` ($O(d \\cdot r)$) — KHÔNG bao giờ tạo ma trận đầy $B @ A$ trong lúc train!",
-      "Dòng 19 & 28–29: Sau khi train xong, gộp `W_0 + scaling * (B @ A)` để suy luận không tốn thêm độ trễ."
+      "Dòng 10–14: Khóa cứng `self.base.weight` (`requires_grad_(False)`), khởi tạo `A` Gaussian nhỏ và `B = 0`.",
+      "Dòng 28–37: Đối chiếu trực tiếp 1 lượt `backward` trên batch 8 mẫu với 4 micro-batch 2 mẫu có chia `/ accum_steps`.",
+      "Dòng 39–40: Xác nhận `B.grad` khác 0 ngay ở bước 0 và gradient tích lũy khớp tuyệt đối với full-batch tới `1e-8`."
     ],
-    "expectedOutput": "Step-0 diff vs base: 0.0\nTrainable params: 512/4608 (11.1%)\nMerge exactness diff: 2e-07"
+    "expectedOutput": "Step-0 diff vs base: 0.0\nGrad B non-zero at step 0: True\nAccumulated vs Full-batch grad max diff: 0.0"
   },
   "commonMisconceptionsVi": [
     "Khởi tạo cả `A` và `B` đều bằng `0` (khiến gradient qua cả `A` và `B` đều bằng `0`, mô hình không học được gì!), hoặc khởi tạo cả hai khác `0` (làm phá hỏng phân phối đầu ra của model gốc ngay ở bước 0).",
@@ -50,7 +52,8 @@
   "debuggingInstructionsVi": "Luôn in `trainable_params / total_params` trước khi train (phải nằm quanh `0.1%–3%`) và chạy assert ở step 0 để kiểm tra `layer(x)` trùng khít `base(x)`.",
   "guidedPracticeExerciseId": "ex-p09-07-mcq-lora-init",
   "independentPracticeExerciseIds": [
-    "ex-p09-07-debug-lora-freeze"
+    "ex-p09-07-debug-lora-freeze",
+    "ex-p09-07-coldstart-lora-accum"
   ],
   "quizChecks": [
     {
@@ -66,15 +69,17 @@
       "explanationVi": "Nếu $A=0$ và $B=0$, đạo hàm $\\frac{\\partial L}{\\partial A} \\propto B^T = 0$ và $\\frac{\\partial L}{\\partial B} \\propto A^T = 0$, cả hai kẹt ở 0 mãi mãi."
     }
   ],
-  "masteryGateRuleVi": "Giải thích đúng quy tắc khởi tạo $A, B$ & dự toán VRAM 8GB (L1) và sửa được lỗi quên freeze base/nhân sai thứ tự LoRA (L4).",
+  "masteryGateRuleVi": "Hiểu ngân sách VRAM của QLoRA (L1), sửa đúng lớp LoRA đảm bảo gradient khác 0 ở bước đầu (L4), và tự cài đặt gộp trọng số LoRA kèm vòng lặp Gradient Accumulation có xử lý batch dư (L5).",
   "vocabularyKeys": [
     "term-lora",
     "term-p09-qlora",
     "term-p09-vlm-fusion"
   ],
   "sourceIds": [
+    "src-tfm-lora-paper",
     "src-tfm-hf-peft",
     "src-tfm-hf-learn"
   ],
-  "recommendedReviewActivityVi": "Tự tính toán ngân sách VRAM của QLoRA 4-bit + `r=16` trên mô hình VLM 2B–3B cho laptop RTX 4060 8GB."
+  "recommendedReviewActivityVi": "Tự tính toán ngân sách VRAM của QLoRA 4-bit + `r=16` trên mô hình VLM 2B–3B cho laptop RTX 4060 8GB.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    X[\"Input x (B, d_in)\"] --> BASE[\"Frozen W_0 (FP16 hoac NF4 4-bit, requires_grad=False)\"]\n    X --> LORA_A[\"Trainable A (r, d_in) ~ N(0, sigma^2)\"]\n    LORA_A --> LORA_B[\"Trainable B (d_out, r) = 0 -> nhan (alpha / r)\"]\n    BASE --> SUM[\"h = W_0 x + (alpha/r) B(Ax) | Suy luan: W_merged = W_0 + (alpha/r)BA\"]\n    LORA_B --> SUM\n```"
 }

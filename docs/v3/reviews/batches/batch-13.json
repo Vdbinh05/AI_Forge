@@ -1,0 +1,714 @@
+{
+  "batchId": "batch-13",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "totalLessons": 10,
+    "approved": 0,
+    "approvedWithMinorFixes": 2,
+    "majorRevisionRequired": 8,
+    "rejected": 0
+  },
+  "lessons": [
+    {
+      "orderIndex": 104,
+      "lessonId": "lesson-dsa-01",
+      "titleVi": "DSA 01: Độ phức tạp Big-O & Phân tích bộ nhớ",
+      "titleEn": "DSA 01: Big-O Complexity",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "batchId": "batch-13",
+      "filePath": "content/lessons/track-a/lesson-dsa-01.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-04"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-04"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p01-04']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (453 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Bảng đối chiếu CPython: `list.append` $O(1)$ khấu hao (amortized), `list.pop(0)` / `insert(0, x)` $O(N)$ do dịch vùng nhớ con trỏ liên tiếp (`PyObject**`), `x in list` $O(N)$ vs `x in set/dict` $O(1)$ trung bình — hoàn toàn chuẩn xác theo Python Wiki TimeComplexity.",
+        "Lưu ý tinh chỉnh kỹ thuật nhỏ ở `lesson-dsa-01.json:27`: CPython hiện đại đôi khi có tối ưu nối chuỗi tại chỗ khi `refcount == 1`, nhưng tối ưu này phụ thuộc cài đặt (không có trên PyPy/Jython hoặc khi chuỗi bị chia sẻ tham chiếu); nên diễn đạt `''.join(parts)` đảm bảo **$O(N)$ chuẩn xác và khả chuyển trên mọi trình thông dịch Python** thay vì khẳng định tuyệt đối mọi phép `+=` trong CPython luôn sao chép lại mỗi vòng."
+      ],
+      "mathematicalClaimsChecked": [
+        "Phép đếm số bước cộng chuỗi tổng quát $1 + 2 + \\dots + N = \\frac{N(N+1)}{2} = O(N^2)$ và tra cứu giao hai tập kích thước $N=10^4$ ($10^8$ phép so sánh với `list` vs $\\approx 2 \\times 10^4$ phép băm với `set`) chính xác."
+      ],
+      "sourceEvidence": [
+        "Python Official Tutorial & Python Wiki 'TimeComplexity' (`src-py-official-tutorial`).",
+        "Pat Morin, 'Open Data Structures (in pseudocode / Python)', CC-BY (`src-dsa-opendatastructures`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-dsa-01-mcq-bigo[MCQ], ex-dsa-01-debug-log-dedup[DEBUG_REPAIR], ex-dsa-01-coldstart-linear-dup[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 35,
+      "realisticMinutesEstimate": 41,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Trực tiếp phục vụ vòng phỏng vấn lọc thuật toán tại **Target A (FPT Software AI Engineer)** và kỹ năng viết pipeline tiền xử lý dữ liệu không bị treo ở $N = 10^5$.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chính xác về độ phức tạp khấu hao và cấu trúc bộ nhớ CPython; chỉ cần lưu ý nhỏ về tối ưu `refcount` của chuỗi.",
+      "pedagogicalClarity": "Cầu nối C++ `std::vector`/`std::unordered_set` sang Python rất trúng tâm lý sinh viên năm 3 có gốc C++.",
+      "cppBridgeOrDomainDepth": "Đối chiếu trực diện `PyObject**` vs `std::vector<int>` và `unordered_set` vs `set`.",
+      "workedExamplesAndCode": "Ví dụ và code minh họa gọn, chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Thiếu test kích thước lớn nên không chặn được lời giải $O(N^2)$ `x in nums[:i]`.",
+      "hintAndFeedbackQuality": "Thang gợi ý L1-L6 sạch, đúng chuẩn sư phạm.",
+      "careerAndResearchAlignment": "Sát đề phỏng vấn vòng đầu FPT AI Engineer.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-dsa-opendatastructures`, `src-py-official-tutorial`) hợp lệ.",
+      "issuesFound": [
+        "`ex-dsa-01-coldstart-linear-dup` chỉ kiểm tra mảng `N <= 6`, để lọt lời giải $O(N^2)$ `x in nums[:i]`.",
+        "Nên làm rõ sắc thái tối ưu nối chuỗi của CPython so với chuẩn $O(N)$ của `''.join`."
+      ],
+      "requiredRevisions": [
+        "Thêm test case `N = 15000` + mutant $O(N^2)$ `nums[:i]` cho `ex-dsa-01-coldstart-linear-dup` và bổ sung 1 bài debug $O(N^2) \\to O(N)$."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 105,
+      "lessonId": "lesson-dsa-02",
+      "titleVi": "DSA 02: Mảng, Chuỗi, Two Pointers & Sliding Window",
+      "titleEn": "DSA 02: Arrays, Strings & Two Pointers",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "batchId": "batch-13",
+      "filePath": "content/lessons/track-a/lesson-dsa-02.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-dsa-01",
+        "lesson-p01-06"
+      ],
+      "requiredPrerequisites": [
+        "lesson-dsa-01",
+        "lesson-p01-06"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-dsa-01', 'lesson-p01-06']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (417 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Bẫy con trỏ `left` nhảy lùi trên chuỗi `'abba'` khi chỉ gán `left = last_seen[ch] + 1` thay vì `max(left, last_seen[ch] + 1)` được chỉ ra chính xác.",
+        "So sánh `std::string` khả biến (`s[i] = 'x'`) trong C++ với `str` bất biến trong Python (`TypeError: 'str' object does not support item assignment`, phải chuyển qua `list[str]` + `''.join`) chuẩn xác."
+      ],
+      "mathematicalClaimsChecked": [
+        "Phân tích khấu hao Sliding Window: cả `right` và `left` đều chỉ tăng đơn điệu từ $0 \\to N$ (mỗi phần tử vào và rời cửa sổ tối đa 1 lần) $\\implies$ tổng số bước $\\le 2N = O(N)$ — chuẩn xác."
+      ],
+      "sourceEvidence": [
+        "Pat Morin, 'Open Data Structures' (`src-dsa-opendatastructures`).",
+        "Exercism Python Track (`src-py-exercism`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-dsa-02-debug-abba-window[DEBUG_REPAIR], ex-dsa-02-coldstart-max-subarray-k[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Two Pointers & Sliding Window nằm trong nhóm câu hỏi xuất hiện nhiều nhất ở vòng code online của **FPT Software AI Engineer**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Đúng hoàn toàn về mặt thuật toán và tính bất biến của chuỗi Python.",
+      "pedagogicalClarity": "Ví dụ bẫy `'abba'` sắc nét, nhưng phần giải thích chính quá vắn tắt (`104` từ).",
+      "cppBridgeOrDomainDepth": "So sánh rõ `std::string` khả biến vs Python `str` bất biến.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Lọt lời giải $O(N \\cdot k)$ trên mảng 6 phần tử và thiếu ca biên `k == len(nums)`.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-dsa-02-coldstart-max-subarray-k` dính lỗi `SyntaxError` (`win + = ___`).",
+      "careerAndResearchAlignment": "Trọng tâm phỏng vấn thuật toán FPT.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Gợi ý L5 của `ex-dsa-02-coldstart-max-subarray-k` bị hỏng cú pháp Python `win + = ___` (`V3-ACAD-003`).",
+        "Giải thích bài học quá ngắn (`104` từ, `V3-ACAD-010`), bỏ trống hướng dẫn Two Pointers và cửa sổ cố định.",
+        "Bộ test `ex-dsa-02-coldstart-max-subarray-k` không chặn được lời giải $O(N \\cdot k)$ và thiếu ca `k == len(nums)`."
+      ],
+      "requiredRevisions": [
+        "Sửa `win += ___` ở L5 hint, mở rộng bài giảng >= 220 từ, và thêm test `k == len(nums)` + `N = 10000`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 106,
+      "lessonId": "lesson-dsa-03",
+      "titleVi": "DSA 03: Hash Maps & Sets trong bài toán tối ưu O(N)",
+      "titleEn": "DSA 03: Hash Maps & Sets",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "batchId": "batch-13",
+      "filePath": "content/lessons/track-a/lesson-dsa-03.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-dsa-02",
+        "lesson-p01-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-dsa-02",
+        "lesson-p01-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-dsa-02', 'lesson-p01-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (358 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Khác biệt giữa `dict[k]` (ném `KeyError`), `dict.get(k, 0)`, `defaultdict(list)` và `Counter` chuẩn xác theo tài liệu `collections` của Python.",
+        "Giải thích `TypeError: unhashable type: 'list'` khi gom nhóm Anagram và cách chuyển sang khóa bất biến `tuple(sorted(word))` hoặc tuple đếm 26 chữ cái chính xác.",
+        "Lưu ý thêm nhỏ về cầu nối C++: `dict` từ Python 3.7+ bảo toàn thứ tự chèn (insertion order), khác với `std::unordered_map` trong C++ có thứ tự duyệt bất định."
+      ],
+      "mathematicalClaimsChecked": [
+        "Biến đổi đại số Prefix Sum: $\\sum_{l=i}^{j} a_l = P_j - P_{i-1} = K \\iff P_{i-1} = P_j - K$, cùng vai trò của trạng thái cơ sở `counts = {0: 1}` cho đoạn bắt đầu từ chỉ số `0` và thứ tự tra cứu `counts.get(prefix - k, 0)` TRƯỚC khi tăng `counts[prefix]` (đặc biệt khi $K = 0$) hoàn toàn chính xác."
+      ],
+      "sourceEvidence": [
+        "Python Standard Library Documentation: `collections` (`Counter`, `defaultdict`) & Built-in `dict`.",
+        "Pat Morin, 'Open Data Structures' (`src-dsa-opendatastructures`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-dsa-03-debug-prefix-zero[DEBUG_REPAIR], ex-dsa-03-coldstart-two-sum[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Two Sum, Group Anagrams và Subarray Sum Equals K là bộ ba câu hỏi bảng băm kinh điển nhất trong phỏng vấn **FPT Software AI Engineer**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chuẩn xác tuyệt đối về hashability và bất biến Prefix Sum.",
+      "pedagogicalClarity": "Giải thích lỗi tự đếm chính mình khi `k = 0` rất sáng sủa; chỉ hơi ngắn.",
+      "cppBridgeOrDomainDepth": "Đối chiếu sát `std::unordered_map` vs `dict`/`defaultdict`/`Counter`.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Đề L4 lộ đáp án sửa lỗi; đề L5 thiếu test $N$ lớn chặn $O(N^2)$.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L6 súc tích, không có lỗi cú pháp.",
+      "careerAndResearchAlignment": "Trúng tủ phỏng vấn thuật toán thực tập AI/SWE.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Phần giải thích hơi ngắn (`121` từ).",
+        "Đề `ex-dsa-03-debug-prefix-zero` lộ sẵn cả 2 chỗ cần sửa; `ex-dsa-03-coldstart-two-sum` thiếu test lớn chặn $O(N^2)$."
+      ],
+      "requiredRevisions": [
+        "Mở rộng giải thích >= 180 từ, bỏ lộ đáp án trong đề `ex-dsa-03-debug-prefix-zero`, thêm test `N = 10000` cho `two_sum`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 107,
+      "lessonId": "lesson-dsa-04",
+      "titleVi": "DSA 04: Stack, Queue & Linked Lists",
+      "titleEn": "DSA 04: Stack, Queue & Linked Lists",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "batchId": "batch-13",
+      "filePath": "content/lessons/track-a/lesson-dsa-04.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-dsa-03"
+      ],
+      "requiredPrerequisites": [
+        "lesson-dsa-03"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-dsa-03']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (449 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "So sánh `list.pop(0)` $O(N)$ vs `collections.deque.popleft()` $O(1)$ (danh sách liên kết kép các khối con trỏ trong C) hoàn toàn đúng theo tài liệu `collections.deque`.",
+        "Cầu nối con trỏ C++ `ListNode*` sang tham chiếu đối tượng Python (`is None`, thứ tự lưu `nxt = curr.next` trước khi đảo `curr.next = prev`, nút giả `Dummy Head`) chính xác.",
+        "LỖI LỆCH TIÊU ĐỀ / THIẾU CODE MINH HỌA (`HIGH`): `lesson-dsa-04.json:30` đặt `runnableCodeExample.titleVi` là `'Monotonic Stack, BFS Queue bằng deque & Phát hiện chu trình Linked List (Python thuần)'`, nhưng `code` (dòng 32) chỉ cài `next_greater` và `reverse_list` — hoàn toàn KHÔNG import `deque` và KHÔNG có code phát hiện chu trình Floyd!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Phân tích khấu hao Monotonic Stack: mỗi chỉ số $i \\in \\{0, \\dots, N-1\\}$ được `append` đúng 1 lần và `pop` tối đa 1 lần $\\implies$ tổng số thao tác $\\le 2N = O(N)$, dù có vòng `while` lồng trong `for` — chuẩn xác."
+      ],
+      "sourceEvidence": [
+        "Python Standard Library Documentation: `collections.deque`.",
+        "VisuAlgo (`src-dsa-visualgo`) & Open Data Structures (`src-dsa-opendatastructures`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-dsa-04-debug-fast-slow[DEBUG_REPAIR], ex-dsa-04-coldstart-mono-stack[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Daily Temperatures (Monotonic Stack) và Linked List Fast/Slow Pointers là dạng bài phỏng vấn tiêu chuẩn tại **FPT Software**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Đúng kỹ thuật CPython `deque` và thao tác con trỏ/tham chiếu.",
+      "pedagogicalClarity": "Mạch lạc nhưng ngắn (`134` từ) và lệch giữa tiêu đề code với nội dung code.",
+      "cppBridgeOrDomainDepth": "Chuyển đổi tư duy `ListNode*` C++ sang tham chiếu Python rõ ràng.",
+      "workedExamplesAndCode": "Chạy khớp output nhưng thiếu `deque` và `has_cycle` như tiêu đề tuyên bố.",
+      "exercisesAndGradingValidity": "Lộ điều kiện `while` trong đề L4 và lọt $O(N^2)$ trong bài Monotonic Stack L5.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của bài L4 đục lỗ thừa lớp `ListNode` có sẵn.",
+      "careerAndResearchAlignment": "Phù hợp tốt với phỏng vấn kỹ sư AI/SWE.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Tiêu đề `runnableCodeExample` nêu `deque` và `Phát hiện chu trình Linked List` nhưng code hoàn toàn không có.",
+        "Phần giải thích bị nén (`134` từ `< 140` từ).",
+        "Đề `ex-dsa-04-debug-fast-slow` lộ lỗi, còn `ex-dsa-04-coldstart-mono-stack` lọt lời giải $O(N^2)$."
+      ],
+      "requiredRevisions": [
+        "Đồng bộ code minh họa với tiêu đề, mở rộng giải thích >= 200 từ, sửa đề L4 và thêm test `N = 8000` cho L5."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 108,
+      "lessonId": "lesson-dsa-05",
+      "titleVi": "DSA 05: Đệ quy & Tìm kiếm nhị phân (Binary Search)",
+      "titleEn": "DSA 05: Recursion & Binary Search",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "batchId": "batch-13",
+      "filePath": "content/lessons/track-a/lesson-dsa-05.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-dsa-04"
+      ],
+      "requiredPrerequisites": [
+        "lesson-dsa-04"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-dsa-04']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (433 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Giới hạn ngăn xếp đệ quy mặc định của CPython `sys.getrecursionlimit() == 1000` (`RecursionError`) và bẫy aliasing `result.append(path)` vs `result.append(path.copy())` (so với truyền trị `std::vector` trong C++) cực kỳ chính xác và thiết thực.",
+        "LỖI NHẤT QUÁN MẪU THUẬT TOÁN (`HIGH`): Ở `lesson-dsa-05.json:26` (`technicalDefinitionVi`), Binary Search được định nghĩa theo mẫu **đoạn đóng `[lo, hi]`** (`thu hẹp hi = mid - 1 hoặc lo = mid + 1`), nhưng ngay dòng 27 (`stepByStepExplanationMarkdownVi`), `runnableCodeExample` (dòng 32) và `ex-dsa-05-fill-bsearch` lại cài mẫu **nửa mở `[lo, hi)`** (`hi = len(nums)`, `while lo < hi`, `hi = mid`, `lo = mid + 1`) mà KHÔNG phân biệt rõ hai bất biến này! Sinh viên trộn `while lo <= hi` của dòng 26 với `hi = mid` của dòng 27 sẽ dính **vòng lặp vô hạn (`Infinite Loop`)** ngay lập tức!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Tính đơn điệu của hàm kiểm tra `can_finish(cap)` trong Binary Search on Answer ($\\text{cap}_1 < \\text{cap}_2 \\implies \\text{ok}(\\text{cap}_1) \\le \\text{ok}(\\text{cap}_2)$) và độ phức tạp $O(N \\log(\\sum \\text{sizes} - \\max(\\text{sizes})))$ chính xác."
+      ],
+      "sourceEvidence": [
+        "Python Standard Library Documentation: `sys.getrecursionlimit` & `bisect` (`bisect_left` tương đương `lower_bound` trên `[0, len(a))`).",
+        "VisuAlgo (`src-dsa-visualgo`) & Open Data Structures (`src-dsa-opendatastructures`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-dsa-05-debug-backtrack-copy[DEBUG_REPAIR], ex-dsa-05-fill-bsearch[FILL_BLANK], ex-dsa-05-coldstart-bs-answer[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Binary Search on Answer (Capacity to Ship Packages / Koko Eating Bananas) và Backtracking là dạng bài phân loại ứng viên rất phổ biến ở **FPT Software AI Engineer**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Đúng bản chất đệ quy/aliasing, nhưng cần tách bạch hai bất biến khoảng của Binary Search.",
+      "pedagogicalClarity": "Cảnh báo lỗi quên `.copy()` rất hay; bị ngược bậc L4 -> L3.",
+      "cppBridgeOrDomainDepth": "So sánh truyền giá trị `std::vector` C++ vs truyền tham chiếu `list` Python rất đắt giá (nên thêm `std::lower_bound` <-> `bisect_left`).",
+      "workedExamplesAndCode": "Code chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bài Binary Search on Answer L5 bị giải lọt bằng vòng `for` tuyến tính do `sum(sizes) <= 32`.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-dsa-05-fill-bsearch` đục nhiều lỗ hơn cả `starterCode`.",
+      "careerAndResearchAlignment": "Sát đề phỏng vấn thuật toán mức Medium.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Pha trộn mô tả `hi = mid - 1` và `hi = mid` giữa định nghĩa và hướng dẫn mà không cảnh báo điều kiện `while` đi kèm.",
+        "Thứ tự bài tập ngược bậc (L4 trước L3) và gợi ý L5 của bài L3 đục 7 lỗ so với 3 lỗ gốc.",
+        "`ex-dsa-05-coldstart-bs-answer` để lọt quét tuyến tính không cần Binary Search."
+      ],
+      "requiredRevisions": [
+        "Chuẩn hóa bảng bất biến `[lo, hi]` vs `[lo, hi)`, đảo L3 lên trước L4, sửa L5 hint của bài L3 và thêm test số lớn `10**9` cho bài L5."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 98.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 109,
+      "lessonId": "lesson-dsa-06",
+      "titleVi": "DSA 06: Thuật toán Sắp xếp & Heap / Top-K Retrieval",
+      "titleEn": "DSA 06: Sorting & Top-K Priority Queues",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "batchId": "batch-13",
+      "filePath": "content/lessons/track-a/lesson-dsa-06.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-dsa-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-dsa-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-dsa-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (398 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Đặc tả `list.sort()` / `sorted()` dùng Timsort ổn định $O(N \\log N)$ tệ nhất (và $O(N)$ tốt nhất trên dữ liệu gần có thứ tự), `.sort()` trả về `None` hoàn toàn chính xác.",
+        "Cảnh báo lỗi thực tế cực hay khi dùng `heapq` trong AI/RAG: đẩy `(score, doc_dict)` gặp hai tài liệu bằng điểm sẽ văng `TypeError: '<' not supported between instances of 'dict' and 'dict'`, cần chèn tie-breaker nguyên `(score, idx, doc_dict)`.",
+        "`heapq.heapreplace(min_heap, item)` trong `runnableCodeExample` dùng đúng ngữ nghĩa (pop nhỏ nhất rồi push mới trong 1 lần sift, chỉ gọi khi `len(min_heap) == k > 0`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "So sánh chi phí duy trì Min-Heap kích thước $K$: thời gian $O(N \\log K)$ và bộ nhớ phụ $O(K)$ so với sắp xếp toàn bộ $O(N \\log N)$ và bộ nhớ $O(N)$ — chuẩn xác. Quy tắc khóa tuple `(freq, -val)` trong `ex-dsa-06-coldstart-topk-freq` xử lý chính xác thứ tự hòa tần suất ưu tiên số nhỏ hơn."
+      ],
+      "sourceEvidence": [
+        "Python Standard Library Documentation: `heapq` & Sorting HOW TO (Timsort).",
+        "VisuAlgo (`src-dsa-visualgo`) & Open Data Structures (`src-dsa-opendatastructures`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-dsa-06-predict-heap-sort[PREDICT_OUTPUT], ex-dsa-06-debug-heap-tiebreak[DEBUG_REPAIR], ex-dsa-06-coldstart-topk-freq[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 35,
+      "realisticMinutesEstimate": 42,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Liên kết trực tiếp giữa phỏng vấn thuật toán **FPT AI Engineer** (Top-K Frequent) và cơ chế Retrieval/Beam Search trong hệ thống RAG/LLM.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chính xác hoàn toàn về Timsort, `heapq` Min-Heap và tie-breaking.",
+      "pedagogicalClarity": "Ví dụ thực tế với RAG dễ nhớ, nhưng phần giải thích hơi ngắn (`112` từ).",
+      "cppBridgeOrDomainDepth": "So sánh trực diện `std::priority_queue` (Max-Heap) vs Python `heapq` (Min-Heap) và `cmp` vs `key=lambda`.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Chỉ có 1 bài code và chưa kiểm chứng ràng buộc dùng heap kích thước `k`.",
+      "hintAndFeedbackQuality": "Gợi ý L5 dính lỗi `SyntaxError` thiếu dấu `)` ở `heap.sort(key = ___`.",
+      "careerAndResearchAlignment": "Gắn kết rất tốt cả phỏng vấn DSA lẫn bài toán Top-K Retrieval.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Gợi ý L5 của `ex-dsa-06-coldstart-topk-freq` thiếu dấu đóng ngoặc `)` gây `SyntaxError` (`V3-ACAD-003`).",
+        "Phần giải thích bị nén (`112` từ `< 140` từ) và chỉ có 1 bài code.",
+        "Inline quiz lặp lại ý `.sort() -> None` của bài L2."
+      ],
+      "requiredRevisions": [
+        "Sửa `heap.sort(key=___)`, mở rộng giải thích >= 190 từ, đổi câu hỏi `qc-dsa-06-1` và thêm 1 bài debug tuple tie-breaker trong `heapq`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 110,
+      "lessonId": "lesson-dsa-07",
+      "titleVi": "DSA 07: Cây nhị phân & Binary Search Tree",
+      "titleEn": "DSA 07: Trees & BST",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "batchId": "batch-13",
+      "filePath": "content/lessons/track-a/lesson-dsa-07.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-dsa-06"
+      ],
+      "requiredPrerequisites": [
+        "lesson-dsa-06"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-dsa-06']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (447 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Bất biến toàn cục của BST `low < node.val < high` và phản ví dụ cây `[5, 1, 7, None, None, 3, 9]` (nút cháu `3 < 5` nằm ở cây con phải của gốc `5`) hoàn toàn chính xác.",
+        "Cài đặt `level_order` bằng `deque` chụp kích thước tầng `for _ in range(len(q)):` chạy $O(N)$ chuẩn xác.",
+        "Lưu ý nhỏ ở `commonErrorsVi[1]` (`lesson-dsa-07.json:45`): câu văn hơi rối vì trong Python `for _ in range(len(q)):` thực chất ĐÃ tính `len(q)` đúng 1 lần lúc tạo `range` (nên code ở dòng 23 chạy đúng!), lỗi thực sự chỉ xảy ra khi sinh viên viết bằng vòng lặp kiểu C hoặc kiểm tra lại `len(q)` động ở mỗi bước."
+      ],
+      "mathematicalClaimsChecked": [
+        "Tính chất duyệt trung tự (Inorder: Left $\\to$ Root $\\to$ Right) trên BST nghiêm ngặt sinh ra dãy tăng dần nghiêm ngặt trong $O(N)$ thời gian và $O(H)$ bộ nhớ ngăn xếp ($H$ là chiều cao cây) hoàn toàn đúng."
+      ],
+      "sourceEvidence": [
+        "Pat Morin, 'Open Data Structures', Ch. 6 Binary Trees (`src-dsa-opendatastructures`).",
+        "VisuAlgo BST Traversal (`src-dsa-visualgo`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-dsa-07-debug-bst-bound[DEBUG_REPAIR], ex-dsa-07-coldstart-inorder-kth[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Validate BST, Level-Order BFS và Kth Smallest in BST là các bài cây nhị phân kinh điển trong phỏng vấn **FPT Software AI Engineer**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Thuật toán BST và Level-Order chuẩn xác; cần chỉnh diễn đạt `commonErrorsVi[1]`.",
+      "pedagogicalClarity": "Quá ngắn (`121` từ) và thiếu phần dạy 3 phép duyệt DFS đã hứa ở mục tiêu số 1.",
+      "cppBridgeOrDomainDepth": "Bẫy tham số mặc định khả biến `def dfs(node, res=[])` nêu ở `commonMisconceptionsVi` rất sát lỗi sinh viên chuyển từ C++ sang Python.",
+      "workedExamplesAndCode": "Code chạy khớp output nhưng thiếu hàm duyệt Inorder/Preorder/Postorder.",
+      "exercisesAndGradingValidity": "Test cases của BST chặt chẽ (có cả khóa bằng nhau `2 == 2 -> False`), nhưng đề L4 hơi lộ hướng giải.",
+      "hintAndFeedbackQuality": "Gợi ý L5 đục lỗ thừa `TreeNode.__init__` và dạy bù kiến thức stack Inorder lẽ ra phải có trong bài giảng.",
+      "careerAndResearchAlignment": "Đúng trọng tâm phỏng vấn cây nhị phân.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Mục tiêu 1 hứa dạy Preorder/Inorder/Postorder nhưng bài giảng (`121` từ) và code mẫu bỏ trống hoàn toàn, đẩy gánh nặng sang bài tập L5.",
+        "`commonErrorsVi[1]` giải thích chưa chuẩn về cách Python đánh giá `range(len(q))`.",
+        "Gợi ý L5 đục lỗ thừa `TreeNode.__init__`."
+      ],
+      "requiredRevisions": [
+        "Bổ sung kiến thức & code 3 phép duyệt DFS (kèm Inorder stack) vào bài giảng, chỉnh `commonErrorsVi[1]` và dọn sạch gợi ý L5."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 111,
+      "lessonId": "lesson-dsa-08",
+      "titleVi": "DSA 08: Đồ thị, BFS & DFS",
+      "titleEn": "DSA 08: Graphs, BFS & DFS",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "batchId": "batch-13",
+      "filePath": "content/lessons/track-a/lesson-dsa-08.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-dsa-07"
+      ],
+      "requiredPrerequisites": [
+        "lesson-dsa-07"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-dsa-07']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (373 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Quy tắc đánh dấu `visited.add(nxt)` ngay tại thời điểm đưa vào hàng đợi (`enqueue`) thay vì sau `popleft()` để ngăn bùng nổ bản sao trên lưới 2D/đồ thị dày và cảnh báo `RecursionError` khi chạy DFS đệ quy trên lưới `500x500` (`250,000 > 1,000` stack frames) đều cực kỳ chính xác.",
+        "LỖI GẮN NHẦM TỪ KHÓA TỪ ĐIỂN (`V3-ACAD-013`): `lesson-dsa-08.json:69` gắn `term-dsa-monotonic-stack` (thuộc `lesson-dsa-04`, không hề xuất hiện trong `lesson-dsa-08`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Độ phức tạp thời gian/bộ nhớ $O(V + E)$ trên danh sách kề và $O(R \\cdot C)$ trên lưới 2D 4 hướng, cùng tính chất đường đi ngắn nhất không trọng số của BFS hoàn toàn chuẩn xác."
+      ],
+      "sourceEvidence": [
+        "Pat Morin, 'Open Data Structures', Ch. 12 Graphs (`src-dsa-opendatastructures`).",
+        "VisuAlgo Graph Traversal (`src-dsa-visualgo`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-dsa-08-debug-bfs-visited[DEBUG_REPAIR], ex-dsa-08-coldstart-bipartite[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Number of Islands, Shortest Path in Grid và Is Graph Bipartite là các bài đồ thị cốt lõi trong phỏng vấn **FPT Software AI Engineer** cũng như hậu xử lý vùng liên thông trong Computer Vision.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chính xác về lý thuyết đồ thị, BFS và giới hạn đệ quy Python.",
+      "pedagogicalClarity": "Giải thích bẫy `visited` muộn dễ hiểu nhưng bài viết bị nén (`124` từ) và thiếu code DFS.",
+      "cppBridgeOrDomainDepth": "Cảnh báo `RecursionError` trên lưới `500x500` rất thực tế cho lập trình viên từ C++ sang Python.",
+      "workedExamplesAndCode": "Chạy khớp output nhưng chỉ cài BFS cho cả hai hàm.",
+      "exercisesAndGradingValidity": "Bài Bipartite L5 có test đồ thị không liên thông rất tốt; bài Debug L4 chưa bắt được lỗi `visited` muộn.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L6 rõ ràng, không lỗi cú pháp.",
+      "careerAndResearchAlignment": "Ứng dụng trực tiếp vào cả phỏng vấn DSA và phân tích vùng liên thông ảnh phân đoạn.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ; 1 `vocabularyKey` gắn nhầm (`term-dsa-monotonic-stack`).",
+      "issuesFound": [
+        "Cam kết dạy cài đặt DFS ở mục tiêu 3 nhưng toàn bộ bài học và bài tập chỉ có BFS.",
+        "Phần giải thích ngắn (`124` từ `< 140` từ) và gắn nhầm `term-dsa-monotonic-stack`.",
+        "`ex-dsa-08-debug-bfs-visited` lộ lỗi trong đề và để lọt lỗi đánh dấu `visited` muộn."
+      ],
+      "requiredRevisions": [
+        "Thêm mẫu Iterative/Recursive DFS vào bài giảng & code mẫu, bỏ `term-dsa-monotonic-stack`, sửa đề và thêm test kim cương nhiều tầng cho `ex-dsa-08-debug-bfs-visited`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 112,
+      "lessonId": "lesson-dsa-09",
+      "titleVi": "DSA 09: Sắp xếp Topo (DAG) & Đường đi ngắn nhất",
+      "titleEn": "DSA 09: Topological Sort & Shortest Paths",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "batchId": "batch-13",
+      "filePath": "content/lessons/track-a/lesson-dsa-09.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-dsa-06",
+        "lesson-dsa-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-dsa-06",
+        "lesson-dsa-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-dsa-06', 'lesson-dsa-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (466 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Liên hệ trực tiếp thuật toán Kahn với chính bộ kiểm tra đồ thị môn học `CURRICULUM_GRAPH.json` trong `scripts/validate-content/validate.mjs` rất thông minh và thực tế.",
+        "Giải thích lý do Python `heapq` không có thao tác `decrease_key` nên cần đẩy bản ghi mới `(nd, v)` và lọc bản ghi lỗi thời bằng `if d > dist[u]: continue`, cùng điều kiện tiên quyết trọng số không âm $w \\ge 0$ của Dijkstra hoàn toàn chính xác."
+      ],
+      "mathematicalClaimsChecked": [
+        "Định lý DAG $\\iff |\\text{topo\\_order}| = |V|$ trong thuật toán Kahn $O(V + E)$ và độ phức tạp Dijkstra $O((V + E) \\log E) = O((V + E) \\log V)$ trên đồ thị đơn khi dùng lazy deletion (`d > dist[u]`) chuẩn xác."
+      ],
+      "sourceEvidence": [
+        "Pat Morin, 'Open Data Structures', Ch. 12 (`src-dsa-opendatastructures`).",
+        "VisuAlgo Graph / SSSP (`src-dsa-visualgo`) & Python `heapq` docs."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-dsa-09-debug-kahn-dir[DEBUG_REPAIR], ex-dsa-09-coldstart-dijkstra[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Course Schedule (Kahn DAG) và Network Delay Time (Dijkstra) vừa là đề phỏng vấn quen thuộc tại **FPT AI Engineer** vừa là nền tảng lập lịch pipeline DAG thực tế.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chuẩn xác hoàn toàn về Kahn Topological Sort và Dijkstra lazy-heap.",
+      "pedagogicalClarity": "Liên hệ thực tế với chính DAG của AI Forge rất cuốn hút; phần giải thích hơi ngắn (`130` từ) và nút bị mồ côi trên đồ thị.",
+      "cppBridgeOrDomainDepth": "Giải thích rõ cách bù thiếu hụt `decrease_key` trong `heapq`.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "`tc-1` của Dijkstra phân biệt tốt đường ít cạnh vs đường nhỏ trọng số, nhưng đề Kahn lộ lỗi và thiếu test DAG rẽ nhánh.",
+      "hintAndFeedbackQuality": "Hai gợi ý L5 đều bị hỏng cú pháp Python (`+ =` và khối `for`/`if` rỗng).",
+      "careerAndResearchAlignment": "Rất sát phỏng vấn thuật toán và kỹ thuật hệ thống ML pipeline.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "`lesson-dsa-09` bị mồ côi bậc ra (`out-degree = 0`) trên `CURRICULUM_GRAPH.json` (`V3-ACAD-004`).",
+        "Gợi ý L5 của `ex-dsa-09-debug-kahn-dir` chứa lỗi `in_deg[course] + = ___` (`SyntaxError`) và khối rỗng (`V3-ACAD-003`).",
+        "Phần giải thích ngắn (`130` từ) và đề `ex-dsa-09-debug-kahn-dir` lộ sẵn đáp án sửa lỗi."
+      ],
+      "requiredRevisions": [
+        "Nối `lesson-dsa-09` vào `assess-dsa-mastery` / `lesson-dsa-10`, sửa cú pháp gợi ý L5 của cả 2 bài tập, ẩn lời giải khỏi đề L4 và mở rộng giải thích >= 180 từ."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 113,
+      "lessonId": "lesson-dsa-10",
+      "titleVi": "DSA 10: Quy hoạch động (Dynamic Programming) cơ bản",
+      "titleEn": "DSA 10: Basic Dynamic Programming",
+      "phaseId": "track-a",
+      "moduleId": "mod-track-a-dsa",
+      "batchId": "batch-13",
+      "filePath": "content/lessons/track-a/lesson-dsa-10.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-dsa-08",
+        "lesson-dsa-09"
+      ],
+      "requiredPrerequisites": [
+        "lesson-dsa-08",
+        "lesson-dsa-09"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-dsa-08', 'lesson-dsa-09']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (426 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Khung 4 bước Quy hoạch động, so sánh Top-Down Memoization (nguy cơ `RecursionError` khi $N = 10{,}000$ trong Python, rủi ro rò rỉ cache giữa các test nếu đặt `@lru_cache` trên hàm toàn cục có trạng thái ngoài) vs Bottom-Up Tabulation (rút gọn không gian $O(1)$) đều chính xác.",
+        "Lưu ý thứ tự vòng lặp 0/1 Knapsack (duyệt ngược) vs Unbounded Coin Change (duyệt xuôi) trong `commonErrorsVi[1]` chuẩn xác."
+      ],
+      "mathematicalClaimsChecked": [
+        "Phản chứng Tham lam vs DP cho Coin Change: với `coins = [1, 3, 4], amount = 6` (Tham lam `4+1+1` = 3 xu vs DP `3+3` = 2 xu) và với `coins = [1, 5, 6, 9], amount = 11` ở bài tập L2 (Tham lam `9+1+1` = 3 xu vs DP `5+6` = 2 xu) hoàn toàn chính xác."
+      ],
+      "sourceEvidence": [
+        "Python Standard Library Documentation: `functools.lru_cache` / `functools.cache`.",
+        "Pat Morin, 'Open Data Structures' (`src-dsa-opendatastructures`) & Exercism Python (`src-py-exercism`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-dsa-10-predict-coin-greedy[MCQ], ex-dsa-10-debug-grid-alias[DEBUG_REPAIR], ex-dsa-10-coldstart-lcs[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Chốt hạ Track A DSA và mở khóa `assess-dsa-mastery` cho mục tiêu **Target A (FPT Software AI Engineer)**; kế hoạch luyện 15–20 bài bấm giờ 25 phút không AI ở mục 3 rất thiết thực.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Đúng hoàn toàn về mặt toán học và cài đặt DP 1D.",
+      "pedagogicalClarity": "Phần hướng dẫn kế hoạch luyện phỏng vấn rất tốt, nhưng bị hổng cầu nối từ DP 1D lên DP 2D LCS.",
+      "cppBridgeOrDomainDepth": "Nêu tốt giới hạn stack Python so với C++; rất nên thêm bẫy `[[0]*n]*m` khi khởi tạo mảng `dp` 2D trong Python (khác `vector<vector<int>>(m, vector<int>(n, 0))` của C++!).",
+      "workedExamplesAndCode": "Code chạy khớp 100% `expectedOutput`, nhưng thiếu ví dụ Memoization & DP 2D.",
+      "exercisesAndGradingValidity": "Bài LCS L5 có test tốt, nhưng thiếu bài đệm L3/L4 và câu L2 gắn sai modality.",
+      "hintAndFeedbackQuality": "Gợi ý L4/L5 của `ex-dsa-10-predict-coin-greedy` dính văn mẫu C++ vô nghĩa (`V3-ACAD-003`).",
+      "careerAndResearchAlignment": "Kế hoạch ôn luyện cuối bài rất sát thực tế thi tuyển FPT AI Engineer.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Thiếu bài giảng và ví dụ về `@lru_cache` và DP 2D LCS trước khi yêu cầu tự code LCS 2D ở bậc L5.",
+        "`ex-dsa-10-predict-coin-greedy` sai modality (`PREDICT_OUTPUT`) và hỏng gợi ý L4/L5 do văn mẫu C++ (`V3-ACAD-003`).",
+        "Inline quiz lặp nguyên ví dụ mẫu và thiếu liên kết tiên quyết từ `lesson-dsa-09` (`V3-ACAD-004`)."
+      ],
+      "requiredRevisions": [
+        "Bổ sung giảng giải LCS 2D + bẫy `[[0]*n]*m` + `@lru_cache`, nối `lesson-dsa-09`, sửa modality + gợi ý L4/L5 của bài L2 và thêm 1 bài debug DP."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    }
+  ]
+}

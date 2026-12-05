@@ -22,20 +22,21 @@
   ],
   "whyItMattersVi": "Bẫy `def f(x, history=[]):` là câu hỏi kinh điển đánh trượt sinh viên C++ chuyển sang Python — dữ liệu của lần thí nghiệm 1 bất ngờ rò sang lần thí nghiệm 2 mà không báo lỗi. Ngoài ra PyTorch và scikit-learn sử dụng `**kwargs` và tham số từ khóa ở khắp mọi nơi.",
   "careerRelevanceVi": "FPT AI và bài test Python trung cấp luôn kiểm tra bẫy mutable default argument và hành vi truyền tham chiếu đối tượng vào hàm.",
-  "quickRecallVi": "Trong C++, `void f(vector<int> v)` truyền theo giá trị (copy toàn bộ), còn `void f(vector<int>& v)` mới sửa bản gốc. Ở Python, mọi tham số đều truyền tham chiếu đối tượng.",
+  "quickRecallVi": "Ở C++, bạn chọn giữa truyền tham trị `void f(vector<int> v)` (sao chép mảng) và truyền tham chiếu biến `void f(vector<int>& v)` (gán `v = {}` ghi đè cả biến gốc). Python dùng cơ chế thứ ba: **Call-by-Sharing (truyền bản sao của tham chiếu đối tượng)**.",
   "everydayAnalogyVi": "Tham số mặc định `history=[]` giống việc đặt sẵn một chiếc thùng chung ở cửa lớp lúc xây trường: mọi học sinh không tự mang giỏ riêng đều ném đồ vào chung một chiếc thùng đó ngày này qua ngày khác.",
   "technicalDefinitionVi": "**Function Binding Time & Call-by-Sharing**: Trong Python, các biểu thức giá trị mặc định của hàm chỉ được định giá **một lần duy nhất khi câu lệnh `def` được thực thi**, không phải mỗi lần hàm được gọi. Để tạo đối tượng rỗng mới mỗi lần gọi, hãy dùng sentinel `None`: `if history is None: history = []`.",
-  "stepByStepExplanationMarkdownVi": "### 1. Sửa bẫy Mutable Default Argument\n\n```python\n# SAI:\ndef record_loss(val, log=[]):\n    log.append(val)\n    return log\n\n# ĐÚNG:\ndef record_loss(val, log=None):\n    if log is None:\n        log = []\n    log.append(val)\n    return log\n```\n\n### 2. Positional, Keyword, `*args` và `**kwargs`\n\n- Truyền theo từ khóa giúp đọc rõ nghĩa: `train(epochs=5, lr=1e-3)`.\n- `*args` gom các đối số vị trí dư thành `tuple`; `**kwargs` gom các đối số từ khóa dư thành `dict`.",
-  "workedExampleMarkdownVi": "Xét hàm lỗi `def append_tag(tag, tags=[]): tags.append(tag); return tags`:\n1. Gọi `append_tag(\"cv\")` lần 1 -> trả `[\"cv\"]`.\n2. Gọi `append_tag(\"nlp\")` lần 2 (không truyền `tags`) -> trả **`[\"cv\", \"nlp\"]`** vì cùng dùng object list mặc định lúc định nghĩa hàm!",
+  "stepByStepExplanationMarkdownVi": "### 1. Call-by-Sharing: Sửa tại chỗ (Mutation) vs Gán lại nhãn (Rebinding)\n\nNhiều tài liệu tóm tắt sai rằng Python \"truyền tham chiếu giống `T&` của C++\". Thực chất Python truyền đối số theo cơ chế **Call-by-Sharing** (gán nhãn tham số cục bộ vào cùng đối tượng của đối số truyền vào):\n- **Sửa đối tượng khả biến tại chỗ (`v.append(9)`)**: Tác động trực tiếp lên đối tượng `list` chung trên heap → danh sách của người gọi bên ngoài **bị thay đổi theo**!\n- **Gán lại tên tham số (`v = [9]`)**: Chỉ tháo nhãn cục bộ `v` bên trong hàm để dán sang một list `[9]` mới → biến của người gọi bên ngoài **hoàn toàn giữ nguyên** (ngược hẳn với `v = {9};` trên `std::vector<int>& v` của C++!).\n\n### 2. Bẫy kinh điển Mutable Default Argument (`history=[]`)\n\nTrong Python, biểu thức giá trị mặc định trong dòng `def log_step(loss, history=[]):` **chỉ được định giá đúng 1 lần duy nhất tại thời điểm trình thông dịch nạp câu lệnh `def`** (và lưu cố định trong `log_step.__defaults__`), chứ KHÔNG tạo list mới ở mỗi lần gọi hàm!\n- Hệ quả: Mọi lời gọi `log_step(0.5)` không truyền đối số thứ hai sẽ tích lũy chồng chéo vào cùng một danh sách dùng chung giữa các thí nghiệm!\n- **Mẫu chuẩn bắt buộc**: Dùng sentinel bất biến `None`:\n  ```python\n  def log_step(loss: float, history: list[float] | None = None) -> list[float]:\n      if history is None:\n          history = []\n      history.append(loss)\n      return history\n  ```\n\n### 3. Đối số từ khóa, `*args` và `**kwargs`\n\n- Bạn có thể truyền đối số theo tên rõ nghĩa `train(lr=1e-3, batch_size=32)` không sợ nhầm thứ tự.\n- `*args` thu gom các đối số vị trí dư thành một **`tuple`**; `**kwargs` thu gom các đối số từ khóa dư thành một **`dict`** — cực kỳ thông dụng khi chuyển tiếp siêu tham số cấu hình mô hình PyTorch.\n\n### 4. Chú thích kiểu hiện đại (Type Hints Python 3.10+)\n\nPython cho phép gắn nhãn kiểu cho tham số và giá trị trả về, ví dụ `def scale(xs: list[float], factor: float = 1.0) -> list[float]:` hoặc kiểu hợp `list[str] | None = None`. Trình thông dịch không ép kiểu chậm đi lúc chạy, nhưng IDE, công cụ kiểm tra tĩnh và đồng đội đọc được ngay hợp đồng đầu vào/đầu ra như C++.",
+  "workedExampleMarkdownVi": "Đối chiếu 3 hành vi tham số hàm:\n1. Gọi `rebind_local(orig)` với thân hàm `arr = [0]` → `orig` bên ngoài vẫn là `[1, 2]`.\n2. Gọi `mutate_inplace(orig)` với thân hàm `arr.append(3)` → `orig` bên ngoài đổi thành `[1, 2, 3]`.\n3. Gọi `append_safe(0.4)` hai lần liên tiếp khi mặc định `buf: list[float] | None = None` → mỗi lần đều trả về `[0.4]` độc lập thay vì bị dính `[0.4, 0.4]`.",
   "runnableCodeExample": {
-    "titleVi": "Sửa bẫy Mutable Default và dùng *args / **kwargs",
+    "titleVi": "Đối chiếu Mutation vs Rebinding, sentinel None có Type Hints và **hparams",
     "language": "python",
-    "code": "def append_safe(item, target=None):\n    if target is None:\n        target = []\n    target.append(item)\n    return target\n\nr1 = append_safe(\"step1\")\nr2 = append_safe(\"step2\")\nprint(\"An toàn -> r1:\", r1, \"| r2:\", r2)\n\ndef build_config(name, *metrics, **hparams):\n    print(f\"Model={name}, metrics={metrics}, hparams={hparams}\")\n\nbuild_config(\"ResNet18\", \"acc\", \"f1\", lr=0.001, amp=True)",
+    "code": "def rebind_vs_mutate(rebind_list: list[int], mutate_list: list[int]) -> None:\n    rebind_list = [999]      # Chỉ đổi nhãn cục bộ\n    mutate_list.append(999)  # Sửa trực tiếp object chung\n\nx = [1, 2]\ny = [1, 2]\nrebind_vs_mutate(x, y)\nprint(\"Sau lời gọi -> x (rebinding):\", x, \"| y (mutation):\", y)\n\ndef log_metric(val: float, history: list[float] | None = None, **hparams: float) -> dict:\n    if history is None:\n        history = []\n    history.append(val)\n    return {\"history\": history, \"hparams\": hparams}\n\nrun1 = log_metric(0.82, lr=0.001, wd=0.01)\nrun2 = log_metric(0.91, lr=0.0005)\nprint(\"Run 1:\", run1)\nprint(\"Run 2 độc lập:\", run2[\"history\"], \"| lr:\", run2[\"hparams\"][\"lr\"])",
     "lineExplanationsVi": [
-      "Dòng 1–4: Mẫu chuẩn `target=None` tạo danh sách mới bên trong thân hàm mỗi lần gọi.",
-      "Dòng 11–14: `*metrics` gom thành tuple `('acc', 'f1')`, `**hparams` gom thành dict `{'lr': 0.001, 'amp': True}`."
+      "Dòng 1–8: Chứng minh sự khác biệt cốt lõi của Call-by-Sharing: `rebind_list = [999]` giữ nguyên `x == [1, 2]`, còn `mutate_list.append(999)` làm `y` thành `[1, 2, 999]`.",
+      "Dòng 10–14: Chữ ký hàm dùng Type Hints Python 3.10+ (`list[float] | None = None`), khởi tạo `[]` mới mỗi lần thiếu `history`, và gom siêu tham số qua `**hparams`.",
+      "Dòng 16–19: Hai lần gọi `run1`, `run2` hoàn toàn tách biệt danh sách `history`."
     ],
-    "expectedOutput": "An toàn -> r1: ['step1'] | r2: ['step2']\nModel=ResNet18, metrics=('acc', 'f1'), hparams={'lr': 0.001, 'amp': True}"
+    "expectedOutput": "Sau lời gọi -> x (rebinding): [1, 2] | y (mutation): [1, 2, 999]\nRun 1: {'history': [0.82], 'hparams': {'lr': 0.001, 'wd': 0.01}}\nRun 2 độc lập: [0.91] | lr: 0.0005"
   },
   "commonMisconceptionsVi": [
     "Tưởng tham số mặc định `[]` hoặc `{}` được tạo mới lại ở mỗi lần gọi hàm.",
@@ -48,7 +49,8 @@
   "debuggingInstructionsVi": "Khi thấy kết quả một hàm phụ thuộc bất thường vào lần gọi trước đó dù không dùng biến toàn cục, hãy kiểm tra ngay chữ ký `def` xem có giá trị mặc định khả biến (`[]`, `{}`) nào không.",
   "guidedPracticeExerciseId": "ex-p01-09-fix-mutable-default",
   "independentPracticeExerciseIds": [
-    "ex-p01-09-predict-default-trap"
+    "ex-p01-09-predict-default-trap",
+    "ex-p01-09-coldstart-typed-config"
   ],
   "quizChecks": [
     {
@@ -64,7 +66,7 @@
       "explanationVi": "Tham số mặc định chỉ được đánh giá một lần tại thời điểm chạy khối `def`; phải dùng `buf=None`."
     }
   ],
-  "masteryGateRuleVi": "Hoàn thành `ex-p01-09-fix-mutable-default` và dự đoán đúng `ex-p01-09-predict-default-trap`.",
+  "masteryGateRuleVi": "Giải đạt đủ 3 bài bắt buộc (`ex-p01-09-fix-mutable-default`, `ex-p01-09-predict-default-trap`, `ex-p01-09-coldstart-typed-config`) không mở lời giải L6.",
   "vocabularyKeys": [
     "term-p01-mutable-default",
     "term-object-reference"
@@ -74,5 +76,5 @@
     "src-py-cs50p"
   ],
   "recommendedReviewActivityVi": "Tự viết lại chữ ký hàm an toàn cho bộ gom log thí nghiệm bằng `None` sentinel.",
-  "diagramMermaidOrSvgNote": "Def-time default object allocation vs runtime None guard."
+  "diagramMermaidOrSvgNote": "Call-by-Sharing & Mutable Default trong Python:\n- `def f(v): v = [0]` (Rebinding) ──► biến ngoài **KHÔNG ĐỔI**\n- `def f(v): v.append(0)` (Mutation) ──► biến ngoài **ĐỔI THEO**\n- `def f(x, acc=[])` ❌ (1 list tạo lúc `def`) vs `def f(x, acc: list[int] | None = None)` ✅"
 }

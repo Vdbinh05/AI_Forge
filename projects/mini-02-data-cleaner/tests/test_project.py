@@ -16,7 +16,10 @@ RESOLVED_SYS_PATH = {str(Path(p).resolve()) for p in sys.path if p}
 REF_DIR = str((PROJECT_ROOT / "reference").resolve())
 STARTER_DIR = str((PROJECT_ROOT / "starter").resolve())
 
-if TARGET_ENV == "reference":
+WORKSPACE_ENV = os.environ.get("AIFORGE_WORKSPACE_DIR", "").strip()
+if WORKSPACE_ENV:
+    sys.path.insert(0, str(Path(WORKSPACE_ENV).resolve()))
+elif TARGET_ENV == "reference":
     sys.path.insert(0, REF_DIR)
 elif TARGET_ENV == "starter":
     sys.path.insert(0, STARTER_DIR)

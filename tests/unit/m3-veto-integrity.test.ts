@@ -121,7 +121,7 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
         }
       }
     }
-    expect(totalExercises).toBe(258);
+    expect(totalExercises).toBe(315);
 
     const glossaryFiles = fs.readdirSync(path.join(ROOT, 'content/glossary')).filter((f) => f.endsWith('.json'));
     let glossaryCount = 0;
@@ -182,7 +182,7 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
         totalMutants += ex.negativeMutants?.length ?? 0;
       }
     }
-    expect(totalCoding).toBe(164);
+    expect(totalCoding).toBe(217);
     expect(totalMutants).toBeGreaterThanOrEqual(170);
 
     const assessFiles = fs.readdirSync(path.join(ROOT, 'content/assessments')).filter((f) => f.endsWith('.json'));

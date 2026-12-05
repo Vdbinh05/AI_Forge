@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { liveQuery } from 'dexie';
-import { ArrowRight, BookOpen, Compass, Clock, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, CircleHelp, Clock, Code2, RotateCcw, Target } from 'lucide-react';
 import { db, ensureInitializedStorage } from '@/lib/storage/db';
 import { curriculumProgressTables, readCurriculumProgress } from '@/lib/storage/curriculumProgress';
 import {
@@ -59,7 +59,7 @@ export default function DashboardPage() {
     quickReviewCredit: snapshot?.quickReviewCredit,
   });
 
-  const week1 = schedule.weeks[0];
+
   const masteredCount = progressList.filter((p) => p.masteryState === 'MASTERED').length;
   const practicedCount = progressList.filter((p) => p.masteryState === 'PRACTICED').length;
   const learningCount = progressList.filter((p) => p.masteryState === 'LEARNING').length;
@@ -77,166 +77,129 @@ export default function DashboardPage() {
     (activity) => activity.refId.split('__part')[0] === 'assess-p06-mastery',
   ))?.week;
 
+  const activeWeek = schedule.weeks.find((week) => week.activities.some(
+    (activity) => activity.refId.split('__part')[0] === nextRefId,
+  )) ?? schedule.weeks[0];
+  const nextActivity = activeWeek?.activities.find((activity) => activity.refId.split('__part')[0] === nextRefId);
+  const activeVi = activeCareer ? CAREER_TARGET_VI[activeCareer.id] : undefined;
+  const reviewCount = dueReviews.length;
+  const completedRefs = snapshot?.completedRefIds;
+  const risk = profile?.diagnosticResult?.aiDependencyRisk;
+  const riskLabel = risk && { LOW: 'Thấp', MEDIUM: 'Trung bình', HIGH: 'Cao' }[risk];
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight m-0">
-            Bảng điều khiển học tập AI Forge V2
-          </h1>
-          <p className="text-sm mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
-            Lộ trình cá nhân hóa cho nền tảng C++ quay lại Python & AI/Computer Vision · Tối đa{' '}
-            <span className="tabular-nums font-semibold">
-              {profile?.weeklyBudgetMinutes ?? 420} phút/tuần
-            </span>
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {snapshot && !profile?.diagnosticResult && (
-            <Link href="/onboarding" className="btn-primary no-underline">
-              <Compass size={16} aria-hidden="true" />
-              <span>Làm bài chẩn đoán đầu vào</span>
-            </Link>
-          )}
+    <div className="study-dashboard">
+      <header className="study-page-heading">
+        <h1>Bàn học</h1>
+        <p>Lộ trình cá nhân từ Python đến AI và thị giác máy tính.</p>
+      </header>
+
+      <section className="study-resume" aria-label="Việc học tiếp theo">
+        <div className="study-resume-content">
           {storageError ? (
-            <span role="alert">Chưa đọc được tiến độ. Hãy tải lại trang.</span>
-          ) : snapshot && nextRefId ? (
-            <Link href={getCurriculumActivityHref(nextRefId)} className="btn-secondary no-underline">
-              <BookOpen size={16} aria-hidden="true" />
-              <span>Học tiếp: {nextLabel}</span>
-              <ArrowRight size={15} aria-hidden="true" />
+            <p role="alert">Chưa đọc được tiến độ. Hãy tải lại trang.</p>
+          ) : !snapshot ? (
+            <p role="status">Đang tải tiến độ học tập…</p>
+          ) : nextRefId ? (
+            <Link href={getCurriculumActivityHref(nextRefId)} className="study-resume-link">
+              <span className="study-resume-eyebrow"><BookOpen size={17} aria-hidden="true" /> Học tiếp:</span>
+              <strong>{nextLabel}</strong>
+              <ArrowRight className="study-resume-arrow" size={24} aria-hidden="true" />
             </Link>
-          ) : snapshot ? (
-            <Link href="/roadmap">Xem tiến độ lộ trình</Link>
           ) : (
-            <span role="status">Đang tải tiến độ học tập…</span>
+            <Link href="/roadmap" className="study-resume-link">
+              <span className="study-resume-eyebrow"><BookOpen size={17} aria-hidden="true" /> Lộ trình</span>
+              <strong>Xem tiến độ lộ trình</strong>
+              <ArrowRight className="study-resume-arrow" size={24} aria-hidden="true" />
+            </Link>
+          )}
+          {snapshot && nextActivity && (
+            <div className="study-resume-meta">
+              <span><Clock size={15} aria-hidden="true" /> {nextActivity.minutes} phút</span>
+              <span>Tuần {activeWeek?.week}</span>
+            </div>
           )}
         </div>
-      </div>
 
-      {/* Top 4 KPI summary cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="surface-card p-4">
-          <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            Ngân sách Tuần 1
-          </div>
-          <div className="text-2xl font-bold tabular-nums mt-1">
-            {week1?.totalMinutes ?? 350} / {schedule.weeklyCeilingMinutes} phút
-          </div>
-          <div className="text-xs mt-1 tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-            Gồm {week1?.reviewMinutes ?? 60} phút ôn tập chủ động
-          </div>
+        <div className="study-budget">
+          <h2>Ngân sách tuần {activeWeek?.week ?? 1} (trần {schedule.weeklyCeilingMinutes}p)</h2>
+          <p className="study-budget-value"><strong>{activeWeek?.totalMinutes ?? 0}</strong><span> / {schedule.weeklyCeilingMinutes} phút đã xếp lịch</span></p>
+          <meter aria-label="Thời gian đã lên lịch trong tuần" min={0} max={schedule.weeklyCeilingMinutes} value={activeWeek?.totalMinutes ?? 0} />
+          <p>{activeWeek?.reviewMinutes ?? 0} phút dành cho ôn tập định kỳ</p>
         </div>
+      </section>
 
-        <div className="surface-card p-4">
-          <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            Tiến độ Mastery (125 bài)
-          </div>
-          <div className="text-2xl font-bold tabular-nums mt-1">
-            {masteredCount} đạt Mastered
-          </div>
-          <div className="text-xs mt-1 tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-            {practicedCount} đã thực hành · {learningCount} đang đọc ({GRAPH_LESSONS.length} tổng bài)
-          </div>
-        </div>
-
-        <div className="surface-card p-4">
-          <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            Chẩn đoán & Rủi ro lệ thuộc AI
-          </div>
-          <div className="text-2xl font-bold mt-1">
-            {profile?.diagnosticResult
-              ? profile.diagnosticResult.aiDependencyRisk
-              : 'Chưa đánh giá'}
-          </div>
-          <div className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
-            {profile?.diagnosticResult
-              ? `Cổng Computer Vision dự kiến ở tuần ${cvGateWeek ?? schedule.coreWeeksCount}`
-              : 'Mở /onboarding để xếp lộ trình từ thực lực thật'}
-          </div>
-        </div>
-
-        <div className="surface-card p-4">
-          <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            Ôn tập đến hạn hôm nay
-          </div>
-          <div className="text-2xl font-bold tabular-nums mt-1">{dueReviews.length} mục</div>
-          <div className="text-xs mt-1">
-            <Link href="/notes" style={{ color: 'var(--accent)' }}>
-              Mở hàng đợi ôn tập SM-2
+      <div className="study-dashboard-grid">
+        <section className="study-week" aria-labelledby="study-week-title">
+          <header className="study-section-heading">
+            <div>
+              <h2 id="study-week-title">Kế hoạch tuần {activeWeek?.week ?? 1}</h2>
+              <p>{activeWeek?.titleVi.replace(/^Tuần \d+(?: \([^)]*\))?:\s*/, '')}</p>
+            </div>
+            <Link href="/roadmap" prefetch={false} className="study-inline-link">
+              Lộ trình <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Quick actions and Active Target */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <section className="surface-card p-5 lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold m-0">
-              Kế hoạch Tuần 1 ({week1?.focusPhase ?? 'phase-00 / phase-01'})
-            </h2>
-            <Link href="/roadmap" className="text-xs font-medium" style={{ color: 'var(--accent)' }}>
-              Xem toàn bộ {schedule.totalWeeksCount} tuần →
-            </Link>
-          </div>
-          <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
-            {(week1?.activities ?? []).map((act) => {
-              const baseId = act.refId.split('__part')[0] ?? act.refId;
-              const targetHref = act.kind === 'review' ? '/notes' : getCurriculumActivityHref(baseId);
+          </header>
+          <ol className="study-activity-list">
+            {(activeWeek?.activities ?? []).map((activity) => {
+              const baseId = activity.refId.split('__part')[0] ?? activity.refId;
+              const current = baseId === nextRefId && activity === nextActivity;
+              const completed = completedRefs?.has(baseId);
+              const href = activity.kind === 'review' ? '/notes' : getCurriculumActivityHref(baseId);
               return (
-                <div
-                  key={act.refId}
-                  className="py-2.5 flex items-center justify-between gap-3 text-sm"
-                >
-                  <Link href={targetHref} className="font-medium no-underline hover:underline">
-                    {act.titleVi}
+                <li key={activity.refId} data-current={current || undefined}>
+                  <Link href={href} prefetch={false} className="study-activity-link">
+                    <span className="study-activity-icon">
+                      {completed ? <Check size={16} aria-hidden="true" /> :
+                        activity.kind === 'review' ? <RotateCcw size={15} aria-hidden="true" /> :
+                        current ? <ArrowRight size={15} aria-hidden="true" /> : <BookOpen size={15} aria-hidden="true" />}
+                    </span>
+                    <span className="study-activity-name">
+                      {completed && <span className="sr-only">Hoàn thành. </span>}
+                      {current && <span className="sr-only">Việc tiếp theo. </span>}
+                      {activity.titleVi}
+                    </span>
+                    <span className="study-activity-duration">{activity.minutes} phút</span>
                   </Link>
-                  <span
-                    className="text-xs tabular-nums shrink-0 inline-flex items-center gap-1"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    <Clock size={13} aria-hidden="true" />
-                    {act.minutes} phút
-                  </span>
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </section>
 
-        <section className="surface-card p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck size={18} aria-hidden="true" style={{ color: 'var(--accent)' }} />
-            <h2 className="text-base font-semibold m-0">Mục tiêu đang chọn</h2>
-          </div>
-          {(() => {
-            const activeVi = activeCareer ? CAREER_TARGET_VI[activeCareer.id] : undefined;
-            return (
-              <>
-                <div className="text-sm font-medium">
-                  {activeVi?.roleTitleVi ?? activeCareer?.role_title}
-                </div>
-                <p className="text-xs m-0" style={{ color: 'var(--text-secondary)' }}>
-                  {activeVi?.horizonVi ?? activeCareer?.horizon} ·{' '}
-                  {activeCareer?.requirements.length ?? 0} nhóm năng lực cốt lõi.
-                </p>
-              </>
-            );
-          })()}
-          <p className="text-xs m-0" style={{ color: 'var(--text-muted)' }}>
-            Lưu ý trung thực: Thước đo chỉ phản ánh bằng chứng học tập trên IDE, không phải cam kết
-            đậu phỏng vấn.
-          </p>
-          <div className="pt-2 flex flex-wrap gap-2">
-            <Link href="/career" className="btn-secondary text-xs no-underline">
-              Xem ma trận kỹ năng
+        <aside className="study-sidebar" aria-label="Tóm tắt học tập">
+          <section className="study-side-section">
+            <h2>Tiến độ học tập</h2>
+            <p className="study-mastery-value"><strong>{masteredCount}</strong> đạt Mastered</p>
+            <p className="study-muted">{practicedCount} đã thực hành · {learningCount} đang đọc · {GRAPH_LESSONS.length} bài</p>
+            {riskLabel ? (
+              <p className="study-muted">Rủi ro lệ thuộc AI: {riskLabel}. Cổng Computer Vision dự kiến tuần {cvGateWeek ?? schedule.coreWeeksCount}.</p>
+            ) : snapshot && nextRefId !== 'assess-diag-00' ? (
+              <Link href="/onboarding" prefetch={false} className="study-inline-link">
+                <CircleHelp size={16} aria-hidden="true" /> Làm bài chẩn đoán đầu vào
+              </Link>
+            ) : null}
+          </section>
+
+          <section className="study-side-section">
+            <h2>Ôn tập hôm nay</h2>
+            <p className="study-muted">{reviewCount > 0 ? reviewCount + ' mục đến hạn' : 'Chưa có mục đến hạn'}</p>
+            <Link href="/notes" prefetch={false} className="study-inline-link">
+              Mở hàng đợi ôn tập <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
-            <Link href="/playground" className="btn-secondary text-xs no-underline">
-              Mở Python Playground
+          </section>
+
+          <section className="study-side-section">
+            <h2><Target size={17} aria-hidden="true" /> Mục tiêu nghề nghiệp</h2>
+            <p className="study-career-title">{activeVi?.roleTitleVi ?? activeCareer?.role_title}</p>
+            <Link href="/career" prefetch={false} className="study-inline-link">
+              Xem ma trận kỹ năng <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
-          </div>
-        </section>
+            <Link href="/playground" prefetch={false} className="study-inline-link">
+              <Code2 size={16} aria-hidden="true" /> Mở Python Playground
+            </Link>
+          </section>
+        </aside>
       </div>
     </div>
   );

@@ -24,18 +24,19 @@
   "careerRelevanceVi": "Làm chủ CLI giúp bạn chạy thí nghiệm tái lập, tự động hóa training/evaluation bằng script và thao tác trơn tru khi làm việc với server GPU.",
   "quickRecallVi": "Nếu bạn quen chạy `g++ main.cpp -o main` trên cửa sổ dòng lệnh, PowerShell chính là trình vỏ lệnh tiêu chuẩn của Windows 11 nơi mọi lệnh đều trả về mã thoát `$LASTEXITCODE`.",
   "everydayAnalogyVi": "Làm việc với PowerShell giống lái xe tay thuận ở Việt Nam so với tay nghịch ở Anh: quy tắc đi đường giống nhau (đều điều khiển tệp và tiến trình), nhưng tay nắm và ký hiệu nối lệnh (`;` vs `&&`, `\\` vs `/`) khác nhau rõ rệt.",
-  "technicalDefinitionVi": "**PowerShell Pipeline & Execution Context**: PowerShell 5.1 (mặc định trên nhiều máy Windows 11) không hỗ trợ toán tử `&&`; dùng dấu `;` để nối chuỗi lệnh hoặc kiểm tra `if ($LASTEXITCODE -eq 0) { ... }`. Biến `$env:PATH` quy định thứ tự tìm `python.exe`.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bảng đối chiếu Bash (Linux/macOS) -> PowerShell Windows 11\n\n| Tác vụ | Bash (Linux/macOS) | PowerShell Windows 11 |\n|---|---|---|\n| Xem đường dẫn hiện tại | `pwd` | `pwd` / `Get-Location` |\n| Nối lệnh điều kiện | `cmd1 && cmd2` | `cmd1; if ($LASTEXITCODE -eq 0) { cmd2 }` |\n| Kiểm tra đường dẫn lệnh | `which python` | `Get-Command python` / `where.exe python` |\n| Đặt biến môi trường tạm | `CUDA_VISIBLE_DEVICES=0 python` | `$env:CUDA_VISIBLE_DEVICES=\"0\"; python` |\n\n### 2. Bẫy khoảng trắng trong đường dẫn\n\nKhi đường dẫn có dấu cách như `D:\\Code Web\\StudyAI`, luôn bọc trong dấu ngoặc kép `cd \"D:\\Code Web\\StudyAI\"`.",
-  "workedExampleMarkdownVi": "Kiểm tra môi trường chuẩn bị tạo dự án mới trên Windows 11:\n```powershell\nGet-Location; where.exe python; python --version\n```",
+  "technicalDefinitionVi": "**PowerShell Pipeline, Call Operator (`&`) & Exit Codes**:\n- **Điều hướng & khoảng trắng**: `Get-Location` (`pwd`), `Set-Location \"D:\\Code Web\\StudyAI\"` (`cd`). Khi gọi file thực thi nằm trong đường dẫn chứa dấu cách (được bọc ngoặc kép), PowerShell bắt buộc có **toán tử gọi `&`** ở đầu: `& \"D:\\Code Web\\StudyAI\\.venv\\Scripts\\python.exe\" -V`.\n- **Nối lệnh & kiểm mã thoát**: PowerShell 5.1 không hỗ trợ `&&` của Bash; dùng `;` kèm biến tự động `$LASTEXITCODE` (`0` = thành công, tương đương `return 0;` trong `int main()` C++).\n- **Quản lý tiến trình**: `Ctrl+C` ngắt tác vụ hiện tại; `Get-Process python*` liệt kê PID và mức chiếm RAM; `Stop-Process -Id <PID> -Force` thu hồi ngay tiến trình bị treo.",
+  "stepByStepExplanationMarkdownVi": "### 1. Điều hướng thư mục và bẫy đường dẫn chứa khoảng trắng trên Windows 11\n\nKhác với Linux dùng dấu gạch chéo xuôi `/`, hệ thống tệp Windows truyền thống dùng dấu gạch chéo ngược `\\`, và rất nhiều thư mục làm việc thực tế chứa khoảng trắng (như `D:\\Code Web\\StudyAI`). Trên Windows PowerShell:\n- Dùng `Get-Location` (bí danh `pwd`) để kiểm tra thư mục hiện tại, `Get-ChildItem` (`ls`) để liệt kê tệp, và `Set-Location \"D:\\Code Web\\StudyAI\"` để chuyển thư mục.\n- **Bẫy số 1 trên PowerShell — Toán tử gọi `&` (Call Operator)**: Nếu bạn chỉ gõ `\"D:\\Code Web\\StudyAI\\.venv\\Scripts\\python.exe\" --version`, PowerShell hiểu biểu thức trong ngoặc kép là **một hằng chuỗi văn bản** và chỉ in lại chuỗi đó ra màn hình chứ không chạy chương trình! Để thực thi một đường dẫn được bọc trong dấu nháy kép, bạn **bắt buộc** đặt dấu `&` ở phía trước:\n  ```powershell\n  & \"D:\\Code Web\\StudyAI\\.venv\\Scripts\\python.exe\" -c \"import sys; print(sys.executable)\"\n  ```\n\n### 2. Nối chuỗi lệnh bằng `;` và kiểm tra `$LASTEXITCODE` (thay cho `&&`)\n\nNhiều tài liệu AI viết cho Linux dùng `cmd1 && cmd2`. Trên **Windows PowerShell 5.1** (vẫn mặc định trên rất nhiều máy Windows 11), toán tử `&&` báo lỗi `ParserError` ngay lập tức!\n- Dấu `;` chạy tuần tự từng lệnh độc lập (kể cả khi lệnh trước thất bại).\n- Muốn mô phỏng chính xác hành vi dừng an toàn khi bước trước lỗi, hãy kiểm tra biến `$LASTEXITCODE` (tương đương giá trị trả về `0` hay khác `0` của hàm `main()` trong C++):\n  ```powershell\n  & \".\\.venv\\Scripts\\python.exe\" -m pytest; if ($LASTEXITCODE -eq 0) { & \".\\.venv\\Scripts\\python.exe\" src/train.py }\n  ```\n\n### 3. Giám sát và thu hồi tiến trình treo trên máy 16GB RAM\n\nKhi huấn luyện mô hình hoặc nạp dữ liệu bị kẹt vòng lặp vô hạn làm đầy 16GB RAM:\n1. Bấm tổ hợp `Ctrl + C` ngay tại cửa sổ terminal đang chạy để gửi tín hiệu ngắt `KeyboardInterrupt`.\n2. Nếu tiến trình con vẫn ngầm chiếm RAM/VRAM, mở tab PowerShell mới và liệt kê các tiến trình Python kèm dung lượng bộ nhớ làm việc (`WS`):\n   ```powershell\n   Get-Process python* | Select-Object Id, ProcessName, @{Name=\"RAM_MB\";Expression={[math]::Round($_.WorkingSet64 / 1MB, 1)}}\n   ```\n3. Kết thúc dứt điểm đúng tiến trình bị treo theo mã `Id` (PID): `Stop-Process -Id <PID> -Force`.",
+  "workedExampleMarkdownVi": "Giả sử dự án đặt tại `D:\\Code Web\\StudyAI` và bạn muốn chạy kiểm thử trước khi chạy script huấn luyện:\n1. Viết chuỗi lệnh an toàn khoảng trắng và tương thích mọi bản PowerShell:\n   `& \"D:\\Code Web\\StudyAI\\.venv\\Scripts\\python.exe\" -m unittest; if ($LASTEXITCODE -eq 0) { Write-Host \"Tests PASS\" }`\n2. Nếu bộ test có 1 bài sai, `unittest` trả mã thoát `1` (`$LASTEXITCODE` bằng `1 != 0`), khối `if` không chạy tiếp bước huấn luyện, giúp bạn phát hiện lỗi ngay thay vì huấn luyện hàng giờ trên code hỏng.",
   "runnableCodeExample": {
-    "titleVi": "Mô phỏng kiểm tra đường dẫn đa nền tảng và trích xuất thư mục bằng Python",
+    "titleVi": "Xây dựng lệnh PowerShell an toàn khoảng trắng và kiểm tra sys.executable",
     "language": "python",
-    "code": "from pathlib import PureWindowsPath\n\nworkspace = PureWindowsPath(\"D:/Code Web/StudyAI\")\nvenv_python = workspace / \".venv\" / \"Scripts\" / \"python.exe\"\nprint(\"Đường dẫn bọc ngoặc kép cho PowerShell:\", f'\"{venv_python}\"')\nprint(\"Thư mục gốc tồn tại dấu cách:\", \" \" in str(workspace))",
+    "code": "from pathlib import PureWindowsPath\n\nworkspace = PureWindowsPath(\"D:/Code Web/StudyAI\")\nvenv_python = workspace / \".venv\" / \"Scripts\" / \"python.exe\"\nscript = workspace / \"scripts\" / \"check_env.py\"\n\nps_cmd = f'& \"{venv_python}\" \"{script}\"'\nprint(\"Lệnh PowerShell chuẩn:\", ps_cmd)\nprint(\"Có dấu cách cần toán tử &:\", \" \" in str(workspace))",
     "lineExplanationsVi": [
-      "Dòng 4: Trong Windows `.venv`, trình thông dịch nằm ở `Scripts\\python.exe` (không phải `bin/python` như Linux).",
-      "Dòng 5: Luôn bọc ngoặc kép khi đường dẫn có dấu cách."
+      "Dòng 3–5: Dùng `PureWindowsPath` ghép đường dẫn chuẩn xác sang dấu `\\` của Windows dù chạy kiểm thử trên bất kỳ môi trường nào.",
+      "Dòng 7: Bọc cả đường dẫn `python.exe` lẫn đường dẫn script trong dấu ngoặc kép và đặt toán tử `&` ở đầu câu lệnh PowerShell.",
+      "Dòng 8–9: In câu lệnh hoàn chỉnh và kiểm tra sự hiện diện của khoảng trắng trong tên thư mục gốc."
     ],
-    "expectedOutput": "Đường dẫn bọc ngoặc kép cho PowerShell: \"D:\\Code Web\\StudyAI\\.venv\\Scripts\\python.exe\"\nThư mục gốc tồn tại dấu cách: True"
+    "expectedOutput": "Lệnh PowerShell chuẩn: & \"D:\\Code Web\\StudyAI\\.venv\\Scripts\\python.exe\" \"D:\\Code Web\\StudyAI\\scripts\\check_env.py\"\nCó dấu cách cần toán tử &: True"
   },
   "commonMisconceptionsVi": [
     "Chạy `source .venv/bin/activate` trên Windows 11 (báo lỗi lệnh `source` không tồn tại).",
@@ -46,9 +47,10 @@
     "`PermissionDenied / UnauthorizedAccess` khi PowerShell chặn `Activate.ps1` (khắc phục một lần ở scope `CurrentUser`: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` hoặc gọi trực tiếp `.\\.venv\\Scripts\\python.exe`)."
   ],
   "debuggingInstructionsVi": "Chạy `python -c \"import sys; print(sys.executable)\"` để kiểm chứng chắc chắn đang dùng đúng `python.exe` trong `.venv` chứ không phải Python toàn cục.",
-  "guidedPracticeExerciseId": "ex-p02-01-powershell-sep",
+  "guidedPracticeExerciseId": "ex-p02-01-venv-path-check",
   "independentPracticeExerciseIds": [
-    "ex-p02-01-venv-path-check"
+    "ex-p02-01-powershell-sep",
+    "ex-p02-01-coldstart-ps-cmd"
   ],
   "quizChecks": [
     {
@@ -64,7 +66,7 @@
       "explanationVi": "PowerShell 5.1 không hỗ trợ `&&`; kiểm tra `$LASTEXITCODE -eq 0` giúp dừng an toàn nếu bước trước lỗi."
     }
   ],
-  "masteryGateRuleVi": "Hoàn thành `ex-p02-01-powershell-sep`, `ex-p02-01-venv-path-check` và thực hành kiểm tra `sys.executable` trên PowerShell cục bộ.",
+  "masteryGateRuleVi": "Hoàn thành bài kiểm tra cú pháp PowerShell (`ex-p02-01-powershell-sep`), bài tách đoạn đường dẫn (`ex-p02-01-venv-path-check`) và tự viết hàm sinh lệnh PowerShell an toàn (`ex-p02-01-coldstart-ps-cmd`).",
   "vocabularyKeys": [
     "term-p02-powershell",
     "term-venv"
@@ -74,5 +76,5 @@
     "src-py-official-tutorial"
   ],
   "recommendedReviewActivityVi": "Mở PowerShell tại workspace, chạy `python -c \"import sys; print(sys.executable)\"` để xem chính xác file thực thi.",
-  "diagramMermaidOrSvgNote": "PowerShell command execution flow and Windows venv Scripts directory."
+  "diagramMermaidOrSvgNote": "Luồng thực thi lệnh an toàn trên Windows 11 PowerShell:\n`Chuỗi đường dẫn có dấu cách` ──► `Thêm toán tử gọi & ở đầu` ──► `Chạy lệnh 1 ; Kiểm tra $LASTEXITCODE -eq 0` ──► `Chạy lệnh 2`\n*(Nếu treo RAM 16GB: `Get-Process python*` ──► xác định `Id` ──► `Stop-Process -Id <PID> -Force`)*"
 }

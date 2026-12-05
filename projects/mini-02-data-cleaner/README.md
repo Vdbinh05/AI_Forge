@@ -52,7 +52,7 @@ mini-02-data-cleaner/
 $env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-02-data-cleaner/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
 
 # Chạy đối chiếu reference/ bằng Python hệ thống (chạy thêm kiểm tra pandas nếu có)
-$env:AIFORGE_TARGET="reference"; python -m unittest projects/mini-02-data-cleaner/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
+$env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-02-data-cleaner/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
 ```
 
 ---

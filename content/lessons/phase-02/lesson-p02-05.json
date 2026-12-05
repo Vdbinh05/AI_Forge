@@ -27,18 +27,19 @@
   "careerRelevanceVi": "Vector hóa NumPy và tính đúng shape khi Broadcasting là nội dung kiểm tra cốt lõi ở cả Phase 3 Toán AI, Phase 6 CV và phỏng vấn kỹ thuật.",
   "quickRecallVi": "Ở C++, bạn phải tự cấp phát mảng phẳng 1D `data[r * cols + c]` rồi viết hai vòng `for` để cộng hai ma trận. NumPy dùng mảng đồng kiểu chạy vòng lặp ở cấp C/SIMD ngầm chỉ bằng một dấu `+`.",
   "everydayAnalogyVi": "Vòng lặp Python giống phát từng tờ bài kiểm tra cho từng bạn một; Vector hóa NumPy giống gửi một lệnh in đồng loạt cho cả phòng; còn Broadcasting giống tự động nhân rộng một bảng điểm chuẩn `1x3` lên cộng vào cả bảng `100x3` sinh viên.",
-  "technicalDefinitionVi": "**Broadcasting & Contiguous `ndarray`**: Khi thao tác trên hai mảng, NumPy căn chỉnh kích thước từ trục cuối (phải sang trái). Hai trục tương thích khi chúng **bằng nhau** hoặc **một trong hai bằng 1** (chiều còn thiếu được xem như 1). Kết hợp `axis=0` (gộp dọc theo cột) và `axis=1` (gộp ngang theo hàng).",
-  "stepByStepExplanationMarkdownVi": "### 1. Quy tắc Broadcasting (Căn phải sang trái)\n\nVí dụ chuẩn hóa 4 mẫu dữ liệu, mỗi mẫu 3 đặc trưng `X` shape `(4, 3)`, trừ đi vector trung bình `mean` shape `(3,)`:\n- `X` shape: `(4, 3)`\n- `mean` shape: `(1, 3)` -> tự kéo dọc theo 4 hàng để khớp `(4, 3)`!\n- **Bẫy shape `(4,)` vs `(4, 1)`**: Nếu `w` có shape `(4,)` và muốn trừ theo từng hàng của `X` `(4, 3)`, `(4,)` căn phải khớp `3 != 4` sẽ gây `ValueError: operands could not be broadcast together`; phải `reshape(4, 1)` hoặc `[:, None]`!\n\n### 2. Slicing trong NumPy là View (Chia sẻ bộ nhớ)\n\n- `sub = arr[:2]` trên NumPy `ndarray` sửa `sub[0] = 99` sẽ làm **thay đổi `arr[0]`** (khác `list` Python tạo bản sao nông!). Dùng `arr[:2].copy()` khi cần tách biệt.",
-  "workedExampleMarkdownVi": "Cho ma trận điểm ảnh `X` shape `(2, 3)` = `[[10, 20, 30], [20, 40, 60]]`:\n1. `col_mean = X.mean(axis=0)` -> shape `(3,)` = `[15.0, 30.0, 45.0]`.\n2. `centered = X - col_mean` (Broadcasting `(2, 3) - (3,)`) -> `[[-5, -10, -15], [5, 10, 15]]`.",
+  "technicalDefinitionVi": "**Contiguous `ndarray`, Axis Reduction, Broadcasting & View vs Copy**:\n- **Bộ nhớ liên tiếp**: `ndarray` lưu vùng nhớ phẳng đồng kiểu (`dtype`, mặc định row-major C-contiguous như mảng C), loại bỏ chi phí hộp con trỏ `PyObject*` của `list`.\n- **Quy ước trục (`axis`)**: trên ma trận 2D `(N, D)`, `axis=0` gộp **dọc qua các hàng** (trả về thống kê của từng cột `(D,)`), còn `axis=1` gộp **ngang qua các cột** (trả về thống kê từng mẫu `(N,)`, hoặc `(N, 1)` khi `keepdims=True`).\n- **Broadcasting**: căn kích thước từ trục cuối (phải sang trái); hai chiều tương thích nếu **bằng nhau** hoặc **một chiều bằng `1`**.\n- **View vs Copy**: cắt lát cơ bản `arr[1:3]` trả về **View** (sửa chung vùng nhớ!); lọc mặt nạ boolean `arr[arr > 0]` hoặc fancy indexing `arr[[0, 2]]` trả về **Copy** độc lập.",
+  "stepByStepExplanationMarkdownVi": "### 1. Từ mảng C++ sang `numpy.ndarray` và sức mạnh Vector hóa\n\nTrong Python thuần, một `list[float]` gồm 1 triệu số thực chất là mảng chứa 1 triệu con trỏ trỏ tới 1 triệu đối tượng `PyFloatObject` nằm rải rác trên Heap — vừa tốn bộ nhớ gấp nhiều lần, vừa gây trượt bộ nhớ đệm CPU (cache miss). Ngược lại, `np.ndarray` lưu dữ liệu trong **một khối bộ nhớ liên tiếp đồng nhất kiểu** (`float32`, `float64`, `int64`) giống hệt mảng C/C++:\n- **Vector hóa (Vectorization)**: Khi viết `C = A + B`, vòng lặp cộng từng phần tử chạy ở tầng C/SIMD đã biên dịch thay vì vòng lặp thông dịch Python, nhanh hơn từ `20x` đến `100x`.\n\n### 2. Nắm chắc `axis=0` vs `axis=1` và `keepdims=True` (không bao giờ nhầm nữa!)\n\nVới bảng đặc trưng 2 chiều `X` có `shape = (N, D)` (`N` hàng mẫu, `D` cột đặc trưng), tham số `axis` chỉ định **trục bị thu gọn (bị ép biến mất)**:\n- `X.mean(axis=0)`: gộp dọc qua `N` hàng $\\implies$ trục `0` biến mất, còn lại vector `(D,)` chứa trung bình của từng cột đặc trưng.\n- `X.mean(axis=1)`: gộp ngang qua `D` cột $\\implies$ trục `1` biến mất, còn lại vector `(N,)` chứa trung bình của từng mẫu.\n- **Tại sao cần `keepdims=True`?** Nếu bạn muốn trừ trung bình từng hàng bằng `X - X.mean(axis=1)`, NumPy sẽ căn lề phải `(N, D)` với `(N,)` (tức `(1, N)`) và báo lỗi `ValueError: operands could not be broadcast` khi $N \\ne D$! Bật `X.mean(axis=1, keepdims=True)` giữ nguyên hình dạng cột `(N, 1)`, khớp hoàn hảo với `(N, D)`.\n\n### 3. Hai quy tắc Broadcasting từ phải sang trái\n\nKhi kết hợp hai mảng khác `shape`, NumPy điền thêm `1` vào bên trái mảng ít chiều hơn rồi đối chiếu từng cặp chiều từ phải sang trái:\n1. Hai chiều hợp lệ nếu **bằng nhau** hoặc **một trong hai bằng `1`**.\n2. Chiều bằng `1` được kéo giãn ảo (stride bằng `0`, không tốn thêm RAM sao chép!) cho bằng chiều kia. Ví dụ: batch ảnh `(32, 3, 224, 224)` trừ đi vector trung bình kênh RGB `(3, 1, 1)` tự căn thành `(1, 3, 1, 1)` $\\to$ hợp lệ tuyệt đối!\n\n### 4. Phân biệt rạch ròi View (dùng chung RAM) vs Copy (tách rời RAM)\n\n- **Basic Slicing (`X[0]`, `X[:, 1:3]`) luôn tạo View**: biến lát cắt chỉ là một cửa sổ nhìn vào cùng bộ đệm C của `X`. Gán `sub[0] = 999` làm đổi ngay `X` gốc! Muốn tách rời, phải gọi tường minh `X[:, 1:3].copy()`.\n- **Boolean Masking (`X[X > 0]`) và Fancy Indexing (`X[[0, 2]]`) luôn tạo Copy**: vì các phần tử thỏa điều kiện nằm cách quãng không thể biểu diễn bằng bước nhảy `stride` cố định, NumPy tự cấp phát mảng mới độc lập.",
+  "workedExampleMarkdownVi": "Cho ma trận `X = np.array([[2.0, 4.0, 6.0], [10.0, 20.0, 30.0]])` có `shape = (2, 3)`:\n1. Tính trung bình cột: `mu_col = X.mean(axis=0)` $\\to$ `[6.0, 12.0, 18.0]` (shape `(3,)`). Phép trừ `X - mu_col` căn `(2, 3)` với `(1, 3)` thành công.\n2. Tính trung bình hàng: `mu_row = X.mean(axis=1, keepdims=True)` $\\to$ `[[4.0], [20.0]]` (shape `(2, 1)`). Phép trừ `X - mu_row` căn `(2, 3)` với `(2, 1)` cho `[[ -2., 0., 2.], [-10., 0., 10.]]`.",
   "runnableCodeExample": {
-    "titleVi": "Vector hóa chuẩn hóa cột với Broadcasting và bẫy View trong NumPy",
+    "titleVi": "Đối chứng axis=0 vs axis=1 (keepdims=True) và kiểm nghiệm View vs Boolean Copy",
     "language": "python",
-    "code": "import numpy as np\n\nX = np.array([[10.0, 20.0, 30.0], [20.0, 40.0, 60.0]])\ncol_mean = X.mean(axis=0)\ncentered = X - col_mean\nprint(\"X shape:\", X.shape, \"| col_mean shape:\", col_mean.shape)\nprint(\"Centered (Broadcasting):\\n\", centered)\n\nview_row = X[0]\nview_row[0] = 999.0\nprint(\"Cảnh báo View làm X[0,0] đổi theo ->\", X[0, 0])",
+    "code": "import numpy as np\n\nX = np.array([[10.0, 20.0, 30.0], [20.0, 40.0, 60.0]])\ncol_centered = X - X.mean(axis=0)\nrow_centered = X - X.mean(axis=1, keepdims=True)\nprint(\"Col-centered shape:\", col_centered.shape, \"| Row0:\", row_centered[0].tolist())\n\nmasked_copy = X[X > 25.0]\nmasked_copy[0] = -1.0\nprint(\"Sau khi sửa Boolean Copy, X[0,2] vẫn là:\", X[0, 2])\n\nslice_view = X[0, 1:3]\nslice_view[0] = 999.0\nprint(\"Sau khi sửa Slice View, X[0,1] đổi thành:\", X[0, 1])",
     "lineExplanationsVi": [
-      "Dòng 4–5: `axis=0` tính trung bình theo từng cột; `X - col_mean` áp dụng broadcasting `(2, 3) - (3,)`.",
-      "Dòng 9–11: Slicing `X[0]` trả về view dùng chung bộ nhớ gốc của `X`."
+      "Dòng 4–5: Minh họa sự khác biệt giữa chuẩn hóa theo cột (`axis=0`) và chuẩn hóa theo hàng (`axis=1, keepdims=True`).",
+      "Dòng 8–10: Lọc bằng mặt nạ boolean `X[X > 25.0]` trả về bản sao độc lập nên sửa `masked_copy` không ảnh hưởng `X`.",
+      "Dòng 12–14: Cắt lát cơ bản `X[0, 1:3]` tạo View chia sẻ bộ nhớ nên sửa `slice_view[0]` ghi đè trực tiếp lên `X[0, 1]`."
     ],
-    "expectedOutput": "X shape: (2, 3) | col_mean shape: (3,)\nCentered (Broadcasting):\n [[ -5. -10. -15.]\n [  5.  10.  15.]]\nCảnh báo View làm X[0,0] đổi theo -> 999.0"
+    "expectedOutput": "Col-centered shape: (2, 3) | Row0: [-10.0, 0.0, 10.0]\nSau khi sửa Boolean Copy, X[0,2] vẫn là: 30.0\nSau khi sửa Slice View, X[0,1] đổi thành: 999.0"
   },
   "commonMisconceptionsVi": [
     "Tưởng phép cắt `sub = arr[1:3]` của NumPy cũng tạo bản sao mới như `list` Python (thực tế `sub` là **View** chia sẻ trực tiếp vùng nhớ với `arr`!).",
@@ -51,8 +52,9 @@
   "debuggingInstructionsVi": "Khi gặp lỗi shape trong phép toán NumPy/PyTorch, luôn in `.shape` và `.dtype` của cả hai toán hạng ngay trước dòng lỗi, rồi đối chiếu hai kích thước từ phải sang trái.",
   "guidedPracticeExerciseId": "ex-p02-05-numpy-broadcast",
   "independentPracticeExerciseIds": [
+    "ex-p02-05-predict-shape",
     "ex-p02-05-numpy-cosine",
-    "ex-p02-05-predict-shape"
+    "ex-p02-05-coldstart-col-minmax"
   ],
   "quizChecks": [
     {
@@ -68,7 +70,7 @@
       "explanationVi": "Căn từ phải sang trái: `(4, 3)` vs `(4,)` trở thành `(4, 3)` vs `(1, 4)` — trục cuối `3 != 4` và không số nào bằng `1` nên lỗi."
     }
   ],
-  "masteryGateRuleVi": "Hoàn thành `ex-p02-05-numpy-broadcast`, `ex-p02-05-numpy-cosine`, và dự đoán shape `ex-p02-05-predict-shape`.",
+  "masteryGateRuleVi": "Hoàn thành chuẩn hóa hàng bằng Broadcasting (`ex-p02-05-numpy-broadcast`), dự đoán View vs Copy (`ex-p02-05-predict-shape`), cài đặt tích vô hướng chuẩn hóa an toàn (`ex-p02-05-numpy-cosine`) và tự viết hàm chuẩn hóa Min-Max theo cột (`ex-p02-05-coldstart-col-minmax`).",
   "vocabularyKeys": [
     "term-vectorization",
     "term-p02-broadcasting"
@@ -78,5 +80,5 @@
     "src-py-official-tutorial"
   ],
   "recommendedReviewActivityVi": "Tự tính nhẩm kết quả shape khi cộng mảng `(32, 3, 224, 224)` với vector `(3, 1, 1)` (chuẩn hóa 3 kênh RGB).",
-  "diagramMermaidOrSvgNote": "NumPy right-aligned broadcasting rules and view memory pointer."
+  "diagramMermaidOrSvgNote": "Quy ước trục `axis` & Broadcasting trên ma trận dữ liệu `X` kích thước `(N mẫu = 2, D đặc trưng = 3)`:\n```text\n          cột 0  cột 1  cột 2\nhàng 0 [  10.0,  20.0,  30.0 ]  ──► mean(axis=1, keepdims=True) ──► [[20.0],   shape (2, 1)\nhàng 1 [  20.0,  40.0,  60.0 ]                                       [40.0]]\n            │      │      │\n            ▼      ▼      ▼\nmean(axis=0) ──► [15.0, 30.0, 45.0]  shape (3,) ──► tự căn phải thành (1, 3) khi tính X - col_mean!\n```"
 }

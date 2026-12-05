@@ -5,10 +5,17 @@
   "titleVi": "Pandas: DataFrame, Lọc dữ liệu & GroupBy",
   "titleEn": "Pandas DataFrames & Grouping",
   "estMinutes": 40,
-  "skillIds": ["skill-data-numpy-pandas"],
-  "prerequisites": ["lesson-p02-05"],
+  "skillIds": [
+    "skill-data-numpy-pandas"
+  ],
+  "prerequisites": [
+    "lesson-p02-05"
+  ],
   "executionRuntime": "LOCAL_PYTHON_CPU",
-  "requiredPackages": ["pandas", "numpy"],
+  "requiredPackages": [
+    "pandas",
+    "numpy"
+  ],
   "translationStatus": "AI_TECHNICALLY_REVIEWED",
   "learningObjectivesVi": [
     "Phân biệt DataFrame (bảng nhiều cột có tên & kiểu khác nhau) với `ndarray` đồng kiểu của NumPy.",
@@ -20,18 +27,19 @@
   "careerRelevanceVi": "Phân tích dữ liệu khám phá (EDA) và kiểm tra chất lượng tập dữ liệu bảng/CSV là kỹ năng thường trực ở cả FPT AI và NVIDIA.",
   "quickRecallVi": "Nếu NumPy tương đương ma trận số C++ đồng nhất, thì Pandas DataFrame giống bảng SQL/Excel trong RAM nơi cột `image_id` là chuỗi, cột `label` là số nguyên và cột `score` là số thực.",
   "everydayAnalogyVi": "`.loc` giống tìm hàng trong sổ theo **Tên cột & Điều kiện**, còn `.iloc` giống đếm thẳng theo **Số thứ tự dòng/cột** bắt đầu từ 0.",
-  "technicalDefinitionVi": "**DataFrame Indexing & GroupBy Aggregation**: Truy cập điều kiện trong Pandas phải dùng `&` (AND), `|` (OR) trên từng Series bọc trong ngoặc đơn (không dùng từ khóa `and`/`or` vì chúng đánh giá toàn bộ Series thành chân trị đơn). Sửa dữ liệu nên viết `df.loc[mask, 'col'] = val` thay vì gán xâu chuỗi `df[mask]['col'] = val`.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bẫy `and`/`or` và `SettingWithCopyWarning`\n\n```python\n# SAI: báo ValueError: The truth value of a Series is ambiguous\n# df[df['acc'] > 0.8 and df['split'] == 'val']\n\n# ĐÚNG:\nval_good = df.loc[(df['acc'] > 0.8) & (df['split'] == 'val'), ['model', 'acc']]\n```\n\n### 2. Tổng hợp theo nhóm với `groupby`\n\n`df.groupby('split')['label'].value_counts()` giúp kiểm tra tỷ lệ lớp giữa `train`, `val`, `test` có cân bằng hay không ngay trên PowerShell `.venv`.",
-  "workedExampleMarkdownVi": "Cho danh sách bản ghi CSV mô phỏng log thí nghiệm (`model`, `split`, `score`): lọc các dòng `split == 'val'`, rồi gom nhóm theo `model` tính điểm trung bình `sum(scores)/len(scores)`.",
+  "technicalDefinitionVi": "**Pandas `DataFrame`, `.loc` vs `.iloc`, Copy-on-Write (Pandas 3.0+) & `groupby`**:\n- **`DataFrame`**: bảng dữ liệu 2 chiều gồm các cột `Series` có tên và kiểu dữ liệu riêng biệt (`float64`, `int64`, `str`), chia sẻ chung một trục nhãn hàng (`Index`).\n- **Truy xuất**: `.loc[row_indexer, col_indexer]` truy cập theo **nhãn hoặc mặt nạ boolean** (lát cắt nhãn `'a':'c'` bao gồm cả hai đầu!); `.iloc[row_pos, col_pos]` truy cập theo **vị trí nguyên 0-indexed** nửa mở `[start:stop)` giống Python/C++.\n- **Pandas 3.0 Copy-on-Write (CoW)**: gán nối chuỗi `df[mask][\"col\"] = val` bị cấm tuyệt đối và ném lỗi `ChainedAssignmentError` (ở Pandas 2.x cũ từng phát `SettingWithCopyWarning`). Luôn gán một bước qua `df.loc[mask, \"col\"] = val`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Khi nào dùng `DataFrame` của Pandas thay vì `ndarray` của NumPy?\n\nBảng dữ liệu thô ngoài đời thực (nhật ký huấn luyện CSV, metadata ảnh y tế, bảng khách hàng) hiếm khi chỉ toàn số thực thuần túy: cột `image_id` là chuỗi, cột `age` là số có lẫn ô trống `NaN`, cột `split` là nhãn `'train'`/`'val'`.\n- `Pandas DataFrame` quản lý tập hợp các cột `Series` khác kiểu dữ liệu trước khi ta trích xuất các cột đặc trưng sạch sang `NumPy` / `PyTorch`.\n- Kiểm tra nhanh sức khỏe bảng ngay khi đọc: `df.shape`, `df.dtypes`, `df.isna().sum()` (đếm giá trị khuyết từng cột) và `df[\"label\"].value_counts()` (kiểm tra lệch lớp).\n\n### 2. Phân biệt `.loc` (theo nhãn/điều kiện) và `.iloc` (theo vị trí nguyên)\n\nHai thuộc tính truy xuất này giúp mã nguồn tường minh và không nhập nhằng:\n- **`.iloc` (Integer Location)**: nhận chỉ số vị trí nguyên `0..N-1` và tuân theo khoảng nửa mở `[start:stop)` quen thuộc của C++ / Python (`df.iloc[0:3]` trả về đúng 3 hàng đầu `0, 1, 2`).\n- **`.loc` (Label / Boolean Location)**: nhận tên nhãn Index hoặc mặt nạ Boolean kèm tên cột. **Điểm khác biệt cần thuộc lòng**: lát cắt theo nhãn `df.loc[0:3]` **bao gồm cả mốc cuối `3`**!\n- Khi ghép nhiều điều kiện lọc Series, Python cấm dùng từ khóa `and`/`or` (gây `ValueError: The truth value of a Series is ambiguous`); bắt buộc dùng toán tử phần tử `&` (VÀ), `|` (HOẶC), `~` (PHỦ ĐỊNH) và **bọc từng điều kiện con trong ngoặc đơn**:\n  `mask = (df[\"split\"] == \"val\") & (df[\"score\"] >= 0.80)`\n\n### 3. Cơ chế Copy-on-Write (Pandas 3.0+) và lý do luôn gán bằng `df.loc[mask, col] = ...`\n\nỞ các tài liệu Pandas 2.x cũ, câu lệnh gán nối chuỗi hai bước `df[df[\"score\"] >= 0.8][\"pass\"] = 1` thường gây cảnh báo khét tiếng `SettingWithCopyWarning` vì không rõ bước lọc đầu trả về View hay Copy. Từ **Pandas 3.0** (đang chạy trong môi trường `.venv` của dự án), cơ chế **Copy-on-Write (CoW)** được bật mặc định: mọi thao tác trích xuất đều hành xử như bản sao độc lập và phép gán nối chuỗi `df[...][...] = ...` **ném thẳng ngoại lệ `ChainedAssignmentError`**! Cách viết chuẩn duy nhất ở mọi phiên bản Pandas là gán một bước qua `.loc`:\n`df.loc[(df[\"split\"] == \"val\") & (df[\"score\"] >= 0.8), \"pass\"] = 1`\n\n### 4. Gom nhóm thống kê với `groupby(...).agg(...)`\n\nĐể so sánh hiệu năng trung bình và độ lệch chuẩn của từng kiến trúc mô hình trên tập Validation, ta gom nhóm và tổng hợp gọn trong một dòng:\n`df.loc[df[\"split\"] == \"val\"].groupby(\"model\")[\"score\"].agg([\"count\", \"mean\"])`.",
+  "workedExampleMarkdownVi": "Cho bảng kết quả 4 lần chạy gồm các cột `model`, `split`, `score`:\n1. Lọc riêng các dòng thuộc tập `'val'` có `score` không khuyết (`df[\"score\"].notna()`).\n2. Gán cột đánh dấu đạt chuẩn bằng `df.loc[(df[\"split\"] == \"val\") & (df[\"score\"] >= 0.85), \"tier\"] = \"HIGH\"`.\n3. Gọi `.groupby(\"model\")[\"score\"].mean()` để thu điểm trung bình từng mô hình mà không cần tự viết vòng lặp cộng dồn thủ công.",
   "runnableCodeExample": {
-    "titleVi": "Mô phỏng logic lọc bảng và GroupBy trung bình bằng Python chuẩn (tương đương Pandas)",
+    "titleVi": "Thực thi Pandas thật (.venv): Lọc .loc an toàn CoW, kiểm tra NaN và GroupBy Aggregation",
     "language": "python",
-    "code": "import csv\nimport io\nfrom collections import defaultdict\n\ncsv_text = \"model,split,score\\nresnet18,train,0.92\\nresnet18,val,0.84\\ncnn_tiny,val,0.79\\nresnet18,val,0.88\\n\"\nrows = list(csv.DictReader(io.StringIO(csv_text)))\n\nval_rows = [r for r in rows if r[\"split\"] == \"val\" and float(r[\"score\"]) >= 0.75]\ngroups = defaultdict(list)\nfor r in val_rows:\n    groups[r[\"model\"]].append(float(r[\"score\"]))\n\nsummary = {m: round(sum(vals) / len(vals), 4) for m, vals in groups.items()}\nprint(\"Điểm trung bình tập val theo model:\", summary)",
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"model\": [\"resnet18\", \"resnet18\", \"cnn_tiny\", \"resnet18\"],\n    \"split\": [\"train\", \"val\", \"val\", \"val\"],\n    \"score\": [0.92, 0.84, 0.79, 0.88],\n})\n\ndf[\"passed\"] = False\ndf.loc[(df[\"split\"] == \"val\") & (df[\"score\"] >= 0.80), \"passed\"] = True\n\nval_summary = (\n    df.loc[df[\"split\"] == \"val\"]\n    .groupby(\"model\", sort=True)[\"score\"]\n    .mean()\n    .round(4)\n    .to_dict()\n)\nprint(\"Số dòng val đạt ngưỡng >= 0.80:\", int(df[\"passed\"].sum()))\nprint(\"Điểm trung bình val theo model:\", val_summary)",
     "lineExplanationsVi": [
-      "Dòng 6–8: Đọc bảng CSV và lọc điều kiện kép (tương đương `df[(df['split']=='val') & (df['score']>=0.75)]`).",
-      "Dòng 9–14: Gom nhóm theo `model` và tính trung bình (tương đương `df.groupby('model')['score'].mean()`)."
+      "Dòng 3–7: Khởi tạo `pd.DataFrame` thực sự với các cột chuỗi và số thực hỗn hợp.",
+      "Dòng 9–10: Gán điều kiện chuẩn Pandas 3.0 CoW bằng một lệnh `df.loc[mask, 'passed'] = True` (không dùng chained indexing).",
+      "Dòng 12–18: Lọc tập `val`, gom nhóm theo `model`, tính `mean()` và xuất kết quả tất định."
     ],
-    "expectedOutput": "Điểm trung bình tập val theo model: {'resnet18': 0.86, 'cnn_tiny': 0.79}"
+    "expectedOutput": "Số dòng val đạt ngưỡng >= 0.80: 2\nĐiểm trung bình val theo model: {'cnn_tiny': 0.79, 'resnet18': 0.86}"
   },
   "commonMisconceptionsVi": [
     "Dùng từ khóa `and`/`or` thay vì toán tử `&`/`|` khi lọc DataFrame.",
@@ -42,25 +50,33 @@
     "`KeyError: 'col_name'` do tên cột trong CSV có khoảng trắng thừa ở đầu/cuối (`df.columns = df.columns.str.strip()`)."
   ],
   "debuggingInstructionsVi": "Luôn chạy `print(df.shape, df.dtypes, df.isna().sum())` đầu tiên khi nạp CSV bằng Pandas để phát hiện ngay cột bị hiểu sai thành `object` hoặc thiếu giá trị.",
-  "guidedPracticeExerciseId": "ex-p02-06-tabular-groupby",
-  "independentPracticeExerciseIds": ["ex-p02-06-filter-rows"],
+  "guidedPracticeExerciseId": "ex-p02-06-filter-rows",
+  "independentPracticeExerciseIds": [
+    "ex-p02-06-tabular-groupby",
+    "ex-p02-06-coldstart-pandas-agg"
+  ],
   "quizChecks": [
     {
       "id": "qc-p02-06-1",
-      "questionVi": "Cú pháp lọc nào đúng trong Pandas cho điều kiện `age >= 18` VÀ `passed == True`?",
+      "questionVi": "Cho `df` có Index mặc định `0, 1, 2, 3, 4`. Sự khác nhau giữa `df.iloc[1:3]` và `df.loc[1:3]` là gì?",
       "optionsVi": [
-        "`df.loc[(df['age'] >= 18) & (df['passed'] == True)]`",
-        "`df[df['age'] >= 18 and df['passed'] == True]`",
-        "`df[df['age'] >= 18 & df['passed'] == True]`",
-        "`df.iloc[df['age'] >= 18]`"
+        "`df.iloc[1:3]` lấy 2 hàng (vị trí `1, 2`), còn `df.loc[1:3]` lấy cả mốc nhãn cuối nên trả về 3 hàng (`1, 2, 3`)",
+        "Hai biểu thức luôn trả về số lượng hàng bằng nhau trong mọi trường hợp",
+        "`df.iloc[1:3]` lấy 3 hàng (`1, 2, 3`), còn `df.loc[1:3]` chỉ lấy 1 hàng duy nhất",
+        "`df.loc[1:3]` báo lỗi `TypeError` vì `.loc` không cho phép dùng dấu hai chấm `:`"
       ],
       "correctIndex": 0,
-      "explanationVi": "Phải dùng `&` và bọc từng điều kiện trong dấu ngoặc đơn để tránh lỗi ưu tiên toán tử bitwise trước so sánh."
+      "explanationVi": "`.iloc` cắt theo vị trí nguyên nửa mở `[1, 3)` (gồm `1, 2`), trong khi `.loc` cắt theo nhãn đóng hai đầu `[1, 3]` (gồm `1, 2, 3`)."
     }
   ],
-  "masteryGateRuleVi": "Đạt test `ex-p02-06-tabular-groupby` và `ex-p02-06-filter-rows`.",
-  "vocabularyKeys": ["term-p02-dataframe"],
-  "sourceIds": ["src-data-pandas-docs", "src-data-kaggle-learn"],
+  "masteryGateRuleVi": "Nắm vững quy tắc `.loc` & Copy-on-Write (`ex-p02-06-filter-rows`), hoàn thành thống kê nhóm (`ex-p02-06-tabular-groupby`) và tự viết hàm phân tích `DataFrame` thực tế bằng Pandas (`ex-p02-06-coldstart-pandas-agg`).",
+  "vocabularyKeys": [
+    "term-p02-dataframe"
+  ],
+  "sourceIds": [
+    "src-data-pandas-docs",
+    "src-data-kaggle-learn"
+  ],
   "recommendedReviewActivityVi": "Viết câu lệnh Pandas chuẩn kiểm tra số lượng mẫu thiếu (`isna().sum()`) và phân bố lớp theo cột `label`.",
-  "diagramMermaidOrSvgNote": "DataFrame loc/iloc indexing and split-apply-combine GroupBy."
+  "diagramMermaidOrSvgNote": "Đối chiếu `.loc` vs `.iloc` và quy tắc gán 1 bước trong Pandas 3.0+:\n- `df.iloc[0:2]` ──► Lấy vị trí hàng `0, 1` (nửa mở — KHÔNG lấy `2`)\n- `df.loc[0:2]`  ──► Lấy nhãn Index từ `0` đến `2` (đóng hai đầu — LẤY CẢ nhãn `2`!)\n- ❌ `df[df[\"split\"] == \"val\"][\"flag\"] = 1` ──► Ném `ChainedAssignmentError` (Pandas 3.0 CoW)\n- ✅ `df.loc[df[\"split\"] == \"val\", \"flag\"] = 1` ──► Cập nhật trực tiếp, an toàn 100%"
 }

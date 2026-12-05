@@ -1,39 +1,63 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import type { CodingAttempt, Exercise } from '@/types/domain';
-import { db } from '@/lib/storage/db';
+import { db, ensureInitializedStorage, recordExerciseHintReveal } from '@/lib/storage/db';
 import { curriculumProgressTables, readCurriculumProgress } from '@/lib/storage/curriculumProgress';
 import { applyCodingAttemptToProgress } from '@/lib/assessments/mastery';
 import { getExercisesForLesson } from '@/lib/content/curriculum';
-import { getLessonMasteryGateId } from '@/lib/curriculum/prerequisites';
+import {
+  getLessonCoreRequiredExerciseIds,
+  getLessonMasteryGateId,
+  getLessonVariantsMap,
+} from '@/lib/curriculum/prerequisites';
 import { CodePlaygroundPanel } from '@/components/CodePlaygroundPanel';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 
 export interface ExerciseCardProps {
   exercise: Exercise;
   examMode?: boolean;
+  independentMode?: boolean;
   lessonExerciseIds?: string[];
 }
 
 export async function recordCodingAttemptToDb(
   attempt: CodingAttempt,
   lessonExerciseIdsOverride?: string[],
+  options?: { recordWrongChoice?: boolean },
 ): Promise<void> {
-  const fallbackExercises = getExercisesForLesson(attempt.lessonId).map((ex) => ex.id);
+  const indexedCore = getLessonCoreRequiredExerciseIds(attempt.lessonId);
+  const fallbackExercises = getExercisesForLesson(attempt.lessonId)
+    .filter((ex) => !ex.variantOfExerciseId)
+    .map((ex) => ex.id);
   const requiredExerciseIds =
-    lessonExerciseIdsOverride && lessonExerciseIdsOverride.length > 0
-      ? lessonExerciseIdsOverride
-      : fallbackExercises.length > 0
-        ? fallbackExercises
-        : [attempt.exerciseId];
+    indexedCore.length > 0
+      ? indexedCore
+      : lessonExerciseIdsOverride && lessonExerciseIdsOverride.length > 0
+        ? lessonExerciseIdsOverride
+        : fallbackExercises.length > 0
+          ? fallbackExercises
+          : [attempt.exerciseId];
+  const variantsByCoreId = getLessonVariantsMap(attempt.lessonId);
   const gateId = getLessonMasteryGateId(attempt.lessonId);
 
   await db.transaction(
     'rw',
     curriculumProgressTables,
     async () => {
+      if (options?.recordWrongChoice) {
+        const now = new Date().toISOString();
+        const existingState = await db.exerciseStates.get(attempt.exerciseId);
+        await db.exerciseStates.put({
+          exerciseId: attempt.exerciseId,
+          lessonId: attempt.lessonId,
+          maxHintLevelRevealed: existingState?.maxHintLevelRevealed ?? 0,
+          usedSolutionReveal: existingState?.usedSolutionReveal ?? false,
+          wrongChoiceAttempts: (existingState?.wrongChoiceAttempts ?? 0) + 1,
+          updatedAt: now,
+        });
+      }
       await db.codingAttempts.put(attempt);
       const progress = await readCurriculumProgress();
       const updated = applyCodingAttemptToProgress({
@@ -42,6 +66,8 @@ export async function recordCodingAttemptToDb(
         requiredExerciseIds,
         passedGateAssessment: Boolean(gateId && progress.completedRefIds.has(gateId)),
         allAttemptsForLesson: progress.codingAttempts.filter((item) => item.lessonId === attempt.lessonId),
+        taintedExerciseIds: progress.taintedExerciseIds,
+        variantsByOriginal: variantsByCoreId,
       });
       await db.lessonProgress.put(updated);
     },
@@ -51,10 +77,12 @@ export async function recordCodingAttemptToDb(
 export function ExerciseCard({
   exercise,
   examMode = false,
+  independentMode = false,
   lessonExerciseIds,
 }: ExerciseCardProps) {
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [hasRevealedExplanation, setHasRevealedExplanation] = useState(false);
+  const [wrongChoiceCount, setWrongChoiceCount] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [mcqFeedback, setMcqFeedback] = useState<{
@@ -62,12 +90,32 @@ export function ExerciseCard({
     passed: boolean;
   }>({ checked: false, passed: false });
 
+  useEffect(() => {
+    let active = true;
+    void ensureInitializedStorage()
+      .then(async () => {
+        const persisted = await db.exerciseStates.get(exercise.id);
+        if (!active || !persisted) return;
+        if (persisted.usedSolutionReveal) {
+          setHasRevealedExplanation(true);
+        }
+        if (persisted.wrongChoiceAttempts > 0) {
+          setWrongChoiceCount(persisted.wrongChoiceAttempts);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [exercise.id]);
+
   const isMcqOrPredict =
     exercise.modality === 'MCQ' || exercise.modality === 'PREDICT_OUTPUT';
 
   const handleCheckMcq = async () => {
     if (selectedOption === null || saving) return;
     const passed = selectedOption === exercise.correctOptionIndex;
+    const priorTainted = hasRevealedExplanation || wrongChoiceCount > 0;
     setMcqFeedback({ checked: false, passed: false });
     setSaveError(false);
     setSaving(true);
@@ -83,13 +131,18 @@ export function ExerciseCard({
       stdout: exercise.optionsVi?.[selectedOption] ?? '',
       stderr: passed ? '' : 'Dự đoán chưa khớp với đáp án đúng.',
       maxHintLevelUsed: hasRevealedExplanation ? 6 : 0,
-      usedSolutionReveal: hasRevealedExplanation,
+      usedSolutionReveal: priorTainted,
       durationMs: 1,
       createdAt: new Date().toISOString(),
     };
 
     try {
-      await recordCodingAttemptToDb(attempt, lessonExerciseIds);
+      await recordCodingAttemptToDb(attempt, lessonExerciseIds, {
+        recordWrongChoice: !passed,
+      });
+      if (!passed) {
+        setWrongChoiceCount((c) => c + 1);
+      }
       setMcqFeedback({ checked: true, passed });
     } catch {
       setSaveError(true);
@@ -98,12 +151,27 @@ export function ExerciseCard({
     }
   };
 
+  const handleRevealMcqExplanation = () => {
+    setHasRevealedExplanation(true);
+    void recordExerciseHintReveal(exercise.id, exercise.lessonId, 6, true).catch(() => {});
+  };
+
   return (
     <article className="surface-card p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-base font-semibold m-0">
-          <MarkdownLesson inline content={exercise.titleVi} />
-        </h3>
+        <div className="space-y-1">
+          {exercise.variantOfExerciseId && (
+            <span
+              className="inline-block rounded px-2 py-0.5 text-[11px] font-semibold"
+              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+            >
+              Bài tập biến thể (Tự luyện thêm / Khôi phục tính tự lực cho Mastery)
+            </span>
+          )}
+          <h3 className="text-base font-semibold m-0">
+            <MarkdownLesson inline content={exercise.titleVi} />
+          </h3>
+        </div>
         <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
           {exercise.level} · {exercise.modality} · ~{exercise.estMinutes} phút
         </span>
@@ -174,7 +242,9 @@ export function ExerciseCard({
                   {mcqFeedback.passed
                     ? hasRevealedExplanation
                       ? 'Đúng rồi (đã mở giải thích trước khi chọn lại — không tính tự giải độc lập).'
-                      : 'Chính xác! Đã ghi nhận thực hành độc lập.'
+                      : wrongChoiceCount > 0
+                        ? 'Đúng rồi (đã chọn sai ở lần thử trước — hoàn thành câu hỏi nhưng cần tự giải bài biến thể nếu muốn khôi phục điểm tự lực cho MASTERED).'
+                        : 'Chính xác! Đã ghi nhận thực hành độc lập.'
                     : 'Chưa đúng — hãy trace lại từng dòng code trước khi thử lại hoặc mở giải thích.'}
                 </div>
                 {mcqFeedback.passed || hasRevealedExplanation ? (
@@ -186,7 +256,7 @@ export function ExerciseCard({
                     <button
                       type="button"
                       className="btn-secondary text-xs"
-                      onClick={() => setHasRevealedExplanation(true)}
+                      onClick={handleRevealMcqExplanation}
                     >
                       Xem giải thích &amp; đáp án (sẽ khóa điểm tự giải độc lập)
                     </button>
@@ -206,6 +276,7 @@ export function ExerciseCard({
           requiredPackages={exercise.requiredPackages}
           exercise={exercise}
           examMode={examMode}
+          independentMode={independentMode}
           onAttemptRecorded={(attempt) => recordCodingAttemptToDb(attempt, lessonExerciseIds)}
         />
       )}

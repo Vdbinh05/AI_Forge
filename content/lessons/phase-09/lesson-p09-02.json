@@ -4,12 +4,13 @@
   "moduleId": "mod-p09-attention-vit",
   "titleVi": "Self-Attention & Causal Masking từ đầu",
   "titleEn": "Self-Attention & Causal Masking from Scratch",
-  "estMinutes": 50,
+  "estMinutes": 55,
   "skillIds": [
     "skill-transformers-vlm"
   ],
   "prerequisites": [
-    "lesson-p09-01"
+    "lesson-p09-01",
+    "lesson-p08-01"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [
@@ -26,18 +27,18 @@
   "quickRecallVi": "Ở `lesson-p09-01`, $Q, K, V$ có thể đến từ hai nguồn khác nhau (Cross-Attention). Trong **Self-Attention**, cả $Q, K, V$ đều được chiếu tuyến tính từ **cùng một ma trận chuỗi đầu vào $X$**.",
   "everydayAnalogyVi": "Causal Mask giống như tờ giấy che phần đáp án phía dưới khi bạn làm bài thi điền từ: tại từ thứ $i$, mô hình chỉ được phép nhìn lại các từ từ $0$ đến $i$, tuyệt đối bị bịt mắt với mọi từ từ $i+1$ trở đi.",
   "technicalDefinitionVi": "**Masked Self-Attention**: Cho đầu vào $X \\in \\mathbb{R}^{T\\times d}$, tính $Q = X W_Q$, $K = X W_K$, $V = X W_V$. Với Causal Mask $M \\in \\{0, -\\infty\\}^{T\\times T}$ trong đó $M_{ij} = 0$ nếu $j \\le i$ và $M_{ij} = -\\infty$ nếu $j > i$:\n$$\\text{CausalAttn}(X) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}} + M\\right) V$$\nVì $e^{-\\infty} = 0$, mọi trọng số ở vùng $j > i$ bằng đúng $0$ và mỗi hàng vẫn có tổng đúng bằng $1$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Vì sao phải cộng `-inf` TRƯỚC `softmax`?\n\n- **Cách đúng**: `logits = logits.masked_fill(mask == 0, float('-inf'))` **rồi mới** gọi `softmax(logits)`. Khi đó $e^{-\\infty} = 0$ và mẫu số của `softmax` chỉ cộng các vị trí hợp lệ $j \\le i$, đảm bảo $\\sum_{j=0}^i w_{ij} = 1$.\n- **Cách sai kinh điển**: Tính `w = softmax(logits)` trước rồi làm `w = w * lower_tri_mask` -> hàng thứ $i$ không còn tổng bằng 1 mà nhỏ hơn 1 rất nhiều!\n\n### 2. Nút cổ chai $O(T^2)$ của Self-Attention\n\nMa trận tương đồng $QK^T$ có kích thước $T \\times T$: nếu tăng độ dài chuỗi (hoặc số patch ảnh) gấp 4 lần, bộ nhớ giữ ma trận attention tăng **$16\\times$**! Đây là lý do RTX 4060 8GB dễ bị OOM nếu đặt `max_seq_len` quá lớn mà không có FlashAttention/gradient checkpointing.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bidirectional Encoder vs Causal Decoder Self-Attention\n\n- **Bidirectional Self-Attention (Encoder — BERT, ViT, CLIP Image Encoder)**: Toàn bộ chuỗi đầu vào đã biết trước cùng lúc. Mọi vị trí $i$ được phép nhìn thấy cả quá khứ lẫn tương lai ($j \\in \\{0, \\dots, T-1\\}$) để xây dựng biểu diễn ngữ cảnh hai chiều giàu thông tin nhất.\n- **Causal Masked Self-Attention (Decoder — GPT, Llama, nhánh ngôn ngữ của LLaVA)**: Mô hình học phân phối tự hồi quy $P(x_t \\mid x_0, \\dots, x_{t-1})$ song song trên cả câu trong 1 lượt forward. Để token ở bước $i$ không nhìn trộm đáp án ở bước $j > i$, ta bắt buộc che toàn bộ **tam giác trên nghiêm ngặt** (`k=1`) của ma trận điểm chú ý trước khi gọi `softmax`.\n\n### 2. Padding Mask `(B, 1, 1, T_k)` kết hợp Causal Mask `(1, 1, T_q, T_k)`\n\nKhi gom nhiều câu khác độ dài vào một batch, các câu ngắn được đệm thêm token `[PAD]` (`attention_mask[b, j] == 0`). Nếu không che cột $j$, các token thật sẽ phân bổ xác suất chú ý sang cả vùng đệm vô nghĩa!\n- **Padding Mask**: mở rộng `pad_keep = attention_mask[:, None, None, :]` sang shape `(B, 1, 1, T_k)` để khóa cột $j$ là `[PAD]` trên mọi head và mọi truy vấn $i$.\n- **Causal Mask**: tạo `causal_keep = tril(ones(T_q, T_k))` shape `(1, 1, T_q, T_k)` cho phép $j \\le i$.\n- **Hợp nhất**: `valid_mask = pad_keep & causal_keep`; gán âm vô cùng vào các ô `~valid_mask` **trước** `softmax` để $e^{-\\infty} = 0$ và tổng các vị trí hợp lệ trên mỗi hàng vẫn bằng đúng `1.0`.\n\n### 3. Cảnh báo tràn số `-1e9` dưới `float16` (AMP trên RTX 4060) & Bẫy `NaN`\n\n- **Bẫy tràn Half Precision (`FP16`)**: Kiểu IEEE-754 `float16` chỉ biểu diễn được phạm vi `[-65504, +65504]`. Nếu bạn viết `logits.masked_fill(~valid, -1e9)` khi đang bật `torch.amp.autocast('cuda', dtype=torch.float16)` trên RTX 4060, PyTorch sẽ crash ngay lập tức với `RuntimeError: value cannot be converted to type at::Half without overflow`! Hãy luôn dùng `float('-inf')` hoặc `torch.finfo(logits.dtype).min`.\n- **Bẫy hàng bị che 100% (`all-masked row`)**: Nếu một hàng có toàn bộ phần tử bằng `-inf` (ví dụ truy vấn tại vị trí `[PAD]` đứng trước mọi token hợp lệ), phép trừ cực đại `(-inf) - (-inf)` sinh ra `NaN`! Trong NumPy/PyTorch thủ công, cần bảo vệ `row_max = np.where(np.isinf(row_max), 0.0, row_max)`. Trên thực tế với chuỗi dài, hãy ưu tiên `F.scaled_dot_product_attention(..., is_causal=True)` (FlashAttention) để không phải lưu ma trận bậc hai $O(T^2)$ ra 8GB VRAM.",
   "workedExampleMarkdownVi": "Cho $T = 3$ token, ma trận `logits = Q @ K.T / sqrt(d_k)` là `[[1.0, 2.0, 3.0], [1.0, 2.0, 3.0], [1.0, 2.0, 3.0]]`:\n\n- Hàng `i=0`: chỉ giữ `j=0` (`[1.0, -inf, -inf]`) -> `softmax` = `[1.0, 0.0, 0.0]`.\n- Hàng `i=1`: giữ `j=0, 1` (`[1.0, 2.0, -inf]`) -> `softmax` = `[0.2689, 0.7311, 0.0]`.\n- Hàng `i=2`: giữ cả 3 (`[1.0, 2.0, 3.0]`) -> `softmax` = `[0.0900, 0.2447, 0.6652]`.",
   "runnableCodeExample": {
-    "titleVi": "Self-Attention & Causal Masking từ đầu kiểm chứng chống nhìn trộm tương lai (NumPy)",
+    "titleVi": "Cài đặt Causal + Padding Mask an toàn số học & Kiểm thử chống rò rỉ tương lai (NumPy)",
     "language": "python",
-    "code": "import numpy as np\n\ndef causal_self_attention(X: np.ndarray, W_q: np.ndarray, W_k: np.ndarray, W_v: np.ndarray) -> tuple[np.ndarray, np.ndarray]:\n    T, _ = X.shape\n    Q, K, V = X @ W_q, X @ W_k, X @ W_v\n    d_k = Q.shape[-1]\n    logits = (Q @ K.T) / np.sqrt(d_k)\n    future_mask = np.triu(np.ones((T, T), dtype=bool), k=1)\n    logits = np.where(future_mask, -1e9, logits)\n    shifted = logits - np.max(logits, axis=-1, keepdims=True)\n    exps = np.exp(shifted)\n    weights = exps / np.sum(exps, axis=-1, keepdims=True)\n    return weights @ V, weights\n\nrng = np.random.default_rng(42)\nX = rng.normal(size=(3, 4))\nW_q = rng.normal(size=(4, 4))\nW_k = rng.normal(size=(4, 4))\nW_v = rng.normal(size=(4, 4))\nout, w = causal_self_attention(X, W_q, W_k, W_v)\nprint('Upper triangle max weight:', round(float(np.max(np.triu(w, k=1))), 8))\nprint('Row sums:', [round(float(s), 6) for s in w.sum(axis=-1)])",
+    "code": "import numpy as np\n\ndef masked_self_attention(\n    X: np.ndarray,\n    W_q: np.ndarray,\n    W_k: np.ndarray,\n    W_v: np.ndarray,\n    valid_tokens: np.ndarray | None = None,\n) -> tuple[np.ndarray, np.ndarray]:\n    T, _ = X.shape\n    Q, K, V = X @ W_q, X @ W_k, X @ W_v\n    logits = (Q @ np.swapaxes(K, -2, -1)) / np.sqrt(Q.shape[-1])\n    causal_keep = np.tril(np.ones((T, T), dtype=bool), k=0)\n    if valid_tokens is not None:\n        pad_keep = valid_tokens[None, :].astype(bool)\n        keep_mask = causal_keep & pad_keep\n    else:\n        keep_mask = causal_keep\n    masked = np.where(keep_mask, logits, -np.inf)\n    row_max = np.max(masked, axis=-1, keepdims=True)\n    row_max = np.where(np.isinf(row_max), 0.0, row_max)\n    exps = np.where(keep_mask, np.exp(masked - row_max), 0.0)\n    denom = np.maximum(np.sum(exps, axis=-1, keepdims=True), 1e-12)\n    weights = exps / denom\n    return weights @ V, weights\n\nrng = np.random.default_rng(42)\nX1 = rng.normal(size=(4, 6))\nWq, Wk, Wv = rng.normal(size=(6, 6)), rng.normal(size=(6, 6)), rng.normal(size=(6, 6))\nout1, w1 = masked_self_attention(X1, Wq, Wk, Wv, valid_tokens=np.array([1, 1, 1, 0]))\nX2 = X1.copy()\nX2[2] += 500.0  # Thay doi manh token tuong lai t=2\nout2, _ = masked_self_attention(X2, Wq, Wk, Wv, valid_tokens=np.array([1, 1, 1, 0]))\nprint('Upper triangle max weight:', round(float(np.max(np.triu(w1, k=1))), 8))\nprint('PAD column weight sum:', round(float(w1[:, 3].sum()), 8))\nprint('Prefix t=0..1 invariant to t=2 perturbation:', bool(np.allclose(out1[:2], out2[:2], atol=1e-6)))",
     "lineExplanationsVi": [
-      "Dòng 5: Chiếu cùng đầu vào `X` qua 3 ma trận trọng số $W_Q, W_K, W_V$.",
-      "Dòng 8–9: Tạo mặt nạ tam giác trên nghiêm ngặt `k=1` (chỉ vị trí $j > i$) và gán `-1e9` **trước** `softmax`.",
-      "Dòng 21–22: Xác nhận toàn bộ trọng số tam giác trên bằng `0.0` và tổng mỗi hàng vẫn bằng `1.0`."
+      "Dòng 13–18: Kết hợp mặt nạ nhân quả `j <= i` (`np.tril`) với mặt nạ che cột đệm `[PAD]` (`valid_tokens[None, :]`).",
+      "Dòng 19–24: Dùng `-np.inf` (không tràn ở `float16` như `-1e9`) kèm bảo vệ `row_max` chống `(-inf) - (-inf) = NaN` khi cả hàng bị che.",
+      "Dòng 30–35: Kiểm chứng tính nhân quả: cộng nhiễu `+500.0` vào bước `t=2` hoàn toàn không làm đổi đầu ra tại `t=0, 1`."
     ],
-    "expectedOutput": "Upper triangle max weight: 0.0\nRow sums: [1.0, 1.0, 1.0]"
+    "expectedOutput": "Upper triangle max weight: 0.0\nPAD column weight sum: 0.0\nPrefix t=0..1 invariant to t=2 perturbation: True"
   },
   "commonMisconceptionsVi": [
     "Nhân trọng số sau `softmax` với ma trận tam giác dưới thay vì che logit trước `softmax`.",
@@ -76,5 +77,6 @@
     "src-tfm-attention-paper",
     "src-tfm-illustrated-transformer"
   ],
-  "recommendedReviewActivityVi": "Tự viết bằng tay test bất biến nhân quả `X[-1] += 999` để nhớ mãi nguyên lý che trước softmax."
+  "recommendedReviewActivityVi": "Tự viết bằng tay test bất biến nhân quả `X[-1] += 999` để nhớ mãi nguyên lý che trước softmax.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart TD\n    S[\"Raw Scores QK^T / sqrt(d_k) : (B, H, T_q, T_k)\"] --> M[\"Ket hop valid = causal_keep(j<=i) & pad_keep(col j != PAD)\"]\n    M --> F[\"Gan float('-inf') hoac finfo(dtype).min vao ~valid TRUOC Softmax\"]\n    F --> SM[\"Softmax(dim=-1): o bi che -> exp(-inf) = 0, tong hang = 1.0\"]\n    SM --> O[\"Nhan V -> Output khong ro ri tuong lai & khong nhiem [PAD]\"]\n```"
 }

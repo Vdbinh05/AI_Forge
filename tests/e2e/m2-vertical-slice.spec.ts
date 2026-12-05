@@ -194,7 +194,7 @@ test.describe('Milestone 2 Browser Verification (14 Routes, Lazy Loading, Securi
     await expect(debugPanel.getByText('3/3 test case đạt')).toBeVisible();
 
     // Also solve L5 Cold Start (`ex-p01-01-clone-and-tag`) independently & verify L6 dialog guard cancels cleanly
-    const coldPanel = page.locator('section[aria-label*="Tự viết hàm kiểm tra trạng thái"]');
+    const coldPanel = page.locator('section[aria-label*="Tự viết hàm nhân bản danh sách"]');
     for (const lvl of [1, 2, 3, 4, 5]) {
       await coldPanel.getByRole('button', { name: new RegExp(`Mở gợi ý cấp L${lvl}`) }).click();
     }
@@ -205,7 +205,7 @@ test.describe('Milestone 2 Browser Verification (14 Routes, Lazy Loading, Securi
     await coldPanel
       .locator('#code-editor-ex-p01-01-clone-and-tag')
       .fill(
-        'def compare_refs(a, b) -> str:\n    if a is b:\n        return "SAME_OBJECT"\n    if a == b:\n        return "EQUAL_COPY"\n    return "DIFFERENT"\n',
+        'def clone_and_audit(items, extra_item):\n    cloned = items.copy()\n    equal_before = cloned == items\n    same_obj = cloned is items\n    cloned.append(extra_item)\n    return [cloned, equal_before, same_obj]\n',
       );
     await coldPanel.getByRole('button', { name: /Chạy code/i }).click();
     await expect(coldPanel.getByText('3/3 test case đạt')).toBeVisible();
@@ -240,9 +240,9 @@ test.describe('Milestone 2 Browser Verification (14 Routes, Lazy Loading, Securi
 
     // Step 11 & 12: Dashboard reflects mastery + F5 reload persistence
     await page.goto('/dashboard', { waitUntil: 'networkidle' });
-    await expect(page.getByText(/1 đạt Mastered/i)).toBeVisible();
+    await expect(page.getByText(/16 đạt Mastered/i)).toBeVisible();
     await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.getByText(/1 đạt Mastered/i)).toBeVisible();
+    await expect(page.getByText(/16 đạt Mastered/i)).toBeVisible();
 
     await page.goto('/notes', { waitUntil: 'networkidle' });
     await expect(page.getByText(/Hàng đợi Spaced Repetition \(1 mục\)/i)).toBeVisible();
@@ -286,7 +286,7 @@ test.describe('Milestone 2 Browser Verification (14 Routes, Lazy Loading, Securi
     await expect(page.getByRole('status')).toContainText(/Đã khôi phục toàn bộ tiến độ/i);
     await page.goto('/dashboard', { waitUntil: 'networkidle' });
     await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.getByText(/1 đạt Mastered/i)).toBeVisible();
+    await expect(page.getByText(/16 đạt Mastered/i)).toBeVisible();
 
     // Step 15+: Stdin input() + Infinite-loop Stop & clean Worker respawn on /playground
     await page.goto('/playground', { waitUntil: 'networkidle' });

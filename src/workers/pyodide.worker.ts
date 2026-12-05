@@ -180,7 +180,7 @@ self.addEventListener('message', async (event: MessageEvent<WorkerIncoming>) => 
       const rawStderr = [parsed.stderr, parsed.runtimeError].filter(Boolean).join('\n');
       const cappedStderr = capOutputText(rawStderr);
       const firstFailedTestError = parsed.testResults.find((t) => !t.passed)?.error ?? '';
-      const errorHint = translatePythonErrorToVi(rawStderr || firstFailedTestError);
+      const errorHint = translatePythonErrorToVi(rawStderr || firstFailedTestError, msg.code);
 
       self.postMessage({
         id: msg.id,

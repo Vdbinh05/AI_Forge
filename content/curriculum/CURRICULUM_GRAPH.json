@@ -643,7 +643,7 @@
       "titleEn": "Lists, Aliasing & Copying",
       "estMinutes": 45,
       "prerequisites": [
-        "lesson-p01-04"
+        "lesson-p01-05"
       ],
       "skillIds": [
         "skill-py-structures"
@@ -679,7 +679,7 @@
       "titleEn": "Dictionaries & Sets",
       "estMinutes": 45,
       "prerequisites": [
-        "lesson-p01-06"
+        "lesson-p01-07"
       ],
       "skillIds": [
         "skill-py-structures"
@@ -767,7 +767,7 @@
       "title": "Module, Package & Thư viện chuẩn Python",
       "titleVi": "Module, Package & Thư viện chuẩn Python",
       "titleEn": "Modules, Imports & Standard Library",
-      "estMinutes": 30,
+      "estMinutes": 35,
       "prerequisites": [
         "lesson-p01-11"
       ],
@@ -970,7 +970,8 @@
       "titleEn": "Data Cleaning & Scaling Mechanics (Anti-Leakage Boundary)",
       "estMinutes": 40,
       "prerequisites": [
-        "lesson-p02-06"
+        "lesson-p02-06",
+        "lesson-p02-07"
       ],
       "skillIds": [
         "skill-data-numpy-pandas"
@@ -1188,7 +1189,8 @@
       "estMinutes": 45,
       "prerequisites": [
         "lesson-p03-08",
-        "lesson-p03-09"
+        "lesson-p03-09",
+        "lesson-p03-04"
       ],
       "skillIds": [
         "skill-math-calculus-opt"
@@ -1279,7 +1281,9 @@
       "titleEn": "Unsupervised Learning: K-Means & PCA",
       "estMinutes": 40,
       "prerequisites": [
-        "lesson-p04-01"
+        "lesson-p04-01",
+        "lesson-p03-04",
+        "lesson-p03-06"
       ],
       "skillIds": [
         "skill-ml-classical"
@@ -1371,7 +1375,8 @@
       "estMinutes": 35,
       "prerequisites": [
         "lesson-p04-07",
-        "lesson-p04-09"
+        "lesson-p04-09",
+        "lesson-p04-05"
       ],
       "skillIds": [
         "skill-ml-eval-leakage"
@@ -1499,7 +1504,8 @@
       "estMinutes": 45,
       "prerequisites": [
         "lesson-p05-05",
-        "lesson-p05-06"
+        "lesson-p05-06",
+        "lesson-p05-09"
       ],
       "skillIds": [
         "skill-dl-pytorch"
@@ -1535,7 +1541,8 @@
       "titleEn": "Initialization, Normalization & Dropout",
       "estMinutes": 40,
       "prerequisites": [
-        "lesson-p05-07"
+        "lesson-p05-03",
+        "lesson-p05-05"
       ],
       "skillIds": [
         "skill-dl-pytorch"
@@ -1608,7 +1615,8 @@
       "titleEn": "2D Convolution, Padding & Stride from Scratch",
       "estMinutes": 45,
       "prerequisites": [
-        "lesson-p06-01"
+        "lesson-p06-01",
+        "lesson-p03-02"
       ],
       "skillIds": [
         "skill-cv-cnn-transfer"
@@ -1644,7 +1652,9 @@
       "titleEn": "Building & Shape-Testing a Small CNN from Scratch",
       "estMinutes": 45,
       "prerequisites": [
-        "lesson-p06-04"
+        "lesson-p06-04",
+        "lesson-p05-03",
+        "lesson-p05-09"
       ],
       "skillIds": [
         "skill-cv-cnn-transfer"
@@ -1681,7 +1691,8 @@
       "estMinutes": 45,
       "prerequisites": [
         "lesson-p06-02",
-        "lesson-p06-06"
+        "lesson-p06-06",
+        "lesson-p05-07"
       ],
       "skillIds": [
         "skill-cv-cnn-transfer"
@@ -1699,7 +1710,9 @@
       "titleEn": "Image Classification Evaluation & Metrics",
       "estMinutes": 40,
       "prerequisites": [
-        "lesson-p06-07"
+        "lesson-p06-07",
+        "lesson-p03-10",
+        "lesson-p04-08"
       ],
       "skillIds": [
         "skill-cv-cnn-transfer"
@@ -1717,7 +1730,8 @@
       "titleEn": "Computer Vision Error Analysis",
       "estMinutes": 40,
       "prerequisites": [
-        "lesson-p06-08"
+        "lesson-p06-08",
+        "lesson-p04-10"
       ],
       "skillIds": [
         "skill-cv-cnn-transfer"
@@ -1735,7 +1749,8 @@
       "titleEn": "Packaging Image Classifier Pipeline",
       "estMinutes": 40,
       "prerequisites": [
-        "lesson-p06-09"
+        "lesson-p06-09",
+        "lesson-p05-08"
       ],
       "skillIds": [
         "skill-cv-cnn-transfer"
@@ -1753,6 +1768,7 @@
       "titleEn": "Vector Representations, Cosine & Euclidean Distances",
       "estMinutes": 45,
       "prerequisites": [
+        "lesson-p03-03",
         "assess-p06-mastery"
       ],
       "skillIds": [
@@ -1769,8 +1785,10 @@
       "title": "Trích xuất đặc trưng (Feature Extraction) & Normalization",
       "titleVi": "Trích xuất đặc trưng (Feature Extraction) & Normalization",
       "titleEn": "Feature Extraction & L2 Normalization",
-      "estMinutes": 45,
+      "estMinutes": 55,
       "prerequisites": [
+        "lesson-p05-07",
+        "lesson-p06-06",
         "lesson-p07-01"
       ],
       "skillIds": [
@@ -1789,6 +1807,8 @@
       "titleEn": "Exact Nearest Neighbors Baseline",
       "estMinutes": 45,
       "prerequisites": [
+        "lesson-p02-05",
+        "lesson-p03-02",
         "lesson-p07-02"
       ],
       "skillIds": [
@@ -1805,14 +1825,15 @@
       "title": "Tìm kiếm gần đúng (ANN): IVF, PQ & HNSW",
       "titleVi": "Tìm kiếm gần đúng (ANN): IVF, PQ & HNSW",
       "titleEn": "Approximate Nearest Neighbor Search (IVF/HNSW)",
-      "estMinutes": 45,
+      "estMinutes": 50,
       "prerequisites": [
+        "lesson-p04-06",
         "lesson-p07-03"
       ],
       "skillIds": [
         "skill-cv-retrieval-faiss"
       ],
-      "executionRuntime": "LOCAL_PYTHON_CPU"
+      "executionRuntime": "PYODIDE_BROWSER"
     },
     {
       "id": "lesson-p07-05",
@@ -1823,8 +1844,9 @@
       "title": "FAISS Indexing (faiss-cpu trên Windows 11)",
       "titleVi": "FAISS Indexing (faiss-cpu trên Windows 11)",
       "titleEn": "Vector Indexing with FAISS",
-      "estMinutes": 50,
+      "estMinutes": 60,
       "prerequisites": [
+        "lesson-p07-01",
         "lesson-p07-04"
       ],
       "skillIds": [
@@ -1841,7 +1863,7 @@
       "title": "Cơ sở dữ liệu vector Milvus (Milvus Lite CPU vs Docker/WSL2)",
       "titleVi": "Cơ sở dữ liệu vector Milvus (Milvus Lite CPU vs Docker/WSL2)",
       "titleEn": "Milvus Vector Database Architecture",
-      "estMinutes": 45,
+      "estMinutes": 65,
       "prerequisites": [
         "lesson-p07-05"
       ],
@@ -1859,9 +1881,10 @@
       "title": "CLIP & OpenCLIP cho Tìm kiếm ảnh bằng văn bản",
       "titleVi": "CLIP & OpenCLIP cho Tìm kiếm ảnh bằng văn bản",
       "titleEn": "CLIP & OpenCLIP Cross-Modal Search",
-      "estMinutes": 50,
+      "estMinutes": 60,
       "prerequisites": [
-        "lesson-p07-02"
+        "lesson-p07-02",
+        "lesson-p07-05"
       ],
       "skillIds": [
         "skill-cv-clip-milvus"
@@ -1877,9 +1900,11 @@
       "title": "Đánh giá truy xuất: Recall@K, mAP, Latency & RAM",
       "titleVi": "Đánh giá truy xuất: Recall@K, mAP, Latency & RAM",
       "titleEn": "Retrieval Evaluation: Recall@K, mAP & Latency",
-      "estMinutes": 50,
+      "estMinutes": 55,
       "prerequisites": [
+        "lesson-p04-08",
         "lesson-p07-05",
+        "lesson-p07-06",
         "lesson-p07-07"
       ],
       "skillIds": [
@@ -1896,8 +1921,10 @@
       "title": "Text Embeddings, Tokenization & SBERT",
       "titleVi": "Text Embeddings, Tokenization & SBERT",
       "titleEn": "Text Embeddings & Tokenization",
-      "estMinutes": 45,
+      "estMinutes": 50,
       "prerequisites": [
+        "lesson-p07-01",
+        "lesson-p07-07",
         "assess-p07-mastery"
       ],
       "skillIds": [
@@ -1914,14 +1941,14 @@
       "title": "Chiến lược Chunking & Nạp tài liệu (Document Ingestion)",
       "titleVi": "Chiến lược Chunking & Nạp tài liệu (Document Ingestion)",
       "titleEn": "Chunking & Document Ingestion",
-      "estMinutes": 45,
+      "estMinutes": 50,
       "prerequisites": [
         "lesson-p08-01"
       ],
       "skillIds": [
         "skill-rag-engineering"
       ],
-      "executionRuntime": "LOCAL_PYTHON_CPU"
+      "executionRuntime": "PYODIDE_BROWSER"
     },
     {
       "id": "lesson-p08-03",
@@ -1932,8 +1959,10 @@
       "title": "Hybrid Retrieval (BM25 + Dense) & Cross-Encoder Reranking",
       "titleVi": "Hybrid Retrieval (BM25 + Dense) & Cross-Encoder Reranking",
       "titleEn": "Hybrid Retrieval & Reranking",
-      "estMinutes": 50,
+      "estMinutes": 55,
       "prerequisites": [
+        "lesson-p07-05",
+        "lesson-p08-01",
         "lesson-p08-02"
       ],
       "skillIds": [
@@ -1970,6 +1999,7 @@
       "titleEn": "RAG Evaluation: Retrieval vs Faithfulness",
       "estMinutes": 50,
       "prerequisites": [
+        "lesson-p07-08",
         "lesson-p08-04"
       ],
       "skillIds": [
@@ -1986,9 +2016,10 @@
       "title": "Xây dựng API AI với FastAPI, Pydantic & Pytest",
       "titleVi": "Xây dựng API AI với FastAPI, Pydantic & Pytest",
       "titleEn": "FastAPI Engineering & API Testing",
-      "estMinutes": 50,
+      "estMinutes": 65,
       "prerequisites": [
-        "lesson-p08-04"
+        "lesson-p02-10",
+        "lesson-p08-05"
       ],
       "skillIds": [
         "skill-fastapi-docker"
@@ -2004,7 +2035,7 @@
       "title": "Docker, Structured Logging & Triển khai dịch vụ",
       "titleVi": "Docker, Structured Logging & Triển khai dịch vụ",
       "titleEn": "Docker, Logging & Deployment Fundamentals",
-      "estMinutes": 50,
+      "estMinutes": 65,
       "prerequisites": [
         "lesson-p08-06"
       ],
@@ -2022,8 +2053,9 @@
       "title": "Bảo mật RAG & AI Systems (Prompt Injection, PII, Rate Limit)",
       "titleVi": "Bảo mật RAG & AI Systems (Prompt Injection, PII, Rate Limit)",
       "titleEn": "AI Security: Prompt Injection & Input Guards",
-      "estMinutes": 45,
+      "estMinutes": 50,
       "prerequisites": [
+        "lesson-p08-04",
         "lesson-p08-07"
       ],
       "skillIds": [
@@ -2042,7 +2074,9 @@
       "titleEn": "Attention Mechanism & Scaled Dot-Product",
       "estMinutes": 50,
       "prerequisites": [
-        "assess-p08-mastery"
+        "assess-p08-mastery",
+        "lesson-p03-03",
+        "lesson-p03-06"
       ],
       "skillIds": [
         "skill-transformers-vlm"
@@ -2058,9 +2092,10 @@
       "title": "Self-Attention & Causal Masking từ đầu",
       "titleVi": "Self-Attention & Causal Masking từ đầu",
       "titleEn": "Self-Attention & Causal Masking from Scratch",
-      "estMinutes": 50,
+      "estMinutes": 55,
       "prerequisites": [
-        "lesson-p09-01"
+        "lesson-p09-01",
+        "lesson-p08-01"
       ],
       "skillIds": [
         "skill-transformers-vlm"
@@ -2076,9 +2111,10 @@
       "title": "Multi-Head Attention & Positional Encoding",
       "titleVi": "Multi-Head Attention & Positional Encoding",
       "titleEn": "Multi-Head Attention & Positional Encoding",
-      "estMinutes": 55,
+      "estMinutes": 60,
       "prerequisites": [
-        "lesson-p09-02"
+        "lesson-p09-02",
+        "lesson-p05-03"
       ],
       "skillIds": [
         "skill-transformers-vlm"
@@ -2094,9 +2130,11 @@
       "title": "Kiến trúc Transformer & Vision Transformers (ViT)",
       "titleVi": "Kiến trúc Transformer & Vision Transformers (ViT)",
       "titleEn": "Transformer Blocks & Vision Transformers (ViT)",
-      "estMinutes": 50,
+      "estMinutes": 55,
       "prerequisites": [
-        "lesson-p09-03"
+        "lesson-p09-03",
+        "lesson-p06-03",
+        "lesson-p05-09"
       ],
       "skillIds": [
         "skill-transformers-vlm"
@@ -2114,7 +2152,9 @@
       "titleEn": "Contrastive Learning & CLIP Internals",
       "estMinutes": 50,
       "prerequisites": [
-        "lesson-p09-04"
+        "lesson-p09-04",
+        "lesson-p07-07",
+        "lesson-p03-09"
       ],
       "skillIds": [
         "skill-transformers-vlm"
@@ -2148,9 +2188,11 @@
       "title": "Fine-Tuning hiệu quả tham số: LoRA & PEFT trên 8GB VRAM",
       "titleVi": "Fine-Tuning hiệu quả tham số: LoRA & PEFT trên 8GB VRAM",
       "titleEn": "Parameter-Efficient Fine-Tuning & LoRA",
-      "estMinutes": 55,
+      "estMinutes": 60,
       "prerequisites": [
-        "lesson-p09-06"
+        "lesson-p09-06",
+        "lesson-p05-05",
+        "lesson-p05-08"
       ],
       "skillIds": [
         "skill-transformers-vlm"
@@ -2168,7 +2210,8 @@
       "titleEn": "Model Efficiency & Inference Optimization",
       "estMinutes": 50,
       "prerequisites": [
-        "lesson-p09-07"
+        "lesson-p09-07",
+        "lesson-p03-09"
       ],
       "skillIds": [
         "skill-transformers-vlm"
@@ -2186,7 +2229,9 @@
       "titleEn": "Object Detection, Bounding Boxes, Box IoU & NMS",
       "estMinutes": 50,
       "prerequisites": [
-        "assess-p09-mastery"
+        "assess-p09-mastery",
+        "lesson-p06-08",
+        "lesson-p07-08"
       ],
       "skillIds": [
         "skill-cv-seg-tao"
@@ -2222,7 +2267,8 @@
       "titleEn": "Segmentation Overlap Metrics: Mask IoU, Dice & mAP",
       "estMinutes": 45,
       "prerequisites": [
-        "lesson-p10-02"
+        "lesson-p10-02",
+        "lesson-p02-05"
       ],
       "skillIds": [
         "skill-cv-seg-tao"
@@ -2238,9 +2284,11 @@
       "title": "Kiến trúc Segmentation: U-Net, Mask Decoder & Transformer Seg",
       "titleVi": "Kiến trúc Segmentation: U-Net, Mask Decoder & Transformer Seg",
       "titleEn": "Segmentation Models & Mask Decoders",
-      "estMinutes": 55,
+      "estMinutes": 60,
       "prerequisites": [
-        "lesson-p10-03"
+        "lesson-p10-03",
+        "lesson-p06-05",
+        "lesson-p09-03"
       ],
       "skillIds": [
         "skill-cv-seg-tao"
@@ -2258,7 +2306,8 @@
       "titleEn": "Segment Anything (SAM) Architecture",
       "estMinutes": 55,
       "prerequisites": [
-        "lesson-p10-04"
+        "lesson-p10-04",
+        "lesson-p09-04"
       ],
       "skillIds": [
         "skill-cv-seg-tao"
@@ -2276,7 +2325,9 @@
       "titleEn": "NVIDIA TAO Toolkit & Efficient Inference (WSL2/Docker)",
       "estMinutes": 55,
       "prerequisites": [
-        "lesson-p10-05"
+        "lesson-p10-05",
+        "lesson-p08-07",
+        "lesson-p09-08"
       ],
       "skillIds": [
         "skill-cv-seg-tao"
@@ -2292,7 +2343,7 @@
       "title": "Phương pháp đọc bài báo khoa học AI (3-Pass Method)",
       "titleVi": "Phương pháp đọc bài báo khoa học AI (3-Pass Method)",
       "titleEn": "Reading Scientific AI Papers",
-      "estMinutes": 50,
+      "estMinutes": 65,
       "prerequisites": [
         "assess-p10-mastery",
         "assess-eng-mastery"
@@ -2331,12 +2382,14 @@
       "titleEn": "Baselines & Controlled Experimental Design",
       "estMinutes": 50,
       "prerequisites": [
-        "lesson-p11-02"
+        "lesson-p11-02",
+        "lesson-p04-01",
+        "lesson-p04-10"
       ],
       "skillIds": [
         "skill-research-methods"
       ],
-      "executionRuntime": "LOCAL_RTX4060_GPU"
+      "executionRuntime": "LOCAL_PYTHON_CPU"
     },
     {
       "id": "lesson-p11-04",
@@ -2349,7 +2402,8 @@
       "titleEn": "Reproducibility & Ablation Studies",
       "estMinutes": 55,
       "prerequisites": [
-        "lesson-p11-03"
+        "lesson-p11-03",
+        "lesson-p05-10"
       ],
       "skillIds": [
         "skill-research-methods"
@@ -2367,7 +2421,9 @@
       "titleEn": "Statistical Uncertainty & Deep Error Analysis",
       "estMinutes": 55,
       "prerequisites": [
-        "lesson-p11-04"
+        "lesson-p11-04",
+        "lesson-p03-06",
+        "lesson-p06-09"
       ],
       "skillIds": [
         "skill-research-methods"
@@ -2385,7 +2441,8 @@
       "titleEn": "Dataset Bias, Limitations, Ethics & Academic Writing",
       "estMinutes": 50,
       "prerequisites": [
-        "lesson-p11-05"
+        "lesson-p11-05",
+        "lesson-eng-08"
       ],
       "skillIds": [
         "skill-research-methods"
@@ -2549,6 +2606,7 @@
       "titleEn": "DSA 09: Topological Sort & Shortest Paths",
       "estMinutes": 45,
       "prerequisites": [
+        "lesson-dsa-06",
         "lesson-dsa-08"
       ],
       "skillIds": [
@@ -2567,7 +2625,8 @@
       "titleEn": "DSA 10: Basic Dynamic Programming",
       "estMinutes": 50,
       "prerequisites": [
-        "lesson-dsa-08"
+        "lesson-dsa-08",
+        "lesson-dsa-09"
       ],
       "skillIds": [
         "skill-dsa-trees-graphs-dp"
@@ -2585,7 +2644,8 @@
       "titleEn": "English 01: Reading Python Docs & Error Messages",
       "estMinutes": 25,
       "prerequisites": [
-        "assess-diag-00"
+        "assess-diag-00",
+        "lesson-p01-02"
       ],
       "skillIds": [
         "skill-eng-technical"
@@ -2603,7 +2663,8 @@
       "titleEn": "English 02: Tracebacks & Standard Library Docs",
       "estMinutes": 25,
       "prerequisites": [
-        "lesson-eng-01"
+        "lesson-eng-01",
+        "lesson-p01-08"
       ],
       "skillIds": [
         "skill-eng-technical"
@@ -2621,7 +2682,8 @@
       "titleEn": "English 03: Reading GitHub READMEs & Issues",
       "estMinutes": 20,
       "prerequisites": [
-        "lesson-eng-02"
+        "lesson-eng-02",
+        "lesson-p01-13"
       ],
       "skillIds": [
         "skill-eng-technical"
@@ -2639,7 +2701,8 @@
       "titleEn": "English 04: NumPy & Pandas Documentation",
       "estMinutes": 25,
       "prerequisites": [
-        "lesson-eng-03"
+        "lesson-eng-03",
+        "lesson-p02-06"
       ],
       "skillIds": [
         "skill-eng-technical"
@@ -2657,7 +2720,8 @@
       "titleEn": "English 05: Math Terminology in English",
       "estMinutes": 25,
       "prerequisites": [
-        "lesson-eng-04"
+        "lesson-eng-04",
+        "lesson-p03-02"
       ],
       "skillIds": [
         "skill-eng-technical"
@@ -2675,7 +2739,8 @@
       "titleEn": "English 06: Describing Gradients & Losses",
       "estMinutes": 25,
       "prerequisites": [
-        "lesson-eng-05"
+        "lesson-eng-05",
+        "lesson-p03-08"
       ],
       "skillIds": [
         "skill-eng-technical"
@@ -2693,7 +2758,8 @@
       "titleEn": "English 07: Scikit-learn User Guide Reading",
       "estMinutes": 25,
       "prerequisites": [
-        "lesson-eng-06"
+        "lesson-eng-06",
+        "lesson-p04-01"
       ],
       "skillIds": [
         "skill-eng-technical"
@@ -2711,7 +2777,8 @@
       "titleEn": "English 08: Metrics & Model Card Comprehension",
       "estMinutes": 20,
       "prerequisites": [
-        "lesson-eng-07"
+        "lesson-eng-07",
+        "lesson-p04-08"
       ],
       "skillIds": [
         "skill-eng-technical"
@@ -2729,7 +2796,8 @@
       "titleEn": "English 09: PyTorch Tutorials & CUDA Errors",
       "estMinutes": 25,
       "prerequisites": [
-        "lesson-eng-08"
+        "lesson-eng-08",
+        "lesson-p05-01"
       ],
       "skillIds": [
         "skill-eng-technical"
@@ -2747,7 +2815,8 @@
       "titleEn": "English 10: Checkpoints & AMP Documentation",
       "estMinutes": 25,
       "prerequisites": [
-        "lesson-eng-09"
+        "lesson-eng-09",
+        "lesson-p05-08"
       ],
       "skillIds": [
         "skill-eng-technical"
@@ -2765,7 +2834,8 @@
       "titleEn": "English 11: Reading CV Paper Abstracts & Methods",
       "estMinutes": 25,
       "prerequisites": [
-        "lesson-eng-10"
+        "lesson-eng-10",
+        "lesson-p06-07"
       ],
       "skillIds": [
         "skill-eng-technical"
@@ -2783,7 +2853,8 @@
       "titleEn": "English 12: Technical Interview & Project Summary",
       "estMinutes": 25,
       "prerequisites": [
-        "lesson-eng-11"
+        "lesson-eng-11",
+        "lesson-p06-10"
       ],
       "skillIds": [
         "skill-eng-technical"
@@ -2799,9 +2870,7 @@
       "titleVi": "Bài chẩn đoán đầu vào (Diagnostic)",
       "titleEn": "Initial Diagnostic Assessment",
       "estMinutes": 30,
-      "prerequisites": [
-        "lesson-p00-01"
-      ],
+      "prerequisites": [],
       "skillIds": [
         "skill-diagnostic-baseline"
       ],
@@ -2815,6 +2884,7 @@
       "titleEn": "Phase 1 Mastery Assessment",
       "estMinutes": 35,
       "prerequisites": [
+        "lesson-p00-01",
         "lesson-p01-16",
         "mini-p01-cli-tracker"
       ],
@@ -2853,7 +2923,8 @@
       "estMinutes": 35,
       "prerequisites": [
         "lesson-p03-10",
-        "mini-p03-linalg-numpy-engine"
+        "mini-p03-linalg-numpy-engine",
+        "lesson-p03-04"
       ],
       "skillIds": [
         "skill-math-linalg",
@@ -2871,7 +2942,8 @@
       "estMinutes": 35,
       "prerequisites": [
         "lesson-p04-10",
-        "mini-p04-sklearn-exp"
+        "mini-p04-sklearn-exp",
+        "lesson-p04-05"
       ],
       "skillIds": [
         "skill-ml-classical",
@@ -3050,6 +3122,7 @@
       "titleEn": "Reproducible Data Cleaning & SQL Pipeline",
       "estMinutes": 75,
       "prerequisites": [
+        "lesson-p02-08",
         "lesson-p02-09",
         "lesson-p02-10"
       ],
@@ -3068,6 +3141,7 @@
       "titleEn": "Pure NumPy Linear Algebra & GD Engine",
       "estMinutes": 75,
       "prerequisites": [
+        "lesson-p03-04",
         "lesson-p03-10"
       ],
       "skillIds": [
@@ -3085,6 +3159,7 @@
       "titleEn": "Leak-Free Scikit-learn Classification Experiment",
       "estMinutes": 75,
       "prerequisites": [
+        "lesson-p04-05",
         "lesson-p04-10"
       ],
       "skillIds": [
@@ -3153,6 +3228,7 @@
       "titleEn": "Portfolio Project 3: Grounded RAG System",
       "estMinutes": 300,
       "prerequisites": [
+        "lesson-p08-05",
         "lesson-p08-08"
       ],
       "skillIds": [

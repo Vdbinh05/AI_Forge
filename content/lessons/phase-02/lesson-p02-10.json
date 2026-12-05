@@ -5,8 +5,12 @@
   "titleVi": "HTTP, JSON Schema & REST API cơ bản",
   "titleEn": "HTTP & REST API Basics",
   "estMinutes": 35,
-  "skillIds": ["skill-sql-api"],
-  "prerequisites": ["lesson-p02-04"],
+  "skillIds": [
+    "skill-sql-api"
+  ],
+  "prerequisites": [
+    "lesson-p02-04"
+  ],
   "executionRuntime": "LOCAL_PYTHON_CPU",
   "requiredPackages": [],
   "translationStatus": "AI_TECHNICALLY_REVIEWED",
@@ -20,9 +24,9 @@
   "careerRelevanceVi": "Là cầu nối trực tiếp sang bài học FastAPI & Docker ở Phase 8 và yêu cầu dịch vụ suy luận thực tế.",
   "quickRecallVi": "API giống hàm gọi qua mạng: thay vì truyền tham số `int`/`struct` trong bộ nhớ cùng một chương trình C++, client gửi văn bản JSON qua HTTP và nhận về mã trạng thái + JSON phản hồi.",
   "everydayAnalogyVi": "HTTP `400 Bad Request` giống nhân viên lễ tân kiểm tra ngay ở quầy thấy bạn thiếu chữ ký nên trả hồ sơ hướng dẫn sửa tại chỗ; `500 Internal Error` là hồ sơ đã đi thẳng vào phòng kỹ thuật và làm sập máy in.",
-  "technicalDefinitionVi": "**HTTP Semantics & Boundary Validation**: Các mã phổ biến gồm `200 OK`, `400 Bad Request` (sai cú pháp), `404 Not Found`, `422 Unprocessable Entity` (đúng JSON nhưng sai ràng buộc dữ liệu), `500/503` (lỗi máy chủ). Mọi lời gọi HTTP client luôn phải đặt `timeout` (ví dụ `10s`).",
-  "stepByStepExplanationMarkdownVi": "### 1. Bộ mã trạng thái HTTP cốt lõi\n\n| Nhóm mã | Ý nghĩa | Hành động đúng của Client/API |\n|---|---|---|\n| `200 / 201` | Thành công / Đã tạo | Phân tích body JSON phản hồi |\n| `400 / 422` | Lỗi dữ liệu gửi lên | Không thử lại mù quáng; sửa payload theo thông báo lỗi |\n| `401 / 403` | Thiếu xác thực / Bị chặn quyền | Kiểm tra quyền/token hợp lệ |\n| `429 / 503` | Quá tải / Tạm gián đoạn | Chờ lùi theo cấp số nhân (exponential backoff) giới hạn lần thử |\n\n### 2. Kiểm tra ranh giới JSON trước khi suy luận\n\nTrước khi đưa ảnh/văn bản vào mô hình AI, kiểm tra khóa bắt buộc (`text`, `top_k`), kiểu dữ liệu (`isinstance(top_k, int)`), và chặn giá trị vô lý (`top_k <= 0` hoặc chuỗi quá dài).",
-  "workedExampleMarkdownVi": "Viết bộ kiểm tra payload `/predict` nhận chuỗi JSON: từ chối `400` nếu JSON hỏng, từ chối `422` nếu thiếu `query` hoặc `top_k` không nằm trong `1..20`, ngược lại trả `(200, validated_dict)`.",
+  "technicalDefinitionVi": "**HTTP Semantics, Boundary Schema Validation & Resilient Client Calls**:\n- **Phương thức HTTP**: `GET` (chỉ đọc, idempotent — gọi lặp không đổi trạng thái), `POST` (gửi payload kích hoạt xử lý/suy luận AI, không mặc định idempotent), `PUT` (ghi đè toàn phần tại tài nguyên xác định, idempotent), `DELETE` (xóa tài nguyên, idempotent).\n- **Nhóm mã trạng thái**: `2xx` thành công (`200 OK`), `4xx` lỗi phía gửi (`400` JSON vỡ cú pháp, `401/403` quyền truy cập, `404` sai đường dẫn, `422` đúng cú pháp JSON nhưng sai kiểu/miền giá trị, `429` vượt giới hạn tần suất), `5xx` lỗi nội bộ máy chủ (`500`, `502`, `503`, `504`).\n- **Gọi API an toàn**: luôn truyền `timeout` hữu hạn và chỉ retry kèm **Exponential Backoff** trên lỗi tạm thời (`429`, `502`, `503`, `504`).",
+  "stepByStepExplanationMarkdownVi": "### 1. Ngữ nghĩa 4 phương thức HTTP và tính lũy đẳng (Idempotency)\n\nKhi đóng gói mô hình AI thành dịch vụ web (như FastAPI ở Phase 8 và Portfolio Project 3), việc chọn đúng động từ HTTP thể hiện tư duy kỹ thuật chuyên nghiệp:\n- **`GET`**: Chỉ truy vấn thông tin (ví dụ `GET /health` kiểm tra trạng thái mô hình), không gửi thân dữ liệu lớn và có tính **idempotent** (gọi 1 lần hay 10 lần không làm đổi trạng thái hệ thống).\n- **`POST`**: Gửi gói dữ liệu JSON hoặc ảnh lên máy chủ để thực thi tác vụ (ví dụ `POST /predict` gửi câu hỏi hoặc ảnh cần phân loại). Vì payload đầu vào có thể lớn, chứa dữ liệu nhạy cảm không nên lộ trên thanh địa chỉ URL và mỗi lượt gọi có thể ghi log truy vết riêng, các endpoint suy luận AI luôn dùng `POST`.\n- **`PUT` & `DELETE`**: Cập nhật thay thế trọn vẹn cấu hình/tài nguyên tại một định danh xác định hoặc xóa tài nguyên (đều mang tính idempotent).\n\n### 2. Phân biệt chuẩn xác các mã lỗi `400`, `422`, `429` và `500/503`\n\nĐừng bao giờ để dữ liệu rác của người dùng đi sâu vào hàm `model(x)` làm nổ ngoại lệ `500 Internal Server Error`! Hệ thống xác thực ranh giới (Boundary Validation — bước đệm trực tiếp trước khi dùng thư viện **Pydantic** ở Phase 8) phải phân loại rõ:\n- **`400 Bad Request`**: Chuỗi gửi lên bị gãy cú pháp JSON (`json.JSONDecodeError`) hoặc không phải đối tượng JSON `dict`.\n- **`422 Unprocessable Entity`**: Cú pháp JSON hoàn toàn đúng (ví dụ `{\"query\": \"   \", \"top_k\": -5}` hoặc `{\"top_k\": true}`), nhưng vi phạm kiểu dữ liệu hoặc miền ràng buộc nghiệp vụ.\n- **`500` vs `503`**: `500` là lỗi bug chưa lường trước trong code máy chủ; `503 Service Unavailable` (cùng `429 Too Many Requests`) là trạng thái quá tải tạm thời.\n\n### 3. Kỷ luật gọi API bên ngoài: Bắt buộc `timeout` và Exponential Backoff có chọn lọc\n\nKhi dịch vụ Python của bạn gọi sang API nhúng văn bản hoặc Vector DB qua mạng:\n1. **Tuyệt đối không để `timeout=None`**: một kết nối mạng treo lửng sẽ khóa cứng worker vô thời hạn. Luôn đặt `timeout=(3.0, 10.0)`.\n2. **Chiến lược thử lại (Retry)**: Nếu gặp lỗi dữ liệu cố định phía client (`400`, `401`, `404`, `422`), dừng ngay lập tức và ghi log vì gửi lại 100 lần vẫn nhận cùng lỗi đó! Chỉ thử lại tối đa `3` lần với thời gian chờ nhân đôi (`1s -> 2s -> 4s`, gọi là **Exponential Backoff**) khi gặp lỗi mạng chập chờn hoặc quá tải tạm thời (`429`, `502`, `503`, `504`).",
+  "workedExampleMarkdownVi": "Xét 3 yêu cầu gửi tới `POST /predict`:\n1. Body `\"{query: 'mèo'}\"` (quên nháy kép quanh khóa JSON) $\\to$ bắt `JSONDecodeError`, trả ngay `(400, {\"error\": \"...\"})`.\n2. Body `'{\"query\": \"mèo\", \"top_k\": true}'` $\\to$ JSON hợp lệ nhưng `isinstance(True, bool)` bị chặn ở lớp kiểm tra kiểu $\\to$ trả `(422, {\"error\": \"...\"})`.\n3. Body `'{\"query\": \"  mèo tam thể  \", \"top_k\": 5}'` $\\to$ hợp lệ, chuẩn hóa cắt khoảng trắng đầu cuối và trả `(200, {\"query\": \"mèo tam thể\", \"top_k\": 5})`.",
   "runnableCodeExample": {
     "titleVi": "Mô phỏng Validation đầu vào REST API /predict bằng JSON thuần Python",
     "language": "python",
@@ -43,7 +47,10 @@
   ],
   "debuggingInstructionsVi": "Khi tích hợp API, luôn ghi log `status_code`, `content-type` trước khi parse JSON, và kiểm thử payload rỗng/sai kiểu ngay ở unit test.",
   "guidedPracticeExerciseId": "ex-p02-10-json-payload",
-  "independentPracticeExerciseIds": ["ex-p02-10-http-status-route"],
+  "independentPracticeExerciseIds": [
+    "ex-p02-10-http-status-route",
+    "ex-p02-10-coldstart-validate-payload"
+  ],
   "quizChecks": [
     {
       "id": "qc-p02-10-1",
@@ -58,9 +65,14 @@
       "explanationVi": "Lỗi ràng buộc dữ liệu đầu vào thuộc nhóm `4xx` (`422` / `400`), tuyệt đối không làm sập server `500`."
     }
   ],
-  "masteryGateRuleVi": "Đạt 100% test tại `ex-p02-10-json-payload` và `ex-p02-10-http-status-route` trước `mini-p02-data-cleaner`.",
-  "vocabularyKeys": ["term-p02-rest-json"],
-  "sourceIds": ["src-py-official-tutorial", "src-tool-mit-missing"],
+  "masteryGateRuleVi": "Sửa sạch bẫy `bool`/`int` (`ex-p02-10-json-payload`), phân biệt chiến lược xử lý lỗi `4xx` vs `5xx` (`ex-p02-10-http-status-route`) và tự viết bộ xác thực payload REST API hoàn chỉnh (`ex-p02-10-coldstart-validate-payload`).",
+  "vocabularyKeys": [
+    "term-p02-rest-json"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-tool-mit-missing"
+  ],
   "recommendedReviewActivityVi": "Ghi chú lại bẫy `isinstance(True, int) == True` và bảng 4 nhóm mã HTTP.",
-  "diagramMermaidOrSvgNote": "Client JSON -> Boundary Validator (400/422) -> Core Inference -> 200 Response."
+  "diagramMermaidOrSvgNote": "Luồng kiểm soát ranh giới (Boundary Validation) tại cổng API suy luận `/predict`:\n`Raw HTTP POST Body` ──► `json.loads()` lỗi? ──► Trả `400 Bad Request`\n                             │ Hợp lệ\n                             ▼\n              `Kiểm tra kiểu & miền (chặn bool giả int, chuỗi rỗng, top_k ngoài [1..20])`\n                    ├── Vi phạm ──► Trả `422 Unprocessable Entity` (KHÔNG gọi GPU!)\n                    └── Hợp lệ  ──► `Chạy Model Inference` ──► Trả `200 OK` + JSON kết quả"
 }

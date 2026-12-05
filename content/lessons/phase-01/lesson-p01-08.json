@@ -9,7 +9,7 @@
     "skill-py-structures"
   ],
   "prerequisites": [
-    "lesson-p01-06"
+    "lesson-p01-07"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [],
@@ -25,8 +25,8 @@
   "quickRecallVi": "Trong C++, truy cập `mp[missing_key]` trên `std::unordered_map` âm thầm chèn phần tử mặc định vào map; trong Python, `d[missing_key]` ném ngay `KeyError`.",
   "everydayAnalogyVi": "`dict` giống danh bạ gắn tên khóa duy nhất với thông tin đi kèm; `set` giống thùng phiếu kiểm tra đã có tên chưa — hỏi `x in my_set` mất gần như cùng thời gian dù thùng có 10 hay 1 triệu phần tử.",
   "technicalDefinitionVi": "**Hash Table Containers (`dict` & `set`)**: Từ Python 3.7+, `dict` bảo toàn thứ tự chèn khóa và đòi hỏi mọi khóa (cũng như phần tử của `set`) phải là **hashable**. Độ phức tạp trung bình của tìm kiếm/chèn/xóa là $O(1)$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Truy cập an toàn & Đếm tần suất\n\n- `counts[k] = counts.get(k, 0) + 1` là mẫu đếm chuẩn xác không gây `KeyError`.\n- Duyệt cả khóa và giá trị: `for k, v in counts.items():`.\n\n### 2. Bẫy `{}` rỗng và phép toán Tập hợp (`set`)\n\n- `empty_dict = {}` còn `empty_set = set()`.\n- Giao (`train & test`), Hợp (`a | b`), Hiệu (`a - b`): cực kỳ hữu ích để kiểm tra xem ảnh trong tập Validation/Test có bị trùng với tập Train không!",
-  "workedExampleMarkdownVi": "Kiểm tra rò rỉ ID giữa `train = [\"img1\", \"img2\", \"img3\"]` và `test = [\"img3\", \"img4\"]`:\n1. Đổi sang tập hợp: `s_train = set(train)`, `s_test = set(test)`.\n2. Giao hai tập: `overlap = s_train & s_test` -> `{\"img3\"}` trong thời gian $O(|train| + |test|)$ thay vì vòng lặp lồng $O(N \\cdot M)$.",
+  "stepByStepExplanationMarkdownVi": "### 1. `dict` Python vs `std::unordered_map` trong C++\n\nBảng ánh xạ khóa – giá trị `dict` là cấu trúc dữ liệu quan trọng bậc nhất trong Python và AI (ánh xạ `label2id`, từ điển token, `state_dict` trọng số mô hình):\n- **Độ phức tạp & Thứ tự**: Tra cứu, thêm, cập nhật và xóa khóa đều đạt trung bình **$O(1)$** nhờ bảng băm (trường hợp xấu nhất $O(n)$ khi xung đột băm). Từ Python 3.7+, `dict` **đảm bảo giữ nguyên thứ tự chèn khóa** theo đặc tả ngôn ngữ.\n- **Khác biệt sống còn với C++**: Trong C++, gọi `mp[\"cat\"]` khi chưa có khóa `\"cat\"` sẽ âm thầm chèn `\"cat\"` với giá trị mặc định `0`! Trong Python, truy cập trực tiếp `d[\"cat\"]` khi thiếu khóa sẽ **ném ngay `KeyError`**.\n- **Bộ thao tác chuẩn trên `dict`**:\n  - Đọc an toàn có mặc định: `counts.get(lb, 0)` (trả `0` nếu chưa có `lb`, không sửa `counts`).\n  - Kiểm tra sự tồn tại của **khóa** trong $O(1)$: `if lb in counts:`.\n  - Duyệt từ điển: `d.keys()`, `d.values()`, và phổ biến nhất là giải nén cặp khóa-giá trị `for k, v in d.items():`.\n\n### 2. Tập hợp `set` và bẫy khởi tạo tập rỗng `{}` vs `set()`\n\n`set` lưu các phần tử **duy nhất, không trùng lặp và phải hashable** (`int`, `str`, `tuple` bất biến), cho phép kiểm tra phần tử thuộc tập `x in s` trong **$O(1)$** trung bình (thay vì $O(n)$ trên `list`):\n- **Bẫy cú pháp số 1**: Viết `s = {}` sẽ tạo một **`dict` rỗng**, KHÔNG phải `set` rỗng! Muốn khởi tạo tập hợp rỗng, bắt buộc gọi `s = set()`.\n- Thêm phần tử bằng `s.add(x)`. Khi xóa: `s.remove(x)` ném `KeyError` nếu `x` không có mặt, còn **`s.discard(x)` xóa an toàn không báo lỗi** kể cả khi `x` vắng mặt.\n\n### 3. Toán tử tập hợp kiểm toán Data Leakage & hàm `sorted()`\n\nVới hai tập ID mẫu `train_set = set(train_ids)` và `test_set = set(test_ids)`:\n- Giao `train_set & test_set`: các ID bị rò rỉ xuất hiện ở cả hai tập trong $O(|A| + |B|)$.\n- Hợp `train_set | test_set`, hiệu `train_set - test_set`.\n- Vì `set` không có thứ tự cố định, khi cần xuất danh sách kết quả theo thứ tự tăng dần ổn định (số hoặc bảng chữ cái), hãy truyền vào hàm chuẩn `sorted(iterable)` — hàm này luôn trả về một `list` mới đã sắp xếp.",
+  "workedExampleMarkdownVi": "Giả sử tập huấn luyện có `train_ids = [\"img_03\", \"img_01\", \"img_02\", \"img_01\"]` và tập kiểm thử có `test_ids = [\"img_04\", \"img_02\", \"img_01\"]`:\n1. `leaked = set(train_ids) & set(test_ids)` khử trùng và tìm phần giao trong $O(N)$ thu được `{'img_01', 'img_02'}`.\n2. Gọi `sorted(leaked)` trả về danh sách chuẩn hóa thứ tự `['img_01', 'img_02']`.\n3. Đếm tần suất bằng `counts[lb] = counts.get(lb, 0) + 1` cho `{'img_03': 1, 'img_01': 2, 'img_02': 1}` không gặp `KeyError`.",
   "runnableCodeExample": {
     "titleVi": "Đếm nhãn bằng dict.get và kiểm tra trùng ID bằng set",
     "language": "python",
@@ -74,5 +74,5 @@
     "src-py-exercism"
   ],
   "recommendedReviewActivityVi": "Viết một hàm nhận hai danh sách ID train và test, trả về tập các ID bị rò rỉ trùng nhau bằng `set`.",
-  "diagramMermaidOrSvgNote": "Hash table O(1) lookup and set intersection diagram."
+  "diagramMermaidOrSvgNote": "Đối chiếu nhanh `dict` & `set`:\n- Rỗng: `{}` ──► `dict` rỗng · `set()` ──► `set` rỗng\n- Đọc an toàn: `d[k]` (ném `KeyError`) vs `d.get(k, 0)` (trả `0`)\n- Xóa trên `set`: `s.remove(x)` (ném `KeyError`) vs `s.discard(x)` (êm, an toàn)\n- Kiểm toán rò rỉ dữ liệu: `sorted(set(train_ids) & set(test_ids))` ──► $O(N \\log N)$"
 }

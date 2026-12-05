@@ -23,8 +23,8 @@
   "careerRelevanceVi": "Binary Search on Answer và Backtracking sinh tổ hợp/hoán vị là kỹ năng chuẩn trong phỏng vấn kỹ sư AI/Software.",
   "quickRecallVi": "Ở `lesson-p01-01`, phép `res.append(path)` chỉ lưu tham chiếu tới cùng object `path`; khi `path.pop()` chạy ở bước quay lui, danh sách bên trong `res` cũng bị rỗng theo!",
   "everydayAnalogyVi": "**Backtracking** giống như đi khám phá mê cung bằng sợi chỉ Ariadne: bước vào ngã rẽ mới thì đặt dấu (`path.append`), chạm ngõ cụt hoặc tìm thấy kho báu thì **chụp ảnh lưu lại** (`path.copy()`) rồi rút chân quay lại ngã tư trước (`path.pop()`) để thử lối khác! Còn **Binary Search** là lật giữa cuốn từ điển $1{,}000$ trang để chặt đôi không gian tìm kiếm mỗi bước.",
-  "technicalDefinitionVi": "**Backtracking & Binary Search Invariants**:\n- **Backtracking**: Cây trạng thái chiều sâu $D$ với nhánh $b$; luôn lưu `result.append(path.copy())` tại lá và `path.pop()` sau lời gọi đệ quy.\n- **Binary Search (Closed Interval `[lo, hi]`)**: Với điều kiện đơn điệu `is_feasible(mid)`, luôn thu hẹp biên bằng `hi = mid - 1` hoặc `lo = mid + 1` (KHÔNG bao giờ gán `lo = mid` trên vòng lặp `lo <= hi`!) để bảo đảm kích thước đoạn giảm nghiêm ngặt và chấm dứt trong $\\lceil \\log_2 N \\rceil + 1$ bước.",
-  "stepByStepExplanationMarkdownVi": "### 1. Mẫu chuẩn Lower Bound (Tìm vị trí đầu tiên `nums[i] >= target`)\n\n```python\nlo, hi = 0, len(nums)  # Lưu ý hi = len(nums)!\nwhile lo < hi:\n    mid = lo + (hi - lo) // 2\n    if nums[mid] >= target:\n        hi = mid       # mid có thể là đáp án, giữ lại ở biên phải\n    else:\n        lo = mid + 1   # mid chắc chắn quá nhỏ, bỏ qua\nreturn lo\n```\nVì `mid = (lo + hi) // 2` luôn làm tròn xuống (`mid < hi` khi `lo < hi`), hai nhánh `hi = mid` và `lo = mid + 1` **không bao giờ kẹt lặp vô tận**!\n\n### 2. Bẫy `.copy()` trong Backtracking\n\nNếu viết `ans.append(path)` ở Base Case, khi hàm đệ quy kết thúc mọi `path.pop()` đã xóa sạch `path` về `[]` -> `ans` chứa toàn `[]`! Luôn viết `ans.append(path.copy())`.",
+  "technicalDefinitionVi": "**Backtracking & Two Canonical Binary Search Invariants**:\n- **Backtracking**: Duyệt cây trạng thái chiều sâu $D$, luôn chụp bản sao độc lập `res.append(path.copy())` tại điều kiện dừng và hoàn tác `path.pop()` ngay sau lời gọi đệ quy.\n- **Hai quy ước bất biến Binary Search (Cấm trộn lẫn điều kiện vòng lặp và cách co biên!)**:\n  1. **Đoạn đóng `[lo, hi]`** (`lo = 0, hi = n - 1`, `while lo <= hi:`): thu hẹp nghiêm ngặt cả hai phía `lo = mid + 1` hoặc `hi = mid - 1` (dừng khi khoảng rỗng `lo == hi + 1`).\n  2. **Đoạn nửa mở `[lo, hi)`** (`lo = 0, hi = n`, `while lo < hi:`): tìm điểm chuyển trạng thái đầu tiên (`lower_bound`) bằng `hi = mid` khi thỏa mãn và `lo = mid + 1` khi chưa đạt (dừng khi hội tụ tại `lo == hi`).",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng đối chiếu rạch ròi 2 mẫu Binary Search (Triệt tiêu vĩnh viễn lỗi lặp vô tận!)\n\n90% lỗi lặp vô tận hoặc lệch 1 chỉ số (*off-by-one*) trong phỏng vấn xuất phát từ việc râu ông nọ cắm cằm bà kia giữa hai quy ước khoảng tìm kiếm. Hãy khóa chặt bảng đối chiếu sau:\n\n| Thành phần bất biến | Mẫu A: Đoạn đóng `[lo, hi]` (Tìm khớp chính xác) | Mẫu B: Đoạn nửa mở `[lo, hi)` (`lower_bound` / BS on Answer) |\n|---|---|---|\n| **Khởi tạo ban đầu** | `lo, hi = 0, len(nums) - 1` | `lo, hi = 0, len(nums)` (chứa cả vị trí chèn cuối mảng!) |\n| **Điều kiện lặp** | `while lo <= hi:` (còn ít nhất 1 phần tử trong `[lo, hi]`) | `while lo < hi:` (còn ít nhất 2 ứng viên phân biệt) |\n| **Khi thỏa điều kiện** | Nếu `nums[mid] == target`: trả `mid` ngay; lớn hơn $\\to$ `hi = mid - 1` | Nếu `cond(mid)` ĐÚNG: `mid` có thể là nghiệm nhỏ nhất $\\to$ **`hi = mid`** |\n| **Khi chưa thỏa** | Nhỏ hơn $\\to$ `lo = mid + 1` | Nếu `cond(mid)` SAI: loại bỏ hẳn `mid` $\\to$ **`lo = mid + 1`** |\n| **Vì sao không kẹt?** | Độ dài đoạn giảm nghiêm ngặt tối thiểu 1 mỗi bước | Vì `mid = (lo + hi) // 2 < hi` khi `lo < hi`, cả `hi = mid` lẫn `lo = mid + 1` đều co đoạn! |\n\n*(Cầu nối thư viện chuẩn C++ $\\leftrightarrow$ Python: Mẫu B chính là thuật toán bên trong mô-đun chuẩn `bisect.bisect_left(nums, target)` của Python — tương đương trực tiếp `std::lower_bound` trong C++, còn `bisect.bisect_right` tương đương `std::upper_bound`!)*\n\n### 2. Binary Search on Answer & Kỷ luật `.copy()` trong Backtracking\n\n- **Binary Search on Answer**: Khi bài toán hỏi *\"dung lượng/thời gian tối thiểu `cap` để hoàn thành công việc\"*, tính khả thi `ok(cap)` có dạng đơn điệu `[False, ..., False, True, True, ...]`. Đặt `lo = min_possible`, `hi = max_possible` rồi áp dụng nguyên xi Mẫu B (`if ok(mid): hi = mid else: lo = mid + 1`) giải gọn trong $O(N \\log S)$!\n- **Backtracking & Trần đệ quy Python**: Khác với `std::vector` C++ sao chép theo giá trị khi `push_back`, viết `res.append(path)` trong Python chỉ cất tham chiếu tới cùng một danh sách `path` — khi quay lui `path.pop()` chạy xong, mọi nghiệm trong `res` đều biến thành `[]`! Luôn viết `res.append(path.copy())`, và nhớ trần call-stack mặc định của Python là `sys.getrecursionlimit() == 1000`.",
   "workedExampleMarkdownVi": "Tìm biên trái cho `target = 4` trong `nums = [1, 4, 4, 6]`:\n\n1. `lo=0, hi=4`: `mid=2`, `nums[2]=4 >= 4` -> `hi=2`.\n2. `lo=0, hi=2`: `mid=1`, `nums[1]=4 >= 4` -> `hi=1`.\n3. `lo=0, hi=1`: `mid=0`, `nums[0]=1 < 4` -> `lo=1`.\n4. `lo == hi == 1` -> Dừng và trả về `1` (đúng chỉ số đầu tiên của số `4`)!",
   "runnableCodeExample": {
     "titleVi": "Backtracking sinh tập con (subsets) + Binary Search Lower Bound trong Python thuần",
@@ -45,9 +45,9 @@
     "`RecursionError: maximum recursion depth exceeded` khi gọi đệ quy sâu hơn 1000 tầng trên cây/đồ thị lệch (xử lý bằng chuyển sang vòng lặp hoặc `sys.setrecursionlimit` cẩn thận)."
   ],
   "debuggingInstructionsVi": "Chạy Binary Search với mảng độ dài `0`, `1`, `2` (`[5]`, `[5, 5]`) và target nhỏ hơn mọi phần tử / lớn hơn mọi phần tử để kiểm tra không treo vòng lặp.",
-  "guidedPracticeExerciseId": "ex-dsa-05-debug-backtrack-copy",
+  "guidedPracticeExerciseId": "ex-dsa-05-fill-bsearch",
   "independentPracticeExerciseIds": [
-    "ex-dsa-05-fill-bsearch",
+    "ex-dsa-05-debug-backtrack-copy",
     "ex-dsa-05-coldstart-bs-answer"
   ],
   "quizChecks": [
@@ -64,7 +64,7 @@
       "explanationVi": "Do Python gán tham chiếu object (`aliasing`), `res` lưu nhiều bản tham chiếu tới cùng 1 đối tượng `path` đã bị `pop()` hết."
     }
   ],
-  "masteryGateRuleVi": "Sửa đúng lỗi aliasing trong Backtracking (L4) và cài đặt Binary Search on Answer (L5).",
+  "masteryGateRuleVi": "Hoàn thiện chuẩn mẫu `lower_bound` nửa mở `[lo, hi)` (L3), sửa sạch lỗi aliasing `path.copy()` trong Backtracking (L4), và giải bài toán Binary Search on Answer trên miền giá trị lớn $10^{11}$ trong $O(N \\log S)$ (L5).",
   "vocabularyKeys": [
     "term-dsa-binary-search",
     "term-dsa-recursion-backtrack",
@@ -74,5 +74,6 @@
     "src-dsa-visualgo",
     "src-dsa-opendatastructures"
   ],
-  "recommendedReviewActivityVi": "So sánh hàm `lower_bound` tự viết với `bisect.bisect_left` trong thư viện chuẩn Python."
+  "recommendedReviewActivityVi": "So sánh hàm `lower_bound` tự viết với `bisect.bisect_left` trong thư viện chuẩn Python.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart TD\n    BS[\"Binary Search: Chon DUNG 1 trong 2 quy uoc bat bien\"] --> CLOSED[\"Doan dong [lo, hi]: hi = n-1, while lo <= hi, co bien lo = mid+1 / hi = mid-1\"]\n    BS --> HALF[\"Nua mo [lo, hi): hi = n, while lo < hi, neu cond(mid) -> hi = mid, nguoc lai lo = mid+1\"]\n    HALF --> ANS[\"Ap dung cho bisect_left / std::lower_bound & Binary Search on Answer\"]\n```"
 }

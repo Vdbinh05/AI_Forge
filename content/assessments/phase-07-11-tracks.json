@@ -7,7 +7,7 @@
       "kind": "MASTERY_GATE",
       "titleVi": "Cổng Mastery Phase 7: Embeddings, FAISS & Visual Retrieval",
       "titleEn": "Phase 7 Mastery Assessment",
-      "descriptionVi": "Kiểm tra cổng Phase 7 (Exam Mode, đạt >= 80%): quan hệ Cosine vs L2 khi chuẩn hóa, cấu trúc FAISS trên Windows 11 (`faiss-cpu`), Milvus Lite vs WSL2/Docker, CLIP và tính toán Recall@K/mAP.",
+      "descriptionVi": "Kiểm tra cổng Phase 7 (Exam Mode, đạt >= 80%): quan hệ Cosine vs L2 khi chuẩn hóa, cấu trúc FAISS trên Windows 11 (`faiss-cpu`), Milvus trên Linux/WSL2/Docker, CLIP và tính toán Recall@K/mAP.",
       "estMinutes": 45,
       "passThreshold": 0.8,
       "examModeDefault": true,
@@ -39,7 +39,7 @@
           "optionsVi": [
             "Gói pip chính thức cho Windows 11 là `faiss-cpu`; `faiss-gpu` không phát hành qua pip gốc trên Windows",
             "`IndexIVFFlat` bắt buộc phải gọi `.train(xb)` trước `.add(xb)`",
-            "Milvus Standalone đầy đủ (etcd + MinIO + Milvus) cần chạy qua Docker / Windows 11 WSL2, khác với Milvus Lite nhúng cục bộ",
+            "Trên Windows 11, cả Milvus Standalone (Docker) lẫn gói nhúng `milvus-lite` đều cần chạy trong Linux / WSL2 Ubuntu vì chưa có wheel Windows gốc",
             "`IndexFlatIP` tự động chuẩn hóa $L_2$ mọi vector `float64` đầu vào"
           ],
           "correctIndices": [
@@ -314,7 +314,7 @@
           "id": "p09-q6",
           "domain": "P9_CODE_DEBUG",
           "type": "CODE_DEBUG",
-          "promptMarkdownVi": "Sửa hàm `causal_attention_scores(scores)` (Python thuần 2D `T x T`): hàm hiện dùng mặt nạ sai trục (`j < i` thay vì `j > i`) và quên trừ max trước `math.exp` + không trả về hàng tổng bằng `1.0`.",
+          "promptMarkdownVi": "Sửa hàm `causal_attention_weights(scores)` (Python thuần 2D `T x T`): hàm hiện dùng mặt nạ sai trục (`j >= i` thay vì chỉ giữ `j <= i`), quên trừ `max` trước `math.exp` dễ tràn số, và gán sai trọng số vị trí tương lai.",
           "starterCode": "import math\n\ndef causal_attention_weights(scores: list[list[float]]) -> list[list[float]]:\n    T = len(scores)\n    out = []\n    for i in range(T):\n        row = [math.exp(scores[i][j]) if j >= i else 0.0 for j in range(T)]\n        s = sum(row)\n        out.append([v / s for v in row])\n    return out\n",
           "referenceSolution": "import math\n\ndef causal_attention_weights(scores: list[list[float]]) -> list[list[float]]:\n    T = len(scores)\n    out = []\n    for i in range(T):\n        valid = scores[i][: i + 1]\n        m = max(valid)\n        exps = [math.exp(v - m) for v in valid]\n        s = sum(exps)\n        out.append([v / s for v in exps] + [0.0] * (T - i - 1))\n    return out\n",
           "testCases": [
@@ -326,12 +326,12 @@
             },
             {
               "id": "p09-c2",
-              "nameVi": "Ổn định số khi điểm logit lớn (500.0)",
+              "nameVi": "Ổn định số khi điểm logit lớn (500.0) và phân biệt logit không đồng đều",
               "visibility": "HIDDEN",
-              "testCode": "w = causal_attention_weights([[500.0, 999.0], [500.0, 500.0]])\nassert abs(w[0][0] - 1.0) < 1e-6 and abs(w[1][0] - 0.5) < 1e-6"
+              "testCode": "w = causal_attention_weights([[500.0, 999.0], [500.0, 502.0]])\nassert abs(w[0][0] - 1.0) < 1e-6 and w[0][1] == 0.0 and w[1][1] > w[1][0] > 0.1 and abs(sum(w[1]) - 1.0) < 1e-6"
             }
           ],
-          "explanationVi": "Che các phần tử `j > i` về `0.0` (tương đương `-inf` trước `exp`) và trừ `max` của các phần tử hợp lệ `j <= i` trước khi gọi `math.exp`.",
+          "explanationVi": "Chỉ lấy các phần tử hợp lệ `j <= i`, trừ `max(valid)` trước `math.exp` để tránh `OverflowError`, chuẩn hóa tổng bằng `1.0` và điền `0.0` cho các vị trí tương lai `j > i`.",
           "points": 1
         }
       ]
@@ -425,7 +425,7 @@
           "id": "p10-q6",
           "domain": "P10_CODE_DEBUG",
           "type": "CODE_DEBUG",
-          "promptMarkdownVi": "Sửa hàm `iou_and_dice_safe(pred_flat, gt_flat)` (Python thuần nhận hai list `0/1`) đang mắc lỗi: trả sai `ZeroDivisionError` khi cả hai mặt nạ rỗng, và tính sai tử số của Dice (quên nhân `2`).",
+          "promptMarkdownVi": "Sửa hàm `iou_and_dice_safe(pred_flat, gt_flat)` (Python thuần nhận hai list `0/1`) đang mắc lỗi: ném `ZeroDivisionError` khi cả hai mặt nạ cùng rỗng (quy ước trả về `(1.0, 1.0)`, còn chỉ một bên rỗng trả về `(0.0, 0.0)`), và tính sai tử số của Dice (quên nhân `2`).",
           "starterCode": "def iou_and_dice_safe(pred_flat: list[int], gt_flat: list[int]) -> tuple[float, float]:\n    inter = sum(1 for p, g in zip(pred_flat, gt_flat) if p == 1 and g == 1)\n    ps, gs = sum(pred_flat), sum(gt_flat)\n    union = ps + gs - inter\n    return inter / union, inter / (ps + gs)\n",
           "referenceSolution": "def iou_and_dice_safe(pred_flat: list[int], gt_flat: list[int]) -> tuple[float, float]:\n    inter = sum(1 for p, g in zip(pred_flat, gt_flat) if p == 1 and g == 1)\n    ps, gs = sum(pred_flat), sum(gt_flat)\n    union = ps + gs - inter\n    if union == 0:\n        return 1.0, 1.0\n    return inter / union, (2.0 * inter) / (ps + gs)\n",
           "testCases": [
@@ -437,12 +437,18 @@
             },
             {
               "id": "p10-c2",
-              "nameVi": "Xử lý an toàn cả hai mặt nạ rỗng trả về (1.0, 1.0)",
+              "nameVi": "Xử lý an toàn cả hai mặt nạ cùng rỗng trả về (1.0, 1.0)",
               "visibility": "HIDDEN",
               "testCode": "assert iou_and_dice_safe([0, 0], [0, 0]) == (1.0, 1.0)"
+            },
+            {
+              "id": "p10-c3",
+              "nameVi": "Chỉ một trong hai mặt nạ rỗng phải trả về (0.0, 0.0)",
+              "visibility": "HIDDEN",
+              "testCode": "assert iou_and_dice_safe([0, 0], [1, 0]) == (0.0, 0.0) and iou_and_dice_safe([1, 0], [0, 0]) == (0.0, 0.0)"
             }
           ],
-          "explanationVi": "Xử lý biên `union == 0 -> (1.0, 1.0)` và dùng `2.0 * inter / (ps + gs)` cho Dice.",
+          "explanationVi": "Chỉ trả về `(1.0, 1.0)` khi `union == 0` (cả hai cùng rỗng); nếu chỉ 1 mặt nạ rỗng thì `union > 0, inter == 0` tự khắc trả `(0.0, 0.0)`, và dùng `2.0 * inter / (ps + gs)` cho Dice.",
           "points": 1
         }
       ]
@@ -752,7 +758,7 @@
             "Có ít nhất 1 ràng buộc hoặc vấn đề cụ thể bằng tiếng Anh rõ ràng (như `8GB VRAM`, `data leakage`, `p95 latency`)",
             "Có hành động kỹ thuật chủ động và kết quả/đánh đổi định lượng bằng tiếng Anh chuẩn xác"
           ],
-          "explanationVi": "Rèn kỹ năng giao tiếp phỏng vấn ngắn gọn, trung thực bằng tiếng Anh kỹ thuật.",
+          "explanationVi": "Rèn kỹ năng giao tiếp phỏng vấn ngắn gọn, trung thực bằng tiếng Anh kỹ thuật (ví dụ đạt chuẩn: Because our RTX 4060 GPU had an 8GB VRAM constraint, enabling fp16 AMP reduced memory usage to 5.4GB while achieving 91.5% F1).",
           "points": 1
         },
         {

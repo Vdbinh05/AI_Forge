@@ -84,9 +84,9 @@
         },
         {
           "id": "tc-2",
-          "nameVi": "Chặn sai shape hoặc 2D",
+          "nameVi": "Chặn mảng 2D và chặn hai vector 1D lệch số phần tử",
           "visibility": "HIDDEN",
-          "testCode": "import numpy as np\ntry:\n    combine_features(1.0, np.array([1.0, 2.0]), 1.0, np.array([[1.0], [2.0]]))\n    assert False, 'Must raise ValueError'\nexcept ValueError:\n    pass"
+          "testCode": "import numpy as np\nfor v1, v2 in [(np.array([1.0, 2.0]), np.array([[1.0], [2.0]])), (np.array([1.0, 2.0]), np.array([1.0, 2.0, 3.0]))]:\n    ok = False\n    try:\n        combine_features(1.0, v1, 1.0, v2)\n    except ValueError:\n        ok = True\n    assert ok"
         }
       ],
       "hints": [
@@ -274,9 +274,9 @@
       "testCases": [
         {
           "id": "tc-1",
-          "nameVi": "Hai vector cùng hướng trả 1.0",
+          "nameVi": "Hai vector cùng hướng trả 1.0 và góc xiên [3, 4] vs [4, 3] trả 0.96",
           "visibility": "VISIBLE",
-          "testCode": "assert abs(cosine_sim([3, 4], [6, 8]) - 1.0) < 1e-9"
+          "testCode": "assert abs(cosine_sim([3, 4], [6, 8]) - 1.0) < 1e-9 and abs(cosine_sim([3.0, 4.0], [4.0, 3.0]) - 0.96) < 1e-9"
         },
         {
           "id": "tc-2",
@@ -286,9 +286,9 @@
         },
         {
           "id": "tc-3",
-          "nameVi": "Hai vector ngược hướng trả -1.0",
+          "nameVi": "Ngược hướng trả -1.0 và trực giao trả 0.0",
           "visibility": "HIDDEN",
-          "testCode": "assert abs(cosine_sim([1, -2], [-2, 4]) + 1.0) < 1e-9"
+          "testCode": "assert abs(cosine_sim([1, -2], [-2, 4]) + 1.0) < 1e-9 and abs(cosine_sim([2.0, 3.0], [-3.0, 2.0])) < 1e-9"
         }
       ],
       "hints": [
@@ -326,7 +326,8 @@
       "referenceSolution": "import numpy as np\n\ndef cosine_sim(a: np.ndarray, b: np.ndarray) -> float:\n    a = np.asarray(a, dtype=float)\n    b = np.asarray(b, dtype=float)\n    na = float(np.linalg.norm(a))\n    nb = float(np.linalg.norm(b))\n    if na == 0.0 or nb == 0.0:\n        return 0.0\n    return float(np.dot(a, b) / (na * nb))\n",
       "explanationVi": "Kiểm tra sớm chuẩn L2 bằng 0 bảo vệ toàn bộ pipeline retrieval khỏi lan truyền `NaN`.",
       "negativeMutants": [
-        "import numpy as np\ndef cosine_sim(a, b):\n    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))\n"
+        "import numpy as np\ndef cosine_sim(a, b):\n    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))\n",
+        "import numpy as np\ndef cosine_sim(a, b):\n    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)\n    na, nb = float(np.linalg.norm(a)), float(np.linalg.norm(b))\n    return 0.0 if na == 0.0 or nb == 0.0 else float(np.sign(np.dot(a, b)))\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -440,12 +441,12 @@
         {
           "level": 4,
           "labelVi": "Mức 4 — Truy vết bước",
-          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán Rank của ma trận đặc trưng phụ thuộc tuyến tính\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
+          "contentVi": "Bước 1: Hàng 2 `[2, 4, 6]` bằng đúng `2 * [1, 2, 3]` (hàng 1) nên bị loại bỏ vì dư thừa. Bước 2: Kiểm tra hàng 3 `[0, 1, 1]` không phải là bội số của hàng 1 `[1, 2, 3]`."
         },
         {
           "level": 5,
           "labelVi": "Mức 5 — Chốt kiểm tra",
-          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
+          "contentVi": "Đếm tổng số hàng độc lập tuyến tính còn lại sau khi đã loại bỏ hàng số 2 phụ thuộc."
         },
         {
           "level": 6,
@@ -476,15 +477,15 @@
       "testCases": [
         {
           "id": "tc-1",
-          "nameVi": "Chiếu [3, 4] lên [2, 0] cho [3, 0]",
+          "nameVi": "Chiếu lên trục [2, 0] và lên vector xiên [3, 4] (||u||=5 != 1)",
           "visibility": "VISIBLE",
-          "testCode": "import numpy as np\np = project_vector([3.0, 4.0], [2.0, 0.0])\nassert np.allclose(p, [3.0, 0.0])"
+          "testCode": "import numpy as np\np1 = project_vector([3.0, 4.0], [2.0, 0.0])\np2 = project_vector([1.0, 3.0], [3.0, 4.0])\nassert np.allclose(p1, [3.0, 0.0]) and np.allclose(p2, [1.8, 2.4])"
         },
         {
           "id": "tc-2",
-          "nameVi": "Vector u = 0 ném ValueError",
+          "nameVi": "Phần dư vuông góc với u và u = 0 ném ValueError",
           "visibility": "HIDDEN",
-          "testCode": "try:\n    project_vector([1.0, 2.0], [0.0, 0.0])\n    assert False\nexcept ValueError:\n    pass"
+          "testCode": "import numpy as np\nv, u = np.array([2.0, -1.0, 4.0]), np.array([1.0, 2.0, 2.0])\np = project_vector(v, u)\nassert abs(float(np.dot(v - p, u))) < 1e-9\ntry:\n    project_vector([1.0, 2.0], [0.0, 0.0])\n    assert False\nexcept ValueError:\n    pass"
         }
       ],
       "hints": [
@@ -535,51 +536,51 @@
       "level": "L1",
       "modality": "MCQ",
       "titleVi": "Nhận diện bẫy Base-rate Fallacy",
-      "promptMarkdownVi": "Tỷ lệ ảnh lỗi trên dây chuyền là 1% ($P(D)=0.01$). Mô hình CV có TPR $P(+|D)=0.90$ và FPR $P(+|\\neg D)=0.05$. Nếu mô hình báo lỗi (`+`), phát biểu nào đúng?",
+      "promptMarkdownVi": "Tỷ lệ sản phẩm lỗi thực tế trên dây chuyền là **2%** ($P(D)=0.02$). Camera AI có độ nhạy bắt lỗi $P(+\\mid D)=0.95$ và tỷ lệ báo nhầm $P(+\\mid \\neg D)=0.05$. Khi camera báo lỗi (`+`), xác suất sản phẩm đó thực sự bị lỗi $P(D\\mid +)$ xấp xỉ bằng bao nhiêu?",
       "estMinutes": 5,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
       "optionsVi": [
-        "Xác suất thực sự lỗi gần 90% như độ nhạy của mô hình trên ảnh hỏng",
-        "Xác suất thực sự lỗi đạt 95% vì tỷ lệ báo giả chỉ có 5% thôi",
-        "Xác suất thực sự lỗi chỉ khoảng 15.4% do lượng báo nhầm quá lớn",
-        "Không thể tính nếu chưa biết trước độ phân giải chuẩn của mỗi ảnh"
+        "Khoảng `95.0%` bằng đúng độ nhạy bắt lỗi trên tập sản phẩm hỏng",
+        "Khoảng `90.0%` bằng hiệu giữa độ nhạy `95%` và tỷ lệ báo giả `5%`",
+        "Khoảng `27.9%` vì số ca báo nhầm từ `98%` sản phẩm tốt vẫn lớn hơn gấp đôi số ca lỗi thật",
+        "Khoảng `2.0%` giữ nguyên bằng tỷ lệ nền ban đầu bất kể kết quả kiểm tra của camera"
       ],
       "correctOptionIndex": 2,
       "hints": [
         {
           "level": 1,
           "labelVi": "Mức 1 — Định hướng câu hỏi",
-          "contentVi": "Phân biệt rõ độ nhạy `P(+ | Lỗi) = 0.90` (khi đã lỗi thì 90% bị bắt) với xác suất hậu nghiệm `P(Lỗi | +)` cần tìm."
+          "contentVi": "Đề bài cho $P(D)=0.02, P(\\neg D)=0.98, P(+\\mid D)=0.95, P(+\\mid \\neg D)=0.05$ và hỏi xác suất hậu nghiệm $P(D\\mid +)$."
         },
         {
           "level": 2,
           "labelVi": "Mức 2 — Khái niệm cốt lõi",
-          "contentVi": "Áp dụng định lý Bayes: lấy tỷ lệ dương tính thật `P(+|D) * P(D)` chia cho tổng toàn phần `P(+|D) * P(D) + P(+|~D) * P(~D)`."
+          "contentVi": "Áp dụng Định lý Bayes: lấy xác suất vừa lỗi vừa báo dương chia cho tổng mọi trường hợp máy báo dương."
         },
         {
           "level": 3,
           "labelVi": "Mức 3 — Phân tích",
-          "contentVi": "Chú ý tỷ lệ nền của lớp bình thường rất áp đảo: `P(~D) = 0.99`, dẫn đến phần báo giả `0.05 * 0.99 = 0.0495` rất lớn."
+          "contentVi": "Tính riêng hai nhánh tạo ra tín hiệu báo động: nhánh lỗi thật `0.95 * 0.02` và nhánh sản phẩm tốt bị báo nhầm `0.05 * 0.98`."
         },
         {
           "level": 4,
           "labelVi": "Mức 4 — Truy vết bước",
-          "contentVi": "So sánh tử số `0.90 * 0.01 = 0.009` với mẫu số `0.009 + 0.0495 = 0.0585` để ước lượng tỷ lệ phần trăm thực tế."
+          "contentVi": "So sánh độ lớn hai nhánh: nhánh báo nhầm từ `98%` sản phẩm tốt lớn gấp hơn 2.5 lần nhánh lỗi thật, nên hậu nghiệm phải nhỏ hơn `50%` khá xa nhưng cao hơn mức nền `2%`."
         },
         {
           "level": 5,
           "labelVi": "Mức 5 — Chốt kiểm tra",
-          "contentVi": "Chia `0.009 / 0.0585` ta thấy ca lỗi thật chỉ chiếm dưới một phần sáu tổng số lần mô hình báo động."
+          "contentVi": "Lấy phần lỗi thật chia cho tổng hai phần để chọn con số phần trăm gần nhất."
         },
         {
           "level": 6,
           "labelVi": "Mức 6 — Đáp án & Giải thích",
-          "contentVi": "Phát biểu chính xác là xác suất thực sự lỗi chỉ khoảng `15.4%` — lượng báo nhầm từ `99%` mẫu bình thường áp đảo số ca lỗi thật."
+          "contentVi": "Đáp án đúng là khoảng `27.9%` ($0.019 / (0.019 + 0.049) \\approx 0.2794$)."
         }
       ],
-      "referenceSolution": "Xác suất thực sự lỗi chỉ khoảng 15.4% vì số ca báo nhầm từ 99% ảnh tốt rất lớn",
-      "explanationVi": "Do tỷ lệ nền 1% quá nhỏ, 5% báo giả trên 99% mẫu tốt tạo ra 0.0495 ca giả so với 0.009 ca thật.",
+      "referenceSolution": "Khoảng 27.9% (0.019 / (0.019 + 0.049) = 0.2794)",
+      "explanationVi": "Tử số dương thật: $0.95 \\times 0.02 = 0.019$; dương giả: $0.05 \\times 0.98 = 0.049$. Vậy $P(D\\mid +) = 0.019 / 0.068 \\approx 27.94\\%$.",
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
     {
@@ -634,7 +635,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef bayes_posterior(prior: float, tpr: float, fpr: float) -> float:\n    evidence = ___\n    if ___:\n        return ___\n    return ___\n```"
+          "contentVi": "Khung điền khuyết (2 vị trí `___` trong starterCode):\n```python\ndef bayes_posterior(prior: float, tpr: float, fpr: float) -> float:\n    evidence = ___\n    if evidence == 0.0:\n        return 0.0\n    return ___\n```"
         },
         {
           "level": 6,
@@ -690,7 +691,7 @@
         {
           "level": 4,
           "labelVi": "Mức 4 — Truy vết bước",
-          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán Mean và Variance sau phép biến đổi tuyến tính\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
+          "contentVi": "Bước 1: Tính kỳ vọng mới `2 * mean(x) + 10`. Bước 2: Tính phương sai mới bằng cách nhân `var(x)` với bình phương hệ số góc `2^2` (bỏ qua hằng số tịnh tiến `+ 10`)."
         },
         {
           "level": 5,
@@ -811,12 +812,12 @@
         {
           "level": 3,
           "labelVi": "Mức 3 — Phân tích",
-          "contentVi": "Tính $2z \\cdot 3 = 6(3w - 3)$, rồi thay $w = 2$ vào biểu thức đạo hàm vừa rút gọn."
+          "contentVi": "Nhớ nhân cả đạo hàm ngoài $2z$ lẫn đạo hàm trong $\\frac{dz}{dw} = 3$ (nhiều người quên nhân hệ số $3$ của hàm bên trong!)."
         },
         {
           "level": 4,
           "labelVi": "Mức 4 — Truy vết bước",
-          "contentVi": "Tại $w = 2$, $3(2) - 3 = 3$, nhân với $6$ cho giá trị đạo hàm dương $18$."
+          "contentVi": "Bước 1: Tính giá trị biến trung gian $z = 3w - 3$ tại $w = 2$. Bước 2: Nhân kết quả của $\\frac{dL}{dz}$ với $\\frac{dz}{dw}$ và xét dấu của đạo hàm vừa thu được."
         },
         {
           "level": 5,
@@ -887,7 +888,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef central_diff_grad(f, w: np.ndarray, eps: float = 1e-5) -> np.ndarray:\n    w = ___\n    grad = ___\n    for i in ___:\n        wp, wm = ___\n        wp[i] + = ___\n        wm[i] - = ___\n        grad[i] = ___\n    return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef central_diff_grad(f, w: np.ndarray, eps: float = 1e-5) -> np.ndarray:\n    w = ___\n    grad = ___\n    for i in ___:\n        wp, wm = ___\n        wp[i] += ___\n        wm[i] -= ___\n        grad[i] = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -946,7 +947,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Chốt kiểm tra",
-          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
+          "contentVi": "Chú ý dấu ở bước thứ hai: từ giá trị âm của bước 1, nhân tiếp với hệ số `-2` sẽ đổi ngược lại sang dấu dương!"
         },
         {
           "level": 6,
@@ -1135,7 +1136,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef cross_entropy(p: np.ndarray, q: np.ndarray, eps: float = 1e-12) -> float:\n    p = ___\n    q = ___\n    return ___\n```"
+          "contentVi": "Khung điền khuyết (2 vị trí `___` trong starterCode):\n```python\ndef cross_entropy(p: np.ndarray, q: np.ndarray, eps: float = 1e-12) -> float:\n    p = np.asarray(p, dtype=float)\n    q = np.clip(np.asarray(q, dtype=float), ___, 1.0)\n    return ___\n```"
         },
         {
           "level": 6,
@@ -1175,9 +1176,9 @@
         },
         {
           "id": "tc-2",
-          "nameVi": "Logits lớn [1000, 1001, 999] không bị NaN",
+          "nameVi": "Logits cực lớn [+1000, +1001, +999] và cực âm [-1000, -1001] đều không sinh NaN",
           "visibility": "HIDDEN",
-          "testCode": "import numpy as np\np = softmax_1d([1000.0, 1001.0, 999.0])\nassert not np.isnan(p).any() and np.allclose(p, softmax_1d([1.0, 2.0, 0.0]))"
+          "testCode": "import numpy as np\np_pos = softmax_1d([1000.0, 1001.0, 999.0])\np_neg = softmax_1d([-1000.0, -1001.0])\nassert not np.isnan(p_pos).any() and np.allclose(p_pos, softmax_1d([1.0, 2.0, 0.0]))\nassert not np.isnan(p_neg).any() and np.allclose(p_neg, softmax_1d([0.0, -1.0]))"
         }
       ],
       "hints": [
@@ -1299,7 +1300,7 @@
       "titleVi": "Phát hiện hành vi gây Data Leakage trong Pipeline ML",
       "promptMarkdownVi": "Đoạn mã nào dưới đây gây **Data Leakage** nghiêm trọng nhất khi đánh giá mô hình bằng Cross-Validation?",
       "estMinutes": 5,
-      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
       "optionsVi": [
         "`X_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=42)`",
@@ -1467,7 +1468,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef fit_linear_gd(X: np.ndarray, y: np.ndarray, lr: float = 0.05, steps: int = 400):\n    X = ___\n    y = ___\n    w = ___\n    b = ___\n    n = ___\n    for _ in ___:\n        err = ___\n        grad_w = ___\n        grad_b = ___\n        w - = ___\n        b - = ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
+          "contentVi": "Khung điền khuyết 2 công thức gradient trong vòng lặp:\n```python\nfor _ in range(steps):\n    err = (X @ w + b) - y\n    grad_w = ___\n    grad_b = ___\n    w -= lr * grad_w\n    b -= lr * grad_b\n```"
         },
         {
           "level": 6,
@@ -1501,9 +1502,9 @@
       "testCases": [
         {
           "id": "tc-1",
-          "nameVi": "Khớp hoàn hảo trả 1.0, tệ hơn mean trả âm",
+          "nameVi": "Khớp hoàn hảo trả 1.0, trung gian trả đúng 0.75, tệ hơn mean trả âm",
           "visibility": "VISIBLE",
-          "testCode": "assert abs(r2_score_np([1, 2, 3], [1, 2, 3]) - 1.0) < 1e-9\nassert r2_score_np([1, 2, 3], [10, 10, 10]) < 0.0"
+          "testCode": "assert abs(r2_score_np([1, 2, 3], [1, 2, 3]) - 1.0) < 1e-9\nassert abs(r2_score_np([1, 2, 3], [1.5, 2.0, 2.5]) - 0.75) < 1e-9\nassert r2_score_np([1, 2, 3], [10, 10, 10]) < 0.0"
         },
         {
           "id": "tc-2",
@@ -1659,12 +1660,12 @@
         {
           "level": 4,
           "labelVi": "Mức 4 — Truy vết bước",
-          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán tác động của ngưỡng phân loại $\\tau$\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
+          "contentVi": "Bước 1: Với ngưỡng mới `0.4`, kiểm tra từng số trong `[0.2, 0.45, 0.65, 0.9]` xem số nào `>= 0.4`. Bước 2: Nhận thấy phần tử vị trí chỉ số `1` (`0.45`) trước đó nhỏ hơn `0.5` nay đã vượt qua `0.4`."
         },
         {
           "level": 5,
           "labelVi": "Mức 5 — Chốt kiểm tra",
-          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
+          "contentVi": "Đối chiếu mảng nhãn dự đoán cũ `[0, 0, 1, 1]` với mảng mới có 3 mẫu cuối bằng `1` khi hạ ngưỡng xuống `0.4`."
         },
         {
           "level": 6,
@@ -1687,7 +1688,7 @@
       "titleVi": "Thiết kế `ColumnTransformer` an toàn với hạng mục mới",
       "promptMarkdownVi": "Cột `city` trong bảng dữ liệu có giá trị mới ở tập test mà không có trong tập train. Cách cấu hình nào giúp Pipeline vừa không rò rỉ dữ liệu vừa không bị crash lúc chạy thực tế?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
       "optionsVi": [
         "Dùng `pd.get_dummies(df)` trên toàn bộ tập gộp trước khi chia thành train và test để đủ cột",
@@ -1753,13 +1754,13 @@
           "id": "tc-1",
           "nameVi": "Mã hóa chuẩn trên train và test quen thuộc",
           "visibility": "VISIBLE",
-          "testCode": "import numpy as np\ntr, te = one_hot_fit_transform(['HN', 'DN', 'HN'], ['DN', 'HN'])\n# sorted vocab: ['DN', 'HN']\nassert np.allclose(tr, [[0, 1], [1, 0], [0, 1]]) and np.allclose(te, [[1, 0], [0, 1]])"
+          "testCode": "import numpy as np\ntr, te = one_hot_fit_transform(['HN', 'DN', 'HN'], ['DN', 'HN'])\nassert np.allclose(tr, [[0, 1], [1, 0], [0, 1]]) and np.allclose(te, [[1, 0], [0, 1]])"
         },
         {
           "id": "tc-2",
-          "nameVi": "Hạng mục mới ở test trả vector 0 không leak vào vocab",
+          "nameVi": "Hạng mục mới ở test trả vector 0 không leak và xử lý danh sách test rỗng shape (0, K)",
           "visibility": "HIDDEN",
-          "testCode": "import numpy as np\ntr, te = one_hot_fit_transform(['A', 'B'], ['C', 'A'])\nassert tr.shape == (2, 2) and te.shape == (2, 2)\nassert np.allclose(te, [[0, 0], [1, 0]])"
+          "testCode": "import numpy as np\ntr, te = one_hot_fit_transform(['A', 'B'], ['C', 'A'])\nassert tr.shape == (2, 2) and te.shape == (2, 2) and np.allclose(te, [[0, 0], [1, 0]])\ntr2, te_empty = one_hot_fit_transform(['A', 'B'], [])\nassert tr2.shape == (2, 2) and te_empty.shape == (0, 2)"
         }
       ],
       "hints": [
@@ -1913,7 +1914,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef kmeans_step(pts: np.ndarray, centroids: np.ndarray):\n    pts = ___\n    centroids = ___\n    dists = ___\n    labels = ___\n    for k in ___:\n        mask = ___\n        if ___:\n            centroids[k] = ___\n    return ___\n```"
+          "contentVi": "Khung điền khuyết 2 vị trí gán nhãn cụm và kiểm tra cụm không rỗng:\n```python\nlabels = np.argmin(___, axis=1)\nfor k in range(len(centroids)):\n    mask = (labels == k)\n    if ___:\n        centroids[k] = pts[mask].mean(axis=0)\n```"
         },
         {
           "level": 6,
@@ -2007,9 +2008,9 @@
         },
         {
           "id": "tc-2",
-          "nameVi": "Khoảng cách >= 0.05 -> OVERFITTING; nhỏ cả 2 -> GOOD_FIT",
+          "nameVi": "Kiểm tra cả các điểm biên chính xác gap == 0.05 và train_err == 2 * baseline_err",
           "visibility": "HIDDEN",
-          "testCode": "assert diagnose_fit(0.01, 0.12, 0.05) == 'OVERFITTING' and diagnose_fit(0.03, 0.05, 0.05) == 'GOOD_FIT'"
+          "testCode": "assert diagnose_fit(0.01, 0.12, 0.05) == 'OVERFITTING'\nassert diagnose_fit(0.05, 0.10, 0.05) == 'OVERFITTING'\nassert diagnose_fit(0.10, 0.12, 0.05) == 'GOOD_FIT'\nassert diagnose_fit(0.03, 0.05, 0.05) == 'GOOD_FIT'"
         }
       ],
       "hints": [
@@ -2105,7 +2106,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef ridge_loss(X: np.ndarray, y: np.ndarray, w: np.ndarray, b: float, lam: float) -> float:\n    X = ___\n    y = ___\n    w = ___\n    mse = ___\n    penalty = ___\n    return ___\n```"
+          "contentVi": "Khung điền khuyết số hạng phạt L2 (không phạt hệ số chệch `b`):\n```python\nmse = float(np.mean(((X @ w + b) - y) ** 2))\npenalty = ___\nreturn mse + penalty\n```"
         },
         {
           "level": 6,
@@ -2172,7 +2173,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef early_stop_epoch(val_losses: list[float], patience: int):\n    best_loss = ___\n    best_epoch = ___\n    wait = ___\n    for epoch, loss in ___:\n        if ___:\n            best_loss = ___\n            best_epoch = ___\n            wait = ___\n        else:\n            wait + = ___\n        if ___:\n            return ___\n    return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef early_stop_epoch(val_losses: list[float], patience: int):\n    best_loss = ___\n    best_epoch = ___\n    wait = ___\n    for epoch, loss in ___:\n        if ___:\n            best_loss = ___\n            best_epoch = ___\n            wait = ___\n        else:\n            wait += ___\n        if ___:\n            return ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2262,15 +2263,15 @@
       "testCases": [
         {
           "id": "tc-1",
-          "nameVi": "Tính chuẩn Precision, Recall, F1",
+          "nameVi": "Kiểm tra bất đối xứng FP != FN (TP=1, FP=1, FN=3 -> P=0.5, R=0.25) bắt lỗi tráo P và R",
           "visibility": "VISIBLE",
-          "testCode": "p, r, f1 = classification_metrics([1, 1, 0, 0], [1, 0, 1, 0])\nassert abs(p - 0.5) < 1e-9 and abs(r - 0.5) < 1e-9 and abs(f1 - 0.5) < 1e-9"
+          "testCode": "p, r, f1 = classification_metrics([1, 1, 1, 1, 0], [1, 0, 0, 0, 1])\nassert abs(p - 0.5) < 1e-9 and abs(r - 0.25) < 1e-9 and abs(f1 - (1.0 / 3.0)) < 1e-9"
         },
         {
           "id": "tc-2",
-          "nameVi": "Không crash khi không đoán dương tính nào",
+          "nameVi": "Không crash khi không đoán dương tính nào hoặc không có dương thật",
           "visibility": "HIDDEN",
-          "testCode": "p, r, f1 = classification_metrics([1, 0, 0], [0, 0, 0])\nassert (p, r, f1) == (0.0, 0.0, 0.0)"
+          "testCode": "assert classification_metrics([1, 0, 0], [0, 0, 0]) == (0.0, 0.0, 0.0) and classification_metrics([0, 0], [1, 1]) == (0.0, 0.0, 0.0)"
         }
       ],
       "hints": [
@@ -2308,7 +2309,8 @@
       "referenceSolution": "import numpy as np\n\ndef classification_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> tuple[float, float, float]:\n    yt = np.asarray(y_true)\n    yp = np.asarray(y_pred)\n    tp = int(np.sum((yt == 1) & (yp == 1)))\n    fp = int(np.sum((yt == 0) & (yp == 1)))\n    fn = int(np.sum((yt == 1) & (yp == 0)))\n    p = tp / (tp + fp) if (tp + fp) > 0 else 0.0\n    r = tp / (tp + fn) if (tp + fn) > 0 else 0.0\n    f1 = (2.0 * p * r / (p + r)) if (p + r) > 0 else 0.0\n    return float(p), float(r), float(f1)\n",
       "explanationVi": "Các trường hợp `tp + fp == 0` hay `p + r == 0` xảy ra thường xuyên ở dữ liệu lệch nên phải luôn rào mẫu số.",
       "negativeMutants": [
-        "import numpy as np\ndef classification_metrics(y_true, y_pred):\n    yt, yp = np.asarray(y_true), np.asarray(y_pred)\n    tp = int(np.sum((yt == 1) & (yp == 1)))\n    fp = int(np.sum((yt == 0) & (yp == 1)))\n    fn = int(np.sum((yt == 1) & (yp == 0)))\n    p, r = tp / (tp + fp), tp / (tp + fn)\n    return float(p), float(r), float(2 * p * r / (p + r))\n"
+        "import numpy as np\ndef classification_metrics(y_true, y_pred):\n    yt, yp = np.asarray(y_true), np.asarray(y_pred)\n    tp = int(np.sum((yt == 1) & (yp == 1)))\n    fp = int(np.sum((yt == 0) & (yp == 1)))\n    fn = int(np.sum((yt == 1) & (yp == 0)))\n    p, r = tp / (tp + fp), tp / (tp + fn)\n    return float(p), float(r), float(2 * p * r / (p + r))\n",
+        "import numpy as np\ndef classification_metrics(y_true, y_pred):\n    yt, yp = np.asarray(y_true), np.asarray(y_pred)\n    tp = int(np.sum((yt == 1) & (yp == 1)))\n    fp = int(np.sum((yt == 0) & (yp == 1)))\n    fn = int(np.sum((yt == 1) & (yp == 0)))\n    p = tp / (tp + fp) if (tp + fp) > 0 else 0.0\n    r = tp / (tp + fn) if (tp + fn) > 0 else 0.0\n    f1 = (2.0 * p * r / (p + r)) if (p + r) > 0 else 0.0\n    return float(r), float(p), float(f1)\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -2392,7 +2394,7 @@
       "titleVi": "So sánh cơ chế Random Forest vs Gradient Boosting",
       "promptMarkdownVi": "Phát biểu nào mô tả **chính xác nhất** điểm khác nhau giữa Random Forest và Gradient Boosting?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
       "optionsVi": [
         "Random Forest bắt buộc chuẩn hóa mọi cột qua `StandardScaler` trước khi học, còn Gradient Boosting thì không",
@@ -2462,9 +2464,9 @@
         },
         {
           "id": "tc-2",
-          "nameVi": "Nút 3 lớp và nút rỗng",
+          "nameVi": "Nút 3 lớp thực sự [0, 1, 2] (-> 2/3), nút lệch [0, 0, 0, 1] và nút rỗng",
           "visibility": "HIDDEN",
-          "testCode": "assert abs(gini_impurity([0, 0, 0, 1]) - 0.375) < 1e-9 and gini_impurity([]) == 0.0"
+          "testCode": "assert abs(gini_impurity([0, 1, 2]) - (2.0 / 3.0)) < 1e-9 and abs(gini_impurity([0, 0, 0, 1]) - 0.375) < 1e-9 and gini_impurity([]) == 0.0"
         }
       ],
       "hints": [
@@ -2517,7 +2519,7 @@
       "titleVi": "Kỷ luật thiết kế thí nghiệm kiểm soát (Controlled Ablation)",
       "promptMarkdownVi": "Để biết việc thêm đặc trưng mới `F_new` có thực sự giúp ích cho mô hình không, cách thử nghiệm nào chuẩn xác nhất?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
       "optionsVi": [
         "Giữ nguyên CV, seed và thuật toán baseline; chỉ thêm `F_new` rồi so Val F1",
@@ -2571,7 +2573,7 @@
       "level": "L5",
       "modality": "COLD_START",
       "titleVi": "Tìm phân nhóm (Slice) có tỷ lệ lỗi cao nhất trong Error Analysis",
-      "promptMarkdownVi": "Viết hàm `worst_error_slice(y_true, y_pred, slices)` nhận mảng nhãn thật, mảng dự đoán và danh sách tên phân nhóm `slices` (cùng độ dài), trả về tên phân nhóm có tỷ lệ lỗi cao nhất (nếu hòa thì chọn tên đứng đầu theo thứ tự chữ cái).",
+      "promptMarkdownVi": "Viết hàm `worst_error_slice(y_true, y_pred, slices)` nhận mảng nhãn thật, mảng dự đoán và danh sách tên phân nhóm `slices`:\n- Nếu mảng rỗng hoặc độ dài 3 đầu vào không bằng nhau, ném `ValueError`.\n- Trả về tên phân nhóm có tỷ lệ lỗi cao nhất (nếu hòa thì chọn tên đứng đầu theo thứ tự chữ cái).",
       "estMinutes": 9,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [
@@ -2587,9 +2589,9 @@
         },
         {
           "id": "tc-2",
-          "nameVi": "Hòa tỷ lệ lỗi chọn theo alphabet",
+          "nameVi": "Hòa tỷ lệ lỗi chọn theo alphabet và ném ValueError khi rỗng/lệch độ dài",
           "visibility": "HIDDEN",
-          "testCode": "assert worst_error_slice([1, 0], [0, 1], ['beta', 'alpha']) == 'alpha'"
+          "testCode": "assert worst_error_slice([1, 0], [0, 1], ['beta', 'alpha']) == 'alpha'\nfor args in [([], [], []), ([1, 0], [1], ['a', 'b'])]:\n    ok = False\n    try:\n        worst_error_slice(*args)\n    except ValueError:\n        ok = True\n    assert ok"
         }
       ],
       "hints": [
@@ -2621,10 +2623,10 @@
         {
           "level": 6,
           "labelVi": "Mức 6 — Lời giải tham khảo",
-          "contentVi": "```python\nimport numpy as np\n\ndef worst_error_slice(y_true: np.ndarray, y_pred: np.ndarray, slices: list[str]) -> str:\n    yt = np.asarray(y_true)\n    yp = np.asarray(y_pred)\n    sl = np.asarray(slices)\n    best_name, best_err = '', -1.0\n    for name in sorted(set(slices)):\n        mask = (sl == name)\n        err = float(np.mean(yt[mask] != yp[mask]))\n        if err > best_err:\n            best_err = err\n            best_name = name\n    return best_name\n```"
+          "contentVi": "Lời giải đối chiếu hoàn chỉnh:\n```python\nimport numpy as np\n\ndef worst_error_slice(y_true: np.ndarray, y_pred: np.ndarray, slices: list[str]) -> str:\n    yt = np.asarray(y_true)\n    yp = np.asarray(y_pred)\n    sl = np.asarray(slices)\n    if yt.size == 0 or not (len(yt) == len(yp) == len(sl)):\n        raise ValueError('Ba đầu vào phải không rỗng và có cùng độ dài.')\n    best_name, best_err = '', -1.0\n    for name in sorted(set(slices)):\n        mask = (sl == name)\n        err = float(np.mean(yt[mask] != yp[mask]))\n        if err > best_err:\n            best_err = err\n            best_name = name\n    return best_name\n```"
         }
       ],
-      "referenceSolution": "import numpy as np\n\ndef worst_error_slice(y_true: np.ndarray, y_pred: np.ndarray, slices: list[str]) -> str:\n    yt = np.asarray(y_true)\n    yp = np.asarray(y_pred)\n    sl = np.asarray(slices)\n    best_name, best_err = '', -1.0\n    for name in sorted(set(slices)):\n        mask = (sl == name)\n        err = float(np.mean(yt[mask] != yp[mask]))\n        if err > best_err:\n            best_err = err\n            best_name = name\n    return best_name\n",
+      "referenceSolution": "import numpy as np\n\ndef worst_error_slice(y_true: np.ndarray, y_pred: np.ndarray, slices: list[str]) -> str:\n    yt = np.asarray(y_true)\n    yp = np.asarray(y_pred)\n    sl = np.asarray(slices)\n    if yt.size == 0 or not (len(yt) == len(yp) == len(sl)):\n        raise ValueError('Ba đầu vào phải không rỗng và có cùng độ dài.')\n    best_name, best_err = '', -1.0\n    for name in sorted(set(slices)):\n        mask = (sl == name)\n        err = float(np.mean(yt[mask] != yp[mask]))\n        if err > best_err:\n            best_err = err\n            best_name = name\n    return best_name\n",
       "explanationVi": "Duyệt theo `sorted(set(slices))` và cập nhật nghiêm ngặt `err > best_err` bảo đảm tìm đúng slice yếu nhất và tie-break theo alphabet.",
       "negativeMutants": [
         "import numpy as np\ndef worst_error_slice(y_true, y_pred, slices):\n    yt, yp, sl = np.asarray(y_true), np.asarray(y_pred), np.asarray(slices)\n    best_name, best_err = '', 2.0\n    for name in sorted(set(slices)):\n        err = float(np.mean(yt[sl == name] != yp[sl == name]))\n        if err < best_err:\n            best_err, best_name = err, name\n    return best_name\n"
@@ -2642,10 +2644,8 @@
       "titleVi": "Dự đoán output: Hiệu ứng cộng dồn `.grad` của PyTorch Autograd",
       "promptMarkdownVi": "Không chạy code, hãy đoán kết quả in ra của đoạn PyTorch sau:\n```python\nimport torch\nx = torch.tensor([2.0], requires_grad=True)\nfor _ in range(3):\n    y = (x ** 2).sum()\n    y.backward()\nprint(float(x.grad[0]))\n```",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "4.0",
         "12.0",
@@ -2714,9 +2714,9 @@
         },
         {
           "id": "tc-2",
-          "nameVi": "Chính xác với w_init âm và ít bước (không cộng dồn grad)",
+          "nameVi": "Chính xác sau 2 bước (không cộng dồn grad) và bắt buộc gọi Autograd .backward()",
           "visibility": "HIDDEN",
-          "testCode": "# Sau 1 bước từ w=0 với lr=0.2: grad = -6 -> w1 = 0 - 0.2*(-6) = 1.2\n# Sau 2 bước: grad = 2*(1.2-3) = -3.6 -> w2 = 1.2 + 0.72 = 1.92\nassert abs(gd_step_pytorch(0.0, lr=0.2, steps=2) - 1.92) < 1e-5"
+          "testCode": "import torch\nfrom unittest.mock import patch\nbw_calls = []\norig_bw = torch.Tensor.backward\ndef spy_bw(self, *a, **kw):\n    bw_calls.append(1)\n    return orig_bw(self, *a, **kw)\nwith patch.object(torch.Tensor, 'backward', spy_bw):\n    out2 = gd_step_pytorch(0.0, lr=0.2, steps=2)\nassert len(bw_calls) == 2 and abs(out2 - 1.92) < 1e-5"
         }
       ],
       "hints": [
@@ -2743,7 +2743,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\n\ndef gd_step_pytorch(w_init: float, lr: float = 0.2, steps: int = 30) -> float:\n    w = ___\n    for _ in ___:\n        loss = ___\n        # ... ___\n        # ... ___\n            w - = ___\n        # ... ___\n    return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\n\ndef gd_step_pytorch(w_init: float, lr: float = 0.2, steps: int = 30) -> float:\n    w = ___\n    for _ in ___:\n        loss = ___\n        loss.backward()\n        with ___:\n            w -= ___\n        # Xóa gradient tích lũy: ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -2754,7 +2754,8 @@
       "referenceSolution": "import torch\n\ndef gd_step_pytorch(w_init: float, lr: float = 0.2, steps: int = 30) -> float:\n    w = torch.tensor([w_init], dtype=torch.float32, requires_grad=True)\n    for _ in range(steps):\n        loss = (w - 3.0) ** 2\n        loss.backward()\n        with torch.no_grad():\n            w -= lr * w.grad\n        w.grad.zero_()\n    return float(w.item())\n",
       "explanationVi": "Cập nhật trọng số phải nằm trong `torch.no_grad()` để không ghi vào đồ thị Autograd, và phải gọi `w.grad.zero_()` sau mỗi bước.",
       "negativeMutants": [
-        "import torch\ndef gd_step_pytorch(w_init, lr=0.2, steps=30):\n    w = torch.tensor([w_init], dtype=torch.float32, requires_grad=True)\n    for _ in range(steps):\n        ((w - 3.0) ** 2).backward()\n        with torch.no_grad():\n            w -= lr * w.grad\n    return float(w.item())\n"
+        "import torch\ndef gd_step_pytorch(w_init, lr=0.2, steps=30):\n    w = torch.tensor([w_init], dtype=torch.float32, requires_grad=True)\n    for _ in range(steps):\n        ((w - 3.0) ** 2).backward()\n        with torch.no_grad():\n            w -= lr * w.grad\n    return float(w.item())\n",
+        "def gd_step_pytorch(w_init, lr=0.2, steps=30):\n    w = float(w_init)\n    for _ in range(steps):\n        w -= lr * 2.0 * (w - 3.0)\n    return w\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -2894,10 +2895,8 @@
       "titleVi": "Đầu ra chuẩn của `nn.Module` khi dùng `nn.CrossEntropyLoss`",
       "promptMarkdownVi": "Khi định nghĩa bộ phân loại 10 lớp bằng PyTorch với hàm mất mát `nn.CrossEntropyLoss()`, tầng cuối cùng trong `forward()` nên là gì?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "`nn.Linear(hidden, 10)` rồi đi qua ngay tầng `nn.Softmax(dim=1)`",
         "`nn.Linear(hidden, 10)` rồi kẹp đầu ra qua tầng `nn.ReLU()` ở cuối",
@@ -2995,7 +2994,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\nclass ClassifierMLP(nn.Module):\n    def __init__(self, in_dim: int, hidden_dim: int, num_classes: int):\n        # ... ___\n        self.net = ___\n            # ... ___\n            # ... ___\n            # ... ___\n        # ... ___\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return ___\n```"
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport torch\nimport torch.nn as nn\nclass ClassifierMLP(nn.Module):\n    def __init__(self, in_dim: int, hidden_dim: int, num_classes: int):\n        ___  # Thực hiện bước tính toán tại đây\n        self.net = ___\n            ___  # Thực hiện bước tính toán tại đây\n            ___  # Thực hiện bước tính toán tại đây\n            ___  # Thực hiện bước tính toán tại đây\n        ___  # Thực hiện bước tính toán tại đây\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
         },
         {
           "level": 6,
@@ -3064,7 +3063,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef linear_backward(X: np.ndarray, W: np.ndarray, dY: np.ndarray):\n    dX = ___\n    dW = ___\n    db = ___\n    return ___\n```"
+          "contentVi": "Khung điền khuyết 3 đạo hàm ngược theo chiều ma trận:\n```python\ndef linear_backward(X: np.ndarray, W: np.ndarray, dY: np.ndarray):\n    dX = ___\n    dW = ___\n    db = ___\n    return dX, dW, db\n```"
         },
         {
           "level": 6,
@@ -3160,10 +3159,8 @@
       "titleVi": "Chọn Optimizer & Learning Rate cho Fine-tuning",
       "promptMarkdownVi": "Nhận định nào đúng về `AdamW` và `LR Scheduler` trong PyTorch?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "AdamW tách Weight Decay độc lập; gọi `scheduler.step()` sau `optimizer.step()`",
         "Lệnh `scheduler.step()` phải luôn gọi trước `optimizer.step()` ở ngay phần đầu mỗi epoch",
@@ -3261,7 +3258,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef train_schedule_lrs(epochs: int = 4) -> list[float]:\n    m = ___\n    opt = ___\n    sched = ___\n    lrs = ___\n    for _ in ___:\n        # ... ___\n        opt.zero_grad(set_to_none = ___\n        # ... ___\n        # ... ___\n        # ... ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
+          "contentVi": "Khung cấu trúc thứ tự đúng trong mỗi epoch:\n```python\nfor _ in range(epochs):\n    lrs.append(___)\n    opt.zero_grad(set_to_none=___)\n    # forward -> backward -> ___\n    # cuối epoch mới cập nhật bộ lịch trình LR: ___\n```"
         },
         {
           "level": 6,
@@ -3288,10 +3285,8 @@
       "titleVi": "An toàn DataLoader trên Windows 11 (16GB RAM)",
       "promptMarkdownVi": "Cấu hình `DataLoader` nào **AN TOÀN NHẤT** cho script huấn luyện trên máy Windows 11 16GB RAM khi đang kiểm tra/chạy với tập ảnh vừa?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "Đặt `num_workers=16` ở cấp top-level của script mà không cần bọc khối bảo vệ `__main__`",
         "Đọc sẵn toàn bộ 30GB ảnh giải nén vào một Python `list` duy nhất trong phương thức `__init__`",
@@ -3389,7 +3384,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nfrom torch.utils.data import Dataset\n\nclass PairDataset(Dataset):\n    def __init__(self, features: torch.Tensor, labels: torch.Tensor):\n        if ___:\n            raise ___\n        self.features = ___\n        self.labels = ___\n\n    def __len__(self) -> int:\n        return ___\n\n    def __getitem__(self, idx: int):\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport torch\nfrom torch.utils.data import Dataset\nclass PairDataset(Dataset):\n    def __init__(self, features: torch.Tensor, labels: torch.Tensor):\n        if ___:\n            ___  # Thực hiện bước tính toán tại đây\n        self.features = ___\n        self.labels = ___\n    def __len__(self) -> int:\n        return ___  # Trả về kết quả đầu ra theo đặc tả\n    def __getitem__(self, idx: int):\n        return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
         },
         {
           "level": 6,
@@ -3415,10 +3410,8 @@
       "titleVi": "Vai trò tách biệt của `model.eval()` và `torch.no_grad()`",
       "promptMarkdownVi": "Nếu khi đánh giá tập validation bạn gọi `with torch.no_grad():` nhưng **QUÊN** gọi `model.eval()` trên một mô hình có `nn.Dropout(0.5)` và `nn.BatchNorm2d`, hậu quả nào xảy ra?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "Hoàn toàn không ảnh hưởng vì `torch.no_grad()` đã tự động bật cờ chế độ đánh giá cho mọi tầng",
         "Dropout vẫn tắt 50% neuron ngẫu nhiên và BatchNorm dùng thống kê batch hiện tại",
@@ -3516,7 +3509,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef evaluate_logits(model: nn.Module, x: torch.Tensor) -> torch.Tensor:\n    # ... ___\n    # ... ___\n        return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef evaluate_logits(model: nn.Module, x: torch.Tensor) -> torch.Tensor:\n    model.___()\n    with torch.___():\n        return model(x)\n```"
         },
         {
           "level": 6,
@@ -3542,10 +3535,8 @@
       "titleVi": "Chiến lược xử lý `CUDA OutOfMemoryError` trên RTX 4060 8GB",
       "promptMarkdownVi": "Khi huấn luyện trên RTX 4060 8GB VRAM bị tràn bộ nhớ (`CUDA OOM`) với `batch_size=64` ở độ chính xác `fp32`, cặp biện pháp nào giữ nguyên hiệu quả học tương đương `batch_size=64` mà giảm mạnh đỉnh VRAM?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "Tăng `batch_size` trực tiếp lên 128 trong cấu hình mặc định `fp32` chuẩn",
         "Bỏ qua lời gọi `optimizer.zero_grad()` xuyên suốt mọi epoch huấn luyện",
@@ -3643,7 +3634,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport io\nimport torch\nimport torch.nn as nn\n\ndef save_checkpoint_bytes(model: nn.Module, epoch: int, best_val: float) -> bytes:\n    buf = ___\n    # ... ___\n    return ___\n\ndef load_checkpoint_bytes(raw_bytes: bytes, model: nn.Module) -> tuple[int, float]:\n    ckpt = ___\n    # ... ___\n    return ___\n```"
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport io\nimport torch\nimport torch.nn as nn\ndef save_checkpoint_bytes(model: nn.Module, epoch: int, best_val: float) -> bytes:\n    buf = ___\n    ___  # Thực hiện bước tính toán tại đây\n    return ___  # Trả về kết quả đầu ra theo đặc tả\ndef load_checkpoint_bytes(raw_bytes: bytes, model: nn.Module) -> tuple[int, float]:\n    ckpt = ___\n    ___  # Thực hiện bước tính toán tại đây\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
         },
         {
           "level": 6,
@@ -3669,10 +3660,8 @@
       "titleVi": "Dự đoán giá trị phần tử giữ lại trong Inverted Dropout",
       "promptMarkdownVi": "Cho tensor toàn số `1.0` đi qua `nn.Dropout(p=0.5)` ở chế độ `train()`. Các phần tử **không bị tắt** sẽ nhận giá trị bao nhiêu, và khi chuyển sang `eval()` tất cả phần tử nhận giá trị bao nhiêu?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "Lúc train là `2.0` và lúc eval là `1.0`",
         "Lúc train là `0.5` và lúc eval vẫn giữ `0.5`",
@@ -3699,12 +3688,12 @@
         {
           "level": 4,
           "labelVi": "Mức 4 — Truy vết bước",
-          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán giá trị phần tử giữ lại trong Inverted Dropout\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
+          "contentVi": "Bước 1: Ở `train()`, các phần tử không bị tắt được nhân với `1 / (1 - 0.5) = 2.0`. Bước 2: Ở `eval()`, tầng Dropout trở thành phép đồng nhất nên giữ nguyên giá trị đầu vào `1.0`."
         },
         {
           "level": 5,
           "labelVi": "Mức 5 — Chốt kiểm tra",
-          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
+          "contentVi": "Loại trừ các phương án nhân `0.5` lúc train hoặc nhân `2.0` lúc eval (PyTorch dùng Inverted Dropout để lúc eval không phải nhân gì thêm!)."
         },
         {
           "level": 6,
@@ -3796,10 +3785,8 @@
       "titleVi": "Chẩn đoán lỗi nhãn & `loss = NaN` trong PyTorch",
       "promptMarkdownVi": "Khi truyền `logits` shape `(16, 5)` và `targets = torch.tensor([1, 2, 3, 4, 5, ...])` vào `nn.CrossEntropyLoss()`, điều gì xảy ra?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "Hàm loss chạy bình thường vì PyTorch tự động trừ 1 vào mọi chỉ số",
         "Hàm mất mát tự động chuyển hướng sang chế độ bài toán hồi quy",
@@ -3897,7 +3884,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef run_sanity_check() -> float:\n    # ... ___\n    model = ___\n    opt = ___\n    crit = ___\n    x = ___\n    y = ___\n    for _ in ___:\n        opt.zero_grad(set_to_none = ___\n        loss = ___\n        # ... ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef run_sanity_check() -> float:\n    # cố định seed, khởi tạo model, opt, crit\n    y = torch.tensor(___, dtype=torch.long)  # nhãn 0-indexed [0..C-1]\n    for _ in range(40):\n        opt.zero_grad(set_to_none=___)\n        loss = ___\n        # backward -> clip_grad_norm_ -> opt.step()\n    return ___\n```"
         },
         {
           "level": 6,
@@ -4051,11 +4038,8 @@
       "titleVi": "Chống rò rỉ và giữ nhãn đúng trong Data Augmentation",
       "promptMarkdownVi": "Quy trình nào sau đây gây **Data Leakage** nghiêm trọng trong thị giác máy tính?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch",
-        "torchvision"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "Nhân bản mỗi ảnh thành 5 phiên bản xoay/cắt ngẫu nhiên rồi mới chạy `train_test_split` trên toàn bộ thư mục",
         "Chia tập `train/val/test` theo ID ảnh gốc trước, sau đó chỉ gắn `train_tf` (có RandomHorizontalFlip) vào `train_dataset`",
@@ -4154,7 +4138,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nfrom torchvision.transforms import v2\n\ndef build_cv_transforms(img_size: int):\n    mean, std = ___\n    train_tf = ___\n        v2.Resize((img_size, img_size), antialias = ___\n        v2.RandomHorizontalFlip(p = ___\n        v2.ToDtype(torch.float32, scale = ___\n        v2.Normalize(mean = ___\n    # ... ___\n    eval_tf = ___\n        v2.Resize((img_size, img_size), antialias = ___\n        v2.ToDtype(torch.float32, scale = ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef build_cv_transforms(img_size: int):\n    mean, std = ___\n    train_tf = ___([\n        v2.Resize((img_size, img_size), antialias=___),\n        v2.RandomHorizontalFlip(p=___),\n        v2.ToDtype(torch.float32, scale=___),\n        v2.Normalize(mean=___, std=___),\n    ])\n    eval_tf = ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -4233,7 +4217,7 @@
       ],
       "level": "L5",
       "modality": "COLD_START",
-      "titleVi": "Viết hàm `conv2d_same_or_strided(img, kernel, padding, stride)` bằng NumPy",
+      "titleVi": "Viết hàm `conv2d_2d(img, kernel, padding, stride)` bằng NumPy",
       "promptMarkdownVi": "Viết hàm `conv2d_2d(img, kernel, padding=0, stride=1)` cho ảnh 2D và kernel 2D vuông (bộ lọc $K\\times K$) dùng đệm giá trị 0, trả về mảng 2D kết quả tích chập.",
       "estMinutes": 9,
       "executionRuntime": "PYODIDE_BROWSER",
@@ -4253,6 +4237,12 @@
           "nameVi": "Stride=2 giảm đúng kích thước 5x5 -> 2x2",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np\nimg = np.arange(25, dtype=float).reshape(5, 5)\nker = np.eye(3)\nout = conv2d_2d(img, ker, padding=0, stride=2)\n# (0,0): 0+6+12=18; (0,2): 2+8+14=24; (2,0): 10+16+22=48; (2,2): 12+18+24=54\nassert out.shape == (2, 2) and np.allclose(out, [[18., 24.], [48., 54.]])"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Ảnh chữ nhật H=4 != W=6 bắt lỗi nhầm chiều cao và chiều rộng",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nimg = np.arange(24, dtype=float).reshape(4, 6)\nker = np.ones((3, 3))\nout = conv2d_2d(img, ker, padding=1, stride=2)\nassert out.shape == (2, 3) and abs(out[0, 2] - (3.0 + 4.0 + 9.0 + 10.0 + 5.0 + 11.0)) < 1e-9"
         }
       ],
       "hints": [
@@ -4279,7 +4269,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef conv2d_2d(img: np.ndarray, kernel: np.ndarray, padding: int = 0, stride: int = 1) -> np.ndarray:\n    img = ___\n    kernel = ___\n    H, W = ___\n    kh, kw = ___\n    padded = ___\n    h_out = ___\n    w_out = ___\n    out = ___\n    for i in ___:\n        for j in ___:\n            patch = ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport numpy as np\ndef conv2d_2d(img: np.ndarray, kernel: np.ndarray, padding: int = 0, stride: int = 1) -> np.ndarray:\n    img = ___\n    kernel = ___\n    H, W = ___\n    kh, kw = ___\n    padded = ___\n    h_out = ___\n    w_out = ___\n    out = ___\n    for item in ___:\n        for item in ___:\n            patch = ___\n            out[i, j] = ___\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
         },
         {
           "level": 6,
@@ -4290,7 +4280,8 @@
       "referenceSolution": "import numpy as np\n\ndef conv2d_2d(img: np.ndarray, kernel: np.ndarray, padding: int = 0, stride: int = 1) -> np.ndarray:\n    img = np.asarray(img, dtype=float)\n    kernel = np.asarray(kernel, dtype=float)\n    H, W = img.shape\n    kh, kw = kernel.shape\n    padded = np.pad(img, padding, mode='constant') if padding > 0 else img\n    h_out = (H + 2 * padding - kh) // stride + 1\n    w_out = (W + 2 * padding - kw) // stride + 1\n    out = np.zeros((h_out, w_out), dtype=float)\n    for i in range(h_out):\n        for j in range(w_out):\n            patch = padded[i * stride : i * stride + kh, j * stride : j * stride + kw]\n            out[i, j] = np.sum(patch * kernel)\n    return out\n",
       "explanationVi": "Cắt lát theo `i * stride` và đệm 0 bằng `np.pad` giúp xử lý đồng nhất cả `padding > 0` lẫn `stride > 1`.",
       "negativeMutants": [
-        "import numpy as np\ndef conv2d_2d(img, kernel, padding=0, stride=1):\n    img, kernel = np.asarray(img, dtype=float), np.asarray(kernel, dtype=float)\n    H, W = img.shape; kh, kw = kernel.shape\n    padded = np.pad(img, padding, mode='constant') if padding > 0 else img\n    h_out = (H + 2 * padding - kh) // stride + 1; w_out = (W + 2 * padding - kw) // stride + 1\n    out = np.zeros((h_out, w_out), dtype=float)\n    for i in range(h_out):\n        for j in range(w_out):\n            out[i, j] = np.sum(padded[i:i+kh, j:j+kw] * kernel)\n    return out\n"
+        "import numpy as np\ndef conv2d_2d(img, kernel, padding=0, stride=1):\n    img, kernel = np.asarray(img, dtype=float), np.asarray(kernel, dtype=float)\n    H, W = img.shape; kh, kw = kernel.shape\n    padded = np.pad(img, padding, mode='constant') if padding > 0 else img\n    h_out = (H + 2 * padding - kh) // stride + 1; w_out = (W + 2 * padding - kw) // stride + 1\n    out = np.zeros((h_out, w_out), dtype=float)\n    for i in range(h_out):\n        for j in range(w_out):\n            out[i, j] = np.sum(padded[i:i+kh, j:j+kw] * kernel)\n    return out\n",
+        "import numpy as np\ndef conv2d_2d(img, kernel, padding=0, stride=1):\n    img, kernel = np.asarray(img, dtype=float), np.asarray(kernel, dtype=float)\n    H, W = img.shape; kh, kw = kernel.shape\n    padded = np.pad(img, padding, mode='constant') if padding > 0 else img\n    h_out = (H + 2 * padding - kh) // stride + 1; w_out = (H + 2 * padding - kw) // stride + 1\n    out = np.zeros((h_out, w_out), dtype=float)\n    for i in range(h_out):\n        for j in range(w_out):\n            out[i, j] = np.sum(padded[i*stride:i*stride+kh, j*stride:j*stride+kw] * kernel)\n    return out\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -4404,7 +4395,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef maxpool2x2_and_gap(feat_chw: np.ndarray):\n    f = ___\n    C, H, W = ___\n    pooled = ___\n    gap = ___\n    return ___\n```"
+          "contentVi": "Khung điền khuyết 2 tham số `axis` trong starterCode:\n```python\npooled = f.reshape(C, H // 2, 2, W // 2, 2).max(axis=___)\ngap = f.mean(axis=___)\nreturn pooled, gap\n```"
         },
         {
           "level": 6,
@@ -4430,10 +4421,8 @@
       "titleVi": "Truy vết Shape qua từng khối của SmallCNN",
       "promptMarkdownVi": "Tensor đầu vào `(8, 3, 64, 64)` đi qua lần lượt: `Conv2d(3, 16, 3, padding=1) -> MaxPool2d(2) -> Conv2d(16, 32, 3, padding=1) -> AdaptiveAvgPool2d((1, 1)) -> torch.flatten(x, 1)`. Shape cuối cùng là gì?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "`(8, 32)`",
         "`(8, 32, 32, 32)`",
@@ -4460,7 +4449,7 @@
         {
           "level": 4,
           "labelVi": "Mức 4 — Truy vết bước",
-          "contentVi": "Thuật toán suy luận cho bài \"Truy vết Shape qua từng khối của SmallCNN\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
+          "contentVi": "Truy vết từng tầng: `(8, 3, 64, 64)` -> Conv1 `(8, 16, 64, 64)` -> MaxPool2 `(8, 16, 32, 32)` -> Conv2 `(8, 32, 32, 32)` -> AdaptiveAvgPool2d `(8, 32, 1, 1)` -> `flatten(x, 1)`."
         },
         {
           "level": 5,
@@ -4531,7 +4520,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\nclass CompactCNN(nn.Module):\n    def __init__(self, num_classes: int):\n        # ... ___\n        self.net = ___\n            nn.Conv2d(3, 16, kernel_size = ___\n            # ... ___\n            nn.ReLU(inplace = ___\n            # ... ___\n            nn.Conv2d(16, 32, kernel_size = ___\n            # ... ___\n            nn.ReLU(inplace = ___\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nclass CompactCNN(nn.Module):\n    def __init__(self, num_classes: int):\n        ___  # khởi tạo lớp cha nn.Module\n        self.net = ___(\n            nn.Conv2d(3, 16, kernel_size=___, padding=___, bias=False),\n            ___,\n            nn.Conv2d(16, 32, kernel_size=___, padding=___, bias=False),\n            ___,\n            ___,\n        )\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return ___\n```"
         },
         {
           "level": 6,
@@ -4557,11 +4546,8 @@
       "titleVi": "Chọn kiến trúc phù hợp: ResNet vs MobileNet vs ConvNeXt",
       "promptMarkdownVi": "Bạn cần triển khai mô hình phân loại ảnh lên thiết bị di động có giới hạn độ trễ chặt chẽ và độ chính xác vẫn tốt. Kiến trúc nào phù hợp nhất?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch",
-        "torchvision"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "ConvNeXt-Large (~198M tham số cho độ chính xác tối đa trên server)",
         "MLP 10 tầng kết nối đầy đủ từ ảnh `224x224x3`",
@@ -4659,7 +4645,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\nclass ResBlockDown(nn.Module):\n    def __init__(self, in_ch: int, out_ch: int, stride: int = 1):\n        # ... ___\n        self.f = ___\n            nn.Conv2d(in_ch, out_ch, 3, stride = ___\n            # ... ___\n            nn.ReLU(inplace = ___\n            nn.Conv2d(out_ch, out_ch, 3, stride = ___\n            # ... ___\n        # ... ___\n        if ___:\n    # ... hoàn thiện các nhánh còn lại -> ___\n```"
+          "contentVi": "Khung cấu trúc nhánh tắt (shortcut) cần bổ sung:\n```python\nclass ResBlockDown(nn.Module):\n    def __init__(self, in_ch: int, out_ch: int, stride: int = 1):\n        ___  # khởi tạo lớp cha nn.Module\n        self.f = ___\n        if ___:\n            self.shortcut = ___\n        else:\n            self.shortcut = ___(\n                nn.Conv2d(in_ch, out_ch, kernel_size=___, stride=___, bias=False),\n                nn.BatchNorm2d(___),\n            )\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return ___\n```"
         },
         {
           "level": 6,
@@ -4799,7 +4785,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef make_finetune_optimizer(model: nn.Module, backbone_lr: float = 1e-4, head_lr: float = 1e-3) -> torch.optim.Optimizer:\n    for p in ___:\n        p.requires_grad = ___\n    for p in ___:\n        p.requires_grad = ___\n    return ___\n        # ... ___\n        # ... ___\n    # ... ___\n```"
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport torch\nimport torch.nn as nn\ndef make_finetune_optimizer(model: nn.Module, backbone_lr: float = 1e-4, head_lr: float = 1e-3) -> torch.optim.Optimizer:\n    for item in ___:\n        p.requires_grad = ___\n    for item in ___:\n        p.requires_grad = ___\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n        ___  # Thực hiện bước tính toán tại đây\n        ___  # Thực hiện bước tính toán tại đây\n    ___  # Thực hiện bước tính toán tại đây\n```"
         },
         {
           "level": 6,
@@ -4825,10 +4811,8 @@
       "titleVi": "Ý nghĩa của Confidence Calibration & ECE",
       "promptMarkdownVi": "Một mô hình phân loại ảnh có **ECE = 0.25** và ở bin độ tự tin `[0.8, 1.0]` đạt `mean_conf = 0.95` nhưng `accuracy = 0.65`. Mô hình này đang gặp vấn đề gì và có thể giảm ECE bằng cách nào?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "Mô hình đang quá rụt rè (Underconfident) — cần nhân mọi logit lên 10 lần",
         "Overconfident — dùng Temperature Scaling $T > 1$ khớp trên Validation",
@@ -4926,7 +4910,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\n\ndef eval_confusion_and_top1(logits: torch.Tensor, targets: torch.Tensor, num_classes: int):\n    preds = ___\n    top1 = ___\n    cm = ___\n    for t, p in ___:\n        cm[t, p] + = ___\n    return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\n\ndef eval_confusion_and_top1(logits: torch.Tensor, targets: torch.Tensor, num_classes: int):\n    preds = ___\n    top1 = ___\n    cm = ___\n    for t, p in ___:\n        cm[t, p] += ___\n    return ___\n```"
         },
         {
           "level": 6,
@@ -4952,10 +4936,8 @@
       "titleVi": "Phát hiện Shortcut Learning qua Error Analysis CV",
       "promptMarkdownVi": "Một mô hình phân loại 'Thuyền' vs 'Xe tải' đạt Val Accuracy 94%. Khi chạy Saliency Map, bạn nhận thấy vùng kích hoạt mạnh nhất luôn nằm ở **mặt nước biển xanh hoặc nền đường nhựa** thay vì thân thuyền/xe. Hành động đúng nhất là gì?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "Triển khai ngay lên sản phẩm vì điểm Validation 94% đã vượt xa yêu cầu",
         "Huấn luyện tiếp thêm 100 epochs nữa trên chính tập ảnh phân chia cũ",
@@ -5053,7 +5035,7 @@
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef compute_saliency(model: nn.Module, img_1chw: torch.Tensor, target_class: int) -> torch.Tensor:\n    # ... ___\n    model.zero_grad(set_to_none = ___\n    x = ___\n    logits = ___\n    # ... ___\n    return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef compute_saliency(model: nn.Module, img_1chw: torch.Tensor, target_class: int) -> torch.Tensor:\n    model.eval()\n    model.zero_grad(set_to_none=___)\n    x = ___\n    logits = ___\n    # backward trên điểm logit của target_class\n    return ___\n```"
         },
         {
           "level": 6,
@@ -5079,10 +5061,8 @@
       "titleVi": "Hợp đồng đóng gói Inference Pipeline cho Portfolio Project 1",
       "promptMarkdownVi": "Bộ ba thành phần tối thiểu nào cần được đóng gói đồng bộ để script suy luận không bị sai lệch so với lúc đánh giá Validation?",
       "estMinutes": 4,
-      "executionRuntime": "LOCAL_RTX4060_GPU",
-      "requiredPackages": [
-        "torch"
-      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
       "optionsVi": [
         "Chỉ cần đóng gói duy nhất tệp trọng số `model.state_dict()` là đã đủ",
         "Đóng gói trọng số kèm theo `train_transform` có bật phép lật ảnh ngẫu nhiên",
@@ -5135,7 +5115,7 @@
       "level": "L5",
       "modality": "COLD_START",
       "titleVi": "Viết hàm suy luận ảnh đơn `predict_image(model, eval_tf, img_3hw, class_names)`",
-      "promptMarkdownVi": "Viết hàm `predict_image(model, eval_tf, img_3hw, class_names)` nhận ảnh đơn `(3, H, W)` `uint8`, áp dụng `eval_tf`, thêm chiều batch, chạy dưới `model.eval()` + `torch.inference_mode()`, trả về `(label: str, conf: float)` với `0.0 <= conf <= 1.0`.",
+      "promptMarkdownVi": "Viết hàm `predict_image(model, eval_tf, img_3hw, class_names)` nhận ảnh đơn `(3, H, W)` `uint8`, áp dụng `eval_tf`, thêm chiều batch, **đồng bộ sang đúng `device` của `model`** (`next(model.parameters()).device`), chạy dưới `model.eval()` + `torch.inference_mode()`, trả về `(label: str, conf: float)` với `0.0 <= conf <= 1.0`.",
       "estMinutes": 8,
       "executionRuntime": "LOCAL_RTX4060_GPU",
       "requiredPackages": [
@@ -5152,49 +5132,1150 @@
         },
         {
           "id": "tc-2",
-          "nameVi": "Kết quả tất định qua Dropout khi lặp lại 2 lần",
+          "nameVi": "Tất định qua Dropout và gọi .to(device) đồng bộ thiết bị với model",
           "visibility": "HIDDEN",
-          "testCode": "import torch\nimport torch.nn as nn\nfrom torchvision.transforms import v2\nm = nn.Sequential(nn.Conv2d(3, 4, 3, padding=1), nn.Dropout(0.5), nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(), nn.Linear(4, 2))\nm.train()\nev = v2.Compose([v2.Resize((16, 16), antialias=True), v2.ToDtype(torch.float32, scale=True)])\nimg = torch.ones((3, 16, 16), dtype=torch.uint8) * 128\nassert predict_image(m, ev, img, ['x', 'y']) == predict_image(m, ev, img, ['x', 'y'])"
+          "testCode": "import torch\nimport torch.nn as nn\nfrom torchvision.transforms import v2\nfrom unittest.mock import patch\nm = nn.Sequential(nn.Conv2d(3, 4, 3, padding=1), nn.Dropout(0.5), nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(), nn.Linear(4, 2))\nm.train()\nev = v2.Compose([v2.Resize((16, 16), antialias=True), v2.ToDtype(torch.float32, scale=True)])\nimg = torch.ones((3, 16, 16), dtype=torch.uint8) * 128\nto_calls = []\norig_to = torch.Tensor.to\ndef spy_to(self, *args, **kwargs):\n    if args and isinstance(args[0], (torch.device, str)):\n        to_calls.append(str(args[0]))\n    elif 'device' in kwargs:\n        to_calls.append(str(kwargs['device']))\n    return orig_to(self, *args, **kwargs)\nwith patch.object(torch.Tensor, 'to', spy_to):\n    r1 = predict_image(m, ev, img, ['x', 'y'])\nr2 = predict_image(m, ev, img, ['x', 'y'])\nassert r1 == r2 and any('cpu' in c for c in to_calls)"
         }
       ],
       "hints": [
         {
           "level": 1,
           "labelVi": "Mức 1 — Hiểu đề bài & I/O",
-          "contentVi": "Hàm nhận mô hình `model`, hàm tiền xử lý `eval_tf`, ảnh đơn `img_3hw` và danh sách tên lớp `class_names`, yêu cầu suy luận an toàn và trả về bộ đôi gồm tên lớp dự đoán và độ tự tin dạng số thực."
+          "contentVi": "Hàm cần đồng bộ đủ 5 bước: `model.eval()`, lấy `device` của `model`, biến đổi + `.unsqueeze(0).to(device)`, chạy trong `torch.inference_mode()` và lấy `softmax`."
         },
         {
           "level": 2,
           "labelVi": "Mức 2 — Khái niệm & Toán học",
-          "contentVi": "Suy luận đơn ảnh chuẩn sản phẩm cần đồng bộ đủ 4 bước: giữ mô hình ở chế độ đánh giá, tiền xử lý đúng chuẩn eval rồi thêm chiều batch 4D, chạy suy luận trong chế độ không lưu đồ thị và biến logits thành xác suất bằng Softmax trước khi chọn lớp mạnh nhất."
+          "contentVi": "Lấy thiết bị của mô hình qua `device = next(model.parameters()).device` đảm bảo tensor ảnh luôn khớp thiết bị dù `model` đang nằm trên CPU hay GPU RTX 4060."
         },
         {
           "level": 3,
           "labelVi": "Mức 3 — Hướng tiếp cận",
-          "contentVi": "Đầu tiên bật chế độ đánh giá cho mô hình, cho ảnh đi qua biến đổi tiền xử lý rồi thêm một chiều đơn vị ở đầu làm batch 1 ảnh; bên trong chế độ suy luận không tính gradient, truyền ảnh qua mạng và áp dụng Softmax theo chiều lớp để chọn chỉ số xác suất lớn nhất cùng độ tin cậy tương ứng."
+          "contentVi": "Đặt `model.eval()`, tìm `device`, tính `x = eval_tf(img_3hw).unsqueeze(0).to(device)`, mở `with torch.inference_mode():` tính `probs = torch.softmax(model(x), dim=1)[0]` và trả `(class_names[idx], float(probs[idx]))`."
         },
         {
           "level": 4,
           "labelVi": "Mức 4 — Mã giả từng bước",
-          "contentVi": "Bước 1: Đưa mô hình sang chế độ đánh giá eval\nBước 2: Áp dụng eval_tf lên ảnh rồi thêm trục batch ở chiều 0 thành (1, C, H, W)\nBước 3: Mở ngữ cảnh inference_mode, chạy mạng rồi tính xác suất Softmax theo trục lớp và lấy phần tử đầu tiên\nBước 4: Tìm chỉ số có xác suất lớn nhất và trả về cặp (class_names[idx], xác suất float tại idx)"
+          "contentVi": "Bước 1: Đưa model sang eval() và lấy device từ next(model.parameters()).device. Bước 2: Chạy eval_tf, thêm chiều batch 0 và chuyển sang device. Bước 3: Trong inference_mode, lấy softmax trục 1 rồi trả tên lớp cực đại kèm xác suất."
         },
         {
           "level": 5,
           "labelVi": "Mức 5 — Khung code gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport torch\nimport torch.nn as nn\n\ndef predict_image(model: nn.Module, eval_tf, img_3hw: torch.Tensor, class_names: list[str]) -> tuple[str, float]:\n    # ... ___\n    x = ___\n    # ... ___\n        probs = ___\n    idx = ___\n    return ___\n```"
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport torch\nimport torch.nn as nn\ndef predict_image(model: nn.Module, eval_tf, img_3hw: torch.Tensor, class_names: list[str]) -> tuple[str, float]:\n    ___  # Thực hiện bước tính toán tại đây\n    device = ___\n    x = ___\n    with ___:\n        probs = ___\n    idx = ___\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
         },
         {
           "level": 6,
           "labelVi": "Mức 6 — Lời giải tham khảo",
-          "contentVi": "```python\nimport torch\nimport torch.nn as nn\n\ndef predict_image(model: nn.Module, eval_tf, img_3hw: torch.Tensor, class_names: list[str]) -> tuple[str, float]:\n    model.eval()\n    x = eval_tf(img_3hw).unsqueeze(0)\n    with torch.inference_mode():\n        probs = torch.softmax(model(x), dim=1)[0]\n    idx = int(probs.argmax().item())\n    return class_names[idx], float(probs[idx].item())\n```"
+          "contentVi": "```python\nimport torch\nimport torch.nn as nn\n\ndef predict_image(model: nn.Module, eval_tf, img_3hw: torch.Tensor, class_names: list[str]) -> tuple[str, float]:\n    model.eval()\n    device = next(model.parameters()).device\n    x = eval_tf(img_3hw).unsqueeze(0).to(device)\n    with torch.inference_mode():\n        probs = torch.softmax(model(x), dim=1)[0]\n    idx = int(probs.argmax().item())\n    return class_names[idx], float(probs[idx].item())\n```"
         }
       ],
-      "referenceSolution": "import torch\nimport torch.nn as nn\n\ndef predict_image(model: nn.Module, eval_tf, img_3hw: torch.Tensor, class_names: list[str]) -> tuple[str, float]:\n    model.eval()\n    x = eval_tf(img_3hw).unsqueeze(0)\n    with torch.inference_mode():\n        probs = torch.softmax(model(x), dim=1)[0]\n    idx = int(probs.argmax().item())\n    return class_names[idx], float(probs[idx].item())\n",
+      "referenceSolution": "import torch\nimport torch.nn as nn\n\ndef predict_image(model: nn.Module, eval_tf, img_3hw: torch.Tensor, class_names: list[str]) -> tuple[str, float]:\n    model.eval()\n    device = next(model.parameters()).device\n    x = eval_tf(img_3hw).unsqueeze(0).to(device)\n    with torch.inference_mode():\n        probs = torch.softmax(model(x), dim=1)[0]\n    idx = int(probs.argmax().item())\n    return class_names[idx], float(probs[idx].item())\n",
       "explanationVi": "Kết hợp `model.eval()`, `eval_tf`, `.unsqueeze(0)` và `torch.inference_mode()` giúp suy luận ảnh đơn an toàn và tất định.",
       "negativeMutants": [
         "import torch\ndef predict_image(model, eval_tf, img_3hw, class_names):\n    x = eval_tf(img_3hw).unsqueeze(0)\n    probs = torch.softmax(model(x), dim=1)[0]\n    idx = int(probs.argmax().item())\n    return class_names[idx], float(probs[idx].item())\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
+    },
+    {
+      "id": "ex-p03-02-coldstart-two-layer",
+      "lessonId": "lesson-p03-02",
+      "titleVi": "Tự viết hàm ghép nối 2 phép biến đổi tuyến tính có kiểm tra khớp Shape",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 10,
+      "skillIds": [
+        "skill-math-linalg"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "promptMarkdownVi": "Viết hàm `two_stage_affine(X, W1, b1, W2, b2)` tính liên tiếp hai tầng biến đổi theo quy ước PyTorch (`W` lưu theo shape `(d_out, d_in)`):\n- Bước 1: $H = X W_1^T + b_1$; Bước 2: $Y = H W_2^T + b_2$.\n- Kiểm tra nghiêm ngặt: `X, W1, W2` phải là mảng 2D, `b1, b2` là mảng 1D, và các chiều trong phải khớp nhau (`X.shape[1] == W1.shape[1]`, `W1.shape[0] == b1.shape[0] == W2.shape[1]`, `W2.shape[0] == b2.shape[0]`); nếu lệch bất kỳ chiều nào, ném `ValueError`.",
+      "starterCode": "import numpy as np\n\ndef two_stage_affine(X: np.ndarray, W1: np.ndarray, b1: np.ndarray, W2: np.ndarray, b2: np.ndarray) -> np.ndarray:\n    # Kiểm tra shape hợp lệ rồi tính H = X @ W1.T + b1 và Y = H @ W2.T + b2\n    pass\n",
+      "referenceSolution": "import numpy as np\n\ndef two_stage_affine(X: np.ndarray, W1: np.ndarray, b1: np.ndarray, W2: np.ndarray, b2: np.ndarray) -> np.ndarray:\n    X, W1, b1 = np.asarray(X, dtype=float), np.asarray(W1, dtype=float), np.asarray(b1, dtype=float)\n    W2, b2 = np.asarray(W2, dtype=float), np.asarray(b2, dtype=float)\n    if X.ndim != 2 or W1.ndim != 2 or W2.ndim != 2 or b1.ndim != 1 or b2.ndim != 1:\n        raise ValueError('Sai số chiều tensor.')\n    if X.shape[1] != W1.shape[1] or W1.shape[0] != b1.shape[0] or W1.shape[0] != W2.shape[1] or W2.shape[0] != b2.shape[0]:\n        raise ValueError('Không khớp kích thước giữa các tầng.')\n    H = X @ W1.T + b1\n    return H @ W2.T + b2\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tính đúng đầu ra chuỗi (2, 3) -> (2, 4) -> (2, 2)",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np\nX = np.ones((2, 3))\nW1, b1 = np.ones((4, 3)), np.zeros(4)\nW2, b2 = np.full((2, 4), 0.5), np.array([1.0, -1.0])\nY = two_stage_affine(X, W1, b1, W2, b2)\n# H = 3 -> H @ W2.T = 3 * 4 * 0.5 = 6 -> + b2 = [7, 5]\nassert Y.shape == (2, 2) and np.allclose(Y, [[7.0, 5.0], [7.0, 5.0]])"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Ném ValueError khi lệch chiều ẩn hoặc bias sai chiều",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nfor args in [\n    (np.ones((2, 3)), np.ones((4, 2)), np.zeros(4), np.ones((2, 4)), np.zeros(2)),\n    (np.ones((2, 3)), np.ones((4, 3)), np.zeros(4), np.ones((2, 5)), np.zeros(2)),\n    (np.ones((2, 3)), np.ones((4, 3)), np.zeros((4, 1)), np.ones((2, 4)), np.zeros(2)),\n]:\n    ok = False\n    try:\n        two_stage_affine(*args)\n    except ValueError:\n        ok = True\n    assert ok"
+        }
+      ],
+      "negativeMutants": [
+        "import numpy as np\ndef two_stage_affine(X, W1, b1, W2, b2):\n    return (np.asarray(X) @ np.asarray(W1) + b1) @ np.asarray(W2) + b2\n"
+      ],
+      "explanationVi": "Kiểm tra tường minh các chiều trong trước khi nhân chuyển vị `W1.T` và `W2.T` giúp bắt sớm 100% lỗi broadcasting ngầm.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Chú ý cả `W1` và `W2` đều được lưu theo quy ước `(d_out, d_in)` nên phải lấy `.T` khi nhân từ bên phải vào batch."
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Nếu `b1` có shape `(4, 1)` thay vì `(4,)`, phép cộng vào `(2, 4)` sẽ báo lỗi hoặc broadcast sai nếu `B == 4`; do đó cần kiểm tra `b1.ndim == 1`."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Ép cả 5 đầu vào sang mảng thực, kiểm tra `ndim` và sự bằng nhau của các cặp chiều nối tiếp trước khi tính `H` và `Y`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Đưa X, W1, b1, W2, b2 sang mảng float. Bước 2: Kiểm tra X, W1, W2 là 2D và b1, b2 là 1D. Bước 3: Kiểm tra khớp số cột/hàng giữa X->W1->b1->W2->b2, sai thì ném ValueError. Bước 4: Tính H = X @ W1.T + b1 rồi trả về H @ W2.T + b2."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef two_stage_affine(X: np.ndarray, W1: np.ndarray, b1: np.ndarray, W2: np.ndarray, b2: np.ndarray) -> np.ndarray:\n    # ép kiểu ndarray và kiểm tra ndim + khớp shape -> raise ValueError\n    H = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport numpy as np\n\ndef two_stage_affine(X: np.ndarray, W1: np.ndarray, b1: np.ndarray, W2: np.ndarray, b2: np.ndarray) -> np.ndarray:\n    X, W1, b1 = np.asarray(X, dtype=float), np.asarray(W1, dtype=float), np.asarray(b1, dtype=float)\n    W2, b2 = np.asarray(W2, dtype=float), np.asarray(b2, dtype=float)\n    if X.ndim != 2 or W1.ndim != 2 or W2.ndim != 2 or b1.ndim != 1 or b2.ndim != 1:\n        raise ValueError('Sai số chiều tensor.')\n    if X.shape[1] != W1.shape[1] or W1.shape[0] != b1.shape[0] or W1.shape[0] != W2.shape[1] or W2.shape[0] != b2.shape[0]:\n        raise ValueError('Không khớp kích thước giữa các tầng.')\n    H = X @ W1.T + b1\n    return H @ W2.T + b2\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p03-05-coldstart-multiclass-bayes",
+      "lessonId": "lesson-p03-05",
+      "titleVi": "Tự viết hàm tính hậu nghiệm Bayes đa lớp bằng NumPy",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 10,
+      "skillIds": [
+        "skill-math-prob-stats"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "promptMarkdownVi": "Viết hàm `bayes_multiclass_posterior(priors: np.ndarray, likelihoods: np.ndarray) -> np.ndarray` cho $K$ giả thuyết lớp:\n- Kiểm tra đầu vào: cả hai phải là mảng 1D cùng độ dài $K \\ge 1$, mọi phần tử không âm (`>= 0`), tổng `priors` xấp xỉ `1.0` (`np.isclose(np.sum(priors), 1.0, atol=1e-6)`), và mẫu số xác suất toàn phần `evidence > 0.0`. Nếu vi phạm bất kỳ điều kiện nào, ném `ValueError`.\n- Trả về mảng 1D xác suất hậu nghiệm $P(H_k \\mid E) = \\frac{P(E \\mid H_k)P(H_k)}{\\sum_j P(E \\mid H_j)P(H_j)}$.",
+      "starterCode": "import numpy as np\n\ndef bayes_multiclass_posterior(priors: np.ndarray, likelihoods: np.ndarray) -> np.ndarray:\n    # Kiểm tra phân phối hợp lệ rồi tính hậu nghiệm Bayes K lớp\n    pass\n",
+      "referenceSolution": "import numpy as np\n\ndef bayes_multiclass_posterior(priors: np.ndarray, likelihoods: np.ndarray) -> np.ndarray:\n    p = np.asarray(priors, dtype=float)\n    lk = np.asarray(likelihoods, dtype=float)\n    if p.ndim != 1 or lk.ndim != 1 or p.size == 0 or p.shape != lk.shape:\n        raise ValueError('priors và likelihoods phải là mảng 1D cùng độ dài >= 1.')\n    if np.any(p < 0.0) or np.any(lk < 0.0) or not np.isclose(np.sum(p), 1.0, atol=1e-6):\n        raise ValueError('priors hoặc likelihoods không hợp lệ.')\n    unnorm = p * lk\n    evidence = float(np.sum(unnorm))\n    if evidence <= 0.0:\n        raise ValueError('Xác suất bằng chứng bằng 0.')\n    return unnorm / evidence\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tính đúng hậu nghiệm 3 lớp có tổng bằng 1.0",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np\nout = bayes_multiclass_posterior([0.2, 0.3, 0.5], [0.5, 0.2, 0.08])\n# unnorm = [0.10, 0.06, 0.04], sum = 0.20 -> [0.5, 0.3, 0.2]\nassert np.allclose(out, [0.5, 0.3, 0.2])"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Ném ValueError khi tổng priors != 1, phần tử âm hoặc evidence == 0",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nfor pr, lk in [([0.5, 0.6], [0.5, 0.5]), ([-0.2, 1.2], [0.5, 0.5]), ([0.4, 0.6], [0.0, 0.0])]:\n    ok = False\n    try:\n        bayes_multiclass_posterior(pr, lk)\n    except ValueError:\n        ok = True\n    assert ok"
+        }
+      ],
+      "negativeMutants": [
+        "import numpy as np\ndef bayes_multiclass_posterior(priors, likelihoods):\n    u = np.asarray(priors, dtype=float) * np.asarray(likelihoods, dtype=float)\n    return u / np.sum(u)\n"
+      ],
+      "explanationVi": "Kiểm tra phân phối tiên nghiệm tổng bằng 1, giá trị không âm và mẫu số `evidence > 0` bảo vệ toàn diện hàm suy diễn Bayes đa lớp.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Hàm cần chặn cả lỗi shape, xác suất âm, tổng tiên nghiệm lệch 1.0 và trường hợp toàn bộ hợp lý bằng 0 làm `evidence == 0`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Vector tử số chưa chuẩn hóa chính là tích từng phần tử `priors * likelihoods`, còn mẫu số là tổng các phần tử của vector đó."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Ép kiểu `float`, kiểm tra các điều kiện hợp lệ, tính `unnorm = p * lk`, kiểm tra `np.sum(unnorm) > 0` rồi chia chuẩn hóa."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Ép kiểu mảng 1D cùng cỡ khác rỗng. Bước 2: Kiểm tra `p >= 0`, `lk >= 0` và `isclose(sum(p), 1.0)`. Bước 3: Tính `unnorm = p * lk`, kiểm tra tổng dương rồi trả `unnorm / sum(unnorm)`."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport numpy as np\ndef bayes_multiclass_posterior(priors: np.ndarray, likelihoods: np.ndarray) -> np.ndarray:\n    p = ___\n    lk = ___\n    if ___:\n        # Cập nhật biến trung gian bằng ___\n    if ___:\n        ___  # Thực hiện bước tính toán tại đây\n    unnorm = ___\n    evidence = ___\n    if ___:\n        ___  # Thực hiện bước tính toán tại đây\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport numpy as np\n\ndef bayes_multiclass_posterior(priors: np.ndarray, likelihoods: np.ndarray) -> np.ndarray:\n    p = np.asarray(priors, dtype=float)\n    lk = np.asarray(likelihoods, dtype=float)\n    if p.ndim != 1 or lk.ndim != 1 or p.size == 0 or p.shape != lk.shape:\n        raise ValueError('priors và likelihoods phải là mảng 1D cùng độ dài >= 1.')\n    if np.any(p < 0.0) or np.any(lk < 0.0) or not np.isclose(np.sum(p), 1.0, atol=1e-6):\n        raise ValueError('priors hoặc likelihoods không hợp lệ.')\n    unnorm = p * lk\n    evidence = float(np.sum(unnorm))\n    if evidence <= 0.0:\n        raise ValueError('Xác suất bằng chứng bằng 0.')\n    return unnorm / evidence\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p03-06-coldstart-cov-matrix",
+      "lessonId": "lesson-p03-06",
+      "titleVi": "Tự viết hàm tính Ma trận Hiệp phương sai mẫu (Bessel N - 1) bằng nhân ma trận",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 10,
+      "skillIds": [
+        "skill-math-prob-stats"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "promptMarkdownVi": "Viết hàm `sample_covariance_matrix(X: np.ndarray) -> np.ndarray` nhận bảng dữ liệu 2D `X` kích thước `(N, d)` (không được gọi trực tiếp `np.cov`!):\n- Nếu `X` không phải mảng 2D hoặc số mẫu `N < 2`, ném `ValueError`.\n- Tâm hóa từng cột $X_c = X - \\bar{\\mathbf{x}}$ và trả về ma trận hiệp phương sai mẫu không chệch $\\Sigma = \\frac{1}{N - 1} X_c^T X_c$ kích thước `(d, d)`.",
+      "starterCode": "import numpy as np\n\ndef sample_covariance_matrix(X: np.ndarray) -> np.ndarray:\n    # Tự tính bằng phép tâm hóa và nhân ma trận (Xc.T @ Xc) / (N - 1)\n    pass\n",
+      "referenceSolution": "import numpy as np\n\ndef sample_covariance_matrix(X: np.ndarray) -> np.ndarray:\n    arr = np.asarray(X, dtype=float)\n    if arr.ndim != 2 or arr.shape[0] < 2:\n        raise ValueError('Cần ma trận 2D có ít nhất N >= 2 mẫu.')\n    xc = arr - arr.mean(axis=0)\n    return (xc.T @ xc) / float(arr.shape[0] - 1)\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Khớp chính xác với np.cov(X, rowvar=False) trên dữ liệu nhiều chiều",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np\nX = np.array([[1.0, 2.0, 0.0], [2.0, 3.0, -1.0], [4.0, 7.0, -3.0], [5.0, 8.0, -4.0]])\nassert np.allclose(sample_covariance_matrix(X), np.cov(X, rowvar=False))"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Chặn N < 2 hoặc mảng 1D và cấm gọi trực tiếp np.cov",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nfrom unittest.mock import patch\nwith patch.object(np, 'cov', side_effect=RuntimeError('Không gọi np.cov trực tiếp')):\n    out = sample_covariance_matrix(np.array([[0.0, 2.0], [2.0, 0.0]]))\nassert np.allclose(out, [[2.0, -2.0], [-2.0, 2.0]])\nfor bad in [np.array([[1.0, 2.0]]), np.array([1.0, 2.0])]:\n    ok = False\n    try:\n        sample_covariance_matrix(bad)\n    except ValueError:\n        ok = True\n    assert ok"
+        }
+      ],
+      "negativeMutants": [
+        "import numpy as np\ndef sample_covariance_matrix(X):\n    arr = np.asarray(X, dtype=float)\n    xc = arr - arr.mean(axis=0)\n    return (xc.T @ xc) / float(arr.shape[0])\n"
+      ],
+      "explanationVi": "Tâm hóa theo cột `Xc = X - X.mean(axis=0)` rồi tính `(Xc.T @ Xc) / (N - 1)` là biểu diễn ma trận chuẩn mực của hiệp phương sai mẫu (nền tảng của PCA).",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Hàm cần tự tính bằng phép nhân ma trận thay vì gọi `np.cov`, chia cho `N - 1` (hiệu chỉnh Bessel) và ném `ValueError` khi `N < 2`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Khi $X_c$ có kích thước $(N, d)$, tích $X_c^T X_c$ có kích thước $(d, d)$ với phần tử $(j, k)$ đúng bằng $\\sum_{i=1}^N (x_{ij} - \\bar{x}_j)(x_{ik} - \\bar{x}_k)$."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Ép kiểu `float`, kiểm tra `arr.ndim == 2` và `arr.shape[0] >= 2`, trừ `arr.mean(axis=0)` rồi chia `xc.T @ xc` cho `arr.shape[0] - 1`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Kiểm tra mảng 2D có số hàng >= 2. Bước 2: Tính mảng tâm hóa `biểu thức tính toán theo công thức đã phân tích ở L3`. Bước 3: Trả về `(xc.T @ xc) / (N - 1)`."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport numpy as np\ndef sample_covariance_matrix(X: np.ndarray) -> np.ndarray:\n    arr = ___\n    if ___:\n        # Cập nhật biến trung gian bằng ___\n    xc = ___\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport numpy as np\n\ndef sample_covariance_matrix(X: np.ndarray) -> np.ndarray:\n    arr = np.asarray(X, dtype=float)\n    if arr.ndim != 2 or arr.shape[0] < 2:\n        raise ValueError('Cần ma trận 2D có ít nhất N >= 2 mẫu.')\n    xc = arr - arr.mean(axis=0)\n    return (xc.T @ xc) / float(arr.shape[0] - 1)\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p03-07-coldstart-mse-grad",
+      "lessonId": "lesson-p03-07",
+      "titleVi": "Tự viết đạo hàm giải tích MSE đa biến (grad_w, grad_b) bằng NumPy",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 10,
+      "skillIds": [
+        "skill-math-calculus-opt"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "promptMarkdownVi": "Cho hàm mất mát hồi quy $\\mathcal{L}(\\mathbf{w}, b) = \\frac{1}{N}\\|X\\mathbf{w} + b - \\mathbf{y}\\|_2^2$ với `X` cỡ `(N, d)`, `y` cỡ `(N,)`, `w` cỡ `(d,)` và `b` vô hướng.\nHãy viết hàm `linear_mse_gradients(X, y, w, b)` trả về bộ đôi `(grad_w: np.ndarray, grad_b: float)` bằng công thức giải tích vector hóa (bộ test sẽ tự động đối chiếu kết quả của bạn với sai phân trung tâm!).",
+      "starterCode": "import numpy as np\n\ndef linear_mse_gradients(X: np.ndarray, y: np.ndarray, w: np.ndarray, b: float) -> tuple[np.ndarray, float]:\n    # Tính phần dư err = X @ w + b - y rồi suy ra grad_w và grad_b\n    pass\n",
+      "referenceSolution": "import numpy as np\n\ndef linear_mse_gradients(X: np.ndarray, y: np.ndarray, w: np.ndarray, b: float) -> tuple[np.ndarray, float]:\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    w = np.asarray(w, dtype=float)\n    n = len(X)\n    err = (X @ w + float(b)) - y\n    grad_w = (2.0 / n) * (X.T @ err)\n    grad_b = float((2.0 / n) * np.sum(err))\n    return grad_w, grad_b\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Khớp chính xác với sai phân trung tâm < 1e-7 trên batch 3x2",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np\nX = np.array([[1.0, 2.0], [-1.0, 3.0], [2.0, -0.5]])\ny = np.array([4.0, 1.0, 2.5])\nw = np.array([0.8, -1.2])\nb = 0.3\ngw, gb = linear_mse_gradients(X, y, w, b)\neps = 1e-6\nloss = lambda ww, bb: float(np.mean((X @ ww + bb - y) ** 2))\nnum_gw = np.array([(loss(w + eps * np.eye(2)[i], b) - loss(w - eps * np.eye(2)[i], b)) / (2 * eps) for i in range(2)])\nnum_gb = (loss(w, b + eps) - loss(w, b - eps)) / (2 * eps)\nassert np.allclose(gw, num_gw, atol=1e-6) and abs(gb - num_gb) < 1e-6"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Bằng 0.0 tại nghiệm khớp hoàn hảo",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nX = np.array([[1.0], [3.0]])\ny = np.array([5.0, 11.0])\ngw, gb = linear_mse_gradients(X, y, np.array([3.0]), 2.0)\nassert np.allclose(gw, [0.0]) and abs(gb) < 1e-12"
+        }
+      ],
+      "negativeMutants": [
+        "import numpy as np\ndef linear_mse_gradients(X, y, w, b):\n    X, y, w = np.asarray(X, dtype=float), np.asarray(y, dtype=float), np.asarray(w, dtype=float)\n    err = (X @ w + float(b)) - y\n    return (X.T @ err) / len(X), float(np.mean(err))\n"
+      ],
+      "explanationVi": "Nhớ hệ số `2.0 / N` từ đạo hàm của bình phương $e^2 \\to 2e$: $\\nabla_{\\mathbf{w}}\\mathcal{L} = \\frac{2}{N}X^T \\mathbf{e}$ và $\\frac{\\partial \\mathcal{L}}{\\partial b} = \\frac{2}{N}\\sum e_i$.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Hàm mất mát là trung bình bình phương phần dư (không có hệ số `1/2` ở đầu), nên khi đạo hàm bậc hai rơi xuống sẽ xuất hiện hệ số `2 / N`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Với vector sai số $\\mathbf{e} = X\\mathbf{w} + b - \\mathbf{y}$ cỡ `(N,)`, nhân $X^T$ cỡ `(d, N)` với $\\mathbf{e}$ sẽ cho vector cùng shape `(d,)` với $\\mathbf{w}$."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Tính `err = (X @ w + b) - y`, sau đó nhân `(2.0 / len(X))` cho cả `X.T @ err` lẫn `np.sum(err)`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Đưa X, y, w sang mảng thực và lấy số mẫu N. Bước 2: Tính vector phần dư err. Bước 3: Tính grad_w bằng (2/N) nhân (X.T @ err) và grad_b bằng (2/N) nhân tổng err."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport numpy as np\ndef linear_mse_gradients(X: np.ndarray, y: np.ndarray, w: np.ndarray, b: float) -> tuple[np.ndarray, float]:\n    X = ___\n    y = ___\n    w = ___\n    n = ___\n    err = ___\n    grad_w = ___\n    grad_b = ___\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport numpy as np\n\ndef linear_mse_gradients(X: np.ndarray, y: np.ndarray, w: np.ndarray, b: float) -> tuple[np.ndarray, float]:\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    w = np.asarray(w, dtype=float)\n    n = len(X)\n    err = (X @ w + float(b)) - y\n    grad_w = (2.0 / n) * (X.T @ err)\n    grad_b = float((2.0 / n) * np.sum(err))\n    return grad_w, grad_b\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p03-08-coldstart-vec-gd",
+      "lessonId": "lesson-p03-08",
+      "titleVi": "Tự viết vòng lặp Gradient Descent vector hóa trên mảng NumPy",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 10,
+      "skillIds": [
+        "skill-math-calculus-opt"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "promptMarkdownVi": "Viết hàm `gradient_descent_nd(grad_fn, w0: np.ndarray, lr: float, steps: int) -> np.ndarray` thực hiện tối ưu vector tham số nhiều chiều:\n- Nếu `lr <= 0` hoặc `steps < 0`, ném `ValueError`.\n- Sao chép `w0` sang mảng `float` mới (tuyệt đối không sửa mảng `w0` gốc!), lặp `steps` bước cập nhật `w = w - lr * grad_fn(w)`.\n- Nếu tại bất kỳ bước nào `w` xuất hiện `NaN` hoặc `inf` (`not np.all(np.isfinite(w))`), ném `ValueError` báo phân kỳ.",
+      "starterCode": "import numpy as np\n\ndef gradient_descent_nd(grad_fn, w0: np.ndarray, lr: float, steps: int) -> np.ndarray:\n    # Sao chép w0, kiểm tra lr/steps, cập nhật vector hóa và chặn NaN/inf\n    pass\n",
+      "referenceSolution": "import numpy as np\n\ndef gradient_descent_nd(grad_fn, w0: np.ndarray, lr: float, steps: int) -> np.ndarray:\n    if lr <= 0.0 or steps < 0:\n        raise ValueError('lr phải > 0 và steps >= 0.')\n    w = np.array(w0, dtype=float, copy=True)\n    for _ in range(steps):\n        g = np.asarray(grad_fn(w), dtype=float)\n        w = w - lr * g\n        if not np.all(np.isfinite(w)):\n            raise ValueError('Gradient Descent bị tràn số phân kỳ.')\n    return w\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Hội tụ đúng về nghiệm tối ưu 2D [1.0, -2.0] và không làm bẩn w0",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np\nw0 = np.array([5.0, 4.0])\ntarget = np.array([1.0, -2.0])\nout = gradient_descent_nd(lambda w: 2.0 * (w - target), w0, lr=0.2, steps=40)\nassert np.allclose(out, target, atol=1e-4) and np.allclose(w0, [5.0, 4.0])"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Chặn lr <= 0 và chặn NaN/inf khi hàm mục tiêu nổ số",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nfor fn, lr, st in [(lambda w: w, 0.0, 5), (lambda w: np.array([np.inf]), 0.1, 1)]:\n    ok = False\n    try:\n        gradient_descent_nd(fn, np.array([1.0]), lr, st)\n    except ValueError:\n        ok = True\n    assert ok"
+        }
+      ],
+      "negativeMutants": [
+        "import numpy as np\ndef gradient_descent_nd(grad_fn, w0, lr, steps):\n    w = w0\n    for _ in range(steps):\n        w -= lr * grad_fn(w)\n    return w\n"
+      ],
+      "explanationVi": "Tạo bản sao `np.array(w0, dtype=float, copy=True)`, trừ `lr * grad_fn(w)` và kiểm tra `np.all(np.isfinite(w))` đảm bảo an toàn bộ nhớ lẫn số học.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Chú ý nếu dùng `w = w0` rồi viết `w -= ...` tại chỗ, mảng `w0` của người gọi sẽ bị sửa theo!"
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "`np.array(w0, dtype=float, copy=True)` luôn tạo vùng nhớ mới, và `np.all(np.isfinite(w))` kiểm tra mọi tọa độ không bị `NaN`/`inf`."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Kiểm tra `lr <= 0` hoặc `steps < 0` ở đầu hàm, khởi tạo bản sao `w`, lặp `steps` lần trừ `lr * grad_fn(w)` kèm kiểm tra hữu hạn."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Ném ValueError nếu lr <= 0 hoặc steps < 0. Bước 2: Sao chép w0 sang mảng float mới. Bước 3: Trong vòng lặp steps lần, cập nhật w = w - lr * grad_fn(w) và kiểm tra mọi phần tử hữu hạn."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport numpy as np\ndef gradient_descent_nd(grad_fn, w0: np.ndarray, lr: float, steps: int) -> np.ndarray:\n    if ___:\n        # Cập nhật biến trung gian bằng ___\n    w = ___\n    for item in ___:\n        g = ___\n        w = ___\n        if ___:\n            ___  # Thực hiện bước tính toán tại đây\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport numpy as np\n\ndef gradient_descent_nd(grad_fn, w0: np.ndarray, lr: float, steps: int) -> np.ndarray:\n    if lr <= 0.0 or steps < 0:\n        raise ValueError('lr phải > 0 và steps >= 0.')\n    w = np.array(w0, dtype=float, copy=True)\n    for _ in range(steps):\n        g = np.asarray(grad_fn(w), dtype=float)\n        w = w - lr * g\n        if not np.all(np.isfinite(w)):\n            raise ValueError('Gradient Descent bị tràn số phân kỳ.')\n    return w\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p03-09-coldstart-kl-div",
+      "lessonId": "lesson-p03-09",
+      "titleVi": "Tự viết hàm tính KL Divergence D_KL(P || Q) tuân thủ quy ước 0 * ln(0) = 0",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 10,
+      "skillIds": [
+        "skill-math-prob-stats"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "promptMarkdownVi": "Viết hàm `kl_divergence(p: np.ndarray, q: np.ndarray, eps: float = 1e-12) -> float` tính phân kỳ $D_{\\text{KL}}(P \\| Q)$ (đơn vị `nat`):\n- Kiểm tra `p` và `q` là mảng 1D cùng kích thước khác rỗng, không chứa số âm, và tổng của mỗi mảng đều xấp xỉ `1.0` (`atol=1e-6`); nếu sai ném `ValueError`.\n- Những vị trí có `p_i == 0` đóng góp chính xác `0.0` (không để `eps` làm lệch phân phối khi `P == Q` có phần tử `0.0`!), còn ở các vị trí `p_i > 0` dùng `q_safe = np.clip(q, eps, 1.0)`.",
+      "starterCode": "import numpy as np\n\ndef kl_divergence(p: np.ndarray, q: np.ndarray, eps: float = 1e-12) -> float:\n    # Kiểm tra hai phân phối hợp lệ và tính sum_{p_i > 0} p_i * ln(p_i / q_safe_i)\n    pass\n",
+      "referenceSolution": "import numpy as np\n\ndef kl_divergence(p: np.ndarray, q: np.ndarray, eps: float = 1e-12) -> float:\n    p_arr = np.asarray(p, dtype=float)\n    q_arr = np.asarray(q, dtype=float)\n    if p_arr.ndim != 1 or q_arr.ndim != 1 or p_arr.size == 0 or p_arr.shape != q_arr.shape:\n        raise ValueError('p và q phải là mảng 1D cùng kích thước.')\n    if np.any(p_arr < 0.0) or np.any(q_arr < 0.0):\n        raise ValueError('Xác suất không được âm.')\n    if not (np.isclose(np.sum(p_arr), 1.0, atol=1e-6) and np.isclose(np.sum(q_arr), 1.0, atol=1e-6)):\n        raise ValueError('Tổng xác suất của p và q phải bằng 1.0.')\n    mask = p_arr > 0.0\n    q_safe = np.clip(q_arr[mask], eps, 1.0)\n    return float(np.sum(p_arr[mask] * np.log(p_arr[mask] / q_safe)))\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tính đúng tính bất đối xứng và trả đúng 0.0 khi P == Q có chứa số 0",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np\nassert kl_divergence([1.0, 0.0, 0.0], [1.0, 0.0, 0.0]) == 0.0\nkl_pq = kl_divergence([0.8, 0.2], [0.5, 0.5])\nkl_qp = kl_divergence([0.5, 0.5], [0.8, 0.2])\nassert abs(kl_pq - 0.19274476) < 1e-6 and abs(kl_qp - 0.22314355) < 1e-6 and kl_pq != kl_qp"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "An toàn với q_i = 0 và ném ValueError khi phân phối không hợp lệ",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nval = kl_divergence([0.5, 0.5], [1.0, 0.0])\nassert np.isfinite(val) and val > 10.0\nfor bp, bq in [([0.5, 0.2], [0.5, 0.5]), ([-0.1, 1.1], [0.5, 0.5])]:\n    ok = False\n    try:\n        kl_divergence(bp, bq)\n    except ValueError:\n        ok = True\n    assert ok"
+        }
+      ],
+      "negativeMutants": [
+        "import numpy as np\ndef kl_divergence(p, q, eps=1e-12):\n    p, q = np.asarray(p, dtype=float), np.asarray(q, dtype=float)\n    return float(np.sum(p * np.log(p / q)))\n"
+      ],
+      "explanationVi": "Lọc riêng `mask = p_arr > 0.0` đảm bảo các ô `p_i == 0` đóng góp đúng `0.0` mà không bị lỗi `0 * log(0)`.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Nếu `p = [1.0, 0.0]` và `q = [1.0, 0.0]`, kết quả bắt buộc bằng đúng `0.0` (không sinh `NaN` ở vị trí thứ hai!)."
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Dùng mặt nạ `mask = p_arr > 0.0` để chỉ tính `p_i * np.log(p_i / q_safe_i)` tại những phần tử thực sự có khối lượng xác suất dương."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Kiểm tra điều kiện mảng 1D cùng cỡ, không âm và tổng bằng 1.0 trước; sau đó lọc theo `mask = p_arr > 0.0` và kẹp `q_arr[mask]` bằng `eps`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Xác thực p, q là hai phân phối xác suất 1D hợp lệ. Bước 2: Lập mask = (p > 0). Bước 3: Kẹp q[mask] từ eps tới 1.0 rồi trả tổng p[mask] * ln(p[mask] / q_safe)."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport numpy as np\ndef kl_divergence(p: np.ndarray, q: np.ndarray, eps: float = 1e-12) -> float:\n    p_arr = ___\n    q_arr = ___\n    if ___:\n        ___  # Thực hiện bước tính toán tại đây\n    if ___:\n        ___  # Thực hiện bước tính toán tại đây\n    if ___:\n        ___  # Thực hiện bước tính toán tại đây\n    mask = ___\n    q_safe = ___\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport numpy as np\n\ndef kl_divergence(p: np.ndarray, q: np.ndarray, eps: float = 1e-12) -> float:\n    p_arr = np.asarray(p, dtype=float)\n    q_arr = np.asarray(q, dtype=float)\n    if p_arr.ndim != 1 or q_arr.ndim != 1 or p_arr.size == 0 or p_arr.shape != q_arr.shape:\n        raise ValueError('p và q phải là mảng 1D cùng kích thước.')\n    if np.any(p_arr < 0.0) or np.any(q_arr < 0.0):\n        raise ValueError('Xác suất không được âm.')\n    if not (np.isclose(np.sum(p_arr), 1.0, atol=1e-6) and np.isclose(np.sum(q_arr), 1.0, atol=1e-6)):\n        raise ValueError('Tổng xác suất của p và q phải bằng 1.0.')\n    mask = p_arr > 0.0\n    q_safe = np.clip(q_arr[mask], eps, 1.0)\n    return float(np.sum(p_arr[mask] * np.log(p_arr[mask] / q_safe)))\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p04-01-coldstart-group-leak",
+      "lessonId": "lesson-p04-01",
+      "titleVi": "Tự viết bộ kiểm định chống Group Leakage giữa các tập dữ liệu",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 10,
+      "skillIds": [
+        "skill-ml-eval-leakage"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "promptMarkdownVi": "Khi thu thập nhiều khung hình từ cùng 1 video (hoặc nhiều ảnh từ cùng 1 bệnh nhân), mọi khung hình có cùng `group_id` bắt buộc chỉ được nằm ở 1 phía.\nHãy viết hàm `find_leaked_groups(train_groups: list[str], eval_groups: list[str]) -> list[str]`:\n- Nếu một trong hai danh sách rỗng, ném `ValueError`.\n- Trả về danh sách đã sắp xếp tăng dần các mã `group_id` bị xuất hiện trùng ở **cả hai** tập (`[]` nếu tập chia hoàn toàn sạch không rò rỉ).",
+      "starterCode": "def find_leaked_groups(train_groups: list[str], eval_groups: list[str]) -> list[str]:\n    # Kiểm tra không rỗng và tìm các group_id bị lọt sang cả hai tập\n    pass\n",
+      "referenceSolution": "def find_leaked_groups(train_groups: list[str], eval_groups: list[str]) -> list[str]:\n    if not train_groups or not eval_groups:\n        raise ValueError('Danh sách group của train và eval không được rỗng.')\n    return sorted(set(train_groups) & set(eval_groups))\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Phát hiện đúng các video ID bị rò rỉ giữa train và test",
+          "visibility": "VISIBLE",
+          "testCode": "assert find_leaked_groups(['v2', 'v1', 'v2', 'v3'], ['v4', 'v3', 'v1']) == ['v1', 'v3']\nassert find_leaked_groups(['v1', 'v2'], ['v3', 'v4']) == []"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Ném ValueError khi tập train hoặc eval rỗng",
+          "visibility": "HIDDEN",
+          "testCode": "for a, b in [([], ['v1']), (['v1'], [])]:\n    ok = False\n    try:\n        find_leaked_groups(a, b)\n    except ValueError:\n        ok = True\n    assert ok"
+        }
+      ],
+      "negativeMutants": [
+        "def find_leaked_groups(train_groups, eval_groups):\n    return list(set(train_groups) | set(eval_groups))\n"
+      ],
+      "explanationVi": "Phép giao tập hợp `set(train_groups) & set(eval_groups)` chạy trong $O(N + M)$ là bước kiểm tra tự động bắt buộc trong mọi pipeline CV có nhóm nguồn ảnh.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Hàm cần chặn danh sách rỗng bằng `ValueError`, khử trùng lặp và trả về các ID chung theo thứ tự bảng chữ cái."
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Tập chia không có Group Leakage khi và chỉ khi phép giao tập hợp giữa tập ID huấn luyện và tập ID đánh giá là rỗng."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Kiểm tra `if not train_groups or not eval_groups:`, sau đó chuyển hai danh sách sang `set`, lấy giao `&` và gọi `sorted(...)`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Nếu một trong hai danh sách rỗng thì báo ValueError. Bước 2: Tìm tập hợp giao của hai danh sách ID. Bước 3: Sắp xếp tăng dần và trả về."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\ndef find_leaked_groups(train_groups: list[str], eval_groups: list[str]) -> list[str]:\n    if ___:\n        ___  # Thực hiện bước tính toán tại đây\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\ndef find_leaked_groups(train_groups: list[str], eval_groups: list[str]) -> list[str]:\n    if not train_groups or not eval_groups:\n        raise ValueError('Danh sách group của train và eval không được rỗng.')\n    return sorted(set(train_groups) & set(eval_groups))\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p04-03-coldstart-logistic-gd",
+      "lessonId": "lesson-p04-03",
+      "titleVi": "Tự cài đặt huấn luyện Hồi quy Logistic nhị phân từ đầu bằng NumPy",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 12,
+      "skillIds": [
+        "skill-ml-classical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "promptMarkdownVi": "Viết hàm `fit_logistic_gd(X: np.ndarray, y: np.ndarray, lr: float = 0.5, steps: int = 300) -> tuple[np.ndarray, float]` tối ưu Binary Cross-Entropy từ khởi tạo `w = 0, b = 0`:\n- Dùng Sigmoid ổn định số học (`np.clip(z, -500.0, 500.0)`).\n- Ở mỗi bước, tính $\\hat{\\mathbf{p}} = \\sigma(X\\mathbf{w} + b)$, sai số $\\mathbf{e} = \\hat{\\mathbf{p}} - \\mathbf{y}$, cập nhật $\\mathbf{w} \\leftarrow \\mathbf{w} - \\eta \\frac{1}{N} X^T \\mathbf{e}$ và $b \\leftarrow b - \\eta \\frac{1}{N}\\sum e_i$.\n- Trả về `(w, float(b))`.",
+      "starterCode": "import numpy as np\n\ndef fit_logistic_gd(X: np.ndarray, y: np.ndarray, lr: float = 0.5, steps: int = 300) -> tuple[np.ndarray, float]:\n    # Khởi tạo w = zeros(d), b = 0.0 và lặp cập nhật theo đạo hàm BCE + Sigmoid\n    pass\n",
+      "referenceSolution": "import numpy as np\n\ndef fit_logistic_gd(X: np.ndarray, y: np.ndarray, lr: float = 0.5, steps: int = 300) -> tuple[np.ndarray, float]:\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    n, d = X.shape\n    w = np.zeros(d, dtype=float)\n    b = 0.0\n    for _ in range(steps):\n        z = np.clip(X @ w + b, -500.0, 500.0)\n        p = 1.0 / (1.0 + np.exp(-z))\n        err = p - y\n        w -= lr * (X.T @ err) / n\n        b -= lr * float(np.mean(err))\n    return w, float(b)\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Phân tách chính xác 100% tập 2 cụm tuyến tính 2D",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np\nX = np.array([[-2.0, -1.0], [-1.5, -2.0], [2.0, 1.5], [1.5, 2.0]])\ny = np.array([0.0, 0.0, 1.0, 1.0])\nw, b = fit_logistic_gd(X, y, lr=0.5, steps=200)\nprobs = 1.0 / (1.0 + np.exp(-(X @ w + b)))\nassert ((probs >= 0.5).astype(float) == y).all()"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Khớp chính xác giá trị bước đầu tiên theo hệ số 1/N (không nhầm 2/N của MSE)",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nX = np.array([[2.0], [-2.0]])\ny = np.array([1.0, 0.0])\n# step 1 from w=0,b=0 -> p=[0.5,0.5], err=[-0.5, +0.5], X.T@err = -2.0 -> grad_w = -1.0 -> w1 = 0.5*1.0 = 0.5\nw1, b1 = fit_logistic_gd(X, y, lr=0.5, steps=1)\nassert np.allclose(w1, [0.5]) and abs(b1) < 1e-12"
+        }
+      ],
+      "negativeMutants": [
+        "import numpy as np\ndef fit_logistic_gd(X, y, lr=0.5, steps=300):\n    X, y = np.asarray(X, dtype=float), np.asarray(y, dtype=float)\n    w, b = np.zeros(X.shape[1]), 0.0\n    for _ in range(steps):\n        p = 1.0 / (1.0 + np.exp(-np.clip(X @ w + b, -500, 500)))\n        err = p - y\n        w -= lr * (2.0 / len(X)) * (X.T @ err)\n        b -= lr * 2.0 * float(np.mean(err))\n    return w, float(b)\n"
+      ],
+      "explanationVi": "Đạo hàm của BCE kết hợp Sigmoid có hệ số `1/N` (khác với `2/N` của MSE!), cho `grad_w = (X.T @ (p - y)) / N` và `grad_b = mean(p - y)`.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Chú ý phân biệt hệ số `1 / N` của Binary Cross-Entropy với hệ số `2 / N` của MSE ở bài Hồi quy tuyến tính!"
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Nhờ phép rút gọn Chain Rule, sai số truyền ngược tại logit là `err = p - y`, từ đó `grad_w = (X.T @ err) / N` và `grad_b = np.mean(err)`."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Khởi tạo `w = np.zeros(d)` và `b = 0.0`; trong mỗi bước kẹp `z` vào `[-500, 500]`, tính `p`, `err = p - y` rồi cập nhật trừ `lr * grad`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Đưa X, y sang float, khởi tạo w = 0, b = 0. Bước 2: Lặp steps lần: tính p = sigmoid(X @ w + b), err = p - y, cập nhật w và b theo hệ số 1/N. Bước 3: Trả về (w, float(b))."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport numpy as np\ndef fit_logistic_gd(X: np.ndarray, y: np.ndarray, lr: float = 0.5, steps: int = 300) -> tuple[np.ndarray, float]:\n    X = ___\n    y = ___\n    n, d = ___\n    w = ___\n    b = ___\n    for item in ___:\n        z = ___\n        p = ___\n        err = ___\n        w -= ___\n        b -= ___\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport numpy as np\n\ndef fit_logistic_gd(X: np.ndarray, y: np.ndarray, lr: float = 0.5, steps: int = 300) -> tuple[np.ndarray, float]:\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    n, d = X.shape\n    w = np.zeros(d, dtype=float)\n    b = 0.0\n    for _ in range(steps):\n        z = np.clip(X @ w + b, -500.0, 500.0)\n        p = 1.0 / (1.0 + np.exp(-z))\n        err = p - y\n        w -= lr * (X.T @ err) / n\n        b -= lr * float(np.mean(err))\n    return w, float(b)\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p04-05-coldstart-pca-no-leak",
+      "lessonId": "lesson-p04-05",
+      "titleVi": "Tự viết hàm chiếu PCA qua SVD tuân thủ ranh giới Fit-on-Train",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 12,
+      "skillIds": [
+        "skill-ml-classical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "promptMarkdownVi": "Viết hàm `pca_fit_transform(X_train: np.ndarray, X_val: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]` giảm chiều từ `(N, d)` xuống `(N, k)`:\n- Nếu `k < 1` hoặc `k > d` (hoặc số cột `X_train` khác `X_val`), ném `ValueError`.\n- Tính trung bình cột `mu` và phân rã SVD `_, _, Vt = np.linalg.svd(..., full_matrices=False)` **CHỈ trên `X_train`**.\n- Trả về cặp hình chiếu `(Z_train, Z_val)` bằng phép nhân với chuyển vị của `k` hàng đầu tiên trong `Vt`.",
+      "starterCode": "import numpy as np\n\ndef pca_fit_transform(X_train: np.ndarray, X_val: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:\n    # Chỉ học mu và Vt[:k] trên X_train rồi chiếu cả X_train và X_val\n    pass\n",
+      "referenceSolution": "import numpy as np\n\ndef pca_fit_transform(X_train: np.ndarray, X_val: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:\n    tr = np.asarray(X_train, dtype=float)\n    va = np.asarray(X_val, dtype=float)\n    if tr.ndim != 2 or va.ndim != 2 or tr.shape[1] != va.shape[1]:\n        raise ValueError('X_train và X_val phải là mảng 2D cùng số cột.')\n    d = tr.shape[1]\n    if k < 1 or k > min(tr.shape[0], d):\n        raise ValueError('Số chiều k không hợp lệ.')\n    mu = tr.mean(axis=0)\n    tr_c = tr - mu\n    va_c = va - mu\n    _, _, Vt = np.linalg.svd(tr_c, full_matrices=False)\n    comps = Vt[:k, :].T\n    return tr_c @ comps, va_c @ comps\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Nén đúng dữ liệu 2D cộng tuyến xuống 1D và không rò rỉ từ X_val",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np\ntr = np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0]])\nz_tr1, z_va1 = pca_fit_transform(tr, np.array([[4.0, 8.0]]), k=1)\nz_tr2, _ = pca_fit_transform(tr, np.array([[999.0, -500.0]]), k=1)\nassert z_tr1.shape == (3, 1) and z_va1.shape == (1, 1) and np.allclose(z_tr1, z_tr2)"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Không nhầm cột của V với hàng của Vt và chặn k vượt biên",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\ntr = np.array([[10.0, 0.0, 0.0], [-10.0, 0.0, 0.0], [0.0, 1.0, 0.0]])\nz_tr, z_va = pca_fit_transform(tr, np.array([[5.0, 0.0, 0.0]]), k=1)\nassert abs(abs(float(z_va[0, 0])) - 5.0) < 1e-6\nok = False\ntry:\n    pca_fit_transform(tr, tr, k=0)\nexcept ValueError:\n    ok = True\nassert ok"
+        }
+      ],
+      "negativeMutants": [
+        "import numpy as np\ndef pca_fit_transform(X_train, X_val, k):\n    all_x = np.vstack([X_train, X_val])\n    c = all_x - all_x.mean(axis=0)\n    _, _, Vt = np.linalg.svd(c, full_matrices=False)\n    z = c @ Vt[:k, :].T\n    return z[:len(X_train)], z[len(X_train):]\n",
+        "import numpy as np\ndef pca_fit_transform(X_train, X_val, k):\n    tr, va = np.asarray(X_train, dtype=float), np.asarray(X_val, dtype=float)\n    mu = tr.mean(axis=0)\n    _, _, Vt = np.linalg.svd(tr - mu, full_matrices=False)\n    return (tr - mu) @ Vt[:, :k], (va - mu) @ Vt[:, :k]\n"
+      ],
+      "explanationVi": "Tâm hóa cả hai tập bằng `mu` của `X_train` và nhân với `Vt[:k, :].T` (chuyển vị của `k` hàng đầu trong `Vt`) đảm bảo chuẩn toán học và không rò rỉ dữ liệu.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Chú ý hai bẫy kinh điển: (1) dùng trung bình/SVD gộp cả `X_val` gây Data Leakage, và (2) lấy nhầm cột `Vt[:, :k]` thay vì hàng `Vt[:k, :].T`!"
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Trong `np.linalg.svd(tr_c, full_matrices=False)`, mỗi trục thành phần chính nằm trên một **hàng** của `Vt`, nên ma trận chiếu `(d, k)` là `Vt[:k, :].T`."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Kiểm tra kích thước và `1 <= k <= min(N_train, d)`, trừ `mu = tr.mean(axis=0)` cho cả `tr` và `va`, chạy SVD trên `tr - mu` rồi nhân ma trận chiếu."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Xác thực 2D cùng số cột và k hợp lệ. Bước 2: Tính mu trên tr, lập tr_c = tr - mu và va_c = va - mu. Bước 3: Phân rã SVD trên tr_c, trích biểu thức tính toán theo công thức đã phân tích ở L3 và trả về (tr_c @ comps, va_c @ comps)."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nimport numpy as np\n\ndef pca_fit_transform(X_train: np.ndarray, X_val: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:\n    tr, va = np.asarray(X_train, dtype=float), np.asarray(X_val, dtype=float)\n    # kiểm tra hợp lệ -> raise ValueError\n    mu = ___\n    _, _, Vt = np.linalg.svd(tr - mu, full_matrices=False)\n    comps = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport numpy as np\n\ndef pca_fit_transform(X_train: np.ndarray, X_val: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:\n    tr = np.asarray(X_train, dtype=float)\n    va = np.asarray(X_val, dtype=float)\n    if tr.ndim != 2 or va.ndim != 2 or tr.shape[1] != va.shape[1]:\n        raise ValueError('X_train và X_val phải là mảng 2D cùng số cột.')\n    d = tr.shape[1]\n    if k < 1 or k > min(tr.shape[0], d):\n        raise ValueError('Số chiều k không hợp lệ.')\n    mu = tr.mean(axis=0)\n    tr_c = tr - mu\n    va_c = va - mu\n    _, _, Vt = np.linalg.svd(tr_c, full_matrices=False)\n    comps = Vt[:k, :].T\n    return tr_c @ comps, va_c @ comps\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p04-07-coldstart-ridge-gd",
+      "lessonId": "lesson-p04-07",
+      "titleVi": "Tự viết vòng huấn luyện Hồi quy Ridge (L2) bằng Gradient Descent không phạt Bias",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 10,
+      "skillIds": [
+        "skill-ml-classical"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "promptMarkdownVi": "Viết hàm `fit_ridge_gd(X: np.ndarray, y: np.ndarray, lam: float = 0.1, lr: float = 0.05, steps: int = 400) -> tuple[np.ndarray, float]` tối thiểu hóa $\\frac{1}{N}\\|X\\mathbf{w} + b - \\mathbf{y}\\|_2^2 + \\lambda \\|\\mathbf{w}\\|_2^2$:\n- Nếu `lam < 0` hoặc `lr <= 0`, ném `ValueError`.\n- Khởi tạo `w = zeros(d), b = 0.0`, cập nhật `grad_w` có thành phần phạt `+ 2 * lam * w`, nhưng **tuyệt đối không phạt hệ số chặn `b`**.",
+      "starterCode": "import numpy as np\n\ndef fit_ridge_gd(X: np.ndarray, y: np.ndarray, lam: float = 0.1, lr: float = 0.05, steps: int = 400) -> tuple[np.ndarray, float]:\n    # Tối ưu MSE + lam * sum(w^2) bằng Gradient Descent (không phạt b!)\n    pass\n",
+      "referenceSolution": "import numpy as np\n\ndef fit_ridge_gd(X: np.ndarray, y: np.ndarray, lam: float = 0.1, lr: float = 0.05, steps: int = 400) -> tuple[np.ndarray, float]:\n    if lam < 0.0 or lr <= 0.0:\n        raise ValueError('lam >= 0 và lr > 0.')\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    n, d = X.shape\n    w = np.zeros(d, dtype=float)\n    b = 0.0\n    for _ in range(steps):\n        err = (X @ w + b) - y\n        grad_w = (2.0 / n) * (X.T @ err) + 2.0 * lam * w\n        grad_b = (2.0 / n) * float(np.sum(err))\n        w -= lr * grad_w\n        b -= lr * grad_b\n    return w, float(b)\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tăng lam làm chuẩn ||w|| co nhỏ lại và không phạt bias khi X = 0",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np\nX = np.array([[1.0], [2.0], [3.0]])\ny = np.array([3.0, 5.0, 7.0])\nw_low, _ = fit_ridge_gd(X, y, lam=0.01, lr=0.05, steps=500)\nw_high, _ = fit_ridge_gd(X, y, lam=5.0, lr=0.02, steps=500)\nassert np.linalg.norm(w_high) < np.linalg.norm(w_low)"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Khi X toàn 0, bias b hội tụ đúng về mean(y) bất chấp lam lớn, và chặn lam < 0",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nw0, b0 = fit_ridge_gd(np.zeros((4, 2)), np.array([10.0, 10.0, 10.0, 10.0]), lam=10.0, lr=0.1, steps=200)\nassert np.allclose(w0, [0.0, 0.0]) and abs(b0 - 10.0) < 1e-4\nok = False\ntry:\n    fit_ridge_gd(np.ones((2, 1)), np.ones(2), lam=-1.0)\nexcept ValueError:\n    ok = True\nassert ok"
+        }
+      ],
+      "negativeMutants": [
+        "import numpy as np\ndef fit_ridge_gd(X, y, lam=0.1, lr=0.05, steps=400):\n    X, y = np.asarray(X, dtype=float), np.asarray(y, dtype=float)\n    w, b, n = np.zeros(X.shape[1]), 0.0, len(X)\n    for _ in range(steps):\n        err = (X @ w + b) - y\n        w -= lr * ((2.0 / n) * (X.T @ err) + 2.0 * lam * w)\n        b -= lr * ((2.0 / n) * float(np.sum(err)) + 2.0 * lam * b)\n    return w, float(b)\n"
+      ],
+      "explanationVi": "Nếu phạt nhầm cả `b`, khi `X = 0` và `y = 10` hệ số `b` sẽ bị kéo lệch khỏi `10.0`; giữ nguyên `grad_b = (2/N)*sum(err)` giúp mặt phẳng luôn cân tâm chuẩn xác.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Hàm cần kiểm tra `lam < 0` hoặc `lr <= 0` ném `ValueError`, và chỉ cộng `2.0 * lam * w` vào đạo hàm của `w`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Đạo hàm của $\\lambda \\sum w_j^2$ theo $\\mathbf{w}$ là $2\\lambda \\mathbf{w}$, còn theo $b$ bằng $0$."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Kết hợp công thức gradient MSE ở `lesson-p04-02` với số hạng điều chuẩn `+ 2.0 * lam * w` cho `grad_w`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Kiểm tra lam >= 0, lr > 0. Bước 2: Khởi tạo w = zeros(d), b = 0.0. Bước 3: Lặp steps lần cập nhật grad_w = (2/n)*(X.T @ err) + 2*lam*w và grad_b = (2/n)*sum(err)."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport numpy as np\ndef fit_ridge_gd(X: np.ndarray, y: np.ndarray, lam: float = 0.1, lr: float = 0.05, steps: int = 400) -> tuple[np.ndarray, float]:\n    if ___:\n        # Cập nhật biến trung gian bằng ___\n    X = ___\n    y = ___\n    n, d = ___\n    w = ___\n    b = ___\n    for item in ___:\n        err = ___\n        grad_w = ___\n        grad_b = ___\n        w -= ___\n        b -= ___\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport numpy as np\n\ndef fit_ridge_gd(X: np.ndarray, y: np.ndarray, lam: float = 0.1, lr: float = 0.05, steps: int = 400) -> tuple[np.ndarray, float]:\n    if lam < 0.0 or lr <= 0.0:\n        raise ValueError('lam >= 0 và lr > 0.')\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    n, d = X.shape\n    w = np.zeros(d, dtype=float)\n    b = 0.0\n    for _ in range(steps):\n        err = (X @ w + b) - y\n        grad_w = (2.0 / n) * (X.T @ err) + 2.0 * lam * w\n        grad_b = (2.0 / n) * float(np.sum(err))\n        w -= lr * grad_w\n        b -= lr * grad_b\n    return w, float(b)\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p05-01-coldstart-autograd-quad",
+      "lessonId": "lesson-p05-01",
+      "titleVi": "Tự viết hàm tính Gradient dạng toàn phương bằng PyTorch Autograd",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 10,
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "requiredPackages": [
+        "torch"
+      ],
+      "promptMarkdownVi": "Viết hàm `autograd_quadratic_grad(A: torch.Tensor, x: torch.Tensor) -> torch.Tensor` tính đạo hàm của $f(\\mathbf{x}) = \\frac{1}{2}\\mathbf{x}^T A \\mathbf{x}$ theo $\\mathbf{x}$ bằng **PyTorch Autograd**:\n- Tạo bản sao tách đồ thị từ `x` ép kiểu `float32` và bật `requires_grad_(True)` (không làm biến đổi `x` gốc).\n- Tính giá trị vô hướng `loss = 0.5 * torch.dot(w, A.float() @ w)`, gọi `.backward()` và trả về tensor gradient đã `.detach()`.",
+      "starterCode": "import torch\n\ndef autograd_quadratic_grad(A: torch.Tensor, x: torch.Tensor) -> torch.Tensor:\n    # Dùng requires_grad_(True) + .backward() và trả về gradient đã .detach()\n    pass\n",
+      "referenceSolution": "import torch\n\ndef autograd_quadratic_grad(A: torch.Tensor, x: torch.Tensor) -> torch.Tensor:\n    w = x.detach().clone().float().requires_grad_(True)\n    loss = 0.5 * torch.dot(w, A.detach().float() @ w)\n    loss.backward()\n    return w.grad.detach()\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Khớp công thức giải tích 0.5*(A + A.T)@x và không gắn đồ thị",
+          "visibility": "VISIBLE",
+          "testCode": "import torch\nA = torch.tensor([[2.0, 1.0], [3.0, 4.0]])\nx = torch.tensor([1.0, -2.0])\ng = autograd_quadratic_grad(A, x)\nexpected = 0.5 * (A + A.T) @ x\nassert torch.allclose(g, expected) and (not g.requires_grad) and (not x.requires_grad)"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Bắt buộc gọi .backward() của Autograd và an toàn với x kiểu float64",
+          "visibility": "HIDDEN",
+          "testCode": "import torch\nfrom unittest.mock import patch\nseen = []\norig = torch.Tensor.backward\nwith patch.object(torch.Tensor, 'backward', lambda s, *a, **k: (seen.append(1), orig(s, *a, **k))[1]):\n    g = autograd_quadratic_grad(torch.eye(3), torch.tensor([2.0, -1.0, 4.0], dtype=torch.float64))\nassert len(seen) == 1 and g.dtype == torch.float32 and torch.allclose(g, torch.tensor([2.0, -1.0, 4.0]))"
+        }
+      ],
+      "negativeMutants": [
+        "import torch\ndef autograd_quadratic_grad(A, x):\n    return A.float() @ x.float()\n"
+      ],
+      "explanationVi": "Tách bản sao `.detach().clone().float().requires_grad_(True)` giúp Autograd tính đạo hàm chính xác (kể cả khi $A$ không đối xứng!) mà không làm bẩn tensor đầu vào.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Hàm cần tính đạo hàm bằng `.backward()`, ép về `float32`, trả về tensor không mang `requires_grad` và giữ nguyên `x` gốc."
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Với vector 1D `w`, biểu thức vô hướng $\\frac{1}{2}\\mathbf{w}^T A \\mathbf{w}$ viết gọn trong PyTorch là `0.5 * torch.dot(w, A.float() @ w)`."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Tạo `w = x.detach().clone().float().requires_grad_(True)`, tính `loss`, gọi `loss.backward()` và trả `w.grad.detach()`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Sao chép độc lập x sang float32 bật requires_grad. Bước 2: Tính 0.5 * dot(w, A.float() @ w) và gọi backward. Bước 3: Trả về w.grad.detach()."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport torch\ndef autograd_quadratic_grad(A: torch.Tensor, x: torch.Tensor) -> torch.Tensor:\n    w = ___\n    loss = ___\n    ___  # Thực hiện bước tính toán tại đây\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport torch\n\ndef autograd_quadratic_grad(A: torch.Tensor, x: torch.Tensor) -> torch.Tensor:\n    w = x.detach().clone().float().requires_grad_(True)\n    loss = 0.5 * torch.dot(w, A.detach().float() @ w)\n    loss.backward()\n    return w.grad.detach()\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p05-07-coldstart-train-eval-step",
+      "lessonId": "lesson-p05-07",
+      "titleVi": "Tự viết chu trình khép kín 1 bước Train + 1 bước Eval chuẩn trạng thái",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 10,
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "requiredPackages": [
+        "torch"
+      ],
+      "promptMarkdownVi": "Viết hàm `train_and_eval_step(model, optimizer, criterion, x_tr, y_tr, x_va, y_va) -> tuple[float, float]`:\n1. Chuyển `model.train()`, xóa gradient `optimizer.zero_grad(set_to_none=True)`, tính `train_loss = criterion(model(x_tr), y_tr)`, gọi `.backward()` và `optimizer.step()`.\n2. Chuyển `model.eval()` và bên trong `with torch.no_grad():` tính `val_loss = criterion(model(x_va), y_va)`.\n3. Trả về bộ số thực Python `(float(train_loss.item()), float(val_loss.item()))`.",
+      "starterCode": "import torch\nimport torch.nn as nn\n\ndef train_and_eval_step(model: nn.Module, optimizer: torch.optim.Optimizer, criterion, x_tr: torch.Tensor, y_tr: torch.Tensor, x_va: torch.Tensor, y_va: torch.Tensor) -> tuple[float, float]:\n    # Thực hiện đúng pha train() rồi chuyển sang eval() + no_grad()\n    pass\n",
+      "referenceSolution": "import torch\nimport torch.nn as nn\n\ndef train_and_eval_step(model: nn.Module, optimizer: torch.optim.Optimizer, criterion, x_tr: torch.Tensor, y_tr: torch.Tensor, x_va: torch.Tensor, y_va: torch.Tensor) -> tuple[float, float]:\n    model.train()\n    optimizer.zero_grad(set_to_none=True)\n    tr_loss = criterion(model(x_tr), y_tr)\n    tr_loss.backward()\n    optimizer.step()\n\n    model.eval()\n    with torch.no_grad():\n        va_loss = criterion(model(x_va), y_va)\n    return float(tr_loss.item()), float(va_loss.item())\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Cập nhật trọng số ở pha train và trả về cặp float hữu hạn",
+          "visibility": "VISIBLE",
+          "testCode": "import torch\nimport torch.nn as nn\nm = nn.Sequential(nn.Linear(4, 8), nn.Dropout(0.5), nn.Linear(8, 2))\nw_before = m[0].weight.detach().clone()\nopt = torch.optim.AdamW(m.parameters(), lr=0.05)\ntr_l, va_l = train_and_eval_step(m, opt, nn.CrossEntropyLoss(), torch.randn(4, 4), torch.tensor([0, 1, 0, 1]), torch.randn(4, 4), torch.tensor([0, 1, 0, 1]))\nassert isinstance(tr_l, float) and isinstance(va_l, float) and not torch.allclose(w_before, m[0].weight) and (not m.training)"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Bắt buộc bật model.train() lúc học và tắt grad lúc đánh giá",
+          "visibility": "HIDDEN",
+          "testCode": "import torch\nimport torch.nn as nn\nseen_modes = []\nclass ProbeNet(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.fc = nn.Linear(2, 2)\n    def forward(self, x):\n        seen_modes.append((self.training, torch.is_grad_enabled()))\n        return self.fc(x)\np = ProbeNet(); p.eval()\nopt = torch.optim.SGD(p.parameters(), lr=0.1)\n_ = train_and_eval_step(p, opt, nn.CrossEntropyLoss(), torch.ones(2, 2), torch.tensor([0, 1]), torch.ones(2, 2), torch.tensor([0, 1]))\nassert seen_modes == [(True, True), (False, False)]"
+        }
+      ],
+      "negativeMutants": [
+        "import torch\ndef train_and_eval_step(model, optimizer, criterion, x_tr, y_tr, x_va, y_va):\n    optimizer.zero_grad(); l1 = criterion(model(x_tr), y_tr); l1.backward(); optimizer.step()\n    l2 = criterion(model(x_va), y_va)\n    return float(l1.item()), float(l2.item())\n"
+      ],
+      "explanationVi": "Gọi `model.train()` ở đầu pha học đảm bảo không bị kẹt ở chế độ `eval()` từ epoch trước, và kết hợp `model.eval()` + `torch.no_grad()` ở pha đánh giá.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Chú ý nếu mô hình truyền vào đang ở `eval()` từ vòng trước, bạn bắt buộc phải gọi `model.train()` trước khi chạy lượt học!"
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Trích số thực Python bằng `.item()` tránh rò rỉ tham chiếu tới đồ thị tính toán Autograd."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Thực hiện tuần tự 5 dòng pha train (`train`, `zero_grad`, `loss`, `backward`, `step`), rồi 3 dòng pha eval (`eval`, `with no_grad`, `loss`) và trả về bộ đôi `float`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: model.train() -> zero_grad -> tính tr_loss -> backward -> step. Bước 2: model.eval() -> biểu thức tính toán theo công thức đã phân tích ở L3 tính va_loss. Bước 3: Trả (float(tr_loss.item()), float(va_loss.item()))."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport torch\nimport torch.nn as nn\ndef train_and_eval_step(model: nn.Module, optimizer: torch.optim.Optimizer, criterion, x_tr: torch.Tensor, y_tr: torch.Tensor, x_va: torch.Tensor, y_va: torch.Tensor) -> tuple[float, float]:\n    ___  # Thực hiện bước tính toán tại đây\n    # Cập nhật biến trung gian bằng ___\n    tr_loss = ___\n    ___  # Thực hiện bước tính toán tại đây\n    ___  # Thực hiện bước tính toán tại đây\n    ___  # Thực hiện bước tính toán tại đây\n    with ___:\n        va_loss = ___\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport torch\nimport torch.nn as nn\n\ndef train_and_eval_step(model: nn.Module, optimizer: torch.optim.Optimizer, criterion, x_tr: torch.Tensor, y_tr: torch.Tensor, x_va: torch.Tensor, y_va: torch.Tensor) -> tuple[float, float]:\n    model.train()\n    optimizer.zero_grad(set_to_none=True)\n    tr_loss = criterion(model(x_tr), y_tr)\n    tr_loss.backward()\n    optimizer.step()\n\n    model.eval()\n    with torch.no_grad():\n        va_loss = criterion(model(x_va), y_va)\n    return float(tr_loss.item()), float(va_loss.item())\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p05-09-coldstart-layernorm",
+      "lessonId": "lesson-p05-09",
+      "titleVi": "Tự viết hàm LayerNorm chuẩn hóa nội mẫu (chạy an toàn cả ở Batch = 1)",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 10,
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [
+        "numpy"
+      ],
+      "promptMarkdownVi": "Viết hàm `layer_norm_forward(x: np.ndarray, gamma: np.ndarray, beta: np.ndarray, eps: float = 1e-5) -> np.ndarray` chuẩn hóa dọc theo **trục đặc trưng cuối cùng (`axis=-1`)** cho từng mẫu độc lập:\n$$\\hat{\\mathbf{x}} = \\gamma \\odot \\frac{\\mathbf{x} - \\mu}{\\sqrt{\\sigma^2 + \\varepsilon}} + \\beta$$\nvới $\\mu$ và $\\sigma^2$ (`ddof=0`) tính trên `axis=-1, keepdims=True`.",
+      "starterCode": "import numpy as np\n\ndef layer_norm_forward(x: np.ndarray, gamma: np.ndarray, beta: np.ndarray, eps: float = 1e-5) -> np.ndarray:\n    # Tính mean và var theo axis=-1 (keepdims=True) rồi nhân gamma, cộng beta\n    pass\n",
+      "referenceSolution": "import numpy as np\n\ndef layer_norm_forward(x: np.ndarray, gamma: np.ndarray, beta: np.ndarray, eps: float = 1e-5) -> np.ndarray:\n    arr = np.asarray(x, dtype=float)\n    mu = arr.mean(axis=-1, keepdims=True)\n    var = arr.var(axis=-1, ddof=0, keepdims=True)\n    normed = (arr - mu) / np.sqrt(var + eps)\n    return normed * np.asarray(gamma, dtype=float) + np.asarray(beta, dtype=float)\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Hoạt động chính xác ngay trên Batch B = 1 và khớp mean=0, var=1 khi gamma=1, beta=0",
+          "visibility": "VISIBLE",
+          "testCode": "import numpy as np\nx = np.array([[1.0, 2.0, 3.0, 4.0]])\nout = layer_norm_forward(x, np.ones(4), np.zeros(4), eps=1e-5)\nassert out.shape == (1, 4) and abs(float(out.mean())) < 1e-7 and abs(float(out.var()) - 1.0) < 1e-4"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Độc lập hoàn toàn giữa các hàng trong Batch và áp đúng gamma, beta",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nx1 = np.array([[2.0, 4.0], [100.0, 200.0]])\nx2 = np.array([[2.0, 4.0], [-5.0, 5.0]])\ng, b = np.array([2.0, 3.0]), np.array([0.5, -0.5])\no1 = layer_norm_forward(x1, g, b)\no2 = layer_norm_forward(x2, g, b)\nassert np.allclose(o1[0], o2[0]) and np.allclose(o1[0], [-2.0 + 0.5, 3.0 - 0.5], atol=1e-4)"
+        }
+      ],
+      "negativeMutants": [
+        "import numpy as np\ndef layer_norm_forward(x, gamma, beta, eps=1e-5):\n    arr = np.asarray(x, dtype=float)\n    mu = arr.mean(axis=0, keepdims=True); var = arr.var(axis=0, keepdims=True)\n    return ((arr - mu) / np.sqrt(var + eps)) * gamma + beta\n"
+      ],
+      "explanationVi": "Tính `mean` và `var` trên `axis=-1, keepdims=True` giúp mỗi mẫu tự chuẩn hóa độc lập với các mẫu khác trong batch (khác `axis=0` của BatchNorm).",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Khác với BatchNorm gộp dọc `axis=0`, LayerNorm gộp ngang các đặc trưng của riêng từng mẫu dọc `axis=-1`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Nhớ đặt `keepdims=True` khi gọi `.mean(axis=-1)` và `.var(axis=-1)` để kết quả `(B, 1)` trừ/chia được cho `(B, D)`."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Tính `mu`, `var`, chia `(arr - mu) / np.sqrt(var + eps)`, sau đó nhân từng phần tử với `gamma` và cộng `beta`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Đưa x về mảng float. Bước 2: Tính mu và var trên axis=-1 với keepdims=True. Bước 3: Chuẩn hóa với sqrt(var + eps) rồi nhân gamma cộng beta."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport numpy as np\ndef layer_norm_forward(x: np.ndarray, gamma: np.ndarray, beta: np.ndarray, eps: float = 1e-5) -> np.ndarray:\n    arr = ___\n    mu = ___\n    var = ___\n    normed = ___\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport numpy as np\n\ndef layer_norm_forward(x: np.ndarray, gamma: np.ndarray, beta: np.ndarray, eps: float = 1e-5) -> np.ndarray:\n    arr = np.asarray(x, dtype=float)\n    mu = arr.mean(axis=-1, keepdims=True)\n    var = arr.var(axis=-1, ddof=0, keepdims=True)\n    normed = (arr - mu) / np.sqrt(var + eps)\n    return normed * np.asarray(gamma, dtype=float) + np.asarray(beta, dtype=float)\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p06-04-coldstart-receptive-field",
+      "lessonId": "lesson-p06-04",
+      "titleVi": "Tự viết hàm tính Vùng tiếp nhận (Receptive Field) qua chuỗi tầng Conv & Pool",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 10,
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "promptMarkdownVi": "Viết hàm `compute_receptive_field(layers: list[tuple[int, int]]) -> int` nhận danh sách các cặp `(kernel_size, stride)` từ đầu vào đến đầu ra:\n- Nếu bất kỳ tầng nào có `kernel_size < 1` hoặc `stride < 1`, ném `ValueError`.\n- Khởi tạo $RF = 1, J = 1$ (nếu `layers` rỗng trả về `1`), áp dụng công thức truy hồi $RF \\leftarrow RF + (K - 1) \\cdot J$ và $J \\leftarrow J \\cdot S$ rồi trả về kích thước $RF$ cuối cùng.",
+      "starterCode": "def compute_receptive_field(layers: list[tuple[int, int]]) -> int:\n    # Truy hồi RF và bước nhảy tích lũy jump qua từng tầng (kernel_size, stride)\n    pass\n",
+      "referenceSolution": "def compute_receptive_field(layers: list[tuple[int, int]]) -> int:\n    rf = 1\n    jump = 1\n    for k, s in layers:\n        if k < 1 or s < 1:\n            raise ValueError('kernel_size và stride phải >= 1.')\n        rf += (k - 1) * jump\n        jump *= s\n    return rf\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tính đúng Conv3x3(S=1) -> MaxPool2x2(S=2) -> Conv3x3(S=1) ra RF = 8",
+          "visibility": "VISIBLE",
+          "testCode": "assert compute_receptive_field([(3, 1), (2, 2), (3, 1)]) == 8\nassert compute_receptive_field([(3, 1), (3, 1)]) == 5"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Danh sách rỗng trả 1 và chặn kernel/stride <= 0",
+          "visibility": "HIDDEN",
+          "testCode": "assert compute_receptive_field([]) == 1\nassert compute_receptive_field([(7, 2), (3, 2), (3, 1)]) == 19\nok = False\ntry:\n    compute_receptive_field([(3, 0)])\nexcept ValueError:\n    ok = True\nassert ok"
+        }
+      ],
+      "negativeMutants": [
+        "def compute_receptive_field(layers):\n    rf = 1\n    for k, s in layers:\n        rf = rf * s + (k - 1)\n    return rf\n"
+      ],
+      "explanationVi": "Cập nhật `rf += (k - 1) * jump` **trước** khi nhân `jump *= s` vì tầng hiện tại nhìn trên lưới có khoảng cách bước nhảy của tầng liền trước.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Chú ý thứ tự cập nhật trong vòng lặp: dùng `jump` cũ để cộng vào `rf` trước, sau đó mới nhân `jump` với `stride` của tầng hiện tại!"
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Khởi tạo tại ảnh gốc `rf = 1, jump = 1`; mỗi tầng `(k, s)` mở rộng vùng nhìn thêm `(k - 1) * jump`."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Duyệt `for k, s in layers:`, kiểm tra `k < 1 or s < 1` ném `ValueError`, cập nhật `rf` rồi cập nhật `jump`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Đặt rf = 1, jump = 1. Bước 2: Với mỗi (k, s), nếu k < 1 hoặc s < 1 thì báo ValueError; tăng rf thêm (k - 1) * jump; nhân jump với s. Bước 3: Trả về rf."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\ndef compute_receptive_field(layers: list[tuple[int, int]]) -> int:\n    rf = ___\n    jump = ___\n    for item in ___:\n        if ___:\n            # Cập nhật biến trung gian bằng ___\n        rf += ___\n        jump *= ___\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải đối chiếu",
+          "contentVi": "```python\ndef compute_receptive_field(layers: list[tuple[int, int]]) -> int:\n    rf = 1\n    jump = 1\n    for k, s in layers:\n        if k < 1 or s < 1:\n            raise ValueError('kernel_size và stride phải >= 1.')\n        rf += (k - 1) * jump\n        jump *= s\n    return rf\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p06-06-coldstart-depthwise-sep",
+      "lessonId": "lesson-p06-06",
+      "titleVi": "Tự xây dựng khối DepthwiseSeparableConv bằng groups=in_ch trong PyTorch",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 12,
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "requiredPackages": [
+        "torch"
+      ],
+      "promptMarkdownVi": "Viết lớp `DepthwiseSeparableConv(nn.Module)` nhận `(in_ch: int, out_ch: int, stride: int = 1)` gồm 2 giai đoạn nối tiếp:\n1. **Depthwise**: `Conv2d(in_ch, in_ch, kernel_size=3, stride=stride, padding=1, groups=in_ch, bias=False) -> BatchNorm2d(in_ch) -> ReLU(inplace=True)`.\n2. **Pointwise**: `Conv2d(in_ch, out_ch, kernel_size=1, bias=False) -> BatchNorm2d(out_ch) -> ReLU(inplace=True)`.",
+      "starterCode": "import torch\nimport torch.nn as nn\n\nclass DepthwiseSeparableConv(nn.Module):\n    def __init__(self, in_ch: int, out_ch: int, stride: int = 1):\n        # Dùng groups=in_ch ở tầng 3x3 và kernel_size=1 ở tầng trộn kênh\n        pass\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        pass\n",
+      "referenceSolution": "import torch\nimport torch.nn as nn\n\nclass DepthwiseSeparableConv(nn.Module):\n    def __init__(self, in_ch: int, out_ch: int, stride: int = 1):\n        super().__init__()\n        self.block = nn.Sequential(\n            nn.Conv2d(in_ch, in_ch, kernel_size=3, stride=stride, padding=1, groups=in_ch, bias=False),\n            nn.BatchNorm2d(in_ch),\n            nn.ReLU(inplace=True),\n            nn.Conv2d(in_ch, out_ch, kernel_size=1, bias=False),\n            nn.BatchNorm2d(out_ch),\n            nn.ReLU(inplace=True),\n        )\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.block(x)\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Đúng shape đầu ra ở cả stride=1 và stride=2",
+          "visibility": "VISIBLE",
+          "testCode": "import torch\nm1 = DepthwiseSeparableConv(32, 64, stride=1)\nm2 = DepthwiseSeparableConv(32, 64, stride=2)\nassert m1(torch.randn(2, 32, 16, 16)).shape == (2, 64, 16, 16)\nassert m2(torch.randn(2, 32, 16, 16)).shape == (2, 64, 8, 8)"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Số tham số chính xác bằng ~1/8 so với Conv2d thường (xác minh groups=in_ch)",
+          "visibility": "HIDDEN",
+          "testCode": "m = DepthwiseSeparableConv(32, 64, stride=1)\n# dw: 32*9=288 + bn1: 64 + pw: 32*64=2048 + bn2: 128 = 2528 (vs Conv chuẩn 32*64*9 = 18432!)\nassert sum(p.numel() for p in m.parameters()) == 2528"
+        }
+      ],
+      "negativeMutants": [
+        "import torch, torch.nn as nn\nclass DepthwiseSeparableConv(nn.Module):\n    def __init__(self, in_ch, out_ch, stride=1):\n        super().__init__()\n        self.block = nn.Sequential(nn.Conv2d(in_ch, out_ch, 3, stride=stride, padding=1, bias=False), nn.BatchNorm2d(out_ch), nn.ReLU())\n    def forward(self, x):\n        return self.block(x)\n"
+      ],
+      "explanationVi": "Truyền `groups=in_ch` giảm số trọng số tầng không gian từ `32 * 64 * 9 = 18.432` xuống chỉ còn `32 * 9 + 32 * 64 = 2.336`!",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Tầng tích chập đầu tiên giữ nguyên `in_ch -> in_ch` với `groups=in_ch`, còn tầng thứ hai mới đổi `in_ch -> out_ch` bằng `kernel_size=1`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Nhớ đặt `bias=False` ở cả hai tầng `Conv2d` vì ngay sau mỗi tầng đều có `BatchNorm2d`."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Gọi `super().__init__()`, gói cả 6 tầng vào `nn.Sequential` và truyền `x` qua khối đó trong `forward`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: biểu thức tính toán theo công thức đã phân tích ở L3. Bước 2: Tạo Sequential gồm Conv3x3(groups=in_ch, stride=stride, pad=1, bias=False) -> BN(in_ch) -> ReLU -> Conv1x1(in_ch, out_ch, bias=False) -> BN(out_ch) -> ReLU. Bước 3: forward trả về kết quả."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport torch\nimport torch.nn as nn\nclass DepthwiseSeparableConv(nn.Module):\n    def __init__(self, in_ch: int, out_ch: int, stride: int = 1):\n        ___  # Thực hiện bước tính toán tại đây\n        self.block = ___\n            # Cập nhật biến trung gian bằng ___\n            ___  # Thực hiện bước tính toán tại đây\n            # Cập nhật biến trung gian bằng ___\n            # Cập nhật biến trung gian bằng ___\n            ___  # Thực hiện bước tính toán tại đây\n            # Cập nhật biến trung gian bằng ___\n        ___  # Thực hiện bước tính toán tại đây\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport torch\nimport torch.nn as nn\n\nclass DepthwiseSeparableConv(nn.Module):\n    def __init__(self, in_ch: int, out_ch: int, stride: int = 1):\n        super().__init__()\n        self.block = nn.Sequential(\n            nn.Conv2d(in_ch, in_ch, kernel_size=3, stride=stride, padding=1, groups=in_ch, bias=False),\n            nn.BatchNorm2d(in_ch),\n            nn.ReLU(inplace=True),\n            nn.Conv2d(in_ch, out_ch, kernel_size=1, bias=False),\n            nn.BatchNorm2d(out_ch),\n            nn.ReLU(inplace=True),\n        )\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.block(x)\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p06-08-coldstart-ece",
+      "lessonId": "lesson-p06-08",
+      "titleVi": "Tự viết hàm tính Expected Calibration Error (Multi-Bin ECE) trong PyTorch",
+      "level": "L5",
+      "modality": "COLD_START",
+      "estMinutes": 12,
+      "skillIds": [
+        "skill-cv-cnn-transfer"
+      ],
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "requiredPackages": [
+        "torch"
+      ],
+      "promptMarkdownVi": "Viết hàm `expected_calibration_error(probs: torch.Tensor, targets: torch.Tensor, n_bins: int = 5) -> float` nhận ma trận xác suất đã qua Softmax `probs` cỡ `(N, C)` và nhãn thật `targets` cỡ `(N,)`:\n- Rút `confs, preds = probs.max(dim=1)` và `corrects = (preds == targets).float()`.\n- Chia đoạn `[0.0, 1.0]` thành `n_bins` khoảng đều bằng `torch.linspace(0.0, 1.0, n_bins + 1)` (khoảng `0..n_bins-2` lấy `[lo, hi)`, khoảng cuối lấy `[lo, hi]` để bao gồm `conf == 1.0`), và tính tổng có trọng số $\\sum_m \\frac{|B_m|}{N}|\\text{acc}(B_m) - \\text{conf}(B_m)|$.",
+      "starterCode": "import torch\n\ndef expected_calibration_error(probs: torch.Tensor, targets: torch.Tensor, n_bins: int = 5) -> float:\n    # Tính ECE chia n_bins khoảng (không tính gộp 1 khoảng!)\n    pass\n",
+      "referenceSolution": "import torch\n\ndef expected_calibration_error(probs: torch.Tensor, targets: torch.Tensor, n_bins: int = 5) -> float:\n    if n_bins < 1 or len(probs) == 0:\n        raise ValueError('n_bins >= 1 và probs không được rỗng.')\n    confs, preds = probs.max(dim=1)\n    corrects = (preds == targets).float()\n    bounds = torch.linspace(0.0, 1.0, n_bins + 1, device=probs.device)\n    n = float(len(confs))\n    ece = 0.0\n    for b in range(n_bins):\n        lo, hi = bounds[b], bounds[b + 1]\n        mask = (confs >= lo) & (confs <= hi) if b == n_bins - 1 else (confs >= lo) & (confs < hi)\n        cnt = int(mask.sum().item())\n        if cnt > 0:\n            acc_b = float(corrects[mask].mean().item())\n            conf_b = float(confs[mask].mean().item())\n            ece += (cnt / n) * abs(acc_b - conf_b)\n    return float(ece)\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Bắt đúng lỗi khi 1 bin underconfident và 1 bin overconfident đối xứng (1-bin bị triệt tiêu ra 0!)",
+          "visibility": "VISIBLE",
+          "testCode": "import torch\n# Mẫu 0,1 có conf=0.3 nhưng trúng 100% (acc=1.0 -> gap 0.7); Mẫu 2,3 có conf=0.9 nhưng sai 100% (acc=0.0 -> gap 0.9)\n# Trung bình gộp 1-bin: acc=0.5, conf=0.6 -> |0.5-0.6|=0.1 (SAI!); ECE chuẩn 2-bin = 0.5*0.7 + 0.5*0.9 = 0.8!\nprobs = torch.tensor([[0.3, 0.25, 0.25, 0.2], [0.3, 0.25, 0.25, 0.2], [0.9, 0.05, 0.05, 0.0], [0.9, 0.05, 0.05, 0.0]])\ntargets = torch.tensor([0, 0, 1, 1])\nassert abs(expected_calibration_error(probs, targets, n_bins=2) - 0.8) < 1e-6"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Xử lý chính xác mẫu có conf == 1.0 ở biên phải khoảng cuối cùng",
+          "visibility": "HIDDEN",
+          "testCode": "import torch\nprobs = torch.tensor([[1.0, 0.0], [1.0, 0.0]])\ntargets = torch.tensor([0, 1])\n# conf=1.0, acc=0.5 -> ECE = 0.5\nassert abs(expected_calibration_error(probs, targets, n_bins=5) - 0.5) < 1e-6"
+        }
+      ],
+      "negativeMutants": [
+        "import torch\ndef expected_calibration_error(probs, targets, n_bins=5):\n    confs, preds = probs.max(dim=1)\n    return float(torch.abs((preds == targets).float().mean() - confs.mean()).item())\n"
+      ],
+      "explanationVi": "Chia `n_bins` khoảng ngăn chặn hiện tượng các khoảng rụt rè và tự tin thái quá tự bù trừ nhau, và dùng `<= hi` ở ngăn cuối giúp không bỏ rơi mẫu có xác suất `1.0`.",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Chú ý khoảng cuối `b == n_bins - 1` phải dùng `<= hi` để bao gồm các dự đoán đạt xác suất đúng bằng `1.0`!"
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Chỉ những khoảng `mask.any()` khác rỗng mới có `mean()` hợp lệ (khoảng rỗng đóng góp `0.0` vào tổng ECE)."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Tìm `confs, preds = probs.max(dim=1)`, lập `bounds = torch.linspace(0.0, 1.0, n_bins + 1)`, lặp từng khoảng cộng `(cnt / n) * abs(acc_b - conf_b)`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Lấy confs, preds và corrects. Bước 2: Chia lưới n_bins + 1 mốc trên [0, 1]. Bước 3: Duyệt b = 0..n_bins-1, lập mask khoảng, nếu không rỗng cộng tỷ trọng * |acc - conf|."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung sườn mã nguồn (tự hoàn thiện các vị trí `___`):\n```python\nimport torch\ndef expected_calibration_error(probs: torch.Tensor, targets: torch.Tensor, n_bins: int = 5) -> float:\n    if ___:\n        # Cập nhật biến trung gian bằng ___\n    confs, preds = ___\n    corrects = ___\n    bounds = ___\n    n = ___\n    ece = ___\n    for item in ___:\n        lo, hi = ___\n        mask = ___\n        cnt = ___\n        if ___:\n            acc_b = ___\n            conf_b = ___\n            ece += ___\n    return ___  # Trả về kết quả đầu ra theo đặc tả\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport torch\n\ndef expected_calibration_error(probs: torch.Tensor, targets: torch.Tensor, n_bins: int = 5) -> float:\n    if n_bins < 1 or len(probs) == 0:\n        raise ValueError('n_bins >= 1 và probs không được rỗng.')\n    confs, preds = probs.max(dim=1)\n    corrects = (preds == targets).float()\n    bounds = torch.linspace(0.0, 1.0, n_bins + 1, device=probs.device)\n    n = float(len(confs))\n    ece = 0.0\n    for b in range(n_bins):\n        lo, hi = bounds[b], bounds[b + 1]\n        mask = (confs >= lo) & (confs <= hi) if b == n_bins - 1 else (confs >= lo) & (confs < hi)\n        cnt = int(mask.sum().item())\n        if cnt > 0:\n            acc_b = float(corrects[mask].mean().item())\n            conf_b = float(confs[mask].mean().item())\n            ece += (cnt / n) * abs(acc_b - conf_b)\n    return float(ece)\n```"
+        }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     }
   ]
 }

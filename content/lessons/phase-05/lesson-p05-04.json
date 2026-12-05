@@ -25,19 +25,19 @@
   "careerRelevanceVi": "Rất hay xuất hiện trong phỏng vấn kỹ sư nghiên cứu (NVIDIA/Qualcomm) yêu cầu viết forward & backward của một tầng tuyến tính/ReLU hoặc phân tích hình dạng đạo hàm ma trận.",
   "quickRecallVi": "Nhớ lại `lesson-p03-07`: Chain Rule cho $L(z)$ truyền ngược `dL/dz` nhân với đạo hàm cục bộ `dz/dw`, và bạn đã viết `central_diff_grad` để kiểm chứng!",
   "everydayAnalogyVi": "Giống sổ kế toán chia trách nhiệm: bộ phận cuối báo tổng lỗ `dL`, rồi từng công đoạn phía trước nhận phần trách nhiệm `dY`, nhân với tỷ lệ đóng góp của mình để truyền tiếp lỗi về khâu đầu tiên.",
-  "technicalDefinitionVi": "**Matrix Backpropagation Rules**:\nVới $Y = X W + \\mathbf{b}$ ($X: (B, d_{in})$, $W: (d_{in}, d_{out})$, $Y: (B, d_{out})$) và gradient từ trên xuống $dY = \\frac{\\partial L}{\\partial Y}$:\n$$dW = X^T dY, \\quad d\\mathbf{b} = \\sum_{\\text{axis}=0} dY, \\quad dX = dY W^T$$\nVới $A = \\text{ReLU}(Z)$: $dZ = dA \\odot \\mathbb{I}(Z > 0)$ (chỉ cho gradient đi qua ở những phần tử $Z > 0$).",
-  "stepByStepExplanationMarkdownVi": "### 1. Mẹo nhớ công thức ma trận theo quy tắc khớp Shape\n- `dW` phải cùng shape với `W` `(d_in, d_out)` $\\implies$ chỉ có một cách nhân `X.T @ dY`: `(d_in, B) @ (B, d_out)`!\n- `dX` phải cùng shape với `X` `(B, d_in)` $\\implies$ chỉ có một cách nhân `dY @ W.T`: `(B, d_out) @ (d_out, d_in)`!\n\n### 2. Kiểm tra Gradient (Gradient Check)\nSo sánh `dW` giải tích với sai phân trung tâm `(L(W + eps) - L(W - eps)) / (2 * eps)`: hiệu sai khác tối đa phải $< 10^{-7}$.",
-  "workedExampleMarkdownVi": "Cho 1 mẫu $X = [[2.0, -1.0]]$, $W = [[3.0], [4.0]]$, $b = [0.0]$, $Z = X W = [[2.0]]$, $A = \\text{ReLU}(Z) = [[2.0]]$, $L = A^2 = 4.0$:\n1. $dA = 2A = [[4.0]]$.\n2. Vì $Z > 0$ nên $dZ = [[4.0]]$.\n3. $dW = X^T dZ = [[2.0], [-1.0]] @ [[4.0]] = [[8.0], [-4.0]]$.\n4. $dX = dZ W^T = [[4.0]] @ [[3.0, 4.0]] = [[12.0, 16.0]]$.",
+  "technicalDefinitionVi": "**Matrix Backpropagation & Shape-Driven Chain Rule**:\nCho tầng tuyến tính $Z = X W + \\mathbf{b}$ với $X \\in \\mathbb{R}^{B \\times d_{\\text{in}}}, W \\in \\mathbb{R}^{d_{\\text{in}} \\times d_{\\text{out}}}, \\mathbf{b} \\in \\mathbb{R}^{d_{\\text{out}}}$ và đạo hàm thượng nguồn $dZ = \\frac{\\partial L}{\\partial Z} \\in \\mathbb{R}^{B \\times d_{\\text{out}}}$:\n- $dX = dZ \\, W^T \\in \\mathbb{R}^{B \\times d_{\\text{in}}}$\n- $dW = X^T \\, dZ \\in \\mathbb{R}^{d_{\\text{in}} \\times d_{\\text{out}}}$\n- $d\\mathbf{b} = \\sum_{n=1}^B dZ_{n, :} \\in \\mathbb{R}^{d_{\\text{out}}}$ (`np.sum(dZ, axis=0)`)\nQua cổng kích hoạt $A = \\text{ReLU}(Z)$: $dZ = dA \\odot \\mathbb{I}(Z > 0)$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Nhìn xuyên hộp đen Autograd: Nguyên lý Khớp Shape trong Lan truyền ngược\n\nAutograd của PyTorch thực chất không có phép thuật nào cả: mỗi phép toán thuận lưu lại đầu vào cần thiết, rồi khi `.backward()` chạy ngược từ hàm mất mát về đầu mạng, mỗi tầng nhận tensor đạo hàm thượng nguồn $dY = \\frac{\\partial L}{\\partial Y}$ và nhân mắt xích cục bộ của nó.\n- **Định luật bất biến về kích thước**: Đạo hàm của hàm mất mát vô hướng $L$ theo bất kỳ tensor $T$ nào **luôn có `shape` giống hệt `T.shape`**!\n- Áp dụng định luật này cho tầng $Z = X W + \\mathbf{b}$ ($X: (B, d_{\\text{in}})$, $W: (d_{\\text{in}}, d_{\\text{out}})$, $\\mathbf{b}: (d_{\\text{out}},)$, $dZ: (B, d_{\\text{out}})$):\n  1. **Tìm $dW$ cỡ $(d_{\\text{in}}, d_{\\text{out}})$**: muốn triệt tiêu chiều batch $B$ giữa $X$ và $dZ$, bắt buộc chuyển vị $X^T$ cỡ $(d_{\\text{in}}, B)$ nhân với $dZ$ cỡ $(B, d_{\\text{out}}) \\implies dW = X^T dZ$.\n  2. **Tìm $dX$ cỡ $(B, d_{\\text{in}})$**: nhân $dZ$ cỡ $(B, d_{\\text{out}})$ với $W^T$ cỡ $(d_{\\text{out}}, d_{\\text{in}}) \\implies dX = dZ \\, W^T$.\n  3. **Tìm $d\\mathbf{b}$ cỡ $(d_{\\text{out}},)$**: ở lượt đi xuôi, vector $\\mathbf{b}$ được cộng lặp lại (broadcast) cho tất cả $B$ hàng mẫu; theo quy tắc đạo hàm tổng nhiều nhánh, lượt đi ngược của phép broadcast chính là **phép lấy tổng dọc trục đã giãn** (`axis=0`): $d\\mathbf{b} = \\sum_{n=1}^B dZ_{n, :}$.\n\n### 2. Cổng đóng/mở ReLU Backward và Kiểm chứng Sai phân trung tâm\n\nVới tầng $A = \\max(0, Z)$, tại những ô mà lượt đi xuôi có $Z > 0$, đạo hàm cục bộ bằng $1$ nên $dA$ đi xuyên qua nguyên vẹn; tại những ô có $Z \\le 0$, neuron đã tắt ở lượt xuôi nên cổng đóng sập làm gradient bằng **`0`** ($dZ = dA * (Z > 0)$).\n- **Kinh nghiệm kiểm thử bắt buộc**: Khi viết test Gradient Check cho ReLU, bạn phải chọn dữ liệu đầu vào sao cho $Z$ chứa **cả phần tử dương lẫn phần tử âm** (tránh chọn $Z$ toàn số dương khiến một hàm viết thiếu hẳn mặt nạ `(Z > 0)` vẫn vượt qua bài kiểm tra!).",
+  "workedExampleMarkdownVi": "Cho $X = \\begin{bmatrix} 2 & -1 \\\\ -1 & 0.5 \\end{bmatrix}$ và $W = \\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix}$:\n1. Lượt đi xuôi: $Z = X W = \\begin{bmatrix} 1.0 \\\\ -0.5 \\end{bmatrix}$ (mẫu 0 dương, mẫu 1 âm!), $A = \\text{ReLU}(Z) = \\begin{bmatrix} 1.0 \\\\ 0.0 \\end{bmatrix}$, $L = \\frac{1}{2}\\|A\\|_2^2 = 0.5$.\n2. Lượt đi ngược: $dA = A = \\begin{bmatrix} 1.0 \\\\ 0.0 \\end{bmatrix} \\implies dZ = dA \\odot (Z > 0) = \\begin{bmatrix} 1.0 \\\\ 0.0 \\end{bmatrix} \\implies dW = X^T dZ = \\begin{bmatrix} 2 & -1 \\\\ -1 & 0.5 \\end{bmatrix}\\begin{bmatrix} 1 \\\\ 0 \\end{bmatrix} = \\begin{bmatrix} 2.0 \\\\ -1.0 \\end{bmatrix}$.",
   "runnableCodeExample": {
-    "titleVi": "Tự viết Backprop Linear + ReLU trong NumPy & đối chiếu Finite-Difference Check",
+    "titleVi": "Tự viết Backprop Linear + ReLU (có cả Z > 0 và Z < 0) & Đối chiếu Sai phân trung tâm",
     "language": "python",
-    "code": "import numpy as np\n\nX = np.array([[2.0, -1.0], [0.5, 0.5]])\nW = np.array([[1.5], [-0.5]])\n\ndef forward_loss(W_cur):\n    Z = X @ W_cur\n    A = np.maximum(0.0, Z)\n    return float(0.5 * np.sum(A ** 2)), Z, A\n\nloss, Z, A = forward_loss(W)\ndA = A\ndZ = dA * (Z > 0.0)\ndW_analytic = X.T @ dZ\n\neps = 1e-6\ndW_numeric = np.zeros_like(W)\nfor i in range(W.shape[0]):\n    Wp, Wm = W.copy(), W.copy()\n    Wp[i, 0] += eps; Wm[i, 0] -= eps\n    dW_numeric[i, 0] = (forward_loss(Wp)[0] - forward_loss(Wm)[0]) / (2 * eps)\nprint('Analytic dW:', dW_analytic.ravel().tolist())\nprint('Match numeric (<1e-7):', bool(np.max(np.abs(dW_analytic - dW_numeric)) < 1e-7))",
+    "code": "import numpy as np\n\nX = np.array([[2.0, -1.0], [-1.0, 0.5]])\nW = np.array([[1.0], [1.0]])\n\ndef forward_loss(W_cur):\n    Z = X @ W_cur  # Z = [[1.0], [-0.5]]: có cả dương lẫn âm!\n    A = np.maximum(0.0, Z)\n    return float(0.5 * np.sum(A ** 2)), Z, A\n\nloss, Z, A = forward_loss(W)\ndA = A\ndZ = dA * (Z > 0.0)\ndW_analytic = X.T @ dZ\n\neps = 1e-6\ndW_numeric = np.zeros_like(W)\nfor i in range(W.shape[0]):\n    Wp, Wm = W.copy(), W.copy()\n    Wp[i, 0] += eps; Wm[i, 0] -= eps\n    dW_numeric[i, 0] = (forward_loss(Wp)[0] - forward_loss(Wm)[0]) / (2 * eps)\nprint('Z signs:', Z.ravel().tolist(), '-> Analytic dW:', dW_analytic.ravel().tolist())\nprint('Match numeric (<1e-7):', bool(np.max(np.abs(dW_analytic - dW_numeric)) < 1e-7))",
     "lineExplanationsVi": [
-      "Dòng 6–9: Tính xuôi `Z = X @ W`, qua `ReLU` thành `A` và tổng bình phương `0.5 * sum(A^2)`.",
-      "Dòng 12–14: Backprop 3 dòng: `dA = A`, chặn ReLU tại `Z > 0`, rồi tính `dW = X.T @ dZ`.",
-      "Dòng 16–23: So sánh từng tọa độ với sai phân trung tâm để khẳng định đúng tuyệt đối."
+      "Dòng 6–8: Thiết kế `X, W` sao cho tiền kích hoạt `Z = [1.0, -0.5]` kiểm tra thực chất cả hai nhánh mở/đóng của cổng ReLU.",
+      "Dòng 11–13: Cài đặt `dZ = dA * (Z > 0.0)` và `dW = X.T @ dZ`.",
+      "Dòng 15–22: Xác minh đạo hàm giải tích khớp sai phân trung tâm tới sai số `< 1e-7`."
     ],
-    "expectedOutput": "Analytic dW: [7.25, -3.25]\nMatch numeric (<1e-7): True"
+    "expectedOutput": "Z signs: [1.0, -0.5] -> Analytic dW: [2.0, -1.0]\nMatch numeric (<1e-7): True"
   },
   "commonMisconceptionsVi": [
     "Quên lưu lại đầu vào `X` và tiền kích hoạt `Z` ở lượt forward nên không tính được `X.T @ dZ` và mặt nạ `(Z > 0)` lúc backward.",
@@ -55,15 +55,15 @@
   "quizChecks": [
     {
       "id": "qc-p05-04-1",
-      "questionVi": "Cho tầng Linear $Y = X W$ với `X` shape `(32, 64)` và `W` shape `(64, 10)`. Nếu nhận được `dY` shape `(32, 10)`, công thức đúng tính `dW` là gì?",
+      "questionVi": "Cho tầng Linear $Y = X W$ với `X` shape `(32, 64)` và `W` shape `(64, 10)`. Nếu nhận được gradient thượng nguồn `dY` shape `(32, 10)`, biểu thức nào tính đúng `dW`?",
       "optionsVi": [
-        "`dY @ X.T` (sai chiều nhân)",
-        "`X @ dY` (không khớp chiều trong)",
-        "`(dY @ W).T` (nhầm sang `dX`)",
+        "`dY @ X.T`",
+        "`X @ dY`",
+        "`(dY @ W).T`",
         "`X.T @ dY`"
       ],
       "correctIndex": 3,
-      "explanationVi": "`X.T` `(64, 32)` nhân `dY` `(32, 10)` cho `dW` shape `(64, 10)` khớp chính xác shape của `W`."
+      "explanationVi": "`X.T` có shape `(64, 32)` nhân với `dY` `(32, 10)` cho kết quả `(64, 10)` trùng khít với shape của `W`."
     }
   ],
   "masteryGateRuleVi": "Hoàn thiện công thức backprop Linear (`ex-p05-04-fill-backprop`) và viết hàm `relu_backward` (`ex-p05-04-coldstart-relu-backward`).",
@@ -76,5 +76,5 @@
     "src-math-3blue1brown"
   ],
   "recommendedReviewActivityVi": "Ghi lại 3 công thức khớp shape `(dW, db, dX)` ra giấy nháp mà không nhìn tài liệu.",
-  "diagramMermaidOrSvgNote": "Sơ đồ 2 chiều qua khối Linear+ReLU: Forward giữ cache (X, Z) -> Backward dùng mask (Z>0) và X.T @ dZ."
+  "diagramMermaidOrSvgNote": "Mẹo bất bại suy ra công thức Backprop Ma trận trong 3 giây nhờ **Khớp Shape**:\n- Cần tính `dW` cùng shape `(d_in, d_out)` từ `X: (B, d_in)` và `dZ: (B, d_out)` ──► Chỉ có duy nhất **`X.T @ dZ`** `(d_in, B) @ (B, d_out)` khớp chiều!\n- Cần tính `dX` cùng shape `(B, d_in)` từ `dZ: (B, d_out)` và `W: (d_in, d_out)` ──► Chỉ có duy nhất **`dZ @ W.T`** `(B, d_out) @ (d_out, d_in)` khớp chiều!\n- Cần tính `db` cùng shape `(d_out,)` từ `dZ: (B, d_out)` ──► Cộng dồn qua các mẫu dọc trục batch **`np.sum(dZ, axis=0)`**!"
 }

@@ -179,6 +179,7 @@ export class PyodideRunnerClient {
           const hasStderr = Boolean(msg.stderr?.trim());
           const allPassed = !hasStderr && results.length === totalCount && passedCount === totalCount;
 
+          const firstFailedErr = results.find((t) => !t.passed)?.error ?? '';
           finish({
             status: 'completed',
             stdout: msg.stdout ?? '',
@@ -188,7 +189,10 @@ export class PyodideRunnerClient {
             passedCount,
             totalCount,
             allPassed,
-            errorHintVi: msg.errorHintVi ?? translatePythonErrorToVi(msg.stderr ?? '')?.hintVi ?? null,
+            errorHintVi:
+              msg.errorHintVi ??
+              translatePythonErrorToVi((msg.stderr || firstFailedErr) ?? '', request.code)?.hintVi ??
+              null,
             durationMs: msg.durationMs ?? Date.now() - startedAt,
           });
         } else if (msg.type === 'ERROR') {

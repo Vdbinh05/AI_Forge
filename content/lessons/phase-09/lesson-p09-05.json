@@ -9,7 +9,9 @@
     "skill-transformers-vlm"
   ],
   "prerequisites": [
-    "lesson-p09-04"
+    "lesson-p09-04",
+    "lesson-p07-07",
+    "lesson-p03-09"
   ],
   "executionRuntime": "LOCAL_RTX4060_GPU",
   "requiredPackages": [
@@ -18,16 +20,16 @@
   "translationStatus": "AI_TECHNICALLY_REVIEWED",
   "learningObjectivesVi": [
     "Viết công thức và cài đặt hàm mất mát tương phản đối xứng **Symmetric InfoNCE** của CLIP trên ma trận độ tương đồng $B \\times B$.",
-    "Giải thích vai trò của hệ số nhiệt độ $\\tau$ (`logit_scale = exp(t)` giới hạn tối đa `100.0`), chuẩn hóa $L_2$, và các cặp âm trong batch (in-batch negatives).",
-    "Hiểu giới hạn phần cứng RTX 4060 8GB VRAM khi batch size $B$ lớn trong Contrastive Learning và chiến lược khắc phục (gradient accumulation / SigLIP)."
+    "Giải thích vai trò của tham số học được `logit_scale` ($s = \\min(\\exp(\\text{logit\\_scale}), 100.0) = 1/\\tau$), chuẩn hóa $L_2$, và sanity check $\\mathcal{L}_0 \\approx \\ln(B)$.",
+    "Hiểu rõ vì sao **Gradient Accumulation ngây thơ KHÔNG làm tăng số mẫu âm $m-1$ trong InfoNCE** trên 8GB VRAM và đối chiếu với **SigLIP**, **GradCache**, hoặc fine-tune kèm hard negatives."
   ],
   "whyItMattersVi": "Contrastive Learning là chìa khóa giúp CLIP học ngữ nghĩa ảnh-chữ mở rộng mà không cần nhãn cố định. Tuy nhiên, hàm mất mát InfoNCE phụ thuộc trực tiếp vào số cặp âm trong batch ($B - 1$), tạo thách thức lớn về bộ nhớ trên GPU 8GB.",
   "careerRelevanceVi": "Nền tảng thiết yếu cho Visual Search (Phase 7) và phát triển mô hình đa phương thức (NVIDIA TAO Multi-Modal).",
   "quickRecallVi": "Ở `lesson-p07-07`, ta đã dùng CLIP đã train sẵn để tìm ảnh; ở bài này ta tìm hiểu CLIP học được không gian chung đó như thế nào.",
   "everydayAnalogyVi": "Hãy tưởng tượng trò chơi ghép thẻ bài trên bàn gồm $B$ bức ảnh và $B$ dòng mô tả đúng của chúng: trên bàn có $B^2$ cặp ghép có thể, trong đó đúng $B$ cặp nằm trên **đường chéo chính** là đúng (`positive`), còn $B^2 - B$ cặp lệch hàng là sai (`negative`). InfoNCE thưởng cho điểm trên đường chéo thật cao và ép mọi ô ngoài đường chéo xuống thấp!",
-  "technicalDefinitionVi": "**Symmetric InfoNCE (CLIP Loss)**: Cho $B$ cặp ảnh–văn bản đã chuẩn hóa $L_2$ $(\\hat{\\mathbf{u}}_i, \\hat{\\mathbf{v}}_i)_{i=1}^B$, xây dựng ma trận logit $S \\in \\mathbb{R}^{B\\times B}$ với $S_{ij} = \\exp(\\tau)(\\hat{\\mathbf{u}}_i \\cdot \\hat{\\mathbf{v}}_j)$. Nhãn đích là vector chỉ số đường chéo $\\mathbf{y} = [0, 1, \\dots, B-1]$:\n$$\\mathcal{L}_{\\text{CLIP}} = \\frac{1}{2}\\left(\\text{CE}(S, \\mathbf{y}) + \\text{CE}(S^T, \\mathbf{y})\\right)$$",
-  "stepByStepExplanationMarkdownVi": "### 1. Hai chiều đối xứng của CLIP Loss\n\n- `loss_i2t = CrossEntropy(logits, labels)`: Cho 1 ảnh $i$, chọn đúng caption $i$ trong $B$ caption.\n- `loss_t2i = CrossEntropy(logits.T, labels)`: Cho 1 caption $j$, chọn đúng ảnh $j$ trong $B$ ảnh.\n- Tổng loss = `0.5 * (loss_i2t + loss_t2i)`.\n\n### 2. Vai trò của nhiệt độ `logit_scale` & Ngưỡng kẹp `100.0`\n\nVì cosine chuẩn hóa bị kẹp trong `[-1, 1]`, nếu không nhân thêm `scale = exp(t)` (khởi tạo `~14.3` tức $1/0.07$), `CrossEntropy` sẽ không thể đẩy xác suất lên gần `1.0`! Tuy nhiên, nếu `scale` tăng không kiểm soát trong quá trình train, gradient sẽ nổ — paper CLIP gốc **kẹp tối đa `logit_scale <= ln(100)`** (`scale <= 100.0`).\n\n### 3. Thực tế RTX 4060 8GB VRAM\n\nOpenAI CLIP gốc dùng `batch_size = 32,768` trên hàng trăm GPU! Trên RTX 4060 8GB, bạn chỉ chạy được `batch_size = 16..64` với `fp16` + gradient checkpointing — vì thế với bài toán thực tế, ta **fine-tune CLIP bằng LoRA hoặc thay bằng SigLIP / mini-batch có hard negatives** chứ không thể train CLIP từ đầu trên 1 laptop.",
-  "workedExampleMarkdownVi": "Với `B = 2`, `scale = 10.0`, ma trận cosine `C = [[0.8, 0.1], [0.2, 0.9]]`:\n\n1. `logits = 10 * C = [[8.0, 1.0], [2.0, 9.0]]`, `labels = [0, 1]`.\n2. Hàng 0 `loss_i2t`: $-\\ln\\frac{e^8}{e^8 + e^1} = \\ln(1 + e^{-7}) \\approx 0.00091$.\n3. Cột 0 (`logits.T` hàng 0 = `[8.0, 2.0]`): $\\ln(1 + e^{-6}) \\approx 0.00248$.",
+  "technicalDefinitionVi": "**Symmetric InfoNCE (CLIP Loss, Radford et al., ICML 2021)**: Cho $B$ cặp ảnh–văn bản đã chuẩn hóa đơn vị $L_2$ $(\\hat{\\mathbf{u}}_i, \\hat{\\mathbf{v}}_i)_{i=1}^B$, tham số vô hướng học được `logit_scale` ($s = \\min(\\exp(\\text{logit\\_scale}), 100.0) = 1/\\tau$), lập ma trận logit $S_{ij} = s \\cdot (\\hat{\\mathbf{u}}_i \\cdot \\hat{\\mathbf{v}}_j) \\in \\mathbb{R}^{B\\times B}$ với nhãn đường chéo $\\mathbf{y} = [0, 1, \\dots, B-1]$:\n$$\\mathcal{L}_{\\text{CLIP}} = \\frac{1}{2}\\left(\\text{CE}(S, \\mathbf{y}) + \\text{CE}(S^T, \\mathbf{y})\\right) = -\\frac{1}{2B}\\sum_{i=1}^B \\left(\\ln\\frac{e^{S_{ii}}}{\\sum_{j=1}^B e^{S_{ij}}} + \\ln\\frac{e^{S_{ii}}}{\\sum_{j=1}^B e^{S_{ji}}}\\right)$$",
+  "stepByStepExplanationMarkdownVi": "### 1. Giải phẫu hai chiều đối xứng & Sanity Check $\\ln(B)$\n\nỞ `lesson-p07-07`, ta dùng CLIP như hộp xám trích xuất đặc trưng; bây giờ ta mở nắp động cơ huấn luyện của nó:\n- **Chiều Ảnh $\\to$ Chữ (`loss_i2t = CE(S, y)`)**: Mỗi hàng $i$ coi caption ghép đúng $\\hat{\\mathbf{v}}_i$ là lớp dương và $B-1$ caption còn lại trong batch là mẫu âm (in-batch negatives).\n- **Chiều Chữ $\\to$ Ảnh (`loss_t2i = CE(S.T, y)`)**: Chuyển vị ma trận để mỗi caption $j$ chọn đúng ảnh $\\hat{\\mathbf{u}}_j$ giữa $B$ bức ảnh.\n- **Sanity Check khởi tạo**: Khi hai nhánh chưa căn chỉnh ($S_{ij} \\approx 0$), mọi xác suất softmax xấp xỉ $1/B$, nên $\\mathcal{L}_0 \\approx -\\ln(1/B) = \\ln(B)$ (ví dụ $B=32 \\implies \\mathcal{L}_0 \\approx 3.466$). Nếu bước đầu loss bằng `0.0` hoặc vọt lên `50+`, chắc chắn bạn đã gán nhầm nhãn hoặc quên chuẩn hóa $L_2$!\n\n### 2. Tham số `logit_scale` và ngưỡng kẹp trần `100.0`\n\nVì hai vector đã chuẩn hóa $L_2$ có tích vô hướng nằm chặt trong đoạn `[-1, 1]`, nếu không nhân hệ số khuếch đại $s = 1/\\tau$, ngay cả khi ảnh khớp hoàn hảo ($1.0$) so với toàn bộ mẫu âm ($0.0$) trên batch $B=32$, xác suất tối đa cũng chỉ đạt $e^1 / (e^1 + 31 e^0) \\approx 8.0\\%$! CLIP khởi tạo `logit_scale = ln(1 / 0.07) ≈ 2.659` ($s \\approx 14.29$) và kẹp cứng `scale <= 100.0` (`logit_scale <= ln(100) ≈ 4.605`) để ngăn gradient phát nổ khi mô hình quá tự tin.\n\n### 3. Bẫy Gradient Accumulation trên RTX 4060 8GB VRAM & Giải pháp thực thụ\n\nOpenAI CLIP huấn luyện với $B = 32{,}768$ trên hàng trăm GPU để có $32{,}767$ mẫu âm khó mỗi bước. Trên RTX 4060 8GB, mỗi micro-batch chỉ chứa được $m = 16..64$ cặp ảnh–chữ.\n- **Cảnh báo sai lầm phổ biến**: Cộng dồn gradient (**Naive Gradient Accumulation**) qua $K$ micro-batch kích thước $m$ chỉ lấy trung bình đạo hàm của $K$ ma trận nhỏ $m \\times m$ độc lập — mẫu số $\\sum_{j=1}^m e^{S_{ij}}$ **vẫn chỉ đối chiếu với $m - 1$ mẫu âm**, hoàn toàn KHÔNG tương đương toán học với ma trận $(Km) \\times (Km)$!\n- **Ba hướng giải quyết đúng trên 1 GPU 8GB**:\n  1. **SigLIP (Zhai et al., ICCV 2023)**: Thay `softmax` nối toàn batch bằng hàm mất mát **pairwise sigmoid** độc lập từng cặp $\\ln(1 + e^{-z_{ij}(s \\hat{\\mathbf{u}}_i \\cdot \\hat{\\mathbf{v}}_j + b)})$ với $z_{ii}=+1, z_{ij}=-1$ ($i\\neq j$), giúp cộng dồn qua nhiều micro-batch khớp toán học 100% và chạy rất mượt ở batch nhỏ!\n  2. **GradCache**: Chạy 2 pha (pha 1 `no_grad` gom toàn bộ embeddings lập ma trận lớn, pha 2 chạy lại từng micro-batch nối dây chuyền đạo hàm).\n  3. **Fine-tune LoRA + Hard Negatives**: Khai thác backbone CLIP/SigLIP đã pretrain sẵn và đưa trực tiếp các cặp dễ nhầm (hard negatives) vào từng micro-batch.",
+  "workedExampleMarkdownVi": "Cho `B = 2`, hệ số `scale = 10.0`, ma trận cosine đã chuẩn hóa $L_2$ là $C = [[0.8, 0.1], [0.2, 0.9]]$:\n\n1. Nhân hệ số tỷ lệ: `logits` $S = 10 C = [[8.0, 1.0], [2.0, 9.0]]$, nhãn đường chéo $\\mathbf{y} = [0, 1]$.\n2. **Tính `loss_i2t` (theo từng hàng của $S$)**:\n   - Hàng 0 (`[8.0, 1.0]`, nhãn `0`): $-\\ln\\frac{e^8}{e^8 + e^1} = \\ln(1 + e^{-7}) \\approx 0.00091$.\n   - Hàng 1 (`[2.0, 9.0]`, nhãn `1`): $-\\ln\\frac{e^9}{e^2 + e^9} = \\ln(1 + e^{-7}) \\approx 0.00091 \\implies \\mathcal{L}_{\\text{i2t}} = 0.00091$.\n3. **Tính `loss_t2i` (theo từng hàng của $S^T = [[8.0, 2.0], [1.0, 9.0]]$)**:\n   - Cột 0 (`[8.0, 2.0]`, nhãn `0`): $\\ln(1 + e^{-6}) \\approx 0.00248$.\n   - Cột 1 (`[1.0, 9.0]`, nhãn `1`): $\\ln(1 + e^{-8}) \\approx 0.00034 \\implies \\mathcal{L}_{\\text{t2i}} = \\frac{0.00248 + 0.00034}{2} = 0.00141$.\n4. **Tổng đối xứng cuối cùng**: $\\mathcal{L}_{\\text{CLIP}} = \\frac{1}{2}(0.00091 + 0.00141) = \\mathbf{0.00116}$.",
   "runnableCodeExample": {
     "titleVi": "Cài đặt CLIP Symmetric InfoNCE Loss chuẩn PyTorch",
     "language": "python",
@@ -50,7 +52,8 @@
   "debuggingInstructionsVi": "Kiểm tra nhanh hàm InfoNCE trên ma trận đơn vị `I`: tại `scale = 1/0.07`, loss ban đầu cho cặp ngẫu nhiên $B$ mẫu phải xấp xỉ $\\ln(B)$ (ví dụ $B=16 \\implies \\ln(16) \\approx 2.77$). Nếu khác xa $\\ln(B)$, kiểm tra lại chuẩn hóa và labels!",
   "guidedPracticeExerciseId": "ex-p09-05-mcq-infonce",
   "independentPracticeExerciseIds": [
-    "ex-p09-05-debug-clip-loss"
+    "ex-p09-05-debug-clip-loss",
+    "ex-p09-05-coldstart-siglip-zeroshot"
   ],
   "quizChecks": [
     {
@@ -66,15 +69,17 @@
       "explanationVi": "Mọi phần tử $j \\neq i$ trên hàng $i$ của ma trận $B \\times B$ đóng vai trò làm mẫu âm trong cùng batch."
     }
   ],
-  "masteryGateRuleVi": "Giải thích đúng cơ chế in-batch negatives & logit_scale (L1) và sửa sạch lỗi đối xứng/chuẩn hóa trong InfoNCE (L4).",
+  "masteryGateRuleVi": "Áp dụng được mốc sanity check $\\ln(B)$ (L1), sửa sạch lỗi chuẩn hóa $L_2$/nhiệt độ/đối xứng của CLIP Loss có kiểm chứng gradient (L4), và tự cài đặt phân loại Zero-Shot & SigLIP Pairwise Loss cho ngân sách 8GB VRAM (L5).",
   "vocabularyKeys": [
     "term-p09-infonce",
     "term-p07-clip",
     "term-p07-l2-normalization"
   ],
   "sourceIds": [
+    "src-vs-clip-paper",
     "src-vs-openai-clip",
     "src-vs-open-clip"
   ],
-  "recommendedReviewActivityVi": "Ghi chép lại giá trị kiểm tra sanity check $\\text{Loss}_0 \\approx \\ln(B)$ cho bài toán Contrastive Learning."
+  "recommendedReviewActivityVi": "Ghi chép lại giá trị kiểm tra sanity check $\\text{Loss}_0 \\approx \\ln(B)$ cho bài toán Contrastive Learning.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    I[\"Image Batch (B, D)\"] -->|\"L2 Normalize\"| SIM[\"S = min(exp(logit_scale), 100) * (U @ V^T) : (B, B)\"]\n    T[\"Text Batch (B, D)\"] -->|\"L2 Normalize\"| SIM\n    SIM --> I2T[\"CE theo hang: loss_i2t (B-1 negatives/anh)\"]\n    SIM --> T2I[\"CE theo cot S^T: loss_t2i (B-1 negatives/cau)\"]\n    I2T --> AVG[\"0.5 * (loss_i2t + loss_t2i)\"]\n    T2I --> AVG\n```"
 }

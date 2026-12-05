@@ -4,15 +4,19 @@
   "moduleId": "mod-p08-prod-security",
   "titleVi": "Xây dựng API AI với FastAPI, Pydantic & Pytest",
   "titleEn": "FastAPI Engineering & API Testing",
-  "estMinutes": 50,
+  "estMinutes": 65,
   "skillIds": [
     "skill-fastapi-docker"
   ],
   "prerequisites": [
-    "lesson-p08-04"
+    "lesson-p02-10",
+    "lesson-p08-05"
   ],
   "executionRuntime": "LOCAL_PYTHON_CPU",
-  "requiredPackages": [],
+  "requiredPackages": [
+    "fastapi",
+    "pydantic"
+  ],
   "translationStatus": "AI_TECHNICALLY_REVIEWED",
   "learningObjectivesVi": [
     "Xây dựng dịch vụ AI API bằng **FastAPI** và **Pydantic v2** với kiểm kiểu schema đầu vào/đầu ra nghiêm ngặt.",
@@ -24,18 +28,18 @@
   "quickRecallVi": "Ở `lesson-p02-10`, ta đã học HTTP status codes (`200`, `422`, `500`) và JSON schema cơ bản.",
   "everydayAnalogyVi": "Lifespan giống như mở cửa tiệm cà phê buổi sáng: bạn bật máy pha cà phê (nạp model + FAISS index) **một lần duy nhất lúc mở quán**, chứ không phải mỗi khi khách gọi ly cà phê lại đi lắp ráp lại cái máy từ đầu!",
   "technicalDefinitionVi": "**FastAPI Production Contract**:\n1. **Schema Validation**: Dùng `pydantic.BaseModel` (`Field(..., min_length=1, max_length=1000)`) để FastAPI tự động trả `HTTP 422` cho request sai định dạng.\n2. **Lifespan Singleton**: Dùng `@asynccontextmanager async def lifespan(app)` nạp model/index vào `app.state` lúc khởi động và giải phóng sạch khi tắt.\n3. **Concurrency Rule**: Endpoint gọi FAISS/PyTorch/SBERT (tác vụ CPU/GPU đồng bộ) khai báo bằng **`def`** thường (FastAPI tự đẩy sang AnyIO worker threadpool) thay vì `async def` nếu không `await` I/O bất đồng bộ.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bẫy `async def` làm treo Event Loop\n\n- Nếu viết `async def query_rag(...)` rồi bên trong gọi `faiss_index.search(...)` hoặc `model.encode(...)` (chạy CPU mất 80ms), toàn bộ event loop đơn luồng của `uvicorn` bị đóng băng trong 80ms đó — ngay cả `/healthz` cũng không trả lời được!\n- Giải pháp chuẩn: dùng **`def query_rag(...)`** (không `async`) cho endpoint đồng bộ, hoặc bọc bằng `await run_in_threadpool(...)`.\n\n### 2. Cấu trúc kiểm thử tự động với `TestClient`\n\nSử dụng `from fastapi.testclient import TestClient` kết hợp `pytest` để kiểm tra:\n- `200 OK` với payload hợp lệ kèm cấu trúc `citations`.\n- `422 Unprocessable Entity` khi query rỗng hoặc `top_k > 20`.\n- Mock nhẹ bộ embedding trong unit test để CI chạy trong < 1 giây mà không cần tải trọng số vài trăm MB.",
+  "stepByStepExplanationMarkdownVi": "### 1. Kiến trúc chuẩn FastAPI + Pydantic v2 cho Dịch vụ AI/RAG\n\nKhi chuyển mã nguồn RAG từ script sang dịch vụ REST API thực tế, bạn cần phối hợp ba thành phần chuẩn của **FastAPI** và **Pydantic v2**:\n1. **Xác thực hợp đồng dữ liệu với `BaseModel` & `ConfigDict`**: Dùng `model_config = ConfigDict(str_strip_whitespace=True)` kết hợp `Field(min_length=1, max_length=500)` cho `query` và `Field(default=5, ge=1, le=10)` cho `top_k`. Nếu client gửi chuỗi toàn dấu cách `'   '` hoặc `top_k = 99`, Pydantic chặn ngay từ cửa với mã **`422 Unprocessable Entity`** trước khi tốn chu kỳ CPU/GPU.\n2. **Quản lý vòng đời tài nguyên bằng `lifespan`**: Nạp mô hình SBERT và chỉ mục `faiss-cpu` **đúng một lần duy nhất** vào `app.state` bên trong `@asynccontextmanager async def lifespan(app: FastAPI): ... yield ...` (thay cho `@app.on_event(\"startup\")` đã deprecated). Nếu chỉ mục chưa nạp xong, trả `HTTPException(status_code=503)`.\n3. **Quy tắc vàng `def` vs `async def`**: Vòng lặp sự kiện (`event loop`) của `uvicorn` chạy đơn luồng. Nếu bạn viết `async def ask(...)` nhưng bên trong gọi hàm tính toán đồng bộ nặng như `faiss_index.search()` hay `model.encode()` mà không `await`, toàn bộ server bị đóng băng! Khi gọi tác vụ CPU/GPU đồng bộ, hãy khai báo **`def ask(req: AskRequest, request: Request)`** — FastAPI tự động đẩy hàm sang worker threadpool an toàn.\n\n### 2. Kiểm thử tích hợp tốc độ cao với `TestClient`\n\nSử dụng `from fastapi.testclient import TestClient` theo cú pháp quản lý ngữ cảnh **`with TestClient(app) as client:`** (dùng `with` là bắt buộc để kích hoạt khối `lifespan`!). Bộ kiểm thử chuẩn luôn xác minh đủ 3 mã trạng thái: `200 OK` (trả đúng schema `AskResponse`), `422` (vi phạm ràng buộc Pydantic), và `503` (dịch vụ chưa sẵn sàng).",
   "workedExampleMarkdownVi": "Luồng xử lý một request `POST /ask`:\n\n1. Pydantic kiểm tra `query` (`1 <= len <= 500`) và `top_k` (`1 <= top_k <= 10`) -> lỗi thì trả `422` ngay.\n2. Endpoint `def ask(req: AskRequest)` đọc `retriever = request.app.state.retriever`.\n3. Chạy truy xuất + citation guard -> trả về `AskResponse(status='GROUNDED', answer=..., citations=...)`.",
   "runnableCodeExample": {
-    "titleVi": "Mô phỏng kiểm tra Request/Response Schema & Endpoint Contract chuẩn FastAPI/Pydantic (Python thuần)",
+    "titleVi": "Thực thi `FastAPI` + `Pydantic v2` + `lifespan` + `TestClient` thật trên `.venv`",
     "language": "python",
-    "code": "from dataclasses import dataclass\n\n@dataclass\nclass AskRequest:\n    query: str\n    top_k: int = 5\n\n    def validate(self) -> tuple[bool, str]:\n        if not isinstance(self.query, str) or not (1 <= len(self.query.strip()) <= 500):\n            return False, '422: query phải dài 1..500 ký tự'\n        if not (1 <= self.top_k <= 10):\n            return False, '422: top_k phải trong [1, 10]'\n        return True, 'OK'\n\nclass AppStateMock:\n    def __init__(self):\n        self.index_loaded = True\n        self.chunks = {'doc1#c0': 'FAISS Windows dùng faiss-cpu.'}\n\ndef handle_post_ask(state: AppStateMock, req: AskRequest) -> tuple[int, dict]:\n    ok, msg = req.validate()\n    if not ok:\n        return 422, {'detail': msg}\n    if not state.index_loaded:\n        return 503, {'detail': 'Index chưa sẵn sàng'}\n    return 200, {'status': 'GROUNDED', 'answer': state.chunks['doc1#c0'], 'citations': ['doc1#c0']}\n\nstate = AppStateMock()\nprint('Valid:', handle_post_ask(state, AskRequest('FAISS trên Windows?', 3)))\nprint('Empty:', handle_post_ask(state, AskRequest('   ', 3)))\nprint('Bad K:', handle_post_ask(state, AskRequest('ok', 99)))",
+    "code": "from contextlib import asynccontextmanager\nfrom fastapi import FastAPI, HTTPException, Request\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, ConfigDict, Field\n\nclass AskRequest(BaseModel):\n    model_config = ConfigDict(str_strip_whitespace=True)\n    query: str = Field(..., min_length=1, max_length=500)\n    top_k: int = Field(default=3, ge=1, le=10)\n\nclass AskResponse(BaseModel):\n    status: str\n    answer: str\n    citations: list[str]\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    app.state.ready = True\n    app.state.kb = {'doc1#c0': 'Trên Windows 11 cài faiss-cpu trong .venv [doc1#c0].'}\n    yield\n    app.state.ready = False\n\napp = FastAPI(lifespan=lifespan)\n\n@app.post('/ask', response_model=AskResponse)\ndef post_ask(req: AskRequest, request: Request) -> AskResponse:\n    if not getattr(request.app.state, 'ready', False):\n        raise HTTPException(status_code=503, detail='INDEX_NOT_READY')\n    ans = request.app.state.kb['doc1#c0']\n    return AskResponse(status='GROUNDED', answer=ans, citations=['doc1#c0'])\n\nwith TestClient(app) as client:\n    r_ok = client.post('/ask', json={'query': '  FAISS trên Windows?  ', 'top_k': 3})\n    r_empty = client.post('/ask', json={'query': '   ', 'top_k': 3})\n    r_bad_k = client.post('/ask', json={'query': 'ok', 'top_k': 99})\n    app.state.ready = False\n    r_unready = client.post('/ask', json={'query': 'ok', 'top_k': 2})\n\nprint('Valid 200:', r_ok.status_code, r_ok.json())\nprint('Blank query / Bad top_k / Unready:', r_empty.status_code, r_bad_k.status_code, r_unready.status_code)",
     "lineExplanationsVi": [
-      "Dòng 8–13: Mô phỏng ràng buộc validation giống `pydantic.Field` của FastAPI (trả `422` trước khi chạm tới mô hình AI).",
-      "Dòng 20–26: Kiểm tra trạng thái nạp model/index (`503` nếu chưa sẵn sàng) trước khi trả `200`.",
-      "Dòng 29–31: Test 3 ca chuẩn (200 OK, 422 query rỗng, 422 top_k vượt trần)."
+      "Dòng 6–14: Định nghĩa hợp đồng `AskRequest` (`str_strip_whitespace=True`, `min_length=1`, `ge=1, le=10`) và `AskResponse` bằng Pydantic v2 thật.",
+      "Dòng 16–30: Nạp kho tri thức một lần qua `lifespan` vào `app.state` và viết endpoint đồng bộ `def post_ask(...)` trả `503` nếu chưa sẵn sàng.",
+      "Dòng 32–40: Dùng `with TestClient(app) as client:` kích hoạt `lifespan` và kiểm chứng thực tế cả 4 phản hồi `200`, `422`, `422`, `503`."
     ],
-    "expectedOutput": "Valid: (200, {'status': 'GROUNDED', 'answer': 'FAISS Windows dùng faiss-cpu.', 'citations': ['doc1#c0']})\nEmpty: (422, {'detail': '422: query phải dài 1..500 ký tự'})\nBad K: (422, {'detail': '422: top_k phải trong [1, 10]'})"
+    "expectedOutput": "Valid 200: 200 {'status': 'GROUNDED', 'answer': 'Trên Windows 11 cài faiss-cpu trong .venv [doc1#c0].', 'citations': ['doc1#c0']}\nBlank query / Bad top_k / Unready: 422 422 503"
   },
   "commonMisconceptionsVi": [
     "Viết `async def` cho mọi endpoint FastAPI ngay cả khi bên trong chạy code NumPy/PyTorch đồng bộ gây chặn event loop.",
@@ -48,7 +52,8 @@
   "debuggingInstructionsVi": "Chạy `.\\.venv\\Scripts\\python.exe -m pytest -v` với `TestClient(app)` và kiểm tra log thời gian khởi động để đảm bảo model chỉ tải đúng 1 lần trong `lifespan`, không tải lại ở request thứ 2.",
   "guidedPracticeExerciseId": "ex-p08-06-mcq-fastapi-async",
   "independentPracticeExerciseIds": [
-    "ex-p08-06-debug-api-contract"
+    "ex-p08-06-debug-api-contract",
+    "ex-p08-06-coldstart-fastapi-app"
   ],
   "quizChecks": [
     {
@@ -64,15 +69,16 @@
       "explanationVi": "FastAPI tự động điều phối hàm `def` thường sang threadpool, giữ event loop thông suốt cho các kết nối khác."
     }
   ],
-  "masteryGateRuleVi": "Phân biệt đúng `def` vs `async def` trong FastAPI (L1) và sửa lỗi schema/lifecycle trong bài L4.",
+  "masteryGateRuleVi": "Phân biệt đúng `def` vs `async def` và `lifespan` (L1), sửa lỗi kiểm tra trạng thái API trên trình duyệt (L4), và tự xây dựng ứng dụng FastAPI + Pydantic v2 vượt qua bộ kiểm thử `TestClient` thật trên `.venv` (L5).",
   "vocabularyKeys": [
     "term-p08-fastapi-pydantic",
     "term-p08-docker-container",
     "term-rag"
   ],
   "sourceIds": [
-    "src-py-cs50p",
-    "src-tool-mit-missing"
+    "src-api-fastapi-docs",
+    "src-py-official-tutorial"
   ],
-  "recommendedReviewActivityVi": "Phác thảo cấu trúc thư mục FastAPI (`app/main.py`, `app/schemas.py`, `tests/test_api.py`) cho Portfolio Project 3."
+  "recommendedReviewActivityVi": "Phác thảo cấu trúc thư mục FastAPI (`app/main.py`, `app/schemas.py`, `tests/test_api.py`) cho Portfolio Project 3.",
+  "diagramMermaidOrSvgNote": "Vòng đời Request trong FastAPI RAG Service:\n`Startup: lifespan nạp FAISS vào app.state` ──► `POST /ask JSON` ──► `Pydantic v2 Validation (sai -> 422)` ──► `Ready Gate (chưa nạp -> 503)` ──► `Worker Threadpool def ask() -> 200`"
 }

@@ -4,14 +4,14 @@
   "moduleId": "mod-p08-rag-core",
   "titleVi": "Chiến lược Chunking & Nạp tài liệu (Document Ingestion)",
   "titleEn": "Chunking & Document Ingestion",
-  "estMinutes": 45,
+  "estMinutes": 50,
   "skillIds": [
     "skill-rag-engineering"
   ],
   "prerequisites": [
     "lesson-p08-01"
   ],
-  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [],
   "translationStatus": "AI_TECHNICALLY_REVIEWED",
   "learningObjectivesVi": [
@@ -24,18 +24,18 @@
   "quickRecallVi": "Ở `lesson-p08-01`, mọi mô hình embedding đều có trần `max_seq_length` (ví dụ 256 hoặc 512 tokens).",
   "everydayAnalogyVi": "Chunking giống như cắt một cuốn sổ tay kỹ thuật thành các thẻ flashcard: nếu mỗi thẻ quá nhỏ (1 dòng), bạn mất ngữ cảnh không biết dòng đó nói về RTX 4060 hay RTX 4090; nếu mỗi thẻ dài cả chương, thông tin cần tìm bị chìm nghỉm; và thêm một ít phần lặp (`overlap`) ở mép thẻ giúp câu ở cuối thẻ trước không bị đứt nghĩa.",
   "technicalDefinitionVi": "**Recursive Structure-Aware Chunking**: Phân tách tài liệu theo thứ tự ưu tiên phân cấp (`\\n## `, `\\n### `, `\\n\\n`, `\\n`, câu `. `, khoảng trắng) sao cho mỗi đoạn $c_i$ thỏa mãn $|c_i| \\le \\text{chunk\\_size}$ và kế thừa phần gối đầu $\\text{overlap}$ từ cuối $c_{i-1}$, đồng thời gắn bất biến metadata `doc_id`, `chunk_id`, `section_path`, `char_span` để phục vụ trích dẫn và loại trùng (deduplication).",
-  "stepByStepExplanationMarkdownVi": "### 1. Hai tham số cốt lõi: `chunk_size` và `chunk_overlap`\n\n- **Chunk quá nhỏ (< 80 tokens)**: Thiếu chủ ngữ/ngữ cảnh; tỉ lệ nhiễu cao.\n- **Chunk quá lớn (> 800 tokens)**: Một đoạn trộn nhiều chủ đề làm vector trung bình bị 'nhòe' (semantic dilution) và vượt ngưỡng `max_seq_length` của SBERT.\n- **Điểm khởi đầu thực tế**: `200–400` tokens (khoảng `800–1400` ký tự tiếng Anh hoặc `500–900` ký tự tiếng Việt) với **10–20% overlap** (`30–60` tokens).\n\n### 2. Chunking theo cấu trúc (Structure-Aware) + Gắn Metadata\n\n1. Chuẩn hóa xuống dòng, loại bỏ khoảng trắng thừa nhưng **giữ nguyên cấu trúc Markdown heading**.\n2. Đính kèm `heading` cha vào đầu hoặc metadata của mỗi chunk (ví dụ `[Section: RTX 4060 Memory Limits]`) để truy xuất vẫn biết ngữ cảnh của bảng/gạch đầu dòng.\n3. Tạo `chunk_hash` (SHA-256) để chống nạp trùng lặp khi re-index tài liệu.",
+  "stepByStepExplanationMarkdownVi": "### 1. Vì sao cắt phẳng theo ký tự làm hỏng hệ thống RAG?\n\nNếu cắt văn bản thô bằng `text[i : i + 800]`, bạn sẽ gặp ba lỗi nghiêm trọng: (1) chẻ đôi từ tiếng Việt hoặc mã cấu hình (`CUDA_VISIBLE_DEVICES` thành `CUDA_VISI` và `BLE_DEVICES`), (2) làm rơi tiêu đề mục khỏi bảng thông số phía dưới khiến đoạn con mất hoàn toàn ngữ cảnh chủ ngữ, và (3) trộn lẫn hai mục hoàn toàn khác nhau vào cùng một vector làm loãng ngữ nghĩa (**Semantic Dilution**).\n\n### 2. Chiến lược Recursive Structure-Aware Chunking 2 tầng\n\nQuy trình chuẩn công nghiệp kết hợp tôn trọng cấu trúc tài liệu và giới hạn cửa sổ token:\n1. **Tầng 1 — Tách theo cấu trúc phân cấp (Structural Split)**: Tách tài liệu theo các ranh giới ngữ nghĩa mạnh trước (`\\n## `, `\\n### `, khối bảng/code, đoạn văn `\\n\\n`), đồng thời trích xuất tên tiêu đề `section` gắn vào metadata của từng mục.\n2. **Tầng 2 — Cửa sổ trượt có gối đầu (Sliding Window with Overlap)**: Nếu một mục có số từ vượt quá `chunk_size` (ví dụ `200–350` từ để nằm an toàn dưới trần `512` subword tokens tiếng Việt), ta trượt cửa sổ với bước nhảy `step = chunk_size - overlap` (`overlap` khoảng `10–20%`).\n3. **Hai bất biến an toàn bắt buộc**:\n   - Phải kiểm tra `0 <= overlap < chunk_size` ngay đầu hàm; nếu `overlap >= chunk_size` thì `step <= 0` gây vòng lặp vô hạn làm treo tiến trình nạp!\n   - Dừng vòng lặp ngay khi `idx + chunk_size >= len(words)` để không đẻ thêm một chunk đuôi thừa chỉ chứa phần `overlap` đã nằm trọn trong chunk liền trước.\n   - Luôn tiêm tiền tố ngữ cảnh (như `f\"[{section}] {window_text}\"`) hoặc lưu trường `'section'` và mã băm SHA-256 để phục vụ trích dẫn và khử nạp trùng.",
   "workedExampleMarkdownVi": "Với tài liệu 25 từ và cấu hình `chunk_size = 10` từ, `overlap = 2` từ:\n\n- Chunk 0: từ `[0..10)` -> dài 10 từ.\n- Bước nhảy `stride = chunk_size - overlap = 10 - 2 = 8`.\n- Chunk 1: từ `[8..18)` (gối đầu 2 từ `[8, 9]` với Chunk 0).\n- Chunk 2: từ `[16..25)` (gối đầu `[16, 17]`).\nLuôn kiểm tra `overlap < chunk_size`, nếu `overlap >= chunk_size` vòng lặp sẽ kẹt vô tận!",
   "runnableCodeExample": {
-    "titleVi": "Bộ tách Chunk theo đoạn văn + Overlap an toàn kèm Metadata (Python thuần)",
+    "titleVi": "Recursive Structure-Aware Chunker: Tách tiêu đề `## ` kết hợp cửa sổ trượt `overlap` (chạy trên Pyodide)",
     "language": "python",
-    "code": "def chunk_words_with_metadata(doc_id: str, section: str, text: str, chunk_size: int = 10, overlap: int = 2) -> list[dict]:\n    if chunk_size <= 0 or overlap < 0 or overlap >= chunk_size:\n        raise ValueError('Phải đảm bảo 0 <= overlap < chunk_size')\n    words = text.split()\n    if not words:\n        return []\n    chunks = []\n    step = chunk_size - overlap\n    idx = 0\n    while idx < len(words):\n        window = words[idx : idx + chunk_size]\n        chunks.append({\n            'chunk_id': f'{doc_id}#c{len(chunks)}',\n            'doc_id': doc_id,\n            'section': section,\n            'text': ' '.join(window),\n            'word_count': len(window),\n        })\n        if idx + chunk_size >= len(words):\n            break\n        idx += step\n    return chunks\n\nsample = 'PyTorch mixed precision autocast reduces RTX 4060 VRAM usage during forward pass without hurting accuracy much'\nres = chunk_words_with_metadata('doc-gpu', 'AMP Guide', sample, chunk_size=8, overlap=2)\nfor r in res:\n    print(r['chunk_id'], '|', r['text'])",
+    "code": "def recursive_markdown_chunker(doc_id: str, md_text: str, chunk_size: int = 8, overlap: int = 2) -> list[dict]:\n    if chunk_size <= 0 or overlap < 0 or overlap >= chunk_size:\n        raise ValueError('Phải đảm bảo 0 <= overlap < chunk_size')\n    sections: list[tuple[str, list[str]]] = []\n    cur_sec = 'Intro'\n    buf: list[str] = []\n    for ln in md_text.splitlines():\n        if ln.startswith('## '):\n            if buf:\n                sections.append((cur_sec, ' '.join(buf).split()))\n            cur_sec = ln[3:].strip()\n            buf = []\n        elif ln.strip():\n            buf.append(ln.strip())\n    if buf:\n        sections.append((cur_sec, ' '.join(buf).split()))\n\n    chunks: list[dict] = []\n    step = chunk_size - overlap\n    for sec_title, words in sections:\n        if not words:\n            continue\n        idx = 0\n        while idx < len(words):\n            win = words[idx : idx + chunk_size]\n            chunks.append({\n                'chunk_id': f'{doc_id}#c{len(chunks)}',\n                'section': sec_title,\n                'text': ' '.join(win),\n            })\n            if idx + chunk_size >= len(words):\n                break\n            idx += step\n    return chunks\n\nmd_doc = (\n    \"## RTX 4060 Memory\\n\"\n    \"PyTorch mixed precision autocast reduces RTX 4060 VRAM usage safely during training\\n\"\n    \"## FAISS Setup\\n\"\n    \"Install faiss-cpu inside local venv on Windows\"\n)\nfor item in recursive_markdown_chunker('doc-gpu', md_doc, chunk_size=8, overlap=2):\n    print(f\"{item['chunk_id']} [{item['section']}] -> {item['text']}\")",
     "lineExplanationsVi": [
-      "Dòng 2–3: Kiểm tra bất biến `0 <= overlap < chunk_size` để chặn vòng lặp vô hạn.",
-      "Dòng 8–21: Dùng bước trượt `step = chunk_size - overlap` và dừng ngay khi chạm cuối danh sách (`idx + chunk_size >= len(words)`), tránh tạo chunk đuôi thừa chỉ chứa phần overlap.",
-      "Dòng 12–18: Gắn `chunk_id` xác định để làm căn cứ trích dẫn ở `lesson-p08-04`."
+      "Dòng 2–16: Kiểm tra bất biến `0 <= overlap < chunk_size` rồi phân tách văn bản theo các tiêu đề cấp hai `## ` trước tiên.",
+      "Dòng 19–32: Với những mục dài hơn `chunk_size`, áp dụng cửa sổ trượt `step = chunk_size - overlap` và `break` ngay khi chạm cuối mục.",
+      "Dòng 35–42: Mục dài `RTX 4060 Memory` được chia thành 2 chunk có gối đầu 2 từ mà không bao giờ tràn sang mục `FAISS Setup`!"
     ],
-    "expectedOutput": "doc-gpu#c0 | PyTorch mixed precision autocast reduces RTX 4060 VRAM\ndoc-gpu#c1 | 4060 VRAM usage during forward pass without hurting\ndoc-gpu#c2 | without hurting accuracy much"
+    "expectedOutput": "doc-gpu#c0 [RTX 4060 Memory] -> PyTorch mixed precision autocast reduces RTX 4060 VRAM\ndoc-gpu#c1 [RTX 4060 Memory] -> 4060 VRAM usage safely during training\ndoc-gpu#c2 [FAISS Setup] -> Install faiss-cpu inside local venv on Windows"
   },
   "commonMisconceptionsVi": [
     "Cắt chuỗi theo số ký tự cố định (`text[i:i+500]`) làm đứt đôi từ tiếng Việt hoặc mã lỗi (`CUDA_ERROR` bị cắt thành `CUDA_` và `ERROR`).",
@@ -74,5 +74,6 @@
     "src-tfm-hf-learn",
     "src-tfm-hf-transformers"
   ],
-  "recommendedReviewActivityVi": "Mở AI Lab 14 (`lab-14-rag-chunking`) để quan sát trực quan tác động của `chunk_size` và `chunk_overlap` lên tỷ lệ phủ ngữ cảnh."
+  "recommendedReviewActivityVi": "Mở AI Lab 14 ([/labs/lab-14-rag-chunking](/labs/lab-14-rag-chunking)) để quan sát trực quan tác động của `chunk_size` và `chunk_overlap` lên tỷ lệ phủ ngữ cảnh.",
+  "diagramMermaidOrSvgNote": "Luồng Recursive Structure-Aware Chunking:\n`Markdown thô` ──► `Tách ranh giới ## Section` ──► `Dài > chunk_size?`\n                                                      ├── Không ──► `Giữ nguyên 1 chunk + gắn metadata section`\n                                                      └── Có    ──► `Trượt cửa sổ step = size - overlap (break khi chạm đáy)`"
 }

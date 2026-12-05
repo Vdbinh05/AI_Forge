@@ -9,7 +9,9 @@
     "skill-cv-cnn-transfer"
   ],
   "prerequisites": [
-    "lesson-p06-07"
+    "lesson-p06-07",
+    "lesson-p03-10",
+    "lesson-p04-08"
   ],
   "executionRuntime": "LOCAL_RTX4060_GPU",
   "requiredPackages": [
@@ -25,18 +27,19 @@
   "careerRelevanceVi": "Đánh giá Calibration, Macro-F1 và ma trận nhầm lẫn là yêu cầu chuẩn trong báo cáo thực nghiệm tại FPT AI, NVIDIA và nghiên cứu AI.",
   "quickRecallVi": "Nhớ lại `lesson-p04-08` (Precision/Recall/F1): trong phân loại $C$ lớp ảnh, **Macro-F1** tính F1 riêng từng lớp rồi lấy trung bình đều để lớp hiếm không bị lớp phổ biến che khuất.",
   "everydayAnalogyVi": "Một sinh viên dự báo xác suất mình trả lời đúng: nếu 10 câu bạn tự tin `80%` thì thực tế bạn đúng khoảng 8 câu -> gọi là **well-calibrated**. Nếu nói `99%` chắc chắn nhưng thực tế chỉ đúng 6 câu -> **overconfident** (lệch Calibration).",
-  "technicalDefinitionVi": "**CV Classification Metrics & Calibration (ECE)**:\n- **Confusion Matrix** $M \\in \\mathbb{Z}^{C\\times C}$: hàng $i$ là nhãn thật, cột $j$ là nhãn dự đoán ($M_{ij}$ là số mẫu).\n- **Expected Calibration Error (ECE)**: chia dự đoán theo độ tự tin $\\hat{p} = \\max_c \\text{softmax}(z)_c$ thành $B$ khoảng (bins), $$\\text{ECE} = \\sum_{b=1}^B \\frac{|B_b|}{N} |\\text{acc}(B_b) - \\text{conf}(B_b)|$$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Top-1 vs Macro-F1 trên tập ảnh lệch lớp\n- **Top-1 Accuracy**: tỷ lệ dự đoán đúng tổng thể (`argmax(logits, dim=1) == targets`).\n- **Macro-F1**: trung bình cộng F1 của cả $C$ lớp — nếu có 1 lớp hiếm bị `F1=0`, Macro-F1 sụt rõ rệt ngay.\n\n### 2. Temperature Scaling (giảm Overconfidence)\nChia logits cho nhiệt độ $T > 1$ (`probs = softmax(logits / T)`) trên tập validation giúp làm dịu xác suất quá gắt và giảm ECE mà không làm thay đổi thứ tự `argmax` (giữ nguyên Top-1 Accuracy!).",
-  "workedExampleMarkdownVi": "Giả sử 4 mẫu có độ tự tin `conf = [0.9, 0.9, 0.6, 0.6]` và đúng/sai `correct = [1, 0, 1, 0]`:\n- Bin `[0.5, 0.75)`: `conf=0.6`, `acc=0.5`, chênh $|0.5 - 0.6| = 0.1$.\n- Bin `[0.75, 1.0]`: `conf=0.9`, `acc=0.5`, chênh $|0.5 - 0.9| = 0.4$.\n- $\\text{ECE} = \\frac{2}{4}(0.1) + \\frac{2}{4}(0.4) = 0.25$ (lệch calibration 25%!).",
+  "technicalDefinitionVi": "**Multi-Class Confusion Matrix, Macro-$F_1$, Multi-Bin ECE & Temperature Scaling**:\n- **Từ ma trận nhầm lẫn $M \\in \\mathbb{Z}^{C \\times C}$** ($M_{t, p}$ đếm số mẫu nhãn thật $t$ đoán thành $p$): với mỗi lớp $c$, $TP_c = M_{c, c}$, $FP_c = \\sum_i M_{i, c} - TP_c$, $FN_c = \\sum_j M_{c, j} - TP_c \\implies \\text{Macro-}F_1 = \\frac{1}{C}\\sum_{c=0}^{C-1} \\frac{2 TP_c}{2 TP_c + FP_c + FN_c}$.\n- **Expected Calibration Error chia $M$ khoảng (Guo et al., 2017)**: chia đoạn $[0, 1]$ thành $M$ khoảng đều nhau $B_1, \\dots, B_M$:\n  $$\\text{ECE} = \\sum_{m=1}^M \\frac{|B_m|}{N} \\big|\\text{acc}(B_m) - \\text{conf}(B_m)\\big|$$\n- **Temperature Scaling**: tối ưu tham số vô hướng $T > 0$ duy nhất bằng NLL Loss trên tập Validation ($\\text{softmax}(\\mathbf{z} / T)$) — hiệu chuẩn xác suất mà **không làm đổi `argmax` (giữ nguyên 100% Top-1 Accuracy)**.",
+  "stepByStepExplanationMarkdownVi": "### 1. Rút trích Macro-$F_1$ từ Ma trận nhầm lẫn (Confusion Matrix) đa lớp\n\nTrong Portfolio Project 1 và các hệ thống phân loại ảnh thực tế, báo cáo một con số `Top-1 Accuracy` duy nhất là hoàn toàn chưa đủ khi số lượng ảnh giữa các lớp không đều nhau. Từ ma trận nhầm lẫn vuông `cm` kích thước `(C, C)` (quy ước chuẩn: **hàng `t` là nhãn thật, cột `p` là nhãn dự đoán**):\n- Đường chéo chính `TP_c = cm[c, c]` là số ảnh đoán đúng của lớp `c`.\n- Tổng cột `c` trừ đường chéo `FP_c = cm[:, c].sum() - TP_c` là số ảnh lớp khác bị nhận nhầm thành lớp `c` (nhìn nhanh ô `cm[t, p]` lớn nhất ngoài đường chéo cho biết ngay cặp lớp nào hay bị nhầm lẫn nhất, ví dụ *Chó Husky* vs *Chó Sói*!).\n- Tổng hàng `c` trừ đường chéo `FN_c = cm[c, :].sum() - TP_c` là số ảnh lớp `c` bị bỏ sót sang lớp khác.\n- Tính $F_{1, c} = \\frac{2 TP_c}{2 TP_c + FP_c + FN_c}$ (bảo vệ bằng `0.0` nếu mẫu số bằng `0`) rồi lấy trung bình đều qua $C$ lớp cho ta **Macro-$F_1$**.\n\n### 2. Hiệu chuẩn Độ tự tin (Confidence Calibration) & Công thức Multi-Bin ECE chuẩn\n\nCác mạng CNN hiện đại sâu nhiều tầng rất hay mắc bệnh **tự tin thái quá (Overconfidence)**: ngay cả ở những bức ảnh đoán sai, hàm Softmax vẫn vọt lên xác suất `0.95 – 0.99`! Trong y tế hay xe tự lái, một mô hình báo xác suất `90%` phải thực sự đoán đúng khoảng `9` trên `10` lần.\n- Thước đo tiêu chuẩn **Expected Calibration Error (ECE)** chia dải độ tự tin $[0, 1]$ thành $M$ ngăn đều nhau (dùng `torch.linspace(0.0, 1.0, n_bins + 1)`), trong mỗi ngăn $B_m$ không rỗng đo trị tuyệt đối độ vênh $|\\text{acc}(B_m) - \\text{conf}(B_m)|$ rồi cộng có trọng số $\\frac{|B_m|}{N}$ (tuyệt đối không gộp toàn tập thành 1 ngăn duy nhất khiến sai số âm/dương tự triệt tiêu!).\n- **Khắc phục bằng Temperature Scaling**: Sau khi huấn luyện xong trọng số mạng, ta giữ cố định toàn bộ mạng và chỉ tối ưu **1 con số nhiệt độ $T > 0$** (thường $T \\approx 1.3 .. 2.5$) để giảm NLL Loss của `logits / T` trên tập **Validation**. Phép chia hằng số dương $T > 1$ làm mềm phân phối xác suất hạ mạnh ECE mà không đổi thứ tự phần tử lớn nhất `argmax`!",
+  "workedExampleMarkdownVi": "Trên 4 dự đoán với `targets = [0, 0, 0, 2]` và `preds = [0, 1, 0, 2]` (`confs ≈ [0.900, 0.960, 0.594, 0.784]`):\n1. Lớp `0`: `TP=2, FP=0, FN=1` $\\implies F_{1,0} = 4/5 = 0.8$; Lớp `1`: `TP=0, FP=1, FN=0` $\\implies F_{1,1} = 0.0$; Lớp `2`: `TP=1, FP=0, FN=0` $\\implies F_{1,2} = 1.0 \\implies \\text{Macro-}F_1 = (0.8 + 0 + 1.0)/3 = 0.6000$.\n2. Chia 5 khoảng đều trên `[0, 1]`: khoảng `[0.4, 0.6)` có 1 mẫu đúng (`|1 - 0.594|`), khoảng `[0.6, 0.8)` có 1 mẫu đúng (`|1 - 0.784|`), khoảng `[0.8, 1.0]` có 2 mẫu trúng 1 (`|0.5 - 0.930|`), tổng hợp ra `5-bin ECE` trung thực!",
   "runnableCodeExample": {
-    "titleVi": "Tính Top-1, Confusion Matrix 3x3 và ECE trong PyTorch",
+    "titleVi": "Tính đồng bộ Top-1, Confusion Matrix, Macro-F1 và Multi-Bin ECE chuẩn trong PyTorch",
     "language": "python",
-    "code": "import torch\n\nlogits = torch.tensor([[3.0, 0.5, 0.1], [0.2, 4.0, 0.1], [2.5, 2.0, 0.0], [0.1, 0.2, 2.0]])\ntargets = torch.tensor([0, 0, 0, 2])  # Mẫu 1 đoán nhầm lớp 1 với logit 4.0!\nprobs = torch.softmax(logits, dim=1)\nconfs, preds = probs.max(dim=1)\ntop1 = float((preds == targets).float().mean())\n\ncm = torch.zeros((3, 3), dtype=torch.int64)\nfor t, p in zip(targets, preds):\n    cm[t, p] += 1\nece_single_bin = float(torch.abs((preds == targets).float().mean() - confs.mean()))\nprint('Top-1:', top1, '| Mean conf:', round(float(confs.mean()), 3), '| |acc-conf|:', round(ece_single_bin, 3))\nprint('Confusion Matrix:\\n', cm)",
+    "code": "import torch\n\ndef compute_ece(confs: torch.Tensor, corrects: torch.Tensor, n_bins: int = 5) -> float:\n    boundaries = torch.linspace(0.0, 1.0, n_bins + 1)\n    ece = 0.0\n    n = len(confs)\n    for b in range(n_bins):\n        lo, hi = boundaries[b], boundaries[b + 1]\n        mask = (confs >= lo) & (confs <= hi) if b == n_bins - 1 else (confs >= lo) & (confs < hi)\n        if mask.any():\n            acc_b = float(corrects[mask].mean().item())\n            conf_b = float(confs[mask].mean().item())\n            ece += (float(mask.sum().item()) / n) * abs(acc_b - conf_b)\n    return ece\n\nlogits = torch.tensor([[3.0, 0.5, 0.1], [0.2, 4.0, 0.1], [2.5, 2.0, 0.0], [0.1, 0.2, 2.0]])\ntargets = torch.tensor([0, 0, 0, 2])\nprobs = torch.softmax(logits, dim=1)\nconfs, preds = probs.max(dim=1)\ncorrects = (preds == targets).float()\n\ncm = torch.zeros((3, 3), dtype=torch.int64)\nfor t, p in zip(targets.tolist(), preds.tolist()):\n    cm[t, p] += 1\n\nf1s = []\nfor c in range(3):\n    tp = float(cm[c, c].item())\n    fp = float(cm[:, c].sum().item() - tp)\n    fn = float(cm[c, :].sum().item() - tp)\n    f1s.append((2 * tp) / (2 * tp + fp + fn) if (2 * tp + fp + fn) > 0 else 0.0)\nmacro_f1 = sum(f1s) / 3.0\nece_5bin = compute_ece(confs, corrects, n_bins=5)\nprint(f'Top-1: {float(corrects.mean()):.2f} | Macro-F1: {macro_f1:.4f} | 5-bin ECE: {ece_5bin:.4f}')",
     "lineExplanationsVi": [
-      "Dòng 5–6: Lấy xác suất dự đoán lớn nhất `confs` và nhãn `preds = argmax` từ `torch.softmax(logits, dim=1)`.",
-      "Dòng 9–12: Dựng Confusion Matrix `3x3` và tính độ lệch calibration tổng quát giữa `accuracy` (`0.75`) và độ tự tin trung bình (`~0.798`)."
+      "Dòng 3–14: Cài đặt chuẩn công thức `compute_ece` chia `n_bins` khoảng bằng `torch.linspace(0.0, 1.0, n_bins + 1)`.",
+      "Dòng 22–32: Dựng ma trận nhầm lẫn `3x3` và rút trích `TP, FP, FN` từng lớp để tính chính xác `Macro-F1`.",
+      "Dòng 34: In đầy đủ cả 3 thước đo cốt lõi chuẩn bị trực tiếp cho Portfolio Project 1."
     ],
-    "expectedOutput": "Top-1: 0.75 | Mean conf: 0.798 | |acc-conf|: 0.048\nConfusion Matrix:\n tensor([[2, 1, 0],\n        [0, 0, 0],\n        [0, 0, 1]])"
+    "expectedOutput": "Top-1: 0.75 | Macro-F1: 0.6000 | 5-bin ECE: 0.3715"
   },
   "commonMisconceptionsVi": [
     "Tin rằng giá trị Softmax `0.99` luôn đồng nghĩa xác suất đúng thật là 99% — mạng nơ-ron sâu thường bị **overconfident** nếu chưa hiệu chuẩn.",
@@ -47,9 +50,10 @@
     "Đảo ngược hàng/cột của Confusion Matrix khi đọc nhầm False Positives thành False Negatives."
   ],
   "debuggingInstructionsVi": "Luôn ghi chú rõ `rows=true_label, cols=pred_label` khi in Confusion Matrix và kiểm tra xem những ca đoán sai có tự tin cao bất thường (`conf > 0.9`) hay không.",
-  "guidedPracticeExerciseId": "ex-p06-08-mcq-calib",
+  "guidedPracticeExerciseId": "ex-p06-08-cm-ece",
   "independentPracticeExerciseIds": [
-    "ex-p06-08-cm-ece"
+    "ex-p06-08-mcq-calib",
+    "ex-p06-08-coldstart-ece"
   ],
   "quizChecks": [
     {
@@ -65,7 +69,7 @@
       "explanationVi": "Chia tất cả phần tử của vector `logits` cho hằng số dương $T$ không làm đổi thứ tự phần tử lớn nhất (`argmax`)."
     }
   ],
-  "masteryGateRuleVi": "Hiểu đúng Calibration/ECE (`ex-p06-08-mcq-calib`) và tự cài hàm dựng Confusion Matrix + tính ECE trong PyTorch (`ex-p06-08-cm-ece`).",
+  "masteryGateRuleVi": "Nắm vững hiệu chuẩn xác suất và Temperature Scaling (`ex-p06-08-mcq-calib`), dựng chuẩn Confusion Matrix & Top-1 (`ex-p06-08-cm-ece`) và tự cài đặt hàm tính Multi-Bin ECE (`ex-p06-08-coldstart-ece`).",
   "vocabularyKeys": [
     "term-p06-calibration-ece",
     "term-p04-precision-recall-f1"
@@ -75,5 +79,5 @@
     "src-cv-stanford-cs231n"
   ],
   "recommendedReviewActivityVi": "Thử tính ECE khi chia 2 khoảng (`[0, 0.5)` và `[0.5, 1.0]`) trên một danh sách 6 dự đoán mẫu.",
-  "diagramMermaidOrSvgNote": "Reliability Diagram: Trục X = Confidence bin, Trục Y = Empirical Accuracy; đường chéo y=x là hiệu chuẩn hoàn hảo."
+  "diagramMermaidOrSvgNote": "Tại sao ECE bắt buộc phải chia thành $M$ khoảng (`n_bins`) thay vì chỉ lấy `|mean_acc - mean_conf|` 1 khoảng?\n- Giả sử 50 mẫu đầu có `conf = 0.30, acc = 0.60` (rụt rè `+0.30`) và 50 mẫu sau có `conf = 0.90, acc = 0.60` (tự tin thái quá `-0.30`):\n  - ❌ **Tính gộp 1 khoảng**: `|0.60 - 0.60| = 0.00` (Âm và dương tự triệt tiêu giả tạo!)\n  - ✅ **ECE chia khoảng (`n_bins`)**: `0.5 * |0.6 - 0.3| + 0.5 * |0.6 - 0.9| = 0.30` (Bắt chính xác độ lệch hiệu chuẩn ở cả hai đầu!)"
 }

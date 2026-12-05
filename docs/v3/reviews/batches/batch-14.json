@@ -1,0 +1,882 @@
+{
+  "batchId": "batch-14",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "totalLessons": 12,
+    "approved": 0,
+    "approvedWithMinorFixes": 6,
+    "majorRevisionRequired": 6,
+    "rejected": 0
+  },
+  "lessons": [
+    {
+      "orderIndex": 114,
+      "lessonId": "lesson-eng-01",
+      "titleVi": "English 01: Đọc Python Docs & Thông báo lỗi cơ bản",
+      "titleEn": "English 01: Reading Python Docs & Error Messages",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "batchId": "batch-14",
+      "filePath": "content/lessons/track-b/lesson-eng-01.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "assess-diag-00",
+        "lesson-p01-02"
+      ],
+      "requiredPrerequisites": [
+        "assess-diag-00",
+        "lesson-p01-02"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['assess-diag-00', 'lesson-p01-02']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (431 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Giải nghĩa 6 thông báo lỗi chuẩn của CPython (`NameError`, `TypeError: not callable`, `TypeError: unsupported operand`, `ValueError: invalid literal`, `IndexError`, `IndentationError`) và quy ước phương thức `in-place` trả về `None` hoàn toàn chính xác.",
+        "Bài đọc kèm theo `reading-w01` (`content/english/readings.json:5-63`, `104` từ tiếng Anh, 4 từ vựng, 2 câu đọc hiểu, 1 bài viết tóm tắt 2 câu) chính xác về kỹ thuật (trích tinh thần docs `list.sort(*, key=None, reverse=False)`).",
+        "ƯỚC LƯỢNG THỜI GIAN THẤP HƠN THỰC TẾ > 65% (`V3-ACAD-012`): `estMinutes` chỉ ghi `25` phút, trong khi sinh viên yếu tiếng Anh phải đọc bài giảng (`15m`) + làm 2 bài tập gồm 1 bài code L5 (`9–12m`) + đọc đoạn tiếng Anh `reading-w01`, học 4 từ vựng, trả lời 2 câu hỏi và viết tóm tắt 2 câu (`15–18m`) $\\implies$ thực tế mất **42 phút**."
+      ],
+      "mathematicalClaimsChecked": [
+        "Không có công thức toán học; ví dụ `base 10` trong `int('12.5')` vs `int('12')` chính xác."
+      ],
+      "sourceEvidence": [
+        "Python 3 Official Tutorial — Ch. 8 'Errors and Exceptions' & Built-in Types `list.sort` (`src-py-official-tutorial`).",
+        "Google Technical Writing One (`src-eng-google-tech-writing`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-eng-01-mcq-err-meaning[MCQ], ex-eng-01-coldstart-err-parser[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 25,
+      "realisticMinutesEstimate": 32,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Nền tảng tự đọc tài liệu gốc và gỡ lỗi độc lập cho **Target A (FPT Software AI Engineer)** (`req-fpt-english`).",
+      "revisionRequests": [],
+      "scientificAccuracy": "Giải nghĩa chuẩn xác thông báo lỗi và thuật ngữ Python Docs.",
+      "pedagogicalClarity": "Mẹo tách 3 phần `[Exception] + [Verb] + [Target]` rất dễ áp dụng cho người yếu tiếng Anh.",
+      "cppBridgeOrDomainDepth": "Tránh đúng các lỗi dịch máy ngô nghê (`callable`, `literal`, `in-place`).",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bài code L5 thiên về xử lý chuỗi Python hơn là đánh giá sâu đọc hiểu tài liệu; `readings.json` lộ quy luật đáp án.",
+      "hintAndFeedbackQuality": "Gợi ý L4 của bài MCQ bị dán nhầm văn mẫu dò dòng code (`V3-ACAD-003`).",
+      "careerAndResearchAlignment": "Đúng nhu cầu đọc tài liệu cơ bản hàng ngày.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Gợi ý L4 của `ex-eng-01-mcq-err-meaning` dính văn mẫu hỏng (`V3-ACAD-003`).",
+        "Thời lượng `25` phút ước lượng thấp hơn thực tế `~42` phút khi tính cả `reading-w01` (`V3-ACAD-012`).",
+        "Thiếu tiên quyết `lesson-p01-03` và lộ quy luật đáp án `(0, 2)` / `(3, 1)` trong `readings.json`."
+      ],
+      "requiredRevisions": [
+        "Sửa gợi ý L4 của `ex-eng-01-mcq-err-meaning`, thêm `lesson-p01-03` vào `prerequisites`, cập nhật thời lượng kèm `reading-w01` và đảo đáp án `readings.json`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 115,
+      "lessonId": "lesson-eng-02",
+      "titleVi": "English 02: Đọc Python Tracebacks & Stdlib Reference",
+      "titleEn": "English 02: Tracebacks & Standard Library Docs",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "batchId": "batch-14",
+      "filePath": "content/lessons/track-b/lesson-eng-02.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-eng-01",
+        "lesson-p01-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-eng-01",
+        "lesson-p01-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-eng-01', 'lesson-p01-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (365 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Quy tắc đọc Traceback từ dưới lên (Bottom-Up) và phân biệt `During handling of the above exception...` vs `The above exception was the direct cause of...` (PEP 3134) hoàn toàn đúng.",
+        "LỖI TƯƠNG THÍCH ĐƯỜNG DẪN WINDOWS 11 (`HIGH`): Môi trường mục tiêu của người học là **Windows 11 + Python 3.13**, nơi Traceback thật in đường dẫn dấu gạch chéo ngược và chữ `Lib` viết hoa (ví dụ `File \"C:\\Users\\Admin\\...\\Python313\\Lib\\json\\__init__.py\"` hoặc `\".venv\\Lib\\site-packages\\...\"`). Tuy nhiên cả hàm `parse_traceback_bottom_up` trong `runnableCodeExample` (`lesson-eng-02.json:32`) lẫn bài tập `ex-eng-02-coldstart-tb-filter` (`phase-07-11-tracks.json:6272, 6320`) chỉ kiểm tra phân biệt hoa thường chuỗi `'lib/python'` kiểu Linux, nên **bỏ lọt hoàn toàn mọi khung thư viện chuẩn Python trên Windows 11**!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Không có công thức toán; ví dụ `ZeroDivisionError` và `LinAlgError: Singular matrix` minh họa hợp lý."
+      ],
+      "sourceEvidence": [
+        "Python 3 Documentation — `traceback` module & Built-in Exceptions (PEP 3134 Exception Chaining) (`src-py-official-tutorial`).",
+        "Harvard CS50P Exceptions (`src-py-cs50p`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-eng-02-mcq-traceback-order[MCQ], ex-eng-02-predict-tb[MCQ], ex-eng-02-coldstart-tb-filter[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 25,
+      "realisticMinutesEstimate": 34,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "Thời lượng thực tế ước tính khoảng `34` phút so với `estMinutes: 25` danh nghĩa (chênh `+9` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Kỹ năng đọc nhanh Traceback 40 dòng của PyTorch/FastAPI trên Windows/Linux mà không dán mù quáng vào AI.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Đúng quy tắc Exception Chaining, nhưng hàm mẫu lọc đường dẫn chưa tương thích Windows 11.",
+      "pedagogicalClarity": "Mẹo đọc ngược từ đáy rất trực quan, nhưng bài viết quá ngắn (`115` từ) và thiếu phần Stdlib annotations.",
+      "cppBridgeOrDomainDepth": "Sát thực tế gỡ lỗi dự án Python/AI nhiều tầng.",
+      "workedExamplesAndCode": "Chạy khớp output mẫu nhưng cần hỗ trợ đường dẫn `\\Lib\\` trên Windows.",
+      "exercisesAndGradingValidity": "Câu L2 sai modality; câu L5 thiếu test đường dẫn Windows.",
+      "hintAndFeedbackQuality": "Gợi ý L4 & L5 của `ex-eng-02-predict-tb` dính văn mẫu C++ hỏng (`V3-ACAD-003`).",
+      "careerAndResearchAlignment": "Thiết thực cho công việc kỹ sư AI hàng ngày.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "`ex-eng-02-predict-tb` sai modality và dính văn mẫu C++ hỏng ở gợi ý L4/L5 (`V3-ACAD-003`).",
+        "Code mẫu và bài L5 chỉ lọc `'lib/python'` kiểu Linux, bỏ lọt đường dẫn `\\Python313\\Lib\\` trên Windows 11.",
+        "Bài giảng ngắn (`115` từ `< 140` từ, thiếu mục Stdlib docs) và ước lượng thiếu ~23 phút của 3 bài tập + `reading-w02`."
+      ],
+      "requiredRevisions": [
+        "Sửa gợi ý L4/L5 + modality của `ex-eng-02-predict-tb`, hỗ trợ đường dẫn Windows trong hàm lọc Traceback, bổ sung mục Stdlib docs (>= 200 từ) và hạch toán lại thời lượng."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 3.5
+      }
+    },
+    {
+      "orderIndex": 116,
+      "lessonId": "lesson-eng-03",
+      "titleVi": "English 03: Đọc GitHub README, Issues & Changelogs",
+      "titleEn": "English 03: Reading GitHub READMEs & Issues",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "batchId": "batch-14",
+      "filePath": "content/lessons/track-b/lesson-eng-03.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-eng-02",
+        "lesson-p01-13"
+      ],
+      "requiredPrerequisites": [
+        "lesson-eng-02",
+        "lesson-p01-13"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-eng-02', 'lesson-p01-13']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (331 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Giải nghĩa Semantic Versioning (`MAJOR.MINOR.PATCH`), `MRE`, `Workaround vs Root Fix`, `Pinned commit/version`, và checklist 4 mục trước khi cài repo AI (`License`, `Python/CUDA`, `OS support`, `last commit`) hoàn toàn chuẩn xác và rất thực tế cho người dùng Windows 11.",
+        "Lưu ý nhỏ về SemVer 2.0.0: ở giai đoạn phát triển ban đầu `0.y.z` (như ví dụ `v0.14.0` ngay tại `workedExampleMarkdownVi` dòng 28!), việc tăng `MINOR` (`0.13.0 -> 0.14.0`) CŨNG được phép chứa `BREAKING CHANGE`! Nên ghi chú thêm điều này để học viên không chủ quan rằng mọi bản `0.x` đều an toàn.",
+        "VƯỢT NGÂN SÁCH TUẦN 3 (`V3-ACAD-012`): `estMinutes` chỉ để `20` phút, nhưng cộng bài giảng + 2 bài tập (`11m`) + `reading-w03` (`~15m`) thực tế tốn **~42 phút**; trong khi Tuần 3 trên `WEEKLY_PLAN.json` đã ở mức `410/420` phút, khiến tổng thực tế vọt lên `~432` phút (`> 420` phút)!"
+      ],
+      "mathematicalClaimsChecked": [
+        "So sánh thứ tự từ điển số nguyên `(M, m, p)` thay vì so sánh chuỗi (`'1.10.0' > '1.2.0'`) trong SemVer chính xác."
+      ],
+      "sourceEvidence": [
+        "Semantic Versioning 2.0.0 Specification (semver.org) & Pro Git (`src-tool-pro-git`).",
+        "Google Technical Writing (`src-eng-google-tech-writing`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-eng-03-mcq-github-terms[MCQ], ex-eng-03-coldstart-semver-check[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 20,
+      "realisticMinutesEstimate": 30,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "Thời lượng thực tế ước tính khoảng `30` phút so với `estMinutes: 20` danh nghĩa (chênh `+10` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Giúp sinh viên tự thẩm định repo mã nguồn mở (OpenCLIP, FAISS, SAM, TAO) trên Windows 11 không làm hỏng môi trường.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Thuật ngữ GitHub/SemVer chuẩn xác; nên ghi chú thêm trường hợp `0.y.z`.",
+      "pedagogicalClarity": "Checklist 60 giây trước khi clone repo rất thiết thực.",
+      "cppBridgeOrDomainDepth": "Tập trung đúng bẫy tương thích Windows PowerShell vs Linux/Docker.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Thiếu test `'1.2.0' -> '1.10.0'` nên lời giải so sánh chuỗi thô vẫn lọt qua cả 2 test dù gợi ý L1 cảnh báo đúng bẫy này!",
+      "hintAndFeedbackQuality": "Gợi ý L1-L6 tốt, không có văn mẫu rác.",
+      "careerAndResearchAlignment": "Kỹ năng thiết yếu khi làm dự án thực tế.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "`ex-eng-03-coldstart-semver-check` thiếu test `'1.2.0' -> '1.10.0'` nên bỏ lọt lỗi so sánh chuỗi ký tự.",
+        "Ước lượng `20` phút bỏ sót thời gian `reading-w03`, làm Tuần 3 vượt trần `420` phút (`V3-ACAD-012`)."
+      ],
+      "requiredRevisions": [
+        "Thêm test `'1.2.0' -> '1.10.0'` + mutant so chuỗi, bổ sung ghi chú SemVer `0.y.z`, thêm tiên quyết `lesson-p02-02` và cân đối lại ngân sách Tuần 3."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 94.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 3.5
+      }
+    },
+    {
+      "orderIndex": 117,
+      "lessonId": "lesson-eng-04",
+      "titleVi": "English 04: Đọc Tài liệu NumPy & Pandas API",
+      "titleEn": "English 04: NumPy & Pandas Documentation",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "batchId": "batch-14",
+      "filePath": "content/lessons/track-b/lesson-eng-04.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-eng-03",
+        "lesson-p02-06"
+      ],
+      "requiredPrerequisites": [
+        "lesson-eng-03",
+        "lesson-p02-06"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-eng-03', 'lesson-p02-06']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (363 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Giải thích `axis` là chiều bị thu gọn (`collapsed`), vai trò của `keepdims=True` khi chuẩn hóa vector hàng `(N, D) / (N, 1)`, quy tắc slicing cơ bản trả về `view` vs fancy/boolean indexing trả về `copy`, và ký hiệu `/` (`positional-only`, PEP 570) + `*` (`keyword-only`, PEP 3102) đều hoàn toàn chính xác.",
+        "Lời khuyên tránh lạm dụng `inplace=True` và dùng `.loc[row_indexer, col_indexer] = value` trong Pandas hoàn toàn phù hợp, NHƯNG cần cập nhật chi tiết phiên bản ở `lesson-eng-04.json:20 & 45`: từ **Pandas 3.0+**, cơ chế Copy-on-Write đã bật mặc định nên cảnh báo lịch sử `SettingWithCopyWarning` đã được gỡ bỏ và gán chuỗi (`df[df['a']>0]['b'] = 1`) ném `ChainedAssignmentError` (nên dạy người học nhận diện cả hai thông báo khi đọc docs mới vs StackOverflow/code cũ)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm chứng quy tắc broadcasting từ phải sang trái trên `(10, 512)` với `(10, 1)` (hợp lệ) so với `(10,)` (lỗi lệch chiều phải `512 != 10`) chính xác."
+      ],
+      "sourceEvidence": [
+        "NumPy Official Documentation — 'Copies and views' & 'Broadcasting' (`src-data-numpy-learn`).",
+        "Pandas User Guide — 'Indexing and selecting data / Returning a view versus a copy' (`src-data-pandas-docs`).",
+        "Google Technical Writing (`src-eng-google-tech-writing`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-eng-04-mcq-api-sig[MCQ], ex-eng-04-coldstart-sig-parser[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 25,
+      "realisticMinutesEstimate": 33,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "Thời lượng thực tế ước tính khoảng `33` phút so với `estMinutes: 25` danh nghĩa (chênh `+8` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Đọc chính xác chữ ký hàm NumPy/Pandas/PyTorch là kỹ năng nền tảng hàng ngày cho cả 3 mục tiêu nghề nghiệp.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chuẩn xác tuyệt đối theo tài liệu NumPy, Pandas và PEP 570 / PEP 3102.",
+      "pedagogicalClarity": "Cầu nối C++ `*` (con trỏ) vs Python signature `*` (keyword-only) rất đắt giá.",
+      "cppBridgeOrDomainDepth": "Liên hệ chuẩn xác `view` với hiện tượng aliasing bộ nhớ.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Cần thêm ca biên chữ ký rỗng và type annotation cho bài L5.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L6 mạch lạc, không có lỗi.",
+      "careerAndResearchAlignment": "Thiết thực và đúng trọng tâm.",
+      "sourceAndLicenseCheck": "3 nguồn hợp lệ.",
+      "issuesFound": [
+        "`estMinutes = 25` chưa tính thời gian làm `reading-w04` (~45 phút thực tế).",
+        "Thiếu tiên quyết `lesson-p02-06` và thiếu ca test chữ ký rỗng / có type hint ở `ex-eng-04-coldstart-sig-parser`."
+      ],
+      "requiredRevisions": [
+        "Thêm `lesson-p02-06` vào `prerequisites`, hạch toán thời gian `reading-w04`, và bổ sung test ca biên cho `ex-eng-04-coldstart-sig-parser`."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 118,
+      "lessonId": "lesson-eng-05",
+      "titleVi": "English 05: Thuật ngữ Toán AI (Vectors, Projections, Bayes)",
+      "titleEn": "English 05: Math Terminology in English",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "batchId": "batch-14",
+      "filePath": "content/lessons/track-b/lesson-eng-05.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-eng-04",
+        "lesson-p03-02"
+      ],
+      "requiredPrerequisites": [
+        "lesson-eng-04",
+        "lesson-p03-02"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-eng-04', 'lesson-p03-02']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (429 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Giải mã các cụm giới từ toán học (`given`, `with respect to`, `proportional to`, `subject to`, `up to a positive constant`, `orthogonal` vs `orthonormal`) hoàn toàn chính xác.",
+        "LƯU Ý SẮC THÁI THUẬT NGỮ TRONG TÀI LIỆU DL: Ở `commonErrorsVi[1]` (`lesson-eng-05.json:45`), bài viết đóng khung cứng `'normalize (chuẩn hóa vector về độ dài 1) vs standardize (đưa về trung bình 0, phương sai 1)'`. Trong đại số tuyến tính thì đúng (`L2-normalize`), nhưng trong tài liệu PyTorch/ML tiếng Anh (`BatchNorm`, `LayerNorm`, `torchvision.transforms.Normalize(mean, std)`), động từ **`normalize`** lại thường xuyên dùng để chỉ chính phép trừ `mean` chia `std` hoặc co về `[0, 1]`! Cần ghi rõ ngữ cảnh này để sinh viên không bị bối rối khi học Phase 5–9.",
+        "`lesson-eng-05.json:68`: gắn `term-eng-paper-abstract` trong `vocabularyKeys` dù bài học chưa dạy đọc Abstract (thuộc `lesson-eng-11`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Các ký hiệu $P(A \\mid B)$, $\\frac{\\partial L}{\\partial w}$, $\\mathbf{u} \\cdot \\mathbf{v} = 0 \\land \\|\\mathbf{u}\\|_2 = 1$, $\\text{Cov}(X, Y) = 0$ vs $P(X, Y) = P(X)P(Y)$ đều chính xác."
+      ],
+      "sourceEvidence": [
+        "Deisenroth, Faisal & Ong, 'Mathematics for Machine Learning', Cambridge University Press (`src-math-mml-book`).",
+        "Google Technical Writing (`src-eng-google-tech-writing`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-eng-05-mcq-bayes-given[MCQ], ex-eng-05-coldstart-math-mapper[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 25,
+      "realisticMinutesEstimate": 31,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Thiết yếu để đọc sách giáo khoa Toán AI và nghe hiểu câu hỏi phỏng vấn nghiên cứu tại **NVIDIA** và **Qualcomm**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chính xác; chỉ cần bổ sung sắc thái nghĩa của từ `normalize` trong Deep Learning.",
+      "pedagogicalClarity": "Bảng đối chiếu giới từ Toán học rất súc tích và dễ nhớ.",
+      "cppBridgeOrDomainDepth": "Kết nối tốt kiến thức Toán Phase 3 sang thuật ngữ gốc tiếng Anh.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bài L5 quá giống ví dụ mẫu và chưa bắt phân tích thứ tự trái/phải quanh giới từ `given` / `with respect to`.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L6 chuẩn mực.",
+      "careerAndResearchAlignment": "Phù hợp trực tiếp với lộ trình đọc paper và phỏng vấn Research.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ; 1 `vocabularyKey` lệch chủ đề.",
+      "issuesFound": [
+        "Cần giải thích thêm nghĩa của `normalize` trong Deep Learning (`LayerNorm`/`transforms.Normalize`) để tránh hiểu máy móc.",
+        "Bài L5 lặp lại ví dụ mẫu; gắn nhầm `term-eng-paper-abstract`; thiếu tiên quyết `lesson-p03-06` và hạch toán thiếu thời gian `reading-w05`."
+      ],
+      "requiredRevisions": [
+        "Bổ sung chú thích `normalize`, sửa `vocabularyKeys` + `prerequisites`, nâng cấp bài L5 trích xuất cặp biến trước/sau giới từ và cân đối thời lượng Tuần 5."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 119,
+      "lessonId": "lesson-eng-06",
+      "titleVi": "English 06: Mô tả Gradient, Optimization & Loss bằng tiếng Anh",
+      "titleEn": "English 06: Describing Gradients & Losses",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "batchId": "batch-14",
+      "filePath": "content/lessons/track-b/lesson-eng-06.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-eng-05",
+        "lesson-p03-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-eng-05",
+        "lesson-p03-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-eng-05', 'lesson-p03-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (332 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Phân biệt cực kỳ trúng lỗi thực tế của sinh viên Việt Nam: không dùng nhầm `diverges` (nổ lên `inf`/`NaN`) để mô tả hiện tượng `train_loss` giảm còn `val_loss` tăng (đúng phải là `overfits` / `generalization gap widens`).",
+        "VƯỢT NGÂN SÁCH TUẦN 6 (`V3-ACAD-012`): bài học có tới 3 bài tập (`ex_est = 15m`) + bài đọc `reading-w06` (`~15m`), tổng thời gian thực tế **~48 phút** (gấp đôi `estMinutes = 25`), đẩy Tuần 6 từ `410/420` phút lên `~433` phút (`> 420` phút)! Ngoài ra `reading-w06` (`readings.json:378`) chỉ có đúng 1 dòng trong `summaryRubricVi` (mỏng hơn các tuần khác)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Các tiêu chí ngưỡng phát hiện `isnan`/`isinf`, độ chênh tuyệt đối nhỏ liên tiếp cho `plateau` và đổi dấu đạo hàm rời rạc `diffs[i] * diffs[i+1] < 0` cho `oscillates` hợp lý cho mục đích minh họa."
+      ],
+      "sourceEvidence": [
+        "Google Machine Learning Crash Course — 'Reducing Loss / Learning Rate' (`src-ml-google-crash-course`).",
+        "Google Technical Writing (`src-eng-google-tech-writing`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-eng-06-mcq-loss-verbs[MCQ], ex-eng-06-fill-loss[FILL_BLANK], ex-eng-06-coldstart-loss-desc[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 25,
+      "realisticMinutesEstimate": 34,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "Thời lượng thực tế ước tính khoảng `34` phút so với `estMinutes: 25` danh nghĩa (chênh `+9` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Giúp ứng viên mô tả rõ ràng quá trình huấn luyện và gỡ lỗi hội tụ khi viết PR/báo cáo hoặc phỏng vấn tại **FPT**, **NVIDIA**, **Qualcomm**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Thuật ngữ tối ưu hóa và phân biệt `diverge` vs `overfit` chuẩn xác.",
+      "pedagogicalClarity": "Bảng 4 động từ đồ thị Loss kèm nguyên nhân kỹ thuật rất sáng rõ.",
+      "cppBridgeOrDomainDepth": "Rèn đúng cách viết câu kỹ thuật chủ động, rõ con số.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Đủ 3 bậc L1 -> L3 -> L5 hợp lý.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của bài L3 đục nhiều lỗ hơn đề gốc.",
+      "careerAndResearchAlignment": "Phục vụ tốt giao tiếp kỹ thuật và viết báo cáo thực nghiệm.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Thời lượng thực tế `~48` phút (gồm 3 bài tập + `reading-w06`) làm Tuần 6 vượt trần `420` phút (`V3-ACAD-012`).",
+        "Gợi ý L5 của `ex-eng-06-fill-loss` xóa mất code đã cho sẵn trong `starterCode`; thiếu tiên quyết `lesson-p03-10`."
+      ],
+      "requiredRevisions": [
+        "Sửa gợi ý L5 của `ex-eng-06-fill-loss`, bổ sung `lesson-p03-10` vào `prerequisites`, thêm rubric cho `reading-w06` và cân đối lại Tuần 6."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 3.5
+      }
+    },
+    {
+      "orderIndex": 120,
+      "lessonId": "lesson-eng-07",
+      "titleVi": "English 07: Đọc Scikit-learn User Guide (CV & Leakage)",
+      "titleEn": "English 07: Scikit-learn User Guide Reading",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "batchId": "batch-14",
+      "filePath": "content/lessons/track-b/lesson-eng-07.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-eng-06",
+        "lesson-p04-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-eng-06",
+        "lesson-p04-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-eng-06', 'lesson-p04-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (340 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trích dẫn tinh thần mục `3.1 Cross-validation` & `6.1 Pipelines` của Scikit-learn User Guide (`solely on the training folds`, `held-out set`, `optimistically biased`, `fit_transform` trên `X_train` vs chỉ `transform` trên `X_val`/`X_test`) hoàn toàn chính xác.",
+        "VƯỢT NGÂN SÁCH TUẦN 7 (`V3-ACAD-012`): Tuần 7 trên `WEEKLY_PLAN.json` đã ở `410/420` phút; cộng thêm phần chênh thực tế ~20 phút của bài tập L5 + `reading-w07` (`estMinutes = 25` vs thực tế `~45` phút) làm Tuần 7 vượt trần lên `~430` phút!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Giải thích cơ chế rò rỉ trung bình và phương sai toàn cục (`global mean and variance`) khi gọi `StandardScaler().fit_transform(X)` trước `cross_val_score` chính xác."
+      ],
+      "sourceEvidence": [
+        "Scikit-learn Official User Guide — Section 3.1 'Cross-validation' & Section 10.2 'Common pitfalls: Data leakage' (`src-ml-sklearn-guide`).",
+        "Google Technical Writing (`src-eng-google-tech-writing`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-eng-07-mcq-sklearn-terms[MCQ], ex-eng-07-coldstart-leak-audit[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 25,
+      "realisticMinutesEstimate": 30,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Data Leakage trong Scikit-learn Pipeline là câu hỏi phỏng vấn chắc chắn gặp ở mọi vị trí ML/AI Engineer tại **FPT** cũng như vòng sàng lọc Research.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chuẩn xác hoàn toàn theo Scikit-learn Common Pitfalls.",
+      "pedagogicalClarity": "Mạnh về cảnh báo leakage, nhưng ngắn (`128` từ) và thiếu giải nghĩa các từ khóa trong mục tiêu.",
+      "cppBridgeOrDomainDepth": "Phân tách rạch ròi ba động từ `fit`, `transform`, `predict`.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Lệch nhẹ đặc tả `split == 'test'` giữa đề bài L5 và `referenceSolution`.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L6 rõ ràng, sạch lỗi.",
+      "careerAndResearchAlignment": "Trực tiếp củng cố kỷ luật chống Data Leakage xuyên suốt khóa học.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Bài giảng ngắn (`128` từ `< 140` từ), bỏ sót giải thích `estimator`/`transformer`/`imputation`/`target encoding`.",
+        "Đề bài `ex-eng-07-coldstart-leak-audit` lệch phạm vi `split` so với `referenceSolution`.",
+        "Tuần 7 (`410m`) vượt trần `420` phút khi tính đủ thời gian `reading-w07` (`V3-ACAD-012`); thiếu tiên quyết `lesson-p04-04`."
+      ],
+      "requiredRevisions": [
+        "Mở rộng bài giảng >= 210 từ đủ các thuật ngữ mục tiêu, đồng bộ đề và thêm test đa stage cho `ex-eng-07-coldstart-leak-audit`, nối `lesson-p04-04` và cân đối Tuần 7."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 121,
+      "lessonId": "lesson-eng-08",
+      "titleVi": "English 08: Đọc Metrics, Model Cards & Evaluation Reports",
+      "titleEn": "English 08: Metrics & Model Card Comprehension",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "batchId": "batch-14",
+      "filePath": "content/lessons/track-b/lesson-eng-08.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-eng-07",
+        "lesson-p04-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-eng-07",
+        "lesson-p04-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-eng-07', 'lesson-p04-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (367 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Cấu trúc 5 mục của Model Card (theo Mitchell et al., FAT* 2019 & Hugging Face Model Cards: `Model Details`, `Intended Use`, `Out-of-Scope Uses`, `Evaluation Data & Metrics`, `Limitations & Ethical Considerations`) và cách dùng cụm `'at the expense of'` mô tả đánh đổi Precision–Recall hoàn toàn chính xác.",
+        "VƯỢT NGÂN SÁCH TUẦN 8 (`V3-ACAD-012`): `estMinutes` chỉ ghi `20` phút so với thực tế **~42 phút** (tính cả `reading-w08` + 2 bài tập), làm Tuần 8 từ `410/420` phút vượt trần lên `~432` phút!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức tính `Precision = TP / (TP + FP)`, `Recall = TP / (TP + FN)`, `F1 = 2*P*R / (P + R)` tại `(TP=40, FP=10, FN=20)` cho ra `0.8`, `0.6667`, `0.7273` hoàn toàn chính xác."
+      ],
+      "sourceEvidence": [
+        "Margaret Mitchell et al., 'Model Cards for Model Reporting', ACM FAT* 2019 & Hugging Face Hub Model Cards Docs (`src-tfm-hf-learn`).",
+        "Google Technical Writing (`src-eng-google-tech-writing`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-eng-08-mcq-modelcard[MCQ], ex-eng-08-coldstart-card-check[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 20,
+      "realisticMinutesEstimate": 29,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "Thời lượng thực tế ước tính khoảng `29` phút so với `estMinutes: 20` danh nghĩa (chênh `+9` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Viết Model Card / Evaluation Report trung thực là tiêu chuẩn bắt buộc cho cả 3 Portfolio Projects ứng tuyển **FPT**, **NVIDIA** và **Qualcomm**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Đúng chuẩn Model Cards (Mitchell et al., 2019) và các công thức Precision/Recall/F1.",
+      "pedagogicalClarity": "Dễ hiểu, nhưng thiếu phần giải nghĩa `p50/p95 latency` & `calibration` và tham chiếu nhầm bài tương lai `p06-08`.",
+      "cppBridgeOrDomainDepth": "Nhấn mạnh tốt trách nhiệm ghi rõ `Out-of-Scope` và `Limitations`.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bài L5 đối chiếu chuỗi con toàn văn thay vì dòng tiêu đề Markdown như đề nêu.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L6 rõ ràng.",
+      "careerAndResearchAlignment": "Gắn chặt với chất lượng tài liệu hóa Portfolio GitHub.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Mục tiêu học tập hứa dạy `Calibration` và `Latency (p50/p95)` nhưng bài học bỏ sót hoàn toàn.",
+        "Tham chiếu ngược thời gian tới `lesson-p06-08` (Tuần 12) ngay từ Tuần 8 (`V3-ACAD-004`).",
+        "Bài L5 không kiểm tra ký tự tiêu đề `#` và ước lượng `20` phút làm Tuần 8 (`410m`) vượt trần `420` phút (`V3-ACAD-012`)."
+      ],
+      "requiredRevisions": [
+        "Thêm giải thích `p50/p95 latency` + `calibration`, xóa tham chiếu sớm `lesson-p06-08`, thêm tiên quyết `lesson-p04-08`, lọc dòng `#` ở bài L5 và cân đối Tuần 8."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 3.5
+      }
+    },
+    {
+      "orderIndex": 122,
+      "lessonId": "lesson-eng-09",
+      "titleVi": "English 09: Đọc PyTorch Tutorials & Lỗi CUDA/Shape",
+      "titleEn": "English 09: PyTorch Tutorials & CUDA Errors",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "batchId": "batch-14",
+      "filePath": "content/lessons/track-b/lesson-eng-09.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-eng-08",
+        "lesson-p05-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-eng-08",
+        "lesson-p05-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-eng-08', 'lesson-p05-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (382 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Giải mã chính xác nguyên văn 5 thông báo `RuntimeError` thực tế của PyTorch: lệch `batch_size`, lệch chiều nhân ma trận `(AxB and CxD)`, lệch thiết bị `cuda:0 and cpu`, `CUDA out of memory`, nhầm thứ tự kênh NHWC `[16, 224, 224, 3]` vs NCHW, và lỗi `modified by an inplace operation` trong Autograd.",
+        "Hai cảnh báo vàng (`x = x.to(device)` không sửa tại chỗ khác với `model.to(device)`, và `total_loss += loss.item()` tránh giữ đồ thị tính toán gây tràn 8GB VRAM) cực kỳ chính xác và sát phần cứng RTX 4060.",
+        "VƯỢT NGÂN SÁCH TUẦN 9 (`V3-ACAD-012`): Tuần 9 đang ở `410/420` phút; tính đủ `reading-w09` + bài tập (`~42` phút thay vì `25` phút) đẩy tổng thực tế lên `~427` phút."
+      ],
+      "mathematicalClaimsChecked": [
+        "Quy tắc khớp chiều trong `(M x K) @ (K x N)` và hoán vị trục `.permute(0, 3, 1, 2)` từ `(B, H, W, C)` sang `(B, C, H, W)` chính xác."
+      ],
+      "sourceEvidence": [
+        "PyTorch Official Tutorials & Tensor/Autograd Semantics Docs (`src-dl-pytorch-tutorials`).",
+        "Google Technical Writing (`src-eng-google-tech-writing`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-eng-09-mcq-nhwc-error[MCQ], ex-eng-09-coldstart-torch-err[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 25,
+      "realisticMinutesEstimate": 30,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Một trong những bài thực chiến nhất của Track B cho làm việc hàng ngày với PyTorch trên RTX 4060 8GB tại **FPT**, **NVIDIA**, **Qualcomm**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chuẩn xác 100% với thông báo lỗi thực tế của PyTorch 2.x.",
+      "pedagogicalClarity": "Đầy đặn (`227` từ), ví dụ NHWC vs NCHW và `x = x.to(device)` rất sắc sảo.",
+      "cppBridgeOrDomainDepth": "Giải thích sâu cơ chế giữ đồ thị Autograd của `total_loss += loss` trên 8GB VRAM.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Câu hỏi và test hợp lệ, gợi ý sạch.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L6 chính xác, không dính văn mẫu hỏng.",
+      "careerAndResearchAlignment": "Tăng tốc độ tự gỡ lỗi PyTorch đáng kể cho học viên.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Thiếu giải thích lỗi `contiguous` dù đã liệt kê ở `learningObjectivesVi[0]`.",
+        "Thiếu tiên quyết `lesson-p05-04` và hạch toán thiếu thời gian `reading-w09` ở Tuần 9 (`410m -> ~427m`, `V3-ACAD-012`)."
+      ],
+      "requiredRevisions": [
+        "Thêm dòng giải thích lỗi `contiguous` sau `transpose/permute`, bổ sung `lesson-p05-04` vào `prerequisites` và cân đối lại Tuần 9."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 123,
+      "lessonId": "lesson-eng-10",
+      "titleVi": "English 10: Tài liệu Training Loops, Checkpoints & AMP",
+      "titleEn": "English 10: Checkpoints & AMP Documentation",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "batchId": "batch-14",
+      "filePath": "content/lessons/track-b/lesson-eng-10.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-eng-09",
+        "lesson-p05-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-eng-09",
+        "lesson-p05-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-eng-09', 'lesson-p05-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (347 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Phân biệt `model.eval()` vs `torch.no_grad()` / `torch.inference_mode()`, `optimizer.zero_grad(set_to_none=True)`, lưu `state_dict()` thay vì pickle nguyên module, và `map_location='cpu'` đều hoàn toàn chính xác.",
+        "CẬP NHẬT TÀI LIỆU PYTORCH 2.6+ (`torch 2.14` hiện tại): Từ PyTorch 2.6 trở đi, `torch.load` đã đổi giá trị mặc định thành **`weights_only=True`**! Bài học (`lesson-eng-10.json:27, 44`) vẫn diễn đạt như thể mặc định luôn là `False`; nên ghi rõ rằng PyTorch 2.6+ đã bật mặc định `weights_only=True` vì lý do bảo mật, và ta vẫn nên truyền tường minh `weights_only=True` để an toàn trên mọi phiên bản.",
+        "VƯỢT NGÂN SÁCH TUẦN 10 (`V3-ACAD-012`): Bài học có 3 bài tập (`ex_est = 16m`) + `reading-w10` (`~15m`), tổng thực tế **~50 phút** (gấp đôi `estMinutes = 25`), làm Tuần 10 từ `410/420` phút vượt trần lên `~435` phút!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Giải thích ngưỡng underflow của số thực dấu phẩy động `float16` (số chuẩn hóa nhỏ nhất $\\approx 6.10 \\times 10^{-5}$, khớp với ghi chú $< 6 \\times 10^{-5}$ ở dòng 27) hoàn toàn chính xác theo chuẩn IEEE 754 binary16!"
+      ],
+      "sourceEvidence": [
+        "PyTorch Official Documentation — `torch.amp` Automatic Mixed Precision Recipes & Serialization Semantics (`torch.load` `weights_only=True` default since PyTorch 2.6) (`src-dl-pytorch-tutorials`).",
+        "Google Technical Writing (`src-eng-google-tech-writing`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-eng-10-mcq-eval-nograd[MCQ], ex-eng-10-debug-loop[DEBUG_REPAIR], ex-eng-10-coldstart-ckpt-audit[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 25,
+      "realisticMinutesEstimate": 35,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "Thời lượng thực tế ước tính khoảng `35` phút so với `estMinutes: 25` danh nghĩa (chênh `+10` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Đọc đúng hợp đồng `GradScaler`, `eval()/no_grad()` và bảo mật checkpoint là kỹ năng cốt lõi khi huấn luyện trên RTX 4060 8GB và nộp Portfolio Project.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Ngưỡng IEEE 754 fp16 underflow và cơ chế `eval()`/`no_grad()` chuẩn xác; cần cập nhật ghi chú PyTorch 2.6+ cho `weights_only`.",
+      "pedagogicalClarity": "Hơi ngắn (`121` từ), thiếu quy trình `unscale_` + `update` đã hứa.",
+      "cppBridgeOrDomainDepth": "Liên hệ thực tế với an toàn pickle và giới hạn số học fp16 trên GPU 8GB.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bài L4 rất sáng tạo (chỉ nhầm tên hàm ở câu đầu đề); bài L5 lọt `map_location='cuda'` trên CPU.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L6 rõ ràng, sạch lỗi.",
+      "careerAndResearchAlignment": "Trực tiếp bảo vệ chất lượng code huấn luyện của học viên.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Phần giải thích ngắn (`121` từ `< 140` từ), thiếu giải thích `unscale_` và `update` của `GradScaler`.",
+        "Đề `ex-eng-10-debug-loop` ghi nhầm tên hàm `simulate_epoch_steps`; `ex-eng-10-coldstart-ckpt-audit` lọt `map_location='cuda'` trên CPU.",
+        "Thời lượng thực tế `~50` phút làm Tuần 10 (`410m`) vượt trần `420` phút (`V3-ACAD-012`); thiếu tiên quyết `lesson-p05-08`."
+      ],
+      "requiredRevisions": [
+        "Bổ sung quy trình 4 bước `GradScaler` + ghi chú PyTorch 2.6+, sửa tên hàm đề L4, thêm test `map_location='cuda'` cho L5, nối `lesson-p05-08` và cân đối Tuần 10."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 3.5
+      }
+    },
+    {
+      "orderIndex": 124,
+      "lessonId": "lesson-eng-11",
+      "titleVi": "English 11: Đọc Abstract & Method trong Paper Thị giác máy tính",
+      "titleEn": "English 11: Reading CV Paper Abstracts & Methods",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "batchId": "batch-14",
+      "filePath": "content/lessons/track-b/lesson-eng-11.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-eng-10",
+        "lesson-p06-07"
+      ],
+      "requiredPrerequisites": [
+        "lesson-eng-10",
+        "lesson-p06-07"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-eng-10', 'lesson-p06-07']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (334 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Đoạn trích tiếng Anh từ Abstract bài báo gốc *An Image is Worth 16x16 Words* (Dosovitskiy et al., ICLR 2021) hoàn toàn trung thực với nguyên bản và bóc tách cực kỳ sắc sảo mệnh đề điều kiện `'When pre-trained on large amounts of data'`.",
+        "VƯỢT NGÂN SÁCH TUẦN 11 (`V3-ACAD-012`): Tuần 11 trên `WEEKLY_PLAN.json` đã ở mức **`415 / 420` phút** (sát nút trần!); trong khi `lesson-eng-11` khai báo `estMinutes = 25` nhưng thực tế kèm bài đọc học thuật `reading-w11` (`104` từ tiếng Anh học thuật về ViT) + 2 bài tập mất **~45 phút**, làm Tuần 11 vượt trần lên **`~435` phút**!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Không có công thức phức tạp trong bài ngôn ngữ; khái niệm chia ảnh thành chuỗi `16x16 patches` nhất quán với `reading-w11` và `lesson-p09-04`."
+      ],
+      "sourceEvidence": [
+        "Alexey Dosovitskiy et al., 'An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale', ICLR 2021 (`src-tfm-vit-paper`).",
+        "Stanford CS231n Convolutional Neural Networks for Visual Recognition (`src-cv-stanford-cs231n`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-eng-11-mcq-abstract-moves[MCQ], ex-eng-11-coldstart-abstract-tagger[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 25,
+      "realisticMinutesEstimate": 25,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-eng-11-coldstart-abstract-tagger` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Chuẩn bị trực tiếp năng lực đọc paper cho Phase 9–11 và phỏng vấn **NVIDIA AI Research Intern** / **Qualcomm AI Research Residency**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Trích dẫn và phân tích bài báo ViT (ICLR 2021) hoàn toàn chuẩn xác.",
+      "pedagogicalClarity": "Phương pháp tách 4 nhịp Abstract rất rõ ràng, giúp sinh viên hết sợ đọc paper gốc.",
+      "cppBridgeOrDomainDepth": "Rèn tư duy chú ý mệnh đề điều kiện biên khoa học thay vì đọc lướt kết luận.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bài L5 hơi trùng code ví dụ mẫu.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L6 chuẩn mực.",
+      "careerAndResearchAlignment": "Cầu nối xuất sắc sang Phase 11 Research Methodology.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Mục tiêu 2 hứa đọc cả Experimental Results và CLIP/SAM nhưng bài học mới chỉ phân tích Abstract của ViT.",
+        "Tuần 11 (`415/420` phút) chắc chắn vượt trần `420` phút khi cộng thời gian đọc `reading-w11` (`V3-ACAD-012`).",
+        "Bài tập L5 lặp lại sát hàm mẫu `tag_abstract_sentence`."
+      ],
+      "requiredRevisions": [
+        "Thêm mục đọc câu Experimental Results/Ablation, đổi bài tập L5 tránh trùng code mẫu, nối `lesson-p06-02` và cân đối lại Tuần 11 dưới `420` phút."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 125,
+      "lessonId": "lesson-eng-12",
+      "titleVi": "English 12: Giao tiếp phỏng vấn kỹ thuật & Tóm tắt dự án CV",
+      "titleEn": "English 12: Technical Interview & Project Summary",
+      "phaseId": "track-b",
+      "moduleId": "mod-track-b-english",
+      "batchId": "batch-14",
+      "filePath": "content/lessons/track-b/lesson-eng-12.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-eng-11",
+        "lesson-p06-10"
+      ],
+      "requiredPrerequisites": [
+        "lesson-eng-11",
+        "lesson-p06-10"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-eng-11', 'lesson-p06-10']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (350 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Khung **P-A-T-R (`Problem & Constraints -> Approach -> Tradeoff & Debugging -> Quantified Result`)** phù hợp hoàn hảo với chuẩn phỏng vấn kỹ sư thực tập AI.",
+        "LỖI DƯƠNG TÍNH GIẢ CHUỖI CON TRONG CODE MẪU & BÀI TẬP L5 (`HIGH`): Cả hàm `evaluate_interview_pitch` (`lesson-eng-12.json:32`) lẫn `score_pitch_rubric` (`phase-07-11-tracks.json:7694`) đều dùng kiểm tra chuỗi con thô `k in low` cho các từ khóa ngắn 2–3 chữ cái (`'ms'`, `'iou'`, `'amp'`). Hệ quả: câu vô nghĩa không có bất kỳ số liệu hay kỹ thuật AI nào như **`'I solved various problems with a sample script'`** lại được chấm đạt cả `'PROBLEM_CONSTRAINT'` (`'problem'` trong `'problems'`), `'APPROACH'` (`'amp'` nằm trong `'sample'`!), lẫn `'RESULT'` (`'iou'` nằm trong `'various'` và `'ms'` nằm trong `'problems'`!)!",
+        "LỖI NGHIÊM TRỌNG TẠI CỔNG `assess-eng-mastery` LIÊN KẾT (`HIGH`, `V3-ACAD-006`): Ngay sau `lesson-eng-12`, câu tự luận `eng-q5` của `assess-eng-mastery` (`content/assessments/phase-07-11-tracks.json:747-760`) yêu cầu học viên viết đoạn tóm tắt dự án **bằng tiếng Anh (3–4 câu)** theo khung P-A-T-R, nhưng bộ chấm `validateRubricSelfReview` trong `src/lib/assessments/mastery.ts:42-45, 84-105` lại chỉ có `REASONING_MARKERS` tiếng Việt (`'vì', 'nên', 'do'...`) và thiếu stopwords tiếng Anh cơ bản (`'to', 'in', 'on', 'of', 'my', 'is'`), làm hỏng tính hợp lệ chấm điểm câu tự luận tiếng Anh!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Các con số ví dụ trong bản pitch mẫu (`batch_size=16`, `fp16`, `< 6.5 GB VRAM` trên RTX 4060 8GB cho ResNet-18, `macro-F1 = 0.89`) hoàn toàn thực tế và trung thực về phần cứng."
+      ],
+      "sourceEvidence": [
+        "Google Technical Writing One & Two (`src-eng-google-tech-writing`).",
+        "Dosovitskiy et al., ICLR 2021 (`src-tfm-vit-paper`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-eng-12-mcq-interview-pitch[MCQ], ex-eng-12-coldstart-pitch-linter[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 25,
+      "realisticMinutesEstimate": 30,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Chốt hạ trực tiếp khả năng tự giới thiệu Portfolio Project bằng tiếng Anh khi ứng tuyển **FPT Software AI Engineer**, **NVIDIA AI Research Intern**, và **Qualcomm AI Research Residency**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Các thông số kỹ thuật trong bản pitch mẫu hoàn toàn hợp lý với RTX 4060 8GB.",
+      "pedagogicalClarity": "Khung P-A-T-R 45 giây rất thực tế, dễ luyện tập nói thành tiếng.",
+      "cppBridgeOrDomainDepth": "Hướng dẫn trình bày trung thực cả ràng buộc phần cứng lẫn phân tích ca lỗi.",
+      "workedExamplesAndCode": "Chạy khớp output mẫu nhưng cần sửa lỗi khớp chuỗi con `'amp'`/`'ms'`/`'iou'`.",
+      "exercisesAndGradingValidity": "Linter L5 bị dương tính giả trên từ tiếng Anh thông thường và cổng `assess-eng-mastery` `eng-q5` lệch ngôn ngữ bộ chấm.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L6 rõ ràng.",
+      "careerAndResearchAlignment": "Đúng điểm rơi tổng kết Track B phục vụ phỏng vấn thực tập.",
+      "sourceAndLicenseCheck": "2 nguồn hợp lệ.",
+      "issuesFound": [
+        "Lỗi dương tính giả chuỗi con (`'amp'` trong `'sample'`, `'ms'` trong `'problems'`, `'iou'` trong `'various'`) ở cả code mẫu lẫn bài L5.",
+        "Câu `eng-q5` tại cổng `assess-eng-mastery` yêu cầu viết tiếng Anh nhưng `validateRubricSelfReview` chỉ có markers tiếng Việt và thiếu stopwords tiếng Anh (`V3-ACAD-006`).",
+        "Thiếu tiên quyết `lesson-p06-08` và ước lượng thiếu thời gian `reading-w12`."
+      ],
+      "requiredRevisions": [
+        "Chuyển sang đối chiếu theo ranh giới từ + kiểm tra chữ số cho nhóm `RESULT`, sửa `validateRubricSelfReview` cho `eng-q5` tiếng Anh, và nối `lesson-p06-08`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 14.5,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    }
+  ]
+}

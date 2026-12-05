@@ -25,7 +25,17 @@
       "difficulty": "beginner",
       "estMinutes": 150,
       "license": "PSF License / Zero-Clause BSD (Python Docs)",
-      "linkedLessonIds": ["lesson-p01-01", "lesson-p01-05", "lesson-p01-10", "lesson-p01-14", "lesson-p01-16"],
+      "linkedLessonIds": [
+        "lesson-p01-01",
+        "lesson-p01-05",
+        "lesson-p01-10",
+        "lesson-p01-14",
+        "lesson-p01-16",
+        "lesson-dsa-01",
+        "lesson-eng-01",
+        "lesson-eng-02",
+        "lesson-p08-06"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -48,7 +58,14 @@
       "difficulty": "beginner",
       "estMinutes": 180,
       "license": "See official CS50P course license page (cs50.harvard.edu/python/license/)",
-      "linkedLessonIds": ["lesson-p01-12", "lesson-p01-13", "lesson-p01-14", "lesson-p01-16"],
+      "linkedLessonIds": [
+        "lesson-p01-12",
+        "lesson-p01-13",
+        "lesson-p01-14",
+        "lesson-p01-16",
+        "lesson-eng-02",
+        "lesson-p08-07"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -69,7 +86,10 @@
       "difficulty": "beginner",
       "estMinutes": 90,
       "license": "CC BY-NC-SA 3.0",
-      "linkedLessonIds": ["lesson-p02-02"],
+      "linkedLessonIds": [
+        "lesson-p02-02",
+        "lesson-eng-03"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -91,7 +111,13 @@
       "difficulty": "beginner-to-intermediate",
       "estMinutes": 120,
       "license": "CC BY-NC-SA 4.0",
-      "linkedLessonIds": ["lesson-p01-15", "lesson-p02-01", "lesson-p02-02", "lesson-p02-03"],
+      "linkedLessonIds": [
+        "lesson-p01-15",
+        "lesson-p02-01",
+        "lesson-p02-02",
+        "lesson-p02-03",
+        "lesson-p08-07"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -111,7 +137,15 @@
       "difficulty": "beginner",
       "estMinutes": 120,
       "license": "MIT (curriculum/track exercises) / See Exercism Terms",
-      "linkedLessonIds": ["lesson-p01-05", "lesson-p01-08", "lesson-p01-10", "lesson-p01-16"],
+      "linkedLessonIds": [
+        "lesson-p01-05",
+        "lesson-p01-08",
+        "lesson-p01-10",
+        "lesson-p01-16",
+        "lesson-dsa-02",
+        "lesson-dsa-03",
+        "lesson-dsa-10"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -132,7 +166,19 @@
       "difficulty": "beginner-to-intermediate",
       "estMinutes": 90,
       "license": "BSD-3-Clause (NumPy)",
-      "linkedLessonIds": ["lesson-p02-05", "lesson-p03-01", "lesson-p03-02"],
+      "linkedLessonIds": [
+        "lesson-p02-05",
+        "lesson-p03-01",
+        "lesson-p03-02",
+        "lesson-eng-04",
+        "lesson-p07-01",
+        "lesson-p07-03",
+        "lesson-p07-04",
+        "lesson-p07-05",
+        "lesson-p07-08",
+        "lesson-p10-03",
+        "lesson-p11-05"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -153,7 +199,11 @@
       "difficulty": "beginner-to-intermediate",
       "estMinutes": 90,
       "license": "BSD-3-Clause (pandas)",
-      "linkedLessonIds": ["lesson-p02-06", "lesson-p02-08"],
+      "linkedLessonIds": [
+        "lesson-p02-06",
+        "lesson-p02-08",
+        "lesson-eng-04"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -174,7 +224,11 @@
       "difficulty": "beginner",
       "estMinutes": 120,
       "license": "See Kaggle Terms of Use",
-      "linkedLessonIds": ["lesson-p02-06", "lesson-p02-08", "lesson-p02-09"],
+      "linkedLessonIds": [
+        "lesson-p02-06",
+        "lesson-p02-08",
+        "lesson-p02-09"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -196,7 +250,14 @@
       "difficulty": "intermediate",
       "estMinutes": 240,
       "license": "Free PDF / Companion Code (Copyright 2020 Cambridge University Press / Authors)",
-      "linkedLessonIds": ["lesson-p03-01", "lesson-p03-04", "lesson-p03-07", "lesson-p03-05"],
+      "linkedLessonIds": [
+        "lesson-p03-01",
+        "lesson-p03-04",
+        "lesson-p03-07",
+        "lesson-p03-05",
+        "lesson-eng-05",
+        "lesson-p07-01"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -217,7 +278,12 @@
       "difficulty": "beginner-to-intermediate",
       "estMinutes": 120,
       "license": "See 3Blue1Brown site terms (free educational access)",
-      "linkedLessonIds": ["lesson-p03-01", "lesson-p03-03", "lesson-p03-06", "lesson-p05-04"],
+      "linkedLessonIds": [
+        "lesson-p03-01",
+        "lesson-p03-03",
+        "lesson-p03-06",
+        "lesson-p05-04"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -237,7 +303,11 @@
       "difficulty": "intermediate",
       "estMinutes": 150,
       "license": "CC BY-NC-SA 4.0 (MIT OpenCourseWare)",
-      "linkedLessonIds": ["lesson-p03-02", "lesson-p03-04", "lesson-p03-05"],
+      "linkedLessonIds": [
+        "lesson-p03-02",
+        "lesson-p03-04",
+        "lesson-p03-05"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -259,7 +329,13 @@
       "difficulty": "beginner-to-intermediate",
       "estMinutes": 150,
       "license": "CC BY 4.0 / Google Developers Site Terms",
-      "linkedLessonIds": ["lesson-p04-02", "lesson-p04-03", "lesson-p04-06", "lesson-p04-08"],
+      "linkedLessonIds": [
+        "lesson-p04-02",
+        "lesson-p04-03",
+        "lesson-p04-06",
+        "lesson-p04-08",
+        "lesson-eng-06"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -280,7 +356,13 @@
       "difficulty": "intermediate",
       "estMinutes": 120,
       "license": "BSD-3-Clause (scikit-learn)",
-      "linkedLessonIds": ["lesson-p04-01", "lesson-p04-04", "lesson-p04-08", "lesson-p04-09"],
+      "linkedLessonIds": [
+        "lesson-p04-01",
+        "lesson-p04-04",
+        "lesson-p04-08",
+        "lesson-p04-09",
+        "lesson-eng-07"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -300,7 +382,16 @@
       "difficulty": "intermediate-to-advanced",
       "estMinutes": 180,
       "license": "See Stanford CS229 course materials terms",
-      "linkedLessonIds": ["lesson-p04-02", "lesson-p04-03", "lesson-p04-06", "lesson-p04-07"],
+      "linkedLessonIds": [
+        "lesson-p04-02",
+        "lesson-p04-03",
+        "lesson-p04-06",
+        "lesson-p04-07",
+        "lesson-p11-02",
+        "lesson-p11-03",
+        "lesson-p11-05",
+        "lesson-p11-06"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -322,7 +413,15 @@
       "difficulty": "intermediate",
       "estMinutes": 240,
       "license": "CC BY-SA 4.0 (text) / MIT (code)",
-      "linkedLessonIds": ["lesson-p05-01", "lesson-p05-04", "lesson-p06-03", "lesson-p06-06", "lesson-p09-01"],
+      "linkedLessonIds": [
+        "lesson-p05-01",
+        "lesson-p05-04",
+        "lesson-p06-03",
+        "lesson-p06-06",
+        "lesson-p09-01",
+        "lesson-p11-03",
+        "lesson-p11-04"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -343,7 +442,17 @@
       "difficulty": "beginner-to-intermediate",
       "estMinutes": 150,
       "license": "BSD-3-Clause (PyTorch)",
-      "linkedLessonIds": ["lesson-p05-01", "lesson-p05-06", "lesson-p05-08", "lesson-p06-07"],
+      "linkedLessonIds": [
+        "lesson-p05-01",
+        "lesson-p05-06",
+        "lesson-p05-08",
+        "lesson-p06-07",
+        "lesson-eng-09",
+        "lesson-eng-10",
+        "lesson-p07-02",
+        "lesson-p10-01",
+        "lesson-p10-04"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -364,7 +473,16 @@
       "difficulty": "intermediate",
       "estMinutes": 210,
       "license": "See Stanford CS231n course notes license (MIT notes repo / Stanford educational use)",
-      "linkedLessonIds": ["lesson-p06-01", "lesson-p06-03", "lesson-p06-06", "lesson-p09-04", "lesson-p10-01"],
+      "linkedLessonIds": [
+        "lesson-p06-01",
+        "lesson-p06-03",
+        "lesson-p06-06",
+        "lesson-eng-11",
+        "lesson-p09-04",
+        "lesson-p10-01",
+        "lesson-p10-02",
+        "lesson-p10-05"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -384,7 +502,11 @@
       "difficulty": "beginner-to-intermediate",
       "estMinutes": 120,
       "license": "Apache-2.0 / CC BY (see fast.ai repo terms)",
-      "linkedLessonIds": ["lesson-p06-07", "lesson-p06-08", "lesson-p06-09"],
+      "linkedLessonIds": [
+        "lesson-p06-07",
+        "lesson-p06-08",
+        "lesson-p06-09"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -404,7 +526,12 @@
       "difficulty": "intermediate",
       "estMinutes": 90,
       "license": "BSD-3-Clause (torchvision)",
-      "linkedLessonIds": ["lesson-p06-02", "lesson-p06-06", "lesson-p06-07"],
+      "linkedLessonIds": [
+        "lesson-p06-02",
+        "lesson-p06-06",
+        "lesson-p06-07",
+        "lesson-p07-02"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -424,7 +551,13 @@
       "difficulty": "intermediate",
       "estMinutes": 120,
       "license": "MIT",
-      "linkedLessonIds": ["lesson-p07-04", "lesson-p07-05", "lesson-p07-08"],
+      "linkedLessonIds": [
+        "lesson-p07-03",
+        "lesson-p07-04",
+        "lesson-p07-05",
+        "lesson-p07-06",
+        "lesson-p07-08"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -444,7 +577,10 @@
       "difficulty": "intermediate",
       "estMinutes": 90,
       "license": "Apache-2.0 (Milvus codebase) / See Milvus Docs terms",
-      "linkedLessonIds": ["lesson-p07-06", "lesson-p08-03"],
+      "linkedLessonIds": [
+        "lesson-p07-06",
+        "lesson-p08-03"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -464,7 +600,10 @@
       "difficulty": "intermediate-to-advanced",
       "estMinutes": 90,
       "license": "MIT",
-      "linkedLessonIds": ["lesson-p07-07", "lesson-p09-05"],
+      "linkedLessonIds": [
+        "lesson-p07-07",
+        "lesson-p09-05"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -484,7 +623,11 @@
       "difficulty": "intermediate-to-advanced",
       "estMinutes": 90,
       "license": "MIT",
-      "linkedLessonIds": ["lesson-p07-07", "lesson-p09-05", "lesson-p09-06"],
+      "linkedLessonIds": [
+        "lesson-p07-07",
+        "lesson-p09-05",
+        "lesson-p09-06"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -504,7 +647,12 @@
       "difficulty": "intermediate",
       "estMinutes": 90,
       "license": "Apache-2.0",
-      "linkedLessonIds": ["lesson-p08-01", "lesson-p08-03", "lesson-p08-04"],
+      "linkedLessonIds": [
+        "lesson-p08-01",
+        "lesson-p08-03",
+        "lesson-p08-04",
+        "lesson-p08-05"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -524,7 +672,14 @@
       "difficulty": "intermediate",
       "estMinutes": 180,
       "license": "Apache-2.0 (course notebooks/code) / See Hugging Face Terms",
-      "linkedLessonIds": ["lesson-p08-02", "lesson-p09-03", "lesson-p09-04", "lesson-p09-07"],
+      "linkedLessonIds": [
+        "lesson-eng-08",
+        "lesson-p08-02",
+        "lesson-p08-05",
+        "lesson-p09-03",
+        "lesson-p09-04",
+        "lesson-p09-07"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -544,7 +699,12 @@
       "difficulty": "intermediate",
       "estMinutes": 120,
       "license": "Apache-2.0 (transformers)",
-      "linkedLessonIds": ["lesson-p08-02", "lesson-p09-03", "lesson-p09-06"],
+      "linkedLessonIds": [
+        "lesson-p08-01",
+        "lesson-p08-02",
+        "lesson-p09-03",
+        "lesson-p09-06"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -564,7 +724,11 @@
       "difficulty": "intermediate",
       "estMinutes": 75,
       "license": "See author's site terms (free educational reading)",
-      "linkedLessonIds": ["lesson-p09-01", "lesson-p09-02", "lesson-p09-03"],
+      "linkedLessonIds": [
+        "lesson-p09-01",
+        "lesson-p09-02",
+        "lesson-p09-03"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -585,7 +749,13 @@
       "difficulty": "advanced",
       "estMinutes": 150,
       "license": "arXiv.org perpetual non-exclusive license to distribute",
-      "linkedLessonIds": ["lesson-p09-01", "lesson-p09-02", "lesson-p11-01"],
+      "linkedLessonIds": [
+        "lesson-p09-01",
+        "lesson-p09-02",
+        "lesson-p09-03",
+        "lesson-p11-01",
+        "lesson-p11-02"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -605,7 +775,14 @@
       "difficulty": "intermediate-to-advanced",
       "estMinutes": 120,
       "license": "arXiv.org perpetual non-exclusive license to distribute",
-      "linkedLessonIds": ["lesson-p09-04", "lesson-eng-11", "lesson-p11-01"],
+      "linkedLessonIds": [
+        "lesson-eng-11",
+        "lesson-eng-12",
+        "lesson-p09-04",
+        "lesson-p11-01",
+        "lesson-p11-02",
+        "lesson-p11-04"
+      ],
       "verifiedAt": "2026-11-28T02:46:24.000Z"
     },
     {
@@ -625,7 +802,10 @@
       "difficulty": "intermediate-to-advanced",
       "estMinutes": 90,
       "license": "Apache-2.0 (peft)",
-      "linkedLessonIds": ["lesson-p09-07", "lesson-p09-08"],
+      "linkedLessonIds": [
+        "lesson-p09-07",
+        "lesson-p09-08"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -645,7 +825,12 @@
       "difficulty": "advanced",
       "estMinutes": 120,
       "license": "Apache-2.0",
-      "linkedLessonIds": ["lesson-p10-02", "lesson-p10-03", "lesson-p10-04", "lesson-p10-05"],
+      "linkedLessonIds": [
+        "lesson-p10-02",
+        "lesson-p10-03",
+        "lesson-p10-04",
+        "lesson-p10-05"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -665,7 +850,9 @@
       "difficulty": "advanced",
       "estMinutes": 90,
       "license": "NVIDIA Software License Agreement / Product-Specific Terms",
-      "linkedLessonIds": ["lesson-p10-06"],
+      "linkedLessonIds": [
+        "lesson-p10-06"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -685,7 +872,11 @@
       "difficulty": "intermediate-to-advanced",
       "estMinutes": 75,
       "license": "NVIDIA Developer Terms",
-      "linkedLessonIds": ["lesson-p05-08", "lesson-p09-08", "lesson-p10-06"],
+      "linkedLessonIds": [
+        "lesson-p05-08",
+        "lesson-p09-08",
+        "lesson-p10-06"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -707,7 +898,14 @@
       "difficulty": "beginner-to-intermediate",
       "estMinutes": 120,
       "license": "See VisuAlgo Terms of Use (free academic/educational access)",
-      "linkedLessonIds": ["lesson-dsa-04", "lesson-dsa-05", "lesson-dsa-06", "lesson-dsa-08", "lesson-dsa-09"],
+      "linkedLessonIds": [
+        "lesson-dsa-04",
+        "lesson-dsa-05",
+        "lesson-dsa-06",
+        "lesson-dsa-07",
+        "lesson-dsa-08",
+        "lesson-dsa-09"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -729,7 +927,18 @@
       "difficulty": "intermediate",
       "estMinutes": 150,
       "license": "CC BY 2.5 CA (Open Data Structures)",
-      "linkedLessonIds": ["lesson-dsa-01", "lesson-dsa-02", "lesson-dsa-03", "lesson-dsa-04", "lesson-dsa-06", "lesson-dsa-09"],
+      "linkedLessonIds": [
+        "lesson-dsa-01",
+        "lesson-dsa-02",
+        "lesson-dsa-03",
+        "lesson-dsa-04",
+        "lesson-dsa-05",
+        "lesson-dsa-06",
+        "lesson-dsa-07",
+        "lesson-dsa-08",
+        "lesson-dsa-09",
+        "lesson-dsa-10"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
     {
@@ -749,8 +958,237 @@
       "difficulty": "beginner-to-intermediate",
       "estMinutes": 90,
       "license": "CC BY 4.0 / Google Developers Site Terms",
-      "linkedLessonIds": ["lesson-eng-01", "lesson-eng-04", "lesson-eng-08", "lesson-eng-12", "lesson-p11-06"],
+      "linkedLessonIds": [
+        "lesson-eng-01",
+        "lesson-eng-03",
+        "lesson-eng-04",
+        "lesson-eng-05",
+        "lesson-eng-06",
+        "lesson-eng-07",
+        "lesson-eng-08",
+        "lesson-eng-09",
+        "lesson-eng-10",
+        "lesson-eng-12",
+        "lesson-p11-06"
+      ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
+    },
+    {
+      "id": "src-viz-matplotlib-docs",
+      "category": "Engineering & Data",
+      "title": "Matplotlib Official User Guide & Tutorials",
+      "url": "https://matplotlib.org/stable/users/index.html",
+      "finalUrl": "https://matplotlib.org/stable/users/index.html",
+      "redirected": false,
+      "httpStatus": 200,
+      "org": "Matplotlib Development Team (NumFOCUS)",
+      "credibility": "OFFICIAL_DOCUMENTATION",
+      "chapters": [
+        "Quick start guide: Figures, Axes, and Object-Oriented API (fig, ax = plt.subplots)",
+        "Choosing Colormaps & Saving Non-Interactive Agg Figures"
+      ],
+      "difficulty": "beginner-to-intermediate",
+      "estMinutes": 75,
+      "license": "Matplotlib License (PSF-based) / BSD-compatible",
+      "linkedLessonIds": [
+        "lesson-p02-07",
+        "lesson-p06-08",
+        "lesson-p11-05"
+      ],
+      "verifiedAt": "2026-12-05T16:04:42.000Z"
+    },
+    {
+      "id": "src-api-fastapi-docs",
+      "category": "Engineering & Data",
+      "title": "FastAPI Official Documentation (Pydantic v2, Lifespan & Testing)",
+      "url": "https://fastapi.tiangolo.com/",
+      "finalUrl": "https://fastapi.tiangolo.com/",
+      "redirected": false,
+      "httpStatus": 200,
+      "org": "FastAPI / Sebastián Ramírez",
+      "credibility": "OFFICIAL_DOCUMENTATION",
+      "chapters": [
+        "Tutorial - User Guide: Request Body & Pydantic v2 Validation",
+        "Advanced User Guide: Lifespan Events (Loading ML Models Once)",
+        "Testing FastAPI Applications with TestClient"
+      ],
+      "difficulty": "intermediate",
+      "estMinutes": 90,
+      "license": "MIT",
+      "linkedLessonIds": [
+        "lesson-p02-10",
+        "lesson-p08-06",
+        "lesson-p08-07",
+        "lesson-p08-08"
+      ],
+      "verifiedAt": "2026-12-05T16:04:42.000Z"
+    },
+    {
+      "id": "src-sec-owasp-llm",
+      "category": "Engineering & Data",
+      "title": "OWASP Top 10 for Large Language Model Applications",
+      "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+      "finalUrl": "https://owasp.org/projects/top-10-for-large-language-model-applications",
+      "redirected": true,
+      "httpStatus": 200,
+      "org": "OWASP Foundation",
+      "credibility": "INDUSTRY_SECURITY_STANDARD",
+      "chapters": [
+        "LLM01: Prompt Injection (Direct & Indirect RAG Context Injection)",
+        "LLM02 / LLM06: Sensitive Information Disclosure & PII Redaction",
+        "LLM10: Unbounded Consumption (Rate Limiting & Token Budgets)"
+      ],
+      "difficulty": "intermediate",
+      "estMinutes": 75,
+      "license": "CC BY-SA 4.0 (OWASP)",
+      "linkedLessonIds": [
+        "lesson-p08-04",
+        "lesson-p08-08"
+      ],
+      "verifiedAt": "2026-12-05T16:04:42.000Z"
+    },
+    {
+      "id": "src-cv-resnet-paper",
+      "category": "Deep Learning & CV",
+      "title": "Deep Residual Learning for Image Recognition (He et al., CVPR 2016)",
+      "url": "https://arxiv.org/abs/1512.03385",
+      "finalUrl": "https://arxiv.org/abs/1512.03385",
+      "redirected": false,
+      "httpStatus": 200,
+      "org": "arXiv / Microsoft Research",
+      "credibility": "PEER_REVIEWED_PAPER",
+      "chapters": [
+        "Sec. 3.1-3.2: Deep Residual Learning & Identity Shortcut Connections (F(x) + x)",
+        "Sec. 4.1: ImageNet Classification & Bottleneck Building Blocks"
+      ],
+      "difficulty": "intermediate-to-advanced",
+      "estMinutes": 120,
+      "license": "arXiv.org perpetual non-exclusive license to distribute",
+      "linkedLessonIds": [
+        "lesson-p06-06",
+        "lesson-p06-07",
+        "lesson-p07-02"
+      ],
+      "verifiedAt": "2026-12-05T16:04:42.000Z"
+    },
+    {
+      "id": "src-cv-unet-paper",
+      "category": "Segmentation & NVIDIA",
+      "title": "U-Net: Convolutional Networks for Biomedical Image Segmentation (Ronneberger et al., MICCAI 2015)",
+      "url": "https://arxiv.org/abs/1505.04597",
+      "finalUrl": "https://arxiv.org/abs/1505.04597",
+      "redirected": false,
+      "httpStatus": 200,
+      "org": "arXiv / University of Freiburg",
+      "credibility": "PEER_REVIEWED_PAPER",
+      "chapters": [
+        "Sec. 2: Contracting Path, Expansive Path & High-Resolution Skip Concatenation",
+        "Sec. 3: Overlap-Tile Strategy & Boundary-Weighted Loss"
+      ],
+      "difficulty": "intermediate-to-advanced",
+      "estMinutes": 90,
+      "license": "arXiv.org perpetual non-exclusive license to distribute",
+      "linkedLessonIds": [
+        "lesson-p10-02",
+        "lesson-p10-04"
+      ],
+      "verifiedAt": "2026-12-05T16:04:42.000Z"
+    },
+    {
+      "id": "src-vs-clip-paper",
+      "category": "Visual Search",
+      "title": "Learning Transferable Visual Models From Natural Language Supervision (CLIP — Radford et al., ICML 2021)",
+      "url": "https://arxiv.org/abs/2103.00020",
+      "finalUrl": "https://arxiv.org/abs/2103.00020",
+      "redirected": false,
+      "httpStatus": 200,
+      "org": "arXiv / OpenAI",
+      "credibility": "PEER_REVIEWED_PAPER",
+      "chapters": [
+        "Sec. 2.1-2.4: Natural Language Supervision & Symmetric Contrastive Pre-Training (InfoNCE)",
+        "Sec. 3.1: Zero-Shot Transfer & Prompt Engineering / Ensembling"
+      ],
+      "difficulty": "intermediate-to-advanced",
+      "estMinutes": 135,
+      "license": "arXiv.org perpetual non-exclusive license to distribute",
+      "linkedLessonIds": [
+        "lesson-p07-07",
+        "lesson-p09-05",
+        "lesson-p09-06"
+      ],
+      "verifiedAt": "2026-12-05T16:04:42.000Z"
+    },
+    {
+      "id": "src-rag-lewis-paper",
+      "category": "Visual Search",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., NeurIPS 2020)",
+      "url": "https://arxiv.org/abs/2005.11401",
+      "finalUrl": "https://arxiv.org/abs/2005.11401",
+      "redirected": false,
+      "httpStatus": 200,
+      "org": "arXiv / Meta AI Research & UCL",
+      "credibility": "PEER_REVIEWED_PAPER",
+      "chapters": [
+        "Sec. 2: Non-Parametric Memory Retriever + Parametric Sequence Generator",
+        "Sec. 4: Fact Verification, Faithfulness & Hallucination Reduction"
+      ],
+      "difficulty": "intermediate-to-advanced",
+      "estMinutes": 120,
+      "license": "arXiv.org perpetual non-exclusive license to distribute",
+      "linkedLessonIds": [
+        "lesson-p08-03",
+        "lesson-p08-04",
+        "lesson-p08-05"
+      ],
+      "verifiedAt": "2026-12-05T16:04:42.000Z"
+    },
+    {
+      "id": "src-tfm-lora-paper",
+      "category": "Transformers & VLM",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models (Hu et al., ICLR 2022)",
+      "url": "https://arxiv.org/abs/2106.09685",
+      "finalUrl": "https://arxiv.org/abs/2106.09685",
+      "redirected": false,
+      "httpStatus": 200,
+      "org": "arXiv / Microsoft Corporation",
+      "credibility": "PEER_REVIEWED_PAPER",
+      "chapters": [
+        "Sec. 4.1-4.2: Low-Rank Parameterized Update Matrices (BA), Scaling alpha/r & Zero-Latency Merge",
+        "Sec. 5: Empirical VRAM Savings vs Full Fine-Tuning"
+      ],
+      "difficulty": "intermediate-to-advanced",
+      "estMinutes": 120,
+      "license": "arXiv.org perpetual non-exclusive license to distribute",
+      "linkedLessonIds": [
+        "lesson-p09-07",
+        "lesson-p09-08"
+      ],
+      "verifiedAt": "2026-12-05T16:04:42.000Z"
+    },
+    {
+      "id": "src-seg-sam-paper",
+      "category": "Segmentation & NVIDIA",
+      "title": "Segment Anything (Kirillov et al., ICCV 2023)",
+      "url": "https://arxiv.org/abs/2304.02643",
+      "finalUrl": "https://arxiv.org/abs/2304.02643",
+      "redirected": false,
+      "httpStatus": 200,
+      "org": "arXiv / Meta AI Research (FAIR)",
+      "credibility": "PEER_REVIEWED_PAPER",
+      "chapters": [
+        "Sec. 3: Segment Anything Model (Amortized ViT Image Encoder, Prompt Encoder, Ambiguity-Aware Mask Decoder)",
+        "Appendix A: Two-Way Transformer Cross-Attention & IoU Token Prediction"
+      ],
+      "difficulty": "advanced",
+      "estMinutes": 135,
+      "license": "arXiv.org perpetual non-exclusive license to distribute",
+      "linkedLessonIds": [
+        "lesson-p10-02",
+        "lesson-p10-03",
+        "lesson-p10-04",
+        "lesson-p10-05"
+      ],
+      "verifiedAt": "2026-12-05T16:04:42.000Z"
     }
   ]
 }

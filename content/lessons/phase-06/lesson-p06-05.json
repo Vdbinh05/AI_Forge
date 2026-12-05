@@ -9,7 +9,9 @@
     "skill-cv-cnn-transfer"
   ],
   "prerequisites": [
-    "lesson-p06-04"
+    "lesson-p06-04",
+    "lesson-p05-03",
+    "lesson-p05-09"
   ],
   "executionRuntime": "LOCAL_RTX4060_GPU",
   "requiredPackages": [
@@ -25,19 +27,19 @@
   "careerRelevanceVi": "Kỹ năng tự thiết kế khối CNN gọn nhẹ và kiểm thử shape từng tầng rất quan trọng khi tối ưu mô hình nhẹ cho thiết bị biên (Qualcomm / NVIDIA).",
   "quickRecallVi": "Ghép toàn bộ kiến thức từ `p05-03` (`nn.Module`), `p05-09` (`BatchNorm2d`), `p06-03` (`Conv2d`) và `p06-04` (`MaxPool2d + AdaptiveAvgPool2d`) lại thành một mạng CNN thực thụ!",
   "everydayAnalogyVi": "Trước khi lái siêu xe (ResNet/ConvNeXt), bạn phải tự lắp và chạy thử một chiếc xe go-kart đơn giản từ khung sườn, động cơ nhỏ và kiểm tra từng khớp nối có khớp kích thước hay không.",
-  "technicalDefinitionVi": "**Small CNN Architecture & Shape-Testing**:\nKhối trích xuất chuẩn (`ConvBlock`): `nn.Conv2d(c_in, c_out, kernel_size=3, padding=1, bias=False)` $\\to$ `nn.BatchNorm2d(c_out)` $\\to$ `nn.ReLU(inplace=True)` $\\to$ `nn.MaxPool2d(2)`.\nSau 2–3 khối, dùng `nn.AdaptiveAvgPool2d((1, 1))`, `torch.flatten(x, 1)` và `nn.Linear(last_channels, num_classes)`.",
-  "stepByStepExplanationMarkdownVi": "### 1. Theo dõi Shape qua từng khối với ảnh `(B=4, 3, 64, 64)`\n- Block 1 (`3 -> 16`, `MaxPool(2)`): `(4, 16, 32, 32)`\n- Block 2 (`16 -> 32`, `MaxPool(2)`): `(4, 32, 16, 16)`\n- `AdaptiveAvgPool2d((1, 1))`: `(4, 32, 1, 1)`\n- `torch.flatten(x, 1)`: `(4, 32)` $\\to$ `Linear(32, 5)`: `(4, 5)`.\n\n### 2. Lợi ích của `AdaptiveAvgPool2d((1, 1))`\nNgay cả khi truyền ảnh `(4, 3, 128, 128)` hay `(4, 3, 96, 96)`, mạng `SmallCNN` vẫn chạy trơn tru mà không cần đổi kích thước `Linear`!",
-  "workedExampleMarkdownVi": "Kiểm tra tổng tham số của `SmallCNN(num_classes=5)`:\n- `Conv(3->16, 3x3, no bias)`: $3\\cdot 16\\cdot 9 = 432$ + BN16 ($32$) = $464$.\n- `Conv(16->32, 3x3, no bias)`: $16\\cdot 32\\cdot 9 = 4608$ + BN32 ($64$) = $4672$.\n- `Linear(32->5)`: $32\\cdot 5 + 5 = 165$.\n- Tổng = chỉ `5,301` tham số — cực kỳ nhẹ!",
+  "technicalDefinitionVi": "**Modular `Conv-BN-ReLU` Blocks, `bias=False` Principle & Shape/Overfit Smoke Tests**:\n- **Khối trích xuất tiêu chuẩn**: `nn.Conv2d(c_in, c_out, 3, padding=1, bias=False)` $\\to$ `nn.BatchNorm2d(c_out)` $\\to$ `nn.ReLU(inplace=True)` (tắt `bias=False` ở `Conv2d` đứng ngay trước `BatchNorm2d` vì phép trừ trung bình $\\mu_B$ của `BatchNorm` sẽ triệt tiêu mọi hằng số cộng thêm!).\n- **Duỗi tensor trước `Linear`**: sau `AdaptiveAvgPool2d((1, 1))`, tensor có shape `(B, C, 1, 1)` — phải gọi **`torch.flatten(x, 1)`** (giữ nguyên trục batch `0` kể cả khi suy luận 1 ảnh đơn `B = 1`!).",
+  "stepByStepExplanationMarkdownVi": "### 1. Quy luật hình tháp của CNN và Lý do tắt `bias=False` trước `BatchNorm2d`\n\nKhi ghép nối các khối tích chập từ đầu đến cuối, các kiến trúc CNN kinh điển đều tuân theo quy luật hình tháp ngược: **càng đi sâu vào mạng, độ phân giải không gian $(H, W)$ giảm dần một nửa trong khi số kênh đặc trưng $C$ tăng gấp đôi** (`16 -> 32 -> 64 -> 128`).\n- **Góc nhìn bộ nhớ VRAM**: Ở các khối đầu tiên ngay sát ảnh gốc (`H, W` còn rất lớn như `224 x 224`), dung lượng **bộ nhớ Activation** lớn gấp hàng chục lần dung lượng trọng số! Ngược lại ở các khối sâu cuối cùng (`7 x 7`), không gian nhỏ nhưng số kênh `C` lớn nên **số lượng tham số trọng số** chiếm ưu thế.\n- **Tại sao viết `bias=False` trong `Conv2d` ngay trước `BatchNorm2d`?** Nếu `Conv2d` cộng thêm hằng số $b_c$ vào kênh $c$, ngay bước tiếp theo `BatchNorm2d` tính trung bình kênh $\\mu_c$ (cũng tăng thêm đúng $b_c$) rồi lấy $(z_c + b_c) - (\\mu_c + b_c) = z_c - \\mu_c$ làm $b_c$ **triệt tiêu về 0** (trong khi bản thân `BatchNorm2d` đã có tham số dịch chuyển $\\beta_c$ riêng!). Đặt `bias=False` giúp tiết kiệm tham số và đạo hàm dư thừa.\n\n### 2. Bẫy `squeeze()` vs `torch.flatten(x, 1)` khi suy luận 1 ảnh đơn `B = 1`\n\nSau tầng `AdaptiveAvgPool2d((1, 1))`, tensor có kích thước 4 chiều `(B, C, 1, 1)`.\n- Nếu bạn viết ẩu `x.squeeze()` (xóa mọi chiều có kích thước `1`), khi chạy train với `B = 8` nó trả về `(8, C)` chạy rất êm, nhưng đến khi đem ra suy luận cho **1 bức ảnh đơn lẻ `B = 1`**, `x.squeeze()` xóa bay luôn cả chiều batch biến tensor thành 1D `(C,)` làm sập ngay tầng sau!\n- Cách viết duy nhất an toàn tuyệt đối cho mọi `B >= 1` là **`torch.flatten(x, 1)`** (hoặc `nn.Flatten(start_dim=1)`), ép giữ nguyên trục batch `0` và chỉ gộp từ trục `1` trở đi.\n\n### 3. Hai bài kiểm tra khói (Smoke Tests) bắt buộc trước khi train tập lớn\n\n1. **Multi-resolution Shape Test**: Truyền thử hai tensor giả khác kích thước `(4, 3, 32, 32)` và `(2, 3, 64, 64)` để chắc chắn đầu ra đều ra đúng `(B, num_classes)`.\n2. **Overfit 1 Batch ảnh nhỏ**: Chạy 20–30 bước `AdamW` trên 1 lô 4 ảnh giả định để xác minh đồ thị gradient thông suốt từ `head` về tận `block1`, kéo `loss` tụt nhanh xuống gần `0`.\n\nLưu ý kiến trúc: mỗi khối `Conv2d + BatchNorm2d` đều đi qua hàm kích hoạt phi tuyến tính `ReLU` trước khi giảm chiều không gian.",
+  "workedExampleMarkdownVi": "Đếm chính xác tham số của `SmallCNN(num_classes=5)`:\n- `block1`: `Conv2d(3, 16, 3, bias=False)` ($3 \\times 16 \\times 9 = 432$) + `BatchNorm2d(16)` ($\\gamma, \\beta = 32$) $= 464$.\n- `block2`: `Conv2d(16, 32, 3, bias=False)` ($16 \\times 32 \\times 9 = 4608$) + `BatchNorm2d(32)` ($64$) $= 4672$.\n- `head`: `Linear(32, 5)` ($32 \\times 5 + 5 = 165$). Tổng cộng $464 + 4672 + 165 = \\mathbf{5.301}$ tham số!",
   "runnableCodeExample": {
-    "titleVi": "Xây dựng SmallCNN từ đầu & Shape-Test từng khối trong PyTorch",
+    "titleVi": "Xây dựng SmallCNN, Kiểm thử đa độ phân giải & Sanity Check Overfit 1 Batch ảnh nhỏ",
     "language": "python",
-    "code": "import torch\nimport torch.nn as nn\n\nclass SmallCNN(nn.Module):\n    def __init__(self, num_classes: int = 5):\n        super().__init__()\n        self.block1 = nn.Sequential(\n            nn.Conv2d(3, 16, kernel_size=3, padding=1, bias=False),\n            nn.BatchNorm2d(16), nn.ReLU(inplace=True), nn.MaxPool2d(2),\n        )\n        self.block2 = nn.Sequential(\n            nn.Conv2d(16, 32, kernel_size=3, padding=1, bias=False),\n            nn.BatchNorm2d(32), nn.ReLU(inplace=True), nn.MaxPool2d(2),\n        )\n        self.pool = nn.AdaptiveAvgPool2d((1, 1))\n        self.head = nn.Linear(32, num_classes)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        x = self.block1(x)\n        x = self.block2(x)\n        x = torch.flatten(self.pool(x), 1)\n        return self.head(x)\n\nmodel = SmallCNN(num_classes=5)\nx64 = torch.randn(4, 3, 64, 64)\nx96 = torch.randn(2, 3, 96, 96)\nassert model(x64).shape == (4, 5) and model(x96).shape == (2, 5)\nprint('Params:', sum(p.numel() for p in model.parameters()), '| Shapes OK:', tuple(model(x64).shape), tuple(model(x96).shape))",
+    "code": "import torch\nimport torch.nn as nn\n\nclass SmallCNN(nn.Module):\n    def __init__(self, num_classes: int = 5):\n        super().__init__()\n        self.block1 = nn.Sequential(\n            nn.Conv2d(3, 16, kernel_size=3, padding=1, bias=False),\n            nn.BatchNorm2d(16), nn.ReLU(inplace=True), nn.MaxPool2d(2),\n        )\n        self.block2 = nn.Sequential(\n            nn.Conv2d(16, 32, kernel_size=3, padding=1, bias=False),\n            nn.BatchNorm2d(32), nn.ReLU(inplace=True), nn.MaxPool2d(2),\n        )\n        self.pool = nn.AdaptiveAvgPool2d((1, 1))\n        self.head = nn.Linear(32, num_classes)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        x = self.block1(x)\n        x = self.block2(x)\n        return self.head(torch.flatten(self.pool(x), 1))\n\ntorch.manual_seed(42)\nmodel = SmallCNN(num_classes=5)\nxb = torch.randn(4, 3, 32, 32)\nyb = torch.tensor([0, 1, 2, 3])\nopt = torch.optim.AdamW(model.parameters(), lr=2e-2)\nfor _ in range(25):\n    opt.zero_grad(set_to_none=True)\n    loss = nn.CrossEntropyLoss()(model(xb), yb)\n    loss.backward()\n    opt.step()\nprint('Params:', sum(p.numel() for p in model.parameters()), '| Multi-res shape:', tuple(model(torch.randn(2, 3, 64, 64)).shape), '| 1-batch loss < 0.2:', float(loss.item()) < 0.2)",
     "lineExplanationsVi": [
-      "Dòng 7–14: Hai khối Conv chuẩn `Conv2d(bias=False) -> BatchNorm2d -> ReLU -> MaxPool2d(2)`.",
-      "Dòng 15–22: Dùng `AdaptiveAvgPool2d((1, 1))` + `torch.flatten(x, 1)` để đầu ra không phụ thuộc kích thước `(H, W)` đầu vào.",
-      "Dòng 27–28: Shape-test cả hai độ phân giải `64x64` và `96x96` đều ra đúng `(B, 5)` với chỉ `5,301` tham số."
+      "Dòng 7–15: Thiết kế 2 khối `Conv2d(..., bias=False) -> BatchNorm2d -> ReLU -> MaxPool2d` kết thúc bằng `AdaptiveAvgPool2d((1, 1))`.",
+      "Dòng 20: Dùng `torch.flatten(self.pool(x), 1)` an toàn tuyệt đối kể cả khi `batch_size = 1`.",
+      "Dòng 23–33: Chạy cả hai bài kiểm tra khói: kiểm tra khớp shape đa độ phân giải và xác nhận mạng học thuộc 1 batch nhỏ (`loss < 0.2`)."
     ],
-    "expectedOutput": "Params: 5301 | Shapes OK: (4, 5) (2, 5)"
+    "expectedOutput": "Params: 5301 | Multi-res shape: (2, 5) | 1-batch loss < 0.2: True"
   },
   "commonMisconceptionsVi": [
     "Quên `torch.flatten(x, 1)` sau `AdaptiveAvgPool2d((1, 1))` khiến truyền nhầm tensor 4D `(B, 32, 1, 1)` vào `nn.Linear(32, 5)` gây lỗi shape.",
@@ -55,15 +57,15 @@
   "quizChecks": [
     {
       "id": "qc-p06-05-1",
-      "questionVi": "Sau `nn.AdaptiveAvgPool2d((1, 1))`, tensor có shape `(8, 64, 1, 1)`. Lệnh nào đổi đúng sang `(8, 64)` để truyền vào `nn.Linear(64, 10)`?",
+      "questionVi": "Sau tầng `nn.AdaptiveAvgPool2d((1, 1))`, tensor `x` có shape `(8, 64, 1, 1)`. Biểu thức nào đổi đúng sang `(8, 64)` (và vẫn an toàn ra `(1, 64)` khi `batch_size = 1`) để truyền vào `nn.Linear(64, 10)`?",
       "optionsVi": [
-        "`torch.flatten(x)` (duỗi gộp cả trục batch)",
-        "`x.transpose(0, 1)` (đổi trục batch và kênh)",
-        "`nn.ReLU()(x)` (áp dụng hàm kích hoạt phi tuyến tính)",
+        "`torch.flatten(x)`",
+        "`x.transpose(0, 1)`",
+        "`x.squeeze()`",
         "`torch.flatten(x, 1)`"
       ],
       "correctIndex": 3,
-      "explanationVi": "`torch.flatten(x, 1)` giữ nguyên trục batch 0 (`8`) và gộp từ trục 1 trở đi (`64 * 1 * 1 = 64`)."
+      "explanationVi": "`torch.flatten(x, 1)` bảo toàn trục batch 0 và duỗi phẳng từ trục 1 trở đi (`64 * 1 * 1 = 64`), không bị mất chiều batch khi `B = 1` như `x.squeeze()`."
     }
   ],
   "masteryGateRuleVi": "Dự đoán chuẩn shape/tham số (`ex-p06-05-predict-cnn`) và tự xây hoàn chỉnh `SmallCNN` vượt qua shape-test đa phân giải (`ex-p06-05-build-small-cnn`).",
@@ -76,5 +78,5 @@
     "src-dl-d2l"
   ],
   "recommendedReviewActivityVi": "Thử thêm một `block3` (`32 -> 64`) vào `SmallCNN` trên máy cá nhân và kiểm tra xem tổng tham số tăng thêm bao nhiêu.",
-  "diagramMermaidOrSvgNote": "SmallCNN: (B,3,64,64) -> Block1(16) -> (B,16,32,32) -> Block2(32) -> (B,32,16,16) -> GAP -> (B,32) -> Linear -> (B,C)."
+  "diagramMermaidOrSvgNote": "Đối xứng Kênh vs Không gian dọc chiều sâu mạng CNN (Bảo vệ 8GB VRAM):\n`Ảnh (B, 3, 64, 64)` [Độ phân giải cao -> tốn VRAM Activation!]\n  ──► `Block 1` ──► `(B, 16, 32, 32)`\n  ──► `Block 2` ──► `(B, 32, 16, 16)` [Tăng gấp đôi số kênh khi giảm một nửa H, W!]\n  ──► `AdaptiveAvgPool2d((1, 1))` ──► `(B, 32, 1, 1)` ──`torch.flatten(x, 1)`──► `(B, 32)` ──► `Linear(32, C)`"
 }

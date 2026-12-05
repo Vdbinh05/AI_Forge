@@ -240,7 +240,7 @@ describe('Milestone 5 — 10 Cross-Module Integration Boundaries', () => {
     const careerPrep = loadCareerPrepServer();
 
     expect(Object.keys(lessons)).toHaveLength(125);
-    expect(exercises).toHaveLength(258);
+    expect(exercises).toHaveLength(315);
     expect(assessments).toHaveLength(14);
     expect(glossary).toHaveLength(153);
     expect(readings).toHaveLength(14);

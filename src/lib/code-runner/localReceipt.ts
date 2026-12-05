@@ -4,7 +4,12 @@
  * and browser client components share identical cryptographic digests without network calls.
  */
 
+import projectStarterHashesJson from './projectStarterHashes.json';
+
 const LOCAL_RECEIPT_HMAC_KEY = 'AIFORGE_V2_LOCAL_VERIFY_SECRET_V1';
+
+export const UNMODIFIED_PROJECT_STARTER_HASHES: Record<string, string> =
+  projectStarterHashesJson.starter;
 
 const SHA256_K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -167,6 +172,7 @@ export interface ParsedReceiptResult {
 export function verifyLocalExerciseReceipt(
   rawReceipt: string,
   expectedExerciseId: string,
+  expectedCode?: string,
 ): ParsedReceiptResult {
   const trimmed = rawReceipt.trim();
   if (!trimmed) {
@@ -188,6 +194,17 @@ export function verifyLocalExerciseReceipt(
   }
   if (!codeSha256Prefix || !/^[0-9a-f]{16}$/.test(codeSha256Prefix)) {
     return { valid: false, errorVi: 'Mã băm mã nguồn trong biên lai không hợp lệ.' };
+  }
+  if (typeof expectedCode === 'string') {
+    const normalizedEditorCode = expectedCode.replace(/\r\n/g, '\n').trim();
+    const currentPrefix = sha256Hex(normalizedEditorCode).slice(0, 16);
+    if (codeSha256Prefix !== currentPrefix) {
+      return {
+        valid: false,
+        errorVi:
+          'Mã nguồn hiện tại trong khung soạn thảo không khớp với tệp đã tạo biên lai. Hãy dán đúng code bạn đã kiểm tra bằng `npm run verify:exercise` vào khung code rồi xác nhận lại.',
+      };
+    }
   }
   const passedTests = Number(passedStr);
   const totalTests = Number(totalStr);
@@ -232,5 +249,130 @@ export function verifyLocalExerciseReceipt(
     codeSha256Prefix,
     passedTests,
     totalTests,
+  };
+}
+
+function projectReceiptPayload(options: {
+  projectId: string;
+  filesSha256Prefix: string;
+  ranTests: number;
+  skippedTests: number;
+}): string {
+  return `aiforge-project-receipt-v1|${options.projectId}|${options.filesSha256Prefix}|${options.ranTests}|${options.skippedTests}`;
+}
+
+export function createLocalProjectReceipt(options: {
+  projectId: string;
+  filesDigestSource: string;
+  ranTests: number;
+  skippedTests: number;
+}): string {
+  const filesSha256Prefix = sha256Hex(options.filesDigestSource.replace(/\r\n/g, '\n').trim()).slice(0, 16);
+  const payload = projectReceiptPayload({
+    projectId: options.projectId,
+    filesSha256Prefix,
+    ranTests: options.ranTests,
+    skippedTests: options.skippedTests,
+  });
+  const sig = hmacSha256Hex(LOCAL_RECEIPT_HMAC_KEY, payload).slice(0, 24);
+  return `AIFORGE-PROJECT-RECEIPT-V1:${options.projectId}:${filesSha256Prefix}:${options.ranTests}:${options.skippedTests}:${sig}`;
+}
+
+export interface ParsedProjectReceiptResult {
+  valid: boolean;
+  projectId?: string;
+  filesSha256Prefix?: string;
+  ranTests?: number;
+  skippedTests?: number;
+  errorVi?: string;
+}
+
+export function verifyLocalProjectReceipt(
+  rawText: string,
+  expectedProjectId: string,
+): ParsedProjectReceiptResult {
+  const trimmed = rawText.trim();
+  if (!trimmed) {
+    return {
+      valid: false,
+      errorVi:
+        'Vui lòng chạy lệnh `npm run verify:project -- <projectId>` trong PowerShell và dán chuỗi biên lai `AIFORGE-PROJECT-RECEIPT-V1:...` vào đây.',
+    };
+  }
+  const tokenMatch = trimmed.match(/AIFORGE-PROJECT-RECEIPT-V1:[^\s]+/);
+  if (!tokenMatch) {
+    return {
+      valid: false,
+      errorVi:
+        'Không tìm thấy chuỗi biên lai `AIFORGE-PROJECT-RECEIPT-V1:...`. Lưu ý: văn bản log tự gõ như "Ran 1 test OK" không được chấp nhận để chống gian lận — hãy chạy `npm run verify:project -- ' +
+        expectedProjectId +
+        '` để sinh biên lai xác thực.',
+    };
+  }
+  const parts = tokenMatch[0].split(':');
+  if (parts.length !== 6 || parts[0] !== 'AIFORGE-PROJECT-RECEIPT-V1') {
+    return {
+      valid: false,
+      errorVi: 'Định dạng biên lai dự án không hợp lệ (cần AIFORGE-PROJECT-RECEIPT-V1:...).',
+    };
+  }
+  const [, projectId, filesSha256Prefix, ranStr, skippedStr, sig] = parts;
+  if (!projectId || projectId !== expectedProjectId) {
+    return {
+      valid: false,
+      errorVi: `Biên lai thuộc dự án "${projectId || '?'}" chứ không khớp "${expectedProjectId}".`,
+    };
+  }
+  if (!filesSha256Prefix || !/^[0-9a-f]{16}$/.test(filesSha256Prefix)) {
+    return { valid: false, errorVi: 'Mã băm tệp dự án trong biên lai không hợp lệ.' };
+  }
+  if (UNMODIFIED_PROJECT_STARTER_HASHES[projectId] === filesSha256Prefix) {
+    return {
+      valid: false,
+      errorVi:
+        'Biên lai dự án trỏ tới khung mã starter/ nguyên bản chưa chỉnh sửa — hãy tự hoàn thiện các mục TODO trước khi xác nhận.',
+    };
+  }
+  const ranTests = Number(ranStr);
+  const skippedTests = Number(skippedStr);
+  if (
+    !Number.isInteger(ranTests) ||
+    !Number.isInteger(skippedTests) ||
+    ranTests <= 0 ||
+    skippedTests < 0 ||
+    ranTests <= skippedTests
+  ) {
+    return {
+      valid: false,
+      errorVi: 'Biên lai dự án chưa ghi nhận số bài kiểm thử thực thi thành công hợp lệ.',
+    };
+  }
+  if (!sig || !/^[0-9a-f]{24}$/.test(sig)) {
+    return { valid: false, errorVi: 'Chữ ký xác thực biên lai dự án không hợp lệ.' };
+  }
+  const expectedSig = hmacSha256Hex(
+    LOCAL_RECEIPT_HMAC_KEY,
+    projectReceiptPayload({
+      projectId,
+      filesSha256Prefix,
+      ranTests,
+      skippedTests,
+    }),
+  ).slice(0, 24);
+  if (sig !== expectedSig) {
+    return {
+      valid: false,
+      errorVi:
+        'Chữ ký biên lai dự án không khớp — hãy chạy lại `npm run verify:project -- ' +
+        expectedProjectId +
+        '` sau khi toàn bộ unit test đạt PASS.',
+    };
+  }
+  return {
+    valid: true,
+    projectId,
+    filesSha256Prefix,
+    ranTests,
+    skippedTests,
   };
 }

@@ -195,6 +195,7 @@ export const ExerciseSchema = z.object({
   hints: z.array(HintLevelSchema).length(6),
   referenceSolution: z.string().min(1),
   negativeMutants: z.array(z.string()).optional(),
+  variantOfExerciseId: z.string().min(1).optional(),
   explanationVi: z.string().min(1),
   translationStatus: TranslationStatusEnum.optional(),
 });
@@ -462,6 +463,25 @@ export const ProjectMilestoneProgressSchema = z.object({
 });
 export type ProjectMilestoneProgress = z.infer<typeof ProjectMilestoneProgressSchema>;
 
+// 26. ExerciseInteractionState (V3 persistent hint-ladder reveal & MCQ anti-brute-force state)
+export const ExerciseInteractionStateSchema = z.object({
+  exerciseId: z.string().min(1),
+  lessonId: z.string().min(1),
+  maxHintLevelRevealed: z.number().int().min(0).max(6),
+  usedSolutionReveal: z.boolean(),
+  wrongChoiceAttempts: z.number().int().nonnegative().default(0),
+  updatedAt: z.string().min(1),
+});
+export type ExerciseInteractionState = z.infer<typeof ExerciseInteractionStateSchema>;
+
+// 27. ProjectReferenceReveal (V3 persistent reference-implementation unlock state)
+export const ProjectReferenceRevealSchema = z.object({
+  projectId: z.string().min(1),
+  unlocked: z.boolean(),
+  unlockedAt: z.string().min(1),
+});
+export type ProjectReferenceReveal = z.infer<typeof ProjectReferenceRevealSchema>;
+
 // Backup Export / Import Bundle Schema (v1 backwards-compatible)
 export const BackupExportBundleSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
@@ -476,5 +496,7 @@ export const BackupExportBundleSchema = z.object({
   reviewSchedules: z.array(ReviewScheduleSchema),
   completedProjectIds: z.array(z.string()).default([]),
   projectMilestones: z.array(ProjectMilestoneProgressSchema).default([]),
+  exerciseStates: z.array(ExerciseInteractionStateSchema).default([]),
+  projectReveals: z.array(ProjectReferenceRevealSchema).default([]),
 });
 export type BackupExportBundle = z.infer<typeof BackupExportBundleSchema>;

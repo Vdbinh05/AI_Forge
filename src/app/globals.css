@@ -1,25 +1,26 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
+@import "./workspace.css";
 
 :root {
   color-scheme: light dark;
 
-  --bg-canvas: light-dark(#f8fafc, #0b0f17);
-  --bg-surface: light-dark(#ffffff, #111827);
-  --bg-subtle: light-dark(#f1f5f9, #172033);
-  --bg-code: light-dark(#f1f5f9, #090d14);
+  --bg-canvas: light-dark(#f7f7ef, #151c19);
+  --bg-surface: light-dark(#ffffff, #202925);
+  --bg-subtle: light-dark(#edf0e8, #26332c);
+  --bg-code: light-dark(#edf0e8, #141c18);
 
-  --text-primary: light-dark(#0f172a, #f8fafc);
-  --text-secondary: light-dark(#475569, #cbd5e1);
-  --text-muted: light-dark(#64748b, #94a3b8);
+  --text-primary: light-dark(#192720, #f7f7ef);
+  --text-secondary: light-dark(#41534a, #c5d3c9);
+  --text-muted: light-dark(#59695e, #a4b7aa);
 
-  --border-hairline: light-dark(#e2e8f0, #1f2937);
-  --border-strong: light-dark(#cbd5e1, #334155);
+  --border-hairline: light-dark(#dce2d6, #36463d);
+  --border-strong: light-dark(#c5d3c9, #536559);
 
-  --accent: light-dark(#1d4ed8, #3b82f6);
-  --accent-hover: light-dark(#1e40af, #60a5fa);
-  --accent-soft: light-dark(#eff6ff, #172554);
-  --accent-ink: light-dark(#ffffff, #ffffff);
+  --accent: light-dark(#275c45, #a9d8b3);
+  --accent-hover: light-dark(#194b34, #c6ecd0);
+  --accent-soft: light-dark(#e6f0e6, #2d4537);
+  --accent-ink: light-dark(#ffffff, #182a20);
 
   --success: light-dark(#15803d, #34d399);
   --success-soft: light-dark(#f0fdf4, #052e16);
@@ -34,18 +35,18 @@
 
 @supports not (color: light-dark(#000, #fff)) {
   :root {
-    --bg-canvas: #f8fafc;
+    --bg-canvas: #f7f7ef;
     --bg-surface: #ffffff;
-    --bg-subtle: #f1f5f9;
-    --bg-code: #f1f5f9;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
-    --border-hairline: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --accent: #1d4ed8;
-    --accent-hover: #1e40af;
-    --accent-soft: #eff6ff;
+    --bg-subtle: #edf0e8;
+    --bg-code: #edf0e8;
+    --text-primary: #192720;
+    --text-secondary: #41534a;
+    --text-muted: #59695e;
+    --border-hairline: #dce2d6;
+    --border-strong: #c5d3c9;
+    --accent: #275c45;
+    --accent-hover: #194b34;
+    --accent-soft: #e6f0e6;
     --accent-ink: #ffffff;
     --success: #15803d;
     --success-soft: #f0fdf4;
@@ -57,19 +58,19 @@
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg-canvas: #0b0f17;
-      --bg-surface: #111827;
-      --bg-subtle: #172033;
-      --bg-code: #090d14;
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --border-hairline: #1f2937;
-      --border-strong: #334155;
-      --accent: #3b82f6;
-      --accent-hover: #60a5fa;
-      --accent-soft: #172554;
-      --accent-ink: #ffffff;
+      --bg-canvas: #151c19;
+      --bg-surface: #202925;
+      --bg-subtle: #26332c;
+      --bg-code: #141c18;
+      --text-primary: #f7f7ef;
+      --text-secondary: #c5d3c9;
+      --text-muted: #a4b7aa;
+      --border-hairline: #36463d;
+      --border-strong: #536559;
+      --accent: #a9d8b3;
+      --accent-ink: #182a20;
+      --accent-hover: #c6ecd0;
+      --accent-soft: #2d4537;
       --success: #34d399;
       --success-soft: #052e16;
       --warning: #fbbf24;
@@ -109,8 +110,12 @@ code,
 pre,
 kbd,
 samp,
+textarea.font-mono,
+input.font-mono,
 .font-mono {
   font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
 }
 
 .tabular-nums {
@@ -121,15 +126,19 @@ a {
   color: inherit;
 }
 
+a.btn-primary {
+  color: var(--accent-ink);
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
+  position: fixed;
+  inset-inline-start: -9999px;
+  inset-block-start: 0;
   z-index: 100;
   padding: 0.65rem 1rem;
   background-color: var(--accent);
@@ -140,8 +149,8 @@ a {
 }
 
 .skip-link:focus {
-  left: 1rem;
-  top: 1rem;
+  inset-inline-start: 1rem;
+  inset-block-start: calc(var(--workspace-header) + .5rem);
 }
 
 /* Native <dialog> scroll containment & backdrop */
@@ -159,7 +168,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgba(15, 23, 42, 0.55);
+  background-color: rgba(17, 28, 22, 0.58);
   overscroll-behavior: contain;
 }
 
@@ -242,6 +251,7 @@ dialog.nav-drawer-dialog:modal {
     gap: 0.45rem;
     background-color: var(--danger);
     color: #ffffff;
+    color: light-dark(#ffffff, #321818);
     font-weight: 600;
     font-size: 0.875rem;
     padding: 0.5rem 0.95rem;
@@ -323,12 +333,15 @@ dialog.nav-drawer-dialog:modal {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }

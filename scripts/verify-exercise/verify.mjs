@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash, createHmac } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { resolvePythonExecutable } from '../resolve-python.mjs';
 
 const ROOT = process.cwd();
 const LOCAL_RECEIPT_HMAC_KEY = 'AIFORGE_V2_LOCAL_VERIFY_SECRET_V1';
@@ -103,7 +104,7 @@ print(json.dumps({
 }))
 `;
 
-const pythonExe = process.env.AIFORGE_PYTHON || 'python';
+const pythonExe = resolvePythonExecutable(ROOT);
 const res = spawnSync(pythonExe, ['-X', 'utf8', '-c', pyDriver], {
   cwd: ROOT,
   input: JSON.stringify({

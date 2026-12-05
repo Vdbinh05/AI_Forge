@@ -9,9 +9,11 @@
     "skill-research-methods"
   ],
   "prerequisites": [
-    "lesson-p11-02"
+    "lesson-p11-02",
+    "lesson-p04-01",
+    "lesson-p04-10"
   ],
-  "executionRuntime": "LOCAL_RTX4060_GPU",
+  "executionRuntime": "LOCAL_PYTHON_CPU",
   "requiredPackages": [],
   "translationStatus": "AI_TECHNICALLY_REVIEWED",
   "learningObjectivesVi": [
@@ -24,7 +26,7 @@
   "quickRecallVi": "Ở `lesson-p04-01` và `lesson-p04-10`, ta đã học chia tập train/val/test sạch không data leakage; giờ ta áp dụng nguyên tắc đó cho so sánh đa mô hình trong nghiên cứu.",
   "everydayAnalogyVi": "Muốn chứng minh đôi giày chạy mới giúp chạy nhanh hơn, bạn không thể cho VĐV đi giày mới chạy trên đường nhựa phẳng lúc 6 giờ sáng, còn bắt người đi giày cũ chạy trên đường sình lầy lúc giữa trưa! Cả hai phải chạy trên **cùng đường chạy, cùng thời tiết, cùng sự chuẩn bị**.",
   "technicalDefinitionVi": "**Controlled Experimental Design**: Cho hệ thống baseline $M_0$ và hệ thống đề xuất $M_1$, phép so sánh chỉ có giá trị nội suy (internal validity) khi:\n1. **Same Data & Leakage-Free Splits**: Đúng một file phân chia `train/val/test` đã khóa hash.\n2. **Comparable Tuning & Compute Budget**: Cả $M_0$ và $M_1$ đều được tinh chỉnh learning rate / regularization ngang bằng trên `val`.\n3. **Single Variable Isolation**: Chỉ biến đổi đúng giả thuyết cần kiểm chứng.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bốn cái bẫy biến Baseline thành 'Hình nộm rơm' (Strawman Baseline)\n\n1. **Lệch Data Augmentation**: Bật RandAugment cho mô hình mới nhưng tắt hết augmentation cho baseline.\n2. **Lệch ngân sách tinh chỉnh**: Quét 10 learning rate cho mô hình mới trên tập `val`, còn baseline giữ đúng 1 giá trị mặc định rồi phân kỳ.\n3. **Lệch cỡ mô hình / Compute**: Đọ mô hình mới 50M tham số với baseline 11M tham số mà không so khớp FLOPs/VRAM.\n4. **Chọn Checkpoint trên tập Test**: Dừng epoch dựa trên điểm cao nhất của tập `test` (rò rỉ tập kiểm thử!).\n\n### 2. Schema Nhật ký Thí nghiệm Tối thiểu\n\nMỗi lần chạy script `.venv` trên RTX 4060, tự động ghi 1 dòng JSON vào `experiments/runs.jsonl` gồm: `run_id`, `timestamp`, `git_sha`, `seed`, `model_variant`, `lr`, `batch_size`, `vram_peak_mb`, `val_metric`, `test_metric` (chỉ chạy test ở cuối khi đã chốt cấu hình trên `val`!).",
+  "stepByStepExplanationMarkdownVi": "### 1. Bốn cái bẫy tạo ra \"Baseline Hình nộm rơm\" (Strawman Baseline)\n\nTrong bình duyệt học thuật nghiêm túc, không gì làm mất uy tín tác giả nhanh hơn việc cố tình (hoặc vô tình) dựng một đường cơ sở yếu ớt để mô hình đề xuất thắng dễ dàng:\n1. **Bất đối xứng tiền xử lý & Augmentation**: Bật `RandAugment`, `CosineAnnealingLR` và chuẩn hóa ảnh chuẩn cho mô hình mới, nhưng để Baseline chạy ảnh thô với learning rate hằng số không phù hợp.\n2. **Bất đối xứng ngân sách tinh chỉnh (`Tuning Budget Asymmetry`)**: Dành 15 lượt quét siêu tham số trên tập `val` cho phương pháp của mình nhưng chỉ chạy đúng 1 cấu hình mặc định cho Baseline. Quy tắc công bằng yêu cầu ngân sách tìm siêu tham số của Baseline phải tương đương (tối thiểu $\\ge 80\text{-}100\\%$ số lượt thử trên cùng lưới tìm kiếm hợp lý).\n3. **Phóng đại kích thước mô hình ngầm**: Thêm module phụ làm tổng số tham số/FLOPs tăng $+35\\%$ rồi so với Baseline nhỏ hơn mà không có biến thể Baseline mở rộng chiều rộng tương đương (*compute-matched / parameter-matched baseline*).\n4. **Rò rỉ chọn lọc trên tập Test (`Test-Set Selection Leakage`)**: Theo dõi điểm `test` sau mỗi epoch rồi lấy đỉnh cao nhất báo cáo vào bài báo — hành vi này biến tập `test` thành tập huấn luyện trá hình và làm phồng giả tạo mọi chỉ số!\n\n### 2. Nguyên tắc Cô lập Một Nhân tố (One-Factor-at-a-Time — OFAT)\n\nGiả sử từ cấu hình cơ sở $C_0$, bạn đổi đồng thời cả hàm mất mát (`CE -> Focal`), bộ tối ưu (`SGD -> AdamW`) và lịch giảm tốc độ học (`Step -> Cosine`) sang cấu hình $C_1$ rồi thu được `+2.4% F1`. Về mặt logic nhân–quả, phép thử đó **vô giá trị** để kết luận Focal Loss tốt hơn CE vì hai biến nhiễu kia hoàn toàn có thể chiếm trọn `+2.4%`! Muốn quy kết nhân quả, hai cấu hình đối chứng kế tiếp nhau chỉ được phép **khác nhau đúng một khóa cấu hình duy nhất**.\n\n### 3. Thiết kế Sổ nhật ký Thực nghiệm bất biến (`runs.jsonl`)\n\nTrên máy cục bộ `.venv` (`LOCAL_PYTHON_CPU` cho bộ kiểm toán cấu hình và chọn lọc checkpoint, kết hợp script huấn luyện PyTorch khi chạy mô hình), mọi lượt chạy phải tự động ghi nối tiếp một dòng JSON gồm: `run_id`, `git_commit`, `split_sha256`, `seed`, `changed_factor`, `tuning_runs`, `selected_on` (bắt buộc `'val'`), `val_score`, `vram_peak_mb`, và chỉ điền `test_score` ở lượt đánh giá khóa sổ cuối cùng.",
   "workedExampleMarkdownVi": "So sánh công bằng Baseline vs Proposed trên RTX 4060:\n\n- **Baseline**: `ResNet-18` + `CrossEntropy` + quét `lr in {1e-3, 3e-4, 1e-4}` trên `val` -> chọn `lr=3e-4` đạt `val F1 = 0.842`.\n- **Proposed**: `ResNet-18` + `Focal Loss` + quét đúng tập `lr` đó trên `val` -> đạt `val F1 = 0.858`.\nChỉ khi đó, việc khóa model và đánh giá một lần cuối trên `test` mới đáng tin cậy!",
   "runnableCodeExample": {
     "titleVi": "Kiểm toán tính công bằng của Bảng So sánh Thí nghiệm (Python thuần)",
@@ -47,7 +49,8 @@
   "debuggingInstructionsVi": "Trước khi chạy bất kỳ so sánh nào, viết hàm kiểm tra hash tập `train/val/test` phải trùng khớp tuyệt đối giữa mọi mô hình trong bảng so sánh.",
   "guidedPracticeExerciseId": "ex-p11-03-mcq-fair-baseline",
   "independentPracticeExerciseIds": [
-    "ex-p11-03-debug-split-audit"
+    "ex-p11-03-debug-split-audit",
+    "ex-p11-03-coldstart-single-factor"
   ],
   "quizChecks": [
     {
@@ -63,7 +66,7 @@
       "explanationVi": "Tune lệch thiên vị cho Proposed và nhìn tập test để chọn checkpoint làm kết quả mất hoàn toàn giá trị khoa học."
     }
   ],
-  "masteryGateRuleVi": "Phát hiện đúng lỗi Baseline thiếu công bằng (L1) và sửa được hàm kiểm toán nhật ký thí nghiệm (L4).",
+  "masteryGateRuleVi": "Nhận diện đúng các bẫy Strawman Baseline (L1), sửa sạch bộ kiểm toán rò rỉ `test` & lệch ngân sách tuning (L4), và tự viết bộ kiểm tra cô lập một nhân tố kèm chọn điểm kiểm thử theo đỉnh `val` không rò rỉ (L5).",
   "vocabularyKeys": [
     "term-p11-fair-baseline",
     "term-p11-reproducibility",
@@ -73,5 +76,6 @@
     "src-ml-stanford-cs229",
     "src-dl-d2l"
   ],
-  "recommendedReviewActivityVi": "Tạo mẫu file JSONL nhật ký thực nghiệm (`run_id, git_sha, seed, val_metric, vram_mb`) cho dự án sắp tới."
+  "recommendedReviewActivityVi": "Tạo mẫu file JSONL nhật ký thực nghiệm (`run_id, git_sha, seed, val_metric, vram_mb`) cho dự án sắp tới.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    SPLIT[\"Locked Split SHA-256 (Train / Val / Test)\"] --> TUNE[\"Tune cong bang ca Baseline & Proposed CHI tren tap Val\"]\n    TUNE --> OFAT[\"Kiem tra One-Factor-at-a-Time (chi khac dung 1 nhan to gia thuyet)\"]\n    OFAT --> LOCK[\"Chot checkpoint dat Val cao nhat -> Danh gia Test DUNG 1 LAN cuoi\"]\n```"
 }

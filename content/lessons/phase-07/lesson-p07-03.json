@@ -9,6 +9,8 @@
     "skill-cv-retrieval-faiss"
   ],
   "prerequisites": [
+    "lesson-p02-05",
+    "lesson-p03-02",
     "lesson-p07-02"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
@@ -26,18 +28,18 @@
   "quickRecallVi": "Khi truy vấn $\\hat{\\mathbf{q}} \\in \\mathbb{R}^d$ và kho $\\hat{X} \\in \\mathbb{R}^{N\\times d}$ đã chuẩn hóa $L_2$, tích $\\hat{X}\\hat{\\mathbf{q}}$ cho toàn bộ $N$ điểm Cosine Similarity.",
   "everydayAnalogyVi": "Tìm sách bằng Exact kNN giống như đọc lướt từng đầu sách trên một kệ nhỏ 200 cuốn: bạn chắc chắn 100% không bỏ sót cuốn đúng nhất, và khi thư viện chưa quá 50.000 cuốn thì máy tính làm việc này trong chớp mắt.",
   "technicalDefinitionVi": "**Exact k-Nearest Neighbors (Flat Index)**: Với ma trận kho $\\hat{X} \\in \\mathbb{R}^{N\\times d}$ và truy vấn $\\hat{\\mathbf{q}} \\in \\mathbb{R}^d$ đã chuẩn hóa $L_2$, thuật toán tính đầy đủ $s_i = \\hat{\\mathbf{q}} \\cdot \\hat{\\mathbf{x}}_i$ cho mọi $i \\in \\{0, \\dots, N-1\\}$ rồi chọn tập $K$ chỉ số có $s_i$ lớn nhất (`argpartition` $O(N)$ + sắp xếp $O(K \\log K)$).",
-  "stepByStepExplanationMarkdownVi": "### 1. Độ phức tạp và Ngân sách RAM\n\n- **Thời gian mỗi truy vấn**: $O(N \\cdot d)$ phép nhân-cộng (FMA), vector hóa tốt bằng BLAS/SIMD.\n- **Bộ nhớ RAM (`float32`)**:\n$$\\text{RAM} = N \\times d \\times 4\\text{ bytes}$$\nVí dụ $N = 100{,}000$ ảnh với $d = 512$ chiều chỉ tốn $100{,}000 \\times 512 \\times 4 \\approx 204.8\\text{ MB}$ — vừa khít trong 16GB RAM.\n\n### 2. Tối ưu Top-K: `argpartition` vs `argsort`\n\nThay vì sắp xếp toàn bộ $N$ phần tử tốn $O(N \\log N)$, chọn top-$K$ chỉ cần `np.argpartition` (hoặc min-heap kích thước $K$ trong Python thuần) tốn $O(N + K \\log K)$, nhanh hơn rõ rệt khi $N$ lớn và $K \\ll N$.\n\n### 3. Vai trò Oracle Ground-Truth\n\nMọi chỉ mục gần đúng (IVF, HNSW) đều phải đo tỷ lệ khớp top-K so với kết quả của Exact kNN trên tập truy vấn kiểm thử.",
+  "stepByStepExplanationMarkdownVi": "### 1. Truy vấn đơn lẻ (GEMV) vs Truy vấn theo lô (Batched GEMM)\n\nGiả sử kho lưu trữ đã chuẩn hóa $\\hat{X} \\in \\mathbb{R}^{N\\times d}$ (`float32` liên tiếp bộ nhớ):\n- **Truy vấn đơn lẻ (Single-Query GEMV)**: Với $\\hat{\\mathbf{q}} \\in \\mathbb{R}^d$, phép nhân ma trận–vector `scores = b_unit @ q_unit` tốn $O(N \\cdot d)$ phép nhân-cộng hợp nhất (FMA), bị giới hạn bởi băng thông đọc RAM.\n- **Truy vấn theo lô (Batched GEMM)**: Khi chấm điểm $M$ câu hỏi cùng lúc $\\hat{Q} \\in \\mathbb{R}^{M\\times d}$, phép nhân ma trận–ma trận `scores = Q_unit @ B_unit.T` tạo ma trận `(M, N)`. Nhờ tái sử dụng các khối cache L1/L2 của thư viện OpenBLAS/MKL, truy vấn theo lô $M=64$ nhanh gấp nhiều lần so với lặp `for` 64 lần riêng lẻ!\n- **Ngân sách bộ nhớ RAM**: $\\text{RAM} = N \\times d \\times 4\\text{ bytes}$. Với $N = 100{,}000, d = 512$, ma trận chỉ chiếm $\\approx 204.8\\text{ MB}$ — cực kỳ nhẹ trên laptop 16GB RAM.\n\n### 2. Chọn Top-K trong $O(N)$: Cầu nối từ C++ `std::nth_element` sang `np.argpartition`\n\nNếu gọi `np.argsort(-scores)[:k]`, máy phải sắp xếp toàn bộ $N$ phần tử tốn $O(N \\log N)$. Sinh viên có nền C++ đã quen với `std::nth_element(v.begin(), v.begin() + k, v.end())` dùng thuật toán Introselect (Quickselect) để đưa $K$ phần tử tốt nhất về đầu mảng trong thời gian trung bình tuyến tính **$O(N)$** mà chưa cần sắp xếp thứ tự bên trong nhóm đó:\n1. Gọi `top_idx = np.argpartition(-scores, kth=k - 1)[:k]` tốn $O(N)$ để tách đúng tập $K$ ứng viên điểm cao nhất.\n2. Sắp xếp lại duy nhất $K$ ứng viên này bằng `top_idx = top_idx[np.argsort(-scores[top_idx])]` tốn thêm $O(K \\log K) \\ll O(N \\log N)$.\n3. **Điều kiện biên bắt buộc**: Luôn kiểm tra `if k <= 0 or len(bank) == 0:` trả về mảng rỗng, và kẹp `k = min(k, len(scores))` để `k - 1` không bao giờ âm hoặc vượt `len(scores) - 1`.\n\n### 3. Vai trò Đường cơ sở Vàng (Oracle Ground-Truth Baseline)\n\nExact kNN đạt **Recall@K = 100%** theo định nghĩa toán học. Trước khi triển khai bất kỳ cấu trúc gần đúng ANN phức tạp nào (IVF, HNSW ở bài tiếp theo), bạn bắt buộc phải dựng Exact kNN làm thước chuẩn đối chiếu cả độ chính xác lẫn tốc độ thực tế.",
   "workedExampleMarkdownVi": "Cho 4 vector kho $d=2$ đã chuẩn hóa và truy vấn $\\hat{\\mathbf{q}} = [0.8, 0.6]$:\n\n- $s_0 = [1, 0]\\cdot[0.8, 0.6] = 0.80$\n- $s_1 = [0.6, 0.8]\\cdot[0.8, 0.6] = 0.96$\n- $s_2 = [-1, 0]\\cdot[0.8, 0.6] = -0.80$\n- $s_3 = [0, 1]\\cdot[0.8, 0.6] = 0.60$\nVới $K=2$, thứ tự giảm dần là chỉ số `1` ($0.96$) rồi `0` ($0.80$).",
   "runnableCodeExample": {
     "titleVi": "Exact kNN Cosine Top-K bằng NumPy `argpartition` (chạy trên Pyodide)",
     "language": "python",
-    "code": "import numpy as np\n\ndef exact_knn_cosine(query: np.ndarray, bank: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:\n    q_unit = query / max(np.linalg.norm(query), 1e-12)\n    b_norms = np.maximum(np.linalg.norm(bank, axis=1, keepdims=True), 1e-12)\n    b_unit = bank / b_norms\n    scores = b_unit @ q_unit\n    k = min(k, len(scores))\n    top_idx = np.argpartition(-scores, k - 1)[:k]\n    top_idx = top_idx[np.argsort(-scores[top_idx])]\n    return top_idx, scores[top_idx]\n\nbank = np.array([[1.0, 0.0], [0.6, 0.8], [-1.0, 0.0], [0.0, 1.0]], dtype=np.float32)\nq = np.array([0.8, 0.6], dtype=np.float32)\nidx, vals = exact_knn_cosine(q, bank, k=2)\nprint('Top-2 indices:', idx.tolist())\nprint('Top-2 scores:', [round(float(v), 4) for v in vals])",
+    "code": "import numpy as np\n\ndef exact_knn_cosine(query: np.ndarray, bank: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:\n    if k <= 0 or len(bank) == 0:\n        return np.empty(0, dtype=np.int64), np.empty(0, dtype=np.float32)\n    q_norm = float(np.linalg.norm(query))\n    q_unit = query / q_norm if q_norm >= 1e-12 else np.zeros_like(query, dtype=np.float32)\n    b_norms = np.linalg.norm(bank, axis=1, keepdims=True)\n    b_unit = np.where(b_norms >= 1e-12, bank / np.maximum(b_norms, 1e-12), 0.0)\n    scores = b_unit @ q_unit\n    k = min(k, len(scores))\n    top_idx = np.argpartition(-scores, k - 1)[:k]  # Tương đương std::nth_element O(N)\n    top_idx = top_idx[np.argsort(-scores[top_idx])]\n    return top_idx.astype(np.int64), scores[top_idx].astype(np.float32)\n\nbank = np.array([[1.0, 0.0], [0.6, 0.8], [-1.0, 0.0], [0.0, 1.0]], dtype=np.float32)\nq = np.array([0.8, 0.6], dtype=np.float32)\nidx, vals = exact_knn_cosine(q, bank, k=2)\nQ_batch = np.stack([q, np.array([1.0, 0.0], dtype=np.float32)])\nbatch_top1 = np.argmax(Q_batch @ bank.T, axis=1)\nprint('Top-2 indices:', idx.tolist(), '| Empty k=0:', exact_knn_cosine(q, bank, k=0)[0].tolist())\nprint('Top-2 scores:', [round(float(v), 4) for v in vals], '| Batched GEMM top-1:', batch_top1.tolist())",
     "lineExplanationsVi": [
-      "Dòng 4–6: Chuẩn hóa $L_2$ an toàn cho cả truy vấn và ma trận kho.",
-      "Dòng 7: Phép nhân ma trận-vector `b_unit @ q_unit` tính toàn bộ $N$ độ tương đồng trong 1 lệnh BLAS.",
-      "Dòng 9–10: `np.argpartition(-scores, k - 1)[:k]` lọc $K$ phần tử cao nhất trước rồi mới sắp xếp đúng $K$ phần tử đó."
+      "Dòng 4–9: Chặn sớm biên `k <= 0` hoặc `bank` rỗng và xử lý an toàn vector `0` về `0.0` trước khi tính tích vô hướng.",
+      "Dòng 11–13: Dùng `np.argpartition(-scores, k - 1)[:k]` (tương tự `std::nth_element` $O(N)$ trong C++) rồi sắp xếp $K$ phần tử đầu.",
+      "Dòng 19–22: Minh họa song song truy vấn đơn lẻ GEMV và truy vấn theo lô GEMM `Q_batch @ bank.T`."
     ],
-    "expectedOutput": "Top-2 indices: [1, 0]\nTop-2 scores: [0.96, 0.8]"
+    "expectedOutput": "Top-2 indices: [1, 0] | Empty k=0: []\nTop-2 scores: [0.96, 0.8] | Batched GEMM top-1: [1, 0]"
   },
   "commonMisconceptionsVi": [
     "Nghĩ rằng tập dữ liệu nhỏ (10k ảnh) vẫn bắt buộc phải dùng HNSW mới chuyên nghiệp.",
@@ -76,5 +78,6 @@
     "src-data-numpy-learn",
     "src-vs-faiss"
   ],
-  "recommendedReviewActivityVi": "Mở `lesson-dsa-06` ôn lại Heap Top-K để thấy sự tương đồng giữa `heapq.nlargest` và `np.argpartition`."
+  "recommendedReviewActivityVi": "Nếu bạn học song song nhánh tự chọn Track A DSA, hãy mở [lesson-dsa-06](/learn/lesson-dsa-06) ôn lại Heap Top-K để đối chiếu `heapq.nlargest` $O(N \\log K)$ với `np.argpartition` $O(N + K \\log K)$.",
+  "diagramMermaidOrSvgNote": "Luồng tính toán Exact kNN Top-K:\n`Q_unit (M, d)` × `B_unit.T (d, N)` ──GEMM BLAS──► `Scores (M, N)` ──`argpartition(k-1)` O(N)──► `K ứng viên` ──`argsort` O(K log K)──► `Top-K chuẩn xác 100%`"
 }

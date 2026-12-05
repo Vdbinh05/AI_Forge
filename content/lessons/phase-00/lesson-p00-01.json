@@ -5,7 +5,9 @@
   "titleVi": "Định hướng IDE, Đánh giá đầu vào & Thiết lập Windows 11",
   "titleEn": "IDE Onboarding, Diagnostic & Windows 11 Setup",
   "estMinutes": 45,
-  "skillIds": ["skill-diagnostic-baseline"],
+  "skillIds": [
+    "skill-diagnostic-baseline"
+  ],
   "prerequisites": [],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [],
@@ -21,16 +23,16 @@
   "quickRecallVi": "Trong C++, mỗi chương trình đều bắt đầu từ `int main()` và phải biên dịch trước khi chạy. Trong Python, mã được thông dịch từng dòng từ trên xuống và các lỗi kiểu dữ liệu thường xuất hiện khi chương trình đang chạy (runtime).",
   "everydayAnalogyVi": "Hãy coi AI Forge V2 như một phòng tập thể lực cá nhân (local-first): bạn tự nâng tạ từng hiệp nhỏ 35–45 phút mỗi bài, có cân đo chính xác (Mastery Engine) và đồng hồ bấm giờ 420 phút/tuần để không tập quá sức hay nhảy cóc phần nền tảng.",
   "technicalDefinitionVi": "**Local-first Learning IDE** là môi trường học tập chạy cục bộ trong trình duyệt, kết hợp **IndexedDB** (lưu dữ liệu cá nhân bền vững không cần server), **Pyodide Web Worker** (thực thi Python cô lập qua WebAssembly), và lộ trình **DAG (Directed Acyclic Graph)** ràng buộc điều kiện tiên quyết theo tuần.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bạn sẽ học như thế nào trên AI Forge V2?\n\n1. **Lộ trình 12 tuần cốt lõi (`<= 420 phút/tuần`)**: Tập trung dứt điểm **Phase 1 Phục hồi Python -> Phase 2 Kỹ thuật & Dữ liệu -> Phase 3 Toán AI -> Phase 4 ML cổ điển -> Phase 5 PyTorch -> Phase 6 Thị giác máy tính & Portfolio Project 1**.\n2. **Phần mở rộng hướng nghiệp (Tuần 13–22)**: Visual Search (FAISS/Milvus/CLIP), Grounded RAG, Transformers/VLMs, Segmentation & NVIDIA TAO, và Nghiên cứu đại học — không ép nhồi nhét vào 84 giờ đầu.\n\n### 2. Ranh giới phần cứng trên Windows 11 (i9 / RTX 4060 8GB / 16GB RAM)\n\n| Nhãn thực thi | Chạy ở đâu? | Dùng cho bài nào? |\n|---|---|---|\n| `PYODIDE_BROWSER` | Ngay trong trình duyệt (Web Worker) | Phục hồi Python, DSA, Toán NumPy, bài tập `sqlite3` |\n| `LOCAL_PYTHON_CPU` | PowerShell Windows 11 + `.venv` Python 3.13.2 | Pandas, Matplotlib, scikit-learn, `faiss-cpu`, FastAPI |\n| `LOCAL_RTX4060_GPU` | `.venv` + PyTorch CUDA (8GB VRAM, AMP `fp16`) | Huấn luyện MLP/CNN, Transfer Learning, CLIP, LoRA |\n| `LOCAL_WSL2_DOCKER` | Docker Desktop / WSL2 Ubuntu + GPU Toolkit | Milvus standalone, Docker service, NVIDIA TAO Toolkit |\n\n### 3. Quy tắc chống phụ thuộc AI (3 bước vàng)\n\n- **Đọc trước khi chạy**: Với bài dự đoán output, hãy tự viết kết quả ra nháp trước khi bấm Run.\n- **Dùng thang gợi ý 6 cấp độ từ từ**: Chỉ mở L1–L5 khi bí thật sự; L6 (lời giải mẫu) được ghi nhận là đã xem đáp án và chưa tính Mastery độc lập.\n- **Sao lưu định kỳ**: Dùng nút Xuất JSON ở trang Cài đặt (`/settings`) để lưu toàn bộ tiến độ ra file an toàn.",
-  "workedExampleMarkdownVi": "Ví dụ so sánh lệnh PowerShell Windows 11 (dùng dấu `;` thay vì `&&` để tương thích PowerShell 5.1 và 7+):\n\n```powershell\npython --version; python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1\n```\n\nKhi viết Python trên AI Forge V2, bạn có thể kiểm tra ngay phiên bản và phép tính đầu tiên trong khung chạy code bên phải.",
+  "stepByStepExplanationMarkdownVi": "### 1. Lộ trình 12 tuần cốt lõi (`<= 420 phút/tuần`) vs Phần mở rộng\n\n1. **12 tuần cốt lõi (`84 giờ` tổng cộng, tối đa `7 giờ = 420 phút/tuần`)**: Đi tuần tự không nhảy cóc qua **Phase 0 (Định hướng & Chẩn đoán) → Phase 1 (Phục hồi Python từ nền C++) → Phase 2 (PowerShell, Git, NumPy, Pandas, SQLite) → Phase 3 (Toán AI) → Phase 4 (Machine Learning cổ điển) → Phase 5 (PyTorch trên 8GB VRAM) → Phase 6 (Thị giác máy tính & Portfolio Project 1)**.\n2. **Phần mở rộng hướng nghiệp & nghiên cứu (Tuần 13–22)**: Visual Search, Grounded RAG, Transformers/LoRA, Object Detection/Segmentation và Phương pháp nghiên cứu AI — chỉ mở khi bạn đã nắm chắc nền tảng cốt lõi.\n\n### 2. Bốn môi trường thực thi trên Windows 11 (i9 / RTX 4060 8GB / 16GB RAM)\n\n| Nhãn thực thi | Chạy ở đâu? | Dùng cho bài nào? |\n|---|---|---|\n| `PYODIDE_BROWSER` | Ngay trong trình duyệt (Web Worker cô lập) | Phục hồi Python, cấu trúc dữ liệu, NumPy cơ bản, `sqlite3` |\n| `LOCAL_PYTHON_CPU` | PowerShell Windows 11 + `.venv` Python 3.13 | Pandas, Matplotlib, scikit-learn, kiểm thử `pytest`, FastAPI |\n| `LOCAL_RTX4060_GPU` | `.venv` + PyTorch CUDA (RTX 4060 8GB VRAM) | Huấn luyện mạng nơ-ron MLP/CNN, Transfer Learning, tinh chỉnh mô hình |\n| `LOCAL_WSL2_DOCKER` | WSL2 Ubuntu + Docker Desktop + GPU Toolkit | Dịch vụ cơ sở dữ liệu vector và công cụ đóng gói triển khai |\n\n> **Chú thích yên tâm cho Tuần 1**: Trong bảng tổng quan toàn khóa có thể xuất hiện vài thuật ngữ của các chặng sau như `AMP fp16` (tính toán số thực 16-bit tiết kiệm VRAM GPU ở Phase 5), `FAISS / Milvus` (thư viện tìm kiếm vector ở Phase 7), `CLIP / VLMs` (mô hình kết hợp ảnh - ngôn ngữ ở Phase 7–9) hay `LoRA` (kỹ thuật tinh chỉnh gọn nhẹ ở Phase 9). **Bạn hoàn toàn chưa cần biết các khái niệm này ngay hôm nay** — mỗi thuật ngữ sẽ được giải thích từ gốc khi tới đúng bài.\n\n### 3. Ba cú pháp Python tối thiểu để khởi động ngay\n\nTrước khi bước vào hai bài tập làm quen bên dưới, hãy đối chiếu nhanh 3 khác biệt cơ bản nhất so với C++:\n\n- **Định nghĩa hàm (`def`)**: Thay vì `int f(int x) { return x; }`, Python dùng từ khóa `def ten_ham(tham_so):` kết thúc bằng dấu hai chấm `:` và **thụt lề 4 dấu cách** cho phần thân hàm rồi trả kết quả bằng `return`.\n- **Phép chia `/` vs `//`**: Trong Python 3, dấu `/` **luôn trả về số thực `float`** (`90 / 60` ra `1.5`), còn dấu `//` là **chia lấy nguyên làm tròn xuống về phía $-\\infty$** (`90 // 60` ra `1`; lưu ý với số âm `-5 // 2` ra `-3`, khác `-5 / 2 == -2` cắt về `0` của C++11+ — ta sẽ học kỹ ở Bài `p01-02`).\n- **Hàm chuẩn `max(a, b)`**: Trả về giá trị lớn hơn giữa `a` và `b` (tương tự `std::max` trong C++), rất tiện để kẹp số phút còn lại không âm `max(0, 420 - spent)`.\n\n### 4. Kỷ luật học tập chống phụ thuộc AI\n\n- **Đọc và nhẩm trước khi bấm Chạy**: Với câu dự đoán output, hãy tự tính bằng tay ra giấy nháp; chọn sai ở lần đầu hoặc mở giải thích sẽ khóa điểm tự lực của câu đó.\n- **Thang gợi ý 6 cấp độ có lưu vết**: Gợi ý L1–L4 hỗ trợ định hướng vẫn giữ quyền tự giải độc lập; nếu mở lời giải L6, hệ thống lưu vết cố định và yêu cầu bạn tự giải **bài tập biến thể** để khôi phục điều kiện đạt `MASTERED`.",
+  "workedExampleMarkdownVi": "Ví dụ thiết lập môi trường ảo chuẩn trên Windows 11 PowerShell (dùng dấu `;` thay cho `&&` để chạy ổn định trên cả PowerShell 5.1 lẫn PowerShell 7+):\n\n```powershell\npython --version; python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1\n```\n\nTrên giao diện bài học 1 cột hiện tại, bạn hãy cuộn xuống **khung Thực hành Code ngay bên dưới** và bấm **Chạy code** để kiểm tra phiên bản Python 3.13 trong trình duyệt cùng phép tính ngân sách 420 phút/tuần.",
   "runnableCodeExample": {
     "titleVi": "Kiểm tra nhanh môi trường Python trong trình duyệt (Pyodide)",
     "language": "python",
     "code": "import sys\n\nweekly_budget_minutes = 7 * 60\nweeks_core = 12\ntotal_core_hours = (weekly_budget_minutes * weeks_core) // 60\n\nprint(f\"Python runtime: {sys.version_info.major}.{sys.version_info.minor}\")\nprint(f\"Ngân sách mỗi tuần: {weekly_budget_minutes} phút\")\nprint(f\"Tổng quỹ thời gian 12 tuần cốt lõi: {total_core_hours} giờ\")",
     "lineExplanationsVi": [
-      "Dòng 1: Nạp module chuẩn `sys` để kiểm tra phiên bản trình thông dịch Python.",
-      "Dòng 3–5: Tính ngân sách 420 phút/tuần và tổng 84 giờ cho 12 tuần bằng phép chia nguyên `//` (giống `/` giữa hai `int` trong C++).",
-      "Dòng 7–9: In thông tin bằng `f-string` thay cho chuỗi `std::cout << ...` trong C++."
+      "Dòng 1: Nạp module chuẩn `sys` để đọc thông tin phiên bản trình thông dịch Python.",
+      "Dòng 3–5: Tính ngân sách 420 phút/tuần và đổi sang 84 giờ cho 12 tuần bằng phép chia nguyên làm tròn xuống `//` (với số nguyên dương cho kết quả giống `/` giữa hai `int` C++, còn với số âm Python làm tròn về $-\\infty$).",
+      "Dòng 7–9: Xuất chuỗi định dạng bằng `f-string` (`f\"...{bien}...\"`) gọn và trực quan hơn `std::cout << ...` của C++."
     ],
     "expectedOutput": "Python runtime: 3.13\nNgân sách mỗi tuần: 420 phút\nTổng quỹ thời gian 12 tuần cốt lõi: 84 giờ"
   },
@@ -44,7 +46,9 @@
   ],
   "debuggingInstructionsVi": "Nếu code trong trình duyệt bị treo do vòng lặp vô hạn (`while True`), hãy bấm nút **Dừng (Stop)** để ngắt Web Worker và khởi tạo lại sạch sẽ, sau đó kiểm tra điều kiện dừng vòng lặp.",
   "guidedPracticeExerciseId": "ex-p00-01-hello-budget",
-  "independentPracticeExerciseIds": ["ex-p00-01-predict-budget"],
+  "independentPracticeExerciseIds": [
+    "ex-p00-01-predict-budget"
+  ],
   "quizChecks": [
     {
       "id": "qc-p00-01-1",
@@ -60,8 +64,15 @@
     }
   ],
   "masteryGateRuleVi": "Đọc hiểu định hướng, chạy thử thành công script đầu tiên và hoàn thành bài Chẩn đoán đầu vào `assess-diag-00`.",
-  "vocabularyKeys": ["term-pyodide", "term-venv", "term-f-string"],
-  "sourceIds": ["src-py-official-tutorial", "src-tool-mit-missing"],
+  "vocabularyKeys": [
+    "term-pyodide",
+    "term-venv",
+    "term-f-string"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-tool-mit-missing"
+  ],
   "recommendedReviewActivityVi": "Mở `/onboarding` và hoàn thành bài Chẩn đoán đầu vào (`assess-diag-00`) trong 30 phút bằng kiến thức tự nhớ, tuyệt đối không hỏi AI bên ngoài.",
-  "diagramMermaidOrSvgNote": "Sơ đồ 3 chế độ thực thi: Browser Pyodide (Python/NumPy/SQLite) -> Local Python CPU (.venv/scikit-learn/faiss-cpu) -> Local RTX 4060 8GB (PyTorch CUDA) / WSL2 Docker (TAO)."
+  "diagramMermaidOrSvgNote": "Luồng thực thi & ghi nhận Mastery trong AI Forge:\n`Đọc lý thuyết & Trace (LEARNING)` → `Tự giải đủ bài tập bắt buộc không dùng L6 (PRACTICED)` → `Vượt cổng Exam Mode >= 80% (MASTERED)`\n*(Nếu mở lời giải L6 hoặc đoán sai trắc nghiệm lần đầu → Tự giải Bài tập biến thể `<= L4` để khôi phục tính tự lực)*"
 }

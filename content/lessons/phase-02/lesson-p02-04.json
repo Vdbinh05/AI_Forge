@@ -25,18 +25,19 @@
   "careerRelevanceVi": "Cấu trúc thư mục sạch, có logging rõ ràng và config tách biệt là điểm cộng rất lớn khi review code Portfolio Project 1–3.",
   "quickRecallVi": "Ở dự án C++, bạn chia `include/`, `src/`, `tests/`. Dự án Python cũng cần phân lớp tương tự giữa `src/`, `tests/` và cấu hình.",
   "everydayAnalogyVi": "Đặt siêu tham số cố định trong code giống ghi công thức nấu ăn bằng bút xóa trực tiếp lên nồi; tách cấu hình ra JSON + logging giống cuốn sổ ghi đúng nhiệt độ và giờ nấu của từng mẻ bánh.",
-  "technicalDefinitionVi": "**Configuration Isolation & Structured Logging**: Tách tham số cấu hình thành dữ liệu (`dataclass` / JSON) giúp cùng một code chạy được nhiều thí nghiệm tái lập. `logging.getLogger(__name__)` gắn cấp độ mức nghiêm trọng và dấu thời gian chuẩn xác.",
-  "stepByStepExplanationMarkdownVi": "### 1. Cây thư mục chuẩn cho Mini-Project & Portfolio\n\n```text\nproject-root/\n  src/          # Mã nguồn mô hình & pipeline\n  tests/        # Unit tests (pytest)\n  configs/      # Hyperparameters JSON/YAML\n  README.md     # Lệnh cài đặt & tái lập trên Windows 11\n  .gitignore\n```\n\n### 2. Dùng `logging` thay `print` khi theo dõi pipeline\n\n`logging.basicConfig(level=logging.INFO, format=\"%(levelname)s: %(message)s\")` cho phép lọc mức thông báo khi debug mà không phải xóa hàng chục dòng `print()`.",
-  "workedExampleMarkdownVi": "Đọc chuỗi cấu hình JSON `{\"seed\": 42, \"batch_size\": 16}`, xác thực `batch_size > 0` và ghi log mức `INFO` kèm giá trị seed cố định.",
+  "technicalDefinitionVi": "**Clean Project Layout, Config Validation & Python `logging` Hierarchy**:\n- **Cấu trúc chuẩn**: tách bạch `src/` (logic lõi), `tests/` (kiểm thử tự động), `configs/` (siêu tham số JSON/YAML), `scripts/` (điểm vào CLI).\n- **5 cấp độ `logging` chuẩn**: `DEBUG (10) < INFO (20) < WARNING (30) < ERROR (40) < CRITICAL (50)`. Mặc định `logging.StreamHandler()` ghi ra `sys.stderr`; có thể gắn đồng thời `stream=sys.stdout` và `logging.FileHandler(\"runs/exp.log\", encoding=\"utf-8\")`.\n- **Xác thực cấu hình biên**: luôn kiểm tra kiểu tường minh (lưu ý trong Python `isinstance(True, int)` là `True`!) và miền giá trị hợp lệ (`lr > 0`, `batch_size >= 1`) ngay khi nạp JSON.",
+  "stepByStepExplanationMarkdownVi": "### 1. Tổ chức cây thư mục dự án sạch (tương tự tách Header/Source trong C++)\n\nMột dấu hiệu điển hình của người mới học ML là nhồi tất cả đọc dữ liệu, định nghĩa mạng, vòng lặp train và vẽ biểu đồ vào một tệp `main.py` dài 800 dòng không thể kiểm thử. Ngay từ các dự án nhỏ của AI Forge, ta áp dụng bố cục mô-đun sạch:\n- `src/`: chứa các hàm/lớp thuần khiết có thể `import` để chạy unit test (không đặt code chạy tự do ngoài hàm).\n- `configs/`: chứa các tệp `.json` ghi rõ `seed`, `lr`, `batch_size`, `model_name`.\n- `tests/`: kiểm thử tự động từng thành phần trong `src/`.\n- `scripts/`: các tệp mỏng đọc tham số dòng lệnh, nạp `configs/` và gọi hàm từ `src/`.\n\n### 2. Xác thực cấu hình biên với `@dataclass` và bẫy kiểu `bool`\n\nKhi đọc tệp cấu hình bằng `json.loads(raw_text)`, dữ liệu bên ngoài có thể bị gõ nhầm kiểu (ví dụ `\"seed\": true` hoặc `\"lr\": -0.01`).\n- Nếu không chặn ngay từ đầu, mô hình có thể chạy hàng chục phút với tham số vô nghĩa rồi sinh `NaN`!\n- **Cảnh báo từ C++ sang Python**: Trong hệ thống kiểu Python, lớp `bool` kế thừa trực tiếp từ `int` (`issubclass(bool, int) == True`), nên `isinstance(True, int)` trả về `True`! Do đó khi kiểm tra các trường nguyên như `seed` hoặc `batch_size`, luôn viết:\n  `isinstance(seed, int) and not isinstance(seed, bool)`.\n\n### 3. Hệ thống `logging` 5 cấp độ thay thế cho `print()` tự phát\n\nHàm `print()` không có nhãn mức độ nghiêm trọng, không có dấu thời gian và rất khó tắt bớt thông tin chi tiết khi đưa lên môi trường chạy thật. Thư viện chuẩn `logging` cung cấp 5 mức độ tăng dần:\n1. `DEBUG` (`10`): Chi tiết shape tensor từng bước lúc gỡ lỗi.\n2. `INFO` (`20`): Cột mốc bình thường (khởi tạo seed, điểm kết thúc mỗi epoch).\n3. `WARNING` (`30`): Cảnh báo bất thường chưa làm dừng chương trình (ví dụ fallback từ CUDA sang CPU).\n4. `ERROR` (`40`) & `CRITICAL` (`50`): Lỗi nghiêm trọng làm hỏng tác vụ.\n- **Chi tiết kỹ thuật cần nhớ**: `logging.basicConfig(...)` mặc định xuất log ra luồng lỗi chuẩn `sys.stderr` (nên nếu một công cụ chỉ bắt `sys.stdout` bạn sẽ thấy trống!). Khi cần in ra luồng chuẩn hoặc lưu tệp lâu dài, hãy cấu hình rõ `stream=sys.stdout` hoặc gắn thêm `logging.FileHandler(\"runs/train.log\", encoding=\"utf-8\")`.",
+  "workedExampleMarkdownVi": "Khi nạp chuỗi cấu hình `{\"seed\": 42, \"lr\": 0.001, \"batch_size\": 16}`:\n1. Kiểm tra `isinstance(data, dict)`, `seed` là `int` (không phải `bool`), `lr > 0` và `batch_size >= 1`.\n2. Khởi tạo `cfg = RunConfig(**data)` và ghi dòng đầu tiên vào nhật ký `[INFO] exp_start seed=42 lr=0.0010 bs=16`. Nếu sau 2 tuần bạn muốn tái tạo lại chính xác biểu đồ trong báo cáo, chỉ cần đọc dòng `[INFO]` này là có đủ 100% thông tin.",
   "runnableCodeExample": {
-    "titleVi": "Tải cấu hình thí nghiệm an toàn và ghi log chuẩn",
+    "titleVi": "Xác thực cấu hình RunConfig chặt chẽ và xuất Structured Log ra stdout",
     "language": "python",
-    "code": "import json\nimport logging\nfrom dataclasses import dataclass\n\nlogging.basicConfig(level=logging.INFO, format=\"[%(levelname)s] %(message)s\")\nlogger = logging.getLogger(\"ai_forge_exp\")\n\n@dataclass\nclass RunConfig:\n    seed: int\n    lr: float\n    batch_size: int\n\nraw_json = '{\"seed\": 42, \"lr\": 0.001, \"batch_size\": 32}'\ndata = json.loads(raw_json)\ncfg = RunConfig(**data)\nlogger.info(\"Bắt đầu thí nghiệm với seed=%d, lr=%.4f, bs=%d\", cfg.seed, cfg.lr, cfg.batch_size)\nprint(\"Config hợp lệ:\", cfg)",
+    "code": "import json\nimport logging\nimport sys\nfrom dataclasses import dataclass\n\nlogger = logging.getLogger(\"ai_forge_demo\")\nlogger.setLevel(logging.INFO)\nlogger.handlers.clear()\nhandler = logging.StreamHandler(stream=sys.stdout)\nhandler.setFormatter(logging.Formatter(\"[%(levelname)s] %(message)s\"))\nlogger.addHandler(handler)\n\n@dataclass\nclass RunConfig:\n    seed: int\n    lr: float\n    batch_size: int\n\nraw_json = '{\"seed\": 42, \"lr\": 0.001, \"batch_size\": 32}'\ndata = json.loads(raw_json)\ncfg = RunConfig(**data)\nlogger.info(\"Khởi chạy thí nghiệm: seed=%d lr=%.4f bs=%d\", cfg.seed, cfg.lr, cfg.batch_size)\nprint(\"Đối tượng cấu hình:\", cfg)",
     "lineExplanationsVi": [
-      "Dòng 5–6: Cấu hình logger chuẩn Python.",
-      "Dòng 14–16: Giải mã JSON vào `@dataclass RunConfig` và log siêu tham số gọn gàng."
+      "Dòng 6–11: Tạo `StreamHandler(stream=sys.stdout)` tường minh để thông điệp `[INFO]` đi thẳng ra luồng chuẩn thay vì `sys.stderr` mặc định.",
+      "Dòng 13–17: Định nghĩa khuôn mẫu cấu hình có kiểu rõ ràng với `@dataclass`.",
+      "Dòng 19–23: Giải mã JSON, đóng gói thành `RunConfig` và ghi nhận đầy đủ siêu tham số tái lập."
     ],
-    "expectedOutput": "Config hợp lệ: RunConfig(seed=42, lr=0.001, batch_size=32)"
+    "expectedOutput": "[INFO] Khởi chạy thí nghiệm: seed=42 lr=0.0010 bs=32\nĐối tượng cấu hình: RunConfig(seed=42, lr=0.001, batch_size=32)"
   },
   "commonMisconceptionsVi": [
     "Dùng f-string bên trong `logger.info(f\"...\")` ngay cả khi log level bị tắt (nên dùng định dạng `%s`, `%d` để tránh format chuỗi không cần thiết).",
@@ -54,15 +55,15 @@
   "quizChecks": [
     {
       "id": "qc-p02-04-1",
-      "questionVi": "Lợi ích lớn nhất của việc tách siêu tham số ra cấu hình riêng thay vì viết cứng trong hàm `train()` là gì?",
+      "questionVi": "Lợi ích kỹ thuật cốt lõi của việc tách siêu tham số (`seed`, `lr`, `batch_size`) ra tệp cấu hình được kiểm tra kiểu thay vì viết cứng trong hàm `train()` là gì?",
       "optionsVi": [
-        "Làm Python biên dịch thành mã máy như C++",
-        "Tự động nhân đôi dung lượng VRAM GPU",
-        "Tái lập chính xác từng thí nghiệm, so sánh dễ dàng và tránh sửa nhầm logic huấn luyện",
-        "Không cần viết unit test nữa"
+        "Giúp trình thông dịch Python tự động bỏ qua mọi ngoại lệ `ValueError` khi dữ liệu đầu vào bị hỏng",
+        "Cho phép chạy đối chứng nhiều thí nghiệm trên cùng một mã nguồn sạch, lưu vết tái lập chính xác và chặn sớm tham số sai miền",
+        "Thay thế hoàn toàn nhu cầu sử dụng Git vì tệp JSON tự động lưu lại lịch sử sửa đổi của mã nguồn",
+        "Ép các thư viện như NumPy và PyTorch chuyển sang tính toán số nguyên để tiết kiệm bộ nhớ RAM"
       ],
-      "correctIndex": 2,
-      "explanationVi": "Tách config giúp lưu lại chính xác bộ tham số tạo ra mỗi checkpoint và tái chạy sạch sẽ."
+      "correctIndex": 1,
+      "explanationVi": "Cô lập cấu hình kèm kiểm tra biên giúp tái lập chính xác từng lần chạy, chạy ablation an toàn mà không phải sửa tay vào logic huấn luyện."
     }
   ],
   "masteryGateRuleVi": "Đạt 100% test tại `ex-p02-04-config-loader` và `ex-p02-04-structured-log`.",
@@ -74,5 +75,5 @@
     "src-tool-mit-missing"
   ],
   "recommendedReviewActivityVi": "Phác thảo nhanh cấu trúc thư mục `src/`, `tests/`, `configs/` cho Portfolio Project 1.",
-  "diagramMermaidOrSvgNote": "Clean project tree separating config, core src, and tests."
+  "diagramMermaidOrSvgNote": "Kiến trúc tách biệt Cấu hình, Mã nguồn và Nhật ký thí nghiệm:\n`configs/exp01.json` ──► `load & validate (RunConfig)` ──► `src/trainer.py`\n                                                               │\n                 ┌─────────────────────────────────────────────┴─────────────────────────────┐\n                 ▼                                                                           ▼\n`StreamHandler(sys.stdout)` (Hiển thị trực tiếp tiến độ)          `FileHandler(\"runs/exp01.log\", utf-8)` (Lưu vết tái lập)"
 }

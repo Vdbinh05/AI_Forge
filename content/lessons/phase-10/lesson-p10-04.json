@@ -4,12 +4,14 @@
   "moduleId": "mod-p10-sam-tao",
   "titleVi": "Kiến trúc Segmentation: U-Net, Mask Decoder & Transformer Seg",
   "titleEn": "Segmentation Models & Mask Decoders",
-  "estMinutes": 55,
+  "estMinutes": 60,
   "skillIds": [
     "skill-cv-seg-tao"
   ],
   "prerequisites": [
-    "lesson-p10-03"
+    "lesson-p10-03",
+    "lesson-p06-05",
+    "lesson-p09-03"
   ],
   "executionRuntime": "LOCAL_RTX4060_GPU",
   "requiredPackages": [
@@ -26,18 +28,18 @@
   "quickRecallVi": "Ở Phase 6 (`lesson-p06-04`), các tầng Pooling/Stride giảm kích thước `(H, W)` xuống $1/32$ để tăng Receptive Field.",
   "everydayAnalogyVi": "Hãy tưởng tượng bạn vẽ bản đồ thành phố: nếu chỉ nhìn từ vệ tinh (tầng sâu nhất của Encoder), bạn thấy cả thành phố nhưng không thấy rõ vỉa hè; **Skip Connection** giống như ghép thêm bản chụp cận cảnh từ drone (tầng nông của Encoder) vào đúng bước vẽ lại để giữ nét vỉa hè sắc sảo.",
   "technicalDefinitionVi": "**Encoder-Decoder & Mask Decoders**:\n- **U-Net**: Kết hợp bản đồ đặc trưng nông độ phân giải cao $F_{\\text{enc}}^{(k)}$ với bản đồ sâu đã phóng to $U(F_{\\text{dec}}^{(k+1)})$ qua phép nối kênh (`torch.cat([...], dim=1)`) hoặc cộng (FPN).\n- **Mask2Former / Query-based Decoder**: Khởi tạo $Q$ embedding truy vấn học được (ví dụ $Q = 100$), cập nhật qua Cross-Attention với đặc trưng ảnh đa tỷ lệ, rồi tính tích vô hướng giữa mỗi query và bản đồ pixel độ phân giải cao $\\mathcal{M} = \\sigma(Q_{\\text{mask}} \\cdot F_{\\text{pixel}})$ để sinh đồng thời $Q$ mặt nạ!",
-  "stepByStepExplanationMarkdownVi": "### 1. Bẫy kích thước lẻ & Checkerboard Artifact\n\n- **Lệch 1 pixel khi nối Skip Connection**: Nếu ảnh đầu vào có chiều không chia hết cho $2^k$ (ví dụ `35x35`), tầng `MaxPool2d(2)` xuống `17x17`, phóng to $2\\times$ lên lại thành `34x34` — gọi `torch.cat([x_35, up_34], dim=1)` sẽ ném `RuntimeError`! Luôn kiểm tra chia hết hoặc dùng `F.interpolate(..., size=skip.shape[-2:])`.\n- **Checkerboard Artifact**: `nn.ConvTranspose2d` dễ tạo vân ô bàn cờ khi `kernel_size` không chia hết cho `stride`; giải pháp an toàn hơn là `nn.Upsample(scale_factor=2, mode='bilinear', align_corners=False)` + `nn.Conv2d(3x3)`.\n\n### 2. Từ Per-Pixel Classification sang Mask Classification\n\nU-Net dự đoán từng pixel độc lập; ngược lại, kiến trúc hiện đại (DETR/Mask2Former/SAM) dự đoán **tập các cặp (Mask nhị phân, Nhãn lớp)**, giải quyết thống nhất cả Semantic, Instance và Panoptic trong một kiến trúc.",
+  "stepByStepExplanationMarkdownVi": "### 1. U-Net (Ronneberger et al., MICCAI 2015): Skip Connections & Bẫy kích thước lẻ\n\nKhi nhánh Encoder hạ độ phân giải liên tiếp qua các tầng pooling/strided-conv, vector cổ chai (bottleneck) nắm ngữ nghĩa toàn cục (*\"trong ảnh có con mèo\"*) nhưng đánh mất tọa độ biên chi tiết (*\"sợi ria mèo nằm ở pixel nào\"*). **U-Net** nối tắt bản đồ đặc trưng nông $F_{\\text{enc}}^{(k)}$ sang nhánh giải mã cùng bậc qua `torch.cat([up, skip], dim=1)`:\n- **Bẫy lệch kích thước lẻ (`35 -> 17 -> 34`)**: Nếu ảnh có cạnh lẻ `35`, phép chia nguyên `MaxPool2d(2)` rút xuống `17`, và phóng to `scale_factor=2` chỉ cho `34` — gọi `torch.cat` sẽ văng `RuntimeError: Sizes of tensors must match`! Cách viết an toàn tuyệt đối là truyền trực tiếp kích thước đích: `F.interpolate(low, size=skip.shape[-2:], mode='bilinear', align_corners=False)`.\n- **Checkerboard Artifacts**: Dùng `nn.ConvTranspose2d` khi `kernel_size` không chia hết cho `stride` làm các ô pixel nhận số lượng trọng số chồng lấp không đều nhau, tạo vân ô bàn cờ giả tạo; tổ hợp `F.interpolate` + `Conv2d(3x3, padding=1)` mượt và ổn định hơn.\n\n### 2. Kiến trúc hiện đại: Query-based Mask Decoder (Mask2Former — Cheng et al., CVPR 2022)\n\nThay vì ép một tầng tích chập cuối phân loại cố định $C$ lớp trên từng pixel (chỉ làm được Semantic Segmentation), các kiến trúc phân vùng tổng quát hiện đại như **Mask2Former** và **SAM** tách thành hai nhánh:\n1. **Pixel Decoder**: Khôi phục bản đồ đặc trưng không gian độ phân giải cao `pixel_feats` shape **`(B, D, H, W)`**.\n2. **Transformer Mask Decoder**: Khởi tạo $Q$ vector truy vấn đối tượng học được `query_embeds` shape **`(B, Q, D)`** (ví dụ $Q=100$), cho chúng tương tác với đặc trưng ảnh qua Cross-Attention + Self-Attention.\n3. **Tích vô hướng Query–Pixel sinh $Q$ mặt nạ song song**: Tại mỗi điểm ảnh $(h, w)$, nhân vô hướng vector truy vấn thứ $q$ với vector pixel chiều $D$ rồi đưa qua `torch.sigmoid` để thu được xác suất thuộc mặt nạ `probs` shape **`(B, Q, H, W)`**. Trong PyTorch, bạn cần nắm vững **hai cách viết tương đương toán học 100%**:\n   - **Cách 1 (`einsum` tường minh chỉ số)**: `logits = torch.einsum('bqd,bdhw->bqhw', query_embeds, pixel_feats)`\n   - **Cách 2 (Nhân ma trận batch `bmm` / `@` sau khi duỗi không gian)**: `logits = (query_embeds @ pixel_feats.flatten(2)).view(B, Q, H, W)`",
   "workedExampleMarkdownVi": "Theo dõi shape qua Tiny U-Net nhận ảnh `(2, 3, 32, 32)`:\n\n1. `enc1`: `(2, 8, 32, 32)` -> lưu làm `skip1`.\n2. `pool` + `bottleneck`: `(2, 16, 16, 16)`.\n3. `upsample` -> `(2, 16, 32, 32)` -> `torch.cat([up, skip1], dim=1)` -> `(2, 24, 32, 32)` -> `dec_conv` -> `(2, num_classes, 32, 32)`.",
   "runnableCodeExample": {
-    "titleVi": "Cài đặt Tiny U-Net có Skip Connection & Resize an toàn bằng PyTorch",
+    "titleVi": "Cài đặt Tiny U-Net chống lỗi kích thước lẻ & Đối chiếu 2 cách nhân Query-Pixel Mask Head (PyTorch)",
     "language": "python",
-    "code": "import torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ntorch.manual_seed(0)\n\nclass TinyUNet(nn.Module):\n    def __init__(self, in_ch: int = 3, num_classes: int = 2):\n        super().__init__()\n        self.enc1 = nn.Sequential(nn.Conv2d(in_ch, 8, 3, padding=1), nn.ReLU())\n        self.pool = nn.MaxPool2d(2)\n        self.bottleneck = nn.Sequential(nn.Conv2d(8, 16, 3, padding=1), nn.ReLU())\n        self.dec_conv = nn.Sequential(nn.Conv2d(16 + 8, 8, 3, padding=1), nn.ReLU())\n        self.out_conv = nn.Conv2d(8, num_classes, 1)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        s1 = self.enc1(x)\n        b = self.bottleneck(self.pool(s1))\n        up = F.interpolate(b, size=s1.shape[-2:], mode='bilinear', align_corners=False)\n        d = self.dec_conv(torch.cat([up, s1], dim=1))\n        return self.out_conv(d)\n\nnet = TinyUNet(in_ch=3, num_classes=3)\nfor shape in [(2, 3, 32, 32), (1, 3, 35, 35)]:\n    out = net(torch.randn(*shape))\n    print(f'Input {shape} -> Output {tuple(out.shape)}')",
+    "code": "import torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ntorch.manual_seed(0)\n\nclass TinyUNet(nn.Module):\n    def __init__(self, in_ch: int = 3, num_classes: int = 2):\n        super().__init__()\n        self.enc1 = nn.Sequential(nn.Conv2d(in_ch, 8, 3, padding=1), nn.ReLU())\n        self.pool = nn.MaxPool2d(2)\n        self.bottleneck = nn.Sequential(nn.Conv2d(8, 16, 3, padding=1), nn.ReLU())\n        self.dec_conv = nn.Sequential(nn.Conv2d(16 + 8, 8, 3, padding=1), nn.ReLU())\n        self.out_conv = nn.Conv2d(8, num_classes, 1)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        s1 = self.enc1(x)\n        b = self.bottleneck(self.pool(s1))\n        up = F.interpolate(b, size=s1.shape[-2:], mode='bilinear', align_corners=False)\n        d = self.dec_conv(torch.cat([up, s1], dim=1))\n        return self.out_conv(d)\n\nnet = TinyUNet(in_ch=3, num_classes=3)\nodd_out = net(torch.randn(1, 3, 35, 41))\nprint('Odd UNet output shape:', tuple(odd_out.shape))\n\nqueries = torch.randn(2, 5, 16)          # (B=2, Q=5, D=16)\npixels = torch.randn(2, 16, 12, 14)      # (B=2, D=16, H=12, W=14)\nm_einsum = torch.sigmoid(torch.einsum('bqd,bdhw->bqhw', queries, pixels))\nm_matmul = torch.sigmoid((queries @ pixels.flatten(2)).view(2, 5, 12, 14))\nprint('Query masks shape:', tuple(m_einsum.shape), '| Einsum == MatMul:', bool(torch.allclose(m_einsum, m_matmul, atol=1e-6)))",
     "lineExplanationsVi": [
-      "Dòng 19: Dùng `F.interpolate(..., size=s1.shape[-2:])` thay vì giả định `scale_factor=2` khớp kích thước chẵn, giúp chạy mượt cả ảnh `35x35` kích thước lẻ!",
-      "Dòng 20: Nối kênh `dim=1` (`16 + 8 = 24` kênh) rồi hợp nhất bằng tích chập `3x3`.",
-      "Dòng 24–26: Chứng minh kích thước đầu ra `(B, 3, H, W)` luôn trùng khít đầu vào."
+      "Dòng 19–20: Dùng `size=s1.shape[-2:]` trong `F.interpolate` giúp nhánh phóng to khớp khít nhánh skip kể cả trên ảnh lẻ `35x41`.",
+      "Dòng 29–30: Minh họa trực tiếp hai cách viết nhân vô hướng Query–Pixel dọc chiều `D=16`: `torch.einsum` và `(queries @ pixels.flatten(2)).view(...)`.",
+      "Dòng 31: Xác nhận cả hai cách sinh ra bản đồ xác suất `(2, 5, 12, 14)` trùng khớp tuyệt đối tới `1e-6`."
     ],
-    "expectedOutput": "Input (2, 3, 32, 32) -> Output (2, 3, 32, 32)\nInput (1, 3, 35, 35) -> Output (1, 3, 35, 35)"
+    "expectedOutput": "Odd UNet output shape: (1, 3, 35, 41)\nQuery masks shape: (2, 5, 12, 14) | Einsum == MatMul: True"
   },
   "commonMisconceptionsVi": [
     "Nghĩ rằng `ConvTranspose2d` luôn tốt hơn `Upsample + Conv2d` (thực tế `ConvTranspose2d` dễ sinh nhiễu ô bàn cờ).",
@@ -73,8 +75,11 @@
     "term-p10-dice-boundary-map"
   ],
   "sourceIds": [
+    "src-cv-unet-paper",
+    "src-seg-sam-paper",
     "src-seg-sam",
     "src-dl-pytorch-tutorials"
   ],
-  "recommendedReviewActivityVi": "Ghi nhớ quy tắc `F.interpolate(x, size=skip.shape[-2:])` để tránh bug size lẻ trong mọi mô hình Decoder."
+  "recommendedReviewActivityVi": "Ghi nhớ quy tắc `F.interpolate(x, size=skip.shape[-2:])` để tránh bug size lẻ trong mọi mô hình Decoder.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    ENC[\"Image Backbone + Pixel Decoder\"] --> PIX[\"Pixel Features (B, D, H, W)\"]\n    QRY[\"Learnable Queries (B, Q, D)\"] -->|\"Cross-Attn voi anh\"| UPD[\"Updated Queries (B, Q, D)\"]\n    UPD --> DOT[\"einsum('bqd,bdhw->bqhw') + sigmoid\"]\n    PIX --> DOT\n    DOT --> MASKS[\"Q Binary Mask Probabilities (B, Q, H, W)\"]\n```"
 }

@@ -9,7 +9,8 @@
     "skill-data-numpy-pandas"
   ],
   "prerequisites": [
-    "lesson-p02-06"
+    "lesson-p02-06",
+    "lesson-p02-07"
   ],
   "executionRuntime": "LOCAL_PYTHON_CPU",
   "requiredPackages": [
@@ -27,18 +28,19 @@
   "careerRelevanceVi": "Phỏng vấn FPT / NVIDIA / ML Engineer cực hay gài bẫy hỏi thứ tự đúng giữa `split`, `imputation`, và `scaling`.",
   "quickRecallVi": "Khi chuẩn hóa một bài thi đầu vào cho học sinh, thang điểm trung bình chuẩn luôn được tính từ nhóm chuẩn ban đầu, không được lấy điểm của thí sinh chưa thi cộng ngược vào để tính thang chấm.",
   "everydayAnalogyVi": "Tính `mean/std` trên cả tập `train + test` giống như cho vận động viên đọc trước đề thi thật để căn chỉnh thước đo: điểm luyện tập nhìn rất cao giả tạo, nhưng ra thực tế dữ liệu mới hoàn toàn sai lệch.",
-  "technicalDefinitionVi": "**Standardization & Anti-Leakage Boundary**: Với đặc trưng trên tập `train` có trung bình $\\mu_{\\text{train}}$ và độ lệch chuẩn $\\sigma_{\\text{train}} > 0$, mọi mẫu $x$ ở cả `train`, `val`, và `test` đều biến đổi bằng cùng công thức $z = \\frac{x - \\mu_{\\text{train}}}{\\sigma_{\\text{train}}}$. Kỷ luật `sklearn.pipeline.Pipeline` trong CV sẽ được học chuyên sâu ở `lesson-p04-01`.",
-  "stepByStepExplanationMarkdownVi": "### 1. Hai công thức Scaling phổ biến\n\n- **Z-score (StandardScaler)**: $z = \\frac{x - \\mu_{\\text{train}}}{\\sigma_{\\text{train}}}$ (đưa trung bình tập train về `0`, độ lệch chuẩn về `1`).\n- **Min-Max**: $x' = \\frac{x - x_{\\min}}{x_{\\max} - x_{\\min}}$ (đưa về `[0, 1]` trên tập train).\n\n### 2. Ranh giới BẮT BUỘC chống Data Leakage\n\n1. **Bước 1**: Chia `train`, `val`, `test` TRƯỚC (kiểm tra không trùng ID).\n2. **Bước 2**: Tính `mu`, `sigma` (hoặc `median` điền khuyết) **CHỈ TỪ `X_train`**.\n3. **Bước 3**: Dùng đúng `mu`, `sigma` đó để transform `X_val` và `X_test`.\n*(Lưu ý: khi dùng K-Fold Cross Validation ở Phase 4 `lesson-p04-01`, bước fit phải lặp lại bên trong từng fold bằng `Pipeline`!)*",
-  "workedExampleMarkdownVi": "Cho `X_train = [10, 20, 30]` và `X_test = [50]`:\n1. Tính trên train: $\\mu_{\\text{train}} = 20$, $\\sigma_{\\text{train}} = \\sqrt{((10-20)^2 + 0 + (30-20)^2)/3} \\approx 8.165$.\n2. Chuẩn hóa train: `[-1.2247, 0.0, 1.2247]`.\n3. Chuẩn hóa test bằng **chính $\\mu_{\\text{train}}, \\sigma_{\\text{train}}$**: $(50 - 20)/8.165 \\approx 3.6742$ (tuyệt đối KHÔNG tính mean của `[10, 20, 30, 50]`).",
+  "technicalDefinitionVi": "**Imputation, IQR Outlier Clipping, Feature Scaling & Anti-Leakage Boundary**:\n- **Điền khuyết (`Imputation`)**: dùng trung vị $\\text{median}_{\\text{train}}$ cho cột số bị lệch/có ngoại lai; dùng trung bình $\\mu_{\\text{train}}$ cho phân bố đối xứng.\n- **Kẹp ngoại lai theo khoảng tứ phân vị (`IQR`)**: tính $Q_1 = P_{25}(\\text{train}),\\; Q_3 = P_{75}(\\text{train}),\\; \\text{IQR} = Q_3 - Q_1$; kẹp giá trị vào đoạn $[Q_1 - 1.5\\,\\text{IQR},\\; Q_3 + 1.5\\,\\text{IQR}]$.\n- **Chuẩn hóa số học**: Z-score $z = \\frac{x - \\mu_{\\text{train}}}{\\sigma_{\\text{train}}}$ (bảo vệ $\\sigma_{\\text{train}} = 0 \\to 1$) và Min-Max $s = \\frac{x - x_{\\min,\\text{train}}}{x_{\\max,\\text{train}} - x_{\\min,\\text{train}}}$ (bảo vệ $x_{\\max} = x_{\\min}$).\n- **Ranh giới chống Data Leakage**: 100% thống kê $(\\text{median}, Q_1, Q_3, \\mu, \\sigma, x_{\\min}, x_{\\max})$ **chỉ được ước lượng trên tập `train`**, tuyệt đối không đọc sang `val`/`test`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Xử lý giá trị khuyết (`Missing Values`): Khi nào chọn `median` thay vì `mean`?\n\nDữ liệu thực tế thường xuyên thiếu giá trị (`NaN` / `None`) do cảm biến mất kết nối hoặc người dùng bỏ trống biểu mẫu.\n- Nếu cột dữ liệu có phân bố gần đối xứng và sạch ngoại lai, điền bằng **trung bình (`mean`)** là hợp lý.\n- Nhưng nếu cột dữ liệu bị **lệch mạnh hoặc chứa điểm ngoại lai lớn** (ví dụ thu nhập, giá nhà, thời gian phản hồi mạng có vài ca treo `30.000 ms`), một vài giá trị cực đại sẽ kéo `mean` lệch hẳn khỏi phần đông mẫu! Khi đó, **trung vị (`median` — phân vị thứ 50%)** bền vững hơn hẳn vì không bị biến dạng bởi phần đuôi cực đoan.\n\n### 2. Nhận diện và kẹp giá trị ngoại lai bằng quy tắc Tứ phân vị (Tukey's IQR)\n\nTrước khi đưa đặc trưng vào bộ chuẩn hóa nhạy ngoại lai, ta xác định vùng giá trị bình thường dựa trên tập `train`:\n1. Tính phân vị thứ 25 ($Q_1$) và phân vị thứ 75 ($Q_3$) trên `train`. Độ trải giữa $\\text{IQR} = Q_3 - Q_1$ chứa 50% lượng dữ liệu trung tâm.\n2. Mọi điểm nằm ngoài hàng rào $[L, U] = [Q_1 - 1.5\\,\\text{IQR},\\; Q_3 + 1.5\\,\\text{IQR}]$ được xem là ngoại lai tiềm năng và có thể kẹp biên (`np.clip(x, L, U)`) bằng chính cặp ngưỡng $(L, U)$ học từ `train`.\n\n### 3. Hai công thức Scaling và khác biệt `ddof` giữa NumPy vs Pandas\n\nCác mô hình dựa trên khoảng cách hoặc đạo hàm rất nhạy với đơn vị đo (cột lương hàng chục triệu lấn át cột tuổi hàng chục):\n- **Z-score Standardization**: $z = \\frac{x - \\mu_{\\text{train}}}{\\sigma_{\\text{train}}}$. *Lưu ý quan trọng*: `np.std(x, axis=0)` (và `StandardScaler` của scikit-learn) mặc định chia cho $N$ (`ddof=0`), trong khi `pd.Series.std()` của Pandas mặc định chia cho $N - 1$ (`ddof=1`)! Hãy thống nhất một quy ước xuyên suốt pipeline và luôn thay $\\sigma = 0$ bằng $1.0$ để cột hằng số biến thành $0.0$ thay vì `NaN`.\n- **Min-Max Scaling**: $s = \\frac{x - x_{\\min,\\text{train}}}{x_{\\max,\\text{train}} - x_{\\min,\\text{train}}}$, đưa tập `train` về `[0, 1]` (nếu $x_{\\max} == x_{\\min}$ thì trả về mảng `0.0`; lưu ý mẫu ở tập `test` vẫn có thể vượt nhẹ ngoài `[0, 1]` và điều đó hoàn toàn tự nhiên!).\n\n### 4. Ranh giới bất khả xâm phạm chống Rò rỉ Dữ liệu (Data Leakage)\n\nNếu bạn tính `mean`, `median`, `Q1/Q3` hay `min/max` trên toàn bộ bảng CSV **trước khi chia `train/val/test`**, thông tin phân bố của tương lai (`test`) đã lọt vào mô hình lúc huấn luyện. Phép kiểm chứng đơn giản nhất: nếu bạn thay một con số trong `x_test` thành `1.000.000`, ma trận `z_train` đầu ra **không được thay đổi dù chỉ một chữ số thập phân cuối cùng**!",
+  "workedExampleMarkdownVi": "Cho cột đặc trưng tập `train = [10, 12, 14, 16, 100]` (có 1 ngoại lai `100`) và `test = [15, 200]`:\n1. Trên `train`: $Q_1 = 12,\\; Q_3 = 16 \\implies \\text{IQR} = 4$. Ngưỡng kẹp trên $U = 16 + 1.5 \\times 4 = 22.0$, ngưỡng dưới $L = 12 - 6 = 6.0$.\n2. Kẹp cả hai tập bằng `[6.0, 22.0]` của `train`: `train_clipped = [10, 12, 14, 16, 22]`, `test_clipped = [15, 22]`. Ngoại lai `200` ở `test` được khống chế êm ái mà không hề nhìn trộm `test`!",
   "runnableCodeExample": {
-    "titleVi": "Cài đặt StandardScaler từ đầu tuân thủ ranh giới chống Data Leakage",
+    "titleVi": "Kẹp ngoại lai IQR + Chuẩn hóa Z-score tuân thủ nghiêm ngặt ranh giới Fit-on-Train",
     "language": "python",
-    "code": "import numpy as np\n\ndef fit_scale_split(train_arr: np.ndarray, test_arr: np.ndarray):\n    # CHỈ tính mean và std trên tập train!\n    mu = train_arr.mean(axis=0)\n    sigma = train_arr.std(axis=0)\n    sigma = np.where(sigma == 0, 1.0, sigma)  # Tránh chia 0 nếu cột hằng số\n    return (train_arr - mu) / sigma, (test_arr - mu) / sigma\n\ntrain_x = np.array([[10.0], [20.0], [30.0]])\ntest_x = np.array([[50.0]])\nz_train, z_test = fit_scale_split(train_x, test_x)\nprint(\"z_train:\", z_train.ravel().round(4), \"| z_test:\", z_test.ravel().round(4))",
+    "code": "import numpy as np\n\ndef clean_and_scale_no_leak(train_x: np.ndarray, test_x: np.ndarray):\n    q1 = np.percentile(train_x, 25, axis=0)\n    q3 = np.percentile(train_x, 75, axis=0)\n    iqr = q3 - q1\n    lo, hi = q1 - 1.5 * iqr, q3 + 1.5 * iqr\n\n    tr_clip = np.clip(train_x, lo, hi)\n    te_clip = np.clip(test_x, lo, hi)\n\n    mu = tr_clip.mean(axis=0)\n    sigma = tr_clip.std(axis=0, ddof=0)\n    safe_sigma = np.where(sigma == 0.0, 1.0, sigma)\n    return (tr_clip - mu) / safe_sigma, (te_clip - mu) / safe_sigma\n\ntr = np.array([[10.0], [20.0], [30.0]])\nz_tr1, z_te1 = clean_and_scale_no_leak(tr, np.array([[50.0]]))\nz_tr2, _ = clean_and_scale_no_leak(tr, np.array([[99999.0]]))\nprint(\"z_train:\", z_tr1.ravel().round(4).tolist())\nprint(\"Bất biến khi đổi test:\", bool(np.allclose(z_tr1, z_tr2)))",
     "lineExplanationsVi": [
-      "Dòng 5–7: Chỉ dùng `train_arr` để tính `mu` và `sigma`, đồng thời bảo vệ chia 0 khi `sigma == 0`.",
-      "Dòng 8: Áp dụng chung `mu`, `sigma` của train cho cả `train_arr` và `test_arr`."
+      "Dòng 4–7: Chỉ tính các mốc tứ phân vị `q1, q3` và hàng rào `[lo, hi]` trên riêng tập `train_x`.",
+      "Dòng 9–15: Dùng ngưỡng của `train` để kẹp và chuẩn hóa Z-score (`ddof=0` tường minh, bảo vệ cột hằng số `sigma == 0`).",
+      "Dòng 18–21: Chứng minh tính bất biến chống rò rỉ: dù `test_x` vọt lên `99999.0`, đầu ra `z_train` giữ nguyên tuyệt đối."
     ],
-    "expectedOutput": "z_train: [-1.2247  0.      1.2247] | z_test: [3.6742]"
+    "expectedOutput": "z_train: [-1.2247, 0.0, 1.2247]\nBất biến khi đổi test: True"
   },
   "commonMisconceptionsVi": [
     "Gọi `fit_transform` trên toàn bộ bảng dữ liệu trước khi chia `train/test` hoặc gọi lại `.fit(X_test)` riêng trên tập test.",
@@ -51,7 +53,8 @@
   "debuggingInstructionsVi": "Kiểm tra xem ở `X_test` có xuất hiện thống kê từ `X_test` không bằng cách thêm một cột nhiễu cực lớn vào `X_test`: chuẩn hóa đúng thì đầu ra của `X_train` phải giữ nguyên y hệt!",
   "guidedPracticeExerciseId": "ex-p02-08-scale-no-leak",
   "independentPracticeExerciseIds": [
-    "ex-p02-08-mcq-leak-trap"
+    "ex-p02-08-mcq-leak-trap",
+    "ex-p02-08-coldstart-iqr-clip"
   ],
   "quizChecks": [
     {
@@ -67,7 +70,7 @@
       "explanationVi": "Mọi thống kê tiền xử lý phải học hoàn toàn từ `train`, tuyệt đối không nhìn thấy `val` hay `test`."
     }
   ],
-  "masteryGateRuleVi": "Đạt 100% test tại `ex-p02-08-scale-no-leak` và `ex-p02-08-mcq-leak-trap`.",
+  "masteryGateRuleVi": "Sửa sạch lỗi rò rỉ khi chuẩn hóa Z-score (`ex-p02-08-scale-no-leak`), nhận diện đúng bẫy điền khuyết trước khi chia tập (`ex-p02-08-mcq-leak-trap`) và tự viết hàm kẹp ngoại lai IQR chống rò rỉ (`ex-p02-08-coldstart-iqr-clip`).",
   "vocabularyKeys": [
     "term-data-leakage",
     "term-p02-scaling-boundary"
@@ -77,5 +80,5 @@
     "src-data-kaggle-learn"
   ],
   "recommendedReviewActivityVi": "Tự kiểm thử tính bất biến: đổi giá trị `test_x` thành `10000.0` và chứng minh `z_train` không thay đổi bất kỳ chữ số nào.",
-  "diagramMermaidOrSvgNote": "Train split -> fit(mu, sigma) -> transform(train, val, test)."
+  "diagramMermaidOrSvgNote": "Quy trình tiền xử lý một chiều chống Data Leakage tuyệt đối:\n`Dữ liệu gốc` ──► **CHIA TẬP TRƯỚC** ──┬──► `Tập Train` ──► `Học tham số: median, Q1/Q3, mu, sigma` ──► `Biến đổi Train`\n                                       └──► `Tập Val / Test` (KHÓA KÍN lúc fit!) ──────────────────────► `Chỉ áp dụng tham số từ Train`"
 }

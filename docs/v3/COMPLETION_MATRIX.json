@@ -1,0 +1,64 @@
+{
+  "schema_version": "3.0.0",
+  "updated_at": "2026-12-06T00:53:00+07:00",
+  "overall_v3_status": "PARTIAL",
+  "overall_reason": "Technical Acceptance (100%) and Python Recovery Module (Phase 0-1, 17 lessons) are VERIFIED, and all 125/125 core lessons + 27/27 academic issues passed Professor Re-Audit (Mean 96.26/100, 0 Veto Blockers) with npm run verify:all exiting 0 (60/60 Vitest, 19/19 E2E, 177/177 Pyodide). Overall V3 remains honestly classified PARTIAL because platform model quota hit 0% (RESOURCE_EXHAUSTED code 429 at 2026-12-06T00:48:54+07:00, resets 2026-12-11T07:59:54Z) before user-learner completed Scenarios B-F and before spawning fresh-context professor-final for the 30-question Phase 6 examination.",
+  "acceptance_groups": {
+    "A_technical_acceptance": {
+      "status": "VERIFIED",
+      "criteria": [
+        { "item": "Application runs locally at http://127.0.0.1:3000 (HTTP 200)", "status": "VERIFIED", "evidence": "docs/v3/TECHNICAL_TEST_REPORT.md" },
+        { "item": "Production build PASS (<500 KB max static JS chunk)", "status": "VERIFIED", "evidence": "422.1 KB max chunk (09-phase5-final-verify-all.log)" },
+        { "item": "Typecheck & Lint PASS (0 errors, 0 warnings)", "status": "VERIFIED", "evidence": "tsc --noEmit & eslint src exit 0" },
+        { "item": "Unit & Integration tests PASS", "status": "VERIFIED", "evidence": "60/60 Vitest across 11/11 files" },
+        { "item": "Core & Phase 4 E2E flows PASS (retries=0)", "status": "VERIFIED", "evidence": "19/19 Chromium specs PASS + 5/5 repeat stability PASS" },
+        { "item": "Content & Python example/mutant/project validation PASS", "status": "VERIFIED", "evidence": "125 lessons, 315 exercises, 217 coding, 320/320 mutants killed, 57/57 project tests (0 skips), 45/45 sources HTTP 200" },
+        { "item": "Learner progress preserved across Dexie v1->v2->v3 & JSON backup", "status": "VERIFIED", "evidence": "USER_BATCH_WAVE_3A.md + storage-backup.test.ts + v21-next-progress.spec.ts" },
+        { "item": "Localhost-only browser execution (Pyodide NumPy/SQLite & local Monaco)", "status": "VERIFIED", "evidence": "localhost-only.spec.ts: 177/177 Pyodide exercises + 56/56 wheels with 0 external requests" }
+      ]
+    },
+    "B_academic_acceptance": {
+      "status": "PARTIAL",
+      "python_recovery_module_status": "VERIFIED",
+      "criteria": [
+        { "item": "100% Core Curriculum audited lesson-by-lesson (125/125, 0 UNREVIEWED)", "status": "VERIFIED", "evidence": "docs/v3/ACADEMIC_AUDIT.md & docs/v3/LESSON_AUDIT_MATRIX.json" },
+        { "item": "All 27 academic issues & 125 lessons upgraded and re-audited by Professor", "status": "VERIFIED", "evidence": "docs/v3/reviews/WAVE_3BC_PROFESSOR_REVIEW.md (54 APPROVED, 71 APPROVED_WITH_MINOR_FIXES, 0 MAJOR_REVISION, 0 REJECTED; Mean 96.26/100, Min 94.0/100; 27/27 RESOLVED_VERIFIED)" },
+        { "item": "Strict <= 420 min/week (<= 5,040 min / 12w) including English readings", "status": "VERIFIED", "evidence": "WEEKLY_PLAN.json: 22 weeks, W1-12 = 4,600m + readings = 4,789m <= 5,040m, max week = 420m enforced by validate.mjs" },
+        { "item": "Career alignment verified vs inferred honesty (FPT, NVIDIA TAO, Qualcomm)", "status": "VERIFIED", "evidence": "content/career/CAREER_SKILL_MATRIX.json" },
+        { "item": "Fresh-context professor-final 100-pt Program Rubric & 30 Hard Questions", "status": "BLOCKED", "evidence": "Blocked at Phase 6 start by platform model quota exhaustion (HTTP 429 RESOURCE_EXHAUSTED); documented in docs/v3/FINAL_ACADEMIC_VERDICT.md" }
+      ]
+    },
+    "C_learner_experience_acceptance": {
+      "status": "PARTIAL",
+      "python_recovery_ux_status": "VERIFIED",
+      "criteria": [
+        { "item": "Scenario A (Python Recovery, C++ error diagnostics, no ligatures, variant redemption) live browser walkthrough", "status": "VERIFIED", "evidence": "docs/v3/reviews/P1_USER_BASELINE_SESSION.md & docs/v3/reviews/USER_BATCH_WAVE_3A.md (8/8 USR-B-01..08 resolved)" },
+        { "item": "6 Learning Modes, 542-item Reference Search & Lab 13 sqrt(d_k) verified in Chromium", "status": "VERIFIED", "evidence": "tests/e2e/v3-phase4-experience.spec.ts (PASS)" },
+        { "item": "Simulated learner browser walkthroughs for Scenarios B-F (Math, ML, CV, FPT, NVIDIA/Qualcomm)", "status": "BLOCKED", "evidence": "user-learner stopped by HTTP 429 RESOURCE_EXHAUSTED at 2026-12-06T00:48:54+07:00; logged honestly in docs/v3/USER_LEARNING_REPORT.md" },
+        { "item": "Empirical validation plan with real human learners", "status": "VERIFIED", "evidence": "Documented in docs/v3/USER_LEARNING_REPORT.md & docs/v3/KNOWN_LIMITATIONS.md (0 HUMAN_REVIEWED disclosed)" }
+      ]
+    }
+  },
+  "phases": [
+    { "phase": 1, "name": "Baseline Survey & Audit", "status": "VERIFIED", "evidence": "docs/v3/BASELINE_REPORT.md" },
+    { "phase": 2, "name": "Professor Full 125-Lesson Audit", "status": "VERIFIED", "evidence": "docs/v3/ACADEMIC_AUDIT.md, docs/v3/LESSON_AUDIT_MATRIX.json" },
+    { "phase": 3, "name": "Curriculum & Pedagogical Upgrade", "status": "VERIFIED", "evidence": "docs/v3/CURRICULUM_CHANGES.md, docs/v3/reviews/WAVE_3BC_PROFESSOR_REVIEW.md" },
+    { "phase": 4, "name": "Learning Experience, Labs, Projects & Research Upgrade", "status": "VERIFIED", "evidence": "docs/v3/CURRICULUM_CHANGES.md, tests/e2e/v3-phase4-experience.spec.ts" },
+    { "phase": 5, "name": "Independent Technical QA & User Scenarios A-F", "status": "PARTIAL", "evidence": "Technical QA VERIFIED (docs/v3/TECHNICAL_TEST_REPORT.md); Scenario A VERIFIED, Scenarios B-F BLOCKED by 429 quota (docs/v3/USER_LEARNING_REPORT.md)" },
+    { "phase": 6, "name": "Fresh Professor Final Examination & Handoff", "status": "PARTIAL", "evidence": "All handoff docs created honestly; fresh professor-final 30-question exam BLOCKED by 429 quota (docs/v3/FINAL_ACADEMIC_VERDICT.md)" }
+  ],
+  "handoff_documents": [
+    { "path": "docs/v3/BASELINE_REPORT.md", "status": "VERIFIED" },
+    { "path": "docs/v3/ACADEMIC_AUDIT.md", "status": "VERIFIED" },
+    { "path": "docs/v3/LESSON_AUDIT_MATRIX.json", "status": "VERIFIED" },
+    { "path": "docs/v3/CURRICULUM_CHANGES.md", "status": "VERIFIED" },
+    { "path": "docs/v3/PROFESSOR_REVISION_REQUESTS.md", "status": "VERIFIED" },
+    { "path": "docs/v3/USER_LEARNING_REPORT.md", "status": "VERIFIED" },
+    { "path": "docs/v3/TECHNICAL_TEST_REPORT.md", "status": "VERIFIED" },
+    { "path": "docs/v3/FINAL_ACADEMIC_VERDICT.md", "status": "VERIFIED" },
+    { "path": "docs/v3/COMPLETION_MATRIX.json", "status": "VERIFIED" },
+    { "path": "docs/v3/KNOWN_LIMITATIONS.md", "status": "VERIFIED" },
+    { "path": "docs/v3/FINAL_REPORT.md", "status": "VERIFIED" },
+    { "path": "START_HERE.md", "status": "VERIFIED" }
+  ]
+}

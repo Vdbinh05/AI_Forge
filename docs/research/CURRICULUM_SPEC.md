@@ -36,8 +36,8 @@ Lịch chuẩn lấy thời lượng từ từng hoạt động trong [WEEKLY_PL
 
 | Chỉ số | Giá trị |
 |---|---:|
-| Tổng phút tuần 1–12 | 4680 |
-| Tổng phút toàn lịch | 8515 |
+| Tổng phút tuần 1–12 | 4600 |
+| Tổng phút toàn lịch | 8520 |
 | Tuần hoàn tất Image Classifier | 13 |
 | Tuần đánh giá Computer Vision | 13 |
 

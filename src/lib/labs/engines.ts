@@ -358,9 +358,9 @@ export const LAB_CATALOG: LabCatalogItem[] = [
     objectiveVi:
       'Hiểu cách Query truy vấn độ khớp với các Key để tạo trọng số phân phối xác suất (tổng mỗi hàng = 1.0) trước khi trộn các vector Value.',
     parameterGuideVi:
-      'Query Scale tăng biên độ vector Q, làm phân phối Softmax sắc nét (tập trung vào 1 Key) giống hiệu ứng "nhiệt độ thấp" nếu thiếu chia sqrt(d_k).',
+      'Chỉnh Cường độ Query, số chiều khóa d_k (2 → 16) và bật/tắt nút "Chia cho √d_k" để quan sát sự bão hòa Softmax (1 ô chiếm gần 100% trọng số) khi thiếu chuẩn hóa √d_k.',
     guidedExperimentVi:
-      'Kéo Query Scale từ 0.5 lên 4.0 để thấy các ô trên heatmap dần chuyển từ phân bố đều sang dồn gần hết trọng số vào Key khớp nhất.',
+      'Chọn d_k = 16, Query Scale = 2.0 rồi tắt "Chia cho √d_k": bạn sẽ thấy trọng số Softmax cực đại vọt lên sát 1.00 (bão hòa làm triệt tiêu gradient). Bật lại "Chia cho √d_k" để thấy phân phối dịu trở lại!',
     followUpQuestion: {
       promptVi: 'Vì sao công thức Transformer phải chia tích Q K^T cho sqrt(d_k) trước khi đưa vào Softmax?',
       optionsVi: [
@@ -794,9 +794,14 @@ export function rankVectorSearch(
 }
 
 // 13. Scaled Dot-Product Attention
-export function computeScaledDotProductAttention(Q: number[][], K: number[][], V: number[][]) {
+export function computeScaledDotProductAttention(
+  Q: number[][],
+  K: number[][],
+  V: number[][],
+  useSqrtDkScaling = true,
+) {
   const dk = K[0]?.length ?? 1;
-  const scale = Math.sqrt(dk);
+  const scale = useSqrtDkScaling ? Math.sqrt(dk) : 1;
   const weights: number[][] = Q.map((qRow) => {
     const rawLogits = K.map((kRow) => {
       let dot = 0;
@@ -820,7 +825,10 @@ export function computeScaledDotProductAttention(Q: number[][], K: number[][], V
     }),
   );
 
-  return { weights, output };
+  const flatWeights = weights.flat();
+  const maxWeight = flatWeights.length > 0 ? Math.max(...flatWeights) : 0;
+
+  return { weights, output, scaleFactor: Number(scale.toFixed(4)), maxWeight };
 }
 
 // 14. RAG Chunking Simulator

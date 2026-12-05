@@ -9,7 +9,9 @@
     "skill-research-methods"
   ],
   "prerequisites": [
-    "lesson-p11-04"
+    "lesson-p11-04",
+    "lesson-p03-06",
+    "lesson-p06-09"
   ],
   "executionRuntime": "LOCAL_PYTHON_CPU",
   "requiredPackages": [
@@ -26,7 +28,7 @@
   "quickRecallVi": "Ở `lesson-p06-09`, ta đã làm Error Analysis cơ bản cho ảnh phân loại; ở bài này ta nâng cấp lên phân tích đa seed, Bootstrap 95% CI và phân rã taxonomy lỗi.",
   "everydayAnalogyVi": "Tung đồng xu 10 lần thấy 6 lần ngửa chưa chứng minh đồng xu bị lệch! Tương tự, thấy mô hình mới nhỉnh hơn `0.5%` ở 1 lần chạy chưa đủ kết luận thắng. **Multi-seed** là lặp lại thí nghiệm với các lần khởi tạo khác nhau, còn **Paired Bootstrap** là bốc thăm hoàn lại hàng nghìn lần trên tập test để xem hiệu số $\\Delta$ có ổn định nằm hẳn về phía dương (`> 0`) hay trùm qua số `0`.",
   "technicalDefinitionVi": "**Statistical Uncertainty & Paired Bootstrap**:\n1. **Multi-Seed Reporting**: Chạy $S \\ge 3$ (lý tưởng $5$) seeds độc lập, báo cáo $\\bar{x} = \\frac{1}{S}\\sum x_s$ kèm độ lệch chuẩn mẫu $s = \\sqrt{\\frac{1}{S-1}\\sum (x_s - \\bar{x})^2}$.\n2. **Paired Bootstrap 95% CI**: Với $N$ mẫu kiểm thử có cặp điểm $(m_i^{(1)}, m_i^{(0)})$ (hoặc nhãn dự đoán từng mẫu), lặp $B = 1000$ lần lấy mẫu có hoàn lại $N$ phần tử, tính $\\Delta_b = \\text{Metric}_b(M_1) - \\text{Metric}_b(M_0)$, lấy phân vị $[2.5\\%, 97.5\\%]$. Nếu `0` **không** nằm trong khoảng tin cậy này, kết luận cải thiện có ý nghĩa thống kê ở mức $\\alpha = 0.05$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Đọc kết quả Multi-Seed đúng cách\n\n- Mô hình A: `84.2 ± 0.3%`, Mô hình B: `84.5 ± 0.9%` -> Hai khoảng dao động chồng lấn mạnh (`[83.9, 84.5]` vs `[83.6, 85.4]`), **không được phép** khẳng định B thắng chắc chắn A!\n- Để giữ chi phí vừa phải trên RTX 4060 8GB: dùng 3 seeds cho các thí nghiệm phụ và 5 seeds cho cấu hình Baseline vs Final Proposed.\n\n### 2. Deep Error Analysis Taxonomy (Không cherry-pick ảnh đẹp!)\n\nLấy tối thiểu 50–100 mẫu dự đoán sai trên tập `val` (hoặc slice khó), gán nhãn nguyên nhân thủ công thành bảng phân bố:\n- Ví dụ: *Mờ chuyển động (28%)*, *Vật thể nhỏ < 2% diện tích (34%)*, *Bị che khuất một phần (22%)*, *Nhãn gốc gán sai - label noise (16%)*.\n- Bảng taxonomy này là động lực trực tiếp dẫn ra hướng nghiên cứu tiếp theo!",
+  "stepByStepExplanationMarkdownVi": "### 1. Báo cáo Phương sai Đa Seed (`mean ± std`) & Chống Cherry-Picking\n\nMọi quá trình tối ưu mạng nơ-ron bằng SGD/AdamW đều chịu phương sai ngẫu nhiên từ thứ tự trộn mini-batch, dropout và khởi tạo nhánh mới (như ma trận $A$ của LoRA hay tầng `head`). Báo cáo duy nhất 1 con số từ lần chạy may mắn nhất (*seed cherry-picking*) là lỗi đạo đức thực nghiệm nghiêm trọng:\n- Với độ lệch chuẩn mẫu $s = \\sqrt{\\frac{1}{S-1}\\sum_{k=1}^S (x_k - \\bar{x})^2}$ (`ddof=1` trên $S \\ge 3$ seeds): nếu Baseline đạt `84.2 ± 0.3%` và Proposed đạt `84.5 ± 0.9%`, chênh lệch trung bình `+0.3%` nằm lọt thỏm trong biên độ nhiễu `0.9%` — bạn phải kết luận trung thực rằng hai cấu hình **tương đương trong phạm vi bất định thống kê**.\n- Ngân sách khôn ngoan trên 1 laptop RTX 4060 8GB: dùng `3` seeds cho các dòng Ablation trung gian và `5` seeds cho phép đối đầu chốt sổ giữa `Fair Baseline` và `Final Proposed`.\n\n### 2. Kiểm định Paired Bootstrap 95% CI: Tuyến tính theo mẫu vs Phi tuyến toàn tập\n\nKhi hai mô hình đã huấn luyện xong và chấm trên cùng tập kiểm thử $N$ mẫu, tại sao phải lấy mẫu hoàn lại **theo cặp (Paired Bootstrap)** trên cùng véc-tơ chỉ số `idx = rng.integers(0, N, size=N)` thay vì rút độc lập hai tập chỉ số riêng? Vì rút cùng `idx` triệt tiêu hoàn toàn phương sai độ khó nội tại của tập test (lượt bốc nào trúng nhiều ảnh mờ khó thì cả $M_0$ lẫn $M_1$ cùng bị khó như nhau!), giúp khoảng tin cậy của hiệu số $\\Delta$ sắc nét hơn rất nhiều:\n- **Với metric cộng tuyến tính từng mẫu** (như *Accuracy*, *Exact Match*, *Per-sample MSE/IoU*): ta tính sẵn mảng hiệu từng mẫu `diffs = m1 - m0` rồi lấy `diffs[idx].mean()` ở mỗi lượt trong $B = 1000..2000$ vòng lặp cực nhanh.\n- **Lưu ý quan trọng với metric phi tuyến toàn tập** (như *Macro-F1*, *PR-AUC*, *Detection mAP*, hoặc *ECE*): trung bình các điểm từng mẫu không bằng metric toàn tập! Khi đó trong mỗi lượt bootstrap $b$, ta bắt buộc truyền cặp mảng nhãn rút theo cùng chỉ số `metric_fn(y_true[idx], y_pred_1[idx]) - metric_fn(y_true[idx], y_pred_0[idx])`.\n\n### 3. Phân tích Lỗi Định lượng (Error Taxonomy) dẫn dắt hướng cải tiến\n\nThay vì chỉ dán 3 bức ảnh dự đoán đúng đẹp mắt vào báo cáo, hãy lấy ngẫu nhiên 50–100 ca dự đoán sai trên tập `val`, phân loại thủ công thành các nhóm nguyên nhân loại trừ nhau (ví dụ: *Vật thể cực nhỏ $<2\\%$ khung hình: 36%*, *Che khuất chồng lấn: 28%*, *Ngược sáng/mờ chuyển động: 22%*, *Nhãn chuẩn gán lỗi: 14%*) và vẽ biểu đồ cột bằng Matplotlib (`src-viz-matplotlib-docs`).",
   "workedExampleMarkdownVi": "Cho 5 cặp mẫu đúng/sai (`1` = đúng, `0` = sai) của `M0 = [1, 0, 0, 1, 0]` (0.40) và `M1 = [1, 1, 1, 1, 0]` (0.80):\n\n- Trên mẫu gốc, hiệu số $\\Delta = +0.40$.\n- Lấy mẫu hoàn lại ngẫu nhiên $B = 2000$ lần trên 5 vị trí cặp đó; sắp xếp 2000 hiệu số $\\Delta_b$, cắt bỏ 2.5% đầu và 2.5% đuôi -> thu được khoảng `[2.5%, 97.5%]` để xem có chứa `0.0` hay không.",
   "runnableCodeExample": {
     "titleVi": "Tính Mean ± Std đa Seed & Paired Bootstrap 95% CI bằng NumPy",
@@ -73,8 +75,10 @@
     "term-p11-reproducibility"
   ],
   "sourceIds": [
+    "src-viz-matplotlib-docs",
     "src-ml-stanford-cs229",
     "src-data-numpy-learn"
   ],
-  "recommendedReviewActivityVi": "Kiểm tra lại kết quả đa seed và tạo template hàm `paired_bootstrap_ci` cho `proj-research-ext`."
+  "recommendedReviewActivityVi": "Kiểm tra lại kết quả đa seed và tạo template hàm `paired_bootstrap_ci` cho `proj-research-ext`.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    TEST[\"Tap Test N mau: cung danh gia boi M_0 va M_1\"] --> PAIR[\"Paired Resample B=2000 lan: rut CUNG vector chi so idx size N\"]\n    PAIR --> DELTA[\"Tinh Delta_b tren idx (diffs[idx].mean() hoac metric_fn tren tap con)\"]\n    DELTA --> CI[\"Lay phan vi [2.5%, 97.5%] -> Kiem tra 0 co nam ngoai 95% CI khong\"]\n```"
 }

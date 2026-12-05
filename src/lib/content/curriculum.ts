@@ -1,8 +1,11 @@
 import curriculumGraphJson from '../../../content/curriculum/CURRICULUM_GRAPH.json';
+import evidenceIndexJson from '../../../content/curriculum/EVIDENCE_INDEX.json';
 import weeklyPlanJson from '../../../content/curriculum/WEEKLY_PLAN.json';
 import careerMatrixJson from '../../../content/career/CAREER_SKILL_MATRIX.json';
 import sourceCatalogJson from '../../../content/resources/SOURCE_CATALOG.json';
 import glossaryJson from '../../../content/glossary/GLOSSARY.json';
+import glossaryP03_06Json from '../../../content/glossary/glossary-p03-06.json';
+import glossaryP07_11Json from '../../../content/glossary/glossary-p07-11.json';
 import assessmentsJson from '../../../content/assessments/ASSESSMENTS.json';
 import lessonP00_01Json from '../../../content/lessons/phase-00/lesson-p00-01.json';
 import lessonP01_01Json from '../../../content/lessons/phase-01/lesson-p01-01.json';
@@ -263,7 +266,11 @@ export const SOURCE_CATALOG_META = {
   verificationNote: sourceCatalogJson.verificationNote,
 };
 
-export const GLOSSARY: GlossaryEntry[] = glossaryJson.entries as GlossaryEntry[];
+export const GLOSSARY: GlossaryEntry[] = [
+  ...(glossaryJson.entries as GlossaryEntry[]),
+  ...(glossaryP03_06Json.entries as GlossaryEntry[]),
+  ...(glossaryP07_11Json.entries as GlossaryEntry[]),
+];
 export const VOCABULARY_DECK: VocabularyEntry[] = GLOSSARY.map((entry, idx) => ({
   id: `vocab-${entry.id}`,
   lessonId: `lesson-eng-${String((idx % 12) + 1).padStart(2, '0')}`,
@@ -476,14 +483,23 @@ export function searchCurriculum(
     }
   }
 
-  for (const ex of VERTICAL_EXERCISES) {
-    if (ex.id.toLowerCase().includes(q) || ex.titleVi.toLowerCase().includes(q)) {
+  const indexedExercises = evidenceIndexJson.exercises as unknown as Record<
+    string,
+    [string, string[], string, string, string, (string | null)?]
+  >;
+  for (const [exId, meta] of Object.entries(indexedExercises)) {
+    const [lessonId, , titleVi, level, modality, variantOf] = meta;
+    if (
+      exId.toLowerCase().includes(q) ||
+      titleVi.toLowerCase().includes(q) ||
+      lessonId.toLowerCase().includes(q)
+    ) {
       results.push({
-        id: ex.id,
+        id: exId,
         kind: 'exercise',
-        titleVi: ex.titleVi,
-        subtitleEn: `${ex.level} · ${ex.modality}`,
-        href: `/practice/${ex.id}`,
+        titleVi,
+        subtitleEn: `${level} · ${modality}${variantOf ? ' · Biến thể' : ''}`,
+        href: `/practice/${exId}`,
       });
     }
   }

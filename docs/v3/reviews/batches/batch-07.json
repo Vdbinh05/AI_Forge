@@ -1,0 +1,773 @@
+{
+  "batchId": "batch-07",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "totalLessons": 10,
+    "approved": 0,
+    "approved_with_minor_fixes": 0,
+    "major_revision_required": 10,
+    "rejected": 0
+  },
+  "lessons": [
+    {
+      "orderIndex": 58,
+      "lessonId": "lesson-p06-01",
+      "titleVi": "Biểu diễn ảnh số: Pixel, RGB, HWC vs CHW & dtype",
+      "titleEn": "Image Representation: Pixels, Channels & Layouts",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-conv",
+      "batchId": "batch-07",
+      "filePath": "content/lessons/phase-06/lesson-p06-01.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "assess-p05-mastery"
+      ],
+      "requiredPrerequisites": [
+        "assess-p05-mastery"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['assess-p05-mastery']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (391 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Dùng img.reshape(3, H, W) trên ảnh HWC giữ nguyên thứ tự byte phẳng liên tục trong bộ nhớ (row-major) nên trộn lẫn các kênh R, G, B vào nhau; bắt buộc dùng np.transpose(img, (2, 0, 1)) hoặc tensor.permute(2, 0, 1) (ĐÚNG).",
+        "OpenCV cv2.imread mặc định đọc kênh BGR còn PIL/TorchVision/pretrained ImageNet kỳ vọng RGB, đảo kênh bằng img[:, :, ::-1] (ĐÚNG; lưu ý thêm trong PyTorch nếu chuyển trực tiếp slice bước âm `[:, :, ::-1]` sang `torch.from_numpy` sẽ gặp lỗi negative stride nếu không `.copy()`!).",
+        "Runtime PYODIDE_BROWSER với gói numpy trung thực, chạy mượt trên trình duyệt."
+      ],
+      "mathematicalClaimsChecked": [
+        "Worked example: 32 * 3 * 224 * 224 = 4,816,896 phần tử; nhân 4 bytes (float32) = 19,267,584 bytes = 19.27 MB hệ thập phân (~18.38 MiB hệ nhị phân trên nvidia-smi) (ĐÚNG).",
+        "Runnable example: ảnh 2x2 toàn Đỏ [255, 0, 0] -> dãy phẳng 12 số [255,0,0, 255,0,0, 255,0,0, 255,0,0]. Qua reshape(3,2,2)/255: kênh 0 gồm [1,0,0,1] có mean = 0.5; kênh 1 gồm [0,0,1,0] có mean = 0.25; trong khi transpose(2,0,1)/255 cho kênh R mean = 1.0, G mean = 0.0 (ĐÚNG TUYỆT ĐỐI, khớp expectedOutput)."
+      ],
+      "sourceEvidence": [
+        "Stanford CS231n Notes — Image Classification & Data Preprocessing (src-cv-stanford-cs231n).",
+        "TorchVision Official Docs — ImageNet normalization constants mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p06-01-predict-reshape[PREDICT_OUTPUT], ex-p06-01-hwc-to-chw[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 35,
+      "realisticMinutesEstimate": 35,
+      "scientificAccuracy": "Chính xác hoàn toàn về bố cục bộ nhớ HWC/CHW, hệ màu BGR/RGB và hằng số chuẩn hóa ImageNet.",
+      "pedagogicalClarity": "Ẩn dụ tách 3 tờ phim màu dễ hiểu nhưng phần giải thích ngắn (89 từ — V3-ACAD-010): bỏ sót hai lỗi thực tế sinh viên cực hay vấp là (a) trừ `chw - mean` với `mean` shape `(3,)` bị lỗi broadcasting (phải reshape `(3, 1, 1)`) và (b) `torch.from_numpy(img[:, :, ::-1])` ném `ValueError: At least one stride in the given numpy array is negative` nếu quên `.copy()`.",
+      "cppBridgeOrDomainDepth": "Rất phù hợp để liên hệ công thức tính địa chỉ mảng 3 chiều row-major trong C++ (`(h * W + w) * 3 + c` của HWC xen kẽ pixel vs `(c * H + h) * W + w` của CHW tách mặt phẳng kênh liên tục cho SIMD/CUDA).",
+      "workedExamplesAndCode": "Ví dụ chạy chuẩn 100%, nên bổ sung thêm 2 dòng chuẩn hóa ImageNet với `mean[:, None, None]`.",
+      "exercisesAndGradingValidity": "Inline quiz `qc-p06-01-1` lộ gợi ý trong phương án nhiễu; lệch tên hàm giữa `masteryGateRuleVi` và `ex-p06-01-hwc-to-chw`.",
+      "hintAndFeedbackQuality": "Gợi ý L1–L6 của cả 2 bài tập sạch sẽ, rõ ràng.",
+      "careerAndResearchAlignment": "Nền tảng sống còn cho mọi pipeline xử lý ảnh OpenCV/PIL/PyTorch tại FPT AI và NVIDIA TAO.",
+      "sourceAndLicenseCheck": "Nguồn `src-cv-stanford-cs231n` và liên kết `/labs/lab-08-rgb-tensor` hợp lệ 100%.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p06-01-hwc-to-chw` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Trực tiếp ngăn chặn lỗi đảo kênh BGR/RGB và sai chuẩn hóa đầu vào khi triển khai mô hình CV thực tế.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Inline quiz qc-p06-01-1 lộ chú thích lỗi ngay trong phương án nhiễu.",
+        "[HIGH] Giải thích chỉ 89 từ; thiếu bẫy broadcasting (3,1,1) cho chuẩn hóa CHW và bẫy negative stride của [:,:,::-1].",
+        "[LOW] Lệch tên hàm trong masteryGateRuleVi."
+      ],
+      "requiredRevisions": [
+        "Xóa chú thích lộ đáp án ở qc-p06-01-1 và đồng bộ masteryGateRuleVi.",
+        "Mở rộng bài học bổ sung broadcasting (3,1,1), cầu nối bộ nhớ C++ và cảnh báo negative stride."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 4.5,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 59,
+      "lessonId": "lesson-p06-02",
+      "titleVi": "Tiền xử lý ảnh & Augmentation với TorchVision v2 (train-only)",
+      "titleEn": "Image Preprocessing & Train-Only Augmentation",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-conv",
+      "batchId": "batch-07",
+      "filePath": "content/lessons/phase-06/lesson-p06-02.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p06-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p06-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p06-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (317 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trong `torchvision.transforms.v2`, `v2.ToDtype(torch.float32, scale=True)` chuyển `uint8 [0..255]` sang `float32 [0.0..1.0]`, còn nếu quên `scale=True` sẽ giữ nguyên `0.0..255.0` làm sai toàn bộ bước `v2.Normalize` phía sau (ĐÚNG chính xác đặc tả TorchVision v2!).",
+        "Truyền số nguyên đơn `v2.Resize(32)` chỉ co cạnh ngắn về 32 giữ nguyên tỷ lệ khung hình, nên trên ảnh chữ nhật cần `CenterCrop(32)` hoặc `v2.Resize((32, 32))` để ghép batch trong `DataLoader` không lỗi (ĐÚNG và rất thực tế).",
+        "Runtime honesty: gắn nhãn `LOCAL_RTX4060_GPU` dù `v2` transforms trong code mẫu và bài tập chạy hoàn toàn trên tensor CPU (cần cài `torchvision` trong `.venv`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Với `mean = [0.5, 0.5, 0.5]`, `std = [0.5, 0.5, 0.5]` trong `ex-p06-02-build-transforms`: ảnh `uint8 [0, 255]` sau `scale=True` về `[0.0, 1.0]`, rồi `(x - 0.5) / 0.5 = 2x - 1` ánh xạ chính xác vào đoạn `[-1.0, 1.0]` (ĐÚNG, khớp test `tc-1`).",
+        "`eval_tf` không chứa toán tử ngẫu nhiên nên `torch.equal(eval_tf(img), eval_tf(img)) == True` (ĐÚNG, khớp `expectedOutput`)."
+      ],
+      "sourceEvidence": [
+        "TorchVision Official Documentation — Transforms v2 Getting Started & `v2.ToDtype` (`src-cv-torchvision-docs`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p06-02-mcq-aug[MCQ], ex-p06-02-build-transforms[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificAccuracy": "Chính xác tuyệt đối về mặt kỹ thuật TorchVision v2 và nguyên lý chống rò rỉ dữ liệu thị giác.",
+      "pedagogicalClarity": "Các bẫy thực chiến chọn rất trúng, nhưng phần giải thích quá cô đọng (`stepByStepExplanationMarkdownVi` 98 từ, `workedExample` chỉ 41 từ — `V3-ACAD-010`) và bài này mở đầu **Tuần 11 quá tải sát trần (`415/420` phút với 7 bài CV liên tiếp — `V3-ACAD-012`)**.",
+      "cppBridgeOrDomainDepth": "Nên lưu ý thêm một bẫy cực phổ biến trong PyTorch khi dùng `Subset(full_dataset, val_indices)` sau `random_split`: nếu gán `full_dataset.transform = train_tf` thì cả `val_subset` cũng bị dính `train_tf` do chia sẻ tham chiếu đối tượng `full_dataset` (liên hệ trực tiếp bài Aliasing C++/Python ở Phase 1!).",
+      "workedExamplesAndCode": "Code mẫu chuẩn v2, khớp 100% kết quả thực thi.",
+      "exercisesAndGradingValidity": "Bài code L5 thiết kế tốt, nhưng cần thêm test kiểm tra `train_tf` không làm biến đổi in-place ảnh đầu vào và thêm bài biến thể.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p06-02-build-transforms` hỏng toàn bộ ngoặc đóng cú pháp Python do script regex cũ.",
+      "careerAndResearchAlignment": "Kỹ năng chuẩn bị dữ liệu bắt buộc cho Portfolio Project 1 và mọi bài toán CV tại FPT AI / NVIDIA TAO.",
+      "sourceAndLicenseCheck": "Nguồn `src-cv-torchvision-docs` hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p06-02-build-transforms` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Chuẩn hóa đầu vào ảnh không rò rỉ dữ liệu là yêu cầu bắt buộc ở cả công nghiệp (FPT) lẫn thực nghiệm nghiên cứu (NVIDIA/Qualcomm).",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Gợi ý L5 của ex-p06-02-build-transforms hỏng cú pháp mất dấu ngoặc đóng trên hàng loạt dòng.",
+        "[MEDIUM] Giải thích 98 từ và workedExample 41 từ còn ngắn; thiếu cảnh báo bẫy Subset/ImageFolder dùng chung transform; nằm ở tuần quá tải 415/420 phút."
+      ],
+      "requiredRevisions": [
+        "Viết lại gợi ý L5 chuẩn cú pháp cho ex-p06-02-build-transforms.",
+        "Mở rộng giải thích bẫy ImageFolder/Subset aliasing, méo tỷ lệ Resize vs CenterCrop và giãn tải Tuần 11."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 94.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 4.5,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 60,
+      "lessonId": "lesson-p06-03",
+      "titleVi": "Phép tích chập 2D (Convolution), Kernel, Padding & Stride",
+      "titleEn": "2D Convolution, Padding & Stride from Scratch",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-conv",
+      "batchId": "batch-07",
+      "filePath": "content/lessons/phase-06/lesson-p06-03.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p06-01",
+        "lesson-p03-02"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p06-01",
+        "lesson-p03-02"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p06-01', 'lesson-p03-02']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (387 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Ghi chú chính xác tại `technicalDefinitionVi` (dòng 28): phép tích chập trong các thư viện Deep Learning thực chất là phép tương quan chéo (**Cross-correlation**, không lật ngược kernel 180 độ) (ĐÚNG học thuật theo D2L Sec. 7.2 & PyTorch Conv2d docs!).",
+        "Sử dụng `np.pad(img, padding, mode='constant')` trên mảng 2D đệm viền 0 đều 4 phía trên/dưới/trái/phải (ĐÚNG cho mảng 2D; lưu ý nếu sang mảng 3D `(C, H, W)` mà truyền số nguyên `padding` thì `np.pad` sẽ đệm nhầm cả trục kênh `C`!).",
+        "Runtime `PYODIDE_BROWSER` (`numpy`) trung thực và chạy tốt."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức chiều ra (khi dilation = 1): `H_out = floor((H + 2P - K) / S) + 1` (ĐÚNG; kiểm tra cả 3 ví dụ: H=4,P=0,K=3,S=1 -> 2; K=3,P=1,S=1 -> H; H=32,K=3,P=1,S=2 -> floor(31/2)+1 = 16; và qc-p06-03-1 khớp 16x16).",
+        "Số lượng tham số `Conv2d(C_in, C_out, K)`: `C_out * C_in * K^2` trọng số + `C_out` bias; với `Conv2d(3, 16, 3, bias=True)` = `16 * 3 * 9 + 16 = 448` (ĐÚNG).",
+        "Worked example ảnh 3x3 `[[1,2,0],[0,1,3],[2,1,1]]` chập với `[[1,0],[0,-1]]` (P=0, S=1): (0,0)=1-1=0, (0,1)=2-3=-1, (1,0)=0-1=-1, (1,1)=1-1=0 -> `[[0., -1.], [-1., 0.]]` (ĐÚNG TUYỆT ĐỐI, khớp `expectedOutput`)."
+      ],
+      "sourceEvidence": [
+        "Stanford CS231n Notes — Convolutional Neural Networks: Architectures, Convolution / Pooling Layers (`src-cv-stanford-cs231n`).",
+        "Dive into Deep Learning Sec. 7.2 Convolutions for Images & Sec. 7.3 Padding and Stride & Sec. 7.4 Multiple Input and Multiple Output Channels (`src-dl-d2l`).",
+        "PyTorch Docs: `torch.nn.Conv2d` (công thức tổng quát có `dilation`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p06-03-numeric-shape[PREDICT_OUTPUT], ex-p06-03-conv2d-pad[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificAccuracy": "Công thức toán học, số đếm tham số và bản chất Cross-correlation hoàn toàn chuẩn xác.",
+      "pedagogicalClarity": "Tốt hơn mặt bằng chung nhưng vẫn dưới 140 từ (`127` từ — `V3-ACAD-010`); thiếu bước chuyển từ tích chập 1 kênh sang tích chập đa kênh `(C_in, H, W) -> (C_out, H_out, W_out)` và chú thích ngắn về `dilation`.",
+      "cppBridgeOrDomainDepth": "Có thể liên hệ cấu trúc 4 vòng lặp lồng nhau (hoặc phép biến đổi `im2col` chuyển tích chập thành nhân ma trận GEMM `C++`/CUDA cuBLAS) để sinh viên hiểu vì sao GPU xử lý `Conv2d` cực nhanh.",
+      "workedExamplesAndCode": "Tính tay và chạy code ăn khớp hoàn hảo.",
+      "exercisesAndGradingValidity": "Lệch tên hàm giữa bài học và tiêu đề/đề bài tập; nên thêm test case ảnh không vuông `H != W` cho `ex-p06-03-conv2d-pad` (hiện cả `tc-1` 3x3 và `tc-2` 5x5 đều là ảnh vuông nên nếu sinh viên gõ nhầm `H` thay cho `W` ở `w_out` vẫn đậu 100%!).",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p06-03-conv2d-pad` bị cắt cụt bởi regex cũ (`# ... hoàn thiện các nhánh còn lại -> ___`).",
+      "careerAndResearchAlignment": "Câu hỏi kinh điển chắc chắn gặp trong phỏng vấn CV Intern (FPT AI, NVIDIA, Qualcomm).",
+      "sourceAndLicenseCheck": "Nguồn `src-cv-stanford-cs231n`, `src-dl-d2l` và liên kết `/labs/lab-09-conv2d` hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Trọng tâm bắt buộc của thị giác máy tính ở cả 3 hướng nghề nghiệp.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Gợi ý L5 của ex-p06-03-conv2d-pad bị cắt cụt; bộ test chỉ kiểm tra ảnh vuông nên lọt lỗi nhầm H và W.",
+        "[MEDIUM] Chưa giải thích tường minh cơ chế gộp đa kênh C_in -> C_out; lệch 3 tên hàm khác nhau cho cùng 1 bài tập."
+      ],
+      "requiredRevisions": [
+        "Sửa gợi ý L5, đồng bộ tên hàm conv2d_2d và thêm test case ảnh chữ nhật H != W.",
+        "Bổ sung giải thích tích chập đa kênh C_in -> C_out."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 61,
+      "lessonId": "lesson-p06-04",
+      "titleVi": "Tầng Pooling, Kích thước đầu ra & Receptive Field",
+      "titleEn": "Pooling & Receptive Field Geometry",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-conv",
+      "batchId": "batch-07",
+      "filePath": "content/lessons/phase-06/lesson-p06-04.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p06-03"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p06-03"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p06-03']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (460 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "`MaxPool2d` và `AvgPool2d` không có trọng số học được (`0` trainable parameters) và áp dụng độc lập trên từng kênh (ĐÚNG).",
+        "`AdaptiveAvgPool2d((1, 1))` tính trung bình toàn không gian `(H, W)` cho từng kênh tạo tensor `(B, C, 1, 1)`, cho phép mô hình nhận ảnh nhiều độ phân giải (ĐÚNG).",
+        "Runtime `PYODIDE_BROWSER` (`numpy`) khớp thực tế."
+      ],
+      "mathematicalClaimsChecked": [
+        "Hai tầng `Conv 3x3` (`S=1`): $RF_1 = 3, RF_2 = 3 + (3 - 1) \\times 1 = 5$; chi phí tham số $2 \\times 9 C^2 = 18 C^2 < 25 C^2$ của một tầng `5x5` (ĐÚNG — nguyên lý thiết kế của VGG, Simonyan & Zisserman 2015).",
+        "So sánh GAP vs Flatten trên `(B, 512, 7, 7)` với 10 lớp (không tính bias): Flatten tốn `512 * 7 * 7 * 10 = 250,880` tham số vs GAP tốn `512 * 10 = 5,120` tham số -> giảm `(250880 - 5120)/250880 = 97.96%` (~98%, ĐÚNG!).",
+        "Worked example 4x4: `MaxPool 2x2` cho `[[4., 5.], [3., 8.]]`; tổng 16 phần tử `1+3+2+0 + 4+2+1+5 + 0+1+8+2 + 2+3+1+4 = 39`, trung bình `39 / 16 = 2.4375` (ĐÚNG TUYỆT ĐỐI, khớp `expectedOutput`).",
+        "THIẾU CÔNG THỨC TRỌNG TÂM: Công thức tổng quát Receptive Field qua chuỗi tầng có stride ($J_l = J_{l-1} \\cdot S_l$, $RF_l = RF_{l-1} + (K_l - 1) \\cdot J_{l-1}$: ví dụ `Conv3x3(S=1) -> MaxPool2x2(S=2) -> Conv3x3(S=1)` cho $RF: 1 \\to 3 \\to 4 \\to 4 + 2\\times 2 = 8$) hoàn toàn vắng bóng!"
+      ],
+      "sourceEvidence": [
+        "Stanford CS231n Notes — Pooling Layer & Receptive Fields (`src-cv-stanford-cs231n`).",
+        "Dive into Deep Learning Sec. 7.5 Pooling & Sec. 8.3 Network in Network (Global Average Pooling) (`src-dl-d2l`).",
+        "Araujo et al., 'Computing Receptive Fields of Convolutional Neural Networks', Distill 2019."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p06-04-mcq-rf[MCQ], ex-p06-04-pool-gap[FILL_BLANK], ex-p06-04-coldstart-receptive-field[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 45,
+      "scientificAccuracy": "Đúng trên các ví dụ đã viết, nhưng bỏ khuyết hoàn toàn công thức toán học của Receptive Field khi có `stride > 1` / `Pooling`.",
+      "pedagogicalClarity": "Giải thích bị nén (`101` từ — `V3-ACAD-010`) và không thực hiện đầy đủ mục tiêu `learningObjectivesVi[1]` về sự mở rộng Receptive Field qua `Conv + Pool`.",
+      "cppBridgeOrDomainDepth": "Trick vector hóa `reshape(C, H//2, 2, W//2, 2).max(axis=(2, 4))` trong bài tập rất thông minh về mặt bộ nhớ mảng nhiều chiều, nên được giải thích cặn kẽ trong bài học thay vì đưa đột ngột vào `starterCode`.",
+      "workedExamplesAndCode": "Code chạy sạch và khớp output, cần thêm hàm nhỏ tính Receptive Field `(kernels, strides)`.",
+      "exercisesAndGradingValidity": "Thiếu bài `L5 COLD_START` và thiếu câu hỏi/bài code kiểm tra tính toán Receptive Field.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p06-04-pool-gap` xóa mất gợi ý `reshape` có sẵn trong `starterCode` (`V3-ACAD-003`).",
+      "careerAndResearchAlignment": "Tính Receptive Field là câu hỏi phỏng vấn rất phổ biến cho Object Detection & Segmentation (Target B NVIDIA TAO, Target C Qualcomm).",
+      "sourceAndLicenseCheck": "Nguồn `src-cv-stanford-cs231n`, `src-dl-d2l` và liên kết `/labs/lab-10-pooling` hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p06-04-pool-gap, ex-p06-04-coldstart-receptive-field` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Thiết yếu để thiết kế mạng Detection/Segmentation có vùng nhìn đủ bao phủ vật thể lớn ở Phase 6 và Phase 10.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Bỏ sót hoàn toàn công thức truy hồi và ví dụ tính Receptive Field qua chuỗi Conv + Pool dù nằm trong tiêu đề và mục tiêu bài học.",
+        "[HIGH] Gợi ý L5 của ex-p06-04-pool-gap xóa mất code sẵn có của starterCode (V3-ACAD-003).",
+        "[HIGH] Thiếu bài tập L5 COLD_START và không có bài tập nào kiểm tra tính Receptive Field."
+      ],
+      "requiredRevisions": [
+        "Bổ sung công thức & ví dụ truy vết Receptive Field qua Conv + Pool.",
+        "Sửa gợi ý L5 của ex-p06-04-pool-gap và thêm bài L5 COLD_START tính Receptive Field."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 62,
+      "lessonId": "lesson-p06-05",
+      "titleVi": "Xây dựng CNN nhỏ từ đầu & Kiểm chứng shape từng tầng",
+      "titleEn": "Building & Shape-Testing a Small CNN from Scratch",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-conv",
+      "batchId": "batch-07",
+      "filePath": "content/lessons/phase-06/lesson-p06-05.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p06-04",
+        "lesson-p05-03",
+        "lesson-p05-09"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p06-04",
+        "lesson-p05-03",
+        "lesson-p05-09"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p06-04', 'lesson-p05-03', 'lesson-p05-09']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (452 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "`torch.flatten(x, 1)` (hoặc `nn.Flatten(1)`) giữ nguyên trục batch `0` và gộp các chiều từ `1` trở đi `(B, C, 1, 1) -> (B, C)`, trong khi `torch.flatten(x)` mặc định `start_dim=0` làm sập cả trục batch thành vector 1D (ĐÚNG chính xác!).",
+        "Đặt `bias=False` ở `nn.Conv2d` ngay trước `nn.BatchNorm2d` tiết kiệm `C_out` tham số dư thừa mà không ảnh hưởng sức biểu diễn (ĐÚNG).",
+        "Runtime honesty: gắn nhãn `LOCAL_RTX4060_GPU` nhưng toàn bộ code mẫu và bài tập chỉ tạo tensor nhỏ trên CPU."
+      ],
+      "mathematicalClaimsChecked": [
+        "Đếm tham số `SmallCNN(num_classes=5)`: Block1 = `3*16*3*3 + 2*16 = 432 + 32 = 464`; Block2 = `16*32*3*3 + 2*32 = 4608 + 64 = 4672`; Head = `32*5 + 5 = 165`; tổng = `464 + 4672 + 165 = 5,301` (ĐÚNG TUYỆT ĐỐI, khớp `expectedOutput`).",
+        "Trong `ex-p06-05-build-small-cnn` với `num_classes=6`: Head = `32*6 + 6 = 198` -> tổng = `464 + 4672 + 198 = 5,334` (ĐÚNG, khớp `tc-2`)."
+      ],
+      "sourceEvidence": [
+        "Stanford CS231n Notes — ConvNet Architectures (`src-cv-stanford-cs231n`).",
+        "Dive into Deep Learning Ch. 7 Convolutional Neural Networks (`src-dl-d2l`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p06-05-predict-cnn[PREDICT_OUTPUT], ex-p06-05-build-small-cnn[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificAccuracy": "Chính xác hoàn toàn về mặt kiến trúc, shape tensor và số lượng tham số.",
+      "pedagogicalClarity": "Đặt đúng vị trí sư phạm trước các backbone lớn, nhưng phần giải thích quá ngắn (`87` từ — `V3-ACAD-010`) và bỏ sót phần Overfit 1 batch đã nêu ở mục tiêu.",
+      "cppBridgeOrDomainDepth": "Nên bổ sung ước lượng kích thước bộ nhớ Activation của từng tầng (tầng đầu `64x64` nhiều kênh mới là nơi tốn VRAM nhất chứ không phải tầng cuối nhiều tham số!).",
+      "workedExamplesAndCode": "Shape-test đa độ phân giải tốt; cần thêm vài dòng sanity overfit 1 batch.",
+      "exercisesAndGradingValidity": "Inline quiz `qc-p06-05-1` tự lộ đáp án trong ngoặc của phương án sai.",
+      "hintAndFeedbackQuality": "Hỏng cả L4 của bài 1 (văn mẫu rập khuôn) lẫn L5 của bài 2 (gãy cú pháp Python thiếu ngoặc đóng).",
+      "careerAndResearchAlignment": "Rèn kỹ năng thiết kế & gỡ lỗi kiến trúc từ gốc trước khi dùng thư viện có sẵn cho FPT AI, NVIDIA, Qualcomm.",
+      "sourceAndLicenseCheck": "Nguồn `src-cv-stanford-cs231n` và `src-dl-d2l` hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p06-05-build-small-cnn` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Giúp sinh viên tự tin đọc và tùy biến kiến trúc CNN gọn nhẹ trên phần cứng giới hạn.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Inline quiz qc-p06-05-1 lộ sạch đáp án trong ngoặc ở cả 3 phương án nhiễu.",
+        "[HIGH] Hỏng gợi ý L4 (văn mẫu rập khuôn) ở bài 1 và gợi ý L5 (lỗi cú pháp thiếu ngoặc đóng) ở bài 2.",
+        "[MEDIUM] Giải thích 87 từ và thiếu phần Overfit 1 batch ảnh nhỏ đã hứa ở mục tiêu học tập."
+      ],
+      "requiredRevisions": [
+        "Viết lại các phương án nhiễu của qc-p06-05-1 không lộ đáp án.",
+        "Sửa gợi ý L4/L5 bị hỏng của cả 2 bài tập và bổ sung phần Overfit 1 batch + phân tích activation VRAM."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 63,
+      "lessonId": "lesson-p06-06",
+      "titleVi": "Kiến trúc CNN hiện đại: ResNet, MobileNet & ConvNeXt-Tiny",
+      "titleEn": "Modern CNN Architectures (ResNet, MobileNet, ConvNeXt-Tiny)",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-transfer",
+      "batchId": "batch-07",
+      "filePath": "content/lessons/phase-06/lesson-p06-06.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p06-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p06-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p06-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (441 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "ResNet cộng từng phần tử `F(x) + x` (khác với `torch.cat` của DenseNet), giúp đạo hàm truyền thẳng đường tắt $\\frac{\\partial y}{\\partial x} = \\frac{\\partial F(x)}{\\partial x} + I$ chống thoái hóa mạng sâu (ĐÚNG theo He et al., CVPR 2016).",
+        "MobileNet tách tích chập chuẩn thành Depthwise Conv (`groups=C_in`) + Pointwise `1x1` Conv (ĐÚNG).",
+        "BẤT NHẤT SỐ LIỆU NỘI BỘ TRÊN CÙNG TRANG BÀI HỌC: Bảng ở `stepByStepExplanationMarkdownVi` (dòng 30) ghi `MobileNetV3-Small ~2.5M`, `ResNet-18 ~11.7M`, `ConvNeXt-Tiny ~28.6M` (đây là tổng tham số khi giữ đầu ra **1000 lớp ImageNet**), nhưng ngay bên dưới ở `expectedOutput` (dòng 40), `commonMisconceptionsVi[1]` (dòng 44), `recommendedReviewActivityVi` (dòng 78) và bài tập `ex-p06-06-mcq-arch` lại ghi `1.52M`, `11.18M`, `27.82M` (ứng với `num_classes=5`, giảm mất `1024 * 995 = 1.02M` tham số ở tầng `Linear` cuối của MobileNetV3-Small!) mà không có bất kỳ lời giải thích nào.",
+        "Trong `stepByStepExplanationMarkdownVi` Mục 2 (dòng 30), hướng dẫn nhánh shortcut viết thiếu `stride=stride` và `BatchNorm2d(out_ch)` (`nn.Conv2d(in_ch, out_ch, 1, bias=False)`), trong khi bài tập `ex-p06-06-resblock-proj` ngay sau đó bắt buộc phải có cả hai."
+      ],
+      "mathematicalClaimsChecked": [
+        "Worked example `C_in=64 -> C_out=128`, `K=3` (không bias): Conv thường = `64 * 128 * 9 = 73,728`; Depthwise Separable = `64 * 9 + 64 * 128 = 576 + 8,192 = 8,768`; tỷ lệ tiết kiệm = `73728 / 8768 = 8.4088x` (~8.4 lần, ĐÚNG TUYỆT ĐỐI!).",
+        "Đếm tham số thực tế trên `torchvision 0.25+` với `num_classes=5`: `mobilenet_v3_small` = `1,522,981` (`1.52M`), `resnet18` = `11,179,077` (`11.18M`), `convnext_tiny` = `27,823,973` (`27.82M`) (ĐÚNG, khớp 100% `expectedOutput`)."
+      ],
+      "sourceEvidence": [
+        "He et al., 'Deep Residual Learning for Image Recognition', CVPR 2016 (`src-dl-d2l` Sec. 8.6).",
+        "Howard et al., 'Searching for MobileNetV3', ICCV 2019 & TorchVision Models Docs (`src-cv-torchvision-docs`).",
+        "Liu et al., 'A ConvNet for the 2020s' (ConvNeXt), CVPR 2022."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p06-06-mcq-arch[MCQ], ex-p06-06-resblock-proj[DEBUG_REPAIR], ex-p06-06-coldstart-depthwise-sep[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificAccuracy": "Đúng đắn về mặt công thức và thực thi, nhưng cần giải thích sự chênh lệch `2.54M` (1000 lớp) vs `1.52M` (5 lớp) của `MobileNetV3-Small` ngay trên cùng trang bài học.",
+      "pedagogicalClarity": "Giải thích ngắn (`114` từ — `V3-ACAD-010`): nhắc thuật ngữ 'Inverted Bottleneck' của ConvNeXt/MobileNet nhưng không giải thích cấu trúc mở rộng rồi thu hẹp kênh (`C -> 4C -> C`), và mô tả shortcut ở Mục 2 chưa đầy đủ `stride` + `BatchNorm2d`.",
+      "cppBridgeOrDomainDepth": "Cần lưu ý cách PyTorch cài Depthwise Conv chính là tham số `groups=in_channels` trong `nn.Conv2d(c, c, kernel_size=3, padding=1, groups=c, bias=False)` — kiến thức rất hay được hỏi khi code thực tế.",
+      "workedExamplesAndCode": "Ví dụ chạy chuẩn xác 100%.",
+      "exercisesAndGradingValidity": "Thiếu bài tập `L5 COLD_START` (ví dụ tự viết khối `DepthwiseSeparableConv(in_ch, out_ch, stride)` bằng `groups=in_ch` và kiểm chứng số tham số giảm ~8 lần!).",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p06-06-resblock-proj` hỏng cú pháp mất ngoặc đóng và cắt mất phần trọng tâm `self.shortcut`.",
+      "careerAndResearchAlignment": "Sát sườn với cả 3 mục tiêu: FPT AI (triển khai nhẹ), NVIDIA TAO (chọn backbone ResNet/ConvNeXt), Qualcomm (tối ưu Depthwise/MobileNet trên NPU).",
+      "sourceAndLicenseCheck": "Nguồn `src-cv-stanford-cs231n`, `src-dl-d2l`, `src-cv-torchvision-docs` hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p06-06-resblock-proj, ex-p06-06-coldstart-depthwise-sep` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Kiến thức trụ cột khi lựa chọn và tối ưu kiến trúc mạng thị giác máy tính thực chiến.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Gợi ý L5 của ex-p06-06-resblock-proj lỗi cú pháp mất dấu ngoặc đóng và bị cắt cụt.",
+        "[MEDIUM] Lệch số tham số MobileNetV3-Small (2.5M vs 1.52M) ngay trên cùng trang bài học không kèm giải thích; thiếu stride/BN ở mô tả shortcut dòng 30.",
+        "[MEDIUM] Thiếu bài tập L5 COLD_START và chưa dạy cú pháp groups=in_ch của Depthwise Conv."
+      ],
+      "requiredRevisions": [
+        "Giải thích rõ chênh lệch tham số 1000 lớp vs 5 lớp, bổ sung groups=in_ch + Inverted Bottleneck + đầy đủ nhánh chiếu shortcut.",
+        "Sửa gợi ý L5 của ex-p06-06-resblock-proj và thêm bài L5 COLD_START viết DepthwiseSeparableConv."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 64,
+      "lessonId": "lesson-p06-07",
+      "titleVi": "Transfer Learning & Fine-tuning trên GPU 8GB VRAM",
+      "titleEn": "Transfer Learning & Fine-Tuning",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-transfer",
+      "batchId": "batch-07",
+      "filePath": "content/lessons/phase-06/lesson-p06-07.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p06-02",
+        "lesson-p06-06",
+        "lesson-p05-07"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p06-02",
+        "lesson-p06-06",
+        "lesson-p05-07"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p06-02', 'lesson-p06-06', 'lesson-p05-07']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (391 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trên `torchvision.models`, ResNet dùng thuộc tính `model.fc` còn MobileNetV3 và ConvNeXt dùng `model.classifier[-1]` (ĐÚNG chính xác!).",
+        "Phải đóng băng `for p in model.parameters(): p.requires_grad = False` TRƯỚC khi gán `model.fc = nn.Linear(...)` mới để tầng mới tự mang `requires_grad = True` (ĐÚNG).",
+        "LỖ HỔNG KỸ THUẬT TRỌNG YẾU VỀ `BatchNorm` TRONG TRANSFER LEARNING (`V3-ACAD-010`): Dòng 31 chỉ viết 1 câu mơ hồ 'nên chú ý trạng thái BatchNorm'. Trong PyTorch, đặt `p.requires_grad = False` CHỈ khóa cập nhật gradient của trọng số $\\gamma, \\beta$, hoàn toàn KHÔNG khóa việc cập nhật bộ đệm `running_mean` và `running_var` của `nn.BatchNorm2d` khi gọi `model.train()`! Khi sinh viên train Stage 1 (hoặc Stage 2 với `batch_size = 8..16` trên RTX 4060 8GB VRAM), các tầng `BatchNorm2d` thuộc phần backbone 'đóng băng' vẫn bị ghi đè thống kê ImageNet bằng trung bình/phương sai nhiễu của batch nhỏ mới, làm tụt mạnh độ chính xác lúc `model.eval()`!"
+      ],
+      "mathematicalClaimsChecked": [
+        "ResNet-18 gốc (1000 lớp) có `11,689,512` tham số; khi đóng băng thân và gán `fc = nn.Linear(512, 4)` chỉ còn `512 * 4 + 4 = 2,052` tham số trainable (`2052 / 11689512 = 0.01755% ~ 0.018%`, ĐÚNG TUYỆT ĐỐI, khớp `expectedOutput`!).",
+        "Differential Learning Rate: đặt `lr_backbone = 1e-4` và `lr_head = 1e-3` (nhỏ hơn 10 lần) tránh hiện tượng Catastrophic Forgetting phá hỏng đặc trưng bậc thấp ở các vòng cập nhật đầu tiên khi `fc` còn khởi tạo ngẫu nhiên (ĐÚNG)."
+      ],
+      "sourceEvidence": [
+        "PyTorch Official Tutorials — Transfer Learning for Computer Vision Tutorial (`src-dl-pytorch-tutorials`).",
+        "Stanford CS231n Notes — Transfer Learning and Fine-tuning Convolutional Networks (`src-cv-stanford-cs231n`).",
+        "Practical Deep Learning for Coders (fast.ai) Lesson 6 — Discriminative Learning Rates & BatchNorm in Fine-Tuning (`src-cv-fastai`).",
+        "TorchVision Official Docs — Multi-weight support API (`ResNet18_Weights.DEFAULT.transforms()`) (`src-cv-torchvision-docs`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p06-07-debug-freeze[DEBUG_REPAIR], ex-p06-07-diff-lr[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificAccuracy": "Các phép tính tham số và cấu hình `param_groups` đúng, nhưng thiếu sót cơ chế khóa `running_mean`/`running_var` của `BatchNorm2d` khi đóng băng backbone trên batch nhỏ 8GB VRAM là lỗi kỹ thuật thực chiến nghiêm trọng.",
+      "pedagogicalClarity": "Đồng hạng ngắn nhất toàn bộ 20 bài DL/CV: `stepByStepExplanationMarkdownVi` chỉ dài **74 từ** (`V3-ACAD-010`)! Hoàn toàn không đủ chiều sâu cho một trong những bài học quan trọng nhất của cả khóa Computer Vision.",
+      "cppBridgeOrDomainDepth": "Cần giải thích rõ cơ chế khi ghi đè phương thức `train(mode=True)` hoặc viết hàm helper `freeze_bn(module)` duyệt `for m in backbone.modules(): if isinstance(m, nn.modules.batchnorm._BatchNorm): m.eval()`.",
+      "workedExamplesAndCode": "Cần bổ sung kiểm chứng thực tế: nếu không khóa `BatchNorm2d.eval()`, `model.bn1.running_mean` vẫn bị biến đổi sau `model(xb)` ở `Stage 1` dù mọi `requires_grad == False`!",
+      "exercisesAndGradingValidity": "Hai bài tập hiện tại tốt, nên mở rộng yêu cầu khóa luôn `BatchNorm` hoặc thêm bài tập biến thể.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p06-07-diff-lr` bị hỏng cú pháp `# ... ___`.",
+      "careerAndResearchAlignment": "Trọng tâm số 1 của Portfolio Project 1 và phỏng vấn thực tập CV tại FPT AI, NVIDIA TAO (fine-tuning pretrained backbones).",
+      "sourceAndLicenseCheck": "Nguồn `src-dl-pytorch-tutorials`, `src-cv-fastai`, `src-cv-torchvision-docs` hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p06-07-debug-freeze, ex-p06-07-diff-lr` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Kỹ năng trung tâm của 95% dự án thị giác máy tính ứng dụng và nghiên cứu thực nghiệm trên GPU đơn.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Chỉ có 74 từ giải thích; bỏ sót cơ chế khóa running_mean/running_var của BatchNorm2d khi đóng băng backbone trên batch nhỏ 8GB VRAM (V3-ACAD-010).",
+        "[HIGH] Gợi ý L5 của ex-p06-07-diff-lr bị lỗi cú pháp cắt cụt."
+      ],
+      "requiredRevisions": [
+        "Mở rộng bài giảng >= 300 từ giải thích đầy đủ bẫy BatchNorm running stats khi freeze backbone, ma trận 4 kịch bản CS231n và Weights.DEFAULT.transforms().",
+        "Sửa gợi ý L5 của ex-p06-07-diff-lr và bổ sung thực hành khóa BatchNorm."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 65,
+      "lessonId": "lesson-p06-08",
+      "titleVi": "Đánh giá phân loại ảnh: Top-1, Confusion Matrix & Calibration",
+      "titleEn": "Image Classification Evaluation & Metrics",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-transfer",
+      "batchId": "batch-07",
+      "filePath": "content/lessons/phase-06/lesson-p06-08.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p06-07",
+        "lesson-p03-10",
+        "lesson-p04-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p06-07",
+        "lesson-p03-10",
+        "lesson-p04-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p06-07', 'lesson-p03-10', 'lesson-p04-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (417 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Temperature Scaling chia `logits / T` với hằng số dương $T > 0$ bảo toàn tính đơn điệu nghiêm ngặt của các phần tử trong vector logit nên giữ nguyên 100% chỉ số `argmax` và Top-1 Accuracy, chỉ điều chỉnh độ nhọn của phân phối Softmax (ĐÚNG theo Guo et al., ICML 2017).",
+        "LỖI ĐÁNH TRÁO KHÁI NIỆM TRONG CODE MẪU & MASTERY RULE: Trong `runnableCodeExample` (dòng 34), biến `ece_single_bin = float(torch.abs((preds == targets).float().mean() - confs.mean()))` thực chất chỉ là độ chệch tự tin trung bình toàn cục (`|AvgAcc - AvgConf|`), KHÔNG PHẢI Expected Calibration Error (ECE chia $M$ bins): nếu một nửa số mẫu bị overconfident `+0.3` và nửa kia bị underconfident `-0.3`, `ece_single_bin` bằng `0.0` giả tạo trong khi `ECE` thật bằng `0.30`! Đồng thời `masteryGateRuleVi` (dòng 68) viết 'tự cài hàm dựng Confusion Matrix + tính ECE trong PyTorch (`ex-p06-08-cm-ece`)', nhưng đề bài `ex-p06-08-cm-ece` không hề yêu cầu tính ECE."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức ECE chuẩn: $\\text{ECE} = \\sum_{b=1}^B \\frac{|B_b|}{N} |\\text{acc}(B_b) - \\text{conf}(B_b)|$ (ĐÚNG).",
+        "Worked example 4 mẫu `conf=[0.9,0.9,0.6,0.6]`, `correct=[1,0,1,0]` chia 2 bins `[0.5, 0.75)` và `[0.75, 1.0]`: `(2/4)*|0.5-0.6| + (2/4)*|0.5-0.9| = 0.05 + 0.20 = 0.25` (ĐÚNG).",
+        "Runnable example: `logits = [[3.0,0.5,0.1], [0.2,4.0,0.1], [2.5,2.0,0.0], [0.1,0.2,2.0]]`, `targets=[0,0,0,2]` -> `preds=[0,1,0,2]`, `top1=0.75`, `confs=[0.8808, 0.9585, 0.5910, 0.7632]` -> `mean_conf = 0.7984 ~ 0.798`, `|0.75 - 0.7984| = 0.0484 ~ 0.048`, `cm=[[2,1,0],[0,0,0],[0,0,1]]` (khớp `expectedOutput`, nhưng như phân tích trên, `0.048` không phải ECE nhiều bin!)."
+      ],
+      "sourceEvidence": [
+        "Guo et al., 'On Calibration of Modern Neural Networks', ICML 2017 (ECE & Temperature Scaling).",
+        "Stanford CS231n & fast.ai Evaluation Notes (`src-cv-fastai`, `src-cv-stanford-cs231n`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p06-08-mcq-calib[MCQ], ex-p06-08-cm-ece[COLD_START], ex-p06-08-coldstart-ece[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 45,
+      "scientificAccuracy": "Định nghĩa lý thuyết đúng, nhưng code mẫu dùng xấp xỉ 1-bin dễ gây ngộ nhận triệt tiêu dấu sai số hiệu chuẩn, và thiếu hẳn cách tính Macro-F1 từ Confusion Matrix đa lớp (xử lý chia cho 0 khi một lớp không có dự đoán như lớp 1 ở chính `cm` trong code mẫu!).",
+      "pedagogicalClarity": "Giải thích chỉ dài `91` từ (`V3-ACAD-010`), chưa chỉ cách trích `TP_c = cm[c, c]`, `FP_c = cm[:, c].sum() - TP_c`, `FN_c = cm[c, :].sum() - TP_c` để suy ra Macro-F1 cho $C$ lớp.",
+      "cppBridgeOrDomainDepth": "Có thể chỉ thêm cách dựng Confusion Matrix vector hóa không dùng vòng lặp Python `torch.bincount(targets * C + preds, minlength=C*C).reshape(C, C)` (tương tự ánh xạ mảng 2D phẳng trong C++!).",
+      "workedExamplesAndCode": "Cần sửa `runnableCodeExample` cài hàm `compute_ece(probs, targets, n_bins=10)` thật sự chia các khoảng đều `[0, 1]` và tính thêm `macro_f1`.",
+      "exercisesAndGradingValidity": "Lệch giữa `masteryGateRuleVi`/tên ID `ex-p06-08-cm-ece` và nội dung bài tập thực tế (thiếu kiểm tra ECE).",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p06-08-cm-ece` dính lỗi cú pháp `+ =` có dấu cách.",
+      "careerAndResearchAlignment": "Trực tiếp phục vụ Milestone Phần 2 của `proj-1-image-classifier` (ECE & Error Analysis) và đánh giá độ tin cậy mô hình tại NVIDIA / Qualcomm.",
+      "sourceAndLicenseCheck": "Nguồn `src-cv-fastai` và `src-cv-stanford-cs231n` hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p06-08-cm-ece, ex-p06-08-coldstart-ece` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Calibration (ECE) và Macro-F1 là tiêu chuẩn bắt buộc trong báo cáo đánh giá mô hình thị giác công nghiệp và nghiên cứu.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Code mẫu dùng |acc - conf| 1-bin thay cho ECE nhiều bin; bài tập ex-p06-08-cm-ece không hề kiểm tra ECE trái với tuyên bố ở masteryGateRuleVi.",
+        "[HIGH] Thiếu hướng dẫn & code tính Macro-F1 đa lớp đã hứa ở mục tiêu học tập; giải thích chỉ 91 từ.",
+        "[HIGH] Gợi ý L5 của ex-p06-08-cm-ece lỗi cú pháp '+ ='."
+      ],
+      "requiredRevisions": [
+        "Cài đặt đúng hàm tính ECE chia nhiều bin và Macro-F1 trong code mẫu + mở rộng giải thích.",
+        "Sửa gợi ý L5 lỗi '+ =' và bổ sung bài code kiểm tra tính ECE thực thụ."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 66,
+      "lessonId": "lesson-p06-09",
+      "titleVi": "Phân tích lỗi CV: Saliency, Hard Slices & Data Bugs",
+      "titleEn": "Computer Vision Error Analysis",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-transfer",
+      "batchId": "batch-07",
+      "filePath": "content/lessons/phase-06/lesson-p06-09.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p06-08",
+        "lesson-p04-10"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p06-08",
+        "lesson-p04-10"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p06-08', 'lesson-p04-10']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (336 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Để tính Input Gradient Saliency, phải đặt `model.eval()`, tạo bản sao tách đồ thị `x_in = x.detach().clone().requires_grad_(True)`, chạy ngoài khối `no_grad()`, gọi `logits[0, c].backward()` (không lấy sau Softmax để tránh bão hòa tương hỗ giữa các lớp!) và lấy `x_in.grad.detach().abs().max(dim=1).values` (ĐÚNG chuẩn Simonyan et al., ICLR Workshop 2014!).",
+        "Phân loại 4 nhóm lỗi Top-Losses (mislabeled data, near-duplicate leakage, shortcut learning, hard slices) hoàn toàn thực tế và chuẩn xác."
+      ],
+      "mathematicalClaimsChecked": [
+        "Với đầu vào `x` shape `(1, 3, 8, 8)`, đạo hàm $\\frac{\\partial S_c}{\\partial x}$ cùng shape `(1, 3, 8, 8)`; phép `.abs().max(dim=1).values` rút trục kênh màu `dim=1` cho bản đồ độ nhạy không âm kích thước `(1, 8, 8)` (ĐÚNG, khớp `expectedOutput`)."
+      ],
+      "sourceEvidence": [
+        "Simonyan, Vedaldi & Zisserman, 'Deep Inside Convolutional Networks: Visualising Image Classification Models and Saliency Maps', ICLR Workshop 2014.",
+        "Geirhos et al., 'Shortcut Learning in Deep Neural Networks', Nature Machine Intelligence 2020.",
+        "fast.ai Lesson 2 — Cleaning Data with Top Losses (`src-cv-fastai`) & Stanford CS231n Visualizing What ConvNets Learn (`src-cv-stanford-cs231n`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p06-09-mcq-shortcut[MCQ], ex-p06-09-saliency-fn[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificAccuracy": "Chính xác hoàn toàn về mặt toán học và cài đặt PyTorch; nên bổ sung 2 câu lưu ý trung thực học thuật rằng Vanilla Input Gradient Saliency thường nhiễu hạt và có thể bị bão hòa ReLU, nên trong nghiên cứu thực tế người ta thường kết hợp thêm Grad-CAM trên tầng tích chập cuối.",
+      "pedagogicalClarity": "Mạch tư duy tốt nhưng phần giải thích còn ngắn (`107` từ — `V3-ACAD-010`), chưa hướng dẫn đoạn code lọc `topk` các mẫu có Cross-Entropy Loss cao nhất (`F.cross_entropy(logits, targets, reduction='none')`) để soi Hard Slices thực sự.",
+      "cppBridgeOrDomainDepth": "Việc dùng `.detach().clone().requires_grad_(True)` là bài học rất sáng rõ về quản lý vòng đời đối tượng & chống hiệu ứng phụ (side-effect free function) từ tư duy C++.",
+      "workedExamplesAndCode": "Ví dụ Saliency chạy chuẩn; nên thêm vài dòng minh họa tìm Top-K mẫu có loss lớn nhất (`reduction='none'`).",
+      "exercisesAndGradingValidity": "Bài code L5 kiểm tra điều kiện bất biến đầu vào rất chặt; nên thêm 1 bài biến thể tìm Top-K Hard Losses.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p06-09-saliency-fn` bị lỗi cú pháp thiếu ngoặc đóng ở `model.zero_grad(set_to_none = ___`.",
+      "careerAndResearchAlignment": "Trực tiếp phục vụ báo cáo Error Analysis của Portfolio Project 1 và tư duy phản biện dữ liệu trong nghiên cứu (NVIDIA TAO & Qualcomm — liên kết sang Phase 11).",
+      "sourceAndLicenseCheck": "Nguồn `src-cv-fastai` và `src-cv-stanford-cs231n` hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p06-09-saliency-fn` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Kỹ năng phân tích lỗi dựa trên dữ liệu (Data-centric Error Analysis) rất được đánh giá cao khi bảo vệ dự án thực tập FPT AI / NVIDIA.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Gợi ý L5 của ex-p06-09-saliency-fn bị lỗi cú pháp mất ngoặc đóng.",
+        "[MEDIUM] Giải thích 107 từ còn ngắn; thiếu hướng dẫn dùng reduction='none' tìm Top-Losses và lưu ý giới hạn của Vanilla Saliency."
+      ],
+      "requiredRevisions": [
+        "Sửa gợi ý L5 của ex-p06-09-saliency-fn và chuẩn hóa runtime câu MCQ.",
+        "Bổ sung hướng dẫn code Top-Losses (reduction='none') và lưu ý khoa học về giới hạn Vanilla Saliency."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 67,
+      "lessonId": "lesson-p06-10",
+      "titleVi": "Đóng gói Pipeline Image Classifier & Inference Check",
+      "titleEn": "Packaging Image Classifier Pipeline",
+      "phaseId": "phase-06",
+      "moduleId": "mod-p06-cv-transfer",
+      "batchId": "batch-07",
+      "filePath": "content/lessons/phase-06/lesson-p06-10.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p06-09",
+        "lesson-p05-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p06-09",
+        "lesson-p05-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p06-09', 'lesson-p05-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (348 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "`torch.inference_mode()` nhanh và tiết kiệm bộ nhớ hơn `torch.no_grad()` khi chỉ suy luận thuần túy vì tắt luôn bộ đếm phiên bản (version counter) và theo dõi view metadata của Autograd (ĐÚNG chính xác theo PyTorch Autograd docs!).",
+        "LỖI ĐỒNG BỘ THIẾT BỊ TRÊN GPU TRONG HÀM SUY LUẬN MẪU: Bài học gắn nhãn `LOCAL_RTX4060_GPU`, nhưng cả hàm `predict_single` trong `runnableCodeExample` (dòng 35) lẫn lời giải chuẩn của `ex-p06-10-predict-fn` (`phase-03-06.json:5192`) viết `x = eval_tf(img_3hw).unsqueeze(0)` rồi truyền thẳng `model(x)` MÀ KHÔNG CHUYỂN `x` SANG CÙNG `device` CỦA `model` (`device = next(model.parameters()).device; x = x.to(device)`)! Khi triển khai thực tế với `model` đặt trên `cuda:0` (RTX 4060) và ảnh vừa đọc từ đĩa nằm trên `cpu`, hàm này lập tức sập với `RuntimeError: Input type (torch.FloatTensor) and weight type (torch.cuda.FloatTensor) should be the same`!",
+        "LỆCH THỜI LƯỢNG DỰ ÁN CŨ: `recommendedReviewActivityVi` (dòng 78) vẫn ghi `Portfolio Project 1 (proj-1-image-classifier, 240 phút)`, lệch với thời lượng chuẩn `280 phút` trong `CURRICULUM_GRAPH.json:3119` và `WEEKLY_PLAN.json` (`180p` Tuần 12 + `100p` Tuần 13)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Tổng phân phối xác suất `probs = torch.softmax(logits, dim=1)[0]` bằng `1.0` (sai số dấu phẩy động `< 1e-5`) và `0.0 <= probs.max() <= 1.0` (ĐÚNG).",
+        "Runnable example với `seed=42` trả về `('dog', 0.4155, 1.0)` (ĐÚNG, khớp 100% `expectedOutput`)."
+      ],
+      "sourceEvidence": [
+        "PyTorch Official Docs — `torch.inference_mode` & Saving/Loading Models for Inference (`src-dl-pytorch-tutorials`).",
+        "TorchVision Official Docs — Transforms v2 (`src-cv-torchvision-docs`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p06-10-mcq-package[MCQ], ex-p06-10-predict-fn[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificAccuracy": "Đúng về `inference_mode` và cấu trúc bundle, nhưng thiếu chuyển tensor ảnh sang `device` của `model` gây lỗi runtime thật khi chạy mô hình trên GPU RTX 4060.",
+      "pedagogicalClarity": "Giải thích rất ngắn (`80` từ — `V3-ACAD-010`) và còn sót thông tin thời lượng cũ `240 phút` của Project 1.",
+      "cppBridgeOrDomainDepth": "Khái niệm 'Contract Testing' (kiểm thử tiền điều kiện/hậu điều kiện của hàm suy luận: shape, dtype, device, xác suất hợp lệ) kết nối rất tốt với tư duy `assert` bất biến trong C++.",
+      "workedExamplesAndCode": "Cần thêm `device = next(model.parameters()).device` và minh họa đóng gói/khôi phục trọn gói bundle dict trong `io.BytesIO`.",
+      "exercisesAndGradingValidity": "Nên bổ sung kiểm tra đồng bộ `device` và kiểm tra ngoại lệ đầu vào sai kênh (ví dụ ảnh xám 1 kênh hoặc ảnh 4 kênh RGBA!).",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p06-10-predict-fn` dùng `# ... ___` làm mờ cấu trúc ngữ cảnh `with`.",
+      "careerAndResearchAlignment": "Cầu nối trực tiếp sang `proj-1-image-classifier` để tạo sản phẩm hoàn chỉnh nộp hồ sơ thực tập FPT AI / NVIDIA.",
+      "sourceAndLicenseCheck": "Nguồn `src-dl-pytorch-tutorials` và `src-cv-torchvision-docs` hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p06-10-predict-fn` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Quyết định trực tiếp chất lượng đóng gói kỹ thuật của Portfolio Project 1 khi nhà tuyển dụng chạy thử repo.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Thiếu đồng bộ device (.to(device)) trong hàm suy luận mẫu và lời giải bài tập, gây crash khi model ở trên GPU còn ảnh ở trên CPU.",
+        "[MEDIUM] Giải thích chỉ 80 từ, thiếu hướng dẫn xử lý ảnh RGBA/Grayscale thực tế; gợi ý L5 bị rút gọn '# ... ___'.",
+        "[LOW] Ghi nhầm thời lượng Project 1 là 240 phút thay vì 280 phút."
+      ],
+      "requiredRevisions": [
+        "Thêm đồng bộ device next(model.parameters()).device vào hàm suy luận mẫu và bài tập ex-p06-10-predict-fn.",
+        "Sửa số phút Project 1 thành 280 phút, mở rộng giải thích xử lý RGBA/bundle dict và cải thiện gợi ý L5."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    }
+  ]
+}

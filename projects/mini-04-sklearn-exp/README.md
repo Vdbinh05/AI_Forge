@@ -48,10 +48,10 @@ mini-04-sklearn-exp/
 
 ```powershell
 # Chạy starter/ với Python hệ thống (có NumPy): FAIL tại các hàm khung chưa cài đặt
-python -m unittest projects/mini-04-sklearn-exp/tests/test_project.py -v
+.\.venv\Scripts\python.exe -m unittest projects/mini-04-sklearn-exp/tests/test_project.py -v
 
 # Chạy reference/ với Python hệ thống (chạy toàn bộ phần pure Python + NumPy ML; nhánh sklearn tự bỏ qua an toàn nếu chưa cài scikit-learn)
-$env:AIFORGE_TARGET="reference"; python -m unittest projects/mini-04-sklearn-exp/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
+$env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-04-sklearn-exp/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
 
 # Nếu đã cài scikit-learn trong .venv riêng:
 # .\.venv\Scripts\pip install numpy scikit-learn

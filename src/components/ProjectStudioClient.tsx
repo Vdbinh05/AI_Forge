@@ -17,7 +17,8 @@ import {
 } from 'lucide-react';
 import type { Project, ProjectMilestoneProgress } from '@/types/domain';
 import type { ProjectStudioSpec } from '@/lib/content/serverContent';
-import { db, ensureInitializedStorage } from '@/lib/storage/db';
+import { db, ensureInitializedStorage, recordProjectReferenceReveal } from '@/lib/storage/db';
+import { verifyLocalProjectReceipt } from '@/lib/code-runner/localReceipt';
 import { RuntimeNotice } from '@/components/RuntimeNotice';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 
@@ -120,13 +121,15 @@ export function ProjectStudioClient({
   useEffect(() => {
     let active = true;
     void ensureInitializedStorage().then(async () => {
-      const [found, msList] = await Promise.all([
+      const [found, msList, revealRecord] = await Promise.all([
         db.completedProjects.get(projectId),
         db.projectMilestones.where('projectId').equals(projectId).toArray(),
+        db.projectReveals.get(projectId),
       ]);
       if (!active) return;
       setCompleted(Boolean(found));
       if (found?.notesVi) setVerificationLog(found.notesVi);
+      if (revealRecord) setRefUnlocked(true);
       const map: Record<string, boolean> = {};
       for (const m of msList) {
         if (m.completed) map[m.milestoneId] = true;
@@ -156,16 +159,6 @@ export function ProjectStudioClient({
   const rubricVi = studio?.rubricVi ?? graphProject?.rubricVi ?? [];
   const doneCount = milestones.filter((m) => Boolean(milestoneMap[m.id])).length;
 
-  const hasValidTestReceipt = (raw: string): boolean => {
-    const trimmed = raw.trim();
-    if (!trimmed) return false;
-    const ranMatch = trimmed.match(/Ran\s+(\d+)\s+tests?/i);
-    if (!ranMatch || Number(ranMatch[1]) <= 0) return false;
-    if (!/\bOK\b/.test(trimmed)) return false;
-    if (/\b(FAILED|ERROR)\b/i.test(trimmed)) return false;
-    return true;
-  };
-
   const handleToggleComplete = async () => {
     setCompletionError('');
     const next = !completed;
@@ -176,9 +169,10 @@ export function ProjectStudioClient({
         );
         return;
       }
-      if (!hasValidTestReceipt(verificationLog)) {
+      const receiptCheck = verifyLocalProjectReceipt(verificationLog, projectId);
+      if (!receiptCheck.valid) {
         setCompletionError(
-          'Vui lòng dán kết quả chạy unittest hợp lệ (chứa "Ran <số> test..." và "OK", không chứa FAILED/ERROR) vào ô xác nhận trước khi nghiệm thu.',
+          `${receiptCheck.errorVi ?? 'Biên lai kiểm thử unittest không hợp lệ.'} Hãy chạy lệnh: npm run verify:project -- ${projectId} rồi dán dòng AIFORGE-PROJECT-RECEIPT-V1:... vào ô xác nhận.`,
         );
         return;
       }
@@ -252,7 +246,9 @@ export function ProjectStudioClient({
       {!completed && (
         <section className="surface-subtle p-4 space-y-2 border" style={{ borderColor: 'var(--border-hairline)' }}>
           <label htmlFor={`proj-verify-${projectId}`} className="block text-xs font-semibold">
-            Bằng chứng chạy kiểm thử dự án (dán kết quả <code>unittest</code> chứa &quot;Ran ...&quot; và &quot;OK&quot;)
+            Biên lai kiểm thử <code>unittest</code> cục bộ của dự án (chạy{' '}
+            <code>{`npm run verify:project -- ${projectId}`}</code> trên PowerShell rồi dán dòng{' '}
+            <code>AIFORGE-PROJECT-RECEIPT-V1:...</code>)
           </label>
           <textarea
             id={`proj-verify-${projectId}`}
@@ -262,7 +258,7 @@ export function ProjectStudioClient({
               setVerificationLog(e.target.value);
               setCompletionError('');
             }}
-            placeholder="Ví dụ: Ran 8 tests in 0.04s — OK"
+            placeholder={`AIFORGE-PROJECT-RECEIPT-V1:${projectId}:...`}
             className="w-full rounded-md border p-2 font-mono text-xs"
             style={{
               backgroundColor: 'var(--bg-code)',
@@ -270,6 +266,11 @@ export function ProjectStudioClient({
               color: 'var(--text-primary)',
             }}
           />
+          {refUnlocked && (
+            <div className="text-xs font-medium" style={{ color: 'var(--warning)' }}>
+              Lưu ý minh bạch: Hồ sơ dự án này đã ghi nhận bạn từng mở khóa Reference Code.
+            </div>
+          )}
           {completionError && (
             <div role="alert" className="text-xs font-medium" style={{ color: 'var(--danger)' }}>
               {completionError}
@@ -737,6 +738,7 @@ export function ProjectStudioClient({
               className="btn-danger text-xs"
               onClick={() => {
                 setRefUnlocked(true);
+                void recordProjectReferenceReveal(projectId).catch(() => {});
                 confirmRefDialog.current?.close();
               }}
             >

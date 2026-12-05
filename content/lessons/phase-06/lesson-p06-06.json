@@ -26,8 +26,8 @@
   "careerRelevanceVi": "FPT AI (nhúng mobile/edge dùng MobileNetV3), NVIDIA TAO (chọn backbone ResNet/ConvNeXt), và Qualcomm Research (hiệu năng mô hình gọn nhẹ trên NPU/edge).",
   "quickRecallVi": "Nhớ lại `lesson-p06-05`: xếp chồng thêm nhiều khối Conv thẳng băng không phải lúc nào cũng học tốt hơn vì gradient suy giảm khi truyền qua hàng chục tầng.",
   "everydayAnalogyVi": "ResNet giống xây cầu vượt nối thẳng từ tầng trước sang tầng sau: nhánh phụ $F(x)$ chỉ cần học phần 'chỉnh sửa nhỏ' (residual) cộng thêm vào tín hiệu gốc $x$, nên mạng 50 tầng không bao giờ học tệ hơn mạng 18 tầng!",
-  "technicalDefinitionVi": "**ResNet, MobileNet & ConvNeXt**:\n- **Residual Block**: $y = F(x) + x$ (nếu số kênh hoặc kích thước thay đổi ở nhánh $F$, dùng phép chiếu `1x1 Conv` có stride tương ứng ở nhánh tắt).\n- **MobileNet**: tách `Conv 3x3` ($C_{\\text{in}} \\cdot C_{\\text{out}} \\cdot 9$) thành `Depthwise Conv 3x3` ($C_{\\text{in}} \\cdot 9$) + `Pointwise 1x1` ($C_{\\text{in}} \\cdot C_{\\text{out}}$), giảm phép tính ~8–9 lần.\n- **ConvNeXt-Tiny**: kết hợp ý tưởng Transformer (LayerNorm, GELU, Inverted Bottleneck, kernel `7x7` depthwise) vào khung CNN thuần.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bảng chọn Backbone cho RTX 4060 8GB VRAM\n| Kiến trúc | Số tham số (ước lượng) | Thế mạnh | Gợi ý `batch_size` (224px, AMP) |\n|---|---|---|---|\n| `MobileNetV3-Small` | ~2.5M | Siêu nhẹ, độ trễ cực thấp (edge/mobile) | `32`–`64` |\n| `ResNet-18` | ~11.7M | Baseline ổn định, dễ debug nhất | `32` |\n| `ConvNeXt-Tiny` | ~28.6M | Độ chính xác rất cao, hiện đại | `16`–`32` |\n\n### 2. Thực hành cài đặt Residual Block tối thiểu\nKhi `in_ch == out_ch` và `stride == 1`, `return F.relu(self.branch(x) + x)`. Khi `in_ch != out_ch`, nhánh shortcut dùng `nn.Conv2d(in_ch, out_ch, 1, bias=False)` để cộng được hai tensor cùng shape!",
+  "technicalDefinitionVi": "**Residual Highway (`ResNet`), Depthwise Separable Conv (`MobileNetV3`) & `ConvNeXt`**:\n- **Residual Block (He et al., 2016)**: $\\mathbf{y} = \\text{ReLU}(F(\\mathbf{x}) + S(\\mathbf{x}))$. Khi cùng số kênh và `stride=1`, $S(\\mathbf{x}) = \\mathbf{x}$; khi đổi kênh hoặc `stride > 1`, nhánh chiếu tắt là **`Conv2d(in_ch, out_ch, 1, stride=stride, bias=False) + BatchNorm2d(out_ch)`**.\n- **Depthwise Separable Conv**: tách thành (1) **Depthwise** `Conv2d(C_in, C_in, K, padding=P, groups=C_in, bias=False)` lọc không gian riêng từng kênh + (2) **Pointwise** `Conv2d(C_in, C_out, 1, bias=False)` trộn liên kênh, giảm chi phí từ $C_{\\text{in}} C_{\\text{out}} K^2$ xuống $C_{\\text{in}} K^2 + C_{\\text{in}} C_{\\text{out}}$.\n- **So sánh quy mô tham số thực tế**:\n  - `MobileNetV3-Small`: **`2.54M`** (đầu 1000 lớp ImageNet) $\\to$ **`1.52M`** (đầu 5 lớp — riêng tầng phân loại 1000 lớp đã chiếm `~1.02M` tham số!).\n  - `ResNet-18`: `11.69M` (1000 lớp) $\\to$ **`11.18M`** (5 lớp).\n  - `ConvNeXt-Tiny`: `28.59M` (1000 lớp) $\\to$ **`27.82M`** (5 lớp).",
+  "stepByStepExplanationMarkdownVi": "### 1. Kết nối tắt (Residual Skip Connection) của ResNet và Đạo hàm $+ I$\n\nTrước năm 2015, các nhà nghiên cứu phát hiện hiện tượng nghịch lý (*Degradation Problem*): xếp chồng mạng CNN phẳng 56 tầng lại có sai số **trên cả tập Train** tệ hơn mạng 20 tầng do tín hiệu đạo hàm bị biến dạng qua quá nhiều phép nhân ma trận.\n- **ResNet** chỉ thay đổi một ý tưởng cốt lõi: thay vì bắt khối tầng học trực tiếp ánh xạ $\\mathbf{y} = H(\\mathbf{x})$, hãy cho khối tầng học **phần hiệu chỉnh dư** $F(\\mathbf{x}) = \\mathbf{y} - \\mathbf{x}$, tức đầu ra là $\\mathbf{y} = F(\\mathbf{x}) + \\mathbf{x}$!\n- Lấy đạo hàm theo quy tắc dây chuyền: $\\frac{\\partial L}{\\partial \\mathbf{x}} = \\frac{\\partial L}{\\partial \\mathbf{y}} \\left(\\frac{\\partial F(\\mathbf{x})}{\\partial \\mathbf{x}} + I\\right)$. Số hạng cộng **`+ I` (ma trận đơn vị)** tạo thành một làn đường cao tốc thẳng tắp truyền nguyên vẹn đạo hàm từ hàm mất mát xuyên về tận tầng đầu tiên ngay cả khi $\\frac{\\partial F}{\\partial \\mathbf{x}} \\approx 0$!\n- *Lưu ý cài đặt nhánh chiếu*: Khi một khối vừa giảm kích thước không gian (`stride = 2`) vừa nhân đôi số kênh (`in_ch = 16 -> out_ch = 32`), ta không thể cộng thẳng `F(x) + x` vì lệch shape; lúc đó nhánh tắt phải đi qua phép chiếu tuyến tính đồng bộ `nn.Sequential(nn.Conv2d(in_ch, out_ch, kernel_size=1, stride=stride, bias=False), nn.BatchNorm2d(out_ch))`.\n\n### 2. MobileNet (`groups=in_ch` + Inverted Bottleneck) và ConvNeXt-Tiny\n\n- **Depthwise Separable Convolution trong PyTorch**: Để viết tầng tích chập tách kênh mà không cần vòng lặp chậm chạp, chỉ cần truyền tham số **`groups=in_ch`** vào `nn.Conv2d(in_ch, in_ch, kernel_size=3, padding=1, groups=in_ch, bias=False)` (mỗi kênh vào chỉ nhân với đúng 1 bộ lọc $3 \\times 3$ riêng của nó), ngay sau đó ghép `nn.Conv2d(in_ch, out_ch, kernel_size=1, bias=False)` để trộn thông tin liên kênh. Với $K = 3$ và $C_{\\text{out}}$ lớn, tỷ lệ tiết kiệm phép tính xấp xỉ $\\frac{1}{C_{\\text{out}}} + \\frac{1}{9} \\approx \\frac{1}{9}$ (nhẹ hơn gần **9 lần**!). Kết hợp cấu trúc **Inverted Bottleneck** (nở rộng kênh ở giữa $d \\to 4d$ dùng Depthwise nhẹ rồi ép lại về $d$), `MobileNetV3-Small` chỉ nặng **`1.52M` tham số** khi phân loại 5 lớp (so với `2.54M` ở bản gốc 1000 lớp ImageNet — cho thấy riêng đầu phân loại 1000 lớp đã ngốn hơn `1M` tham số!).\n- **ConvNeXt-Tiny (`27.82M` tham số cho 5 lớp)**: Áp dụng các tinh chỉnh từ Vision Transformer ngược về CNN thuần túy (dùng tích chập tách kênh cỡ lớn `7x7` mở rộng Receptive Field, thay `BatchNorm` bằng `LayerNorm`, thay `ReLU` bằng `GELU`), đạt độ chính xác rất mạnh trong tầm ngân sách 8GB VRAM.",
   "workedExampleMarkdownVi": "So sánh số tham số cho lớp `C_in=64 -> C_out=128`, kernel `3x3` (không bias):\n- **Conv thường**: $64 \\times 128 \\times 9 = 73,728$ tham số.\n- **Depthwise Separable (MobileNet)**: Depthwise $(64 \\times 1 \\times 9 = 576)$ + Pointwise $(64 \\times 128 \\times 1 = 8,192) = 8,768$ tham số (**nhẹ hơn ~8.4 lần!**).",
   "runnableCodeExample": {
     "titleVi": "Viết Residual Block chuẩn & So sánh tham số ResNet-18 vs MobileNetV3-Small",
@@ -48,9 +48,10 @@
     "Tải `weights='DEFAULT'` trong môi trường offline không internet gây lỗi kết nối nếu chưa cache weights."
   ],
   "debuggingInstructionsVi": "Khi sửa nhánh residual có thay đổi số kênh hoặc `stride=2`, in cả `fx.shape` và `shortcut(x).shape` ngay trước dấu `+` để khẳng định khớp cả 4 chiều `(B, C, H, W)`.",
-  "guidedPracticeExerciseId": "ex-p06-06-mcq-arch",
+  "guidedPracticeExerciseId": "ex-p06-06-resblock-proj",
   "independentPracticeExerciseIds": [
-    "ex-p06-06-resblock-proj"
+    "ex-p06-06-mcq-arch",
+    "ex-p06-06-coldstart-depthwise-sep"
   ],
   "quizChecks": [
     {
@@ -66,15 +67,16 @@
       "explanationVi": "Thay vì nhân đồng thời $C_{\\text{in}} \\times C_{\\text{out}} \\times K^2$, tách làm 2 bước giảm xuống $C_{\\text{in}} K^2 + C_{\\text{in}} C_{\\text{out}}$."
     }
   ],
-  "masteryGateRuleVi": "Hiểu đúng thiết kế 3 kiến trúc (`ex-p06-06-mcq-arch`) và tự cài `ResBlockProjection` hỗ trợ đổi số kênh + stride (`ex-p06-06-resblock-proj`).",
+  "masteryGateRuleVi": "Chọn đúng kiến trúc theo ràng buộc phần cứng (`ex-p06-06-mcq-arch`), hoàn thiện nhánh chiếu `ResBlockDown` (`ex-p06-06-resblock-proj`) và tự cài đặt khối `DepthwiseSeparableConv` bằng `groups=in_ch` (`ex-p06-06-coldstart-depthwise-sep`).",
   "vocabularyKeys": [
     "term-p06-residual-modern-cnn"
   ],
   "sourceIds": [
+    "src-cv-resnet-paper",
     "src-cv-stanford-cs231n",
     "src-dl-d2l",
     "src-cv-torchvision-docs"
   ],
   "recommendedReviewActivityVi": "Ghi nhớ số triệu tham số thực tế: MobileNetV3-Small (~1.5M) < ResNet-18 (~11.2M) < ConvNeXt-Tiny (~27.8M).",
-  "diagramMermaidOrSvgNote": "ResBlock: x -> [Conv3x3->BN->ReLU->Conv3x3->BN] + (Identity hoặc 1x1 Proj) -> ReLU."
+  "diagramMermaidOrSvgNote": "Ba cuộc cách mạng Kiến trúc Backbone CNN hiện đại:\n1. **ResNet**: Đường cao tốc đạo hàm $\\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{x}} = \\frac{\\partial F}{\\partial \\mathbf{x}} + I$ ──► Cộng ma trận đơn vị $+I$ giúp gradient truyền thẳng về tầng đầu không bao giờ tắt!\n2. **MobileNetV3**: `Inverted Bottleneck (d -> 4d -> d)` + `Depthwise Conv (groups=in_ch)` + `Pointwise 1x1` ──► Giảm ~8–9x phép tính!\n3. **ConvNeXt-Tiny**: Hiện đại hóa CNN theo phong cách ViT (`Depthwise 7x7` vùng nhìn rộng + `LayerNorm` + `GELU`)!"
 }

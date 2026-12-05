@@ -15,7 +15,10 @@ RESOLVED_SYS_PATH = {str(Path(p).resolve()) for p in sys.path if p}
 REF_DIR = str((PROJECT_ROOT / "reference").resolve())
 STARTER_DIR = str((PROJECT_ROOT / "starter").resolve())
 
-if TARGET_ENV == "reference":
+WORKSPACE_ENV = os.environ.get("AIFORGE_WORKSPACE_DIR", "").strip()
+if WORKSPACE_ENV:
+    sys.path.insert(0, str(Path(WORKSPACE_ENV).resolve()))
+elif TARGET_ENV == "reference":
     sys.path.insert(0, REF_DIR)
 elif TARGET_ENV == "starter":
     sys.path.insert(0, STARTER_DIR)
@@ -59,7 +62,12 @@ class TestResearchExtensionTools(unittest.TestCase):
         self.assertAlmostEqual(float(res["bias_gap"]), 0.65)
 
     def test_multi_seed_ablation_runner_emits_results(self) -> None:
-        from run_ablation import run_multi_seed_ablation
+        from run_ablation import quantize_symmetric_int8, run_multi_seed_ablation
+
+        q_int8, scale, dequant = quantize_symmetric_int8([-1.27, 0.0, 0.635, 1.27])
+        self.assertEqual(q_int8, [-127, 0, 64, 127])
+        self.assertAlmostEqual(scale, 0.01, places=6)
+        self.assertLess(max(abs(a - b) for a, b in zip([-1.27, 0.0, 0.635, 1.27], dequant)), 0.01)
 
         with tempfile.TemporaryDirectory() as tmp:
             out_file = Path(tmp) / "ablation_results.json"
@@ -68,6 +76,7 @@ class TestResearchExtensionTools(unittest.TestCase):
             loaded = json.loads(out_file.read_text(encoding="utf-8"))
             self.assertEqual(loaded["seeds"], [7, 21, 42])
             self.assertIn("paired_delta_accuracy", report)
+            self.assertEqual(float(report["quantization_memory_compression_x"]), 4.0)
             self.assertGreaterEqual(float(report["ablation_summary"]["mean"]), float(report["baseline_summary"]["mean"]))
             self.assertGreater(float(report["paired_delta_worst_group"]["mean_delta"]), 0.0)
 

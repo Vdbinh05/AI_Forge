@@ -24,7 +24,7 @@
   "quickRecallVi": "Ở C++, `std::priority_queue<int>` mặc định là Max-Heap; ngược lại, Python `heapq` mặc định luôn đẩy phần tử **NHỎ NHẤT** lên đỉnh `heap[0]`!",
   "everydayAnalogyVi": "Muốn chọn 3 vận động viên chạy nhanh nhất từ 1.000 người mà không xếp hạng cả 1.000 người: bạn giữ một bục 3 người hiện tại (`Min-Heap` kích thước 3), luôn nhìn người **chậm nhất trong top 3** đứng ở cửa (`heap[0]`). Ai mới tới mà nhanh hơn người ở cửa thì đẩy người ở cửa ra và bước vào!",
   "technicalDefinitionVi": "**Sorting Stability & Top-K Min-Heap**:\n- **Timsort**: Thuật toán lai Merge Sort + Insertion Sort dùng trong `list.sort()` và `sorted()`, độ phức tạp tệ nhất $O(N \\log N)$, **ổn định** (giữ nguyên thứ tự tương đối của các phần tử bằng khóa).\n- **Top-K Largest with Min-Heap**: Duy trì `heap` tối đa $K$ phần tử (`(score, item)`). Với mỗi phần tử, gọi `heapq.heappush(heap, item)` rồi nếu `len(heap) > K` thì `heapq.heappop(heap)` (tổng thời gian $O(N \\log K)$, bộ nhớ $O(K)$).",
-  "stepByStepExplanationMarkdownVi": "### 1. Sắp xếp đa khóa chuẩn Python\n\nMuốn sắp xếp danh sách thí nghiệm giảm dần theo `score`, nếu bằng nhau thì tăng dần theo `latency_ms`:\n`runs.sort(key=lambda r: (-r['score'], r['latency_ms']))`\nKhông cần viết hàm `cmp` dài dòng như C++!\n\n### 2. Bẫy so sánh tuple khi bằng điểm trong `heapq`\n\nNếu bạn đẩy tuple `(score, doc_dict)` vào `heapq` và có hai tài liệu trùng đúng `score`, Python sẽ so sánh tiếp phần tử thứ hai `doc_dict < other_dict` và ném ngay **`TypeError: '<' not supported between instances of 'dict' and 'dict'`**! Giải pháp: chèn một bộ đếm duy nhất hoặc `doc_id` làm khóa phụ phá vỡ thế hòa: `(score, doc_id, doc_dict)`!",
+  "stepByStepExplanationMarkdownVi": "### 1. Timsort ổn định ($O(N \\log N)$) & Sắp xếp đa tiêu chí bằng Tuple Key\n\nCả `list.sort()` (sắp xếp tại chỗ, trả về `None` để nhắc người lập trình rằng mảng gốc đã bị biến đổi!) lẫn `sorted(iterable)` (tạo danh sách mới) trong Python đều dùng thuật toán **Timsort** — kết hợp tinh hoa của Merge Sort và Insertion Sort trên các đoạn đơn điệu tự nhiên (*runs*):\n- **Độ phức tạp**: $O(N \\log N)$ ở trường hợp xấu nhất, và đạt tới **$O(N)$** khi dữ liệu gần như đã có thứ tự!\n- **Tính ổn định (Stability)**: Nếu hai bản ghi có cùng giá trị khóa `key`, Timsort giữ nguyên 100% thứ tự xuất hiện ban đầu của chúng. Để sắp xếp giảm dần theo điểm số và tăng dần theo mã định danh khi hòa điểm, chỉ cần viết `items.sort(key=lambda r: (-r['score'], r['doc_id']))`.\n\n### 2. `heapq` Min-Heap: `heapify` $O(N)$ vs Top-K $O(N \\log K)$\n\nKhác với `std::priority_queue` trong C++ mặc định là Max-Heap, mô-đun `heapq` của Python thao tác trực tiếp trên một `list` thường theo bất biến **Min-Heap** (`heap[0]` luôn là phần tử **nhỏ nhất**):\n- **Xây dựng Heap**: Gọi `heapq.heapify(arr)` vun đống từ dưới lên (*bottom-up sift-down*) chỉ mất đúng **$O(N)$** thời gian, nhanh hơn hẳn việc đẩy từng phần tử $N$ lần vào heap rỗng tốn $O(N \\log N)$!\n- **Tìm Top-K phần tử lớn nhất trong $O(N \\log K)$**: Khi cần lấy $K = 10$ đoạn văn điểm cao nhất từ $N = 100{,}000$ ứng viên RAG, sắp xếp toàn mảng tốn $O(N \\log N)$ và giữ cả $N$ phần tử. Thay vào đó, duy trì một **Min-Heap kích thước tối đa $K$**: phần tử yếu nhất trong nhóm dẫn đầu nằm ngay ở `heap[0]`; hễ gặp ứng viên mới lớn hơn `heap[0]`, gọi `heapq.heapreplace(heap, new_item)` trong $O(\\log K)$!\n\n### 3. Bẫy chí mạng khi hòa điểm Tuple `(score, dict)` trong `heapq`\n\nPython so sánh hai `tuple` từ trái sang phải. Nếu bạn đẩy `(score, chunk_dict)` vào `heapq` và hai đoạn văn vô tình trùng `score = 0.85`, Python lập tức đem hai từ điển ra so sánh `dict_1 < dict_2` và văng **`TypeError: '<' not supported between instances of 'dict' and 'dict'`** làm sập pipeline truy xuất! Cách phòng vệ chuẩn: luôn chèn khóa phụ so sánh được và duy nhất ở vị trí thứ hai: `(score, tie_idx, chunk_dict)`.",
   "workedExampleMarkdownVi": "Tìm Top-2 số lớn nhất trong `[3, 10, 5, 8, 2]` bằng Min-Heap:\n\n1. Đẩy `3` -> `[3]`; đẩy `10` -> `[3, 10]`.\n2. Đẩy `5` -> `[3, 5, 10]`, size > 2 nên pop nhỏ nhất `3` -> còn `[5, 10]`.\n3. Đẩy `8` -> `[5, 10, 8]`, pop `5` -> còn `[8, 10]`.\n4. Đẩy `2` -> `[2, 10, 8]`, pop `2` -> còn `[8, 10]`. Sắp xếp giảm dần -> `[10, 8]`!",
   "runnableCodeExample": {
     "titleVi": "Tìm Top-K bằng Min-Heap O(N log K) & Multi-key Sort trong Python thuần",
@@ -47,23 +47,24 @@
   "debuggingInstructionsVi": "Khi dùng `heapq` với đối tượng phức tạp, luôn dùng tuple `(priority, tie_breaker_int, payload)` để đảm bảo không bao giờ phải so sánh trực tiếp `payload`.",
   "guidedPracticeExerciseId": "ex-dsa-06-predict-heap-sort",
   "independentPracticeExerciseIds": [
+    "ex-dsa-06-debug-heap-tiebreak",
     "ex-dsa-06-coldstart-topk-freq"
   ],
   "quizChecks": [
     {
       "id": "qc-dsa-06-1",
-      "questionVi": "Lệnh `res = [3, 1, 2].sort()` gán giá trị gì cho biến `res` trong Python?",
+      "questionVi": "Khi đẩy các bản ghi dạng `(score, metadata_dict)` vào `heapq` trong hệ thống RAG, điều gì xảy ra nếu có hai bản ghi mang cùng điểm số `score = 0.88` và cách khắc phục chuẩn là gì?",
       "optionsVi": [
-        "`[3, 2, 1]`, vì danh sách gốc trước khi sắp xếp được giữ làm giá trị trả về",
-        "Ném `SyntaxError` vì không được phép gọi phương thức trực tiếp trên literal list",
-        "`None`, vì `.sort()` sắp xếp tại chỗ (dùng `sorted(...)` để nhận list mới)",
-        "`[1, 2, 3]`, vì phương thức `.sort()` vừa sắp xếp vừa trả về bản sao mới"
+        "Python ném `TypeError` vì không so sánh `<` được giữa hai `dict`; cần chèn chỉ số phụ duy nhất `(score, idx, metadata_dict)`",
+        "Thư viện `heapq` tự động xóa ngẫu nhiên một trong hai bản ghi trùng điểm để bảo toàn tính duy nhất của cây nhị phân",
+        "Cấu trúc `heapq` tự động chuyển đổi từ Min-Heap sang Max-Heap ngay khi phát hiện hai khóa đầu tiên bằng nhau",
+        "Python tự so sánh địa chỉ bộ nhớ RAM của hai `dict` nên hoàn toàn không bao giờ xảy ra ngoại lệ lúc chạy"
       ],
-      "correctIndex": 2,
-      "explanationVi": "Theo quy ước Python, các phương thức biến đổi tại chỗ như `.sort()`, `.append()`, `.reverse()` trả về `None`."
+      "correctIndex": 0,
+      "explanationVi": "So sánh tuple trong Python đi từ phần tử 0 sang phần tử 1 khi hòa điểm; vì `dict < dict` không hợp lệ trong Python 3, phải đặt `tie_breaker` (như `idx` hoặc `doc_id`) ở giữa."
     }
   ],
-  "masteryGateRuleVi": "Nắm vững `heapq` Min-Heap vs `.sort()` trả về `None` (L2) và tự viết bài toán Top-K Frequent bằng `heapq` (L5).",
+  "masteryGateRuleVi": "Dự đoán chính xác hành vi Min-Heap & `.sort()` tại chỗ (L2), sửa lỗi sập `heapq` khi hai bản ghi RAG trùng điểm (L4), và cài đặt Top-K đạt $O(N \\log K)$ trên dữ liệu lớn $N = 15{,}000$ (L5).",
   "vocabularyKeys": [
     "term-dsa-heap-topk",
     "term-dsa-big-o"
@@ -72,5 +73,6 @@
     "src-dsa-visualgo",
     "src-dsa-opendatastructures"
   ],
-  "recommendedReviewActivityVi": "Liên hệ lại `heapq` Top-K với `np.argpartition` ở bài `lesson-p07-03`."
+  "recommendedReviewActivityVi": "Liên hệ lại `heapq` Top-K với `np.argpartition` ở bài `lesson-p07-03`.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    STREAM[\"Dong N = 10^5 ung vien\"] --> CHECK{\"len(min_heap) < K?\"}\n    CHECK -->|\"Co\"| PUSH[\"heappush(min_heap, (score, tie_id, item))\"]\n    CHECK -->|\"Du K phan tu\"| CMP{\"score > min_heap[0][0]?\"}\n    CMP -->|\"Co\"| REP[\"heapreplace(min_heap, ...) trong O(log K)\"]\n    CMP -->|\"Khong\"| SKIP[\"Bo qua trong O(1)\"]\n```"
 }

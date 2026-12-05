@@ -25,18 +25,18 @@
   "careerRelevanceVi": "Điều chỉnh learning rate, theo dõi đường cong hội tụ và phát hiện divergence là kỹ năng vận hành thực nghiệm cốt lõi của mọi kỹ sư ML/DL.",
   "quickRecallVi": "Gradient $\\nabla L$ chỉ hướng đi lên dốc; nhân với tốc độ học dương $\\eta > 0$ rồi trừ đi (`w -= lr * grad`) tương ứng một bước xuống thung lũng.",
   "everydayAnalogyVi": "Đi xuống đáy một cái bát trong bóng tối: bước chân $\\eta$ quá nhỏ thì mất cả ngày mới tới đáy; bước chân quá dài khiến bạn nhảy vọt hẳn sang thành bát đối diện ở vị trí còn cao hơn lúc đầu và bay luôn ra ngoài (phân kỳ!).",
-  "technicalDefinitionVi": "**Gradient Descent & Learning Rate Stability**:\nQuy tắc cập nhật lặp:\n$$\\theta_{t+1} = \\theta_t - \\eta \\nabla_\\theta L(\\theta_t)$$\nXét hàm lồi bậc hai $L(w) = w^2$ ($\\nabla L = 2w$), khi đó $w_{t+1} = (1 - 2\\eta)w_t$:\n- Nếu $0 < \\eta < 0.5$: hội tụ đơn điệu về $0$.\n- Nếu $0.5 < \\eta < 1.0$: dao động đổi dấu nhưng biên độ giảm dần về $0$.\n- Nếu $\\eta > 1.0$: $|1 - 2\\eta| > 1$, trị tuyệt đối $w_t$ tăng theo cấp số nhân $\\to \\infty$ (**Divergence**).",
-  "stepByStepExplanationMarkdownVi": "### 1. Theo dõi 3 chế độ Learning Rate trên $L(w) = w^2$\n- **Quá nhỏ ($\\eta = 0.01$)**: $|1 - 0.02| = 0.98$, mỗi bước giảm rất ít.\n- **Hợp lý ($\\eta = 0.20$)**: $1 - 0.4 = 0.6$, hội tụ nhanh và êm.\n- **Quá lớn ($\\eta = 1.10$)**: $1 - 2.2 = -1.2$, cứ mỗi bước $|w|$ lại nhân lên $1.2$ lần và **phân kỳ**!\n\n### 2. Lưu ý thực hành\nLuôn kiểm tra `if not np.isfinite(loss): break` trong vòng lặp tối ưu và giảm $\\eta$ xuống $2\\times$–$10\\times$ ngay khi thấy loss tăng liên tiếp.",
-  "workedExampleMarkdownVi": "Xuất phát từ $w_0 = 4.0$ trên $L(w) = w^2$ ($\\nabla L = 2w$):\n- Với $\\eta = 0.25$: $w_1 = 4 - 0.25(8) = 2.0$, $w_2 = 2 - 0.25(4) = 1.0$ (loss giảm từ $16 \\to 4 \\to 1$).\n- Với $\\eta = 1.20$: $w_1 = 4 - 1.2(8) = -5.6$, $w_2 = -5.6 - 1.2(-11.2) = +7.84$ (loss tăng từ $16 \\to 31.36 \\to 61.47$: **phân kỳ!**).",
+  "technicalDefinitionVi": "**Gradient Descent Stability, Exact Boundary Regimes & Anisotropic Conditioning**:\n- **Cập nhật vector hóa**: $\\mathbf{w}_{t+1} = \\mathbf{w}_t - \\eta \\nabla L(\\mathbf{w}_t)$ với tốc độ học $\\eta > 0$.\n- **Phân tích toàn diện trên $L(w) = w^2$ ($w_{t+1} = (1 - 2\\eta)w_t$)**:\n  1. $0 < \\eta < 0.5$: hội tụ đơn điệu cùng phía về $0$.\n  2. $\\eta = 0.5$: hội tụ tức thì về đúng đáy $w_1 = 0$ chỉ sau 1 bước!\n  3. $0.5 < \\eta < 1.0$: hội tụ nhưng đổi dấu qua lại hai bên đáy ($-1 < 1 - 2\\eta < 0$).\n  4. $\\eta = 1.0$: **dao động điều hòa không tắt** ($w_{t+1} = -w_t$, loss giữ nguyên $w_0^2$ mãi mãi, không hội tụ!).\n  5. $\\eta > 1.0$: **phân kỳ bùng nổ** ($|1 - 2\\eta| > 1$, $|w_t| \\to \\infty$).",
+  "stepByStepExplanationMarkdownVi": "### 1. Giải phẫu trọn vẹn 5 chế độ hội tụ và phân kỳ của Learning Rate $\\eta$\n\nQuy tắc cập nhật Gradient Descent $\\mathbf{w}_{t+1} = \\mathbf{w}_t - \\eta \\nabla L(\\mathbf{w}_t)$ trông rất đơn giản, nhưng toàn bộ sự sống còn của quá trình huấn luyện nằm ở hệ số tốc độ học $\\eta$. Xét hàm parabol chuẩn $L(w) = w^2$ có đạo hàm $\\nabla L(w) = 2w$ (độ cong bậc hai $L''(w) = 2$), công thức truy hồi là $w_{t+1} = w_t - \\eta(2w_t) = (1 - 2\\eta)w_t$:\n- **Khi $0 < \\eta < 0.5$**: hệ số co $0 < 1 - 2\\eta < 1$, điểm $w_t$ trượt êm ái từ một phía tiến dần về $0$ (nếu $\\eta = 0.001$ quá nhỏ, mô hình bò cực chậm tốn hàng nghìn bước).\n- **Điểm biên tối ưu $\\eta = 0.5$**: $1 - 2(0.5) = 0 \\implies w_1 = 0$ ngay lập tức sau đúng 1 bước nhảy!\n- **Khi $0.5 < \\eta < 1.0$**: $-1 < 1 - 2\\eta < 0$, bước nhảy vượt nhẹ qua đáy sang bờ đối diện nhưng biên độ $|w_t|$ vẫn nhỏ dần về $0$.\n- **Điểm biên tới hạn $\\eta = 1.0$**: $1 - 2(1.0) = -1 \\implies w_{t+1} = -w_t$ ($w_0 \\to -w_0 \\to w_0 \\dots$). Hàm mất mát giữ nguyên $L(w_t) = w_0^2$, **dao động không tắt và không bao giờ hội tụ**!\n- **Khi $\\eta > 1.0$**: $|1 - 2\\eta| > 1$, mỗi bước nhảy văng xa gấp bội khỏi đáy làm loss nổ vọt thành `inf` rồi `NaN`. Tổng quát cho hàm bậc hai có độ cong cực đại $\\lambda_{\\max}$, điều kiện hội tụ bắt buộc là $0 < \\eta < \\frac{2}{\\lambda_{\\max}}$.\n\n### 2. Mở rộng lên Vector nhiều chiều trong NumPy: Tại sao thung lũng hẹp gây Zíc-zắc?\n\nTrong không gian 2 tham số, xét hàm mất mát bất đối xứng $L(\\mathbf{w}) = \\frac{1}{2}(w_0^2 + 20 w_1^2)$ có vector gradient $\\nabla L(\\mathbf{w}) = [w_0,\\; 20 w_1]^T$:\n- Dọc theo chiều $w_1$, độ cong bằng $20$, nên để chiều $w_1$ không bị nổ phân kỳ ta bắt buộc chọn $\\eta < \\frac{2}{20} = 0.1$!\n- Nhưng với $\\eta = 0.08$, chiều $w_1$ đập qua lại hai vách hẻm núi ($1 - 20 \\times 0.08 = -0.6$), trong khi chiều thoải $w_0$ mỗi bước chỉ nhích được $8\\%$ quãng đường ($1 - 0.08 = 0.92$)!\n- Đây chính là minh chứng toán học trực tiếp cho hai kỹ thuật lớn bạn sẽ gặp xuyên suốt khóa học: (1) **Chuẩn hóa đặc trưng đầu vào** (Phase 2–4) để kéo độ cong các trục xấp xỉ nhau, và (2) **Momentum / AdamW** (Phase 5) để dập tắt dao động ngang và tăng tốc dọc đáy thung lũng!",
+  "workedExampleMarkdownVi": "Khởi tạo $\\mathbf{w}_0 = [4.0, 2.0]$ trên $L(\\mathbf{w}) = 0.5(w_0^2 + 20 w_1^2)$ ($L_0 = 48.0$) với $\\eta = 0.08$:\n- Bước 1: $\\nabla L(\\mathbf{w}_0) = [4.0, 40.0] \\implies \\mathbf{w}_1 = [4.0, 2.0] - 0.08[4.0, 40.0] = [3.68, -1.20]$ ($w_1$ đổi dấu nảy sang vách bên kia, $L_1 = 21.17$).\n- Nếu chọn nhầm $\\eta = 0.12 > 0.10$, hệ số chiều hai là $|1 - 2.4| = 1.4 > 1$ làm $|w_1|$ nổ tung lên vô cực!",
   "runnableCodeExample": {
-    "titleVi": "So sánh 3 chế độ Learning Rate & Phát hiện phân kỳ (Divergence)",
+    "titleVi": "Tối ưu hóa Vector 2D bằng NumPy trên thung lũng bất đối xứng L(w) = 0.5*(w0^2 + 20*w1^2)",
     "language": "python",
-    "code": "import numpy as np\n\ndef run_gd(lr: float, steps: int = 5, w0: float = 4.0):\n    w = w0\n    history = []\n    for _ in range(steps):\n        grad = 2.0 * w\n        w = w - lr * grad\n        history.append(round(w ** 2, 4))\n    return history\n\nfor lr in [0.01, 0.25, 1.2]:\n    print(f'lr={lr:<4} -> losses:', run_gd(lr))",
+    "code": "import numpy as np\n\ndef loss_2d(w: np.ndarray) -> float:\n    return float(0.5 * (w[0] ** 2 + 20.0 * (w[1] ** 2)))\n\ndef grad_2d(w: np.ndarray) -> np.ndarray:\n    return np.array([w[0], 20.0 * w[1]], dtype=float)\n\nfor lr in [0.08, 0.12]:\n    w = np.array([4.0, 2.0], dtype=float)\n    for _ in range(5):\n        w = w - lr * grad_2d(w)\n    print(f\"lr={lr:.2f} -> w_5={np.round(w, 4).tolist()}, loss_5={loss_2d(w):.4f}\")",
     "lineExplanationsVi": [
-      "Dòng 3–10: Thực hiện 5 bước Gradient Descent trên $L(w) = w^2$ và ghi lại loss từng bước.",
-      "Dòng 12–13: Chạy 3 tốc độ học để thấy rõ hội tụ chậm (`0.01`), hội tụ nhanh (`0.25`) và phân kỳ tăng vọt (`1.2`)."
+      "Dòng 3–7: Định nghĩa hàm mất mát thung lũng dẹt 2 chiều và vector gradient NumPy tương ứng.",
+      "Dòng 9–13: Chạy vòng lặp cập nhật vector `w = w - lr * grad_2d(w)`: với `lr=0.08 < 0.10` hàm giảm mạnh về gần đáy; với `lr=0.12 > 0.10` chiều `w[1]` vượt ngưỡng ổn định làm loss tăng vọt."
     ],
-    "expectedOutput": "lr=0.01 -> losses: [15.3664, 14.7579, 14.1735, 13.6122, 13.0732]\nlr=0.25 -> losses: [4.0, 1.0, 0.25, 0.0625, 0.0156]\nlr=1.2  -> losses: [31.36, 61.4656, 120.4726, 236.1262, 462.8074]"
+    "expectedOutput": "lr=0.08 -> w_5=[2.6363, -0.1555], loss_5=3.7170\nlr=0.12 -> w_5=[2.1109, -10.7565], loss_5=1159.2466"
   },
   "commonMisconceptionsVi": [
     "Cộng `+ lr * grad` thay vì trừ `- lr * grad`, vô tình biến Gradient Descent thành Gradient Ascent (leo lên đỉnh loss).",
@@ -47,25 +47,26 @@
     "Không kiểm tra `np.isfinite` khiến vòng lặp chạy tiếp trên `inf`/`nan`."
   ],
   "debuggingInstructionsVi": "Khi loss tăng vọt sau vài vòng lặp đầu, in 5 bước đầu của `(step, w, grad, loss)` và thử giảm `lr` xuống 10 lần để kiểm tra xem biểu thức dấu `- lr * grad` có đúng chưa.",
-  "guidedPracticeExerciseId": "ex-p03-08-predict-divergence",
+  "guidedPracticeExerciseId": "ex-p03-08-debug-gd-sign",
   "independentPracticeExerciseIds": [
-    "ex-p03-08-debug-gd-sign"
+    "ex-p03-08-predict-divergence",
+    "ex-p03-08-coldstart-vec-gd"
   ],
   "quizChecks": [
     {
       "id": "qc-p03-08-1",
-      "questionVi": "Cho $L(w) = w^2$, $w_0 = 2$ và $\\eta = 1.5$. Sau 1 bước Gradient Descent ($w_1 = w_0 - \\eta \\cdot 2w_0$), giá trị $w_1$ và hiện tượng xảy ra là gì?",
+      "questionVi": "Cho hàm $L(w) = 2w^2$ (có đạo hàm $\\nabla L(w) = 4w$), khởi tạo $w_0 = 3.0$ và đặt tốc độ học tại biên $\\eta = 0.5$. Hiện tượng gì xảy ra qua các bước cập nhật?",
       "optionsVi": [
-        "$w_1 = -4$, dao động biên độ tăng (phân kỳ)",
-        "$w_1 = 1$, hội tụ đơn điệu về nghiệm tối ưu $w^* = 0$",
-        "$w_1 = 0$, dừng chính xác ngay tại đáy sau 1 bước",
-        "$w_1 = 8$, bước nhảy cùng chiều đạo hàm làm tăng loss"
+        "$w$ nhảy qua lại vĩnh viễn giữa $3.0$ và $-3.0$ (dao động điều hòa không tắt, loss giữ nguyên $18.0$)",
+        "$w$ hội tụ chính xác về đáy $w = 0.0$ ngay sau bước đầu tiên",
+        "$w$ giảm đều một phía $3.0 \\to 1.5 \\to 0.75$ về nghiệm tối ưu",
+        "$w$ tăng vọt cùng dấu lên $+\\infty$ ngay từ bước cập nhật đầu tiên"
       ],
       "correctIndex": 0,
-      "explanationVi": "$w_1 = 2 - 1.5(4) = -4$; $|w_1| = 4 > |w_0| = 2$, loss tăng từ 4 lên 16 (phân kỳ)."
+      "explanationVi": "$w_{t+1} = w_t - 0.5(4w_t) = -w_t$, nên $w_1 = -3.0, w_2 = 3.0, w_3 = -3.0\\dots$ dao động không tắt và không bao giờ hội tụ!"
     }
   ],
-  "masteryGateRuleVi": "Dự đoán đúng bước phân kỳ (`ex-p03-08-predict-divergence`) và sửa lỗi dấu/divergence trong hàm GD (`ex-p03-08-debug-gd-sign`).",
+  "masteryGateRuleVi": "Truy vết chuẩn bước nhảy phân kỳ (`ex-p03-08-predict-divergence`), sửa lỗi dấu và kiểm soát tràn số (`ex-p03-08-debug-gd-sign`), và tự viết vòng lặp Gradient Descent vector hóa trên mảng NumPy (`ex-p03-08-coldstart-vec-gd`).",
   "vocabularyKeys": [
     "term-gradient-descent",
     "term-p03-learning-rate"
@@ -74,6 +75,6 @@
     "src-math-mml-book",
     "src-math-3blue1brown"
   ],
-  "recommendedReviewActivityVi": "Tự thử các giá trị `lr` quanh ngưỡng `0.5` và `1.0` trong `run_gd` trên `/playground` để thấy ranh giới dao động và phân kỳ.",
-  "diagramMermaidOrSvgNote": "Parabol $L(w)=w^2$ với 3 quỹ đạo bước nhảy: bò chậm (trái), rơi mượt xuống đáy (giữa), nhảy zíc-zắc vọt ra ngoài (phải)."
+  "recommendedReviewActivityVi": "Mở `/labs/lab-04-gradient-descent` kéo thử thanh Learning Rate qua các mốc hội tụ êm, dao động và phân kỳ.",
+  "diagramMermaidOrSvgNote": "5 Chế độ Tốc độ học $\\eta$ trên $L(w)=w^2$ & Hiện tượng Zíc-zắc ở thung lũng hẹp 2 chiều $L(w_0, w_1) = 0.5(w_0^2 + 20 w_1^2)$:\n- Trên $L(w)=w^2$: `(0, 0.5)` êm ──► `0.5` trúng đáy 1 bước ──► `(0.5, 1.0)` tắt dần đổi dấu ──► `1.0` lắc vĩnh viễn ──► `> 1.0` nổ NaN!\n- Trên thung lũng dẹt 2D: trục $w_1$ cong gấp 20 lần trục $w_0$ ──► ép phải chọn $\\eta < 2/20 = 0.1$, làm trục $w_0$ bò rất chậm!"
 }

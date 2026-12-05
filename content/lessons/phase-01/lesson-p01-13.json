@@ -4,7 +4,7 @@
   "moduleId": "mod-p01-oop-debug",
   "titleVi": "Module, Package & Thư viện chuẩn Python",
   "titleEn": "Modules, Imports & Standard Library",
-  "estMinutes": 30,
+  "estMinutes": 35,
   "skillIds": [
     "skill-py-functions-oop"
   ],
@@ -25,18 +25,18 @@
   "quickRecallVi": "Ở C++, bạn dùng `#include <queue>`, `#include <cmath>`, và hàm bắt buộc `int main()`. Ở Python, mọi file `.py` đều là một module có biến `__name__`.",
   "everydayAnalogyVi": "`if __name__ == \"__main__\":` giống công tắc phân biệt giữa 'bật chạy trực tiếp quyển sách hướng dẫn' với 'chỉ mượn một công thức bên trong để lắp vào máy khác'.",
   "technicalDefinitionVi": "**Module Resolution & Standard Library**: Khi chạy trực tiếp `python app.py`, `__name__ == \"__main__\"`; khi file được `import` từ module khác, `__name__` mang tên module đó. `collections.deque` cung cấp `popleft()` đạt $O(1)$ (khác `list.pop(0)` $O(n)$), và `math.isclose` kiểm tra số thực chính xác.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bộ thư viện chuẩn hữu ích nhất cho C++ -> Python\n\n| C++ STL | Python Standard Library |\n|---|---|\n| `std::queue` / `std::deque` | `collections.deque` (`popleft()` $O(1)$) |\n| `std::priority_queue` | `heapq` (min-heap mặc định) |\n| `std::unordered_map` đếm | `collections.Counter` |\n| `cmath` / sai số thực | `math.isclose(a, b, rel_tol=1e-9)` |\n\n### 2. Bẫy đặt trùng tên file (`collections.py`, `torch.py`)\n\nPython tìm module trong thư mục hiện tại **trước** thư viện chuẩn. Nếu bạn đặt tên file là `random.py` rồi chạy `import random`, Python import chính file của bạn!",
-  "workedExampleMarkdownVi": "Cho danh sách dự đoán `preds = [\"cat\", \"dog\", \"cat\", \"cat\"]`:\n`counts = Counter(preds)` -> `Counter({'cat': 3, 'dog': 1})`, gọi `counts.most_common(1)` trả ngay `[('cat', 3)]` trong 1 dòng.",
+  "stepByStepExplanationMarkdownVi": "### 1. Cơ chế tìm module `sys.path` và bẫy trùng tên tệp chuẩn\n\nKhi chạy `import collections` hay `import torch`, Python tìm kiếm theo thứ tự trong `sys.path`, mà **vị trí ưu tiên đầu tiên chính là thư mục chứa tệp script đang chạy**!\n- **Bẫy chết người hay gặp**: Nếu bạn đặt tên tệp bài tập của mình là `random.py`, `json.py`, `math.py` hoặc `torch.py`, câu lệnh `import` sẽ tự nạp lại chính tệp của bạn thay vì thư viện chuẩn, gây lỗi `AttributeError: partially initialized module ... (most likely due to a circular import)`.\n\n### 2. Cổng bảo vệ `if __name__ == \"__main__\":` trên Windows 11\n\nKhi một tệp `utils.py` được chạy trực tiếp bằng `python utils.py`, biến đặc biệt `__name__` mang giá trị `\"__main__\"`. Khi tệp khác gọi `from utils import clean_text`, `__name__` mang giá trị `\"utils\"`.\n- **Tại sao bắt buộc trên Windows 11 + PyTorch?** Trên Windows, `multiprocessing` và `DataLoader(..., num_workers=2)` tạo tiến trình con bằng cơ chế **`spawn`** (tiến trình con sẽ `import` lại tệp script chính từ đầu). Nếu bạn để code huấn luyện nằm trần ngoài `if __name__ == \"__main__\":`, mỗi worker con lại sinh tiếp worker mới gây đệ quy nổ tiến trình (`RuntimeError`)!\n\n```python\ndef main() -> None:\n    print(\"Chỉ chạy khi gọi trực tiếp tệp này, an toàn khi import!\")\n\nif __name__ == \"__main__\":\n    main()\n```\n\n### 3. Bốn cấu trúc dữ liệu tăng tốc trong Thư viện chuẩn Python\n\n1. **`collections.Counter`**: Đếm tần suất phần tử trong 1 dòng và lấy Top-$K$ bằng `Counter(labels).most_common(k)`.\n2. **`collections.defaultdict(list)`**: Tự động khởi tạo `[]` cho khóa mới — gom nhóm mẫu dữ liệu theo lớp `groups[label].append(sample_id)` gọn sạch không bao giờ gặp `KeyError`.\n3. **`collections.deque`**: Hàng đợi hai đầu cài bằng danh sách khối liên kết đôi, cho phép `append` và **`popleft()` đạt $O(1)$ thực sự** (dùng cho BFS và cửa sổ trượt `deque(maxlen=50)` lưu mượt loss trung bình, thay thế `list.pop(0)` tốn $O(n)$).\n4. **`heapq`**: Hàng đợi ưu tiên Min-Heap trên `list` (`heappush`, `heappop`, `nlargest(k, items)`) tìm $K$ ứng viên điểm cao nhất trong $O(N \\log K)$.",
+  "workedExampleMarkdownVi": "Kết hợp các công cụ thư viện chuẩn trong một pipeline thống kê nhỏ:\n1. Dùng `defaultdict(list)` gom danh sách ảnh theo nhãn `cat` / `dog` trong 1 vòng lặp đơn không cần kiểm tra khóa tồn tại.\n2. Dùng `deque([10, 20], maxlen=2)` đẩy thêm `30` tự động đẩy `10` ra đầu trái trong $O(1)$.\n3. Dùng `heapq.nlargest(2, scores)` lấy 2 điểm cao nhất mà không cần sắp xếp toàn bộ mảng lớn.",
   "runnableCodeExample": {
-    "titleVi": "Counter, deque O(1) và math.isclose từ thư viện chuẩn",
+    "titleVi": "Sử dụng Counter, defaultdict(list), deque, heapq và cổng __main__",
     "language": "python",
-    "code": "from collections import Counter, deque\nimport math\n\ncounts = Counter([\"cat\", \"dog\", \"cat\", \"bird\", \"cat\"])\nprint(\"Top 2 nhãn:\", counts.most_common(2))\n\nq = deque([\"batch1\", \"batch2\", \"batch3\"])\nfirst = q.popleft()\nprint(\"Pop đầu O(1):\", first, \"| Còn lại:\", list(q))\n\nprint(\"isclose(0.1+0.2, 0.3):\", math.isclose(0.1 + 0.2, 0.3))",
+    "code": "from collections import Counter, defaultdict, deque\nimport heapq\nimport math\n\ndef run_stdlib_demo() -> None:\n    pairs = [(\"cat\", \"img1\"), (\"dog\", \"img2\"), (\"cat\", \"img3\")]\n    grouped: dict[str, list[str]] = defaultdict(list)\n    for label, img_id in pairs:\n        grouped[label].append(img_id)\n\n    window = deque([0.9, 0.7], maxlen=2)\n    window.append(0.5)\n    top2 = heapq.nlargest(2, [0.61, 0.94, 0.83, 0.72])\n    top_label = Counter([p[0] for p in pairs]).most_common(1)[0][0]\n\n    print(\"Nhóm cat:\", grouped[\"cat\"], \"| Nhãn phổ biến:\", top_label)\n    print(\"Cửa sổ deque:\", list(window), \"| Top-2 điểm:\", top2)\n    print(\"Tổng xác suất khớp 1.0:\", math.isclose(sum([0.1, 0.2, 0.7]), 1.0, abs_tol=1e-9))\n\nif __name__ == \"__main__\":\n    run_stdlib_demo()",
     "lineExplanationsVi": [
-      "Dòng 4–5: `Counter` đếm tần suất và trích xuất top-k phần tử phổ biến nhất.",
-      "Dòng 7–9: `deque.popleft()` lấy phần tử đầu trong $O(1)$.",
-      "Dòng 11: `math.isclose` so sánh số thực chuẩn thay cho `==`."
+      "Dòng 7–9: `defaultdict(list)` tự tạo list rỗng khi gặp khóa mới, gom nhóm ảnh theo nhãn cực gọn.",
+      "Dòng 11–14: `deque(..., maxlen=2)` giữ cửa sổ trượt $O(1)$, `heapq.nlargest` lấy Top-2 trong $O(N \\log K)$, và `Counter.most_common(1)` tìm nhãn xuất hiện nhiều nhất.",
+      "Dòng 20–21: Mẫu bảo vệ `if __name__ == \"__main__\":` chuẩn mực cho mọi script chạy trên Windows 11."
     ],
-    "expectedOutput": "Top 2 nhãn: [('cat', 3), ('dog', 1)]\nPop đầu O(1): batch1 | Còn lại: ['batch2', 'batch3']\nisclose(0.1+0.2, 0.3): True"
+    "expectedOutput": "Nhóm cat: ['img1', 'img3'] | Nhãn phổ biến: cat\nCửa sổ deque: [0.7, 0.5] | Top-2 điểm: [0.94, 0.83]\nTổng xác suất khớp 1.0: True"
   },
   "commonMisconceptionsVi": [
     "Đặt tên file test là `torch.py` hoặc `numpy.py` rồi thắc mắc vì sao `import torch` báo lỗi `has no attribute 'tensor'`.",
@@ -49,7 +49,8 @@
   "debuggingInstructionsVi": "Nếu `import x` báo lỗi thuộc tính lạ, chạy `print(x.__file__)` để xem Python đang nạp đúng thư viện cài đặt hay lỡ nạp nhầm file cùng tên trong thư mục làm việc.",
   "guidedPracticeExerciseId": "ex-p01-13-counter-stdlib",
   "independentPracticeExerciseIds": [
-    "ex-p01-13-math-isclose"
+    "ex-p01-13-math-isclose",
+    "ex-p01-13-coldstart-group-by-label"
   ],
   "quizChecks": [
     {
@@ -65,14 +66,15 @@
       "explanationVi": "`deque` là hàng đợi hai đầu cài đặt bằng danh sách liên kết khối nên `popleft()` mất $O(1)$."
     }
   ],
-  "masteryGateRuleVi": "Đạt 100% test tại `ex-p01-13-counter-stdlib` và `ex-p01-13-math-isclose`.",
+  "masteryGateRuleVi": "Giải đạt đủ 3 bài bắt buộc (`ex-p01-13-counter-stdlib`, `ex-p01-13-math-isclose`, `ex-p01-13-coldstart-group-by-label`) không mở lời giải L6.",
   "vocabularyKeys": [
-    "term-p01-dataclass"
+    "term-venv",
+    "term-pyodide"
   ],
   "sourceIds": [
     "src-py-official-tutorial",
     "src-py-cs50p"
   ],
   "recommendedReviewActivityVi": "Dùng `collections.Counter` và `deque` giải nhanh bài đếm ký tự không tốn thêm hàm tự viết.",
-  "diagramMermaidOrSvgNote": "sys.path search order and __main__ entry guard."
+  "diagramMermaidOrSvgNote": "Chọn cấu trúc dữ liệu chuẩn trong Python Stdlib:\n- Đếm tần suất & Top-K nhãn ──► `collections.Counter`\n- Gom nhóm `key -> list` không lo `KeyError` ──► `collections.defaultdict(list)`\n- Hàng đợi FIFO / Cửa sổ trượt $O(1)$ hai đầu ──► `collections.deque`\n- Top-K phần tử lớn/nhỏ nhất $O(N \\\\log K)$ ──► `heapq`"
 }

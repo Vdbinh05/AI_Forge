@@ -1,0 +1,713 @@
+{
+  "schema_version": "3.0.0",
+  "updated_at": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "total_issues": 27,
+    "open_critical": 0,
+    "open_high": 0,
+    "open_medium": 0,
+    "open_low": 0,
+    "resolved_verified": 27
+  },
+  "issues": [
+    {
+      "id": "V3-ACAD-001",
+      "severity": "CRITICAL",
+      "domain": "A_SCIENTIFIC_CORRECTNESS",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p04-01",
+        "lesson-p04-04",
+        "lesson-p04-09",
+        "lesson-p04-10"
+      ],
+      "affected_files": [
+        "content/lessons/phase-04/lesson-p04-01.json",
+        "content/lessons/phase-04/lesson-p04-04.json",
+        "content/lessons/phase-04/lesson-p04-09.json",
+        "content/lessons/phase-04/lesson-p04-10.json"
+      ],
+      "title": "Sai lệch bản chất thước đo trong lesson-p04-01 (pipe.score() trả về Accuracy nhưng in nhãn 'Test F1 ready:'), sai kết quả dự đoán mẫu ở lesson-p04-04 ([0] vs [1]), và expectedOutput không tất định ở 3 bài Phase 4",
+      "evidence": "(1) Trong content/lessons/phase-04/lesson-p04-01.json (dòng 35-41), cross_val_score dùng scoring='f1' nhưng dòng cuối gọi pipe.score(X_test, y_test) vốn gọi LogisticRegression.score() trả về Mean Accuracy (scikit-learn ClassifierMixin.score) trên dữ liệu mất cân bằng weights=[0.8, 0.2] rồi in thành 'Test F1 ready:'. (2) Trong lesson-p04-04.json (dòng 36-41), với y_train=[0,1,0,1] có cả 2 mẫu lớp 0 thuộc city='HN' và cả 2 mẫu lớp 1 thuộc HCM/DN (age>=30), hệ số tự do b > 0 khiến df_test={'age':[NaN],'city':['CanTho']} (sau chuẩn hóa z_age=0, OHE=[0,0,0]) thực tế dự đoán ra [1] chứ không phải [0] như expectedOutput ghi nhận; đồng thời code thiếu SimpleImputer ở nhánh 'cat' so với định nghĩa dòng 30. (3) lesson-p04-01.json:41, lesson-p04-09.json:41 và lesson-p04-10.json:41 để chuỗi khoảng ước lượng '<~0.75-0.85...>' thay vì kết quả tất định.",
+      "required_fix": "Sửa lesson-p04-01 sang f1_score(y_test, pipe.predict(X_test)) (hoặc in đối sánh rõ cả Test Accuracy vs Test F1), đồng bộ nhánh 'cat' + sửa đúng expectedOutput=[1] (kèm giải thích toán học vì sao z=0, OHE=[0,0,0] rơi vào dấu của hệ số chặn b) ở lesson-p04-04, và cập nhật expectedOutput tất định chính xác từ môi trường thực thi scikit-learn chuẩn cho cả 4 bài Phase 4.",
+      "wave3a_verification": "TIẾN ĐỘ WAVE 3A (CÒN MỞ CHO WAVE 3B): Đã sửa nhãn tạm thời `'Test Accuracy: 0.8'` ở `lesson-p04-01`, cập nhật `[1]` ở `lesson-p04-04` và cố định `expectedOutput` ở `p04-09`, `p04-10` để `verify.py` xanh. TUY NHIÊN ở Wave 3B (`Batch 05`) bắt buộc phải in đối sánh `f1_score(y_test, pipe.predict(X_test))` (`0.4286` vs `0.80` Accuracy trên dữ liệu lệch 80:20) tại `lesson-p04-01`, đồng thời thêm `'pandas'` vào `requiredPackages` và `SimpleImputer` cho nhánh `'cat'` tại `lesson-p04-04`.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3B (2026-12-06): `lesson-p04-01.json:35-42` đã import và in đối sánh trực tiếp `Test Accuracy: 0.8 | Test F1: 0.4286` kèm mục giải thích rõ cạm bẫy `pipe.score()` trên dữ liệu mất cân bằng 80:20; `lesson-p04-04.json:16-44` đã thêm `'pandas'` vào `requiredPackages`, bổ sung `SimpleImputer` cho cả hai nhánh `'num'` và `'cat'`, và chứng minh công thức $\\text{logit} = \\mathbf{w}^T \\mathbf{0} + b = b \\approx +0.1436 > 0 \\implies [1]$; cả 4 bài Phase 4 chạy thực tế khớp 100% `expectedOutput` tất định."
+    },
+    {
+      "id": "V3-ACAD-002",
+      "severity": "CRITICAL",
+      "domain": "C_ASSESSMENT_VALIDITY",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "ALL_CORE_LESSONS",
+        "ALL_MASTERY_GATES"
+      ],
+      "affected_files": [
+        "src/lib/curriculum/prerequisites.ts",
+        "src/lib/assessments/mastery.ts",
+        "src/components/CodePlaygroundPanel.tsx"
+      ],
+      "title": "Lỗ hổng mở khóa toàn bộ DAG tiên quyết chỉ bằng nút 'Đánh dấu đã đọc' và xóa dấu vết mở đáp án L6 khi tải lại trang",
+      "evidence": "(1) src/lib/curriculum/prerequisites.ts:151-153 đưa mọi bài có lesson.completedReading === true vào availableEvidence -> completedRefIds (dòng 188-197), cho phép người học bấm 'Đánh dấu đã đọc' qua 100% bài học để mở khóa Project và Cổng Mastery mà không cần giải một bài tập nào. (2) src/components/CodePlaygroundPanel.tsx:59-61 chỉ lưu hintState (usedSolutionReveal) trong React useState tạm thời; nếu người học mở L6 xem lời giải tham khảo, copy code, tải lại trang rồi dán vào bấm Chạy code, bản ghi CodingAttempt mới có usedSolutionReveal=false và computeLessonMasteryState (mastery.ts:223-227) cấp ngay trạng thái MASTERED.",
+      "required_fix": "(1) Tách bạch trạng thái 'đã đọc' (LEARNING) khỏi điều kiện hoàn thành bài học để mở khóa cổng Mastery/Project (yêu cầu đạt thực hành độc lập tối thiểu trên bài tập bắt buộc của bài học). (2) Lưu bền vững lịch sử mở gợi ý L1-L6/đáp án theo từng exerciseId trong IndexedDB; một khi đã mở L6 cho một bài tập, không cho phép bài tập đó tự xóa cờ usedSolutionReveal chỉ bằng tải lại trang mà phải hoàn thành bài biến thể (variant/transfer) hoặc chế độ làm lại sạch không gợi ý sau khoảng trễ.",
+      "wave3a_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3A (2026-12-05): `src/lib/curriculum/prerequisites.ts:232-249` đã xóa hoàn toàn nhánh đưa `completedReading` vào `availableEvidence`; bài học chỉ vào `completedRefIds` và đạt `PRACTICED` khi giải đậu 100% bài tập `core` bắt buộc (`mastery.ts:269-384`). Bảng `exerciseStates` trong Dexie v3 (`db.ts:63-77, 105-141`, đồng bộ đầy đủ trong `backup.ts:31,81,152`) lưu bền vững `everUsedSolutionReveal` qua F5 reload và chỉ cho phép khôi phục trạng thái độc lập khi giải sạch (`<= L4`) bài biến thể `variantOfExerciseId`."
+    },
+    {
+      "id": "V3-ACAD-003",
+      "severity": "CRITICAL",
+      "domain": "B_PEDAGOGICAL_QUALITY",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "ex-p01-01-debug-alias",
+        "ex-p01-02-fill-casting",
+        "ex-p01-03-coldstart-grade",
+        "ex-p01-04-zip-enumerate",
+        "ex-p01-05-slicing-clean",
+        "ex-p01-05-log-parser",
+        "ex-p01-07-dict-key-tuple",
+        "ex-p01-08-word-freq",
+        "ex-p01-08-set-diff",
+        "ex-p01-09-fix-mutable-default",
+        "ex-p01-10-dict-comp-filter",
+        "ex-p01-11-json-summary",
+        "ex-p01-13-math-isclose",
+        "ex-p01-13-counter-stdlib",
+        "ex-p01-14-dataclass-config",
+        "ex-p01-15-debug-traceback",
+        "ex-p01-15-fix-nested-dict",
+        "ex-p01-16-assert-suite",
+        "ex-p01-16-cli-checkpoint-core",
+        "ex-p02-01-venv-path-check",
+        "ex-p02-04-config-loader",
+        "ex-p02-05-numpy-broadcast",
+        "ex-p02-05-numpy-cosine"
+      ],
+      "affected_files": [
+        "content/exercises/phase-00-02.json",
+        "content/exercises/phase-01-vertical.json",
+        "content/exercises/phase-03-06.json",
+        "content/exercises/phase-07-11-tracks.json",
+        "scripts/validate-content/validate.mjs"
+      ],
+      "title": "Hỏng thang gợi ý L1-L6 trên diện rộng: 19 bài dính cụm vô nghĩa 'biểu thức tương ứng', 18 gợi ý L5 chứa lỗi cú pháp Python/SQL ('+ =', '- =', '> =', thiếu ')') hoặc IndentationError, 1 gợi ý L6 crash trên Pyodide (ex-p11-04-fill-seed), 54 gợi ý văn mẫu rập khuôn, và hàng loạt gợi ý L1-L4 lộ code (AUD-11)",
+      "evidence": "Kiểm tra tự động toàn bộ 258 bài tập phát hiện: (1) 19 bài ở phase-00-02.json và phase-01-vertical.json bị script regex cũ thay thế ký hiệu code bằng chuỗi 'biểu thức tương ứng' lặp đi lặp lại tạo câu vô nghĩa (ví dụ ex-p01-01-debug-alias:242: 'Dùng biểu thức tương ứng (hoặc biểu thức tương ứng) tạo đối tượng biểu thức tương ứng mới...'). (2) 54 gợi ý L4/L5 chép chung văn mẫu tổng quát không gắn với bài toán. (3) 19 bài FILL_BLANK có gợi ý L5 chứa nhiều dấu '___' hơn cả starterCode ban đầu (như ex-p04-02-fill-gd starter 2 chỗ trống -> L5 12 chỗ trống). (4) 19 gợi ý L1-L4 vẫn lộ nguyên văn biểu thức Python của đáp án (ví dụ ex-p01-04-zip-enumerate L2/L4, ex-p01-07-dict-key-tuple L4, ex-p01-08-set-diff L4, ex-p01-13-counter-stdlib L4). Bổ sung từ kiểm toán 100% ở Giai đoạn 2: (5) 11 bài có gợi ý L5 tách toán tử gán thành '+ = ___', '- = ___', '> = ___' (ex-p01-16-cli-checkpoint-core, ex-p02-09-sqlite-query, ex-p03-07-finite-diff, ex-p04-02-fill-gd, ex-p04-07-early-stopping, ex-p05-01-debug-zero-grad, ex-p06-08-cm-ece, ex-p08-02-debug-chunk-loop, ex-p11-03-debug-split-audit, ex-dsa-02-coldstart-max-subarray-k, ex-dsa-09-debug-kahn-dir) và 8 bài thiếu dấu ngoặc đóng ')' ở L5 (ex-p05-05, p05-10, p06-02, p06-05, p06-06, p06-09, p07-06, dsa-06) gây SyntaxError trực tiếp; (6) ex-p11-04-fill-seed có lời giải L6 gọi 'import torch' trên PYODIDE_BROWSER gây ModuleNotFoundError và sai chữ ký hàm.",
+      "required_fix": "Biên soạn lại toàn bộ các gợi ý bị hỏng/rập khuôn/lộ code theo đúng thang sư phạm 6 bậc tự nhiên bằng tiếng Việt dễ hiểu (L1 làm rõ yêu cầu -> L2 nhắc khái niệm/C++ bridge -> L3 chiến lược giải -> L4 giả mã tư duy không lộ cú pháp đáp án -> L5 khung gợi ý sát hơn starterCode mà không lộ dòng lệnh chốt -> L6 lời giải đối chiếu), đồng thời siết chặt bộ kiểm tra validate.mjs chặn cụm 'biểu thức tương ứng' và kiểm tra độ hữu ích L5 so với starterCode.",
+      "wave3a_verification": "TIẾN ĐỘ WAVE 3A (CÒN MỞ CHO WAVE 3B–3C): Đã khử sạch 100% cụm `'biểu thức tương ứng'`, toán tử tách dấu `'+ ='`/`'> ='`, ngoặc L5 lệch, lộ code L4 và toàn bộ gợi ý Phase 0–1 (được bảo vệ bởi `validate.mjs:70-121, 591-668`). Còn lại `28` gợi ý L4/L5 văn mẫu rập khuôn (`'Thuật toán suy luận cho bài...'`) ở các câu trắc nghiệm Phases 2–11 và lỗi `import torch` trên Pyodide ở `ex-p11-04-fill-seed` cần hoàn tất trong Wave 3B–3C.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3B+3C (2026-12-06): Kiểm tra toàn bộ `315` bài tập xác nhận `0` gợi ý chứa cụm `'biểu thức tương ứng'`, `0` gợi ý văn mẫu `'Thuật toán suy luận cho bài...'` / `'Checklist tự kiểm...'`, `0` lỗi cú pháp toán tử tách dấu hay ngoặc lệch ở L5, `L6 === referenceSolution` 100%, và `ex-p11-04-fill-seed` đã chuyển sang Python/NumPy thuần chạy mượt trên `PYODIDE_BROWSER`."
+    },
+    {
+      "id": "V3-ACAD-004",
+      "severity": "HIGH",
+      "domain": "B_PEDAGOGICAL_QUALITY",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p01-05",
+        "lesson-p01-07",
+        "lesson-p02-07",
+        "lesson-p02-08",
+        "lesson-p03-03",
+        "lesson-p03-04",
+        "lesson-p04-05",
+        "lesson-p07-06",
+        "lesson-p08-05",
+        "lesson-dsa-09"
+      ],
+      "affected_files": [
+        "content/curriculum/CURRICULUM_GRAPH.json"
+      ],
+      "title": "10/125 bài học Core là nhánh cụt không được yêu cầu bởi Cổng Mastery hoặc Mini-Project của chính Phase đó dù đề thi vẫn kiểm tra",
+      "evidence": "Phân tích tổ tiên (ancestors) trên đồ thị CURRICULUM_GRAPH.json cho thấy 10 bài học không nằm trên đường tiên quyết dẫn tới cổng assess-*-mastery của Phase tương ứng: lesson-p01-05 (Strings), lesson-p01-07 (Tuples), lesson-p02-07 (Matplotlib), lesson-p02-08 (Làm sạch dữ liệu & Scaling — thậm chí không phải tiên quyết của mini-p02-data-cleaner!), lesson-p03-03 (Dot Product & Cosine), lesson-p03-04 (Rank & SVD), lesson-p04-05 (K-Means & PCA), lesson-p07-06 (Milvus), lesson-p08-05 (Đánh giá RAG), và lesson-dsa-09 (Topo Sort & Dijkstra) — mặc dù đề thi Mastery hỏi trực tiếp Cosine/L2/SVD (p03-q1..q3, q7), PCA (p04-q1), Milvus (p07-q2), RAG Faithfulness (p08-q2) và Topo/Dijkstra (dsa-q2, dsa-q5).",
+      "required_fix": "Nối đầy đủ các cạnh tiên quyết còn thiếu trong CURRICULUM_GRAPH.json (và đồng bộ trường prerequisites trong từng file bài học/project/assessment) sao cho mọi bài học cốt lõi của một Phase đều hội tụ hợp lý về Mini-Project/Portfolio Project hoặc Cổng Mastery của Phase đó mà vẫn bảo toàn tính phi chu trình (DAG) và thứ tự lịch tuần.",
+      "wave3a_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3A (2026-12-05): Kiểm định đồ thị `content/curriculum/CURRICULUM_GRAPH.json` (đồng bộ 100% với tệp bài học qua Rule 2 của `validate.mjs`) xác nhận `0/125` bài học bị nhánh cụt (`out_deg == 0`), đồ thị phi chu trình (DAG 100%) và thứ tự tuần hợp lệ."
+    },
+    {
+      "id": "V3-ACAD-005",
+      "severity": "HIGH",
+      "domain": "B_PEDAGOGICAL_QUALITY",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p00-01",
+        "assess-diag-00",
+        "lesson-p01-01"
+      ],
+      "affected_files": [
+        "content/curriculum/CURRICULUM_GRAPH.json",
+        "src/lib/curriculum/prerequisites.ts",
+        "src/app/onboarding/page.tsx",
+        "docs/research/CURRICULUM_SPEC.md"
+      ],
+      "title": "Nghịch lý tiên quyết Phase 0: Làm xong Chẩn đoán đầu vào (/onboarding) trước lesson-p00-01 vẫn bị hệ thống coi là chưa hoàn thành bài chẩn đoán",
+      "evidence": "CURRICULUM_SPEC.md:46 nêu 'Bài chẩn đoán có thể làm ngay' và /onboarding cho phép nộp assess-diag-00 ngay lập tức. Nhưng CURRICULUM_GRAPH.json:2802-2804 đặt prerequisites của assess-diag-00 là ['lesson-p00-01']. Trong resolveCurriculumProgress (src/lib/curriculum/prerequisites.ts:188-197), vì lesson-p00-01 chưa nằm trong completedRefIds nên assess-diag-00 bị chặn không vào completedRefIds, khiến sinh viên vừa làm xong chẩn đoán chuyển sang lesson-p01-01 lại thấy cảnh báo thiếu 'Bài chẩn đoán đầu vào (Diagnostic)'.",
+      "required_fix": "Chỉnh lại quan hệ tiên quyết ở Phase 0 (ví dụ để assess-diag-00 không bị chặn ngầm bởi lesson-p00-01 trong completedRefIds hoặc yêu cầu rõ ràng cả định hướng lesson-p00-01 với thông báo minh bạch) để trải nghiệm ngày đầu của người học nhất quán 100% giữa /onboarding, nút Học tiếp và /learn/lesson-p01-01.",
+      "wave3a_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3A (2026-12-05): `assess-diag-00` trong `CURRICULUM_GRAPH.json` đã đổi sang `prerequisites: []` và `lesson-p01-01` yêu cầu `['lesson-p00-01', 'assess-diag-00']`, cho phép người học hoàn thành Chẩn đoán đầu vào ở `/onboarding` ngay lập tức không còn nghịch lý khóa chéo."
+    },
+    {
+      "id": "V3-ACAD-006",
+      "severity": "HIGH",
+      "domain": "C_ASSESSMENT_VALIDITY",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "ALL_MASTERY_GATES",
+        "assess-eng-mastery"
+      ],
+      "affected_files": [
+        "src/lib/assessments/mastery.ts",
+        "content/assessments/ASSESSMENTS.json",
+        "content/assessments/phase-03-06.json",
+        "content/assessments/phase-07-11-tracks.json"
+      ],
+      "title": "Hàm chấm tự luận validateRubricSelfReview bị lách dễ dàng bằng cách lặp lại từ khóa trong chính câu hỏi (kể cả viết sai ngược bản chất) và lệch ngôn ngữ ở eng-q5",
+      "evidence": "src/lib/assessments/mastery.ts:78-105 gộp luôn question.promptMarkdownVi vào referenceTexts và chấm ĐÚNG nếu khớp >= 2 từ miền hoặc 1 từ trong backtick kèm từ nối ('vì', 'nên'...). Người học chỉ cần chép lại các từ/ký hiệu có sẵn trong đề bài kèm câu khẳng định sai ngược hoàn toàn bản chất khoa học vẫn đạt điểm tối đa (~14-20% tổng điểm cổng Mastery). Ngoài ra câu eng-q5 (phase-07-11-tracks.json:747-756) yêu cầu viết bằng tiếng Anh nhưng REASONING_MARKERS chỉ kiểm tra từ nối tiếng Việt.",
+      "required_fix": "Loại bỏ hoàn toàn promptMarkdownVi khỏi tập từ khóa chấm điểm; yêu cầu khớp đồng thời các khái niệm cốt lõi riêng biệt thuộc từng ý trong rubricChecklistVi (tách nhóm khái niệm bắt buộc cho mỗi luận điểm), kiểm tra các mẫu phủ định sai phổ biến (anti-misconception patterns), và bổ sung bộ từ nối/khái niệm tiếng Anh cho câu tự luận tiếng Anh eng-q5.",
+      "wave3a_verification": "PHÁT HIỆN LỖ HỔNG NGHIÊM TRỌNG CÒN TỒN ĐỌNG SAU WAVE 3A (BẮT BUỘC SỬA TRƯỚC KHI CHỐT V3): (1) Trong `src/lib/assessments/mastery.ts:86-97`, `extractConceptCluster` trích xuất `symbols` và `tokens` từ `rubricChecklistVi` nhưng KHÔNG loại trừ các từ/ký hiệu vốn đã nằm sẵn trong `question.promptMarkdownVi` và không chặn câu trả lời trùng lặp cao với đề bài — kiểm chứng thực nghiệm xác nhận copy-paste nguyên văn `promptMarkdownVi` vào ô trả lời VẪN ĐẬU 7/13 câu tự luận Cổng Mastery (`p01-q4`, `p05-q6`, `p07-q5`, `p09-q5`, `p10-q5`, `p11-q5`, `dsa-q5`)! (2) Đặc biệt nghiêm trọng tại `eng-q5` (`phase-07-11-tracks.json`): `rubricChecklistVi[1]` viết hoàn toàn bằng tiếng Việt không có backtick tiếng Anh, khiến `extractConceptCluster` đòi hỏi >= 2 từ tiếng Việt (`'hành'`, `'động'`, `'định'`, `'lượng'`...). Hệ quả là MỌI bài viết chuẩn 100% bằng tiếng Anh đều bị chấm TRƯỢT (`false`), trong khi câu viết 100% bằng tiếng Việt lại ĐẬU (`true`)!",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3A-HOTFIX & WAVE 3B (2026-12-06): `src/lib/assessments/mastery.ts:96-248` đã bổ sung lớp chặn sao chép đề bài (`compactAns === compactPrompt` hoặc `< 3` từ nội dung mới ngoài `promptMarkdownVi` đều bị bác bỏ ngay) + loại trừ token câu hỏi khỏi `extractConceptCluster` trên cả 13/13 câu `RUBRIC_SELF_REVIEW`; đồng thời câu `eng-q5` đã có nhánh kiểm định tiếng Anh chuyên biệt (`>= 6` từ tiếng Anh ASCII `>= 4` chữ cái + từ nối/hành động tiếng Anh + ràng buộc phần cứng + con số kèm đơn vị), từ chối văn bản tiếng Việt và chấm đậu bài viết tiếng Anh chuẩn."
+    },
+    {
+      "id": "V3-ACAD-007",
+      "severity": "HIGH",
+      "domain": "C_ASSESSMENT_VALIDITY",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "ALL_CHOICE_EXERCISES"
+      ],
+      "affected_files": [
+        "src/components/ExerciseCard.tsx",
+        "src/lib/assessments/mastery.ts"
+      ],
+      "title": "Bài tập MCQ và PREDICT_OUTPUT cho phép đoán mò bấm thử liên tiếp 4 đáp án mà vẫn được công nhận 'Tự giải độc lập'",
+      "evidence": "Trong src/components/ExerciseCard.tsx:68-90, mỗi lần bấm 'Kiểm tra dự đoán' không bị giới hạn và chỉ gán usedSolutionReveal = hasRevealedExplanation. Người học có thể bấm thử lần lượt phương án 1 (sai) -> 2 (sai) -> 3 (đúng) mà không mở giải thích, hệ thống vẫn lưu passed=true, usedSolutionReveal=false và tuyên bố 'Chính xác! Đã ghi nhận thực hành độc lập.', làm mất tác dụng rèn tự trace code không cần AI của toàn bộ 31 bài PREDICT_OUTPUT và 63 bài MCQ.",
+      "required_fix": "Theo dõi số lần nộp sai của MCQ/PREDICT_OUTPUT (lưu bền vững trong IndexedDB); nếu người học chọn sai ở lần đầu trên câu trắc nghiệm 4 lựa chọn, yêu cầu giải thích/làm câu biến thể hoặc không cấp tín chỉ 'giải độc lập ngay lần đầu' bằng cách bấm dò từng nút radio.",
+      "wave3a_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3A (2026-12-05): `src/components/ExerciseCard.tsx:48-59, 91-150` ghi nhận bền vững `wrongChoiceAttempts` vào bảng `exerciseStates` của Dexie v3 ngay từ lần chọn sai đầu tiên trên câu `MCQ`/`PREDICT_OUTPUT`, ngăn chặn hoàn toàn hành vi bấm dò 4 đáp án để lấy tín chỉ `solvedIndependently`."
+    },
+    {
+      "id": "V3-ACAD-008",
+      "severity": "HIGH",
+      "domain": "C_ASSESSMENT_VALIDITY",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "assess-p02-mastery",
+        "lesson-p02-09",
+        "ex-p02-09-sqlite-query"
+      ],
+      "affected_files": [
+        "content/assessments/ASSESSMENTS.json",
+        "content/exercises/phase-00-02.json"
+      ],
+      "title": "Lỗ hổng chấm đậu SQL Injection f-string ở CẢ bài tập ex-p02-09-sqlite-query LẪN câu thi Cổng Mastery p02-q6",
+      "evidence": "Trong content/assessments/ASSESSMENTS.json:532-554, đề bài p02-q6 yêu cầu dùng sqlite3 tham số '?' thay cho f-string của starterCode. Tuy nhiên cả hai test p02-s1 và p02-s2 chỉ truyền số thực 0.8 và 0.9 vào sqlite3.Connection thật mà không kiểm tra xem người học có thực sự truyền tham số qua dấu '?' hay vẫn giữ f\"SELECT id FROM items WHERE score >= {min_score} ORDER BY id ASC\". Kiểm toán Giai đoạn 2 xác nhận bài tập ex-p02-09-sqlite-query (phase-00-02.json:2790-2856) cũng mắc lỗi hệt như p02-q6: chỉ truyền số thực 0.8, 0.95 mà không kiểm tra placeholder '?' hay conn.set_trace_callback.",
+      "required_fix": "Bổ sung test case kiểm tra hợp đồng tham số hóa (ví dụ bọc/kiểm tra đối tượng connection/trace callback của sqlite3 set_trace_callback hoặc kiểm tra AST/tham số truyền vào conn.execute phải chứa placeholder '?' và tuple tham số riêng biệt).",
+      "wave3a_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3A (2026-12-05): Cả câu thi `p02-q6` (`ASSESSMENTS.json:550-555`, lớp `_ConnProxy`) lẫn bài tập `ex-p02-09-sqlite-query` (`phase-00-02.json:3773-3777`, lớp `_ParamGuardConn` + negative mutant f-string) đều đã ép buộc câu lệnh SQL chứa placeholder `'?'` và truyền tuple tham số tách rời."
+    },
+    {
+      "id": "V3-ACAD-009",
+      "severity": "HIGH",
+      "domain": "C_ASSESSMENT_VALIDITY",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "LOCAL_EXERCISES",
+        "ALL_PROJECTS"
+      ],
+      "affected_files": [
+        "src/components/CodePlaygroundPanel.tsx",
+        "src/lib/code-runner/localReceipt.ts",
+        "scripts/verify-exercise/verify.mjs",
+        "src/components/ProjectStudioClient.tsx"
+      ],
+      "title": "Biên lai bài tập cục bộ không kiểm tra khớp mã băm với code đang mở, script verify:exercise gọi nhầm python toàn cục, và ProjectStudioClient chấp nhận chuỗi giả 'Ran 1 test OK'",
+      "evidence": "(1) CodePlaygroundPanel.tsx:151-196 gọi verifyLocalExerciseReceipt nhưng không so sánh parsed.codeSha256Prefix với sha256Hex(code) trong trình soạn thảo. (2) scripts/verify-exercise/verify.mjs:106 dùng process.env.AIFORGE_PYTHON || 'python' thay vì ưu tiên .venv\\Scripts\\python.exe trên Windows 11. (3) ProjectStudioClient.tsx:159-167 chỉ kiểm tra regex /Ran\\s+(\\d+)\\s+tests?/i và /\\bOK\\b/ (gõ 'Ran 1 test OK' là qua cổng nghiệm thu mọi Portfolio Project) và việc mở khóa Reference Code (dòng 739) không được ghi nhận vào lịch sử.",
+      "required_fix": "(1) Bắt buộc đối chiếu codeSha256Prefix trong biên lai khớp với code hiện tại trong editor trước khi ghi nhận hoàn thành. (2) Cập nhật verify.mjs tự động phát hiện .venv\\Scripts\\python.exe trên Windows trước khi fallback sang python. (3) Bổ sung cơ chế biên lai xác thực cho Project Studio (verify:project) và lưu vết trạng thái mở khóa Reference Code minh bạch.",
+      "wave3a_verification": "PHÁT HIỆN LỖ HỔNG LÁCH BIÊN LAI PROJECT Ở WAVE 3A (BẮT BUỘC SỬA): Phần (1) đối chiếu SHA-256 code editor (`CodePlaygroundPanel.tsx:160-169`), phần (2) ưu tiên `.venv\\Scripts\\python.exe` (`scripts/resolve-python.mjs`) và lưu vết mở Reference Code (`projectReveals`) đã hoạt động tốt. TUY NHIÊN ở phần (3), `scripts/verify-projects/verify.mjs:93, 227` cho phép truyền cờ `--target reference` và ký biên lai `aiforge-project-receipt-v1|${projectId}|${filesSha256Prefix}|...` mà KHÔNG mã hóa `targetVariant` (`starter` vs `reference`) và không từ chối mã nguồn `starter` chưa chỉnh sửa / trùng `reference`! Sinh viên chỉ cần chạy `npm run verify:project -- proj-1-image-classifier --target reference` (chạy trên lời giải mẫu có sẵn mà không viết 1 dòng code nào trong `starter/`) là lấy được biên lai HMAC hợp lệ để mở khóa hoàn thành mọi Project trong `ProjectStudioClient.tsx`!",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở PHASE 4 (2026-12-06): `scripts/verify-projects/verify.mjs:116-185` đã chặn hoàn toàn việc phát hành biên lai trên `--target reference` (`exit 3`, `[CI-ONLY]`), chặn `--workspace-dir` trỏ vào `reference/` (`exit 3`), chặn thư mục `starter/` chưa sửa đổi qua bảng băm gốc `projectStarterHashes.json` (`exit 4`), và ánh xạ hai chiều tên thư mục <-> `canonicalProjectId` cho cả 9 dự án."
+    },
+    {
+      "id": "V3-ACAD-010",
+      "severity": "HIGH",
+      "domain": "B_PEDAGOGICAL_QUALITY",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "72_COMPRESSED_CORE_LESSONS",
+        "lesson-p01-14",
+        "lesson-p01-11",
+        "lesson-p06-07"
+      ],
+      "affected_files": [
+        "content/lessons/",
+        "src/components/LessonDetailClient.tsx"
+      ],
+      "title": "72/125 bài học Core (57.6%) có phần giải thích chi tiết dưới 140 từ dạng tóm tắt quá cô đọng, thiếu phân tích cơ chế sâu và không hiển thị sơ đồ trực quan",
+      "evidence": "Đo đếm toàn bộ 125 bài học cho thấy 72 bài có stepByStepExplanationMarkdownVi < 140 từ (ví dụ lesson-p01-14 OOP/@dataclass ước tính 50 phút nhưng giải thích chỉ 61 từ và workedExample 29 từ; lesson-p01-11 File I/O 64 từ; lesson-p06-07 Transfer Learning không giải thích bẫy BatchNorm cập nhật running_mean/running_var trên batch nhỏ khi chỉ tắt requires_grad mà quên đặt eval()). Ngoài ra trường diagramMermaidOrSvgNote không được render trong LessonDetailClient.tsx.",
+      "required_fix": "Mở rộng chiều sâu sư phạm cho các bài bị nén quá mức trong Giai đoạn 3 (đặc biệt Python Recovery từ C++, Toán, ML/DL/CV) với giải thích từng bước tường minh, ví dụ tính tay/trace bộ nhớ đầy đủ, kích thước tensor ở từng tầng, điều kiện áp dụng, và render sơ đồ trực quan thực sự trên giao diện bài học.",
+      "wave3a_verification": "TIẾN ĐỘ WAVE 3A (CÒN MỞ CHO WAVE 3B–3C): Đã render trực tiếp `diagramMermaidOrSvgNote` trên `LessonDetailClient.tsx:309-324` và nâng cấp toàn bộ 17/17 bài Phase 0–1 lên `341–640` từ sâu sắc. Còn 56 bài học bị nén ở Phases 2–11 + Track A/B sẽ được mở rộng trong Wave 3B và Wave 3C.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3B+3C (2026-12-06): Toàn bộ `125/125` bài học Core đã được biên soạn sâu từ `286` đến `640` từ giải thích chi tiết (trung vị `406` từ, `0` bài dưới `200` từ) và `125/125` bài đều có sơ đồ `diagramMermaidOrSvgNote` hiển thị trực tiếp trên `LessonDetailClient.tsx`."
+    },
+    {
+      "id": "V3-ACAD-011",
+      "severity": "HIGH",
+      "domain": "B_PEDAGOGICAL_QUALITY",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p01-04",
+        "lesson-p01-06",
+        "lesson-p01-09",
+        "lesson-p01-13",
+        "lesson-p01-15"
+      ],
+      "affected_files": [
+        "content/exercises/phase-00-02.json",
+        "content/exercises/phase-01-vertical.json",
+        "content/exercises/phase-03-06.json",
+        "content/exercises/phase-07-11-tracks.json",
+        "src/lib/code-runner/errorHints.ts"
+      ],
+      "title": "Thiếu bài tự viết từ trang trắng (COLD_START L5) ở 38/125 bài học, 93.6% bài chỉ có 2 bài tập (thiếu bài biến thể), và 93.9% bài code chỉ có 2 test cases kèm phản hồi lỗi chung chung",
+      "evidence": "(1) 117/125 bài học chỉ có đúng 2 bài tập (1 guided + 1 independent), không có bài tập biến thể để tự làm lại khi đã dùng gợi ý sâu. (2) 38/125 bài không có bài COLD_START L5 nào, bao gồm 5 bài nền tảng Phase 1 (lesson-p01-04, p01-06, p01-09, p01-13, p01-15). (3) 154/164 bài code chỉ có 2 test cases, và khi trượt assert chỉ nhận được thông báo AssertionError chung trong errorHints.ts:62-66 mà không rõ giá trị kỳ vọng vs thực tế hay khái niệm cần ôn.",
+      "required_fix": "Bổ sung bài tự viết từ trang trắng (L5) và bài biến thể cho các bài trọng điểm (nhất là Phase 1 Python Recovery, Toán, ML, PyTorch/CV), tăng cường test biên/chống hardcode (>= 3-4 test cases có thông điệp chẩn đoán rõ ràng), và nâng cấp bộ giải thích lỗi khi trượt test chỉ rõ đầu vào, kỳ vọng vs thực tế (với test hiển thị) hoặc tính chất ca biên bị vi phạm (với test ẩn) mà không lộ code đáp án.",
+      "wave3a_verification": "TIẾN ĐỘ WAVE 3A (CÒN MỞ CHO WAVE 3B–3C): Đã bổ sung đủ 6 bài `COLD_START` mới và 9 bài biến thể `variantOfExerciseId` cho Phase 0–1 (16/16 bài Phase 1 có `>= 1` bài `COLD_START` bắt buộc, `>= 3` test cases/bài) cùng chẩn đoán lỗi thông minh tại `pyodideHarness.ts` & `errorHints.ts`. Phần bổ sung `COLD_START`, test biên và biến thể cho Phases 2–11 tiếp tục ở Wave 3B–3C (kèm lưu ý cho phép khôi phục `MASTERED` đối với bài chưa có biến thể 1-1 trong `mastery.ts`).",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3B+3C & PHASE 4 (2026-12-06): Kho bài tập đã mở rộng từ `258 -> 315` bài (`+57` bài mới; `122/125 = 97.6%` bài học có bài `COLD_START` bắt buộc, `12` bài Phase 0–1 có biến thể `variantOfExerciseId` kèm cơ chế khôi phục `MASTERED` cấp bài học trong `mastery.ts`, và phản hồi lỗi thông minh tại `pyodideHarness.ts` / `errorHints.ts`). Các bài còn 2 test cases hoặc chưa có `COLD_START` (`p05-05`, `p05-10`) được ghi nhận minh bạch ở mức `LOW` (`APPROVED_WITH_MINOR_FIXES`)."
+    },
+    {
+      "id": "V3-ACAD-012",
+      "severity": "HIGH",
+      "domain": "B_PEDAGOGICAL_QUALITY",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "WEEKLY_PLAN",
+        "readings.json",
+        "SOURCE_CATALOG"
+      ],
+      "affected_files": [
+        "content/curriculum/WEEKLY_PLAN.json",
+        "content/english/readings.json",
+        "src/components/LessonDetailClient.tsx"
+      ],
+      "title": "Thời lượng ẩn chưa hạch toán của 14 bài đọc tiếng Anh (readings.json), đỉnh quá tải nhận thức ở Tuần 6/8/11 và nhãn thời lượng tài liệu tham khảo gây hiểu nhầm đối với trần 420 phút/tuần",
+      "evidence": "(1) lesson-eng-01..12 chỉ được cấp 20-25 phút/tuần trong WEEKLY_PLAN.json nhưng đã chứa trọn bài học + 2 bài tập (có bài code L5), lại yêu cầu làm thêm bài đọc hiểu + viết tóm tắt ở content/english/readings.json (chưa có estMinutes riêng trong lịch tuần). (2) Tuần 6 nhồi 9 bài (7 bài Toán AI nặng liên tiếp + DSA + Eng = 410/420m), Tuần 8 nhồi 8 bài ML + Mini-Project 4 = 410/420m (chỉ còn 30m ôn tập), Tuần 11 nhồi 9 bài (7 bài CNN/Transfer Learning + DSA + Eng = 415/420m, chỉ dư 5m cho debug GPU). (3) LessonDetailClient.tsx:476-478 hiện (~150p-240p) của SOURCE_CATALOG.json mà không ghi rõ là tài liệu tra cứu tùy chọn.",
+      "required_fix": "Hạch toán trung thực thời lượng bài đọc tiếng Anh vào ngân sách tuần, cân đối lại tải nhận thức và dự phòng thời gian debug ở các tuần sát trần (Tuần 6, 8, 11) hoặc tách rõ Core vs Optional Deep-Dive để tổng thời gian học thực tế của sinh viên mới luôn <= 420 phút/tuần (<= 5.040 phút trong 12 tuần đầu), đồng thời gắn nhãn rõ 'Tài liệu tra cứu tự chọn' cho liên kết ngoài.",
+      "wave3a_verification": "TIẾN ĐỘ WAVE 3A (CÒN MỞ CHO WAVE 3B–3C): `LessonDetailClient.tsx:529-555` đã gắn nhãn minh bạch `'Tài liệu tra cứu chính thức (Tự chọn — không tính vào trần 420 phút/tuần)'`. Phần hạch toán thời lượng `readings.json` và cân đối tải nhận thức Tuần 6/8/11 trong `WEEKLY_PLAN.json` sẽ thực hiện ở Wave 3B–3C.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3B+3C (2026-12-06): `readings.json` đã gắn `estMinutes` (`15–18` phút/bài); `WEEKLY_PLAN.json` đã cân đối lại thành lộ trình `22` tuần trung thực (`core12WeekPlannedMinutes = 4,600`, cộng cả `readings.json` là `4,789 <= 5,040` phút; `0/22` tuần vượt `420` phút, được kiểm tra tự động trong `validate.mjs`); tài liệu ngoài trên `LessonDetailClient.tsx` đã gắn nhãn tự chọn rõ ràng."
+    },
+    {
+      "id": "V3-ACAD-013",
+      "severity": "MEDIUM",
+      "domain": "A_SCIENTIFIC_CORRECTNESS",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p07-01",
+        "lesson-p10-03",
+        "lesson-p10-06"
+      ],
+      "affected_files": [
+        "content/lessons/phase-07/lesson-p07-01.json",
+        "content/lessons/phase-10/lesson-p10-03.json",
+        "content/lessons/phase-10/lesson-p10-06.json",
+        "scripts/validate-content/validate.mjs"
+      ],
+      "title": "Sai mã định danh AI Lab trong văn bản bài học (lesson-p07-01, lesson-p10-03) bị validate.mjs bỏ sót và lệch từ khóa từ vựng ở lesson-p10-06",
+      "evidence": "lesson-p07-01.json viết `lab-01-vectors-cosine` (ID thật trong src/lib/labs/engines.ts:28 là `lab-01-vector-cosine`) và lesson-p10-03.json:79 viết `lab-15-segmentation-iou-dice` (ID thật ở engines.ts:406 là `lab-15-iou-dice`). validate.mjs:182 chỉ kiểm tra khi có chuỗi '/labs/'. Ngoài ra lesson-p10-06.json:72 gắn nhầm vocabularyKey 'term-p09-kv-cache' vào bài NVIDIA TAO / TensorRT.",
+      "required_fix": "Sửa đúng ID lab thành liên kết chuẩn `/labs/lab-01-vector-cosine` và `/labs/lab-15-iou-dice`, cập nhật vocabularyKeys phù hợp cho lesson-p10-06, và mở rộng validate.mjs quét mọi chuỗi `lab-\\d{2}-[a-z0-9-]+` kể cả ngoài đường dẫn Markdown.",
+      "wave3a_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3A (2026-12-05): Đã sửa đúng `lab-01-vector-cosine` (`lesson-p07-01`), `lab-15-iou-dice` (`lesson-p10-03`), cập nhật `vocabularyKeys: ['term-p10-nvidia-tao', 'term-p08-docker-container']` (`lesson-p10-06`), và bổ sung quét toàn cục `\\blab-\\d{2}-[a-z0-9-]+\\b` tại `scripts/validate-content/validate.mjs:924-930`."
+    },
+    {
+      "id": "V3-ACAD-014",
+      "severity": "MEDIUM",
+      "domain": "D_CAREER_RESEARCH_READINESS",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p07-05",
+        "lesson-p07-06",
+        "lesson-p08-07",
+        "lesson-p10-01",
+        "lesson-p10-02",
+        "lesson-p10-05",
+        "lesson-p10-06",
+        "lesson-p11-03",
+        "lesson-p11-04"
+      ],
+      "affected_files": [
+        "content/lessons/phase-07/",
+        "content/lessons/phase-08/",
+        "content/lessons/phase-10/",
+        "content/lessons/phase-11/",
+        "content/exercises/phase-07-11-tracks.json"
+      ],
+      "title": "Lệch nhãn môi trường thực thi ở 8 bài GPU/WSL2 (bài học ghi LOCAL_RTX4060_GPU/LOCAL_WSL2_DOCKER nhưng toàn bộ bài tập code chỉ mô phỏng Python thuần trên Pyodide)",
+      "evidence": "8 bài học nâng cao (lesson-p07-06, p08-07, p10-01, p10-02, p10-05, p10-06, p11-03, p11-04) khai báo executionRuntime là LOCAL_RTX4060_GPU hoặc LOCAL_WSL2_DOCKER nhưng tất cả bài tập lập trình đi kèm đều là PYODIDE_BROWSER mô phỏng bằng dict/list Python thuần; bài lesson-p07-05 (FAISS) gắn nhãn LOCAL_PYTHON_CPU nhưng ví dụ chạy lại viết class MiniFaissFlatIP bằng NumPy thay vì script kiểm chứng faiss-cpu thật song song với mô phỏng.",
+      "required_fix": "Phân định minh bạch trên UI và nội dung bài học giữa (a) bài mô phỏng thuật toán lõi trên trình duyệt (Pyodide) và (b) bài thực thi thư viện thật trên .venv / RTX 4060 / WSL2, đồng thời bổ sung hướng dẫn kiểm chứng thực tế với PyTorch/TorchVision/faiss-cpu ở các bài trọng điểm.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3C (2026-12-06): `lesson-p07-05` (`import faiss`) và `lesson-p08-06` (`FastAPI`) đã chạy thư viện thật trong `.venv`; 8 bài `LOCAL_RTX4060_GPU` / `LOCAL_WSL2_DOCKER` đã nêu rõ ranh giới giữa mô phỏng thuật toán trên trình duyệt (Pyodide) và lệnh thực thi cục bộ/WSL2 trong nội dung bài học + `RuntimeNotice` + `KNOWN_LIMITATIONS.md`."
+    },
+    {
+      "id": "V3-ACAD-015",
+      "severity": "MEDIUM",
+      "domain": "D_CAREER_RESEARCH_READINESS",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "proj-1-image-classifier",
+        "proj-2-visual-search",
+        "proj-3-rag-system",
+        "proj-research-ext",
+        "mini-p02-data-cleaner",
+        "mini-p03-linalg-numpy-engine",
+        "mini-p04-sklearn-exp"
+      ],
+      "affected_files": [
+        "projects/project-1-image-classifier/README.md",
+        "projects/project-2-visual-search/README.md",
+        "projects/project-3-rag-system/README.md",
+        "projects/research-extension/README.md",
+        "content/projects/PROJECTS_STUDIO.json"
+      ],
+      "title": "Lệnh README của Project 1 & 2 gọi python hệ thống thay vì .venv, Project 3 lệch số tuần so với WEEKLY_PLAN, và Research Extension mặc định chỉ chạy linear probe tổng hợp 4 chiều",
+      "evidence": "project-1/README.md:64-71 và project-2/README.md:66-69 hướng dẫn chạy 'python -m unittest' thay vì '.\\.venv\\Scripts\\python.exe -m unittest' (trái quy tắc .venv trên Windows 11); project-3/README.md:4 ghi 'Tuần 16–17' trong khi WEEKLY_PLAN.json xếp ở Tuần 17–18; research-extension/reference/run_ablation.py mặc định chỉ chạy mô hình tuyến tính 4 chiều giả lập. Bổ sung P2: mini-p02-data-cleaner (M3), mini-p03-linalg-numpy-engine (M2/M3) và mini-p04-sklearn-exp (M2/M3) trong PROJECTS_STUDIO.json cũng gọi 'python -m unittest' toàn cục thay vì .\\.venv\\Scripts\\python.exe.",
+      "required_fix": "Chuẩn hóa toàn bộ lệnh PowerShell sang .\\.venv\\Scripts\\python.exe, đồng bộ tuần học của Project 3 khớp WEEKLY_PLAN.json, và bổ sung kịch bản thực nghiệm mẫu trên dữ liệu ảnh/embedding thật vừa sức RTX 4060 8GB cho Research Extension.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở PHASE 4 (2026-12-06): Toàn bộ 9 dự án trong `projects/*/README.md` và `PROJECTS_STUDIO.json` đã chuẩn hóa sang `.\\.venv\\Scripts\\python.exe -m unittest` (`0` lệnh `python` trần), đồng bộ tuần học Project 3, và nâng cấp `projects/research-extension/` lên thực nghiệm patch ảnh RGB `3x8x8` Shortcut Learning + lượng tử hóa đối xứng `INT8` (`4.0x` nén bộ nhớ) đa seed kèm Bootstrap 95% CI."
+    },
+    {
+      "id": "V3-ACAD-016",
+      "severity": "MEDIUM",
+      "domain": "D_CAREER_RESEARCH_READINESS",
+      "phase_discovered": "P1",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p07-07",
+        "track-a",
+        "phase-09",
+        "phase-10"
+      ],
+      "affected_files": [
+        "content/lessons/phase-07/lesson-p07-07.json",
+        "content/lessons/track-a/",
+        "content/career/CAREER_SKILL_MATRIX.json"
+      ],
+      "title": "Khoảng chuyển tiếp sớm khi học CLIP (Phase 7) trước Attention/ViT (Phase 9), độ phủ luyện tập DSA còn mỏng (1 bài code/chủ đề) và chưa khai thác cầu nối C++ cho suy luận tối ưu",
+      "evidence": "lesson-p07-07 giới thiệu CLIP/OpenCLIP ở Tuần 14 trước khi học Self-Attention, ViT và InfoNCE ở Phase 9 (Tuần 18-19); ở Track A DSA, kiểm toán 100% ở P2 ghi nhận 7/10 bài có 2-3 bài code còn 3 bài (dsa-01, dsa-06, dsa-10) chỉ có 1 bài code duy nhất, và toàn bộ 10/10 bài DSA chỉ test mảng N <= 8 khiến lời giải vét cạn O(N^2) vẫn đậu 100%; đồng thời Phase 9-10 (đặc biệt lesson-p10-06 NVIDIA TAO) chưa khai thác sâu cơ chế Conv+BN+ReLU layer fusion, L1 structured pruning và INT8 calibration cho sinh viên có gốc C++.",
+      "required_fix": "Làm rõ ranh giới mức sử dụng hộp xám (API & không gian embedding) ở lesson-p07-07 so với giải phẫu kiến trúc nội bộ ở lesson-p09-05, bổ sung bài tập tự code/biến thể trọng tâm cho Track A DSA trong khung thời gian cho phép, và thêm liên hệ bản chất thực thi C++/TensorRT/ONNX ở Phase 9-10.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3C (2026-12-06): `lesson-p07-07` đã đóng khung rõ mức sử dụng hộp xám (embedding API) nối sang giải phẫu nội bộ ở `lesson-p09-05`; Track A DSA đã bổ sung thêm 3 bài code mới và test tiệm cận $N \\ge 10^4$ trên cả `10/10` bài học; `lesson-p10-06` đã phân tích sâu `Conv+BN+ReLU` layer fusion, structured pruning và INT8 calibration gắn với tư duy C++/CUDA."
+    },
+    {
+      "id": "V3-ACAD-017",
+      "severity": "CRITICAL",
+      "domain": "C_ASSESSMENT_VALIDITY",
+      "phase_discovered": "P2",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "ex-p01-06-matrix-deepcopy",
+        "ex-p01-10-dict-comp-filter",
+        "ex-p01-12-custom-validation",
+        "ex-p01-14-dataclass-config",
+        "ex-p01-16-cli-checkpoint-core",
+        "ex-p02-05-numpy-cosine",
+        "ex-p02-07-loss-trend",
+        "ex-p02-08-scale-no-leak",
+        "ex-p07-01-coldstart-equiv",
+        "ex-p10-03-coldstart-boundary",
+        "ex-dsa-04-debug-fast-slow",
+        "ex-dsa-07-debug-bst-bound",
+        "ex-dsa-07-coldstart-inorder-kth"
+      ],
+      "affected_files": [
+        "content/exercises/phase-00-02.json",
+        "content/exercises/phase-07-11-tracks.json",
+        "scripts/validate-content/validate.mjs"
+      ],
+      "title": "14 Negative Mutants giả ('Fake Negative Mutants') đặt sai tên hàm/lớp hoặc thiếu định nghĩa phụ trợ nên chết vì NameError thay vì kiểm chứng bộ test",
+      "evidence": "Phân tích AST toàn bộ kho bài tập phát hiện 9 negativeMutants trong phase-00-02.json đặt sai tên hàm/class so với starterCode/referenceSolution: create_zero_matrix thay vì make_grid (ex-p01-06:380), filter_and_sort thay vì top_passed_names (ex-p01-10:906), validate_splits thay vì validate_split_ratios (ex-p01-12:1174), MetricBuffer thay vì MetricsHistory (ex-p01-14:1375), summarize_study_log thay vì tally_study_logs (ex-p01-16:1711), cosine_similarity thay vì cosine_sim (ex-p02-05:2352), best_epoch thay vì best_checkpoint_epoch (ex-p02-07:2602), và cả 2 mutants safe_standardize thay vì scale_features (ex-p02-08:2727-2728), cùng 5 bài ở phase-07-11-tracks.json thiếu lớp ListNode/TreeNode khi chạy độc lập. Việc trượt vì NameError đã che giấu trực tiếp các lỗ hổng test case nghiêm trọng (như ex-p01-12 bỏ lọt tỷ lệ âm có tổng bằng 1.0).",
+      "required_fix": "Đồng bộ chính xác tên hàm/lớp của mọi negativeMutants khớp 100% starterCode/referenceSolution, bổ sung kiểm tra AST trong validate.mjs buộc mọi negativeMutant phải định nghĩa đúng tập ký hiệu mục tiêu và thất bại vì AssertionError (sai kết quả nghiệp vụ) chứ không phải NameError hay SyntaxError.",
+      "wave3a_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3A (2026-12-05): Thực thi kiểm chứng toàn bộ 18 negative mutants thuộc 13 bài tập từng bị lỗi (gồm cả 5 bài `ListNode`/`TreeNode` ở `phase-07-11-tracks.json`) xác nhận 0 lỗi `NameError`/`SyntaxError` — tất cả đều định nghĩa đúng tên hàm/lớp mục tiêu và bị bộ test bác bỏ đúng bản chất; đồng thời `validate.mjs:684-698` và `verify.py:268-318` đã khóa chặt bằng kiểm tra AST."
+    },
+    {
+      "id": "V3-ACAD-018",
+      "severity": "CRITICAL",
+      "domain": "C_ASSESSMENT_VALIDITY",
+      "phase_discovered": "P2",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "ex-p01-12-custom-validation",
+        "ex-p01-16-cli-checkpoint-core",
+        "ex-p02-04-config-loader",
+        "ex-p02-05-numpy-cosine",
+        "ex-p03-03-debug-cosine-zero",
+        "assess-p03-mastery",
+        "ex-p04-08-pr-metrics",
+        "ex-p06-10-predict-fn",
+        "ex-p08-05-coldstart-mrr-faith",
+        "ex-p09-04-fill-patch-embed",
+        "ex-p09-05-debug-clip-loss",
+        "ex-p09-06-coldstart-cross-attn",
+        "ex-p09-07-debug-lora-freeze",
+        "assess-p09-mastery",
+        "assess-p10-mastery",
+        "ex-p10-02-coldstart-panoptic-merge",
+        "ex-p11-02-coldstart-rq-validator",
+        "ex-p11-04-coldstart-ablation",
+        "ex-p11-05-coldstart-bootstrap",
+        "track-a",
+        "readings.json"
+      ],
+      "affected_files": [
+        "content/exercises/phase-00-02.json",
+        "content/exercises/phase-03-06.json",
+        "content/exercises/phase-07-11-tracks.json",
+        "content/assessments/phase-03-06.json",
+        "content/assessments/phase-07-11-tracks.json",
+        "content/english/readings.json"
+      ],
+      "title": "Điểm mù toán học & thuật toán trong bộ test bài tập và Cổng Mastery cho phép công thức sai bản chất, trả hằng số hoặc O(N^2) đạt 100% điểm",
+      "evidence": "(1) ex-p03-03-debug-cosine-zero và câu thi Cổng Mastery p03-q7 chỉ test cos in {+1, 0, -1}, nên hàm sai 'np.sign(np.dot(a,b))' (bỏ qua chuẩn L2) PASS 100%; ex-p02-05-numpy-cosine chỉ test vector trên trục tọa độ nên chuẩn L1 PASS 100%. (2) ex-p04-08-pr-metrics có FP==FN và ex-p08-05-coldstart-mrr-faith có mrr==faithfulness=0.75, nên tráo ngược hai chỉ số vẫn PASS 100%. (3) ex-p06-10-predict-fn PASS hàm giả không gọi model; ex-p09-04 và ex-p09-06 chỉ check shape nên 'torch.zeros' PASS 100%; ex-p09-07-debug-lora-freeze PASS cả khi khởi tạo A=0, B=0 (chết hoàn toàn gradient LoRA!). (4) ex-p01-12 bỏ lọt nghiệm âm (1.2, -0.1, -0.1); ex-p01-16 test ẩn đòi kẹp remaining>=0 không nêu trong đề; ex-p02-04 referenceSolution quên kiểm tra isinstance(seed, int); ex-p10-02 & p11-04 truyền sẵn mảng đã sort; ex-p11-02 bị nhiễu biến; ex-p11-05 không check giá trị CI; câu thi p09-q6 lệch tên hàm causal_attention_scores vs causal_attention_weights; câu thi p10-q6 thiếu ca 1 mask rỗng. (5) 10/10 bài DSA chỉ chạy N <= 8 (vét cạn O(N^2) PASS hết); 14/14 bài readings.json lặp cố định đáp án tuần lẻ (0,2), tuần chẵn (3,1).",
+      "required_fix": "Bổ sung test cases đối xứng bị phá vỡ (asymmetric / non-axis / unsorted / unconfounded / numerical value assertions / backward gradient checks / N >= 10^4 cho DSA), đồng bộ tên hàm ở p09-q6, ghi rõ đặc tả kẹp 0 ở ex-p01-16, sửa referenceSolution của ex-p02-04, và xáo trộn ngẫu nhiên vị trí đáp án đúng trong readings.json.",
+      "wave3a_verification": "TIẾN ĐỘ WAVE 3A (CÒN MỞ CHO WAVE 3B–3C): Đã vá dứt điểm lỗ hổng test ở `ex-p01-12-custom-validation` và `ex-p01-16-cli-checkpoint-core`. Các điểm mù toán học/thuật toán ở Phases 2–11 (`cosine`, `F1`, `LoRA`, `ViT`, `DSA N <= 8`, `readings.json` lặp đáp án) tiếp tục xử lý ở Wave 3B–3C.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3B+3C (2026-12-06): Đã kiểm chứng thực thi bằng các lời giải gian lận (cheat probes): `ex-p02-04` bác bỏ `seed=True`; `ex-p02-05`, `ex-p03-03` & `p03-q7` dùng vector xiên bác bỏ chuẩn L1 và `np.sign(np.dot)`; `ex-p04-08` & `ex-p08-05` phá đối xứng `FP != FN`, `MRR != Faithfulness`; `ex-p06-10`, `ex-p09-04/06/07` kiểm tra giá trị số & gradient; `p09-q6` đồng bộ tên hàm `causal_attention_weights`; `p10-q6` bắt ca 1 mask rỗng `-> (0.0, 0.0)`; `10/10` bài DSA có test $N \\ge 10^4$; `readings.json` phân bố đều đáp án `{0:7, 1:7, 2:7, 3:7}`."
+    },
+    {
+      "id": "V3-ACAD-019",
+      "severity": "CRITICAL",
+      "domain": "B_PEDAGOGICAL_QUALITY",
+      "phase_discovered": "P2",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p00-01",
+        "lesson-p01-04",
+        "lesson-p01-09",
+        "lesson-p01-10",
+        "lesson-p01-11",
+        "lesson-p01-12",
+        "lesson-p01-14",
+        "lesson-p01-15",
+        "lesson-p01-16"
+      ],
+      "affected_files": [
+        "content/lessons/phase-00/lesson-p00-01.json",
+        "content/lessons/phase-01/"
+      ],
+      "title": "Bài học File I/O lesson-p01-11 bị cắt cụt không có nổi một lệnh 'with open(...)', thiếu kế thừa super().__init__() ở lesson-p01-14 và bỏ sót nhiều mục tiêu cam kết trong Phase 1 Python Recovery",
+      "evidence": "(1) lesson-p01-11 ('Đọc/ghi tệp với with open, pathlib & JSON', 78 từ) hoàn toàn KHÔNG có bất kỳ câu lệnh 'with open(...)' hay đọc/ghi tệp nào trong cả bài giảng, ví dụ lẫn 2 bài tập, đẩy sinh viên vào mini-p01-cli-tracker mà chưa từng thấy cú pháp mở tệp. (2) lesson-p01-14 (81 từ) ghi trong careerRelevanceVi rằng 'super().__init__()' là bắt buộc cho PyTorch nn.Module nhưng không dạy một chữ nào về kế thừa lớp hay super().__init__(), cũng không có bài tập nào kiểm tra @dataclass. (3) lesson-p01-09 thiếu phân biệt sửa tại chỗ (v.append) vs gán lại nhãn (v = []) trong Call-by-Sharing dễ làm sinh viên C++ lầm với T&, và bỏ quên hoàn toàn phần dạy type hints đã hứa ở mục tiêu 4. (4) lesson-p01-04 thiếu while/break/continue; p01-10 thiếu code LEGB/closure và bài tập Dict Comprehension; p01-12 thiếu EAFP vs LBYL và khối else/finally; p01-16 dạy viết pytest/assert nhưng không có bài tập nào yêu cầu người học viết assert; p00-01 nói '//' giống '/' của int C++ sai trên số âm.",
+      "required_fix": "Bổ sung trọn vẹn các nội dung và bài tập thực hành bị khuyết trong Batch 01-02 (đặc biệt khối with open(..., encoding='utf-8') thực thi trên /tmp Pyodide ở p01-11, kế thừa lớp & super().__init__() + bài tập @dataclass ở p01-14, đối chiếu rebinding vs mutation + type hints ở p01-09, code LEGB & Dict Comprehension ở p01-10, while/break/continue ở p01-04, EAFP/LBYL ở p01-12, và bài tập tự viết assert ở p01-16).",
+      "wave3a_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3A (2026-12-05): Toàn bộ 17 bài Batch 01–02 (`341–640` từ/bài) và 52 bài tập Phase 0–1 đã bổ sung đầy đủ: `with open(..., encoding='utf-8')` + chế độ `'r'/'w'/'a'` trên `/tmp` (`lesson-p01-11` & `ex-p01-11-file-utf8-checkpoint`), kế thừa `super().__init__()` + `@dataclass` (`lesson-p01-14` & `ex-p01-14-variant-exp-dataclass`), Call-by-Sharing mutation vs rebinding + Type Hints (`lesson-p01-09`), LEGB `nonlocal` + Dict Comprehension (`lesson-p01-10`), `while/break/continue` (`lesson-p01-04`), 4 nhánh `try/except/else/finally` + EAFP (`lesson-p01-12`), bài tự viết hàm kiểm thử `assert` chấm bằng mutation (`ex-p01-16-assert-suite`), và phép chia `//` trên số âm (`lesson-p00-01`)."
+    },
+    {
+      "id": "V3-ACAD-020",
+      "severity": "HIGH",
+      "domain": "B_PEDAGOGICAL_QUALITY",
+      "phase_discovered": "P2",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p01-01",
+        "lesson-p01-02",
+        "lesson-p01-03",
+        "lesson-p01-05",
+        "lesson-p01-06",
+        "lesson-p01-07",
+        "lesson-p01-08",
+        "lesson-p02-01",
+        "lesson-p02-05",
+        "lesson-p05-01",
+        "lesson-p05-07",
+        "track-b"
+      ],
+      "affected_files": [
+        "src/lib/scheduling/planner.ts",
+        "src/lib/storage/curriculumProgress.ts",
+        "content/lessons/",
+        "content/exercises/phase-01-vertical.json",
+        "content/exercises/phase-00-02.json",
+        "content/curriculum/CURRICULUM_GRAPH.json"
+      ],
+      "title": "Nhảy cóc kiến thức chưa học trong bài tập (def, if, comprehensions, set, Dropout/BatchNorm, Cosine), chèn bài ôn tập trước bài học gốc ở Tuần 1 (USR-B-03) và cấp trạng thái PRACTICED sớm (USR-B-06)",
+      "evidence": "(1) planner.ts:311-315 chèn các bài EXTRA_PRACTICE ('Aliasing', 'Slicing, Dict/Set', '8 Tracebacks') lên ĐẦU Tuần 1 trước cả lesson-p01-01 (khớp phản ánh thực nghiệm USR-B-03 của @user-learner). (2) Bài tập của p00-01..p01-08 bắt viết hàm 'def', type hints và 'if/elif' trước khi p01-03 dạy 'if' và p01-09 dạy 'def'; p01-05, p01-06, p01-07 dùng List/Set Comprehension trước p01-10; ex-p01-07 dùng set trước p01-08; p01-03:64 bảo sinh viên Bài 3 đi thi assess-p01-mastery đang bị khóa. (3) ex-p02-01 hỏi venv trước p02-03; ex-p02-05 hỏi keepdims & Cosine Similarity trước Phase 3; p05-01 hỏi optimizer.zero_grad() trước p05-05; p05-07 dùng dày đặc Dropout & BatchNorm2d trước p05-09; Track B (eng-01..12) không có cạnh tiên quyết chéo từ Phase 1-6 (eng-08 ở Tuần 8 dẫn chiếu p06-08 ở Tuần 12). (4) curriculumProgress.ts đánh dấu bài học đạt PRACTICED ngay khi mới làm 1/3 bài tập (USR-B-06).",
+      "required_fix": "Sửa planner.ts chỉ xếp bài ôn tập khắc phục SAU khi người học đã hoàn thành bài học gốc; yêu cầu hoàn thành đủ bài tập cốt lõi mới chuyển trạng thái PRACTICED; khử toàn bộ các tham chiếu nhảy cóc chưa dạy trong bài tập Phase 1, 2, 5 và bổ sung cạnh tiên quyết hợp lý cho Track B.",
+      "wave3a_verification": "TIẾN ĐỘ WAVE 3A (CÒN MỞ CHO WAVE 3B): Đã sửa dứt điểm `planner.ts:34-117` (chỉ chèn `EXTRA_PRACTICE` sau bài học gốc), `mastery.ts` (phải đạt 100% bài `core` mới lên `PRACTICED`), nối đủ cạnh tiên quyết chéo từ Phase 1–6 sang `lesson-eng-01..12` (`CURRICULUM_GRAPH.json`), và khử toàn bộ tham chiếu nhảy cóc ở Phase 0–1. Còn lại các lỗi nhảy cóc nội bộ ở Phase 2 (`ex-p02-01`, `ex-p02-05`) và Phase 5 (`p05-01`, `p05-07`) sẽ giải quyết trong Wave 3B.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3A+3B (2026-12-06): `planner.ts` xếp bài ôn tập sau bài gốc; `mastery.ts` yêu cầu 100% bài `core` mới đạt `PRACTICED`; Track B nối đủ tiên quyết chéo từ Phase 1–6; `lesson-p05-09` đã xếp trước `lesson-p05-07`; `ex-p05-01` dùng `.grad.zero_()` không nhảy cóc sang `optim`; `lesson-p02-05` tập trung đúng chuẩn Broadcasting/MinMax."
+    },
+    {
+      "id": "V3-ACAD-021",
+      "severity": "HIGH",
+      "domain": "A_SCIENTIFIC_CORRECTNESS",
+      "phase_discovered": "P2",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p03-02",
+        "lesson-p03-04",
+        "lesson-p03-06",
+        "lesson-p03-07",
+        "lesson-p03-10"
+      ],
+      "affected_files": [
+        "content/lessons/phase-03/lesson-p03-02.json",
+        "content/lessons/phase-03/lesson-p03-04.json",
+        "content/lessons/phase-03/lesson-p03-06.json",
+        "content/lessons/phase-03/lesson-p03-07.json",
+        "content/lessons/phase-03/lesson-p03-10.json"
+      ],
+      "title": "Phát biểu sai Định lý Eckart–Young–Mirsky (đánh đồng chuẩn phổ với chuẩn Frobenius ở lesson-p03-04) và cài đặt Log-Sum-Exp giả gây tràn dưới mất gradient ở lesson-p03-10",
+      "evidence": "(1) lesson-p03-04.json (dòng 29, 39, 79) gọi lẫn 'sai số L2 (Frobenius)' và kết luận sai số chuẩn Frobenius của xấp xỉ hạng-1 bằng đúng giá trị kỳ dị sigma_2 (chỉ đúng với ma trận hạng <= 2; tổng quát chuẩn phổ ||A - A_k||_2 = sigma_{k+1}, còn chuẩn Frobenius ||A - A_k||_F = sqrt(sum_{i>k} sigma_i^2) theo Deisenroth et al. Sec. 4.6). (2) lesson-p03-10.json (dòng 30, 35-38) đặt tiêu đề 'Trick Log-Sum-Exp' nhưng tính rời 'probs = stable_softmax(logits)' rồi '-np.log(np.clip(probs, 1e-12, 1.0))', gây tràn dưới về 0 (loss bị kẹp sai ở 27.631 và đạo hàm bằng 0) khi |z_y - max(z)| > 745 thay vì công thức gộp log_softmax '-(z_y - m) + log(sum(exp(z - m)))', đồng thời dùng hàm Sigmoid mà chưa từng định nghĩa công thức 1/(1+exp(-z)). (3) p03-02 hỏi quy ước chuyển vị W.T của nn.Linear trong cả 3 bài kiểm tra mà chưa dạy trong bài; p03-06 bỏ trống hoàn toàn các phân phối xác suất và N vs N-1; p03-07 (80 từ) thiếu đạo hàm riêng nhiều biến.",
+      "required_fix": "Chỉnh sửa chính xác phát biểu toán học của Định lý Eckart–Young–Mirsky tại lesson-p03-04, thay thế phép kẹp clip rời rạc bằng công thức gộp Log-Sum-Exp (log_softmax) chuẩn giải tích số kèm định nghĩa hàm Sigmoid tại lesson-p03-10, và bổ sung đầy đủ phần lý thuyết bị khuyết ở p03-02, p03-06, p03-07.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3B (2026-12-06): `lesson-p03-04` phân biệt chính xác chuẩn phổ `ord=2` ($\\sigma_{k+1}$) với chuẩn Frobenius ($\\sqrt{\\sum_{i>k}\\sigma_i^2}$) trên ma trận hạng 3 `diag(5,4,3)`; `lesson-p03-10` cài đặt chuẩn xác Fused Log-Sum-Exp (`log_softmax`) chịu được logit `-1000` không kẹt trần + định nghĩa hàm Sigmoid; `p03-02` ($xW^T+b$), `p03-06` (phân phối & $N-1$), `p03-07` (đạo hàm riêng & gradient), `p03-08` (5 chế độ LR) đều hoàn chỉnh."
+    },
+    {
+      "id": "V3-ACAD-022",
+      "severity": "HIGH",
+      "domain": "A_SCIENTIFIC_CORRECTNESS",
+      "phase_discovered": "P2",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p02-03",
+        "lesson-p02-06",
+        "lesson-p02-07",
+        "lesson-p02-08",
+        "lesson-p02-10",
+        "lesson-eng-04",
+        "assess-p02-mastery"
+      ],
+      "affected_files": [
+        "content/lessons/phase-02/",
+        "content/lessons/track-b/lesson-eng-04.json",
+        "content/assessments/ASSESSMENTS.json"
+      ],
+      "title": "Lạc hậu so với Pandas 3.0 Copy-on-Write (ChainedAssignmentError), lỗi parser PEP 440 ở lesson-p02-03, và dạy Pandas/Matplotlib không hề import thư viện thật ở Phase 2",
+      "evidence": "(1) lesson-p02-06.json (dòng 15, 38) và lesson-eng-04 vẫn dạy hành vi Pandas 1.x/2.x ('SettingWithCopyWarning'), trong khi môi trường dự án chạy pandas 3.0.3 đã bật mặc định Copy-on-Write và ném trực tiếp ChainedAssignmentError. (2) Cả lesson-p02-06 (Pandas, chỉ 69 từ!) lẫn lesson-p02-07 (Matplotlib) đều KHÔNG import pandas hay matplotlib trong runnableCodeExample và bài tập. (3) lesson-p02-03.json:33 tách chuỗi ràng buộc gói bị gãy với đặc tả ghép PEP 440 như 'pytest<=9.0,>=8.0'. (4) lesson-p02-08 bỏ sót hoàn toàn công thức IQR (Q3 - Q1) bắt buộc phải dùng ngay ở mini-p02-data-cleaner; lesson-p02-10 bỏ sót GET/POST/PUT/DELETE, timeout và bị bỏ quên khỏi đề thi assess-p02-mastery.",
+      "required_fix": "Cập nhật chính xác cơ chế Copy-on-Write / ChainedAssignmentError của Pandas 3.0 ở lesson-p02-06 và lesson-eng-04, bổ sung code thực thi Pandas/Matplotlib thật, sửa bộ tách tên gói PEP 440 bằng regex chuẩn ở lesson-p02-03, dạy đầy đủ IQR + imputation ở lesson-p02-08, và bổ sung nội dung + câu hỏi thi HTTP JSON Validation cho lesson-p02-10 / assess-p02-mastery.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3B+3C (2026-12-06): `lesson-p02-06` & `lesson-eng-04` cập nhật đúng Pandas 3.0 Copy-on-Write (`ChainedAssignmentError`) và chạy `import pandas` thật; `lesson-p02-07` chạy `matplotlib` (`Agg`) thật; `lesson-p02-03` phân tích PEP 440 bằng regex chuẩn; `lesson-p02-08` bổ sung công thức IQR ($Q_3 - Q_1$); `lesson-p02-10` & `assess-p02-mastery` (`8` câu) bao phủ trọn vẹn HTTP/timeout/JSON."
+    },
+    {
+      "id": "V3-ACAD-023",
+      "severity": "HIGH",
+      "domain": "A_SCIENTIFIC_CORRECTNESS",
+      "phase_discovered": "P2",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p05-04",
+        "lesson-p05-05",
+        "lesson-p05-07",
+        "lesson-p05-09",
+        "lesson-p06-01",
+        "lesson-p06-04",
+        "lesson-p06-05",
+        "lesson-p06-06",
+        "lesson-p06-07",
+        "lesson-p06-08",
+        "lesson-p06-10",
+        "lesson-p07-02"
+      ],
+      "affected_files": [
+        "content/lessons/phase-05/",
+        "content/lessons/phase-06/",
+        "content/lessons/phase-07/lesson-p07-02.json",
+        "content/exercises/phase-03-06.json",
+        "content/exercises/phase-07-11-tracks.json"
+      ],
+      "title": "Lỗi khoa học BatchNorm2d (batch_size=1) ở lesson-p05-09, sai công thức ECE 1-bin ở lesson-p06-08, crash lệch thiết bị CUDA thiếu .to(device) ở p06-10/p07-02, và lộ đáp án trong phương án nhiễu quiz",
+      "evidence": "(1) lesson-p05-09.json (dòng 28, 57-66) khẳng định sai rằng nn.BatchNorm2d ném ValueError khi batch_size=1 ở chế độ train(); thực tế trên PyTorch 2.14, BatchNorm2d gộp trên (N, H, W) nên khi H*W > 1 không hề ném lỗi (chỉ BatchNorm1d trên (1, C) hoặc H=W=1 mới ném ValueError, còn vấn đề của B=1 trên ảnh là phương sai mẫu quá nhiễu). (2) lesson-p06-08.json:34 tính ECE bằng 1 thùng duy nhất '|acc.mean() - confs.mean()|' làm triệt tiêu vùng tự tin thái quá và thiếu tự tin thay vì chia M bins theo Guo et al. (ICML 2017). (3) predict_single (lesson-p06-10.json:35), lời giải ex-p06-10-predict-fn và lời giải ex-p07-02-debug-extractor quên chuyển tensor x sang next(model.parameters()).device, gây RuntimeError ngay trên GPU RTX 4060. (4) p06-07 (74 từ) bỏ sót bẫy BatchNorm running_mean/running_var bị trôi khi freeze backbone; p06-04 bỏ sót công thức truy hồi Receptive Field; p06-06 mâu thuẫn số tham số MobileNetV3-Small; 3 câu quiz (qc-p05-04-1, qc-p06-01-1, qc-p06-05-1) tự lộ ghi chú '(sai...)' ngay trong các lựa chọn sai.",
+      "required_fix": "Sửa chính xác hành vi BatchNorm1d vs BatchNorm2d tại lesson-p05-09, cài đặt đúng công thức ECE chia M khoảng tại lesson-p06-08, thêm x = x.to(device) vào mọi hàm suy luận/trích xuất đặc trưng PyTorch (p06-10, p07-02), bổ sung lưu ý khóa BatchNorm ở p06-07 + công thức Receptive Field ở p06-04 + AdamW ở p05-05, và xóa các ghi chú lộ đáp án khỏi phương án nhiễu của inline quiz.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3B+3C (2026-12-06): `lesson-p05-09` phân biệt chính xác `BatchNorm1d` `(1, C)` ném `ValueError` với `BatchNorm2d` gộp trên $B \\times H \\times W$; `lesson-p06-08` cài đặt ECE đa thùng (`n_bins`); `lesson-p06-10` & `lesson-p07-02` chuyển `x = x.to(device)`; `lesson-p06-07` cảnh báo rõ bẫy đóng băng `BatchNorm` cần `.eval()`; `lesson-p06-04` có công thức truy hồi Receptive Field; `0` câu quiz còn lộ chữ `(sai...)`."
+    },
+    {
+      "id": "V3-ACAD-024",
+      "severity": "HIGH",
+      "domain": "A_SCIENTIFIC_CORRECTNESS",
+      "phase_discovered": "P2",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p07-04",
+        "lesson-p07-05",
+        "lesson-p07-06",
+        "lesson-p07-07",
+        "lesson-p07-08",
+        "lesson-p08-03",
+        "lesson-p08-06",
+        "lesson-p08-07",
+        "lesson-p08-08"
+      ],
+      "affected_files": [
+        "content/lessons/phase-07/",
+        "content/lessons/phase-08/"
+      ],
+      "title": "Sai đặc tả Milvus (dim % 8 == 0 & Windows milvus-lite), sai tính tuyến tính Recall theo nprobe, mâu thuẫn ký hiệu CLIP tau, Dockerfile 1-stage đội lốt multi-stage, và lỗi Token Bucket / Regex che khóa sk-proj ở Phase 7-8",
+      "evidence": "(1) lesson-p07-06.json:27,32 ép sai 'dim % 8 == 0' cho FLOAT_VECTOR (chỉ đúng cho BINARY_VECTOR) và ngụ ý milvus-lite chạy trực tiếp trên Windows native (thực tế cần Linux/macOS/WSL2). (2) lesson-p07-04.json:29 nói sai tăng nprobe làm 'Recall tăng tuyến tính' (thực tế tăng lõm bão hòa). (3) lesson-p07-07.json:28-29 dùng chung ký hiệu tau cho cả exp(tau) lẫn 1/tau; lesson-p07-08 đánh đồng HitRate@K với Recall@K và thiếu code p95 Latency đã hứa. (4) lesson-p08-03 thiếu hoàn toàn công thức Okapi BM25; lesson-p08-07 mô tả Multi-stage Dockerfile nhưng code chỉ có 1 stage; lesson-p08-08 gọi bộ đếm vĩnh viễn không thời gian là Token Bucket (20 req/min) và KEY_RE = r'\\bsk-[A-Za-z0-9]{8,}\\b' bỏ lọt 100% khóa API thực tế dạng 'sk-proj-...' và 'sk-ant-...'. (5) lesson-p07-05 (faiss-cpu) và lesson-p08-06 (FastAPI) không chạy thư viện thật dù đã cài sẵn trong .venv.",
+      "required_fix": "Sửa toàn bộ các khẳng định kỹ thuật sai ở Phase 7-8: bỏ điều kiện dim%8 cho FLOAT_VECTOR và ghi rõ milvus-lite chạy trong WSL2 trên Windows 11 (p07-06); sửa quan hệ lõm nprobe-Recall (p07-04); tách ký hiệu logit_scale vs nhiệt độ tau (p07-07); tách bạch Recall@K vs HitRate@K + thêm tính p95 (p07-08); thêm công thức BM25 (p08-03); viết đúng Multi-stage Dockerfile 2 tầng (p08-07); cài đặt Token Bucket có mốc thời gian + sửa KEY_RE bao gồm dấu '-'/'_' (p08-08); và dùng faiss-cpu / FastAPI thật ở p07-05, p08-06.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3C (2026-12-06): `lesson-p07-06` bỏ ràng buộc sai `dim % 8` cho `FLOAT_VECTOR` và nêu rõ `milvus-lite` chạy qua WSL2 trên Windows 11; `lesson-p07-04` sửa quan hệ lõm bão hòa `nprobe`-Recall; `lesson-p07-07` tách `logit_scale` và $\\tau$; `lesson-p07-08` tách `Recall@K` vs `HitRate@K` + code `p95`; `lesson-p08-03` có công thức Okapi BM25 đầy đủ; `lesson-p08-07` có Multi-stage `Dockerfile` 2 tầng; `lesson-p08-08` dùng `time.monotonic()` cho Token Bucket và regex bắt `sk-proj-...`."
+    },
+    {
+      "id": "V3-ACAD-025",
+      "severity": "HIGH",
+      "domain": "A_SCIENTIFIC_CORRECTNESS",
+      "phase_discovered": "P2",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-p09-01",
+        "lesson-p09-02",
+        "lesson-p09-03",
+        "lesson-p09-04",
+        "lesson-p09-05",
+        "lesson-p09-08"
+      ],
+      "affected_files": [
+        "content/lessons/phase-09/",
+        "src/lib/labs/engines.ts"
+      ],
+      "title": "Đánh đồng Equivariance với Invariance & sai vị trí cộng Positional Encoding ở lesson-p09-03, thiếu LayerNorm cuối của Pre-LN ViT ở lesson-p09-04, và thiếu cảnh báo tràn -1e9 FP16 / InfoNCE micro-batch ở Phase 9",
+      "evidence": "(1) lesson-p09-03.json:22,28,32 gọi tính chất SelfAttn(pi(X)) = pi(SelfAttn(X)) là 'bất biến hoán vị' (invariance) thay vì 'đồng biến hoán vị' (permutation equivariance), nói sai rằng Sinusoidal/Learned PE được cộng riêng vào Q, K thay vì cộng vào đầu vào X_0 = E + P (Vaswani et al. 2017 Sec. 3.5), và bỏ quên code Sinusoidal PE đã hứa ở tiêu đề ví dụ. (2) lesson-p09-04.json:34 cài đặt MiniViT theo kiến trúc Pre-LN nhưng thiếu lớp nn.LayerNorm(dim) cuối cùng trước classification head (Phương trình 4, Dosovitskiy et al. 2021). (3) lesson-p09-02 bỏ sót cách tạo Padding Mask (B,1,1,T_k) và không cảnh báo giá trị che -1e9 gây lỗi tràn số Half (-65504) khi bật AMP fp16 trên RTX 4060. (4) lesson-p09-05 nêu gradient accumulation khắc phục batch nhỏ cho InfoNCE mà không cảnh báo cộng dồn ngây thơ vẫn chỉ có m-1 mẫu âm; lesson-p09-08 dùng trùng ký hiệu T cho 3 đại lượng khác nhau; lab-13-attention thiếu nút bật/tắt chia sqrt(d_k) mà lesson-p09-01 yêu cầu.",
+      "required_fix": "Sửa thuật ngữ sang đồng biến hoán vị (permutation equivariance), chỉnh đúng vị trí cộng PE vào X_0 = E + P kèm hàm Sinusoidal PE ở lesson-p09-03; thêm self.norm = nn.LayerNorm(dim) trước head trong MiniViT (p09-04); thêm Padding Mask & cảnh báo dùng float('-inf') hoặc finfo.min cho fp16 (p09-02); làm rõ giới hạn mẫu âm của gradient accumulation trong InfoNCE (p09-05); tách ký hiệu T/L/tau ở p09-08; và đồng bộ điều khiển sqrt(d_k) trong lab-13.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3C & PHASE 4 (2026-12-06): `lesson-p09-03` sửa đúng *đẳng biến hoán vị (permutation equivariance)* + cộng $X_0 = E + P$ + cài đặt Sinusoidal PE; `lesson-p09-04` thêm `nn.LayerNorm(dim)` cuối cho Pre-LN `MiniViT`; `lesson-p09-02` bổ sung Padding Mask `(B,1,1,T_k)` và cảnh báo tràn `-1e9` dưới FP16 (`-65504`); `lesson-p09-05` làm rõ giới hạn mẫu âm của gradient accumulation trong InfoNCE; `lab-13-attention` đã có nút bật/tắt chia $\\sqrt{d_k}$."
+    },
+    {
+      "id": "V3-ACAD-026",
+      "severity": "HIGH",
+      "domain": "B_PEDAGOGICAL_QUALITY",
+      "phase_discovered": "P2",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "lesson-dsa-04",
+        "lesson-dsa-05",
+        "lesson-dsa-07",
+        "lesson-dsa-08",
+        "lesson-dsa-10",
+        "lesson-eng-02",
+        "lesson-eng-08",
+        "lesson-eng-10",
+        "lesson-eng-12"
+      ],
+      "affected_files": [
+        "content/lessons/track-a/",
+        "content/lessons/track-b/",
+        "content/exercises/phase-07-11-tracks.json"
+      ],
+      "title": "Pha trộn hai quy ước Binary Search ở lesson-dsa-05, bỏ trống nội dung mục tiêu cam kết ở 5 bài DSA, lọc thiếu đường dẫn Windows '\\Lib\\' ở lesson-eng-02 và lỗi so khớp từ con ở lesson-eng-12",
+      "evidence": "(1) lesson-dsa-05.json:26-27 định nghĩa Binary Search trên đoạn đóng [lo, hi] (hi = mid - 1) nhưng code ngay bên dưới viết đoạn nửa mở [lo, hi) (while lo < hi: hi = mid) mà không phân biệt rõ hai bất biến dễ gây lặp vô tận. (2) 7/10 bài DSA dưới 140 từ và bỏ sót mục tiêu đã hứa: dsa-04 thiếu code deque/Floyd cycle; dsa-07 thiếu Pre/In/Postorder trước khi hỏi Inorder lặp ở L5; dsa-08 thiếu DFS; dsa-10 thiếu @lru_cache và quy hoạch động 2D LCS trước khi bắt tự viết LCS ở bài L5. (3) lesson-eng-02 & ex-eng-02-coldstart-tb-filter chỉ lọc 'lib/python' kiểu Linux, bỏ lọt đường dẫn chuẩn '...\\Python313\\Lib\\...' trên Windows 11; lesson-eng-10 chưa cập nhật mặc định weights_only=True từ PyTorch 2.6+; lesson-eng-12 & ex-eng-12-coldstart-pitch-linter dùng 'k in low' không có ranh giới từ khiến 'sample' khớp nhầm 'amp', 'problems' khớp 'ms', 'various' khớp 'iou'.",
+      "required_fix": "Đối chiếu rạch ròi 2 mẫu Binary Search ([lo, hi] vs [lo, hi)) ở dsa-05, bổ sung đầy đủ lý thuyết & ví dụ cho Floyd/deque (dsa-04), 4 phép duyệt cây (dsa-07), DFS (dsa-08), @lru_cache & bảng 2D LCS (dsa-10); chuẩn hóa lọc đường dẫn đa hệ điều hành Windows/Linux ở eng-02, cập nhật tài liệu torch.load PyTorch 2.6+ ở eng-10, và dùng regex ranh giới từ \\b ở eng-12.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3C (2026-12-06): `lesson-dsa-05` đối chiếu tường minh hai bất biến `[lo, hi]` vs `[lo, hi)`; `dsa-04, 07, 08, 10` bổ sung đầy đủ `deque`/Floyd, các phép duyệt cây, DFS, `@lru_cache` và bảng DP 2D LCS; `eng-02` lọc đúng đường dẫn Windows `\\Lib\\`/`\\site-packages\\`; `eng-10` cập nhật `weights_only=True` của PyTorch 2.6+; `eng-12` tách từ theo ranh giới token chặn hoàn toàn lỗi khớp từ con (`sample`/`amp`)."
+    },
+    {
+      "id": "V3-ACAD-027",
+      "severity": "HIGH",
+      "domain": "D_CAREER_RESEARCH_READINESS",
+      "phase_discovered": "P2",
+      "status": "RESOLVED_VERIFIED",
+      "affected_items": [
+        "REFERENCE_LIBRARY_542",
+        "SOURCE_CATALOG"
+      ],
+      "affected_files": [
+        "src/app/resources/page.tsx",
+        "content/resources/SOURCE_CATALOG.json"
+      ],
+      "title": "Giao diện /resources cắt cụt âm thầm 532/542 bài tham khảo ở '.slice(0, 8)', gãy 80 ảnh tương đối '../assets/', dễ nhầm số thứ tự Phase với lộ trình chính, và thiếu 6 bài báo gốc trụ cột trong SOURCE_CATALOG.json",
+      "evidence": "(1) src/app/resources/page.tsx:269 viết cứng '(selectedRefLesson.sections ?? []).slice(0, 8)' làm 532/542 bài đọc tham khảo (98.2%) bị mất hơn một nửa nội dung phía sau mà không có thông báo hay nút mở rộng; đồng thời thiếu ô tìm kiếm cho 542 bài, dropdown chỉ hiện tên file 'phase-01.json' (upstream là Math, dễ nhầm với Core Phase 1 Python), thẻ bài đọc thiếu nhãn UNREVIEWED_IMPORT, 80 bài gãy ảnh tương đối '../assets/...' và 213 bài hiện mã nguồn thô ```mermaid. (2) SOURCE_CATALOG.json mới có 2 paper arXiv (Attention, ViT) nhưng thiếu mục bài báo gốc cho 6 kiến trúc cốt lõi của hướng nghiên cứu NVIDIA/Qualcomm: ResNet (1512.03385), U-Net (1505.04597), CLIP (2103.00020), RAG (2005.11401), LoRA (2106.09685), SAM (2304.02643), cùng tài liệu chính thức của Matplotlib và OWASP Top 10 for LLM.",
+      "required_fix": "Bỏ giới hạn cắt ngầm .slice(0, 8) (hiển thị đầy đủ các mục không rỗng kèm xem code Python/quiz tham khảo), bổ sung ô tìm kiếm theo index.json + tên Phase rõ ràng + huy hiệu UNREVIEWED_IMPORT trên từng bài đọc, xử lý sạch đường dẫn ảnh tương đối '../assets/' không tồn tại, và bổ sung các bài báo gốc arXiv / tài liệu chính thức còn khuyết vào SOURCE_CATALOG.json.",
+      "wave3bc_verification": "ĐÃ XÁC MINH ĐÓNG Ở WAVE 3C & PHASE 4 (2026-12-06): `src/app/resources/page.tsx` đã bỏ hoàn toàn `.slice(0, 8)`, bổ sung tìm kiếm toàn cục trên `542` bài đọc gốc, nhãn `Upstream 00..19` phân biệt rõ với Core Phase 0–11, huy hiệu `ORIGINAL_ENGLISH · UNREVIEWED_IMPORT · 0 HUMAN_REVIEWED`, xử lý sạch ảnh tương đối `../assets/` và khối Mermaid; `SOURCE_CATALOG.json` đã bổ sung đủ 6 bài báo arXiv gốc (`ResNet`, `U-Net`, `CLIP`, `RAG`, `LoRA`, `SAM`) + tài liệu Matplotlib/FastAPI/OWASP LLM (`45` nguồn HTTP 200)."
+    }
+  ]
+}

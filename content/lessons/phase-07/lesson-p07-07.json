@@ -4,12 +4,13 @@
   "moduleId": "mod-p07-clip-eval",
   "titleVi": "CLIP & OpenCLIP cho Tìm kiếm ảnh bằng văn bản",
   "titleEn": "CLIP & OpenCLIP Cross-Modal Search",
-  "estMinutes": 50,
+  "estMinutes": 60,
   "skillIds": [
     "skill-cv-clip-milvus"
   ],
   "prerequisites": [
-    "lesson-p07-02"
+    "lesson-p07-02",
+    "lesson-p07-05"
   ],
   "executionRuntime": "LOCAL_RTX4060_GPU",
   "requiredPackages": [
@@ -25,8 +26,8 @@
   "careerRelevanceVi": "Cả FPT Computer Vision (hệ thống tìm kiếm ảnh / GenAI) và NVIDIA TAO Multi-Modal đều yêu cầu nắm chắc kiến trúc CLIP / OpenCLIP.",
   "quickRecallVi": "Ở `lesson-p07-02`, ta chỉ có 1 Image Encoder biến ảnh thành vector. Ở bài này, ta ghép thêm 1 Text Encoder đồng bộ không gian vector với ảnh.",
   "everydayAnalogyVi": "Image Encoder là phiên dịch viên chuyển bức ảnh sang 'ngôn ngữ tọa độ 512 số'; Text Encoder là phiên dịch viên thứ hai chuyển câu mô tả sang **chính cùng hệ tọa độ 512 số đó**. Khi hai phiên dịch viên được huấn luyện cùng nhau, ảnh 'con mèo đang ngủ' và câu `'a sleeping cat'` đứng ngay cạnh nhau.",
-  "technicalDefinitionVi": "**CLIP / OpenCLIP Cross-Modal Alignment**: Gồm bộ mã hóa ảnh $f_I(x)$ (ViT hoặc ResNet) và bộ mã hóa văn bản $f_T(t)$ (Transformer), chiếu về cùng chiều $d$ và chuẩn hóa $L_2$: $\\mathbf{u} = \\text{norm}(W_I f_I(x))$, $\\mathbf{v} = \\text{norm}(W_T f_T(t))$. Điểm khớp giữa văn bản và ảnh là tích vô hướng nhân nhiệt độ $s = \\exp(\\tau) (\\mathbf{u}\\cdot\\mathbf{v})$ (xếp hạng chỉ phụ thuộc $\\mathbf{u}\\cdot\\mathbf{v}$ vì $\\exp(\\tau) > 0$).",
-  "stepByStepExplanationMarkdownVi": "### 1. Quy trình tìm kiếm ảnh bằng văn bản (Text-to-Image)\n\n1. **Offline Indexing**: Chạy Image Encoder qua toàn bộ kho ảnh với `torch.no_grad()` + `fp16`, chuẩn hóa $L_2$, lưu vào chỉ mục FAISS `IndexFlatIP`.\n2. **Online Query**: Nhận chuỗi truy vấn `\"red sneaker on concrete floor\"` (nếu cần cải thiện độ chính xác zero-shot, dùng mẫu prompt như `\"a photo of {query}\"`), chạy qua Text Encoder mất < 15ms trên RTX 4060, chuẩn hóa $L_2$, truy vấn FAISS.\n\n### 2. Vì sao ưu tiên OpenCLIP trên RTX 4060 8GB?\n\n- `open_clip` (MIT license) hỗ trợ nhiều trọng số hiện đại hơn (`ViT-B-32`, `ViT-B-16`, `SigLIP`, bản đa ngữ `xlm-roberta`), dễ bật `precision='fp16'` (~600MB VRAM cho `ViT-B-32`, thoải mái trong 8GB VRAM).\n- **Lưu ý độ dài văn bản**: CLIP chuẩn cắt ngắn ở tối đa `77` token! Câu mô tả dài quá 77 token sẽ bị cắt phần đuôi âm thầm.\n\n### 3. Prompt Engineering cho Visual Search\n\nCâu cụt `'cat'` thường cho vector kém ổn định hơn câu hoàn chỉnh `'a photo of a cat'` vì dữ liệu huấn luyện CLIP là chú thích ảnh (image captions).\n\n### Cầu nối trực giác: Tích vô hướng Attention & Hàm mất mát InfoNCE (trước Phase 9)\n\n- Trước khi học đầy đủ Transformer ở **Phase 9**, bạn chỉ cần nắm 2 ý cốt lõi của CLIP: (1) Phép đo tương đồng $\\langle \\hat{q}, \\hat{k}_j \\rangle / \\tau$ chính là **Scaled Dot-Product** giữa vector truy vấn (query) và các khóa (keys) giống hệt trong Attention; (2) **InfoNCE (Symmetric Contrastive Loss)** áp dụng `CrossEntropy` trên ma trận cosine chia nhiệt độ $\\tau$ để kéo cặp ảnh-chữ khớp nhau (đường chéo chính) lên gần 1 và đẩy các cặp sai (ngoài đường chéo) ra xa.",
+  "technicalDefinitionVi": "**CLIP / OpenCLIP Dual-Encoder Alignment (Radford et al., ICML 2021)**: Gồm bộ mã hóa ảnh $f_I(x)$ và bộ mã hóa văn bản $f_T(t)$, chiếu về không gian chung $\\mathbb{R}^d$ rồi chuẩn hóa đơn vị $L_2$: $\\hat{\\mathbf{u}} = \\frac{W_I f_I(x)}{\\|W_I f_I(x)\\|_2},\\ \\hat{\\mathbf{v}} = \\frac{W_T f_T(t)}{\\|W_T f_T(t)\\|_2}$. Logit tương đồng được tính bằng $s = \\frac{1}{\\tau}(\\hat{\\mathbf{u}}\\cdot\\hat{\\mathbf{v}})$ với nhiệt độ học được $\\tau > 0$. Trong mã nguồn CLIP, tham số huấn luyện được lưu dưới dạng logarit $\\text{logit\\_scale} = \\ln(1/\\tau)$ (kẹp trần $\\exp(\\text{logit\\_scale}) \\le 100$), nên $s = \\exp(\\text{logit\\_scale})(\\hat{\\mathbf{u}}\\cdot\\hat{\\mathbf{v}})$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Ranh giới mức độ học ở Phase 7 (Hộp xám API & Hình học Embedding) vs Phase 9 (Giải phẫu Nội bộ)\n\nỞ Tuần 14 (Phase 7), bạn sử dụng CLIP / OpenCLIP ở **mức hộp xám (gray-box interface)**: hiểu rõ đầu vào/đầu ra của hai nhánh Dual Encoder, cách tiền xử lý ảnh chuẩn CLIP, không gian siêu cầu $L_2$, và lập chỉ mục FAISS để xây dựng **Portfolio Project 2 (Visual Search Engine)**. Toàn bộ cơ chế bên trong của kiến trúc Vision Transformer (`ViT`) và hàm mất mát đối xứng `InfoNCE` sẽ được mổ xẻ từ gốc toán học tại `lesson-p09-04` và `lesson-p09-05`!\n\n### 2. API chuẩn `open_clip` trên RTX 4060 8GB VRAM & Giới hạn 77 Tokens\n\nTrên máy cá nhân 8GB VRAM, mô hình `ViT-B-32` ở chế độ `fp16` chỉ chiếm `~350–600 MB` VRAM:\n```python\nimport open_clip, torch\nmodel, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')\ntokenizer = open_clip.get_tokenizer('ViT-B-32')\nmodel = model.to('cuda').eval()  # Luôn dùng đúng preprocess của CLIP, KHÔNG dùng mean/std ImageNet!\n```\n- **Giới hạn độ dài câu**: Text Encoder chuẩn của CLIP cắt cứng ở **`77` subword tokens** (tính cả `<SOS>` và `<EOS>`).\n- **Prompt Ensembling trên mặt cầu đơn vị**: Thay vì chỉ nhúng từ đơn `'dog'`, ta nhúng nhiều mẫu câu (`'a photo of a {label}'`, `'a close-up photo of a {label}'`), **chuẩn hóa $L_2$ từng câu**, cộng trung bình, rồi **chuẩn hóa $L_2$ lại lần thứ hai** (vì trung bình cộng các vector trên mặt cầu luôn thụt vào bên trong mặt cầu có chuẩn `< 1`!).\n\n### 3. Phân biệt rõ Nhiệt độ học được $\\tau$ của CLIP với hệ số $\\sqrt{d_k}$ của Attention\n\nĐừng nhầm hai phép chia này: trong Self-Attention (sẽ học ở Phase 9), chia cho hằng số cố định $\\sqrt{d_k}$ dùng để giữ phương sai tích vô hướng không phình theo số chiều $d_k$. Ngược lại, trong CLIP các vector $\\hat{\\mathbf{u}}, \\hat{\\mathbf{v}}$ **đã có chuẩn bằng 1** nên $\\hat{\\mathbf{u}}\\cdot\\hat{\\mathbf{v}} \\in [-1, 1]$ bị chặn cứng; nếu đưa thẳng $[-1, 1]$ vào `softmax` thì phân phối quá phẳng! Do đó CLIP chia cho nhiệt độ rất nhỏ $\\tau \\approx 0.01..0.07$ (tức nhân $\\exp(\\text{logit\\_scale}) \\approx 14..100$) để làm sắc nét phân phối xác suất khi huấn luyện (lúc suy luận Top-K, nhân hằng số dương $\\exp(\\text{logit\\_scale})$ không làm đổi thứ tự xếp hạng).",
   "workedExampleMarkdownVi": "Giả sử kho có 3 ảnh đã nhúng thành vector 2D chuẩn hóa: `img_cat = [0.98, 0.20]`, `img_car = [0.10, 0.99]`, `img_dog = [0.92, 0.39]`.\n\nKhi Text Encoder biến câu `'a photo of a dog'` thành `txt = [0.90, 0.436]`:\n- `score(cat) = 0.98*0.90 + 0.20*0.436 = 0.969` (chú ý loài vật khá gần nhau!)\n- `score(dog) = 0.92*0.90 + 0.39*0.436 = 0.998` -> Xếp hạng #1 là `img_dog`, #2 là `img_cat`, #3 là `img_car` (`0.522`).",
   "runnableCodeExample": {
     "titleVi": "Mô phỏng Dual Encoder CLIP Image-Text Retrieval bằng PyTorch (CPU/CUDA)",
@@ -50,7 +51,8 @@
   "debuggingInstructionsVi": "Luôn dùng đúng bộ `preprocess` trả về từ `open_clip.create_model_and_transforms(...)`, không tự viết lại Normalize sai thông số. Khi kiểm tra truy vấn, in điểm top-5 so sánh chênh lệch margin giữa ảnh đúng và ảnh sai thay vì chỉ nhìn ngưỡng tuyệt đối `0.5`.",
   "guidedPracticeExerciseId": "ex-p07-07-mcq-clip-gap",
   "independentPracticeExerciseIds": [
-    "ex-p07-07-fill-crossmodal"
+    "ex-p07-07-fill-crossmodal",
+    "ex-p07-07-coldstart-prompt-ensemble"
   ],
   "quizChecks": [
     {
@@ -66,15 +68,17 @@
       "explanationVi": "Do modality gap trong không gian biểu diễn chung CLIP, cặp ảnh-text khớp đúng thường chỉ đạt cosine ~0.25–0.35; phải chuẩn hóa hoặc dùng phân phối điểm tương đối / softmax theo tập ứng viên."
     }
   ],
-  "masteryGateRuleVi": "Hiểu đúng cơ chế Dual Encoder & modality gap (L1) và hoàn thiện code tính ma trận điểm đa phương thức (L3).",
+  "masteryGateRuleVi": "Hiểu đúng cơ chế Dual Encoder, modality gap & nhiệt độ $\\tau$ (L1), hoàn thiện truy vấn chéo phương thức (L3), và tự viết hàm Prompt Ensembling chuẩn hóa $L_2$ hai bước bằng PyTorch (L5).",
   "vocabularyKeys": [
     "term-p07-clip",
     "term-p07-l2-normalization",
     "term-cosine-similarity"
   ],
   "sourceIds": [
+    "src-vs-clip-paper",
     "src-vs-openai-clip",
     "src-vs-open-clip"
   ],
-  "recommendedReviewActivityVi": "Ghi lại thông số `preprocess` chuẩn của OpenCLIP và giới hạn 77 tokens để dùng cho Portfolio Project 2."
+  "recommendedReviewActivityVi": "Ghi lại thông số `preprocess` chuẩn của OpenCLIP và giới hạn 77 tokens để dùng cho Portfolio Project 2.",
+  "diagramMermaidOrSvgNote": "Không gian siêu cầu chung của CLIP Dual Encoder:\n`Ảnh x` ──► `Image Encoder (fp16)` ──► `L2 Norm u_hat` ──┐\n                                                          ├──► `s = (1/tau) * (u_hat . v_hat)` ──► `FAISS IndexFlatIP Top-K`\n`Prompt templates` ──► `Text Encoder` ──► `L2 Norm -> Mean -> L2 Norm v_hat` ──┘"
 }

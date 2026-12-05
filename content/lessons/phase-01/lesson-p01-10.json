@@ -5,8 +5,12 @@
   "titleVi": "Phạm vi LEGB, Lambda & List/Dict Comprehensions",
   "titleEn": "Scope, Lambdas & Comprehensions",
   "estMinutes": 50,
-  "skillIds": ["skill-py-functions-oop"],
-  "prerequisites": ["lesson-p01-09"],
+  "skillIds": [
+    "skill-py-functions-oop"
+  ],
+  "prerequisites": [
+    "lesson-p01-09"
+  ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [],
   "translationStatus": "AI_TECHNICALLY_REVIEWED",
@@ -21,17 +25,18 @@
   "quickRecallVi": "Ở C++, biến khai báo trong `if (...) { int t = 1; }` biến mất ngay sau dấu `}`. Ở Python, khối `if`, `for`, `while` KHÔNG tạo scope mới — biến sống suốt thân hàm chứa nó.",
   "everydayAnalogyVi": "LEGB giống tìm tài liệu: trước hết tìm trên bàn làm việc của bạn (Local), rồi phòng nhóm (Enclosing), tủ chung công ty (Global), cuối cùng là từ điển chuẩn quốc gia (Built-in).",
   "technicalDefinitionVi": "**LEGB Scoping & Comprehension**: Chỉ module, class và hàm (`def`/`lambda`) mới tạo phạm vi riêng. List Comprehension `[expr for x in xs if cond]` tự có scope riêng cho biến chạy `x` và thực thi nhanh hơn `append` thủ công ở cấp bytecode.",
-  "stepByStepExplanationMarkdownVi": "### 1. Sắp xếp bằng `sorted(..., key=lambda ...)`\n\nThay cho `std::sort` kèm comparator C++, Python viết ngắn gọn:\n`ranked = sorted(scores, key=lambda item: item[1], reverse=True)`.\n\n### 2. List & Dict Comprehension sạch sẽ\n\n- List: `[x * x for x in nums if x > 0]`\n- Dict: `{name: idx for idx, name in enumerate(classes)}`\n- Không lồng quá 2 vòng `for` trong một comprehension để giữ dễ đọc.\n\n### 3. Bẫy `UnboundLocalError`\n\nNếu bên trong hàm có câu lệnh gán `count = count + 1`, Python mặc định coi `count` là biến cục bộ toàn hàm nên báo lỗi ở vế phải trừ khi truyền tham số vào và trả về giá trị mới (cách an toàn nhất!).",
-  "workedExampleMarkdownVi": "Cho `candidates = [(\"docA\", 0.72), (\"docB\", 0.91), (\"docC\", 0.45)]`:\n1. Lọc tài liệu đạt ngưỡng `>= 0.5`: `valid = [c for c in candidates if c[1] >= 0.5]` -> `[(\"docA\", 0.72), (\"docB\", 0.91)]`.\n2. Sắp giảm dần theo điểm: `sorted(valid, key=lambda x: x[1], reverse=True)` -> `[(\"docB\", 0.91), (\"docA\", 0.72)]`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Quy tắc phạm vi biến LEGB và lỗi `UnboundLocalError`\n\nKhi tra cứu một tên biến, Python tìm lần lượt qua 4 tầng **LEGB**: **L**ocal (trong hàm hiện tại) → **E**nclosing (hàm bao ngoài gần nhất) → **G**lobal (cấp module) → **B**uilt-in (`len`, `sum`, `min`...).\n- **Khác biệt lớn với C++**: Các khối `if`, `for`, `while`, `with` trong Python **KHÔNG tạo block scope riêng** — biến gán bên trong nhánh `if` vẫn tồn tại ở phần còn lại của hàm.\n- **Tại sao sinh ra `UnboundLocalError`?** Nếu bên trong hàm con bạn có bất kỳ phép gán nào cho tên `step` (ví dụ `step += 1`), trình biên dịch bytecode đánh dấu `step` là biến `Local` của hàm con đó. Khi đọc giá trị cũ của `step` trước lúc gán, nó báo `UnboundLocalError` thay vì lấy biến của hàm bao ngoài!\n- **Cách xử lý chuẩn**: Dùng `nonlocal step` nếu thực sự viết closure đếm trạng thái trong hàm lồng nhau; còn trong pipeline huấn luyện AI, ưu tiên truyền tham số và `return` trạng thái tường minh thay vì dùng `global`.\n- **Lưu ý bẫy closure bắt biến muộn (late binding)**: `[lambda x: x + i for i in range(3)]` làm cả 3 hàm đều cộng `2` (giá trị cuối của `i`); muốn khóa từng giá trị tại thời điểm tạo, viết `lambda x, step=i: x + step`.\n\n### 2. List Comprehension và Dict Comprehension\n\n- **List Comprehension**: `[bieu_thuc for x in iterable if dieu_kien]` vừa biến đổi vừa lọc phần tử trong một biểu thức gọn sạch, có scope riêng cho biến chạy `x` (không làm bẩn biến cùng tên bên ngoài).\n- **Dict Comprehension**: `{khoa: gia_tri for item in iterable if dieu_kien}` cực kỳ hữu ích khi xây dựng từ điển nhãn trong AI, chẳng hạn đảo ngược ánh xạ `id2label = {idx: name for name, idx in label2id.items()}` hoặc lọc cấu hình đạt ngưỡng.\n\n### 3. Hàm vô danh `lambda` và sắp xếp tùy biến `sorted(..., key=...)`\n\n`lambda tham_so: bieu_thuc` tạo hàm ngắn một dòng dùng ngay làm khóa sắp xếp cho `sorted()`. Thuật toán **Timsort** của Python chạy trong $O(n \\log n)$ và đảm bảo **tính ổn định (stable sort)**: hai phần tử có cùng giá trị `key` sẽ giữ nguyên thứ tự tương đối ban đầu.",
+  "workedExampleMarkdownVi": "1. **Kiểm chứng LEGB & `nonlocal`**: Hàm ngoài `make_step_tracker(lr)` giữ `step = 0` ở phạm vi `Enclosing`; hàm con `next_step()` khai báo `nonlocal step` để tăng `step += 1` an toàn mỗi lần gọi.\n2. **Dict Comprehension**: Từ `label2id = {\"cat\": 0, \"dog\": 1}`, tạo `id2label = {idx: lb for lb, idx in label2id.items()}` ra `{0: 'cat', 1: 'dog'}`.\n3. **Lọc & xếp hạng với `lambda`**: Sắp các mô hình có F1 `>= 0.80` giảm dần bằng `sorted(..., key=lambda kv: kv[1], reverse=True)`.",
   "runnableCodeExample": {
-    "titleVi": "List/Dict Comprehension, sorted với lambda và kiểm chứng LEGB",
+    "titleVi": "Kiểm chứng phạm vi LEGB (nonlocal), Dict Comprehension và sorted + lambda",
     "language": "python",
-    "code": "classes = [\"cat\", \"dog\", \"car\"]\nlabel2id = {name: idx for idx, name in enumerate(classes)}\nid2label = {idx: name for name, idx in label2id.items()}\nprint(\"Mapping:\", label2id, \"| Reverse:\", id2label)\n\npreds = [(\"img_1\", 0.42), (\"img_2\", 0.93), (\"img_3\", 0.78)]\nhigh_conf = sorted([p for p in preds if p[1] >= 0.5], key=lambda item: item[1], reverse=True)\nprint(\"Top confident:\", high_conf)",
+    "code": "def make_counter(start: int = 0):\n    count = start  # Phạm vi Enclosing (E)\n    def tick() -> int:\n        nonlocal count\n        count += 1\n        return count\n    return tick\n\nstep_fn = make_counter(10)\nprint(\"LEGB closure:\", step_fn(), step_fn())\n\nraw_f1 = {\"resnet18\": 0.88, \"linear\": 0.71, \"vit_tiny\": 0.91}\npassed_dict = {name: round(sc * 100, 1) for name, sc in raw_f1.items() if sc >= 0.8}\nranked = sorted(passed_dict.items(), key=lambda kv: kv[1], reverse=True)\nprint(\"Dict lọc (%):\", passed_dict)\nprint(\"Hạng mô hình:\", [name for name, _ in ranked])",
     "lineExplanationsVi": [
-      "Dòng 2–3: Dùng Dict Comprehension tạo nhanh cặp từ điển hai chiều.",
-      "Dòng 7: Kết hợp List Comprehension lọc ngưỡng `>= 0.5` và `sorted(..., key=lambda ...)`."
+      "Dòng 1–10: Minh họa trực tiếp quy tắc LEGB — `tick()` dùng `nonlocal count` để cập nhật biến `count` của hàm bao ngoài mà không bị `UnboundLocalError`.",
+      "Dòng 13: Dict Comprehension vừa lọc `sc >= 0.8` vừa quy đổi điểm sang phần trăm trong một bước.",
+      "Dòng 14–16: `sorted(..., key=lambda kv: kv[1], reverse=True)` xếp hạng giảm dần theo điểm và trích danh sách tên mô hình."
     ],
-    "expectedOutput": "Mapping: {'cat': 0, 'dog': 1, 'car': 2} | Reverse: {0: 'cat', 1: 'dog', 2: 'car'}\nTop confident: [('img_2', 0.93), ('img_3', 0.78)]"
+    "expectedOutput": "LEGB closure: 11 12\nDict lọc (%): {'resnet18': 88.0, 'vit_tiny': 91.0}\nHạng mô hình: ['vit_tiny', 'resnet18']"
   },
   "commonMisconceptionsVi": [
     "Đặt tên biến trùng built-in như `list = [1, 2]` hoặc `sum = 0`, làm che khuất (shadow) hàm chuẩn `list()` / `sum()` ở mức `Global`.",
@@ -43,7 +48,9 @@
   ],
   "debuggingInstructionsVi": "Nếu bỗng nhiên `sum(...)` hoặc `list(...)` báo `not callable`, kiểm tra xem bạn có đặt tên biến là `sum`, `list`, `dict`, `id`, hoặc `str` ở phía trên không.",
   "guidedPracticeExerciseId": "ex-p01-10-list-comp",
-  "independentPracticeExerciseIds": ["ex-p01-10-dict-comp-filter"],
+  "independentPracticeExerciseIds": [
+    "ex-p01-10-dict-comp-filter"
+  ],
   "quizChecks": [
     {
       "id": "qc-p01-10-1",
@@ -59,8 +66,13 @@
     }
   ],
   "masteryGateRuleVi": "Đạt 100% test tại `ex-p01-10-list-comp` và `ex-p01-10-dict-comp-filter`.",
-  "vocabularyKeys": ["term-p01-legb-scope"],
-  "sourceIds": ["src-py-official-tutorial", "src-py-exercism"],
+  "vocabularyKeys": [
+    "term-p01-legb-scope"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-exercism"
+  ],
   "recommendedReviewActivityVi": "Dùng Dict Comprehension lọc và chuẩn hóa một dictionary điểm kiểm tra `>= 0.8`.",
-  "diagramMermaidOrSvgNote": "LEGB nested scope resolution boxes."
+  "diagramMermaidOrSvgNote": "Thứ tự tra cứu tên biến LEGB trong Python:\n`Local (trong hàm hiện tại)` ──► `Enclosing (hàm bao ngoài / nonlocal)` ──► `Global (module)` ──► `Built-in (len, sum, ...)`\n*(Lưu ý: `if / for / while` KHÔNG tạo scope riêng như `{ }` của C++!)*"
 }

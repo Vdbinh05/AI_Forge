@@ -108,15 +108,15 @@
           "testCases": [
             {
               "id": "p03-tc1",
-              "nameVi": "Hai vector cùng hướng trả 1.0",
+              "nameVi": "Hai vector cùng hướng trả 1.0 và góc xiên [3, 4] vs [4, 3] trả 0.96",
               "visibility": "VISIBLE",
-              "testCode": "assert abs(safe_cosine([3.0, 4.0], [6.0, 8.0]) - 1.0) < 1e-9"
+              "testCode": "assert abs(safe_cosine([3.0, 4.0], [6.0, 8.0]) - 1.0) < 1e-9 and abs(safe_cosine([3.0, 4.0], [4.0, 3.0]) - 0.96) < 1e-9"
             },
             {
               "id": "p03-tc2",
               "nameVi": "Zero-vector trả về 0.0 không lỗi ZeroDivisionError",
               "visibility": "VISIBLE",
-              "testCode": "assert safe_cosine([0.0, 0.0], [1.0, 2.0]) == 0.0"
+              "testCode": "assert safe_cosine([0.0, 0.0], [1.0, 2.0]) == 0.0 and safe_cosine([1.0, 2.0], [0.0, 0.0]) == 0.0"
             },
             {
               "id": "p03-tc3",
@@ -126,6 +126,24 @@
             }
           ],
           "explanationVi": "Cần kiểm tra `if na == 0.0 or nb == 0.0: return 0.0` trước khi thực hiện phép chia `dot / (na * nb)`.",
+          "points": 1,
+          "negativeMutants": [
+            "import math\ndef safe_cosine(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    na = math.sqrt(sum(x * x for x in a))\n    nb = math.sqrt(sum(y * y for y in b))\n    if na == 0.0 or nb == 0.0: return 0.0\n    return 1.0 if dot > 0 else (-1.0 if dot < 0 else 0.0)\n"
+          ]
+        },
+        {
+          "id": "p03-q8",
+          "domain": "MATH_VAR_COV",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Khi hai đặc trưng $X$ và $Y$ có hiệp phương sai mẫu $\\text{Cov}(X, Y) < 0$ (âm đáng kể) và các cột dữ liệu có thang đo lệch nhau gấp $1.000$ lần, nhận định nào **ĐÚNG**?",
+          "optionsVi": [
+            "$X$ tăng thì $Y$ có xu hướng giảm; chuẩn hóa Z-score giúp đường đồng mức hàm loss bớt dẹt để Gradient Descent hội tụ nhanh hơn",
+            "$\\text{Cov}(X, Y) < 0$ là lỗi tính toán vì giống như phương sai, hiệp phương sai luôn bắt buộc lớn hơn hoặc bằng $0$",
+            "Chuẩn hóa Z-score làm đảo dấu hiệp phương sai từ âm sang dương để triệt tiêu tương quan giữa hai cột",
+            "Tịnh tiến cả hai cột cộng thêm hằng số $+500$ sẽ làm giá trị $\\text{Cov}(X, Y)$ tăng thêm $500^2$"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Hiệp phương sai có thể âm (ngược chiều) hoặc dương (cùng chiều), bất biến với phép tịnh tiến hằng số, và chuẩn hóa Z-score đưa các trục về cùng thang $\\sigma=1$ giúp tối ưu hội tụ tốt.",
           "points": 1
         }
       ]

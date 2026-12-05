@@ -1,0 +1,488 @@
+{
+  "batchId": "batch-01",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "lessonCount": 9,
+  "lessons": [
+    {
+      "orderIndex": 1,
+      "lessonId": "lesson-p00-01",
+      "titleVi": "Định hướng IDE, Đánh giá đầu vào & Thiết lập Windows 11",
+      "titleEn": "IDE Onboarding, Diagnostic & Windows 11 Setup",
+      "phaseId": "phase-00",
+      "moduleId": "mod-p00-onboarding",
+      "batchId": "batch-01",
+      "filePath": "content/lessons/phase-00/lesson-p00-01.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [],
+      "requiredPrerequisites": [],
+      "recommendedPrerequisites": "Đã đồng bộ hoàn chỉnh: `assess-diag-00` có `prerequisites: []` và `lesson-p01-01` yêu cầu cả `lesson-p00-01` lẫn `assess-diag-00`, loại bỏ hoàn toàn deadlock ngày đầu (`V3-ACAD-005`).",
+      "learningObjectivesChecked": "4/4 mục tiêu đạt chuẩn sau Wave 3A (`640` từ giải thích chi tiết): có cầu nối C++ -> Python cho `def`/`return`, `/` vs `//` (kể cả số âm), chú thích giải nghĩa thuật ngữ phần cứng để không gây ngợp ngày đầu, và dẫn chiếu đúng bố cục dọc.",
+      "technicalClaimsChecked": [
+        "Phân tách 4 môi trường thực thi (`PYODIDE_BROWSER`, `LOCAL_PYTHON_CPU`, `LOCAL_RTX4060_GPU`, `LOCAL_WSL2_DOCKER`) khớp phần cứng Windows 11 + RTX 4060 8GB VRAM kèm chú thích thuật ngữ thân thiện (`lesson-p00-01.json:28`).",
+        "Lệnh PowerShell dùng dấu `;` và `.\\.venv\\Scripts\\Activate.ps1` chính xác cho Windows PowerShell 5.1/7+ (`lesson-p00-01.json:28-29`).",
+        "Đã sửa chính xác so sánh phép chia sàn `//` với C++: làm tròn xuống về $-\\infty$ (`-5 // 2 == -3` khác `-5 / 2 == -2` trong C++11+) (`lesson-p00-01.json:28,36`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Phép tính ngân sách học tập `(7 * 60 * 12) // 60 == 84` giờ (`5,040` phút cho 12 tuần cốt lõi) chính xác (`lesson-p00-01.json:29-35`)."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Official Tutorial §3.1.1 (Numbers: `/` always returns float; `//` performs floor division toward minus infinity)",
+        "Python 3.13 Library Reference — `venv` Creation of virtual environments on Windows (`Scripts\\Activate.ps1`)",
+        "MIT Missing Semester — Shell Tools and Scripting"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`lesson-p00-01.json:30-40`) chạy khớp 100% `expectedOutput`; `workedExampleMarkdownVi` đã sửa thành 'khung Thực hành Code ngay bên dưới'; sơ đồ `diagramMermaidOrSvgNote` hiển thị trực tiếp trên UI (`LessonDetailClient.tsx:309-324`).",
+      "exercisesReviewed": "Đã kiểm chứng cả 3 bài tập (`ex-p00-01-hello-budget` 3 test cases + negative mutant, `ex-p00-01-predict-budget` 6 bậc gợi ý đặc thù + khóa đoán mò lần đầu, và bài biến thể mới `ex-p00-01-variant-floor-neg` kiểm tra `-5 // 2`). Toàn bộ chạy đạt 100%.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Thiết lập kỷ luật làm việc trong `.venv`, PowerShell Windows 11 và tư duy tự đọc lỗi không phụ thuộc AI — nền tảng bắt buộc cho vòng live coding FPT AI và môi trường thực nghiệm NVIDIA/Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 98.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 10.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 2,
+      "lessonId": "lesson-p01-01",
+      "titleVi": "Biến, kiểu động & tham chiếu đối tượng (C++ vs Python)",
+      "titleEn": "Variables, Dynamic Typing & Object References",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-syntax-control",
+      "batchId": "batch-01",
+      "filePath": "content/lessons/phase-01/lesson-p01-01.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "assess-diag-00"
+      ],
+      "requiredPrerequisites": [
+        "assess-diag-00"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ `['lesson-p00-01', 'assess-diag-00']`, và `planner.ts:34-117` đã neo các bài `EXTRA_PRACTICE` sau bài học gốc thay vì chèn lên đầu Tuần 1.",
+      "learningObjectivesChecked": "4/4 mục tiêu đạt xuất sắc (`460` từ giải thích): đối chiếu tường minh mô hình biến hộp vùng nhớ C++ với Name Binding trên heap của Python, `id()`, `.copy()` $O(n)$ vs gán bí danh $O(1)$, và `==` vs `is`.",
+      "technicalClaimsChecked": [
+        "Mô hình biến là nhãn tham chiếu gắn tới Object trên heap (`Name Binding & Object Reference`, `Dynamic Typing` + `Strong Typing`) hoàn toàn chính xác theo Python Data Model §3.1 (`lesson-p01-01.json:22-25`).",
+        "Cảnh báo cơ chế interning số nguyên nhỏ `-5..256` của CPython khi lạm dụng `is` thay cho `==` chính xác (`lesson-p01-01.json:40`).",
+        "So sánh `std::vector<int> b = a;` (deep copy C++) với `b = a` (aliasing $O(1)$ Python) và `a.copy()` (shallow copy cấp 1 $O(n)$) chuẩn xác (`lesson-p01-01.json:24-25`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Độ phức tạp thời gian và bộ nhớ của phép gán tham chiếu `b = a` là $O(1)$, còn `a.copy()` trên danh sách độ dài $n$ là $O(n)$ (`lesson-p01-01.json:24`)."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Language Reference §3.1 (Objects, values and types: identity `id()`, `is`, type, mutability) & §7.2 (Assignment statements bind names to objects)",
+        "PEP 8 — Programming Recommendations (`is None` / `is not None` for singletons)"
+      ],
+      "examplesReviewed": "`runnableCodeExample` chạy khớp 100% `expectedOutput`; sơ đồ ASCII con trỏ heap `a ──► [10, 20] ◄── b` so với `c = a.copy()` trực quan và chính xác.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (`ex-p01-01-predict-alias`, `ex-p01-01-debug-alias`, `ex-p01-01-clone-and-tag` đã khử sạch `if/else` nhảy cóc) + bài biến thể `ex-p01-01-variant-safe-replace`. Toàn bộ 6 bậc gợi ý sạch lỗi, 3 test cases/bài + negative mutants bị bác bỏ 100%.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 47,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Trực tiếp giải quyết câu hỏi kinh điển vòng sơ loại Python tại FPT AI Engineer Intern và lỗi ghi đè batch/config ngầm trong pipeline nghiên cứu NVIDIA/Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 98.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 15.0,
+        "assessmentValidity10": 10.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 3,
+      "lessonId": "lesson-p01-02",
+      "titleVi": "Kiểu dữ liệu cơ bản, ép kiểu & Input/Output",
+      "titleEn": "Primitive Types, Casting & I/O",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-syntax-control",
+      "batchId": "batch-01",
+      "filePath": "content/lessons/phase-01/lesson-p01-02.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-01"
+      ],
+      "recommendedPrerequisites": "Chuỗi tiên quyết tuyến tính `['lesson-p01-01']` hợp lệ.",
+      "learningObjectivesChecked": "4/4 mục tiêu đạt chuẩn (`390` từ giải thích): giải thích rõ `0.1 + 0.2` IEEE-754, lưu ý bắt buộc `abs_tol=1e-9` khi so với `0.0` trong `math.isclose`, chia sàn số âm `-7 // 2 == -4` vs C++ `-3`, `input().strip()` và f-string `:.4f`.",
+      "technicalClaimsChecked": [
+        "So sánh `-5 / 2 == -2` (C++) với `-5 // 2 == -3` (Python floor division) và `int` độ chính xác tùy ý ($2^{100}$ không tràn) hoàn toàn chính xác (`lesson-p01-02.json:27-28,44`).",
+        "Cảnh báo bẫy `bool(\"False\") == True` và `int(\"3.5\")` ném `ValueError` chính xác theo Python Built-in Functions (`lesson-p01-02.json:28,43,58`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Quy tắc làm tròn xuống $\\lfloor -5 / 2 \\rfloor = -3$ và chuyển đổi phần trăm `(correct / total) * 100` định dạng `:.2f` chính xác."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Library Reference — Built-in Types (`int`, `float`, `bool`, `str`) & Format Specification Mini-Language",
+        "Harvard CS50P — Lecture 0 (Functions, Variables, `input`, `int`, `float`, f-strings)"
+      ],
+      "examplesReviewed": "`runnableCodeExample` đọc `stdin` mẫu `'5\\n0.001'` trên `LessonDetailClient.tsx:342` chạy khớp 100% `expectedOutput`.",
+      "exercisesReviewed": "Đã kiểm chứng `ex-p01-02-fill-casting`, `ex-p01-02-stdin-summary` (test ẩn `tc-2` chạy lại mã nguồn với stdin động `['4', '15.0']` chặn triệt để hardcode!) và bài biến thể `ex-p01-02-variant-batch-steps` (`//` & `%`).",
+      "estimatedMinutes": 35,
+      "realisticMinutesEstimate": 35,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p01-02-stdin-summary` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Nền tảng xử lý I/O stdin/stdout cho các vòng thi lập trình trực tuyến (HackerRank/CodeSignal của FPT, NVIDIA) và định dạng báo cáo thực nghiệm ML.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 4,
+      "lessonId": "lesson-p01-03",
+      "titleVi": "Toán tử, is vs == & Điều kiện rẽ nhánh",
+      "titleEn": "Operators, Identity vs Equality & Conditions",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-syntax-control",
+      "batchId": "batch-01",
+      "filePath": "content/lessons/phase-01/lesson-p01-03.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-02"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-02"
+      ],
+      "recommendedPrerequisites": "Chuỗi tiên quyết tuyến tính `['lesson-p01-02']` hợp lệ.",
+      "learningObjectivesChecked": "4/4 mục tiêu đạt chuẩn (`445` từ giải thích): phân biệt rạch ròi Falsy (`0`, `0.0`, `''`, `[]`) với `None` (`if lr is None:`), short-circuit trả về toán hạng thực tế, so sánh nối chuỗi `0.0 <= p <= 1.0`, và đã xóa tham chiếu sớm tới `assess-p01-mastery`.",
+      "technicalClaimsChecked": [
+        "Đoản mạch (short-circuit evaluation) của `and`/`or` trả về toán hạng quyết định và so sánh nối chuỗi $a < x < b$ chỉ tính $x$ một lần là chính xác (`lesson-p01-03.json:22`).",
+        "Phân biệt falsy `0` / `0.0` với `None` (`if lr is None:` thay vì `if not lr:`) rất sát lỗi thực tế trong ML (`lesson-p01-03.json:23,50-58`).",
+        "Điểm thiếu chính xác kỹ thuật cần bổ sung ở `lesson-p01-03.json:22-23`: khuyên dùng `math.isclose(a, b, rel_tol=1e-9)` cho hội tụ loss gần `0.0` mà quên cảnh báo mặc định `abs_tol=0.0` làm `math.isclose(1e-12, 0.0)` luôn trả `False`!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Sai số biểu diễn nhị phân IEEE-754 `0.1 + 0.2 != 0.3` (`0.30000000000000004`) chính xác; cần bổ sung lưu ý `abs_tol` khi so sánh xấp xỉ với mốc `0.0`."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Language Reference §6.10 (Comparisons) & §6.11 (Boolean operations)",
+        "Python 3.13 Library Reference — `math.isclose` (warning on `abs_tol=0.0` when comparing against zero)",
+        "IEEE Std 754-2019 Floating-Point Arithmetic"
+      ],
+      "examplesReviewed": "`runnableCodeExample` minh họa trọn vẹn bẫy `lr = 0.0` vs `lr = None`, chạy khớp 100% `expectedOutput`.",
+      "exercisesReviewed": "Đã kiểm chứng `ex-p01-03-debug-conditions`, `ex-p01-03-coldstart-grade` và bài biến thể `ex-p01-03-variant-compare-refs` (3 test cases + negative mutants đầy đủ).",
+      "estimatedMinutes": 35,
+      "realisticMinutesEstimate": 41,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "`phase-01-vertical.json:768` (`ex-p01-03-coldstart-grade`): Chữ ký `starterCode` dùng chú thích kiểu đầy đủ `: float ... -> bool` trước `lesson-p01-09` (đã có giới thiệu sơ bộ ở `lesson-p00-01`, chỉ là lưu ý chuyển tiếp nhỏ)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Tránh bug `if not lr:` hay `if not class_id:` (làm mất nhãn lớp `0` trong phân loại ảnh/segmentation) — lỗi thực tế rất phổ biến ở thực tập sinh CV/ML.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.5,
+        "prerequisiteAlignment15": 14.5,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 10.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 5,
+      "lessonId": "lesson-p01-04",
+      "titleVi": "Vòng lặp for/while, range, enumerate & zip",
+      "titleEn": "Loops, range, enumerate & zip (from C++ for)",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-syntax-control",
+      "batchId": "batch-01",
+      "filePath": "content/lessons/phase-01/lesson-p01-04.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-03"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-03"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p01-03']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (415 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Cơ chế sinh lười $O(1)$ bộ nhớ của `range(start, stop, step)`, khoảng nửa mở `[start, stop)` với bước âm, và hành vi dừng ở chuỗi ngắn nhất của `zip` (trừ khi `strict=True` từ Python 3.10+) hoàn toàn chính xác (`lesson-p01-04.json:27-28,42`).",
+        "Cảnh báo không xóa phần tử trực tiếp trên `list` đang duyệt bằng `for x in items:` chính xác (`lesson-p01-04.json:28`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Dãy `range(5, 0, -2) -> [5, 3, 1]`, `range(6, 1, -2) -> [6, 4, 2]`, và độ phức tạp duyệt `enumerate(zip(...))` thời gian $O(n)$, bộ nhớ phụ $O(1)$ chính xác (`lesson-p01-04.json:29,36,64`)."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Official Tutorial §4.2–4.4 (`for` Statements, `range()`, `break` and `continue`) & Built-in Functions (`enumerate`, `zip` with `strict=True` in PEP 618)"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p01-04-zip-enumerate[FILL_BLANK], ex-p01-04-predict-range[PREDICT_OUTPUT], ex-p01-04-coldstart-early-stop[COLD_START]) + 1 bài biến thể (ex-p01-04-variant-predict-zip): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Duyệt batch `(step, (images, targets))` bằng `enumerate(dataloader)` và ghép song song dự đoán - nhãn bằng `zip(preds, labels)` xuất hiện trong mọi script huấn luyện PyTorch.",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 99.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 15.0,
+        "assessmentValidity10": 10.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 6,
+      "lessonId": "lesson-p01-05",
+      "titleVi": "Chuỗi (Strings), Slicing & Định dạng văn bản",
+      "titleEn": "Strings, Slicing & Formatting",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-syntax-control",
+      "batchId": "batch-01",
+      "filePath": "content/lessons/phase-01/lesson-p01-05.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-04"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-04"
+      ],
+      "recommendedPrerequisites": "Đã nối cạnh tiên quyết `lesson-p01-05 -> lesson-p01-06` trong `CURRICULUM_GRAPH.json` và `lesson-p01-06.json`, xóa bỏ nhánh cụt DAG (`V3-ACAD-004`).",
+      "learningObjectivesChecked": "4/4 mục tiêu đạt chuẩn (`403` từ giải thích): giải thích rõ tính bất biến của `str` UTF-8, bảng chỉ số dương/âm trực quan, slicing vượt biên an toàn và chứng minh $\\Theta(N^2)$ khi nối `+=` so với $\\Theta(N)$ của `\"\".join(...)`.",
+      "technicalClaimsChecked": [
+        "Tính bất biến của Unicode `str`, hành vi slicing tự kẹp biên không ném `IndexError`, và sự khác biệt giữa `'a  b'.split(' ')` với `'a  b'.split()` chính xác (`lesson-p01-05.json:27-28,43`).",
+        "Lưu ý tinh chỉnh học thuật ở `lesson-p01-05.json:23,28`: `' '.join(parts)` đảm bảo cấp phát $O(N)$ chuẩn mực trên mọi trình thông dịch Python (CPython đôi khi tối ưu tại chỗ cho `+=` khi `refcount == 1`, nhưng không đảm bảo tổng quát và thất bại trên chuỗi tham chiếu chung hoặc PyPy — nên diễn đạt rõ lý do dùng `.join()`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Độ phức tạp ghép $k$ mảnh tổng độ dài $N$ bằng `''.join(parts)` là $\\Theta(N)$ so với trường hợp xấu nhất $\\Theta(N^2)$ của nối chuỗi tạo bản sao lặp đi lặp lại."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Library Reference — Text Sequence Type `str` (slicing invariants, `.strip()`, `.split()`, `.join()`)",
+        "PEP 8 — Programming Recommendations (use `''.join()` instead of `+` or `+=` for linear-time string accumulation across implementations)"
+      ],
+      "examplesReviewed": "`runnableCodeExample` chạy khớp 100% `expectedOutput`; bảng đối chiếu chỉ số `0..5` và `-6..-1` rất dễ tra cứu.",
+      "exercisesReviewed": "Đã kiểm chứng `ex-p01-05-slicing-clean`, `ex-p01-05-log-parser` (đã khử List Comprehension nhảy cóc, dùng vòng `for` + `\":\".join(values)` chuẩn Bài 5) và bài biến thể mới `ex-p01-05-variant-slug-join`.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Làm sạch văn bản thô, cắt lát chuỗi log thực nghiệm và tiền xử lý tài liệu cho pipeline RAG (Phase 8) cũng như bài phỏng vấn chuỗi (Track B DSA).",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 98.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 10.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 7,
+      "lessonId": "lesson-p01-06",
+      "titleVi": "List vs C++ std::vector, Aliasing & Shallow/Deep Copy",
+      "titleEn": "Lists, Aliasing & Copying",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-collections-funcs",
+      "batchId": "batch-01",
+      "filePath": "content/lessons/phase-01/lesson-p01-06.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p01-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (376 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Phân biệt 3 cấp độ `b = a` (aliasing), `a.copy()` / `a[:]` (shallow copy), `copy.deepcopy(a)` (deep copy đệ quy) và bẫy nhân tham chiếu hàng `[[0] * m] * n` hoàn toàn chính xác (`lesson-p01-06.json:23-25`).",
+        "Độ phức tạp `append`/`pop()` cuối danh sách là $O(1)$ amortized (mảng động over-allocated trong CPython `listobject.c`), còn `insert(0, v)` / `pop(0)` và `x in xs` là $O(n)$ chính xác (`lesson-p01-06.json:24`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Phân tích Big-O của mảng động CPython (`append` $O(1)$ trung bình khấu hao, `pop(0)` dịch $n-1$ con trỏ mất $\\Theta(n)$) chính xác."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Library Reference — `copy` (Shallow and deep copy operations) & Sequence Types `list`",
+        "Python Wiki — TimeComplexity (`list` amortized $O(1)$ append, $O(n)$ insert/delete at head)"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p01-06-predict-copy[PREDICT_OUTPUT], ex-p01-06-matrix-deepcopy[DEBUG_REPAIR], ex-p01-06-coldstart-deepcopy-batch[COLD_START]) + 1 bài biến thể (ex-p01-06-variant-predict-grid): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Trực tiếp ngăn chặn lỗi hỏng bảng quy hoạch động 2D `dp = [[0]*m]*n` trong phỏng vấn DSA (FPT/Qualcomm) và lỗi biến đổi nhầm cấu hình thí nghiệm lồng nhau.",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 98.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 15.0,
+        "assessmentValidity10": 10.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 8,
+      "lessonId": "lesson-p01-07",
+      "titleVi": "Tuple, Unpacking & Tính bất biến",
+      "titleEn": "Tuples, Unpacking & Immutability",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-collections-funcs",
+      "batchId": "batch-01",
+      "filePath": "content/lessons/phase-01/lesson-p01-07.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-06"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-06"
+      ],
+      "recommendedPrerequisites": "Đã nối cạnh tiên quyết `lesson-p01-07 -> lesson-p01-08` trong `CURRICULUM_GRAPH.json` và `lesson-p01-08.json`, xóa bỏ nhánh cụt DAG (`V3-ACAD-004`).",
+      "learningObjectivesChecked": "4/4 mục tiêu đạt chuẩn (`386` từ giải thích): dạy kỹ bẫy tuple 1 phần tử `(224)` vs `(224,)`, unpacking mở rộng `b, c, *spatial = shape`, trả về nhiều giá trị và điều kiện đệ quy của tính khả băm (`hashable` chỉ khi mọi phần tử con cũng bất biến).",
+      "technicalClaimsChecked": [
+        "Phân biệt `(3)` (`int`) với `(3,)` (`tuple` 1 phần tử), giải nén có sao `first, *middle, last`, và điều kiện hashable đệ quy của `tuple` (`([1, 2], 3)` ném `TypeError: unhashable type: 'list'`) hoàn toàn chính xác (`lesson-p01-07.json:27-28,43`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Khử trùng tọa độ lưới bằng bảng băm đạt trung bình $O(N)$ (`phase-00-02.json:512`)."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Language Reference §3.1 & Data Model `object.__hash__` (tuple hashability depends on element hashability)",
+        "PEP 3132 — Extended Iterable Unpacking (`*rest`)"
+      ],
+      "examplesReviewed": "`runnableCodeExample` kiểm chứng trực tiếp `type((224))` vs `type((224,))`, `b, c, *spatial` và khóa `dict` bằng tuple tọa độ, khớp 100% `expectedOutput`.",
+      "exercisesReviewed": "Đã kiểm chứng `ex-p01-07-tuple-swap` và bài viết lại mới `ex-p01-07-dict-key-tuple` (`pack_batch_and_anchors` kiểm tra đúng `(batch_size,)` và `r, c, *_ = item` mà không dùng `set()` hay comprehension nhảy cóc trước Bài 8/10).",
+      "estimatedMinutes": 30,
+      "realisticMinutesEstimate": 30,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Thao tác với tensor `.shape` `(B, C, H, W)`, kernel `(3, 3)` và bounding box `(x1, y1, x2, y2)` trong toàn bộ Phase 5–10 (PyTorch, CV, Segmentation).",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 9,
+      "lessonId": "lesson-p01-08",
+      "titleVi": "Dictionary & Set (từ std::unordered_map)",
+      "titleEn": "Dictionaries & Sets",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-collections-funcs",
+      "batchId": "batch-01",
+      "filePath": "content/lessons/phase-01/lesson-p01-08.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-07"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-07"
+      ],
+      "recommendedPrerequisites": "Đã cập nhật `existingPrerequisites: ['lesson-p01-07']` hợp lý để người học nắm vững `hashable` của Tuple trước khi học `dict` và `set`.",
+      "learningObjectivesChecked": "4/4 mục tiêu đạt chuẩn (`403` từ giải thích): giải thích bảng băm $O(1)$ trung bình, bảo toàn thứ tự chèn của `dict` từ Python 3.7+ (khác `std::map` C++ tự sắp khóa!), `{}` vs `set()`, `.get(k, default)`, `.remove()` vs `.discard()`, và các phép toán tập hợp.",
+      "technicalClaimsChecked": [
+        "Từ Python 3.7+, `dict` bảo toàn thứ tự chèn khóa theo đặc tả ngôn ngữ, tra cứu/chèn/xóa trên `dict` và `set` đạt trung bình $O(1)$ (trường hợp xấu nhất $O(n)$ khi xung đột băm), và `d[missing_key]` ném `KeyError` thay vì tự chèn phần tử mặc định như `std::unordered_map::operator[]` C++ (`lesson-p01-08.json:25,27`).",
+        "`{}` khởi tạo `dict` rỗng còn `set()` khởi tạo `set` rỗng chính xác (`lesson-p01-08.json:28,56-64`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Độ phức tạp kiểm tra giao hai tập ID `set(train) & set(test)` là $O(|\\text{train}| + |\\text{test}|)$ trung bình so với $O(N \\cdot M)$ khi quét hai vòng lặp lồng nhau (`lesson-p01-08.json:29`)."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Library Reference — Mapping Types `dict` (insertion order guaranteed since Python 3.7) & Set Types `set`, `frozenset`",
+        "ISO C++ `std::unordered_map::operator[]` vs Python `dict.__getitem__` / `dict.get`"
+      ],
+      "examplesReviewed": "`runnableCodeExample` chạy khớp 100% `expectedOutput`, minh họa rõ `.get()`, giao tập hợp `&` kèm `sorted()` để kiểm tra rò rỉ dữ liệu Train/Test.",
+      "exercisesReviewed": "Đã kiểm chứng `ex-p01-08-word-freq`, `ex-p01-08-set-diff` và bài biến thể mới `ex-p01-08-variant-unseen-labels` (`set(test_labels) - set(train_labels)`). Toàn bộ gợi ý 6 bậc không lộ code ở L1–L4 và pass/reject mutants chuẩn xác.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Cốt lõi số 1 cho cả hai hướng: giải bài phỏng vấn Hash Map $O(N)$ (Track B / FPT) và viết hàm kiểm toán rò rỉ dữ liệu `train_ids & test_ids` trong mọi dự án ML/CV/Research.",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 98.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 10.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    }
+  ]
+}

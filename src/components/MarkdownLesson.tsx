@@ -29,6 +29,41 @@ function renderMarkdownLink({
   );
 }
 
+function renderMarkdownImage({
+  src,
+  alt,
+}: {
+  src?: string | Blob;
+  alt?: string;
+}) {
+  const rawSrc = typeof src === 'string' ? src.trim() : '';
+  const safeSrc = safeMarkdownHref(rawSrc);
+  if (!safeSrc) {
+    return (
+      <span
+        className="inline-block rounded border px-2.5 py-1.5 text-xs my-1"
+        style={{
+          backgroundColor: 'var(--bg-subtle)',
+          borderColor: 'var(--border-hairline)',
+          color: 'var(--text-muted)',
+        }}
+      >
+        [Hình minh họa kho gốc ({alt || rawSrc || 'diagram'}) — lược bỏ tệp nhị phân ngoại tuyến, xem giải thích văn bản &amp; mã nguồn bên dưới]
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={safeSrc}
+      alt={alt ?? ''}
+      loading="lazy"
+      className="max-w-full rounded border my-2"
+      style={{ borderColor: 'var(--border-hairline)' }}
+    />
+  );
+}
+
 export function MarkdownLesson({
   content,
   inline = false,
@@ -48,6 +83,7 @@ export function MarkdownLesson({
               return <span>{children}</span>;
             },
             a: renderMarkdownLink,
+            img: renderMarkdownImage,
           }}
         >
           {content}
@@ -71,6 +107,37 @@ export function MarkdownLesson({
             );
           },
           a: renderMarkdownLink,
+          img: renderMarkdownImage,
+          code({ className, children, ...props }) {
+            const isMermaid = typeof className === 'string' && className.includes('language-mermaid');
+            if (isMermaid) {
+              return (
+                <figure
+                  aria-label="Sơ đồ luồng Mermaid"
+                  className="rounded-md border p-3 my-2 space-y-1.5"
+                  style={{
+                    backgroundColor: 'var(--bg-subtle)',
+                    borderColor: 'var(--border-strong)',
+                  }}
+                >
+                  <figcaption
+                    className="text-[11px] font-semibold"
+                    style={{ color: 'var(--accent)' }}
+                  >
+                    Sơ đồ luồng kiến trúc (Mermaid Flow Specification)
+                  </figcaption>
+                  <code className="block font-mono text-xs whitespace-pre overflow-x-auto" {...props}>
+                    {children}
+                  </code>
+                </figure>
+              );
+            }
+            return (
+              <code className={className} {...props}>
+                {children}
+              </code>
+            );
+          },
         }}
       >
         {content}

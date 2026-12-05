@@ -49,8 +49,8 @@ mini-05-pytorch-loop/
 
 ```powershell
 # Chạy starter/ bằng Python hệ thống (có torch CPU): FAIL tại các hàm khung chưa cài đặt
-python -m unittest projects/mini-05-pytorch-loop/tests/test_project.py -v
+.\.venv\Scripts\python.exe -m unittest projects/mini-05-pytorch-loop/tests/test_project.py -v
 
 # Đối chiếu reference/ bằng Python hệ thống (PyTorch CPU smoke tests PASS)
-$env:AIFORGE_TARGET="reference"; python -m unittest projects/mini-05-pytorch-loop/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
+$env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-05-pytorch-loop/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
 ```

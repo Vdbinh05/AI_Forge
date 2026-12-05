@@ -27,9 +27,9 @@
   "careerRelevanceVi": "Rất hay gặp trong các dự án dữ liệu doanh nghiệp tại FPT AI và vòng phỏng vấn câu hỏi về Bias-Variance trên Tree Ensembles.",
   "quickRecallVi": "Nhớ lại `lesson-p04-06`: Một cây quyết định sâu không giới hạn (`max_depth=None`) học thuộc từng điểm train -> High Variance (Overfitting).",
   "everydayAnalogyVi": "Random Forest giống hội đồng 100 bác sĩ độc lập, mỗi người xem một phần dữ liệu/triệu chứng ngẫu nhiên rồi bỏ phiếu đa số để giảm sai số cá nhân. Gradient Boosting giống một đội tiếp sức: người sau chuyên tập trung sửa những ca bệnh mà người trước đoán sai.",
-  "technicalDefinitionVi": "**Gini Impurity & Tree Ensembles**:\n- Độ bất thuần Gini của một nút chứa tỷ lệ lớp $p_c$: $G = 1 - \\sum_c p_c^2$ ($G=0$ khi thuần nhất 100%, $G=0.5$ khi nhị phân 50/50).\n- **Random Forest (Bagging)**: kết hợp song song nhiều cây sâu ngẫu nhiên hóa đặc trưng (`max_features`) $\\implies$ giảm **Variance**.\n- **Gradient Boosting**: cộng tuần tự các cây nông (`max_depth=3..6`) khớp vào gradient âm (phần dư) của bước trước $\\implies$ giảm **Bias** (nhưng dễ overfit nếu quá nhiều cây với `lr` lớn).",
-  "stepByStepExplanationMarkdownVi": "### 1. Cây quyết định không cần chuẩn hóa thang đo (`StandardScaler`)\nVì cây chỉ so sánh ngưỡng $x_j \\le t$, phép co giãn đơn điệu không đổi thứ tự tách nhánh. Tuy nhiên vẫn nên bọc trong `Pipeline` nếu có `SimpleImputer` hoặc so sánh công bằng với Logistic Regression.\n\n### 2. So sánh nhanh Random Forest vs Gradient Boosting\n- **Random Forest**: ít nhạy siêu tham số, khó bị overfit khi tăng `n_estimators`, giảm Variance tốt.\n- **Gradient Boosting (`HistGradientBoostingClassifier`)**: thường đạt độ chính xác/F1 cao nhất trên bảng dữ liệu, cần điều chỉnh `learning_rate` nhỏ (`0.05-0.1`) kèm `max_iter` / `early_stopping=True`.",
-  "workedExampleMarkdownVi": "Tính Gini Impurity của một nút gồm 3 mẫu lớp 0 và 1 mẫu lớp 1 ($N=4$):\n- $p_0 = 3/4 = 0.75$, $p_1 = 1/4 = 0.25$.\n- $G = 1 - (0.75^2 + 0.25^2) = 1 - (0.5625 + 0.0625) = 0.375$.",
+  "technicalDefinitionVi": "**Decision Tree Split Gain (Weighted Gini) & Bagging vs Gradient Boosting**:\n- **Độ bất thuần Gini tại một nút**: $G(S) = 1 - \\sum_{c=1}^C p_c^2$ ($G=0$ khi thuần khiết 1 lớp; đạt cực đại $1 - 1/C$ khi phân bố đều giữa $C$ lớp).\n- **Độ lợi thông tin Gini có trọng số khi chia nút $S$ ($N$ mẫu) thành $S_L$ ($N_L$) và $S_R$ ($N_R$)**:\n  $$\\Delta G = G(S) - \\left(\\frac{N_L}{N} G(S_L) + \\frac{N_R}{N} G(S_R)\\right)$$\n- **Random Forest (Bagging)** huấn luyện song song các cây độc lập trên mẫu bootstrap + tập con đặc trưng để **giảm Variance**; **Gradient Boosting (`HistGradientBoosting`)** xây nối tiếp từng cây nông khớp vào phần dư đạo hàm âm để **giảm Bias**.",
+  "stepByStepExplanationMarkdownVi": "### 1. Cây quyết định chọn ngưỡng cắt như thế nào? Công thức Weighted Gini Gain\n\nMột Cây quyết định (Decision Tree) chia không gian đặc trưng bằng các nhát cắt vuông góc trục dạng $x_j \\le t$. Để tự động chọn cặp $(j, t)$ tốt nhất tại mỗi nút, thuật toán đo **Độ bất thuần Gini** $G(S) = 1 - \\sum_{c=1}^C p_c^2$ trước và sau nhát cắt, rồi chọn nhát cắt làm **giảm độ bất thuần có trọng số nhiều nhất** ($\\max \\Delta G$):\n$$\\Delta G = G(S_{\\text{cha}}) - \\left(\\frac{N_L}{N} G(S_{\\text{left}}) + \\frac{N_R}{N} G(S_{\\text{right}})\\right)$$\n- *Lưu ý*: Các nhát cắt chỉ phụ thuộc vào **thứ tự lớn bé** của đặc trưng $x_j$, nên mọi mô hình dựa trên Cây quyết định **bất biến với phép co giãn đơn điệu** (không bắt buộc phải chạy `StandardScaler` như Hồi quy hay Mạng nơ-ron!). Tuy nhiên, một cây đơn lẻ để mọc tự do không giới hạn `max_depth` sẽ chia tới tận khi mỗi lá chỉ còn 1 mẫu ($G = 0$), gây **Overfitting (High Variance)** rất nặng.\n\n### 2. Hai hướng khắc phục tạo nên cặp kỳ phùng địch thủ: Random Forest vs Gradient Boosting\n\n1. **Random Forest (Bagging + Feature Subsampling)**: Huấn luyện **song song** hàng trăm cây khá sâu, mỗi cây nhìn một tập mẫu rút có hoàn lại (bootstrap) và tại mỗi nút chỉ xét ngẫu nhiên $\\sqrt{d}$ đặc trưng để các cây không giống hệt nhau. Khi lấy trung bình dự đoán của $B$ cây ít tương quan, phương sai giảm mạnh ($\\text{Var}$ giảm gần tỷ lệ $1/B$) mà không làm tăng Bias — cực kỳ bền vững trên các bộ dữ liệu nhỏ cỡ vài trăm mẫu ngay với tham số mặc định!\n2. **Gradient Boosting (`HistGradientBoosting` / XGBoost / LightGBM)**: Khởi đầu bằng các cây rất nông (`max_depth=3..6`, High Bias nhưng Low Variance) xếp **nối tiếp nhau**. Mỗi cây mới không học lại nhãn gốc $y$, mà học khớp vào **đạo hàm âm của hàm mất mát (phần dư sai số)** do tổng các cây đi trước để sót lại, nhân với hệ số co `learning_rate` nhỏ (`0.03..0.1`). Cần kết hợp Early Stopping vì nếu chồng quá nhiều cây với `learning_rate` lớn, Boosting sẽ bắt đầu khớp cả vào nhiễu!",
+  "workedExampleMarkdownVi": "Tính tay **Weighted Gini Gain** khi tách nút cha 4 mẫu $S = [0, 0, 1, 1]$ ($G(S) = 1 - (0.5^2 + 0.5^2) = 0.5$) thành nút trái $S_L = [0, 0]$ ($N_L=2$) và nút phải $S_R = [1, 1]$ ($N_R=2$)... Giả sử một nhát cắt thực tế tách thành $S_L = [0, 0, 1]$ ($N_L=3$) và $S_R = [1]$ ($N_R=1$):\n1. $G(S_L) = 1 - \\left((\\frac{2}{3})^2 + (\\frac{1}{3})^2\\right) = 1 - \\frac{5}{9} = \\frac{4}{9} \\approx 0.4444$; nút phải thuần khiết $G(S_R) = 0.0$.\n2. $\\Delta G = 0.5 - \\left(\\frac{3}{4} \\cdot \\frac{4}{9} + \\frac{1}{4} \\cdot 0\\right) = 0.5 - \\frac{1}{3} = \\frac{1}{6} \\approx 0.1667 > 0$.",
   "runnableCodeExample": {
     "titleVi": "So sánh Decision Tree, Random Forest & HistGradientBoosting với CV (Local .venv)",
     "language": "python",
@@ -38,7 +38,7 @@
       "Dòng 8–12: Định nghĩa 3 mô hình đại diện: cây đơn giới hạn độ sâu, Random Forest (Bagging) và HistGradientBoosting (Boosting).",
       "Dòng 13–15: Chạy cùng bộ `StratifiedKFold(5)` và `scoring='f1'` để so sánh công bằng trên dữ liệu lệch 80/20."
     ],
-    "expectedOutput": "Tree(depth=4)  -> CV F1: <~0.75-0.85>\nRandomForest   -> CV F1: <~0.80-0.90>\nHistGB         -> CV F1: <~0.82-0.92>"
+    "expectedOutput": "Tree(depth=4)  -> CV F1: 0.8349\nRandomForest   -> CV F1: 0.8907\nHistGB         -> CV F1: 0.8757"
   },
   "commonMisconceptionsVi": [
     "Tưởng rằng Random Forest và Gradient Boosting hoạt động giống hệt nhau — thực ra Bagging song song giảm Variance, còn Boosting tuần tự giảm Bias.",
@@ -56,15 +56,15 @@
   "quizChecks": [
     {
       "id": "qc-p04-09-1",
-      "questionVi": "Cơ chế chính của Random Forest và Gradient Boosting khác nhau ở điểm nào?",
+      "questionVi": "Một nút cha có 4 mẫu `[0, 0, 1, 1]` ($G = 0.5$) được tách hoàn hảo thành nút trái `[0, 0]` và nút phải `[1, 1]`. Độ giảm bất thuần có trọng số $\\Delta G$ bằng bao nhiêu?",
       "optionsVi": [
-        "Random Forest huấn luyện từng cây nối tiếp nhau, còn Gradient Boosting chạy độc lập song song",
-        "Random Forest giảm Variance bằng cây song song; Boosting giảm Bias bằng cây nối tiếp",
-        "Cả hai thuật toán cây đều bắt buộc chuẩn hóa dữ liệu theo chuẩn L2 trước khi chia nhánh",
-        "Gradient Boosting chỉ áp dụng được cho bài toán hồi quy liên tục mà không phân loại được"
+        "`0.0` vì tổng số mẫu ở hai nút con vẫn giữ nguyên bằng 4",
+        "`0.5` vì cả hai nút con đều thuần khiết tuyệt đối ($G_L = G_R = 0$)",
+        "`0.25` vì mỗi nút con chỉ mang một nửa số lượng mẫu ban đầu",
+        "`1.0` vì độ bất thuần Gini tối đa của bài toán nhị phân bằng 1.0"
       ],
       "correctIndex": 1,
-      "explanationVi": "Bagging (Random Forest) lấy trung bình các cây độc lập để triệt tiêu phương sai; Boosting xây cây nối tiếp để giảm dần phần dư (Bias)."
+      "explanationVi": "$G_L = 0$ và $G_R = 0$, nên $\\Delta G = 0.5 - (0.5 \\times 0 + 0.5 \\times 0) = 0.5$."
     }
   ],
   "masteryGateRuleVi": "Phân biệt đúng Bagging vs Boosting (`ex-p04-09-mcq-ensemble`) và tự viết hàm tính Gini Impurity (`ex-p04-09-gini-impurity`).",
@@ -76,5 +76,5 @@
     "src-ml-sklearn-guide"
   ],
   "recommendedReviewActivityVi": "Ghi tóm tắt 2 dòng so sánh khi nào chọn LogisticRegression baseline vs RandomForest vs HistGradientBoosting.",
-  "diagramMermaidOrSvgNote": "Hai sơ đồ nhánh: Song song bỏ phiếu (Random Forest) vs Chuỗi nối tiếp sửa phần dư (Gradient Boosting)."
+  "diagramMermaidOrSvgNote": "Đối sánh kiến trúc hai họ Ensemble thống trị dữ liệu dạng bảng (Tabular ML):\n- **Random Forest (Song song)**: `Dữ liệu` ──bootstrap──► `[Cây 1, Cây 2, ..., Cây B]` ──bỏ phiếu trung bình──► Giảm mạnh **Variance**!\n- **Gradient Boosting (Nối tiếp)**: `Cây 1` ──phần dư $r_1$──► `Cây 2 sửa $r_1$` ──phần dư $r_2$──► `Cây 3 sửa $r_2$` ──► Giảm mạnh **Bias**!"
 }

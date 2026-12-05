@@ -9,7 +9,8 @@
     "skill-dl-pytorch"
   ],
   "prerequisites": [
-    "lesson-p05-07"
+    "lesson-p05-03",
+    "lesson-p05-05"
   ],
   "executionRuntime": "LOCAL_RTX4060_GPU",
   "requiredPackages": [
@@ -25,9 +26,9 @@
   "careerRelevanceVi": "Thiết kế khối chuẩn của CNN (`Conv -> BatchNorm -> ReLU`) và Transformer (`LayerNorm -> Attention -> Dropout`) trong các dự án CV/VLM.",
   "quickRecallVi": "Nhớ lại `Z-score Standardization` từ Phase 3 (`lesson-p03-06`): BatchNorm và LayerNorm thực chất áp dụng chính công thức $(x - \\mu)/\\sqrt{\\sigma^2 + \\epsilon}$ ngay bên trong mạng nơ-ron!",
   "everydayAnalogyVi": "Khởi tạo trọng số giống chỉnh âm lượng mic vừa phải trước khi nói qua 20 cái loa nối tiếp: chỉnh quá nhỏ thì qua 5 loa mất hẳn tiếng (vanishing), chỉnh quá to thì hú rít vỡ loa (exploding). BatchNorm đóng vai trò bộ cân bằng âm lượng tự động giữa mỗi tầng.",
-  "technicalDefinitionVi": "**Init, Normalization & Dropout**:\n- **Kaiming (He) Init**: $\\text{Var}(W) = \\frac{2}{n_{in}}$ bù cho việc ReLU cắt mất nửa âm.\n- **BatchNorm**: chuẩn hóa trên chiều `(N, H, W)` theo từng channel lúc train, dùng `running_mean`/`running_var` lúc `eval()`. Lỗi `ValueError` nếu `batch_size == 1` trong lúc `train()`!\n- **LayerNorm**: chuẩn hóa từng mẫu độc lập theo chiều đặc trưng cuối (`D`), hoạt động tốt kể cả `batch_size == 1`.\n- **Dropout(p)**: lúc train tắt ngẫu nhiên với xác suất $p$ và nhân $1/(1-p)$ (inverted dropout); lúc `eval()` giữ nguyên tất cả ($y = x$).",
-  "stepByStepExplanationMarkdownVi": "### 1. So sánh BatchNorm vs LayerNorm\n| Tiêu chí | BatchNorm | LayerNorm |\n|---|---|---|\n| Chuẩn hóa theo | Toàn batch (từng kênh) | Từng mẫu riêng lẻ (toàn bộ kênh/chiều) |\n| Nhạy `batch_size` nhỏ | **Rất nhạy** (lỗi nếu `B=1` lúc train) | **Không nhạy** (chạy tốt từ `B=1`) |\n| Thường dùng ở | CNN (ResNet) | Transformer, ViT, LLM |\n\n### 2. Khởi tạo Kaiming & Quy tắc đặt `bias=False` trước BatchNorm\nNếu `Conv2d` hoặc `Linear` đi ngay trước `BatchNorm`, bias của tầng trước sẽ bị phép trừ trung bình của BatchNorm triệt tiêu hoàn toàn, nên có thể đặt `bias=False` để gọn hơn.",
-  "workedExampleMarkdownVi": "Cho vector `x = torch.ones(1, 4)` đi qua `nn.Dropout(p=0.5)`:\n- Khi `model.train()`: khoảng một nửa phần tử thành `0.0`, nửa còn lại được nhân `1 / (1 - 0.5) = 2.0` để kỳ vọng tổng giữ nguyên bằng `4.0`!\n- Khi `model.eval()`: toàn bộ vector giữ nguyên `[1.0, 1.0, 1.0, 1.0]`.",
+  "technicalDefinitionVi": "**Variance-Preserving Initialization, `BatchNorm` vs `LayerNorm` & Inverted Dropout**:\n- **Khởi tạo trọng số**: **Xavier/Glorot** ($\\text{Var}(W) = \\frac{2}{n_{\\text{in}} + n_{\\text{out}}}$, cho hàm đối xứng quanh 0 như Linear/Tanh); **Kaiming/He** ($\\text{Var}(W) = \\frac{2}{n_{\\text{in}}}$, nhân bù hệ số 2 cho ReLU vì ReLU triệt tiêu nửa miền âm!).\n- **`BatchNorm` vs `LayerNorm`**:\n  - `BatchNorm1d(C)` chuẩn hóa dọc trục batch trên đầu vào `(B, C)` — khi `train()` mà `B = 1` (chỉ có 1 giá trị mỗi kênh!), PyTorch **ném ngay `ValueError`**! Với `BatchNorm2d(C)` trên `(B, C, H, W)`, thống kê gộp trên $B \\times H \\times W$ phần tử (ném `ValueError` khi $B=H=W=1$, và gây nhiễu nặng thống kê khi $B$ rất nhỏ!). Khắc phục trên `train_loader` bằng `drop_last=True` hoặc đổi sang `LayerNorm` / `GroupNorm`.\n  - **`LayerNorm(D)`**: chuẩn hóa độc lập **bên trong từng mẫu** dọc trục đặc trưng cuối `D`, hoạt động ổn định tuyệt đối ở mọi kích thước batch kể cả `B = 1`!\n- **Inverted Dropout**: lúc `train()` tắt ngẫu nhiên với xác suất $p$ và nhân bù $\\frac{1}{1-p}$; lúc `eval()` giữ nguyên đầu vào.",
+  "stepByStepExplanationMarkdownVi": "### 1. Khởi tạo trọng số bảo toàn phương sai: Xavier/Glorot vs Kaiming/He\n\nNếu khởi tạo mọi trọng số bằng **`0.0`**, tất cả các neuron ẩn trong cùng một tầng nhận cùng đầu vào và cùng đạo hàm nên học giống hệt nhau mãi mãi (**Symmetry Breaking Trap**)! Ngược lại, nếu khởi tạo ngẫu nhiên với phương sai quá lớn hay quá nhỏ, qua 20 tầng nhân ma trận liên tiếp, biên độ tín hiệu và đạo hàm sẽ nổ tung lên `NaN` hoặc tắt lịm về `0`.\n- Với tầng tuyến tính/Tanh đối xứng, **Xavier/Glorot** giữ $\\text{Var}(W) = \\frac{2}{n_{\\text{in}} + n_{\\text{out}}}$.\n- Với tầng dùng **ReLU** (cắt rụng 50% tín hiệu âm về `0` làm phương sai sụt đi một nửa sau mỗi tầng!), **Kaiming/He Initialization** nhân đôi phương sai khởi tạo lên $\\text{Var}(W) = \\frac{2}{n_{\\text{in}}}$ (`std = sqrt(2 / n_in)`), giữ phương sai tín hiệu ổn định xuyên suốt mạng sâu.\n\n### 2. Phân biệt chính xác `BatchNorm1d`, `BatchNorm2d` và `LayerNorm` (Chính xác từng trường hợp `B = 1`!)\n\n- **`BatchNorm`**: Lúc `train()`, chuẩn hóa từng kênh bằng trung bình và phương sai của lô hiện tại rồi cập nhật trung bình trượt `running_mean`, `running_var`; lúc `eval()`, cố định dùng `running_mean`, `running_var`.\n  - **Chi tiết kỹ thuật chuẩn xác về bẫy `batch_size = 1`**: Trên đầu vào 2 chiều `(B, C)`, `BatchNorm1d(C)` ở chế độ `train()` chỉ có đúng `B` con số cho mỗi kênh, nên nếu lô cuối bị lẻ `B = 1` (ví dụ `65` mẫu chia `batch_size = 16` dư `1`), PyTorch **lập tức ném `ValueError: Expected more than 1 value per channel when training`**! Còn với `BatchNorm2d(C)` trên ảnh 4 chiều `(B, C, H, W)`, mỗi kênh gộp trên $B \\times H \\times W$ điểm ảnh: nó ném `ValueError` ngay nếu không gian đã thu về $1 \\times 1$ (`(1, C, 1, 1)`), và ngay cả khi $H, W > 1$, chạy `BatchNorm2d` với batch quá nhỏ `B = 1..2` làm thống kê ước lượng cực nhiễu! Giải pháp chuẩn cho CNN là bật `drop_last=True` trên riêng `train_loader` (hoặc dùng `GroupNorm`).\n- **`LayerNorm`**: Chuẩn hóa theo chiều đặc trưng cuối cùng **của riêng từng mẫu độc lập**: $\\hat{\\mathbf{x}}_i = \\gamma \\odot \\frac{\\mathbf{x}_i - \\mu_i}{\\sqrt{\\sigma_i^2 + \\varepsilon}} + \\beta$. Không phụ thuộc kích thước batch, chạy giống hệt nhau giữa `train()` và `eval()` — trụ cột của ViT và LLM!\n\n### 3. Inverted Dropout: Tại sao giá trị giữ lại tăng lên $\\frac{1}{1 - p}$ lúc `train()`?\n\nVới `nn.Dropout(p=0.5)` ở chế độ `train()`, trung bình một nửa số phần tử bị tắt về `0`. Để tổng kỳ vọng đầu ra $\\mathbb{E}[\\mathbf{h}]$ lúc `train()` khớp với lúc `eval()` (khi 100% neuron đều bật), PyTorch tự động nhân các phần tử còn sống lên hệ số $\\frac{1}{1 - p} = \\frac{1}{0.5} = 2.0$ ngay trong lúc huấn luyện!",
+  "workedExampleMarkdownVi": "Cho vector 1 mẫu $\\mathbf{x} = [1.0, 2.0, 3.0, 4.0]$:\n- Đưa `[[1., 2., 3., 4.]]` (shape `(1, 4)`) vào `nn.BatchNorm1d(4)` lúc `train()` $\\to$ ném ngay `ValueError` vì mỗi kênh chỉ có `1` giá trị.\n- Đưa vào `nn.LayerNorm(4)`: tính trung bình nội mẫu $\\mu = 2.5$, phương sai $\\sigma^2 = 1.25$ êm ái không phụ thuộc số mẫu trong batch!",
   "runnableCodeExample": {
     "titleVi": "Kiểm chứng Inverted Dropout, BatchNorm (B=1 trap) & Kaiming Init",
     "language": "python",
@@ -48,25 +49,26 @@
     "Đặt Dropout quá cao (`0.8`) hoặc đặt ngay trước tầng đầu ra cuối làm mất thông tin phân loại."
   ],
   "debuggingInstructionsVi": "Khi gặp `Expected more than 1 value per channel when training`, kiểm tra ngay xem `train_loader` có batch cuối kích thước `1` không (`len(ds) % batch_size == 1`) và thêm `drop_last=True` cho riêng `train_loader`.",
-  "guidedPracticeExerciseId": "ex-p05-09-predict-dropout",
+  "guidedPracticeExerciseId": "ex-p05-09-debug-bn-bs1",
   "independentPracticeExerciseIds": [
-    "ex-p05-09-debug-bn-bs1"
+    "ex-p05-09-predict-dropout",
+    "ex-p05-09-coldstart-layernorm"
   ],
   "quizChecks": [
     {
       "id": "qc-p05-09-1",
-      "questionVi": "Khi train mạng có `BatchNorm2d` với `len(train_ds) = 65` và `batch_size = 16`, điều gì xảy ra ở batch cuối cùng của epoch?",
+      "questionVi": "Khi huấn luyện mạng MLP có tầng `nn.BatchNorm1d(64)` với tập dữ liệu `65` mẫu và `batch_size = 16` (`drop_last=False`), điều gì xảy ra ở batch cuối cùng của epoch ở chế độ `model.train()`?",
       "optionsVi": [
-        "BatchNorm tự động xử lý an toàn mà không phát sinh ngoại lệ",
-        "PyTorch tự động chuyển sang dùng `LayerNorm` cho riêng batch lẻ đó",
-        "Batch cuối chỉ có 1 mẫu làm `BatchNorm2d` ở `train()` báo lỗi",
-        "Tốc độ tính toán trên GPU tăng gấp đôi nhờ giảm kích thước tensor"
+        "Mạng tự động bỏ qua chuẩn hóa ở batch cuối mà không phát sinh bất kỳ lỗi nào",
+        "PyTorch tự động đổi `BatchNorm1d` sang `LayerNorm` cho riêng mẫu lẻ cuối cùng",
+        "Batch cuối chỉ còn `1` mẫu `(1, 64)` (1 giá trị/kênh) khiến `BatchNorm1d` ném lỗi `ValueError`",
+        "Tốc độ cập nhật trọng số tăng gấp đôi nhờ kích thước batch thu nhỏ về 1"
       ],
       "correctIndex": 2,
-      "explanationVi": "$65 = 4 \\times 16 + 1$: batch cuối chỉ có 1 mẫu làm phương sai batch bằng 0; đặt `drop_last=True` cho `train_loader` (hoặc dùng `GroupNorm`/`LayerNorm`) sẽ khắc phục triệt để."
+      "explanationVi": "$65 = 4 \\times 16 + 1$: batch cuối có shape `(1, 64)` chỉ có 1 giá trị mỗi kênh nên `BatchNorm1d` ở `train()` ném `ValueError`; đặt `drop_last=True` trên `train_loader` (hoặc dùng `LayerNorm`) khắc phục triệt để."
     }
   ],
-  "masteryGateRuleVi": "Dự đoán đúng đầu ra Dropout (`ex-p05-09-predict-dropout`) và khắc phục lỗi BatchNorm batch cuối `1` mẫu (`ex-p05-09-debug-bn-bs1`).",
+  "masteryGateRuleVi": "Dự đoán đúng Inverted Dropout (`ex-p05-09-predict-dropout`), khắc phục lỗi batch lẻ 1 mẫu cho `BatchNorm1d` (`ex-p05-09-debug-bn-bs1`) và tự cài đặt hàm `layer_norm_forward` bằng NumPy (`ex-p05-09-coldstart-layernorm`).",
   "vocabularyKeys": [
     "term-p05-norm-dropout"
   ],
@@ -75,5 +77,5 @@
     "src-dl-pytorch-tutorials"
   ],
   "recommendedReviewActivityVi": "Ghi nhớ bảng BatchNorm vs LayerNorm và lý do đặt `drop_last=True` riêng cho `train_loader`.",
-  "diagramMermaidOrSvgNote": "Chuỗi chuẩn hóa & điều chuẩn: Linear/Conv -> BatchNorm (theo batch) hoặc LayerNorm (theo mẫu) -> ReLU -> Dropout."
+  "diagramMermaidOrSvgNote": "Đối chiếu trục chuẩn hóa của `BatchNorm` vs `LayerNorm` & Cơ chế `Inverted Dropout`:\n- `BatchNorm`: tính $\\mu, \\sigma^2$ **xuyên qua các mẫu trong Batch** ──► Phụ thuộc `batch_size` (lỗi `ValueError` khi chỉ có 1 phần tử/kênh lúc `train()`, cần `running_mean/var` lúc `eval()`).\n- `LayerNorm`: tính $\\mu, \\sigma^2$ **riêng trên các đặc trưng của từng mẫu** ──► Độc lập hoàn toàn với `batch_size` (kể cả `B=1`), chuẩn mực của Transformer!"
 }

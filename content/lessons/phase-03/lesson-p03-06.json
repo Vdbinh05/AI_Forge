@@ -25,9 +25,9 @@
   "careerRelevanceVi": "Mọi pipeline tiền xử lý dữ liệu bảng (FPT AI) và các tầng chuẩn hóa trong mạng CNN/Transformer (NVIDIA/Qualcomm) đều dựa trên trung bình và phương sai của batch/feature.",
   "quickRecallVi": "Tính trung bình và phương sai trong C++ cần 2 lần duyệt mảng (hoặc thuật toán Welford); NumPy cung cấp `np.mean`, `np.var`, `np.std` chạy nhanh ở tầng C.",
   "everydayAnalogyVi": "Hai lớp có cùng điểm trung bình 7.0, nhưng lớp A toàn điểm 6.5–7.5 (phương sai nhỏ, đồng đều) còn lớp B nửa 2 điểm nửa 10 điểm (phương sai rất lớn).",
-  "technicalDefinitionVi": "**Expectation, Variance & Covariance**:\n- Kỳ vọng / Trung bình mẫu: $\\mu = \\frac{1}{N}\\sum_{i=1}^N x_i$.\n- Phương sai tổng thể ($ddof=0$): $\\sigma^2 = \\frac{1}{N}\\sum_{i=1}^N (x_i - \\mu)^2$, độ lệch chuẩn $\\sigma = \\sqrt{\\sigma^2}$.\n- Hiệp phương sai mẫu: $\\text{Cov}(X, Y) = \\frac{1}{N-1}\\sum (x_i - \\mu_X)(y_i - \\mu_Y)$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Phép biến đổi tuyến tính lên Mean và Variance\nNếu $Y = aX + b$ thì:\n$$\\mathbb{E}[aX + b] = a\\mathbb{E}[X] + b, \\quad \\text{Var}(aX + b) = a^2 \\text{Var}(X)$$\nCộng thêm hằng số $b$ chỉ dịch chuyển vị trí, **không làm thay đổi phương sai**!\n\n### 2. Z-score & Bẫy cột hằng số ($\\sigma = 0$)\nChuẩn hóa $z = \\frac{x - \\mu}{\\sigma}$. Nếu một đặc trưng có mọi phần tử bằng nhau thì $\\sigma = 0$; phải xử lý `std == 0` (trả về 0 thay vì `NaN`).",
-  "workedExampleMarkdownVi": "Cho $X = [2, 4, 4, 4, 5, 5, 7, 9]$ ($N=8$):\n1. $\\mu = (2+4+4+4+5+5+7+9)/8 = 40/8 = 5.0$.\n2. Bình phương độ lệch: $(2-5)^2 + 3(4-5)^2 + 2(5-5)^2 + (7-5)^2 + (9-5)^2 = 9 + 3 + 0 + 4 + 16 = 32$.\n3. $\\text{Var}(X) = 32 / 8 = 4.0 \\implies \\sigma = \\sqrt{4} = 2.0$.",
+  "technicalDefinitionVi": "**Bernoulli & Gaussian Distributions, Bessel's Correction & Covariance Matrix**:\n- **Phân phối cơ sở**: $Y \\sim \\text{Bernoulli}(p)$ có $\\mathbb{E}[Y]=p,\\; \\text{Var}(Y)=p(1-p)$; $X \\sim \\mathcal{N}(\\mu, \\sigma^2)$ có hàm mật độ hình chuông đối xứng quanh $\\mu$.\n- **Phương sai quần thể/MLE (`ddof=0`)** $s_N^2 = \\frac{1}{N}\\sum_{i=1}^N (x_i - \\bar{x})^2$ vs **Phương sai mẫu không chệch (`ddof=1`, hiệu chỉnh Bessel)** $s_{N-1}^2 = \\frac{1}{N-1}\\sum_{i=1}^N (x_i - \\bar{x})^2$.\n- **Ma trận Hiệp phương sai mẫu**: với dữ liệu đã tâm hóa $X_c = X - \\bar{\\mathbf{x}}$ cỡ $(N \\times d)$ ($N \\ge 2$), $\\Sigma = \\frac{1}{N - 1} X_c^T X_c \\in \\mathbb{R}^{d \\times d}$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Hai phân phối xác suất nền tảng nhất trong Học máy: Bernoulli và Gaussian\n\nĐúng như tiêu đề bài học, mọi mô hình ML đều gắn chặt với giả định phân phối của dữ liệu và nhãn:\n1. **Phân phối Bernoulli($p$)**: mô hình hóa biến nhị phân $y \\in \\{0, 1\\}$ (ví dụ ảnh có lỗi = `1` với xác suất $p$, ảnh đạt = `0` với xác suất $1 - p$). Kỳ vọng là $\\mathbb{E}[Y] = p$ và phương sai là $\\text{Var}(Y) = p(1 - p)$ (đạt cực đại $0.25$ khi $p = 0.5$ — lúc bất định nhất!). Đây là gốc rễ của hàm mất mát Binary Cross-Entropy.\n2. **Phân phối chuẩn Gaussian $\\mathcal{N}(\\mu, \\sigma^2)$**: hàm mật độ $p(x) = \\frac{1}{\\sqrt{2\\pi\\sigma^2}} \\exp\\left(-\\frac{(x - \\mu)^2}{2\\sigma^2}\\right)$ tập trung khoảng $68\\%$ khối lượng trong $[\\mu - \\sigma, \\mu + \\sigma]$ và $99.7\\%$ trong $[\\mu - 3\\sigma, \\mu + 3\\sigma]$. Khởi tạo trọng số mạng nơ-ron (Kaiming/Xavier ở Phase 5) và giả định nhiễu hồi quy tuyến tính (dẫn tới hàm MSE!) đều xuất phát từ phân phối Gaussian.\n\n### 2. Chia cho $N$ (`ddof=0`) hay chia cho $N - 1$ (`ddof=1` — Hiệu chỉnh Bessel)?\n\nKhi tính phương sai từ tập mẫu hữu hạn $N$ điểm dùng chính trung bình mẫu $\\bar{x}$ (thay vì trung bình thật $\\mu$ chưa biết của quần thể), tổng $\\sum (x_i - \\bar{x})^2$ luôn hơi nhỏ hơn $\\sum (x_i - \\mu)^2$ vì $\\bar{x}$ đã nằm ngay tâm đám mây mẫu (mất 1 bậc tự do).\n- **Chia cho $N - 1$ (`ddof=1`)**: cho ước lượng phương sai mẫu **không chệch** (mặc định của `np.cov` và `pandas.Series.var()`).\n- **Chia cho $N$ (`ddof=0`)**: ước lượng hợp lý cực đại MLE (mặc định của `np.var()`, `np.std()` và `StandardScaler` trong scikit-learn). Khi $N$ hàng nghìn mẫu thì hai số gần như trùng nhau, nhưng khi viết bài kiểm thử trên mảng nhỏ $N = 4$ bạn phải để ý rõ `ddof`!\n\n### 3. Hiệp phương sai (Covariance), Hệ số Pearson và Hình học Z-score\n\nVới hai cột đặc trưng $X, Y$, hiệp phương sai mẫu $\\text{Cov}(X, Y) = \\frac{1}{N-1}\\sum_{i=1}^N (x_i - \\bar{x})(y_i - \\bar{y})$ đo xu hướng biến thiên chung:\n- **$\\text{Cov} > 0$**: $X$ tăng thì $Y$ có xu hướng cùng tăng; **$\\text{Cov} < 0$**: biến thiên ngược chiều; **$\\text{Cov} \\approx 0$**: không có tương quan tuyến tính. Chuẩn hóa $\\rho_{XY} = \\frac{\\text{Cov}(X, Y)}{\\sigma_X \\sigma_Y} \\in [-1, 1]$ cho hệ số tương quan Pearson không phụ thuộc đơn vị đo.\n- **Vì sao chuẩn hóa Z-score giúp Gradient Descent hội tụ nhanh?** Nếu đặc trưng $x_1 \\in [0, 1]$ còn $x_2 \\in [0, 1000]$, đường đồng mức hàm mất mát có dạng thung lũng elip dẹt gấp $1000$ lần, khiến đạo hàm theo $w_2$ khổng lồ còn theo $w_1$ tí hon. Chuẩn hóa Z-score đưa mọi trục về $\\mu = 0, \\sigma = 1$, làm mặt bát hàm loss tròn đều giúp thuật toán tối ưu tiến thẳng về đáy.",
+  "workedExampleMarkdownVi": "Cho ma trận $4$ mẫu, $2$ đặc trưng $X = \\begin{bmatrix} 1 & 2 \\\\ 2 & 4 \\\\ 3 & 6 \\\\ 4 & 8 \\end{bmatrix}$:\n1. Trung bình cột: $\\bar{\\mathbf{x}} = [2.5, 5.0]$. Trừ trung bình được $X_c = \\begin{bmatrix} -1.5 & -3 \\\\ -0.5 & -1 \\\\ 0.5 & 1 \\\\ 1.5 & 3 \\end{bmatrix}$.\n2. Hiệp phương sai mẫu (`ddof=1`, chia $N - 1 = 3$): $\\Sigma = \\frac{1}{3} X_c^T X_c = \\frac{1}{3} \\begin{bmatrix} 5 & 10 \\\\ 10 & 20 \\end{bmatrix} \\approx \\begin{bmatrix} 1.6667 & 3.3333 \\\\ 3.3333 & 6.6667 \\end{bmatrix}$ ($\\text{Cov} > 0$ phản ánh quan hệ tuyến tính cùng chiều $x_2 = 2x_1$).",
   "runnableCodeExample": {
     "titleVi": "Kỳ vọng, Phương sai, Chuẩn hóa Z-score & Ma trận Hiệp phương sai",
     "language": "python",
@@ -47,9 +47,10 @@
     "Chia cho `std == 0` trên cột hằng số sinh ra mảng `NaN`."
   ],
   "debuggingInstructionsVi": "Kiểm tra kích thước ma trận hiệp phương sai (`cov.shape == (d, d)`) và kiểm tra `np.where(std == 0, 1.0, std)` trước khi chuẩn hóa.",
-  "guidedPracticeExerciseId": "ex-p03-06-predict-std",
+  "guidedPracticeExerciseId": "ex-p03-06-debug-cov",
   "independentPracticeExerciseIds": [
-    "ex-p03-06-debug-cov"
+    "ex-p03-06-predict-std",
+    "ex-p03-06-coldstart-cov-matrix"
   ],
   "quizChecks": [
     {
@@ -65,7 +66,7 @@
       "explanationVi": "$\\text{Var}(3X + 10) = 3^2 \\cdot \\text{Var}(X) = 9 \\times 4 = 36$. Hằng số $+10$ không đổi phương sai."
     }
   ],
-  "masteryGateRuleVi": "Đạt cả 2 bài tập dự đoán phương sai (`ex-p03-06-predict-std`) và sửa lỗi chia 0 chuẩn hóa (`ex-p03-06-debug-cov`).",
+  "masteryGateRuleVi": "Dự đoán chuẩn kỳ vọng/phương sai sau biến đổi tuyến tính (`ex-p03-06-predict-std`), bảo vệ chuẩn hóa cột hằng số (`ex-p03-06-debug-cov`) và tự viết hàm tính ma trận hiệp phương sai mẫu bằng phép nhân ma trận (`ex-p03-06-coldstart-cov-matrix`).",
   "vocabularyKeys": [
     "term-p03-variance-covariance",
     "term-p03-standardization"
@@ -75,5 +76,5 @@
     "src-math-mml-book"
   ],
   "recommendedReviewActivityVi": "Tạo nhanh một cột toàn số `5.0` và cột tăng đều trong NumPy để thử hàm chuẩn hóa an toàn.",
-  "diagramMermaidOrSvgNote": "Đường cong chuông chuẩn hóa: dịch tâm về 0 ($-\\mu$) rồi co giãn độ rộng về 1 ($/\\sigma$)."
+  "diagramMermaidOrSvgNote": "Tác động hình học của Chuẩn hóa Z-score lên bề mặt hàm mất mát khi chạy Gradient Descent:\n- Chưa chuẩn hóa (`x1` đơn vị `0..1`, `x2` đơn vị `0..1000`): đường đồng mức Loss là **elip cực dẹt** ──► Gradient đập zíc-zắc vuông góc thành hẻm núi!\n- Sau chuẩn hóa Z-score ($\\mu=0, \\sigma=1$): đường đồng mức trở nên **tròn đều cân đối** ──► Gradient chỉ thẳng về tâm cực tiểu!"
 }

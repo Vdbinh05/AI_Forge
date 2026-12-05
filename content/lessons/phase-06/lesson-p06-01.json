@@ -25,8 +25,8 @@
   "careerRelevanceVi": "Mọi bài toán CV ở FPT AI và NVIDIA TAO đều yêu cầu kiểm soát tuyệt đối shape `(B, C, H, W)`, hệ màu RGB và khoảng giá trị đầu vào.",
   "quickRecallVi": "Nhớ lại `ndarray` ở Phase 2–3: `reshape` chỉ đọc lại bộ nhớ theo thứ tự tuyến tính cũ (làm trộn lẫn pixel RGB!), còn `transpose(2, 0, 1)` (hoặc `permute(2, 0, 1)`) mới tráo đúng trục kênh về đầu.",
   "everydayAnalogyVi": "Một bức ảnh màu như cuốn sách có 3 tờ phim màu (Đỏ, Xanh lá, Xanh dương) xếp chồng. Dùng `.transpose(2, 0, 1)` là tách đúng 3 tờ phim thành 3 lớp riêng; dùng nhầm `.reshape(3, H, W)` giống cắt vụn cả 3 tờ trộn lẫn vào nhau!",
-  "technicalDefinitionVi": "**Image Layout & Normalization**:\n- Ảnh RGB chuẩn NumPy/PIL: shape `(H, W, 3)`, `dtype=uint8` trong `[0, 255]`.\n- Tensor cho PyTorch `Conv2d`: shape `(B, 3, H, W)`, `dtype=float32`.\n- Chuẩn hóa chuẩn ImageNet: $x_{\\text{norm}} = \\frac{(x / 255.0) - \\mu}{\\sigma}$ theo từng kênh với $\\mu = [0.485, 0.456, 0.406]$, $\\sigma = [0.229, 0.224, 0.225]$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bẫy `.reshape(3, H, W)` vs `.transpose(2, 0, 1)`\nTrên ảnh `H=2, W=2, C=3`, pixel `(0,0)` có `[R0, G0, B0]`. Nếu gọi `.transpose(2, 0, 1)`, kênh `0` chứa toàn bộ `[R0, R1, R2, R3]`. Nếu gọi `.reshape(3, 2, 2)`, kênh `0` lại chứa `[R0, G0, B0, R1]` — phá hủy hoàn toàn bức ảnh!\n\n### 2. Chuyển đổi chuẩn RGB vs BGR\nNếu đọc ảnh bằng OpenCV (`cv2.imread`), bắt buộc đảo kênh `img[:, :, ::-1]` (hoặc `cv2.cvtColor(..., cv2.COLOR_BGR2RGB)`) trước khi đưa vào mô hình huấn luyện trên RGB.",
+  "technicalDefinitionVi": "**Image Tensor Layouts (`HWC` vs `CHW`), Memory Strides & Channel Normalization**:\n- **NumPy / PIL / OpenCV**: bố cục `HWC` `(H, W, 3)` kiểu `uint8` `[0..255]` (riêng OpenCV `cv2.imread` xếp kênh ngược **`BGR`**!).\n- **PyTorch `Conv2d`**: bố cục `BCHW` `(B, 3, H, W)` kiểu `float32`, chuẩn hóa từng kênh theo `mean=(3, 1, 1)` và `std=(3, 1, 1)`.\n- **Cảnh báo Stride âm khi truyền sang PyTorch**: lật kênh `rgb = bgr[:, :, ::-1]` tạo `stride` âm trong NumPy; phải gọi `.copy()` (hoặc `np.ascontiguousarray`) trước khi đưa vào `torch.from_numpy`!",
+  "stepByStepExplanationMarkdownVi": "### 1. Bố cục bộ nhớ C++: Tại sao `transpose(2, 0, 1)` đúng còn `reshape(3, H, W)` làm hỏng sạch ảnh?\n\nMột bức ảnh màu RGB kỹ thuật số là một lưới 3 chiều gồm chiều cao $H$, chiều rộng $W$ và $C = 3$ kênh màu:\n- Các thư viện đọc/hiển thị ảnh (`PIL`, `Matplotlib`, `OpenCV`) lưu theo thứ tự **`HWC` `(H, W, 3)`** với kiểu `uint8` (`1` byte mỗi kênh từ `0` đến `255`), tức là trong RAM cứ 3 byte liên tiếp `[R, G, B]` biểu diễn trọn 1 điểm ảnh.\n- Các nhân tăng tốc tích chập trên GPU (`cuDNN` / PyTorch `nn.Conv2d`) lại yêu cầu bố cục **`CHW` `(3, H, W)`** (từng mặt phẳng màu Đỏ, Lục, Lam nằm tách biệt liên tiếp nhau).\n- Nếu bạn viết nhầm `img.reshape(3, H, W)`, hàm `reshape` giữ nguyên thứ tự dãy byte `[R, G, B, R, G, B...]` trong RAM rồi bổ ngang thành 3 khúc — mỗi kênh mới là một mớ hỗn độn vừa lệch màu vừa sọc dưa không gian! Bắt buộc phải hoán vị trục bằng `np.transpose(img, (2, 0, 1))` (hoặc `tensor.permute(2, 0, 1)` trong PyTorch).\n\n### 2. Hai bẫy thực chiến với OpenCV `BGR` và Chuẩn hóa ImageNet\n\n1. **Bẫy ngược màu `BGR` & Stride âm**: `cv2.imread` đọc ảnh theo thứ tự **Lam–Lục–Đỏ (`BGR`)**. Nếu đưa nhầm ảnh `BGR` vào mạng đã huấn luyện trên `RGB`, bầu trời xanh bị hiểu thành màu đỏ cam làm độ chính xác sụt thê thảm mà không báo lỗi cú pháp! Khi đảo kênh bằng lát cắt `rgb = bgr[:, :, ::-1]`, mảng NumPy sinh ra bước nhảy `stride = -1` — nếu gọi tiếp `torch.from_numpy(rgb)` sẽ bị lỗi `negative stride`; hãy gọi `rgb = bgr[:, :, ::-1].copy()` (hoặc `cv2.cvtColor`).\n2. **Broadcasting chuẩn hóa theo kênh**: Sau khi chia `255.0` về `[0.0, 1.0]`, để trừ trung bình ImageNet `mean = [0.485, 0.456, 0.406]` trên ảnh `CHW` `(3, H, W)`, vector `mean` cần định hình thành `(3, 1, 1)` để khớp trục kênh `0`.\n3. **Nhẩm nhanh dung lượng RAM/VRAM**: Một batch `32` ảnh `224x224x3` ở `uint8` chỉ nặng $32 \\times 3 \\times 224 \\times 224 \\times 1 \\approx 4.82\\text{ MB}$, nhưng khi đổi sang `float32` (`4` byte) tăng gấp 4 lần lên `19.27 MB` (chưa tính hàng trăm kênh feature map sinh ra bên trong CNN!).",
   "workedExampleMarkdownVi": "Tính dung lượng 1 batch `32` ảnh `RGB` kích thước `224 x 224` ở `float32` (4 bytes/phần tử):\n1. Số phần tử = $32 \\times 3 \\times 224 \\times 224 = 4,816,896$.\n2. Dung lượng = $4,816,896 \\times 4 \\approx 19.27\\text{ MB}$ (chưa tính các tầng feature map trung gian lớn gấp hàng chục lần trong VRAM!).",
   "runnableCodeExample": {
     "titleVi": "Chuyển đổi HWC uint8 -> CHW float32 và chứng minh sai khác của reshape",
@@ -54,15 +54,15 @@
   "quizChecks": [
     {
       "id": "qc-p06-01-1",
-      "questionVi": "Cho ảnh `img` có shape `(224, 224, 3)`. Lệnh NumPy nào chuyển sang `(3, 224, 224)` mà giữ nguyên đúng 3 kênh màu R, G, B tách biệt?",
+      "questionVi": "Cho mảng ảnh NumPy `img` có shape `(224, 224, 3)`. Biểu thức nào chuyển đúng sang bố cục `(3, 224, 224)` mà giữ nguyên vẹn 3 kênh màu R, G, B tách biệt?",
       "optionsVi": [
         "`np.transpose(img, (2, 0, 1))`",
         "`img.reshape(3, 224, 224).copy()`",
-        "`img.flatten()` (duỗi thẳng)",
-        "`np.transpose(img, (1, 0, 2))` (đảo H và W)"
+        "`img.reshape(-1, 224, 224)`",
+        "`np.transpose(img, (1, 0, 2))`"
       ],
       "correctIndex": 0,
-      "explanationVi": "Trục `2` là kênh C; `transpose(img, (2, 0, 1))` đưa trục 2 lên đầu trước H (0) và W (1) mà không trộn pixel."
+      "explanationVi": "Trục `2` là trục kênh màu `C=3`; `np.transpose(img, (2, 0, 1))` đưa trục kênh lên vị trí đầu tiên trước `H` (`0`) và `W` (`1`) mà không làm xáo trộn pixel."
     }
   ],
   "masteryGateRuleVi": "Nhận diện đúng bẫy reshape (`ex-p06-01-predict-reshape`) và tự viết hàm chuẩn hóa `hwc_to_chw_norm` (`ex-p06-01-hwc-to-chw`).",
@@ -73,5 +73,5 @@
     "src-cv-stanford-cs231n"
   ],
   "recommendedReviewActivityVi": "Mở `/labs/lab-08-rgb-tensor` để quan sát trực tiếp giá trị R, G, B trên lưới pixel và tác động của chuẩn hóa.",
-  "diagramMermaidOrSvgNote": "HWC uint8 [0..255] -> transpose(2,0,1) -> float32 / 255.0 -> Normalize(mean, std) -> CHW."
+  "diagramMermaidOrSvgNote": "Bố cục bộ nhớ C++ liên tiếp giải thích vì sao `.reshape(3, H, W)` làm hỏng ảnh RGB:\n- Trong RAM `HWC (2x2x3)`: `[R00, G00, B00, R01, G01, B01, R10, G10, B10, R11, G11, B11]` (xen kẽ từng pixel).\n- ❌ `img.reshape(3, 2, 2)`: cắt thẳng 4 byte đầu `[R00, G00, B00, R01]` gán thành \"kênh 0\" ──► **Trộn nát màu và không gian!**\n- ✅ `np.transpose(img, (2, 0, 1))`: đổi bước nhảy `stride` để gom đúng toàn bộ `[R00, R01, R10, R11]` về kênh `0`!"
 }

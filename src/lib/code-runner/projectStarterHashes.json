@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "starter": {
+    "mini-p01-cli-tracker": "22bc83d598f11071",
+    "mini-p02-data-cleaner": "8c1e590f2f617bbf",
+    "mini-p03-linalg-numpy-engine": "507be9ab0665703c",
+    "mini-p04-sklearn-exp": "a39fd5415c7685b8",
+    "mini-p05-pytorch-loop": "658d1a7b9d9d7236",
+    "proj-1-image-classifier": "ecd9da187b742883",
+    "proj-2-visual-search": "3cb8b95e9fd64d0d",
+    "proj-3-rag-system": "f25750801a6f355c",
+    "proj-research-ext": "5cd15c22128c7c90"
+  }
+}

@@ -12,10 +12,46 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def _maybe_reexec_in_project_venv() -> None:
+    if os.environ.get("AIFORGE_RESOLVED_VENV") == "1" or os.environ.get("AIFORGE_PYTHON"):
+        return
+    candidates = (
+        [
+            ROOT / ".venv" / "stabilization-projects" / "Scripts" / "python.exe",
+            ROOT / ".venv" / "Scripts" / "python.exe",
+        ]
+        if os.name == "nt"
+        else [
+            ROOT / ".venv" / "stabilization-projects" / "bin" / "python",
+            ROOT / ".venv" / "bin" / "python",
+        ]
+    )
+    current = Path(sys.executable).resolve()
+    for candidate in candidates:
+        if candidate.exists():
+            target = candidate.resolve()
+            if target != current:
+                env = dict(os.environ)
+                env["AIFORGE_RESOLVED_VENV"] = "1"
+                completed = subprocess.run(
+                    [str(target), "-X", "utf8", str(Path(__file__).resolve()), *sys.argv[1:]],
+                    cwd=str(ROOT),
+                    env=env,
+                )
+                sys.exit(completed.returncode)
+            return
+
+
+_maybe_reexec_in_project_venv()
+
 ARGS = set(sys.argv[1:])
 SCOPE_PHASE02 = "--scope=phase02" in ARGS
 
@@ -229,8 +265,45 @@ for ef in ex_files:
                         f"Negative test FAILED on {ex_id} ({ef.name}): starterCode unexpectedly passed all testCases!"
                     )
 
-            # Negative mutant 2: explicit negativeMutants MUST fail testCases
+            # Negative mutant 2: explicit negativeMutants MUST parse cleanly, define target symbols, and fail testCases
+            ref_tree = ast.parse(ref_code, filename=ex_id)
+            public_ref_defs = [
+                node.name
+                for node in ref_tree.body
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                and not node.name.startswith("_")
+            ]
+            starter_classes: list[str] = []
+            if starter_code.strip():
+                try:
+                    st_tree = ast.parse(starter_code, filename=f"{ex_id}_starter")
+                    starter_classes = [
+                        node.name for node in st_tree.body if isinstance(node, ast.ClassDef)
+                    ]
+                except SyntaxError:
+                    starter_classes = []
+            required_mutant_defs = list(dict.fromkeys([*public_ref_defs, *starter_classes]))
+
             for idx, mutant_code in enumerate(ex.get("negativeMutants", [])):
+                try:
+                    mut_tree = ast.parse(mutant_code, filename=f"{ex_id}_mutant_{idx}")
+                except SyntaxError as exc:
+                    failures.append(
+                        f"Negative mutant INVALID on {ex_id} ({ef.name}): mutant[{idx}] has SyntaxError ({exc}) instead of testing logic!"
+                    )
+                    continue
+                mut_defs = {
+                    node.name
+                    for node in mut_tree.body
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                }
+                missing_defs = [d for d in required_mutant_defs if d not in mut_defs]
+                if missing_defs:
+                    failures.append(
+                        f"Negative mutant INVALID on {ex_id} ({ef.name}): mutant[{idx}] missing target definition(s) {missing_defs} (got {sorted(mut_defs)})!"
+                    )
+                    continue
+
                 mutant_passed = False
                 try:
                     run_code_with_stdin(

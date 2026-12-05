@@ -4,14 +4,15 @@
   "moduleId": "mod-p07-retrieval",
   "titleVi": "Tìm kiếm gần đúng (ANN): IVF, PQ & HNSW",
   "titleEn": "Approximate Nearest Neighbor Search (IVF/HNSW)",
-  "estMinutes": 45,
+  "estMinutes": 50,
   "skillIds": [
     "skill-cv-retrieval-faiss"
   ],
   "prerequisites": [
+    "lesson-p04-06",
     "lesson-p07-03"
   ],
-  "executionRuntime": "LOCAL_PYTHON_CPU",
+  "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [
     "numpy"
   ],
@@ -26,7 +27,7 @@
   "quickRecallVi": "Ở bài trước, Exact kNN tốn $O(N \\cdot d)$ phép tính để đảm bảo 100% Recall.",
   "everydayAnalogyVi": "Exact kNN là gõ cửa mọi căn nhà trong thành phố. **IVF** là chia thành phố thành `nlist` phường (tâm cụm) và chỉ vào tìm trong `nprobe` phường gần nhất. **PQ** là rút gọn địa chỉ thành mã bưu chính ngắn để nhét gọn sổ tay vào túi (tiết kiệm RAM). **HNSW** là mạng lưới đường cao tốc phân tầng giúp nhảy từ cấp quốc lộ xuống ngõ nhỏ chỉ trong vài bước.",
   "technicalDefinitionVi": "**Approximate Nearest Neighbor (ANN)**: Tập các cấu trúc dữ liệu không gian (phân vùng Voronoi IVF, lượng tử hóa không gian con PQ, đồ thị thế giới nhỏ phân tầng HNSW) giảm tập ứng viên cần đánh giá xuống $N_{\\text{cand}} \\ll N$, đánh đổi một phần nhỏ Recall để đạt tốc độ sub-linear.",
-  "stepByStepExplanationMarkdownVi": "### 1. So sánh 3 họ thuật toán ANN cốt lõi\n\n| Phương pháp | Cơ chế tìm kiếm | Tham số chính | RAM so với Flat | Đặc điểm nổi bật |\n|---|---|---|---|---|\n| **IVF-Flat** | Phân cụm K-Means thành `nlist` ô; quét `nprobe` ô gần nhất | `nlist` ($\\approx \\sqrt{N}..4\\sqrt{N}$), `nprobe` | $\\approx 1\\times$ | Dễ cân bằng tốc độ/Recall; tăng `nprobe` -> Recall tăng tuyến tính |\n| **IVF-PQ** | Chia $d$ chiều thành $M$ đoạn con, mỗi đoạn mã hóa bằng 1 byte (`256` tâm) | `M` ($d \\bmod M == 0$), `nbits=8`, `nprobe` | Rất nhỏ (**$1/16$–$1/32$**) | Cứu cánh khi kho vector vượt ngưỡng 16GB RAM; có sai số lượng tử hóa |\n| **HNSW** | Đồ thị đa tầng; tầng trên nhảy bước dài, tầng đáy tìm láng giềng mịn | `M` (số cạnh/đỉnh), `efConstruction`, `efSearch` | Lớn ($\\approx 1.3\\times$–$2\\times$) | Recall rất cao ở độ trễ cực thấp, nhưng **tốn RAM** và không hỗ trợ xóa vật lý dễ dàng |\n\n### 2. Công thức ước lượng tốc độ IVF\n\nNếu chia $N$ vector thành `nlist` cụm đều nhau (gồm pha tìm tâm cụm và pha quét vector trong cụm), mỗi lần truy vấn với `nprobe` cụm tốn:\n$$\\text{Ops} \\approx \\underbrace{\\text{nlist} \\cdot d}_{\\text{centroid scan}} + \\underbrace{\\text{nprobe} \\cdot \\frac{N}{\\text{nlist}} \\cdot d}_{\\text{cluster scan}}$$\nVí dụ $N = 1{,}000{,}000$, `nlist = 1000`, `nprobe = 20`: chỉ quét $\\approx 2.1\\%$ dữ liệu so với Exact kNN!",
+  "stepByStepExplanationMarkdownVi": "### 1. So sánh 3 họ thuật toán ANN cốt lõi: IVF, PQ và HNSW\n\nKhi kho dữ liệu vượt mốc $10^6$–$10^7$ vector, quét cạn $O(N \\cdot d)$ tốn hàng chục tới hàng trăm mili-giây mỗi truy vấn. Các cấu trúc **Approximate Nearest Neighbor (ANN — Tìm kiếm láng giềng gần đúng)** thu hẹp tập ứng viên đánh giá xuống $N_{\\text{cand}} \\ll N$:\n\n| Phương pháp | Cơ chế tìm kiếm | Tham số chính | RAM so với Flat | Đặc tính hội tụ & Đánh đổi |\n|---|---|---|---|---|\n| **IVF-Flat** | Phân cụm K-Means thành `nlist` ô Voronoi; lúc hỏi chỉ quét `nprobe` ô gần nhất | `nlist` ($\\approx \\sqrt{N}..4\\sqrt{N}$), `nprobe` | $\\approx 1.02\\times$ | Tăng `nprobe` làm chi phí quét tăng xấp xỉ tuyến tính, còn **Recall@K tăng đơn điệu lõm với biên độ giảm dần (bão hòa tiệm cận 100%)** |\n| **IVF-PQ** | Chia $d$ chiều thành $M$ không gian con, mã hóa mỗi đoạn bằng 1 byte (`256` tâm từ điển) | `M` ($d \\bmod M = 0$), `nbits=8`, `nprobe` | Rất nhỏ (**$1/16$–$1/32$**) | Cứu cánh khi kho vector vượt ngưỡng 16GB RAM; chịu trần sai số lượng tử hóa (dù `nprobe = nlist` vẫn $< 100\\%$ Recall so với Flat) |\n| **HNSW** | Đồ thị thế giới nhỏ đa tầng; tầng cao nhảy bước dài, tầng `0` duyệt mịn | `M` (bậc cạnh), `efConstruction`, `efSearch` | Lớn (**$1.3\\times$–$2.0\\times$**) | Độ trễ cực thấp ở Recall `> 95%`, nhưng ngốn RAM mạnh do lưu danh sách kề mỗi đỉnh |\n\n### 2. Vì sao đường cong `Recall` theo `nprobe` là hàm lõm bão hòa (Concave Sublinear)?\n\nTâm cụm gần truy vấn $\\mathbf{q}$ nhất luôn nắm xác suất chứa láng giềng thật cao nhất; các cụm thứ 2, thứ 3 chủ yếu vớt nốt các điểm nằm sát biên phân chia Voronoi (boundary spillover). Do đó bước nhảy từ `nprobe = 1` lên `4` có thể kéo Recall từ `72%` lên `94%` (`+22%`), nhưng tăng từ `16` lên `64` (độ trễ đắt gấp 4 lần!) có thể chỉ nhích từ `98.8%` lên `99.7%` (`+0.9%`). Tổng chi phí tính toán mỗi truy vấn của IVF-Flat là:\n$$\\text{Ops}_{\\text{IVF}} \\approx \\underbrace{\\text{nlist} \\cdot d}_{\\text{coarse centroid scan}} + \\underbrace{\\text{nprobe} \\cdot \\frac{N}{\\text{nlist}} \\cdot d}_{\\text{inverted list scan}}$$\nVí dụ mẫu bên dưới chạy trực tiếp trên trình duyệt (`PYODIDE_BROWSER`) để bạn kiểm nghiệm đường cong bão hòa này bằng NumPy.",
   "workedExampleMarkdownVi": "Giả sử kho có $N = 12$ vector chia thành `nlist = 3` cụm (mỗi cụm 4 vector). Với truy vấn $\\mathbf{q}$:\n\n1. Tính khoảng cách từ $\\mathbf{q}$ tới $3$ tâm cụm `C0, C1, C2` (chỉ tốn $3$ phép tính).\n2. Nếu `nprobe = 1`, ta chỉ quét $4$ vector thuộc cụm gần nhất `C1` (tổng $3 + 4 = 7$ phép tính thay vì $12$), nhưng nếu điểm gần nhất thật sự nằm sát ranh giới bên phía `C0`, `nprobe = 1` sẽ bỏ sót (Recall $< 100\\%$). Tăng `nprobe = 2` khắc phục lỗi ranh giới này.",
   "runnableCodeExample": {
     "titleVi": "Mô phỏng IVF (`nlist`, `nprobe`) bằng NumPy và đo Recall@1 vs Exact kNN",
@@ -76,5 +77,6 @@
     "src-vs-faiss",
     "src-data-numpy-learn"
   ],
-  "recommendedReviewActivityVi": "Mở AI Lab 12 (`lab-12-vector-search`) và thử nghiệm sự khác biệt giữa tìm kiếm chính xác và ngưỡng cắt Top-K."
+  "recommendedReviewActivityVi": "Mở AI Lab 12 ([/labs/lab-12-vector-search](/labs/lab-12-vector-search)) để quan sát trực quan sự đánh đổi giữa phạm vi quét ứng viên và tỷ lệ thu hồi Top-K.",
+  "diagramMermaidOrSvgNote": "Tam giác đánh đổi ANN trên máy 16GB RAM:\n  • Cần Recall tuyệt đối & N < 50k  ──► `Exact Flat` (RAM 1x, Recall 100%)\n  • Cần tốc độ dưới 2ms & đủ RAM    ──► `HNSW` (RAM ~1.6x, chỉnh `efSearch`)\n  • Kho hàng triệu vector sát 16GB  ──► `IVF-PQ` (RAM ~1/16x, chỉnh `nprobe` & `M`)"
 }

@@ -1,3 +1,7 @@
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { seedPriorCurriculumProgress } from './curriculumFixture';
 
@@ -142,15 +146,49 @@ test.describe('Milestone 5 — Additional Required Browser Flows (Flows 20–28)
       await milestoneCheckboxes.nth(i).check();
     }
     await page.getByRole('button', { name: /Đánh dấu hoàn thành dự án/i }).click();
-    await expect(page.locator('main [role="alert"]')).toContainText(/unittest/i);
+    await expect(page.locator('main [role="alert"]')).toContainText(/AIFORGE-PROJECT-RECEIPT-V1/);
 
     const verifyInput = page.locator('#proj-verify-proj-1-image-classifier');
     await verifyInput.fill('Ran 2 tests in 0.01s\nFAILED (failures=1)');
     await page.getByRole('button', { name: /Đánh dấu hoàn thành dự án/i }).click();
-    await expect(page.locator('main [role="alert"]')).toContainText(/unittest/i);
+    await expect(page.locator('main [role="alert"]')).toContainText(/AIFORGE-PROJECT-RECEIPT-V1/);
 
-    // Valid unittest output + all milestones unlocks completion & updates /career
+    // V3-ACAD-009: Plain-text spoofed unittest output MUST be rejected
     await verifyInput.fill('Ran 10 tests in 0.08s\n\nOK');
+    await page.getByRole('button', { name: /Đánh dấu hoàn thành dự án/i }).click();
+    await expect(page.locator('main [role="alert"]')).toContainText(/AIFORGE-PROJECT-RECEIPT-V1/);
+
+    // Authentic signed receipt from external learner workspace (--workspace-dir) unlocks completion (--target reference is blocked with exit 3)
+    const refBlocked = spawnSync(
+      'node',
+      ['scripts/verify-projects/verify.mjs', '--receipt', 'proj-1-image-classifier', '--target', 'reference'],
+      { cwd: process.cwd(), encoding: 'utf8' },
+    );
+    expect(refBlocked.status).toBe(3);
+
+    const tmpWorkspace = mkdtempSync(path.join(tmpdir(), 'aiforge-e2e-proj1-'));
+    let signedProjectReceipt = '';
+    try {
+      cpSync(path.join(process.cwd(), 'projects/project-1-image-classifier/reference'), tmpWorkspace, {
+        recursive: true,
+      });
+      const projCli = spawnSync(
+        'node',
+        ['scripts/verify-projects/verify.mjs', '--receipt', 'proj-1-image-classifier', '--workspace-dir', tmpWorkspace],
+        { cwd: process.cwd(), encoding: 'utf8' },
+      );
+      expect(projCli.status, `verify:project CLI failed: ${projCli.stderr}\n${projCli.stdout}`).toBe(0);
+      signedProjectReceipt =
+        (projCli.stdout ?? '')
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .find((line) => line.startsWith('AIFORGE-PROJECT-RECEIPT-V1:proj-1-image-classifier:')) ?? '';
+      expect(signedProjectReceipt).toBeTruthy();
+    } finally {
+      rmSync(tmpWorkspace, { recursive: true, force: true });
+    }
+
+    await verifyInput.fill(signedProjectReceipt);
     await page.getByRole('button', { name: /Đánh dấu hoàn thành dự án/i }).click();
     await expect(page.getByRole('button', { name: /Đã nghiệm thu/i })).toBeVisible();
     await page.goto('/career', { waitUntil: 'networkidle' });

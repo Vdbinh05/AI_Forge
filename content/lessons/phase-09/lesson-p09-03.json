@@ -4,12 +4,13 @@
   "moduleId": "mod-p09-attention-vit",
   "titleVi": "Multi-Head Attention & Positional Encoding",
   "titleEn": "Multi-Head Attention & Positional Encoding",
-  "estMinutes": 55,
+  "estMinutes": 60,
   "skillIds": [
     "skill-transformers-vlm"
   ],
   "prerequisites": [
-    "lesson-p09-02"
+    "lesson-p09-02",
+    "lesson-p05-03"
   ],
   "executionRuntime": "LOCAL_RTX4060_GPU",
   "requiredPackages": [
@@ -17,27 +18,27 @@
   ],
   "translationStatus": "AI_TECHNICALLY_REVIEWED",
   "learningObjectivesVi": [
-    "Thực hiện chính xác thao tác tách và gộp tensor cho **Multi-Head Attention (MHA)**: `(B, T, d_model) -> (B, h, T, d_k) -> (B, T, d_model)`.",
-    "Giải thích vì sao dùng $h$ đầu chú ý chiều nhỏ $d_k = d_{\\text{model}} / h$ tốt hơn một đầu chú ý lớn duy nhất.",
-    "Hiểu vai trò của **Positional Encoding** (Sinusoidal, Learned 1D/2D, và RoPE) để phá vỡ tính bất biến hoán vị của Self-Attention."
+    "Thực hiện chính xác thao tác tách và gộp tensor cho **Multi-Head Attention (MHA)**: `(B, T, d_model) -> (B, h, T, d_k) -> (B, T, d_model)` dựa trên quy tắc stride bộ nhớ.",
+    "Giải thích vì sao dùng $h$ đầu chú ý không gian con $d_k = d_{\\text{model}} / h$ học đa quan hệ song song mà không làm tăng tổng số tham số so với một đầu lớn.",
+    "Phân biệt **đẳng biến hoán vị (permutation equivariance)** với bất biến hoán vị, và cài đặt **Sinusoidal Positional Encoding** cộng vào đầu vào $X_0 = E + P$ (đối chiếu Learned PE và RoPE)."
   ],
   "whyItMattersVi": "90% lỗi shape khi lập trình Transformer trong PyTorch xảy ra ở hai chỗ: dùng `.view(B, h, T, d_k)` trực tiếp trên `(B, T, d_model)` làm trộn lẫn các token khác nhau (phải `.view(B, T, h, d_k).transpose(1, 2)`!), hoặc quên `.contiguous()` trước khi gộp đầu lại.",
   "careerRelevanceVi": "Hiểu sâu cơ chế tách đầu MHA và Positional Encoding giúp bạn đọc và tùy biến mã nguồn ViT, CLIP, RoPE trong LLM/VLM tại NVIDIA / Qualcomm.",
   "quickRecallVi": "Ở `lesson-p09-02`, một đầu Self-Attention chỉ tính được một bản đồ trọng số chú ý duy nhất trên toàn không gian $d$.",
   "everydayAnalogyVi": "Một đầu chú ý giống như đọc một câu với duy nhất 1 cây bút highlight — nó phải gộp chung quan hệ ngữ pháp, đại từ và ngữ cảnh. **Multi-Head Attention** dùng $h=8$ cây bút màu khác nhau cùng lúc: bút xanh nối động từ–tân ngữ, bút đỏ nối đại từ với danh từ đứng trước, rồi tổng hợp tất cả qua $W_O$.",
-  "technicalDefinitionVi": "**Multi-Head Attention (MHA)**: Cho $d_{\\text{model}} = h \\cdot d_k$:\n$$\\text{MHA}(X) = \\text{Concat}(\\text{head}_1, \\dots, \\text{head}_h) W_O, \\quad \\text{head}_i = \\text{Attention}(X W_Q^{(i)}, X W_K^{(i)}, X W_V^{(i)})$$\n**Positional Encoding**: Cộng (Sinusoidal/Learned) hoặc xoay cặp tọa độ trong không gian phức (RoPE) vào $Q, K$ để cung cấp thông tin thứ tự $t$, vì không có vị trí thì $\\text{SelfAttn}(\\pi(X)) = \\pi(\\text{SelfAttn}(X))$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Quy tắc biến hình Tensor PyTorch tuyệt đối không được nhầm\n\n1. Chiếu: `q = self.W_q(x)` $\\to$ `(B, T, d_model)`.\n2. Tách đầu **ĐÚNG**: `q = q.view(B, T, h, d_k).transpose(1, 2)` $\\to$ **`(B, h, T, d_k)`**.\n   *(Cấm viết `q.view(B, h, T, d_k)` thẳng vì nó cắt sai chiều bộ nhớ!)*\n3. Attention: `(B, h, T, d_k) @ (B, h, d_k, T)` $\\to$ `(B, h, T, T)` $\\times V$ $\\to$ `(B, h, T, d_k)`.\n4. Gộp đầu: `out.transpose(1, 2).contiguous().view(B, T, d_model)` $\\to$ `self.W_o(out)`.\n\n### 2. Tổng quan 3 loại Positional Encoding\n\n| Loại | Cơ chế | Ưu / Nhược điểm |\n|---|---|---|\n| **Sinusoidal (Vaswani 2017)** | Tần số $\\sin/\\cos$ cố định theo $pos$ và $2i/d$ | Không tốn tham số học, ngoại suy độ dài trung bình |\n| **Learned 1D / 2D** | Bảng `nn.Embedding(max_len, d_model)` | Rất phổ biến trong ViT/BERT; khó vượt quá `max_len` lúc train nếu không nội suy |\n| **RoPE (Rotary)** | Xoay cặp chiều của $Q, K$ góc $m\\theta_i$ | Tích $Q_m \\cdot K_n$ chỉ phụ thuộc khoảng cách tương đối $m-n$; chuẩn mực cho LLM/VLM mới |",
+  "technicalDefinitionVi": "**Multi-Head Attention & Positional Encoding (Vaswani et al., NeurIPS 2017)**:\n1. **MHA ($d_{\\text{model}} = h \\cdot d_k$)**:\n$$\\text{MHA}(X) = \\text{Concat}(\\text{head}_1, \\dots, \\text{head}_h) W_O, \\quad \\text{head}_i = \\text{Attention}(X W_Q^{(i)}, X W_K^{(i)}, X W_V^{(i)})$$\n2. **Permutation Equivariance**: Không có mã hóa vị trí, Self-Attention thỏa mãn **đẳng biến hoán vị**: với mọi ma trận hoán vị hàng $\\pi$, $\\text{SelfAttn}(\\pi X) = \\pi\\,\\text{SelfAttn}(X)$ (đảo thứ tự token đầu vào chỉ đảo tương ứng thứ tự đầu ra mà không nhận biết khoảng cách thứ tự).\n3. **Sinusoidal Positional Encoding**: Cộng trực tiếp bảng vị trí $P \\in \\mathbb{R}^{T \\times d_{\\text{model}}}$ vào nhúng đầu vào $X_0 = E + P$ (ảnh hưởng đồng thời lên $Q, K, V$; riêng **RoPE** mới xoay trực tiếp cặp tọa độ của $Q, K$ tại mỗi tầng):\n$$PE_{(pos, 2i)} = \\sin\\!\\left(\\frac{pos}{10000^{2i / d_{\\text{model}}}}\\right), \\quad PE_{(pos, 2i+1)} = \\cos\\!\\left(\\frac{pos}{10000^{2i / d_{\\text{model}}}}\\right)$$",
+  "stepByStepExplanationMarkdownVi": "### 1. Cầu nối C++ Row-Major Stride: Vì sao cấm viết `q.view(B, h, T, d_k)`?\n\nTrong C++ và PyTorch mặc định, tensor liên tiếp `q` shape `(B, T, D)` được trải phẳng theo thứ tự **row-major** với bước nhảy bộ nhớ `stride = (T*D, D, 1)`: toàn bộ `D` phần tử đặc trưng của token `t=0` nằm liền nhau, rồi mới tới `D` phần tử của token `t=1`.\n- **Cách ĐÚNG**: gọi `q.view(B, T, h, d_k)` trước để cắt đúng đoạn `D` của **từng token** thành `h` mảnh con chiều `d_k` (`stride = (T*D, D, d_k, 1)`), sau đó gọi `.transpose(1, 2)` để đổi metadata stride thành `(T*D, d_k, D, 1)` đưa shape về **`(B, h, T, d_k)`** mà không tốn chi phí copy RAM!\n- **Cách SAI nghiêm trọng**: gọi thẳng `q.view(B, h, T, d_k)` sẽ ép `head 0` đọc tràn qua nhiều token đầu tiên rồi gán nhầm sang các vị trí khác, trộn nát thông tin giữa các bước thời gian dù không hề báo lỗi `RuntimeError`! Khi gộp lại ở cuối bằng `out.transpose(1, 2)`, tensor bị không liên tiếp (non-contiguous) nên bắt buộc gọi `.contiguous().view(B, T, D)` (hoặc `.reshape(B, T, D)`).\n\n### 2. Đẳng biến hoán vị (Equivariance) vs Bất biến hoán vị (Invariance)\n\nCần phân biệt thật chính xác hai khái niệm toán học hay bị gọi nhầm:\n- **Đẳng biến hoán vị (Permutation Equivariance)**: $f(\\pi X) = \\pi f(X)$ — hoán đổi câu `\"chó cắn mèo\"` thành `\"mèo cắn chó\"` thì vector đầu ra của từng từ vẫn giữ y hệt giá trị cũ chỉ đổi chỗ cho nhau! Self-Attention thuần túy có tính chất này.\n- **Bất biến hoán vị (Permutation Invariance)**: $g(\\pi X) = g(X)$ — đầu ra hoàn toàn không đổi khi xáo trộn đầu vào (chỉ xảy ra nếu ta lấy `mean pooling` toàn chuỗi sau Self-Attention không có PE).\n\n### 3. So sánh 3 cơ chế Positional Encoding trong AI hiện đại\n\n| Cơ chế | Vị trí tác động | Đặc trưng toán học & Ứng dụng thực tế |\n|---|---|---|\n| **Sinusoidal PE (Vaswani 2017)** | Cộng vào đầu vào $X_0 = E + P$ | Sóng $\\sin/\\cos$ bước sóng hình học từ $2\\pi$ tới $10000 \\cdot 2\\pi$; không tốn tham số, $PE_{pos+k}$ biểu diễn tuyến tính được qua $PE_{pos}$. |\n| **Learned 1D / 2D PE** | Cộng vào đầu vào $X_0 = E + P$ | Bảng tham số `nn.Parameter(1, max_len, D)` dùng trong BERT, ViT, CLIP; khi tăng độ phân giải ảnh ViT phải nội suy 2D (`interpolate`). |\n| **RoPE (Rotary PE)** | Xoay cặp chiều của $Q, K$ mỗi tầng | Tích vô hướng $\\langle R_m q, R_n k \\rangle$ chỉ phụ thuộc độ lệch tương đối $m - n$; chuẩn mực của Llama, Qwen-VL, Mistral. |",
   "workedExampleMarkdownVi": "Với `B=2, T=5, d_model=16, h=4` (suy ra `d_k = 16 // 4 = 4`):\n\n1. `q = W_q(x)` -> `(2, 5, 16)`.\n2. `q.view(2, 5, 4, 4).transpose(1, 2)` -> `(2, 4, 5, 4)` (4 head chạy song song trên mỗi chuỗi dài 5).\n3. `attn_scores` -> `(2, 4, 5, 5)`.\n4. Gộp lại: `transpose(1, 2)` -> `(2, 5, 4, 4)` -> `.contiguous().view(2, 5, 16)` -> `W_o` -> `(2, 5, 16)`.",
   "runnableCodeExample": {
-    "titleVi": "Cài đặt Multi-Head Attention + Sinusoidal Positional Encoding chuẩn PyTorch",
+    "titleVi": "Cài đặt Sinusoidal Positional Encoding + Multi-Head Attention & Kiểm chứng phá vỡ đẳng biến hoán vị (PyTorch)",
     "language": "python",
-    "code": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ntorch.manual_seed(7)\n\nclass MultiHeadAttention(nn.Module):\n    def __init__(self, d_model: int, num_heads: int):\n        super().__init__()\n        assert d_model % num_heads == 0\n        self.d_model = d_model\n        self.h = num_heads\n        self.d_k = d_model // num_heads\n        self.W_qkv = nn.Linear(d_model, 3 * d_model, bias=False)\n        self.W_o = nn.Linear(d_model, d_model, bias=False)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        B, T, D = x.shape\n        qkv = self.W_qkv(x).view(B, T, 3, self.h, self.d_k).permute(2, 0, 3, 1, 4)\n        q, k, v = qkv[0], qkv[1], qkv[2]\n        logits = (q @ k.transpose(-2, -1)) / math.sqrt(self.d_k)\n        weights = F.softmax(logits, dim=-1)\n        out = (weights @ v).transpose(1, 2).contiguous().view(B, T, D)\n        return self.W_o(out)\n\nB, T, D = 2, 5, 16\nx = torch.randn(B, T, D)\nmha = MultiHeadAttention(d_model=16, num_heads=4)\ny = mha(x)\nprint('MHA output shape:', tuple(y.shape))\nprint('Param count:', sum(p.numel() for p in mha.parameters()))",
+    "code": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ntorch.manual_seed(7)\n\ndef sinusoidal_positional_encoding(max_len: int, d_model: int) -> torch.Tensor:\n    pe = torch.zeros(max_len, d_model)\n    pos = torch.arange(0, max_len, dtype=torch.float32).unsqueeze(1)\n    div_term = torch.exp(torch.arange(0, d_model, 2, dtype=torch.float32) * (-math.log(10000.0) / d_model))\n    pe[:, 0::2] = torch.sin(pos * div_term)\n    pe[:, 1::2] = torch.cos(pos * div_term)\n    return pe.unsqueeze(0)  # (1, max_len, d_model)\n\nclass MultiHeadAttention(nn.Module):\n    def __init__(self, d_model: int, num_heads: int):\n        super().__init__()\n        assert d_model % num_heads == 0\n        self.h = num_heads\n        self.d_k = d_model // num_heads\n        self.W_qkv = nn.Linear(d_model, 3 * d_model, bias=False)\n        self.W_o = nn.Linear(d_model, d_model, bias=False)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        B, T, D = x.shape\n        qkv = self.W_qkv(x).view(B, T, 3, self.h, self.d_k).permute(2, 0, 3, 1, 4)\n        q, k, v = qkv[0], qkv[1], qkv[2]\n        logits = (q @ k.transpose(-2, -1)) / math.sqrt(self.d_k)\n        weights = F.softmax(logits, dim=-1)\n        out = (weights @ v).transpose(1, 2).contiguous().view(B, T, D)\n        return self.W_o(out)\n\nx = torch.randn(2, 5, 16)\npe = sinusoidal_positional_encoding(5, 16)\nmha = MultiHeadAttention(d_model=16, num_heads=4)\nperm = torch.tensor([2, 0, 4, 1, 3])\neq_diff = (mha(x[:, perm, :]) - mha(x)[:, perm, :]).abs().max().item()\npe_diff = (mha(x[:, perm, :] + pe) - mha(x + pe)[:, perm, :]).abs().max().item()\nprint('MHA+PE shape:', tuple(mha(x + pe).shape), '| Param count:', sum(p.numel() for p in mha.parameters()))\nprint('Equivariance diff without PE:', round(eq_diff, 6), '| Order-sensitive diff with PE:', round(pe_diff, 4))",
     "lineExplanationsVi": [
-      "Dòng 11: Kiểm tra chia hết `d_model % num_heads == 0` ngay lúc khởi tạo.",
-      "Dòng 20–21: Gộp chiếu $Q, K, V$ thành 1 lớp `Linear(d_model, 3*d_model)` rồi tách thành `(B, h, T, d_k)` chuẩn bộ nhớ.",
-      "Dòng 24: `transpose(1, 2).contiguous().view(B, T, D)` gộp các head lại trước khi qua `W_o`."
+      "Dòng 8–14: Cài đặt công thức Sinusoidal PE chuẩn Vaswani et al. (2017) bằng `exp(-2i/d * ln(10000))` cho cột chẵn `sin` và cột lẻ `cos`.",
+      "Dòng 25–32: Tách trục cuối `.view(B, T, 3, h, d_k)` trước khi hoán vị trục để bảo toàn ranh giới bộ nhớ của từng token.",
+      "Dòng 38–41: Chứng minh không có PE thì MHA đẳng biến hoán vị (`diff = 0.0`), còn cộng `X + PE` giúp mô hình phân biệt ngay thứ tự từ!"
     ],
-    "expectedOutput": "MHA output shape: (2, 5, 16)\nParam count: 1024"
+    "expectedOutput": "MHA+PE shape: (2, 5, 16) | Param count: 1024\nEquivariance diff without PE: 0.0 | Order-sensitive diff with PE: 0.1941"
   },
   "commonMisconceptionsVi": [
     "Tưởng Multi-Head Attention tốn số tham số gấp $h$ lần Single-Head Attention (thực tế tổng tham số chiếu $4 d_{\\text{model}}^2$ giữ nguyên không đổi bất chấp số head $h$, vì mỗi head chỉ dùng chiều $d_k = d_{\\text{model}}/h$!).",
@@ -48,9 +49,10 @@
     "`AssertionError` khi đặt `num_heads` không là ước của `d_model`."
   ],
   "debuggingInstructionsVi": "Chạy bài test đơn vị tách/gộp: tạo tensor chỉ số `t` tăng dần, dùng `.view(B, T, h, d_k).transpose(1, 2)` rồi đảo lại `.transpose(1, 2).contiguous().view(B, T, D)` và kiểm tra `torch.equal(x, restored)` phải trả về `True`.",
-  "guidedPracticeExerciseId": "ex-p09-03-debug-view-transpose",
+  "guidedPracticeExerciseId": "ex-p09-03-mcq-mha-params",
   "independentPracticeExerciseIds": [
-    "ex-p09-03-mcq-mha-params"
+    "ex-p09-03-debug-view-transpose",
+    "ex-p09-03-coldstart-sinusoidal-mha"
   ],
   "quizChecks": [
     {
@@ -66,16 +68,18 @@
       "explanationVi": "Phải chia chiều cuối `D` thành `(h, d_k)` trước khi hoán vị trục `T` và `h`, nếu gọi `.view(B, h, T, d_k)` ngay sẽ trộn dữ liệu giữa các token."
     }
   ],
-  "masteryGateRuleVi": "Sửa đúng lỗi `.view` vs `.transpose` trong MHA (L4) và tính chuẩn số lượng tham số MHA (L1).",
+  "masteryGateRuleVi": "Nắm chắc bất biến số tham số MHA (L1), sửa đúng lỗi `.view/.transpose` theo stride bộ nhớ (L4), và tự cài đặt Sinusoidal Positional Encoding + MHA phá vỡ đẳng biến hoán vị (L5).",
   "vocabularyKeys": [
     "term-p09-multihead-attention",
     "term-p09-positional-encoding",
     "term-p09-qkv-scaling"
   ],
   "sourceIds": [
+    "src-tfm-attention-paper",
     "src-tfm-illustrated-transformer",
     "src-tfm-hf-learn",
     "src-tfm-hf-transformers"
   ],
-  "recommendedReviewActivityVi": "Tự tính số tham số của một khối MHA với `d_model = 768`, `h = 12` (gồm $W_Q, W_K, W_V, W_O$ không bias: $4 \\times 768^2 \\approx 2.36\\text{M}$)."
+  "recommendedReviewActivityVi": "Tự tính số tham số của một khối MHA với `d_model = 768`, `h = 12` (gồm $W_Q, W_K, W_V, W_O$ không bias: $4 \\times 768^2 \\approx 2.36\\text{M}$).",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    E[\"Input Embedding E (B, T, D)\"] --> ADD[\"X_0 = E + Sinusoidal/Learned PE\"]\n    ADD --> QKV[\"Linear W_qkv -> (B, T, 3*D)\"]\n    QKV --> SPLIT[\"view(B, T, h, d_k).transpose(1, 2) -> (B, h, T, d_k)\"]\n    SPLIT --> ATT[\"Scaled Dot-Product Attention song song tren h heads\"]\n    ATT --> MERGE[\"transpose(1, 2).contiguous().view(B, T, D) -> W_o\"]\n```"
 }

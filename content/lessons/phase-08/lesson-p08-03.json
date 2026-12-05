@@ -4,11 +4,13 @@
   "moduleId": "mod-p08-rag-core",
   "titleVi": "Hybrid Retrieval (BM25 + Dense) & Cross-Encoder Reranking",
   "titleEn": "Hybrid Retrieval & Reranking",
-  "estMinutes": 50,
+  "estMinutes": 55,
   "skillIds": [
     "skill-rag-engineering"
   ],
   "prerequisites": [
+    "lesson-p07-05",
+    "lesson-p08-01",
     "lesson-p08-02"
   ],
   "executionRuntime": "LOCAL_PYTHON_CPU",
@@ -23,19 +25,19 @@
   "careerRelevanceVi": "FPT AI / Enterprise RAG hầu như luôn sử dụng Hybrid Search (BM25 + Dense) kết hợp Cross-Encoder Reranker để vượt qua bài kiểm tra truy xuất thực tế.",
   "quickRecallVi": "Ở `lesson-p08-01`, Bi-Encoder tính vector độc lập; ở `lesson-p07-05`, FAISS tìm vector dày đặc nhanh nhưng không tra từ khóa chính xác hiệu quả bằng chỉ mục đảo BM25.",
   "everydayAnalogyVi": "**BM25** giống như `Ctrl+F` thông minh tìm đúng mặt chữ hiếm gặp; **Dense Vector** giống người thủ thư hiểu nghĩa đồng nghĩa; **RRF** là trọng tài kết hợp danh sách top của cả hai; và **Cross-Encoder** là chuyên gia đọc kỹ 20 trang ứng viên hàng đầu để chấm điểm từng chữ một trước khi chốt top 5.",
-  "technicalDefinitionVi": "**Hybrid Retrieval & RRF**: Kết hợp danh sách xếp hạng từ bộ tìm thưa (BM25) và bộ tìm mật (Dense Cosine) qua công thức Reciprocal Rank Fusion:\n$$\\text{RRF}(d) = \\sum_{r \\in \\{\\text{BM25}, \\text{Dense}\\}} \\frac{1}{k + \\text{rank}_r(d)}$$\nvới $k=60$ (thường dùng để giảm nhạy cảm với chênh lệch hạng đầu) và $\\text{rank}_r(d) \\in \\{1, 2, \\dots\\}$. Sau đó Cross-Encoder $f_{\\text{cross}}(q, d)$ chấm lại top-$M$ ứng viên.",
-  "stepByStepExplanationMarkdownVi": "### 1. Vì sao RRF tốt hơn cộng trực tiếp điểm BM25 + Cosine?\n\n- Điểm Cosine nằm trong `[-1, 1]`, còn điểm BM25 không bị chặn trên (có thể là `4.2` hoặc `28.7`). Cộng thẳng `bm25 + cosine` sẽ để BM25 nuốt chửng Cosine!\n- **RRF** chỉ dùng **thứ hạng** (`1, 2, 3...`) nên hoàn toàn bất biến thang đo (scale-invariant) và không cần tune trọng số phức tạp lúc khởi đầu.\n\n### 2. Kiến trúc 2 giai đoạn (Retrieve & Rerank)\n\n| Giai đoạn | Mô hình | Số lượng xử lý | Độ trễ ước lượng (CPU/GPU) |\n|---|---|---|---|\n| **Stage 1 (Recall)** | BM25 + FAISS Dense + RRF | Toàn kho $10^4$–$10^6$ chunks -> Top `20–50` | `5–25 ms` |\n| **Stage 2 (Precision)** | Cross-Encoder (`bge-reranker` / `ms-marco-MiniLM`) | Chấm `20–50` cặp `[q, doc]` -> Top `5` | `30–120 ms` |",
+  "technicalDefinitionVi": "**Okapi BM25, Reciprocal Rank Fusion (RRF) & Cross-Encoder Reranking**:\n- **Okapi BM25**: $\\text{BM25}(q, d) = \\sum_{t \\in q} \\text{IDF}(t) \\cdot \\frac{f(t, d)(k_1 + 1)}{f(t, d) + k_1\\big(1 - b + b\\frac{|d|}{\\text{avgdl}}\\big)}$ với $k_1 \\in [1.2, 1.5]$ và $b \\approx 0.75$.\n- **RRF**: $\\text{RRF}(d) = \\sum_{r \\in \\{\\text{BM25}, \\text{Dense}\\}} \\frac{1}{k + \\text{rank}_r(d)}$ ($k = 60$, $\\text{rank}_r(d) \\ge 1$ sau khi khử trùng trong từng kênh).\n- **Cross-Encoder**: Chấm điểm tương tác chéo $s_{\\text{rerank}} = f_\\theta([\\text{CLS}]\\, q \\,[\\text{SEP}]\\, d)$ trên Top-$M$ ứng viên sau RRF.",
+  "stepByStepExplanationMarkdownVi": "### 1. Giải phẫu 3 trụ cột toán học của Okapi BM25 (Sparse Lexical Search)\n\nTrong khi Dense Bi-Encoder mạnh về đồng nghĩa ngữ nghĩa nhưng hay trượt mã lỗi chính xác (`0x80070005`, `ChainedAssignmentError`), **Okapi BM25** chấm điểm khớp từ vựng dựa trên công thức kinh điển:\n$$\\text{BM25}(q, d) = \\sum_{t \\in q} \\underbrace{\\ln\\!\\left(1 + \\frac{N - n(t) + 0.5}{n(t) + 0.5}\\right)}_{\\text{1. IDF (term rarity)}} \\cdot \\frac{f(t, d)\\cdot(k_1 + 1)}{f(t, d) + k_1 \\cdot \\underbrace{\\left(1 - b + b \\cdot \\frac{|d|}{\\text{avgdl}}\\right)}_{\\text{3. length norm } b}}$$\n1. **IDF (Inverse Document Frequency)**: Từ xuất hiện ở mọi đoạn như `'mô hình'` ($n(t) \\approx N$) có IDF rất nhỏ; mã lỗi hiếm chỉ nằm ở 2 đoạn ($n(t)=2$) có IDF cực cao.\n2. **Bão hòa tần suất lặp từ ($k_1 \\approx 1.2..1.5$)**: Trong TF truyền thống, lặp từ 20 lần gấp 20 lần điểm; với BM25, phân số $\\frac{f(k_1+1)}{f + k_1(\\dots)}$ bị chặn trên bởi $k_1 + 1$, ngăn một đoạn spam từ khóa độc chiếm bảng xếp hạng.\n3. **Chuẩn hóa độ dài đoạn văn ($b \\approx 0.75$)**: Tỷ số $|d|/\\text{avgdl}$ phạt nhẹ các đoạn văn dài lê thê tình cờ chứa từ khóa nhiều lần.\n\n### 2. Hợp nhất RRF khử trùng lặp & Reranking 2 giai đoạn\n\nVì điểm BM25 nằm trên $[0, +\\infty)$ còn Cosine nằm trên $[-1, 1]$, cộng tuyến tính thô sẽ bị lệch thang đo. **Reciprocal Rank Fusion (RRF)** chỉ cộng $\\frac{1}{k + \\text{rank}}$ ($k=60$) sau khi lọc `seen = set()` trên từng danh sách để một chunk bị lặp không tự nhân đôi điểm. Sau khi RRF gạn lọc $10^5$ đoạn xuống **Top-30** trong `~10 ms`, mô hình **Cross-Encoder** (`BAAI/bge-reranker-base`) mới đọc chéo từng cặp `(query, doc)` để xếp lại **Top-5** chuẩn xác nhất.",
   "workedExampleMarkdownVi": "Với $k = 60$ và 2 danh sách top-3:\n\n- BM25: `['docA', 'docB', 'docC']`\n- Dense: `['docB', 'docD', 'docA']`\nTính điểm RRF:\n- `docA`: hạng 1 ở BM25 + hạng 3 ở Dense = $\\frac{1}{61} + \\frac{1}{63} \\approx 0.01639 + 0.01587 = 0.03226$\n- `docB`: hạng 2 ở BM25 + hạng 1 ở Dense = $\\frac{1}{62} + \\frac{1}{61} \\approx 0.01613 + 0.01639 = 0.03252$ -> **`docB` đứng #1** nhờ ổn định cao ở cả hai kênh!",
   "runnableCodeExample": {
     "titleVi": "Hợp nhất BM25 và Dense bằng Reciprocal Rank Fusion (RRF) (Python thuần)",
     "language": "python",
-    "code": "def reciprocal_rank_fusion(ranked_lists: list[list[str]], k: int = 60) -> list[tuple[str, float]]:\n    scores: dict[str, float] = {}\n    for ranking in ranked_lists:\n        for rank, doc_id in enumerate(ranking, start=1):\n            scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)\n    return sorted(scores.items(), key=lambda x: (-x[1], x[0]))\n\nbm25_top = ['docA', 'docB', 'docC']\ndense_top = ['docB', 'docD', 'docA']\nfused = reciprocal_rank_fusion([bm25_top, dense_top], k=60)\nfor doc_id, sc in fused:\n    print(f'{doc_id}: {sc:.6f}')",
+    "code": "def reciprocal_rank_fusion(ranked_lists: list[list[str]], k: int = 60) -> list[tuple[str, float]]:\n    scores: dict[str, float] = {}\n    for ranking in ranked_lists:\n        seen: set[str] = set()\n        rank = 0\n        for doc_id in ranking:\n            if doc_id in seen:\n                continue\n            seen.add(doc_id)\n            rank += 1\n            scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)\n    return sorted(scores.items(), key=lambda x: (-x[1], x[0]))\n\nbm25_top = ['docA', 'docA', 'docB', 'docC']  # Có bản ghi lặp 'docA' được khử sạch!\ndense_top = ['docB', 'docD', 'docA']\nfused = reciprocal_rank_fusion([bm25_top, dense_top], k=60)\nfor doc_id, sc in fused:\n    print(f'{doc_id}: {sc:.6f}')\n\n# Bước 2: Cross-Encoder chấm lại Top-3 ứng viên đầu bảng RRF\ncross_encoder_logits = {'docA': 4.25, 'docB': 1.80, 'docD': -0.90}\nreranked_top2 = sorted([d for d, _ in fused[:3]], key=lambda d: -cross_encoder_logits[d])[:2]\nprint('Reranked Top-2:', reranked_top2)",
     "lineExplanationsVi": [
-      "Dòng 3–5: Duyệt từng danh sách xếp hạng, bắt đầu hạng `1` (`start=1`), cộng dồn `1 / (k + rank)`.",
-      "Dòng 6: Sắp xếp giảm dần theo điểm RRF (và theo `doc_id` tăng dần nếu hòa điểm để kết quả tất định 100%).",
-      "Dòng 10–12: `docB` đạt hạng #1 (`0.032522`), `docA` hạng #2 (`0.032266`)."
+      "Dòng 4–11: Khởi tạo `seen = set()` riêng cho mỗi kênh truy xuất để khử trùng `doc_id` trước khi tăng `rank` và cộng `1 / (k + rank)`.",
+      "Dòng 14–18: Dù `'docA'` bị lặp 2 lần trong `bm25_top`, hàm chỉ tính một lần ở hạng 1 nên `'docB'` vẫn đứng đầu bảng RRF (`0.032522`).",
+      "Dòng 21–23: Minh họa giai đoạn 2 dùng điểm Cross-Encoder chấm sâu Top-3 ứng viên RRF để đưa `'docA'` khớp chính xác lên hạng 1."
     ],
-    "expectedOutput": "docB: 0.032522\ndocA: 0.032266\ndocD: 0.016129\ndocC: 0.015873"
+    "expectedOutput": "docB: 0.032522\ndocA: 0.032266\ndocD: 0.016129\ndocC: 0.015873\nReranked Top-2: ['docA', 'docB']"
   },
   "commonMisconceptionsVi": [
     "Cộng trực tiếp điểm BM25 thô với Cosine Similarity thô khiến tín hiệu từ khóa lấn át hoàn toàn embedding.",
@@ -72,7 +74,9 @@
   ],
   "sourceIds": [
     "src-vs-sbert",
-    "src-vs-milvus"
+    "src-vs-milvus",
+    "src-rag-lewis-paper"
   ],
-  "recommendedReviewActivityVi": "Tự vẽ sơ đồ pipeline 2 tầng (BM25 + FAISS -> RRF -> Cross-Encoder -> Top 5) cho Portfolio Project 3."
+  "recommendedReviewActivityVi": "Tự vẽ sơ đồ pipeline 2 tầng (BM25 + FAISS -> RRF -> Cross-Encoder -> Top 5) cho Portfolio Project 3.",
+  "diagramMermaidOrSvgNote": "Kiến trúc Retrieve & Rerank 2 giai đoạn:\n`Query q` ──┬──► `BM25 (IDF + k1 + b)` ──► `Top-50 Sparse` ──┐\n            └──► `FAISS Bi-Encoder`    ──► `Top-50 Dense`  ──┴──► `RRF (k=60, dedup)` ──► `Top-30` ──► `Cross-Encoder` ──► `Top-5`"
 }

@@ -25,18 +25,19 @@
   "careerRelevanceVi": "Kiến thức cốt lõi để hiểu thiết kế của ResNet/MobileNet/ConvNeXt và tính toán Receptive Field trong Object Detection.",
   "quickRecallVi": "Nhớ lại `lesson-p06-03`: Công thức hình học Pooling hoàn toàn giống Conv2D với `P=0`: $H_{\\text{out}} = \\lfloor (H - K)/S \\rfloor + 1$ (thường $K=2, S=2$ giúp giảm đúng một nửa $H, W$).",
   "everydayAnalogyVi": "`MaxPool(2x2)` giống bản đồ tóm tắt 4 ô phố thành 1 ô đại diện bằng tòa nhà cao nhất (nét nổi bật nhất); còn `AdaptiveAvgPool((1,1))` giống tính điểm trung bình toàn quận cho từng tiêu chí trước khi ra quyết định.",
-  "technicalDefinitionVi": "**Pooling & Receptive Field**:\n- **MaxPool2d(2, stride=2)**: lấy cực đại trong mỗi cửa sổ $2\\times 2$ không chồng lấn (không có tham số học được!).\n- **Receptive Field (RF)**: Hai tầng `Conv 3x3` (`S=1`) liên tiếp có RF hiệu dụng bằng $5\\times 5$ (chỉ tốn $2 \\times 9 = 18$ tham số thay vì $25$ tham số của một tầng `Conv 5x5`!).\n- **Global Average Pooling (`AdaptiveAvgPool2d((1, 1))`)**: lấy trung bình toàn bộ `H x W` của từng kênh, biến `(B, C, H, W) -> (B, C, 1, 1)`.",
-  "stepByStepExplanationMarkdownVi": "### 1. Tại sao hai tầng `Conv 3x3` tốt hơn một tầng `Conv 5x5`?\n- Cùng nhìn được vùng $5\\times 5$ pixel gốc (**Receptive Field = 5**).\n- Nhưng hai tầng `3x3` ít tham số hơn ($18 C^2$ vs $25 C^2$) và có **2 lần ReLU phi tuyến** thay vì 1!\n\n### 2. Global Average Pooling vs Flatten\nNếu feature map cuối có shape `(B, 512, 7, 7)`: `Flatten` tạo vector `25,088` chiều (`25,088 * 10 = 250k` tham số ngay ở 1 tầng Linear); còn `AdaptiveAvgPool2d((1,1))` rút gọn về `512` chiều (`5,120` tham số) — giảm tới **98%** tham số!",
-  "workedExampleMarkdownVi": "Cho bản đồ đặc trưng $4\\times 4$:\n$$\\begin{bmatrix} 1 & 3 & 2 & 0 \\\\ 4 & 2 & 1 & 5 \\\\ 0 & 1 & 8 & 2 \\\\ 2 & 3 & 1 & 4 \\end{bmatrix}$$\n- `MaxPool2d(2, stride=2)`: góc trên-trái $\\max(1,3,4,2)=4$, trên-phải $\\max(2,0,1,5)=5$, dưới-trái $\\max(0,1,2,3)=3$, dưới-phải $\\max(8,2,1,4)=8 \\implies [[4, 5], [3, 8]]$.\n- Global Average Pooling: trung bình cả 16 số = $39 / 16 = 2.4375$.",
+  "technicalDefinitionVi": "**Spatial Pooling, Global Average Pooling (`GAP`) & Receptive Field Recurrence**:\n- **`MaxPool2d(2, stride=2)`**: giữ đỉnh kích hoạt lớn nhất trên từng ô $2 \\times 2$ không chồng lấn (giảm 4 lần diện tích không gian, **`0` tham số học được**).\n- **`AdaptiveAvgPool2d((1, 1))` (GAP)**: rút gọn mọi bản đồ `(B, C, H, W)` về `(B, C, 1, 1)` bằng trung bình không gian từng kênh, xóa bỏ hoàn toàn tầng `Flatten -> Linear` khổng lồ dễ overfit.\n- **Công thức truy hồi Vùng tiếp nhận (Receptive Field)**: khởi tạo tại ảnh gốc $RF_0 = 1,\\; J_0 = 1$ (bước nhảy tích lũy *Jump*). Khi đi qua tầng thứ $l$ có kích thước cửa sổ $K_l$ và bước nhảy $S_l$:\n  $$RF_l = RF_{l-1} + (K_l - 1) \\cdot J_{l-1}, \\qquad J_l = J_{l-1} \\cdot S_l$$",
+  "stepByStepExplanationMarkdownVi": "### 1. Vai trò của Pooling và Kỹ thuật tách trục 5 chiều trong NumPy\n\nMột tầng tích chập `3x3, stride=1` giữ nguyên độ phân giải cao nên rất tốn VRAM và mỗi neuron chỉ nhìn thấy vùng `3x3` bé nhỏ. Các tầng gộp không gian (`MaxPool2d(2, stride=2)` hoặc `Conv2d` có `stride=2`) giảm một nửa cả chiều cao lẫn chiều rộng (giảm **75%** số lượng điểm kích hoạt!) mà không tốn thêm bất kỳ tham số nào.\n- **Mẹo vector hóa `MaxPool 2x2` không cần vòng lặp trong NumPy**: Với mảng `feat` cỡ `(C, H, W)` có `H, W` chẵn, thay vì viết 3 vòng `for` lồng nhau chậm chạp, ta tách mỗi chiều không gian thành `(số_ô, 2)` qua lệnh `.reshape(C, H // 2, 2, W // 2, 2)`. Lúc này mỗi cửa sổ con $2 \\times 2$ nằm gọn trên **trục `2` và trục `4`**, nên gọi `.max(axis=(2, 4))` tính xong toàn bộ kết quả `(C, H // 2, W // 2)` chỉ trong một dòng C-vectorized!\n\n### 2. Công thức Truy hồi tính Vùng tiếp nhận (Receptive Field — RF)\n\n**Receptive Field ($RF_l$)** trả lời câu hỏi cốt lõi khi thiết kế mạng CV: *\"Một ô điểm trên bản đồ đặc trưng ở tầng thứ $l$ đang tổng hợp thông tin từ vùng vuông rộng bao nhiêu pixel trên bức ảnh gốc ban đầu?\"*\n- Nếu vật thể cần nhận diện rộng `100 x 100` pixel nhưng toàn mạng của bạn chỉ có $RF = 15$, không một neuron nào nhìn thấy toàn cảnh vật thể!\n- Gọi $J_{l-1}$ là khoảng cách trên ảnh gốc giữa hai ô liền kề ở đầu vào tầng $l$ (khởi tạo $RF_0 = 1, J_0 = 1$). Qua tầng $(K_l, S_l)$:\n  $$RF_l = RF_{l-1} + (K_l - 1) \\cdot J_{l-1}, \\qquad J_l = J_{l-1} \\cdot S_l$$\n  Nhìn vào bảng truy vết ở trên: hai tầng `Conv 3x3` liên tiếp ($S=1$) cho $RF = 5$ (chỉ tốn $2 \\times 3^2 C^2 = 18C^2$ tham số so với $25C^2$ của một tầng `Conv 5x5`!), và ngay sau khi chèn `MaxPool 2x2` ($S=2 \\implies J=2$), tầng `Conv 3x3` kế tiếp nhảy vọt từ $RF = 4$ lên **$RF = 8$**!\n\n### 3. Global Average Pooling (`AdaptiveAvgPool2d((1, 1))`) thay thế `Flatten` cổ điển\n\nỞ các mạng cổ như VGG-16, feature map `(512, 7, 7)` bị duỗi thẳng thành `25.088` số nối vào `Linear(25088, 4096)` tốn tới **`102` triệu tham số** chỉ riêng ở một tầng! Mạng hiện đại dùng `AdaptiveAvgPool2d((1, 1))` lấy trung bình toàn bộ mặt phẳng `H x W` của từng kênh về đúng `(B, 512, 1, 1)`, vừa cắt giảm hơn `95%` tham số đầu phân loại, vừa cho phép mô hình nhận ảnh đầu vào ở nhiều kích thước khác nhau.",
+  "workedExampleMarkdownVi": "Tính Receptive Field cho chuỗi 3 tầng `[(3, 1), (2, 2), (3, 1)]`:\n1. Khởi tạo $RF = 1, J = 1$.\n2. Qua `(3, 1)`: $RF = 1 + 2(1) = 3$, $J = 1$.\n3. Qua `(2, 2)`: $RF = 3 + 1(1) = 4$, $J = 1 \\times 2 = 2$.\n4. Qua `(3, 1)`: $RF = 4 + 2(2) = 8$, $J = 2$.",
   "runnableCodeExample": {
-    "titleVi": "Cài đặt MaxPool2D & Global Average Pooling bằng NumPy",
+    "titleVi": "Vector hóa MaxPool 5D, Global Average Pooling và Truy hồi Receptive Field",
     "language": "python",
-    "code": "import numpy as np\n\ndef maxpool2d_2x2(feat: np.ndarray) -> np.ndarray:\n    H, W = feat.shape\n    out = np.zeros((H // 2, W // 2), dtype=float)\n    for i in range(H // 2):\n        for j in range(W // 2):\n            out[i, j] = np.max(feat[2*i : 2*i+2, 2*j : 2*j+2])\n    return out\n\nf = np.array([[1., 3., 2., 0.], [4., 2., 1., 5.], [0., 1., 8., 2.], [2., 3., 1., 4.]])\nmp = maxpool2d_2x2(f)\ngap = float(np.mean(f))\nprint('MaxPool 2x2:\\n', mp)\nprint('Global Avg Pool:', gap)",
+    "code": "import numpy as np\n\ndef maxpool2x2_chw(feat: np.ndarray) -> np.ndarray:\n    C, H, W = feat.shape\n    return feat.reshape(C, H // 2, 2, W // 2, 2).max(axis=(2, 4))\n\ndef compute_rf(layers: list[tuple[int, int]]) -> tuple[int, int]:\n    rf, jump = 1, 1\n    for k, s in layers:\n        rf = rf + (k - 1) * jump\n        jump = jump * s\n    return rf, jump\n\nf = np.array([[[1., 3., 2., 0.], [4., 2., 1., 5.], [0., 1., 8., 2.], [2., 3., 1., 4.]]])\nmp = maxpool2x2_chw(f)\nrf, jmp = compute_rf([(3, 1), (2, 2), (3, 1)])\nprint('MaxPool (1,2,2):', mp[0].tolist(), '| GAP:', float(np.mean(f, axis=(1, 2))[0]))\nprint('Conv3x3 -> MaxPool2x2 -> Conv3x3: RF =', rf, '| Jump =', jmp)",
     "lineExplanationsVi": [
-      "Dòng 3–9: Thực hiện `MaxPool2d(kernel=2, stride=2)` lấy giá trị lớn nhất mỗi khối $2\\times 2$ không giao nhau.",
-      "Dòng 13: Global Average Pooling lấy trung bình toàn không gian `(H, W)` về đúng 1 giá trị cho mỗi kênh."
+      "Dòng 3–5: Dùng kỹ thuật tách trục 5D `(C, H//2, 2, W//2, 2).max(axis=(2, 4))` tính MaxPool 2x2 không cần vòng lặp.",
+      "Dòng 7–12: Cài đặt công thức truy hồi `(rf, jump)` cho dãy tầng `(kernel_size, stride)` bất kỳ.",
+      "Dòng 14–18: Kiểm chứng kết quả MaxPool, GAP và $RF = 8$ trên chuỗi `Conv3x3 -> MaxPool2x2 -> Conv3x3`."
     ],
-    "expectedOutput": "MaxPool 2x2:\n [[4. 5.]\n [3. 8.]]\nGlobal Avg Pool: 2.4375"
+    "expectedOutput": "MaxPool (1,2,2): [[4.0, 5.0], [3.0, 8.0]] | GAP: 2.4375\nConv3x3 -> MaxPool2x2 -> Conv3x3: RF = 8 | Jump = 2"
   },
   "commonMisconceptionsVi": [
     "Tưởng tầng `MaxPool2d` có chứa trọng số học được (`parameters`) — thực tế MaxPool và AvgPool có **0 tham số**.",
@@ -47,9 +48,10 @@
     "Quên xóa phần spatial `(1, 1)` bằng `torch.flatten(x, 1)` sau `AdaptiveAvgPool2d((1, 1))` trước khi đưa vào `nn.Linear`."
   ],
   "debuggingInstructionsVi": "In shape trước và sau từng tầng Pooling để kiểm tra tỷ lệ thu nhỏ, và nhớ `torch.flatten(x, 1)` sau `AdaptiveAvgPool2d((1, 1))` để đổi `(B, C, 1, 1) -> (B, C)`.",
-  "guidedPracticeExerciseId": "ex-p06-04-mcq-rf",
+  "guidedPracticeExerciseId": "ex-p06-04-pool-gap",
   "independentPracticeExerciseIds": [
-    "ex-p06-04-pool-gap"
+    "ex-p06-04-mcq-rf",
+    "ex-p06-04-coldstart-receptive-field"
   ],
   "quizChecks": [
     {
@@ -65,7 +67,7 @@
       "explanationVi": "MaxPool chỉ lấy giá trị lớn nhất từng vùng $2\\times 2$ nên không có trọng số (0 tham số) và giảm chiều không gian đi một nửa: `28 -> 14`, giữ nguyên số kênh `64`."
     }
   ],
-  "masteryGateRuleVi": "Trả lời đúng về Receptive Field & GAP (`ex-p06-04-mcq-rf`) và tự cài hàm `maxpool_and_gap` bằng NumPy (`ex-p06-04-pool-gap`).",
+  "masteryGateRuleVi": "Hiểu rõ vai trò của GAP (`ex-p06-04-mcq-rf`), hoàn thiện hàm gộp 5D vector hóa (`ex-p06-04-pool-gap`) và tự viết hàm tính chính xác Receptive Field qua chuỗi tầng bất kỳ (`ex-p06-04-coldstart-receptive-field`).",
   "vocabularyKeys": [
     "term-p06-pooling-rf"
   ],
@@ -74,5 +76,5 @@
     "src-dl-d2l"
   ],
   "recommendedReviewActivityVi": "Mở `/labs/lab-10-pooling` để thử MaxPool vs AvgPool và tính lại Receptive Field của 2 tầng `3x3`.",
-  "diagramMermaidOrSvgNote": "Feature Map (C, 28, 28) -> MaxPool2d(2,2) -> (C, 14, 14) -> AdaptiveAvgPool2d(1,1) -> (C, 1, 1) -> Flatten(1) -> (C,)."
+  "diagramMermaidOrSvgNote": "Bảng truy vết Vùng tiếp nhận (Receptive Field) qua chuỗi `Conv3x3(S=1) -> MaxPool2x2(S=2) -> Conv3x3(S=1)`:\n| Tầng | $(K_l, S_l)$ | Công thức $RF_l = RF_{l-1} + (K_l - 1)J_{l-1}$ | Bước nhảy tích lũy $J_l = J_{l-1} S_l$ |\n| :--- | :---: | :--- | :---: |\n| Đầu vào | — | $RF_0 = 1$ | $J_0 = 1$ |\n| 1. `Conv 3x3, S=1` | $(3, 1)$ | $RF_1 = 1 + (3 - 1)\\times 1 = \\mathbf{3}$ | $J_1 = 1 \\times 1 = 1$ |\n| 2. `MaxPool 2x2, S=2` | $(2, 2)$ | $RF_2 = 3 + (2 - 1)\\times 1 = \\mathbf{4}$ | $J_2 = 1 \\times 2 = \\mathbf{2}$ |\n| 3. `Conv 3x3, S=1` | $(3, 1)$ | $RF_3 = 4 + (3 - 1)\\times 2 = \\mathbf{8}$ *(tăng vọt nhờ $J_2=2$!)* | $J_3 = 2 \\times 1 = 2$ |"
 }

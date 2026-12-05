@@ -43,10 +43,10 @@ mini-03-linalg-numpy-engine/
 
 ```powershell
 # Chạy với Python hệ thống (có NumPy) trên starter/ (FAIL tại các hàm khung chưa cài đặt)
-python -m unittest projects/mini-03-linalg-numpy-engine/tests/test_project.py -v
+.\.venv\Scripts\python.exe -m unittest projects/mini-03-linalg-numpy-engine/tests/test_project.py -v
 
 # Đối chiếu lời giải reference/ (tất cả bài test Pure Python + NumPy đều PASS)
-$env:AIFORGE_TARGET="reference"; python -m unittest projects/mini-03-linalg-numpy-engine/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
+$env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-03-linalg-numpy-engine/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
 
 # Chạy trên .venv tối giản không có numpy (chỉ chạy nhánh pure_engine, bỏ qua nhánh numpy rõ ràng)
 $env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-03-linalg-numpy-engine/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET

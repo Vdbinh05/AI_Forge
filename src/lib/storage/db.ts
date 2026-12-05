@@ -4,8 +4,10 @@ import {
   type AssessmentResult,
   type CodingAttempt,
   type CurriculumVersion,
+  type ExerciseInteractionState,
   type LessonProgress,
   type ProjectMilestoneProgress,
+  type ProjectReferenceReveal,
   type ReviewSchedule,
   type SkillEvidence,
   type StudySession,
@@ -29,6 +31,8 @@ class AIForgeDatabase extends Dexie {
   reviewSchedules!: Table<ReviewSchedule, string>;
   completedProjects!: Table<CompletedProjectRecord, string>;
   projectMilestones!: Table<ProjectMilestoneProgress, string>;
+  exerciseStates!: Table<ExerciseInteractionState, string>;
+  projectReveals!: Table<ProjectReferenceReveal, string>;
   curriculumVersion!: Table<CurriculumVersion, string>;
 
   constructor() {
@@ -54,6 +58,20 @@ class AIForgeDatabase extends Dexie {
       reviewSchedules: 'id, itemId, itemType, dueAt',
       completedProjects: 'id',
       projectMilestones: 'id, projectId, milestoneId, completedAt',
+      curriculumVersion: 'id',
+    });
+    this.version(3).stores({
+      userProfile: 'id',
+      lessonProgress: 'lessonId, masteryState, updatedAt',
+      codingAttempts: 'id, exerciseId, lessonId, createdAt',
+      assessmentResults: 'id, assessmentId, completedAt',
+      skillEvidence: 'skillId, masteryState, updatedAt',
+      studySessions: 'id, weekNumber, activityRefId, completedAt',
+      reviewSchedules: 'id, itemId, itemType, dueAt',
+      completedProjects: 'id',
+      projectMilestones: 'id, projectId, milestoneId, completedAt',
+      exerciseStates: 'exerciseId, lessonId, updatedAt',
+      projectReveals: 'projectId, unlockedAt',
       curriculumVersion: 'id',
     });
   }
@@ -82,6 +100,58 @@ export function createDefaultCurriculumVersion(): CurriculumVersion {
     dbSchemaVersion: SCHEMA_VERSION,
     updatedAt: new Date().toISOString(),
   };
+}
+
+export async function recordExerciseHintReveal(
+  exerciseId: string,
+  lessonId: string,
+  level: number,
+  usedSolutionReveal: boolean,
+): Promise<ExerciseInteractionState> {
+  const existing = await db.exerciseStates.get(exerciseId);
+  const now = new Date().toISOString();
+  const next: ExerciseInteractionState = {
+    exerciseId,
+    lessonId,
+    maxHintLevelRevealed: Math.min(6, Math.max(existing?.maxHintLevelRevealed ?? 0, level)),
+    usedSolutionReveal: Boolean(existing?.usedSolutionReveal || usedSolutionReveal || level >= 6),
+    wrongChoiceAttempts: existing?.wrongChoiceAttempts ?? 0,
+    updatedAt: now,
+  };
+  await db.exerciseStates.put(next);
+  return next;
+}
+
+export async function recordExerciseChoiceWrongAttempt(
+  exerciseId: string,
+  lessonId: string,
+): Promise<ExerciseInteractionState> {
+  const existing = await db.exerciseStates.get(exerciseId);
+  const now = new Date().toISOString();
+  const next: ExerciseInteractionState = {
+    exerciseId,
+    lessonId,
+    maxHintLevelRevealed: existing?.maxHintLevelRevealed ?? 0,
+    usedSolutionReveal: existing?.usedSolutionReveal ?? false,
+    wrongChoiceAttempts: (existing?.wrongChoiceAttempts ?? 0) + 1,
+    updatedAt: now,
+  };
+  await db.exerciseStates.put(next);
+  return next;
+}
+
+export async function recordProjectReferenceReveal(
+  projectId: string,
+): Promise<ProjectReferenceReveal> {
+  const existing = await db.projectReveals.get(projectId);
+  if (existing?.unlocked) return existing;
+  const next: ProjectReferenceReveal = {
+    projectId,
+    unlocked: true,
+    unlockedAt: new Date().toISOString(),
+  };
+  await db.projectReveals.put(next);
+  return next;
 }
 
 export async function ensureInitializedStorage(): Promise<{
@@ -133,6 +203,8 @@ export async function resetAllProgress(): Promise<void> {
       db.reviewSchedules,
       db.completedProjects,
       db.projectMilestones,
+      db.exerciseStates,
+      db.projectReveals,
       db.curriculumVersion,
     ],
     async () => {
@@ -146,6 +218,8 @@ export async function resetAllProgress(): Promise<void> {
         db.reviewSchedules.clear(),
         db.completedProjects.clear(),
         db.projectMilestones.clear(),
+        db.exerciseStates.clear(),
+        db.projectReveals.clear(),
         db.curriculumVersion.clear(),
       ]);
       await ensureInitializedStorage();

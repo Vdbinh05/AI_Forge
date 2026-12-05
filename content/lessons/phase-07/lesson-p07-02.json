@@ -4,15 +4,18 @@
   "moduleId": "mod-p07-retrieval",
   "titleVi": "Trích xuất đặc trưng (Feature Extraction) & Normalization",
   "titleEn": "Feature Extraction & L2 Normalization",
-  "estMinutes": 45,
+  "estMinutes": 55,
   "skillIds": [
     "skill-cv-retrieval-faiss"
   ],
   "prerequisites": [
+    "lesson-p05-07",
+    "lesson-p06-06",
     "lesson-p07-01"
   ],
   "executionRuntime": "LOCAL_RTX4060_GPU",
   "requiredPackages": [
+    "numpy",
     "torch"
   ],
   "translationStatus": "AI_TECHNICALLY_REVIEWED",
@@ -26,18 +29,18 @@
   "quickRecallVi": "Ở Phase 6, mạng phân loại ảnh gồm `backbone` (trích đặc trưng không gian) + `classifier head` (`Linear(D, num_classes)`).",
   "everydayAnalogyVi": "Thay vì bắt họa sĩ chỉ trả lời 'đây là con mèo hay con chó' (head phân loại), ta lấy bản phác thảo số hóa 512 nét đặc trưng ngay trước khi họa sĩ đọc tên nhãn — nhờ đó có thể so sánh độ giống giữa hai bức ảnh bất kỳ kể cả lớp chưa từng gặp.",
   "technicalDefinitionVi": "**Feature Extraction Pipeline**: Cho mô hình $f_\\theta(I) = g_{\\text{head}}(\\phi(I))$, bộ trích xuất đặc trưng sử dụng ánh xạ $\\phi: \\mathbb{R}^{3\\times H\\times W} \\to \\mathbb{R}^d$ (ví dụ $d=512$ với ResNet-18 hoặc ViT-B/32) ở chế độ đánh giá (`eval()` + `no_grad()`), sau đó chiếu lên mặt cầu đơn vị $\\hat{\\mathbf{z}} = \\frac{\\phi(I)}{\\max(\\|\\phi(I)\\|_2, 10^{-12})}$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Kiến trúc cắt đầu phân loại (Head Removal)\n\nTrong `torchvision` hoặc `timm`, có hai cách sạch để lấy embedding trước tầng `fc`:\n- Gán `backbone.fc = nn.Identity()` (với ResNet) hoặc dùng `create_feature_extractor` / `forward_features`.\n- Luôn xác minh `emb.shape == (batch_size, D)` trước khi lưu vào mảng.\n\n### 2. Hợp đồng an toàn phần cứng Windows 11 + RTX 4060 (8GB VRAM)\n\n1. **Chống rò rỉ VRAM**: Bọc vòng lặp bằng `with torch.no_grad():` (hoặc `@torch.inference_mode()`).\n2. **Giảm 50% VRAM kích hoạt**: Dùng `torch.amp.autocast('cuda', dtype=torch.float16)` khi chạy trên GPU CUDA (an toàn fallback CPU nếu không có CUDA).\n3. **Giải phóng tensor khỏi GPU ngay từng batch**: Không giữ list tensor trên GPU! Hãy `.detach().float().cpu()` (đưa về `float32` trên CPU vì FAISS yêu cầu `np.float32`).\n4. **Windows 11 `DataLoader`**: Dùng `num_workers=0` hoặc `2` để tránh lỗi spawn đa tiến trình tốn 16GB RAM.\n\n### 3. Chuẩn hóa $L_2$ ngay sau trích xuất\n\n`emb = F.normalize(emb.float(), p=2, dim=-1)` đảm bảo chuẩn mọi vector bằng $1.0$ với độ chính xác `float32`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Kiến trúc cắt đầu phân loại (Classification Head Removal)\n\nMột mạng CNN như ResNet-18 (He et al., CVPR 2016) gồm hai phần: thân trích xuất đặc trưng $\\phi: \\mathbb{R}^{B\\times 3\\times 224\\times 224} \\to \\mathbb{R}^{B\\times 512}$ sau tầng `AdaptiveAvgPool2d(1)`, và đầu phân loại tuyến tính `model.fc = nn.Linear(512, 1000)`. Để lấy vector biểu diễn ngữ nghĩa (feature embedding) phục vụ tìm kiếm ảnh:\n- Ta thay thế tầng cuối bằng phép đồng nhất `model.fc = nn.Identity()` (hoặc gọi `model.forward_features(x)` trong thư viện `timm`).\n- Luôn kiểm tra hình dạng đầu ra `feats.shape == (B, D)` trước khi lưu kho.\n\n### 2. Hợp đồng an toàn phần cứng Windows 11 + RTX 4060 (8GB VRAM / 16GB RAM)\n\nKhi trích xuất cho $N = 50{,}000$ ảnh, bốn quy tắc sống còn giúp tránh tràn VRAM và sai lệch thống kê là:\n1. **Khóa thống kê tầng chuẩn hóa**: Gọi `model.eval()` để `BatchNorm2d` dùng `running_mean`/`running_var` cố định và tắt `Dropout`.\n2. **Đồng bộ thiết bị (`device`) & tắt Autograd**: Lấy `device = next(model.parameters()).device`, chuyển từng lô `x = batch.to(device)` bên trong `with torch.inference_mode():` (hoặc `torch.no_grad()`), kết hợp `torch.amp.autocast(device.type, dtype=torch.float16, enabled=(device.type == 'cuda'))` để giảm ~50% VRAM kích hoạt.\n3. **Ép về `float32` trước khi `F.normalize`**: Theo chuẩn số học dấu phẩy động IEEE-754, kiểu `float16` có số dương chuẩn hóa nhỏ nhất $\\approx 6.1 \\times 10^{-5}$ và ngưỡng subnormal nhỏ nhất $\\approx 5.96 \\times 10^{-8}$. Nếu gọi `F.normalize(feats_fp16, eps=1e-12)` trực tiếp ở `float16`, hằng số `eps=1e-12` bị tràn dưới (underflow) thành `0.0` và tổng bình phương vector lớn có thể tràn trên `65504`! Do đó luôn gọi `.float()` sang `float32` rồi mới `F.normalize(..., p=2, dim=-1)`.\n4. **Ghi từng lô vào mảng NumPy cấp phát trước (Pre-allocated Array)**: Cấp phát sẵn `bank = np.empty((N, D), dtype=np.float32)` trên RAM CPU ($50{,}000 \\times 512 \\times 4 \\approx 102.4\\text{ MB}$) và chép `bank[i:i+B] = unit_embs.cpu().numpy()` để giải phóng tensor CUDA ngay sau mỗi vòng lặp.",
   "workedExampleMarkdownVi": "Với batch 16 ảnh `(16, 3, 224, 224)` qua ResNet-18 (`D = 512`):\n\n1. `feats = backbone(x)` -> shape `(16, 512)` ở `float16` trên CUDA (~16 KB!).\n2. `feats = F.normalize(feats.float(), p=2, dim=-1)` -> chuẩn từng hàng = `1.0000` ở `float32`.\n3. `bank[start:end] = feats.cpu().numpy()` -> ghi thẳng vào mảng NumPy pre-allocated kích thước `(N, 512)` chiếm chỉ $50{,}000 \\times 512 \\times 4 \\approx 102.4\\text{ MB}$ RAM cho 50k ảnh.",
   "runnableCodeExample": {
-    "titleVi": "Trích xuất và chuẩn hóa L2 Feature Embedding với PyTorch (tự thích ứng CUDA/CPU)",
+    "titleVi": "Cắt Head (`nn.Identity`), chạy Batch Inference + Autocast và ghi vào mảng NumPy Pre-allocated",
     "language": "python",
-    "code": "import torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ntorch.manual_seed(42)\ndevice = torch.device('cuda' if torch.cuda.is_available() else 'cpu')\n\nclass TinyBackbone(nn.Module):\n    def __init__(self, emb_dim: int = 16):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Conv2d(3, 8, kernel_size=3, padding=1),\n            nn.BatchNorm2d(8),\n            nn.ReLU(),\n            nn.AdaptiveAvgPool2d(1),\n            nn.Flatten(),\n            nn.Linear(8, emb_dim),\n        )\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.net(x)\n\nmodel = TinyBackbone(emb_dim=16).to(device)\nmodel.eval()\n\nbatch = torch.randn(4, 3, 32, 32, device=device)\nwith torch.no_grad():\n    raw_feats = model(batch)\n    unit_embs = F.normalize(raw_feats.float(), p=2, dim=-1).cpu()\n\nnorms = unit_embs.norm(dim=-1)\nprint('Output shape:', tuple(unit_embs.shape), '| dtype:', unit_embs.dtype)\nprint('Min/Max L2 norm:', round(norms.min().item(), 6), round(norms.max().item(), 6))",
+    "code": "import numpy as np\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ntorch.manual_seed(42)\ndevice = torch.device('cuda' if torch.cuda.is_available() else 'cpu')\n\nclass MiniResNetClassifier(nn.Module):\n    def __init__(self, emb_dim: int = 16, num_classes: int = 5):\n        super().__init__()\n        self.stem = nn.Sequential(\n            nn.Conv2d(3, 8, kernel_size=3, padding=1),\n            nn.BatchNorm2d(8),\n            nn.ReLU(),\n            nn.AdaptiveAvgPool2d(1),\n            nn.Flatten(),\n            nn.Linear(8, emb_dim),\n        )\n        self.fc = nn.Linear(emb_dim, num_classes)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.fc(self.stem(x))\n\nmodel = MiniResNetClassifier(emb_dim=16, num_classes=5).to(device)\nmodel.fc = nn.Identity()  # Cắt bỏ classification head -> trả thẳng embedding (B, 16)\nmodel.eval()\n\ndataset_imgs = torch.randn(10, 3, 32, 32)\nN, D, batch_size = dataset_imgs.size(0), 16, 4\nbank = np.empty((N, D), dtype=np.float32)\n\nwith torch.inference_mode():\n    for start in range(0, N, batch_size):\n        end = min(start + batch_size, N)\n        xb = dataset_imgs[start:end].to(device)\n        with torch.amp.autocast(device.type, dtype=torch.float16, enabled=(device.type == 'cuda')):\n            raw = model(xb)\n        unit = F.normalize(raw.float(), p=2, dim=-1, eps=1e-12)\n        bank[start:end] = unit.cpu().numpy()\n\nnorms = np.linalg.norm(bank, axis=1)\nprint('Bank shape:', bank.shape, '| dtype:', bank.dtype, '| contiguous:', bank.flags['C_CONTIGUOUS'])\nprint('Min/Max L2 norm:', round(float(norms.min()), 6), round(float(norms.max()), 6))",
     "lineExplanationsVi": [
-      "Dòng 22–23: Chuyển `model.eval()` để khóa running mean/var của `BatchNorm2d`.",
-      "Dòng 26–28: Bọc `torch.no_grad()`, ép `float32` trước khi chuẩn hóa $L_2$ và chuyển `.cpu()` để sẵn sàng đưa vào FAISS.",
-      "Dòng 30–32: Kiểm tra shape `(4, 16)` và xác nhận mọi vector có chuẩn $L_2$ bằng `1.0`."
+      "Dòng 26–27: Thay `model.fc = nn.Identity()` để lấy đặc trưng `16` chiều trước tầng phân lớp và khóa `model.eval()`.",
+      "Dòng 31 & 33–40: Cấp phát sẵn `bank = np.empty((N, D), dtype=np.float32)`, chuyển từng lô `xb.to(device)`, bật `autocast` an toàn rồi ép `.float()` trước `F.normalize`.",
+      "Dòng 42–44: Xác nhận mảng đầu ra C-contiguous `float32` sẵn sàng cho `faiss-cpu` với chuẩn $L_2 = 1.0$ trên mọi mẫu."
     ],
-    "expectedOutput": "Output shape: (4, 16) | dtype: torch.float32\nMin/Max L2 norm: 1.0 1.0"
+    "expectedOutput": "Bank shape: (10, 16) | dtype: float32 | contiguous: True\nMin/Max L2 norm: 1.0 1.0"
   },
   "commonMisconceptionsVi": [
     "Quên `model.eval()` khiến BatchNorm dùng thống kê của từng batch nhỏ làm embedding bị trôi khác nhau mỗi lần suy luận.",
@@ -50,7 +53,8 @@
   "debuggingInstructionsVi": "Chạy thử 2 batch đầu với `print(emb.device, emb.dtype, emb.requires_grad, emb.norm(dim=-1))`: bắt buộc `requires_grad` là `False`, trên CPU là `float32`, và norm bằng `1.0`.",
   "guidedPracticeExerciseId": "ex-p07-02-mcq-eval-mode",
   "independentPracticeExerciseIds": [
-    "ex-p07-02-debug-extractor"
+    "ex-p07-02-debug-extractor",
+    "ex-p07-02-coldstart-batched-bank"
   ],
   "quizChecks": [
     {
@@ -66,7 +70,7 @@
       "explanationVi": "`eval()` + `no_grad()` không lưu activation cho backward, và `.cpu().numpy()` giải phóng VRAM ngay lập tức sau mỗi batch."
     }
   ],
-  "masteryGateRuleVi": "Phân tích đúng lỗi rò rỉ VRAM/BatchNorm ở bài L1 và sửa sạch pipeline trích xuất đặc trưng ở bài L4.",
+  "masteryGateRuleVi": "Phân tích đúng lỗi rò rỉ VRAM/BatchNorm (L1), sửa sạch lỗi thiếu `.to(device)` & `eval()` (L4), và tự viết hàm trích xuất embedding theo lô ghi vào mảng `np.float32` (L5).",
   "vocabularyKeys": [
     "term-p07-feature-embedding",
     "term-p07-l2-normalization",
@@ -74,7 +78,9 @@
   ],
   "sourceIds": [
     "src-dl-pytorch-tutorials",
-    "src-cv-torchvision-docs"
+    "src-cv-torchvision-docs",
+    "src-cv-resnet-paper"
   ],
-  "recommendedReviewActivityVi": "Ghi chú lại 4 kiểm tra bắt buộc trước khi ghi file embedding `.npy` trên máy RTX 4060 8GB."
+  "recommendedReviewActivityVi": "Ghi chú lại 4 kiểm tra bắt buộc trước khi ghi file embedding `.npy` trên máy RTX 4060 8GB.",
+  "diagramMermaidOrSvgNote": "Pipeline trích xuất đặc trưng an toàn 8GB VRAM:\n`Batch CPU (B,3,H,W)` ──`.to(device)`──► `Backbone (eval + inference_mode + fp16 autocast)` ──► `raw.float()` ──► `F.normalize(p=2)` ──`.cpu().numpy()`──► `bank[start:end] (float32)`"
 }

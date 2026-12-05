@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "weeklyCeilingMinutes": 420,
   "coreWeeksCount": 12,
   "core12WeekMaxMinutes": 5040,
-  "core12WeekPlannedMinutes": 4680,
+  "core12WeekPlannedMinutes": 4600,
   "totalWeeks": 22,
-  "totalPlannedMinutes": 8515,
+  "totalPlannedMinutes": 8520,
   "honestScopeDisclosure": "Lịch chuẩn dành 12 tuần đầu cho nền tảng, thực hành và phần đầu của Image Classifier. Tuần 13 hoàn tất dự án trước khi làm Cổng thông thạo Computer Vision. Lịch thích ứng giữ trần thời gian mỗi tuần và dành chỗ để ôn tập.",
   "weeks": [
     {
@@ -139,12 +139,12 @@
           "refId": "review-w02",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng & Debug Drill Tuần 2 (không AI)",
-          "minutes": 75
+          "minutes": 65
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 350,
-      "reviewMinutes": 75,
+      "totalMinutes": 340,
+      "reviewMinutes": 65,
       "lessonCount": 7,
       "lessonIds": [
         "lesson-p01-06",
@@ -179,7 +179,7 @@
           "refId": "lesson-p01-13",
           "kind": "lesson",
           "titleVi": "Module, Package & Thư viện chuẩn Python",
-          "minutes": 30
+          "minutes": 35
         },
         {
           "refId": "lesson-p01-14",
@@ -221,12 +221,12 @@
           "refId": "review-w03",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng Tuần 3",
-          "minutes": 50
+          "minutes": 40
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 410,
-      "reviewMinutes": 50,
+      "totalMinutes": 405,
+      "reviewMinutes": 40,
       "lessonCount": 7,
       "lessonIds": [
         "lesson-p01-11",
@@ -384,12 +384,12 @@
           "refId": "review-w05",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng & AI Lab Vector/Matrix",
-          "minutes": 70
+          "minutes": 55
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 400,
-      "reviewMinutes": 70,
+      "totalMinutes": 385,
+      "reviewMinutes": 55,
       "lessonCount": 6,
       "lessonIds": [
         "lesson-p02-08",
@@ -468,12 +468,12 @@
           "refId": "review-w06",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng & AI Lab Gradient Descent",
-          "minutes": 45
+          "minutes": 40
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 410,
-      "reviewMinutes": 45,
+      "totalMinutes": 405,
+      "reviewMinutes": 40,
       "lessonCount": 9,
       "lessonIds": [
         "lesson-p03-03",
@@ -546,12 +546,12 @@
           "refId": "review-w07",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng Toán AI & Kiểm thử Split không rò rỉ",
-          "minutes": 65
+          "minutes": 50
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 410,
-      "reviewMinutes": 65,
+      "totalMinutes": 395,
+      "reviewMinutes": 50,
       "lessonCount": 6,
       "lessonIds": [
         "lesson-p03-10",
@@ -615,12 +615,6 @@
           "minutes": 35
         },
         {
-          "refId": "mini-p04-sklearn-exp",
-          "kind": "project",
-          "titleVi": "Mini-Project 4: Thực nghiệm phân loại không rò rỉ dữ liệu",
-          "minutes": 75
-        },
-        {
           "refId": "lesson-eng-08",
           "kind": "lesson",
           "titleVi": "English 08: Đọc Metrics, Model Cards & Evaluation Reports",
@@ -630,12 +624,12 @@
           "refId": "review-w08",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng & AI Lab Overfitting/Confusion Matrix",
-          "minutes": 30
+          "minutes": 50
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 410,
-      "reviewMinutes": 30,
+      "totalMinutes": 355,
+      "reviewMinutes": 50,
       "lessonCount": 8,
       "lessonIds": [
         "lesson-p04-04",
@@ -647,9 +641,7 @@
         "lesson-p04-10",
         "lesson-eng-08"
       ],
-      "gateIds": [
-        "mini-p04-sklearn-exp"
-      ]
+      "gateIds": []
     },
     {
       "week": 9,
@@ -657,6 +649,12 @@
       "focusPhase": "phase-04 / phase-05",
       "titleVi": "Tuần 9: Mastery Phase 4 & PyTorch Core (Tensors, CUDA, Autograd, Backprop)",
       "activities": [
+        {
+          "refId": "mini-p04-sklearn-exp",
+          "kind": "project",
+          "titleVi": "Mini-Project 4: Thực nghiệm phân loại không rò rỉ dữ liệu",
+          "minutes": 75
+        },
         {
           "refId": "assess-p04-mastery",
           "kind": "assessment",
@@ -688,18 +686,6 @@
           "minutes": 50
         },
         {
-          "refId": "lesson-p05-05",
-          "kind": "lesson",
-          "titleVi": "Bộ tối ưu (SGD, Momentum, AdamW) & LR Schedulers",
-          "minutes": 40
-        },
-        {
-          "refId": "lesson-p05-06",
-          "kind": "lesson",
-          "titleVi": "Dataset, DataLoader & Tối ưu RAM trên Windows 11",
-          "minutes": 40
-        },
-        {
           "refId": "lesson-dsa-05",
           "kind": "lesson",
           "titleVi": "DSA 05: Đệ quy & Tìm kiếm nhị phân (Binary Search)",
@@ -715,24 +701,23 @@
           "refId": "review-w09",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng & AI Lab Forward Prop",
-          "minutes": 55
+          "minutes": 45
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 410,
-      "reviewMinutes": 55,
-      "lessonCount": 8,
+      "totalMinutes": 395,
+      "reviewMinutes": 45,
+      "lessonCount": 6,
       "lessonIds": [
         "lesson-p05-01",
         "lesson-p05-02",
         "lesson-p05-03",
         "lesson-p05-04",
-        "lesson-p05-05",
-        "lesson-p05-06",
         "lesson-dsa-05",
         "lesson-eng-09"
       ],
       "gateIds": [
+        "mini-p04-sklearn-exp",
         "assess-p04-mastery"
       ]
     },
@@ -742,6 +727,24 @@
       "focusPhase": "phase-05 / phase-06",
       "titleVi": "Tuần 10: Training Loop AMP, Checkpoints 8GB VRAM, Mini-Project 5 & Mở đầu CV",
       "activities": [
+        {
+          "refId": "lesson-p05-05",
+          "kind": "lesson",
+          "titleVi": "Bộ tối ưu (SGD, Momentum, AdamW) & LR Schedulers",
+          "minutes": 40
+        },
+        {
+          "refId": "lesson-p05-06",
+          "kind": "lesson",
+          "titleVi": "Dataset, DataLoader & Tối ưu RAM trên Windows 11",
+          "minutes": 40
+        },
+        {
+          "refId": "lesson-p05-09",
+          "kind": "lesson",
+          "titleVi": "Khởi tạo trọng số, BatchNorm/LayerNorm & Dropout",
+          "minutes": 40
+        },
         {
           "refId": "lesson-p05-07",
           "kind": "lesson",
@@ -753,12 +756,6 @@
           "kind": "lesson",
           "titleVi": "Checkpointing, Early Stopping & Quản lý 8GB VRAM",
           "minutes": 45
-        },
-        {
-          "refId": "lesson-p05-09",
-          "kind": "lesson",
-          "titleVi": "Khởi tạo trọng số, BatchNorm/LayerNorm & Dropout",
-          "minutes": 40
         },
         {
           "refId": "lesson-p05-10",
@@ -773,6 +770,42 @@
           "minutes": 85
         },
         {
+          "refId": "lesson-eng-10",
+          "kind": "lesson",
+          "titleVi": "English 10: Tài liệu Training Loops, Checkpoints & AMP",
+          "minutes": 25
+        },
+        {
+          "refId": "review-w10",
+          "kind": "review",
+          "titleVi": "Ôn tập ngắt quãng PyTorch & AI Lab Pixels",
+          "minutes": 40
+        }
+      ],
+      "maxAllowedMinutes": 420,
+      "totalMinutes": 400,
+      "reviewMinutes": 40,
+      "lessonCount": 7,
+      "lessonIds": [
+        "lesson-p05-05",
+        "lesson-p05-06",
+        "lesson-p05-09",
+        "lesson-p05-07",
+        "lesson-p05-08",
+        "lesson-p05-10",
+        "lesson-eng-10"
+      ],
+      "gateIds": [
+        "mini-p05-pytorch-loop"
+      ]
+    },
+    {
+      "week": 11,
+      "segment": "core-12w",
+      "focusPhase": "phase-06",
+      "titleVi": "Tuần 11: Tích chập 2D, CNN từ đầu, ResNet/MobileNet, Transfer Learning & Đánh giá CV",
+      "activities": [
+        {
           "refId": "assess-p05-mastery",
           "kind": "assessment",
           "titleVi": "Cổng Mastery Phase 5: PyTorch Deep Learning",
@@ -784,42 +817,6 @@
           "titleVi": "Biểu diễn ảnh số: Pixel, RGB, HWC vs CHW & dtype",
           "minutes": 35
         },
-        {
-          "refId": "lesson-eng-10",
-          "kind": "lesson",
-          "titleVi": "English 10: Tài liệu Training Loops, Checkpoints & AMP",
-          "minutes": 25
-        },
-        {
-          "refId": "review-w10",
-          "kind": "review",
-          "titleVi": "Ôn tập ngắt quãng PyTorch & AI Lab Pixels",
-          "minutes": 60
-        }
-      ],
-      "maxAllowedMinutes": 420,
-      "totalMinutes": 410,
-      "reviewMinutes": 60,
-      "lessonCount": 6,
-      "lessonIds": [
-        "lesson-p05-07",
-        "lesson-p05-08",
-        "lesson-p05-09",
-        "lesson-p05-10",
-        "lesson-p06-01",
-        "lesson-eng-10"
-      ],
-      "gateIds": [
-        "mini-p05-pytorch-loop",
-        "assess-p05-mastery"
-      ]
-    },
-    {
-      "week": 11,
-      "segment": "core-12w",
-      "focusPhase": "phase-06",
-      "titleVi": "Tuần 11: Tích chập 2D, CNN từ đầu, ResNet/MobileNet, Transfer Learning & Đánh giá CV",
-      "activities": [
         {
           "refId": "lesson-p06-02",
           "kind": "lesson",
@@ -857,18 +854,6 @@
           "minutes": 45
         },
         {
-          "refId": "lesson-p06-08",
-          "kind": "lesson",
-          "titleVi": "Đánh giá phân loại ảnh: Top-1, Confusion Matrix & Calibration",
-          "minutes": 40
-        },
-        {
-          "refId": "lesson-dsa-06",
-          "kind": "lesson",
-          "titleVi": "DSA 06: Thuật toán Sắp xếp & Heap / Top-K Retrieval",
-          "minutes": 35
-        },
-        {
           "refId": "lesson-eng-11",
           "kind": "lesson",
           "titleVi": "English 11: Đọc Abstract & Method trong Paper Thị giác máy tính",
@@ -878,25 +863,26 @@
           "refId": "review-w11",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng & AI Lab Convolution/Pooling",
-          "minutes": 55
+          "minutes": 45
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 415,
-      "reviewMinutes": 55,
-      "lessonCount": 9,
+      "totalMinutes": 400,
+      "reviewMinutes": 45,
+      "lessonCount": 8,
       "lessonIds": [
+        "lesson-p06-01",
         "lesson-p06-02",
         "lesson-p06-03",
         "lesson-p06-04",
         "lesson-p06-05",
         "lesson-p06-06",
         "lesson-p06-07",
-        "lesson-p06-08",
-        "lesson-dsa-06",
         "lesson-eng-11"
       ],
-      "gateIds": []
+      "gateIds": [
+        "assess-p05-mastery"
+      ]
     },
     {
       "week": 12,
@@ -904,6 +890,12 @@
       "focusPhase": "phase-06",
       "titleVi": "Tuần 12: Phân tích lỗi CV & Portfolio Project 1 (Phần 1)",
       "activities": [
+        {
+          "refId": "lesson-p06-08",
+          "kind": "lesson",
+          "titleVi": "Đánh giá phân loại ảnh: Top-1, Confusion Matrix & Calibration",
+          "minutes": 40
+        },
         {
           "refId": "lesson-p06-09",
           "kind": "lesson",
@@ -917,9 +909,15 @@
           "minutes": 40
         },
         {
+          "refId": "lesson-dsa-06",
+          "kind": "lesson",
+          "titleVi": "DSA 06: Thuật toán Sắp xếp & Heap / Top-K Retrieval",
+          "minutes": 35
+        },
+        {
           "refId": "proj-1-image-classifier",
           "kind": "project",
-          "titleVi": "Portfolio Project 1 (Phần 1): Split sạch, ScratchCNN & ResNet18",
+          "titleVi": "Portfolio Project 1: Bộ phân loại ảnh (Image Classifier)",
           "minutes": 180
         },
         {
@@ -932,16 +930,18 @@
           "refId": "review-w12",
           "kind": "review",
           "titleVi": "Ôn tập tổng hợp Core 12 tuần & Rà soát Portfolio Project 1",
-          "minutes": 50
+          "minutes": 40
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 335,
-      "reviewMinutes": 50,
-      "lessonCount": 3,
+      "totalMinutes": 400,
+      "reviewMinutes": 40,
+      "lessonCount": 5,
       "lessonIds": [
+        "lesson-p06-08",
         "lesson-p06-09",
         "lesson-p06-10",
+        "lesson-dsa-06",
         "lesson-eng-12"
       ],
       "gateIds": [
@@ -957,7 +957,7 @@
         {
           "refId": "proj-1-image-classifier",
           "kind": "project",
-          "titleVi": "Portfolio Project 1 (Phần 2): Error Analysis, ECE & README",
+          "titleVi": "Portfolio Project 1: Bộ phân loại ảnh (Image Classifier)",
           "minutes": 100
         },
         {
@@ -982,7 +982,7 @@
           "refId": "lesson-p07-02",
           "kind": "lesson",
           "titleVi": "Trích xuất đặc trưng (Feature Extraction) & Normalization",
-          "minutes": 45
+          "minutes": 55
         },
         {
           "refId": "lesson-p07-03",
@@ -994,18 +994,18 @@
           "refId": "lesson-p07-04",
           "kind": "lesson",
           "titleVi": "Tìm kiếm gần đúng (ANN): IVF, PQ & HNSW",
-          "minutes": 45
+          "minutes": 50
         },
         {
           "refId": "review-w13",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng & AI Lab Vector Search",
-          "minutes": 45
+          "minutes": 55
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 395,
-      "reviewMinutes": 45,
+      "totalMinutes": 420,
+      "reviewMinutes": 55,
       "lessonCount": 4,
       "lessonIds": [
         "lesson-p07-01",
@@ -1029,42 +1029,42 @@
           "refId": "lesson-p07-05",
           "kind": "lesson",
           "titleVi": "FAISS Indexing (faiss-cpu trên Windows 11)",
-          "minutes": 50
+          "minutes": 60
         },
         {
           "refId": "lesson-p07-06",
           "kind": "lesson",
           "titleVi": "Cơ sở dữ liệu vector Milvus (Milvus Lite CPU vs Docker/WSL2)",
-          "minutes": 45
+          "minutes": 65
         },
         {
           "refId": "lesson-p07-07",
           "kind": "lesson",
           "titleVi": "CLIP & OpenCLIP cho Tìm kiếm ảnh bằng văn bản",
-          "minutes": 50
+          "minutes": 60
         },
         {
           "refId": "lesson-p07-08",
           "kind": "lesson",
           "titleVi": "Đánh giá truy xuất: Recall@K, mAP, Latency & RAM",
-          "minutes": 50
+          "minutes": 55
         },
         {
           "refId": "proj-2-visual-search",
           "kind": "project",
-          "titleVi": "Portfolio Project 2 (Phần 1): Encoders & Exact vs FAISS Index",
-          "minutes": 150
+          "titleVi": "Portfolio Project 2: Hệ thống tìm kiếm ảnh (Visual Search Engine)",
+          "minutes": 145
         },
         {
           "refId": "review-w14",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng Phase 7 & Chuẩn bị Retrieval Eval",
-          "minutes": 45
+          "minutes": 35
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 390,
-      "reviewMinutes": 45,
+      "totalMinutes": 420,
+      "reviewMinutes": 35,
       "lessonCount": 4,
       "lessonIds": [
         "lesson-p07-05",
@@ -1085,8 +1085,8 @@
         {
           "refId": "proj-2-visual-search",
           "kind": "project",
-          "titleVi": "Portfolio Project 2 (Phần 2): Recall@K/mAP, FastAPI & Defense",
-          "minutes": 150
+          "titleVi": "Portfolio Project 2: Hệ thống tìm kiếm ảnh (Visual Search Engine)",
+          "minutes": 155
         },
         {
           "refId": "assess-p07-mastery",
@@ -1113,20 +1113,27 @@
           "minutes": 45
         },
         {
+          "refId": "lesson-dsa-10",
+          "kind": "lesson",
+          "titleVi": "DSA 10: Quy hoạch động (Dynamic Programming) cơ bản",
+          "minutes": 50
+        },
+        {
           "refId": "review-w15",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng Retrieval & Trace tay BFS/Dijkstra",
-          "minutes": 45
+          "minutes": 30
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 380,
-      "reviewMinutes": 45,
-      "lessonCount": 3,
+      "totalMinutes": 420,
+      "reviewMinutes": 30,
+      "lessonCount": 4,
       "lessonIds": [
         "lesson-dsa-07",
         "lesson-dsa-08",
-        "lesson-dsa-09"
+        "lesson-dsa-09",
+        "lesson-dsa-10"
       ],
       "gateIds": [
         "proj-2-visual-search",
@@ -1140,12 +1147,6 @@
       "titleVi": "Tuần 16 (Mở rộng): Mastery Track A DSA & Kiến trúc RAG Cốt lõi",
       "activities": [
         {
-          "refId": "lesson-dsa-10",
-          "kind": "lesson",
-          "titleVi": "DSA 10: Quy hoạch động (Dynamic Programming) cơ bản",
-          "minutes": 50
-        },
-        {
           "refId": "assess-dsa-mastery",
           "kind": "assessment",
           "titleVi": "Cổng Mastery Track A: DSA",
@@ -1155,19 +1156,19 @@
           "refId": "lesson-p08-01",
           "kind": "lesson",
           "titleVi": "Text Embeddings, Tokenization & SBERT",
-          "minutes": 45
+          "minutes": 50
         },
         {
           "refId": "lesson-p08-02",
           "kind": "lesson",
           "titleVi": "Chiến lược Chunking & Nạp tài liệu (Document Ingestion)",
-          "minutes": 45
+          "minutes": 50
         },
         {
           "refId": "lesson-p08-03",
           "kind": "lesson",
           "titleVi": "Hybrid Retrieval (BM25 + Dense) & Cross-Encoder Reranking",
-          "minutes": 50
+          "minutes": 55
         },
         {
           "refId": "lesson-p08-04",
@@ -1182,23 +1183,29 @@
           "minutes": 50
         },
         {
+          "refId": "lesson-p08-06",
+          "kind": "lesson",
+          "titleVi": "Xây dựng API AI với FastAPI, Pydantic & Pytest",
+          "minutes": 65
+        },
+        {
           "refId": "review-w16",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng RAG Chunking & Grounded Citations",
-          "minutes": 55
+          "minutes": 40
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 380,
-      "reviewMinutes": 55,
+      "totalMinutes": 395,
+      "reviewMinutes": 40,
       "lessonCount": 6,
       "lessonIds": [
-        "lesson-dsa-10",
         "lesson-p08-01",
         "lesson-p08-02",
         "lesson-p08-03",
         "lesson-p08-04",
-        "lesson-p08-05"
+        "lesson-p08-05",
+        "lesson-p08-06"
       ],
       "gateIds": [
         "assess-dsa-mastery"
@@ -1211,42 +1218,35 @@
       "titleVi": "Tuần 17 (Mở rộng): FastAPI/Security RAG & Portfolio Project 3 (Phần 1)",
       "activities": [
         {
-          "refId": "lesson-p08-06",
-          "kind": "lesson",
-          "titleVi": "Xây dựng API AI với FastAPI, Pydantic & Pytest",
-          "minutes": 50
-        },
-        {
           "refId": "lesson-p08-07",
           "kind": "lesson",
           "titleVi": "Docker, Structured Logging & Triển khai dịch vụ",
-          "minutes": 50
+          "minutes": 65
         },
         {
           "refId": "lesson-p08-08",
           "kind": "lesson",
           "titleVi": "Bảo mật RAG & AI Systems (Prompt Injection, PII, Rate Limit)",
-          "minutes": 45
+          "minutes": 50
         },
         {
           "refId": "proj-3-rag-system",
           "kind": "project",
-          "titleVi": "Portfolio Project 3 (Phần 1): Hybrid BM25 + Dense & Citation Gate",
-          "minutes": 180
+          "titleVi": "Portfolio Project 3: Hệ thống RAG có trích dẫn (Grounded RAG)",
+          "minutes": 220
         },
         {
           "refId": "review-w17",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng Prompt Injection & RAG Security",
-          "minutes": 50
+          "minutes": 45
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 375,
-      "reviewMinutes": 50,
-      "lessonCount": 3,
+      "totalMinutes": 380,
+      "reviewMinutes": 45,
+      "lessonCount": 2,
       "lessonIds": [
-        "lesson-p08-06",
         "lesson-p08-07",
         "lesson-p08-08"
       ],
@@ -1263,8 +1263,8 @@
         {
           "refId": "proj-3-rag-system",
           "kind": "project",
-          "titleVi": "Portfolio Project 3 (Phần 2): Security, FastAPI & Eval 2 trục",
-          "minutes": 120
+          "titleVi": "Portfolio Project 3: Hệ thống RAG có trích dẫn (Grounded RAG)",
+          "minutes": 80
         },
         {
           "refId": "assess-p08-mastery",
@@ -1282,29 +1282,36 @@
           "refId": "lesson-p09-02",
           "kind": "lesson",
           "titleVi": "Self-Attention & Causal Masking từ đầu",
-          "minutes": 50
+          "minutes": 55
         },
         {
           "refId": "lesson-p09-03",
           "kind": "lesson",
           "titleVi": "Multi-Head Attention & Positional Encoding",
+          "minutes": 60
+        },
+        {
+          "refId": "lesson-p09-04",
+          "kind": "lesson",
+          "titleVi": "Kiến trúc Transformer & Vision Transformers (ViT)",
           "minutes": 55
         },
         {
           "refId": "review-w18",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng Self-Attention & Positional Encoding",
-          "minutes": 55
+          "minutes": 35
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 375,
-      "reviewMinutes": 55,
-      "lessonCount": 3,
+      "totalMinutes": 380,
+      "reviewMinutes": 35,
+      "lessonCount": 4,
       "lessonIds": [
         "lesson-p09-01",
         "lesson-p09-02",
-        "lesson-p09-03"
+        "lesson-p09-03",
+        "lesson-p09-04"
       ],
       "gateIds": [
         "proj-3-rag-system",
@@ -1317,12 +1324,6 @@
       "focusPhase": "phase-09 / phase-10",
       "titleVi": "Tuần 19 (Mở rộng): ViT, CLIP, LoRA/QLoRA 8GB, Mastery Phase 9 & Detection",
       "activities": [
-        {
-          "refId": "lesson-p09-04",
-          "kind": "lesson",
-          "titleVi": "Kiến trúc Transformer & Vision Transformers (ViT)",
-          "minutes": 50
-        },
         {
           "refId": "lesson-p09-05",
           "kind": "lesson",
@@ -1339,7 +1340,7 @@
           "refId": "lesson-p09-07",
           "kind": "lesson",
           "titleVi": "Fine-Tuning hiệu quả tham số: LoRA & PEFT trên 8GB VRAM",
-          "minutes": 55
+          "minutes": 60
         },
         {
           "refId": "lesson-p09-08",
@@ -1360,23 +1361,29 @@
           "minutes": 50
         },
         {
+          "refId": "lesson-p10-02",
+          "kind": "lesson",
+          "titleVi": "Phân vùng Semantic, Instance & Panoptic Segmentation",
+          "minutes": 50
+        },
+        {
           "refId": "review-w19",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng VLM & Quantization 8GB",
-          "minutes": 45
+          "minutes": 40
         }
       ],
       "maxAllowedMinutes": 420,
       "totalMinutes": 400,
-      "reviewMinutes": 45,
+      "reviewMinutes": 40,
       "lessonCount": 6,
       "lessonIds": [
-        "lesson-p09-04",
         "lesson-p09-05",
         "lesson-p09-06",
         "lesson-p09-07",
         "lesson-p09-08",
-        "lesson-p10-01"
+        "lesson-p10-01",
+        "lesson-p10-02"
       ],
       "gateIds": [
         "assess-p09-mastery"
@@ -1389,12 +1396,6 @@
       "titleVi": "Tuần 20 (Mở rộng): Segmentation, SAM, NVIDIA TAO & Khởi động Research",
       "activities": [
         {
-          "refId": "lesson-p10-02",
-          "kind": "lesson",
-          "titleVi": "Phân vùng Semantic, Instance & Panoptic Segmentation",
-          "minutes": 50
-        },
-        {
           "refId": "lesson-p10-03",
           "kind": "lesson",
           "titleVi": "Thước đo phân vùng: Mask IoU, Dice Coefficient & Boundary mAP",
@@ -1404,7 +1405,7 @@
           "refId": "lesson-p10-04",
           "kind": "lesson",
           "titleVi": "Kiến trúc Segmentation: U-Net, Mask Decoder & Transformer Seg",
-          "minutes": 55
+          "minutes": 60
         },
         {
           "refId": "lesson-p10-05",
@@ -1428,21 +1429,20 @@
           "refId": "lesson-p11-01",
           "kind": "lesson",
           "titleVi": "Phương pháp đọc bài báo khoa học AI (3-Pass Method)",
-          "minutes": 50
+          "minutes": 65
         },
         {
           "refId": "review-w20",
           "kind": "review",
           "titleVi": "Ôn tập ngắt quãng Segmentation IoU/Dice & TAO",
-          "minutes": 45
+          "minutes": 40
         }
       ],
       "maxAllowedMinutes": 420,
-      "totalMinutes": 400,
-      "reviewMinutes": 45,
-      "lessonCount": 6,
+      "totalMinutes": 365,
+      "reviewMinutes": 40,
+      "lessonCount": 5,
       "lessonIds": [
-        "lesson-p10-02",
         "lesson-p10-03",
         "lesson-p10-04",
         "lesson-p10-05",

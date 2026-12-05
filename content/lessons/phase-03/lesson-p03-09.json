@@ -25,9 +25,9 @@
   "careerRelevanceVi": "Các bài nghiên cứu về chưng cất tri thức (Knowledge Distillation), RLHF/Alignment và đánh giá calibration phân phối xác suất đều dùng trực tiếp KL Divergence và Entropy.",
   "quickRecallVi": "Khi xác suất một sự kiện gần 1, lượng bất ngờ $-\\ln(p)$ gần 0; khi xác suất gần 0, lượng bất ngờ tiến ra $+\\infty$.",
   "everydayAnalogyVi": "Entropy giống mức độ hồi hộp trước khi tung đồng xu: đồng xu công bằng (50%-50%) có Entropy cực đại (rất khó đoán); đồng xu 2 mặt ngửa (100%-0%) có Entropy bằng 0 (không có chút bất ngờ nào).",
-  "technicalDefinitionVi": "**Shannon Entropy, Cross-Entropy & KL Divergence**:\n- $H(P) = -\\sum_i p_i \\ln p_i$ (với quy ước $0\\ln 0 = 0$).\n- $H(P, Q) = -\\sum_i p_i \\ln q_i$.\n- $D_{KL}(P\\|Q) = \\sum_i p_i \\ln\\frac{p_i}{q_i} = H(P, Q) - H(P) \\ge 0$ (bằng 0 khi và chỉ khi $P = Q$, và nói chung $D_{KL}(P\\|Q) \\ne D_{KL}(Q\\|P)$).",
-  "stepByStepExplanationMarkdownVi": "### 1. Mối liên hệ vàng $H(P, Q) = H(P) + D_{KL}(P\\|Q)$\nVì nhãn thật $P$ cố định nên $H(P)$ là hằng số (bằng $0$ nếu $P$ là one-hot `[1, 0, 0]`). Do đó tối thiểu hóa Cross-Entropy $H(P, Q)$ tương đương tối thiểu hóa $D_{KL}(P\\|Q)$!\n\n### 2. An toàn số học cho `np.log`\nNếu mô hình dự đoán $q_i = 0.0$ cho lớp đúng ($p_i = 1$), `np.log(0.0)` sinh ra `-inf` và phép `0.0 * np.log(0.0)` sinh ra **`NaN`**! Phải luôn kẹp `q = np.clip(q, eps, 1.0)` (ví dụ `eps=1e-12`).",
-  "workedExampleMarkdownVi": "Cho $P = [0.8, 0.2]$ và $Q = [0.5, 0.5]$ (dùng log tự nhiên $\\ln$):\n1. $H(P) = -(0.8\\ln 0.8 + 0.2\\ln 0.2) \\approx -(0.8(-0.2231) + 0.2(-1.6094)) \\approx 0.5004$.\n2. $H(P, Q) = -(0.8\\ln 0.5 + 0.2\\ln 0.5) = -\\ln(0.5) \\approx 0.6931$.\n3. $D_{KL}(P\\|Q) = 0.6931 - 0.5004 = 0.1927 > 0$.",
+  "technicalDefinitionVi": "**Shannon Entropy (Bits vs Nats), Cross-Entropy & KL Divergence**:\n- **Shannon Entropy**: $H(P) = -\\sum_i p_i \\ln p_i$ (đơn vị **nat** khi dùng cơ số $e$; dùng $\\log_2$ cho đơn vị **bit**, với $1\\text{ bit} = \\ln 2 \\approx 0.6931\\text{ nats}$ và quy ước giới hạn $\\lim_{p \\to 0^+} p \\ln p = 0$).\n- **Cross-Entropy**: $H(P, Q) = -\\sum_i p_i \\ln q_i = H(P) + D_{\\text{KL}}(P \\| Q)$.\n- **KL Divergence**: $D_{\\text{KL}}(P \\| Q) = \\sum_{i: p_i > 0} p_i \\ln\\frac{p_i}{q_i} \\ge 0$ ($= 0 \\iff P = Q$; bất đối xứng $D_{\\text{KL}}(P \\| Q) \\ne D_{\\text{KL}}(Q \\| P)$; bằng $+\\infty$ về mặt toán học nếu tồn tại $p_i > 0$ mà $q_i = 0$).",
+  "stepByStepExplanationMarkdownVi": "### 1. Đơn vị `bit` ($\\log_2$) vs `nat` ($\\ln$): Giải đáp thắc mắc phổ biến nhất của sinh viên CNTT!\n\nỞ môn Lý thuyết thông tin bậc đại học, bạn quen tính Entropy bằng logarit cơ số 2: $H_2(P) = -\\sum_i p_i \\log_2 p_i$ (đơn vị **bit** — tung đồng xu công bằng `[0.5, 0.5]` có độ bất định đúng bằng `1.0 bit`). Nhưng khi mở NumPy hay PyTorch, công thức luôn dùng **logarit tự nhiên $\\ln$ (`np.log`)** và đồng xu `50-50` lại cho kết quả `0.6931`!\n- **Tại sao ML dùng $\\ln$ (đơn vị `nat`)?** Vì hai công thức chỉ sai khác một hằng số dương cố định $\\ln p = \\ln 2 \\cdot \\log_2 p$ (nên điểm cực tiểu tối ưu hoàn toàn không đổi!), nhưng khi lấy đạo hàm truyền ngược: $\\frac{d}{dx}\\ln x = \\frac{1}{x}$ cực kỳ gọn sạch, không phải nhân kèm hằng số $\\frac{1}{\\ln 2}$ ở mọi tầng mạng nơ-ron!\n- **Quy ước toán học tại điểm $0$**: vì $\\lim_{p \\to 0^+} p \\ln p = 0$, mọi sự kiện có xác suất thật $p_i = 0$ đóng góp chính xác **$0$** vào tổng Entropy và KL Divergence.\n\n### 2. Cross-Entropy $H(P, Q)$ và Phân kỳ Kullback–Leibler $D_{\\text{KL}}(P \\| Q)$\n\nGiả sử phân phối nhãn thật là $P$ và phân phối xác suất do mô hình dự đoán là $Q$:\n- **Cross-Entropy** $H(P, Q) = -\\sum_i p_i \\ln q_i$ phạt cực nặng khi sự kiện thật xảy ra ($p_i = 1$) mà mô hình lại tự tin đoán sai ($q_i \\to 0 \\implies -\\ln q_i \\to +\\infty$).\n- **KL Divergence** $D_{\\text{KL}}(P \\| Q) = \\sum_{i: p_i > 0} p_i \\ln\\frac{p_i}{q_i} = H(P, Q) - H(P)$ đo phần chi phí dư thừa do dùng $Q$ xấp xỉ cho $P$. Vì $H(P)$ chỉ phụ thuộc vào nhãn dữ liệu (không phụ thuộc trọng số $\\theta$ của mô hình), $\\nabla_\\theta H(P, Q) = \\nabla_\\theta D_{\\text{KL}}(P \\| Q)$!\n\n### 3. Hai tính chất sống còn khi viết Code: Bất đối xứng và Kẹp biên `eps`\n\n1. **$D_{\\text{KL}}(P \\| Q)$ KHÔNG phải khoảng cách đối xứng**: hoán đổi $P$ và $Q$ cho giá trị khác hẳn nhau ($D_{\\text{KL}}(P \\| Q) \\ne D_{\\text{KL}}(Q \\| P)$). Chẳng hạn tại vùng $p_i > 0$, $D_{\\text{KL}}(P \\| Q)$ bắt buộc $q_i$ không được bằng $0$ (trải rộng phủ hết $P$), trong khi $D_{\\text{KL}}(Q \\| P)$ ép $Q$ co gọn vào đỉnh lớn của $P$ (dùng trong chưng cất tri thức Knowledge Distillation và RLHF).\n2. **Xử lý $q_i = 0$ trong số thực dấu phẩy động**: về toán học, nếu $p_i > 0$ mà $q_i = 0$ thì $D_{\\text{KL}} = +\\infty$. Trong mảng NumPy, `0.0 * np.log(0.0)` là `0.0 * (-inf)` sinh ra **`NaN`** ngay cả ở các lớp có $p_i = 0$! Do đó khi tính số học từ xác suất `q`, ta kẹp `q_safe = np.clip(q, eps, 1.0)` và chỉ cộng trên các thành phần $p_i > 0$ (dùng `np.where(p > 0, ...)`).",
+  "workedExampleMarkdownVi": "Cho nhãn mềm $P = [0.8, 0.2]$ và dự đoán $Q = [0.5, 0.5]$:\n1. $H(P) = -(0.8 \\ln 0.8 + 0.2 \\ln 0.2) \\approx 0.5004\\text{ nats}$ ($\\approx 0.7219\\text{ bits}$).\n2. $H(P, Q) = -(0.8 \\ln 0.5 + 0.2 \\ln 0.5) = -\\ln 0.5 \\approx 0.6931\\text{ nats}$.\n3. $D_{\\text{KL}}(P \\| Q) = 0.6931 - 0.5004 = 0.1927\\text{ nats}$, khác với $D_{\\text{KL}}(Q \\| P) = 0.5\\ln\\frac{0.5}{0.8} + 0.5\\ln\\frac{0.5}{0.2} \\approx 0.2231\\text{ nats}$.",
   "runnableCodeExample": {
     "titleVi": "Entropy, Cross-Entropy và Tính bất đối xứng của KL Divergence",
     "language": "python",
@@ -47,9 +47,10 @@
     "Truyền vector chưa chuẩn hóa (tổng khác 1) vào công thức Entropy."
   ],
   "debuggingInstructionsVi": "Kiểm tra `np.isclose(np.sum(p), 1.0)` và `np.all(p >= 0)` ở đầu hàm tính thông tin, sau đó kiểm tra giá trị `min` của `q` trước `np.log`.",
-  "guidedPracticeExerciseId": "ex-p03-09-mcq-kl",
+  "guidedPracticeExerciseId": "ex-p03-09-fill-ce",
   "independentPracticeExerciseIds": [
-    "ex-p03-09-fill-ce"
+    "ex-p03-09-mcq-kl",
+    "ex-p03-09-coldstart-kl-div"
   ],
   "quizChecks": [
     {
@@ -65,14 +66,14 @@
       "explanationVi": "Với nhãn chắc chắn tuyệt đối (`p=1`), không còn độ bất định nên $H(P) = 0.0$ và $H(P, Q) = D_{KL}(P\\|Q)$."
     }
   ],
-  "masteryGateRuleVi": "Trả lời đúng lý thuyết KL (`ex-p03-09-mcq-kl`) và điền chuẩn hàm `cross_entropy` ổn định số học (`ex-p03-09-fill-ce`).",
+  "masteryGateRuleVi": "Phân biệt đúng tính chất bất đối xứng của KL (`ex-p03-09-mcq-kl`), hoàn thiện hàm Cross-Entropy ổn định (`ex-p03-09-fill-ce`) và tự viết hàm `kl_divergence` kiểm tra phân phối hợp lệ và xử lý chuẩn $0\\ln 0 = 0$ (`ex-p03-09-coldstart-kl-div`).",
   "vocabularyKeys": [
     "term-p03-entropy-kl"
   ],
   "sourceIds": [
-    "src-math-mml-book",
-    "src-math-3blue1brown"
+    "src-dl-d2l",
+    "src-math-mml-book"
   ],
   "recommendedReviewActivityVi": "Thử truyền `q = np.array([1.0, 0.0])` vào `cross_entropy(p, q)` để kiểm tra xem `eps` có chặn `NaN` thành công không.",
-  "diagramMermaidOrSvgNote": "Thanh phân tách tổng: $H(P, Q) = H(P) + D_{KL}(P \\| Q)$ với $D_{KL} \\ge 0$."
+  "diagramMermaidOrSvgNote": "Mối quan hệ giữa Entropy gốc $H(P)$, Phân kỳ KL $D_{\\text{KL}}(P\\|Q)$ và Hàm mất mát Cross-Entropy $H(P, Q)$:\n`H(P, Q) [Chi phí mã hóa nhãn thật P bằng dự đoán Q]`  `=`  `H(P) [Hằng số cố định của nhãn]`  `+`  `D_KL(P || Q) [Độ lệch mô hình >= 0]`\n*(Khi nhãn thật $P$ là one-hot `[1, 0, 0]` ──► `H(P) = 0` ──► Tối thiểu hóa Cross-Entropy TRÙNG KHÍT tối thiểu hóa $D_{\\text{KL}}(P \\| Q)$!)*"
 }

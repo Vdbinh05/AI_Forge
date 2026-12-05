@@ -9,7 +9,8 @@
     "skill-eng-technical"
   ],
   "prerequisites": [
-    "lesson-eng-06"
+    "lesson-eng-06",
+    "lesson-p04-01"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [],
@@ -21,10 +22,10 @@
   ],
   "whyItMattersVi": "Tài liệu Scikit-learn là một trong những bộ tài liệu chuẩn mực và giàu cảnh báo khoa học nhất về chống Data Leakage. Đọc thông thạo phần `3.1 Cross-validation` và `6.1 Pipelines` giúp bạn tránh bẫy học máy phổ biến nhất ngay khi đọc tài liệu gốc.",
   "careerRelevanceVi": "Kỹ sư ML tại FPT và mọi bài thi/phỏng vấn Data Science đều hỏi về `fit` vs `fit_transform` vs `transform` và chống leakage trong `Pipeline`.",
-  "quickRecallVi": "Ở `lesson-p04-01` và `lesson-p04-04`, ta đã thực hành `train_test_split` và `Pipeline` chống rò rỉ dữ liệu.",
+  "quickRecallVi": "Ở `lesson-p04-01`, ta đã thiết lập quy trình chia tách dữ liệu chống rò rỉ; bài này giúp bạn đọc thấu suốt toàn bộ hệ khái niệm trong tài liệu gốc **Scikit-learn User Guide**.",
   "everydayAnalogyVi": "Hãy nhớ nghĩa tiếng Anh của 3 động từ sklearn: **`fit`** = đo đạc/học thống kê từ dữ liệu (chỉ làm trên `train`); **`transform`** = áp dụng thước đo đã học đó để biến đổi dữ liệu (`train`, `val`, `test`); **`predict`** = đưa ra dự đoán cuối.",
   "technicalDefinitionVi": "**Scikit-learn Terminology**:\n- **`Held-out set`**: Tập dữ liệu được giữ tách biệt hoàn toàn khỏi quá trình huấn luyện và chọn siêu tham số.\n- **`Stratified split`**: Chia giữ nguyên tỷ lệ phân bố lớp giữa `train` và `test`.\n- **`Leakage`**: Thông tin từ `held-out / validation fold` xâm nhập vào bước tiền xử lý (`scaling`, `imputation`, `feature selection`) làm đánh giá bị lạc quan giả tạo (*'optimistically biased estimate'*).",
-  "stepByStepExplanationMarkdownVi": "### 1. Giải mã câu cảnh báo vàng trong Scikit-learn User Guide\n\n> *'Data leakage occurs when information from outside the training dataset is used to create the model. Always wrap preprocessing inside a `Pipeline` so that transformers are fitted solely on the training folds during cross-validation.'*\n\n- **`solely on`**: duy nhất chỉ trên (tuyệt đối không trên toàn tập!).\n- **`optimistically biased`**: bị thiên lệch lạc quan giả tạo (điểm đánh giá trên giấy cao hơn thực tế triển khai!).\n- **`unseen data`**: dữ liệu mới chưa từng gặp lúc huấn luyện.\n\n### 2. Phân biệt `fit_transform()` vs `transform()`\n\n- Trên `X_train`: `scaler.fit_transform(X_train)` (học `mean/std` của train rồi biến đổi train).\n- Trên `X_val` / `X_test`: **CHỈ** gọi `scaler.transform(X_test)`! Gọi `fit_transform(X_test)` là lỗi data leakage nghiêm trọng!",
+  "stepByStepExplanationMarkdownVi": "### 1. Phân biệt `Estimator`, `Transformer` và `Pipeline` trong Scikit-learn API\n\nTài liệu chính thức của Scikit-learn được thiết kế cực kỳ nhất quán xoay quanh 3 giao diện đối tượng mà bạn sẽ gặp xuyên suốt các thư viện ML Python:\n- **`Estimator` (Bộ ước lượng)**: Mọi đối tượng học được tham số từ dữ liệu qua phương thức `.fit(X, y)` (bao gồm mô hình phân loại/hồi quy có `.predict(X)` như `LogisticRegression`, `RandomForestClassifier`).\n- **`Transformer` (Bộ biến đổi tiền xử lý)**: Lớp con của Estimator chuyên biến đổi đặc trưng, cài đặt `.fit(X)` (chỉ học thống kê như `mean_`, `scale_` từ tập huấn luyện) và `.transform(X)` (áp dụng phép biến đổi cố định đó lên dữ liệu bất kỳ), kèm hàm gộp tiện lợi `.fit_transform(X_train)` **chỉ dành riêng cho tập `train`**.\n- **`Pipeline`**: Chuỗi đóng gói nối tiếp nhiều `Transformer` và kết thúc bằng một `Estimator` cuối. Khi truyền `Pipeline` vào `cross_val_score` hoặc `GridSearchCV`, mỗi lượt chia $K$-fold tự động gọi `.fit_transform()` **duy nhất trên `training fold`** và chỉ gọi `.transform()` lên **`held-out validation fold`**!\n\n### 2. Từ vựng về Tiền xử lý nhạy cảm với Rò rỉ dữ liệu (`Data Leakage`)\n\n- **`Missing value imputation` (`SimpleImputer`)**: Điền khuyết các ô `NaN` bằng trung vị (`median`) hoặc trung bình. Giá trị trung vị này bắt buộc học từ `X_train` — nếu tính trung vị trên toàn bảng trước khi `train_test_split`, phân phối của tập kiểm thử đã rò rỉ vào tập học!\n- **`Target encoding` (`TargetEncoder`)**: Mã hóa biến phân loại nhiều nhãn bằng trung bình nhãn mục tiêu $y$. Đây là thao tác cực dễ gây rò rỉ mục tiêu trực tiếp (*target leakage*) nếu không dùng cơ chế tính chéo ngoài fold (*out-of-fold cross-fitting*) có sẵn trong `sklearn.preprocessing.TargetEncoder`.\n- **`Optimistically biased estimate`**: Cụm từ chuẩn trong tài liệu chỉ con số điểm đánh giá cao ảo trên giấy do rò rỉ, chắc chắn sẽ sụp đổ khi gặp dữ liệu thực tế chưa từng thấy (**`unseen production data`**). *(Bài đọc đi kèm: `reading-w07` ~15 phút trên `/english`).*",
   "workedExampleMarkdownVi": "Đọc đoạn tài liệu lỗi từ code thiếu Pipeline:\n*'Calling `StandardScaler().fit_transform(X)` prior to `cross_val_score` leaks the global mean and variance of validation folds into each training split.'*\n\n- Nguyên nhân: `prior to` = trước khi.\n- Cách sửa chuẩn: `pipe = make_pipeline(StandardScaler(), LogisticRegression()); cross_val_score(pipe, X, y, cv=5)`.",
   "runnableCodeExample": {
     "titleVi": "Kiểm toán luồng gọi API fit/transform tiếng Anh chống Data Leakage (Python thuần)",
@@ -73,5 +74,6 @@
     "src-ml-sklearn-guide",
     "src-eng-google-tech-writing"
   ],
-  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 7 (`reading-w07`) trên `/english` trích từ tinh thần Scikit-learn Pipeline docs."
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 7 (`reading-w07`) trên `/english` trích từ tinh thần Scikit-learn Pipeline docs.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    SPLIT[\"Split TRUOC: X_train vs Held-out Val/Test\"] --> PIPE[\"sklearn Pipeline: Imputer -> Scaler/TargetEncoder -> Estimator\"]\n    PIPE --> TR[\"Tren Training Fold: goi .fit_transform(X_train, y_train)\"]\n    PIPE --> TE[\"Tren Val / Test Fold: CHI goi .transform(X_eval) -> Chong Optimistic Bias!\"]\n```"
 }

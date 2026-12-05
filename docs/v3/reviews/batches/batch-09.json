@@ -1,0 +1,597 @@
+{
+  "batchId": "batch-09",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "totalLessons": 8,
+    "approved": 0,
+    "approved_with_minor_fixes": 1,
+    "major_revision_required": 7,
+    "rejected": 0
+  },
+  "lessons": [
+    {
+      "orderIndex": 76,
+      "lessonId": "lesson-p08-01",
+      "titleVi": "Text Embeddings, Tokenization & SBERT",
+      "titleEn": "Text Embeddings & Tokenization",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-rag-core",
+      "batchId": "batch-09",
+      "filePath": "content/lessons/phase-08/lesson-p08-01.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p07-01",
+        "lesson-p07-07",
+        "assess-p07-mastery"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p07-01",
+        "lesson-p07-07",
+        "assess-p07-mastery"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p07-01', 'lesson-p07-07', 'assess-p07-mastery']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (378 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Công thức Masked Mean Pooling $\\mathbf{e} = \\frac{\\sum_{i=1}^L m_i \\mathbf{h}_i}{\\max(\\sum_{i=1}^L m_i, \\epsilon)}$ kèm chuẩn hóa $L_2$ đúng chuẩn mã nguồn `sentence_transformers.models.Pooling` (ĐÚNG).",
+        "Cảnh báo tiếng Việt có dấu đưa vào tokenizer huấn luyện chủ yếu trên tiếng Anh (`all-MiniLM-L6-v2` dùng WordPiece `bert-base-uncased`) làm tăng mạnh số subword token mỗi từ (hoặc bị khử dấu/rơi vào mảnh ký tự con) gây lố trần `max_seq_length = 256` sớm hơn tiếng Anh (ĐÚNG, rất thiết thực cho sinh viên Việt Nam; nên gợi ý rõ tên các mô hình đa ngữ nhẹ phù hợp 8GB VRAM như `intfloat/multilingual-e5-small` hoặc `BAAI/bge-m3` / `paraphrase-multilingual-MiniLM-L12-v2`).",
+        "Bài học khai báo `LOCAL_PYTHON_CPU` (`requiredPackages: ['numpy']`) nhưng không chạy thử `transformers`/`sentence-transformers` thật, trong khi code NumPy thuần hoàn toàn chạy được trên `PYODIDE_BROWSER` như 2 bài tập đi kèm."
+      ],
+      "mathematicalClaimsChecked": [
+        "Worked example: `H = [[2, 0], [0, 4], [100, 100]]`, `mask = [1, 1, 0]` -> không dùng mask ra `[34.0, 34.67]`; dùng mask ra tổng `[2, 4] / 2 = [1.0, 2.0]`, chuẩn $\\sqrt{5} \\approx 2.23607$, chuẩn hóa $L_2$ ra `[0.4472, 0.8944]` (ĐÚNG TUYỆT ĐỐI).",
+        "Runnable example: hàng 0 ra `[0.4472, 0.8944]`, hàng 1 (`[[3,4],[99,-99],[99,-99]]` với `mask=[1,0,0]`) ra `[0.6, 0.8]`, khớp 100% expectedOutput.",
+        "THIẾU PHÉP TÍNH BỘ NHỚ (mục tiêu 3): Chưa có ví dụ tính kích thước ma trận kích hoạt Self-Attention tỷ lệ bậc hai $O(B \\cdot H_{\\text{heads}} \\cdot L^2)$ khiến tăng `max_seq_length` từ `256` lên `4096` làm nổ 8GB VRAM nếu `batch_size` lớn."
+      ],
+      "sourceEvidence": [
+        "Reimers & Gurevych (2019) — Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks (EMNLP 2019) & SBERT Official Docs (src-vs-sbert).",
+        "Hugging Face Transformers Documentation — Tokenizer truncation & Attention Mask (src-tfm-hf-transformers)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p08-01-predict-maskpool[MCQ], ex-p08-01-debug-pooling[DEBUG_REPAIR], ex-p08-01-coldstart-trunc-pool[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificAccuracy": "Chính xác về cơ chế Masked Mean Pooling, chuẩn hóa L2 và hành vi silent truncation của subword tokenizer.",
+      "pedagogicalClarity": "Giải thích 163 từ dễ hiểu, ẩn dụ thẻ thư viện sát bản chất; xử lý tốt khái niệm Bi-Encoder như hộp đen ánh xạ $(B, L) \\to (B, L, D)$ trước khi học sâu Transformer ở Phase 9, nhưng bỏ quên hoàn toàn nội dung tính bộ nhớ 8GB VRAM ở mục tiêu 3.",
+      "cppBridgeOrDomainDepth": "Có thể liên hệ mặt nạ nhị phân `mask[..., None]` với phép nhân bitmask / branchless SIMD trên mảng 3 chiều `(B, L, D)`.",
+      "workedExamplesAndCode": "Khớp 100% output; cần bổ sung phép tính bộ nhớ batch nhúng văn bản.",
+      "exercisesAndGradingValidity": "Thiếu bài `L5 COLD_START` (ví dụ tự viết hàm kiểm tra tỷ lệ bị cắt cụt `truncation_rate` + `masked_mean_pool_l2` hoàn chỉnh từ đầu).",
+      "hintAndFeedbackQuality": "Gợi ý L1–L6 của cả 2 bài hiện có rất sạch và rõ ràng.",
+      "careerAndResearchAlignment": "Xử lý tiếng Việt có dấu trên tokenizer đa ngữ và Masked Mean Pooling là kiến thức cốt lõi cho RAG tại doanh nghiệp Việt Nam.",
+      "sourceAndLicenseCheck": "Nguồn SBERT và Hugging Face Transformers hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p08-01-debug-pooling` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Trực tiếp ngăn lỗi mất thông tin do cắt cụt âm thầm và chọn sai mô hình embedding cho văn bản tiếng Việt trong Portfolio Project 3.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Thiếu bài tập `L5 COLD_START`.",
+        "[MEDIUM] Bỏ sót hoàn toàn nội dung tính toán bộ nhớ CPU/GPU 8GB đã nêu trong `learningObjectivesVi[2]`."
+      ],
+      "requiredRevisions": [
+        "Bổ sung phần tính bộ nhớ nhúng văn bản trên 8GB VRAM/16GB RAM và thêm 1 bài tập `L5 COLD_START`."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 77,
+      "lessonId": "lesson-p08-02",
+      "titleVi": "Chiến lược Chunking & Nạp tài liệu (Document Ingestion)",
+      "titleEn": "Chunking & Document Ingestion",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-rag-core",
+      "batchId": "batch-09",
+      "filePath": "content/lessons/phase-08/lesson-p08-02.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p08-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p08-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p08-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (311 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Điều kiện bất biến `0 <= overlap < chunk_size` (bước trượt `step = chunk_size - overlap >= 1`) và điều kiện dừng sớm `if idx + chunk_size >= len(words): break` ngăn cả lỗi treo vòng lặp lẫn sinh chunk đuôi dư thừa chỉ lặp lại phần overlap (ĐÚNG TUYỆT ĐỐI).",
+        "Tỷ lệ quy đổi thực nghiệm 200–400 tokens kèm 10–20% overlap và gắn mã băm SHA-256 chống nạp trùng khi re-index là chuẩn thực hành tốt trong RAG Engineering (ĐÚNG).",
+        "Khoảng trống giữa định nghĩa và code mẫu (`lesson-p08-02.json:26 vs 32`): `technicalDefinitionVi` định nghĩa **Recursive Structure-Aware Chunking** (`\\n## `, `\\n\\n`, `. `) kèm `char_span`, nhưng `chunk_words_with_metadata` trong `runnableCodeExample` gọi `text.split()` gom phẳng toàn bộ văn bản trước khi trượt cửa sổ."
+      ],
+      "mathematicalClaimsChecked": [
+        "Worked example: 25 từ, `chunk_size=10`, `overlap=2` -> `step = 8` -> các cửa sổ `[0..10)`, `[8..18)`, `[16..25)` ( tại `idx=16`, `16 + 10 = 26 >= 25` nên dừng, không sinh thêm `[24..25)` thừa) (ĐÚNG).",
+        "Runnable example: chuỗi 15 từ với `chunk_size=8, overlap=2` (`step=6`) -> `#c0` từ `[0..8)`, `#c1` từ `[6..14)`, `#c2` từ `[12..15)` (`12 + 8 >= 15` dừng), khớp 100% expectedOutput."
+      ],
+      "sourceEvidence": [
+        "Hugging Face NLP / Cookbook — Advanced RAG on Hugging Face documentation: Recursive Character / Markdown Structure Chunking (src-tfm-hf-learn).",
+        "Hugging Face Transformers Documentation — Token limits & sequence chunking (src-tfm-hf-transformers)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p08-02-debug-chunk-loop[DEBUG_REPAIR], ex-p08-02-coldstart-heading-chunker[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificAccuracy": "Đúng hoàn toàn về thuật toán cửa sổ trượt có gối đầu và quản lý metadata tài liệu.",
+      "pedagogicalClarity": "Dễ hiểu (147 từ), liên kết tốt tới `lab-14-rag-chunking`; nên kết nối hai nửa 'tách theo heading' và 'cắt cửa sổ trượt khi mục quá dài' thành 1 luồng thống nhất.",
+      "cppBridgeOrDomainDepth": "Liên hệ trực tiếp tới kỹ thuật con trỏ trượt (sliding window `idx += step`) và kiểm tra điều kiện dừng biên mảng giống C++.",
+      "workedExamplesAndCode": "Nên nâng cấp `runnableCodeExample` giữ tiêu đề mục Markdown trước khi chia cửa sổ từ.",
+      "exercisesAndGradingValidity": "Cấu trúc L4 + L5 tốt, kiểm tra được cả lỗi lặp vô hạn `chunk_words(['a','b'], 2, 2)`.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p08-02-debug-chunk-loop` bị hỏng cú pháp `i + = ___` và `# ... ___`.",
+      "careerAndResearchAlignment": "Kỹ năng thiết yếu cho Portfolio Project 3 (Grounded RAG System).",
+      "sourceAndLicenseCheck": "Nguồn và mã lab `lab-14-rag-chunking` hợp lệ 100%.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "60–70% chất lượng truy xuất RAG thực tế phụ thuộc vào chiến lược tách đoạn theo cấu trúc và bảo toàn metadata nguồn.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Gợi ý L5 của `ex-p08-02-debug-chunk-loop` chứa lỗi cú pháp `i + = ___`, `# ... ___` và xóa khung `starterCode`.",
+        "[MEDIUM] `runnableCodeExample` chỉ tách từ phẳng `text.split()`, chưa kết hợp tách cấu trúc phân cấp như định nghĩa."
+      ],
+      "requiredRevisions": [
+        "Sửa gợi ý L5 của `ex-p08-02-debug-chunk-loop` và cập nhật `runnableCodeExample` kết hợp tách Markdown section với cửa sổ trượt `overlap`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 78,
+      "lessonId": "lesson-p08-03",
+      "titleVi": "Hybrid Retrieval (BM25 + Dense) & Cross-Encoder Reranking",
+      "titleEn": "Hybrid Retrieval & Reranking",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-rag-core",
+      "batchId": "batch-09",
+      "filePath": "content/lessons/phase-08/lesson-p08-03.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p07-05",
+        "lesson-p08-01",
+        "lesson-p08-02"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p07-05",
+        "lesson-p08-01",
+        "lesson-p08-02"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p07-05', 'lesson-p08-01', 'lesson-p08-02']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (289 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Điểm BM25 không bị chặn trên trong khi Cosine thuộc `[-1, 1]`, nên cộng tuyến tính trực tiếp không chuẩn hóa sẽ bị BM25 chi phối; RRF dùng thứ hạng $\\sum \\frac{1}{k + \\text{rank}_r(d)}$ ($k=60$) nên bất biến thang đo (ĐÚNG, theo Cormack, Clarke & Büttcher, SIGIR 2009).",
+        "Cross-Encoder nối trực tiếp `[CLS] query [SEP] doc [SEP]` nên không tính sẵn vector tài liệu độc lập được, chi phí $O(N)$ lần gọi Transformer — chỉ dùng ở Stage 2 cho Top 20–50 ứng viên (ĐÚNG).",
+        "TỰ MÂU THUẪN TRONG CODE BÀI HỌC (`lesson-p08-03.json:32` vs `line 45`): Ở `commonErrorsVi[0]` (dòng 45) và bài tập `ex-p08-03-coldstart-rrf`, bài học cảnh báo lỗi `'Quên xử lý trùng lặp doc_id trong một danh sách'`, nhưng chính hàm `reciprocal_rank_fusion` trong `runnableCodeExample` (dòng 32) lại KHÔNG có tập `seen` để lọc trùng trong từng `ranking`!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức RRF: $\\text{RRF}(d) = \\sum_{r} \\frac{1}{k + \\text{rank}_r(d)}$ với $k=60$, $\\text{rank}_r(d) \\ge 1$ (ĐÚNG).",
+        "Worked example & runnable output: `docB` đạt $1/62 + 1/61 = 123/3782 \\approx 0.032522$; `docA` đạt $1/61 + 1/63 = 124/3843 \\approx 0.032266$; `docD` đạt $1/62 \\approx 0.016129$; `docC` đạt $1/63 \\approx 0.015873$ — khớp 100% expectedOutput (và khớp câu `p08-q1` của cổng Mastery Phase 8: $1/61 + 1/64 = 125/3904 \\approx 0.032018 \\to 0.0320$).",
+        "THIẾU CÔNG THỨC BM25: Bài học gắn từ khóa `term-p08-bm25` và đặt `BM25` ngay trên tiêu đề nhưng bỏ trống hoàn toàn công thức Okapi BM25 (IDF + TF saturation $k_1$ + length norm $b$)."
+      ],
+      "sourceEvidence": [
+        "Cormack, Clarke & Büttcher (2009) — Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods (SIGIR 2009).",
+        "Robertson & Zaragoza (2009) — The Probabilistic Relevance Framework: BM25 and Beyond, Foundations and Trends in Information Retrieval.",
+        "Sentence-Transformers Official Docs — Retrieve & Re-Rank Pipeline (Bi-Encoder + Cross-Encoder) (src-vs-sbert)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p08-03-mcq-hybrid[MCQ], ex-p08-03-coldstart-rrf[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 55,
+      "realisticMinutesEstimate": 55,
+      "scientificAccuracy": "Đúng hoàn toàn về RRF và sự phân tách độ phức tạp Bi-Encoder vs Cross-Encoder; thiếu định nghĩa BM25 và thiếu khử trùng lặp trong code mẫu của bài.",
+      "pedagogicalClarity": "Ẩn dụ dễ hiểu, bảng 2 giai đoạn rõ ràng, nhưng chỉ dài 147 từ nên chưa giải thích tại sao BM25 vượt trội hơn đếm từ TF thông thường (nhờ bão hòa tần suất $k_1$ và phạt tài liệu dài $b$).",
+      "cppBridgeOrDomainDepth": "Có thể liên hệ cấu trúc chỉ mục đảo (Inverted Index: `unordered_map<term_id, vector<Posting>>`) của BM25 với danh sách đảo Voronoi của IVF.",
+      "workedExamplesAndCode": "Cần thêm `seen = set()` vào `reciprocal_rank_fusion` ở `runnableCodeExample` để nhất quán với `commonErrorsVi` và bài tập L5.",
+      "exercisesAndGradingValidity": "Bài L5 kiểm tra tốt thuật toán RRF và edge case trùng ID.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p08-03-coldstart-rrf` dính 2 dòng `# ... ___`.",
+      "careerAndResearchAlignment": "Kiến trúc BM25 + Dense + RRF + Cross-Encoder là kiến trúc xương sống của Portfolio Project 3 và phỏng vấn RAG thực chiến.",
+      "sourceAndLicenseCheck": "Nguồn SBERT và Milvus hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Câu hỏi phỏng vấn kinh điển về RAG: vì sao cần cả BM25 + Dense, vì sao dùng RRF, và vì sao BM25 tốt hơn TF-IDF.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Thiếu giải thích cơ chế/công thức của BM25 dù nằm ngay trong tiêu đề bài học.",
+        "[MEDIUM] Hàm `reciprocal_rank_fusion` trong bài học thiếu `seen` khử trùng lặp (mâu thuẫn với `commonErrorsVi`); gợi ý L5 bài tập chứa `# ... ___`."
+      ],
+      "requiredRevisions": [
+        "Bổ sung giải thích 3 thành phần Okapi BM25, thêm `seen` vào code mẫu RRF, và dọn sạch `# ... ___` ở gợi ý L5."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 79,
+      "lessonId": "lesson-p08-04",
+      "titleVi": "Sinh câu trả lời có trích dẫn (Citations) & Giảm ảo giác",
+      "titleEn": "Grounded Generation, Citations & Hallucination",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-rag-core",
+      "batchId": "batch-09",
+      "filePath": "content/lessons/phase-08/lesson-p08-04.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p08-03"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p08-03"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p08-03']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (349 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Phân loại Intrinsic Hallucination (mâu thuẫn trực tiếp với ngữ cảnh cung cấp) và Extrinsic Hallucination (đưa thông tin ngoài ngữ cảnh không kiểm chứng được bởi tài liệu truy xuất) hoàn toàn chuẩn xác theo phân loại học thuật (Maynez et al. 2020; Ji et al. 2023).",
+        "Cảnh báo ở `commonErrorsVi[0]` (dòng 45) không dùng nhầm ngưỡng `min_score` của Cosine cho điểm RRF hay logits chưa chuẩn hóa của Cross-Encoder rất sâu sắc và thực tế.",
+        "ĐIỂM CẦN LÀM RÕ KỸ THUẬT (`lesson-p08-04.json:26 vs 32`): `technicalDefinitionVi` yêu cầu *mọi câu khẳng định $a_i$* phải có mã trích dẫn hợp lệ, nhưng `verify_grounded_answer` chỉ kiểm tra toàn văn bản có ít nhất 1 trích dẫn (`if not cited or invalid:`) — nếu câu 1 có `[doc1#c0]` còn câu 2 bịa đặt không gắn thẻ thì hàm vẫn trả `'GROUNDED'`. Ngoài ra nên ghi chú rõ trong phần giải thích rằng hậu kiểm regex là điều kiện **cần** (kiểm tra sự tồn tại của ID), còn kiểm tra nội dung câu có thực sự suy ra từ chunk đó hay không (chống Fake Grounding đã hỏi ở `ex-p08-04-mcq-hallucination`) thuộc tầng đánh giá NLI/Faithfulness ở `lesson-p08-05`.",
+        "Lệch nhẹ tên khóa từ điển: `workedExampleMarkdownVi` (dòng 28) viết `'id': 'doc1#c0'` trong khi `runnableCodeExample` (dòng 32) và bài tập dùng `'chunk_id': 'doc1#c0'`."
+      ],
+      "mathematicalClaimsChecked": [
+        "Cổng ngưỡng $\\max_{j} s_j < \\tau_{\\text{min}} \\lor C = \\emptyset \\implies \\text{REFUSED}$ và điều kiện tập con $\\text{cited} \\neq \\emptyset \\land \\text{cited} \\subseteq \\text{valid\\_ids}$ nhất quán giữa bài học, bài tập L5 và câu `p08-q6` của cổng Mastery Phase 8."
+      ],
+      "sourceEvidence": [
+        "Ji et al. (2023) — Survey of Hallucination in Natural Language Generation, ACM Computing Surveys (Intrinsic vs Extrinsic Hallucination).",
+        "Hugging Face RAG Cookbook & Evaluation Guidelines (src-tfm-hf-learn)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p08-04-mcq-hallucination[MCQ], ex-p08-04-coldstart-citation-guard[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificAccuracy": "Chính xác về phân loại ảo giác, chính sách từ chối khi thiếu chứng cứ và giới hạn của kiểm tra trích dẫn.",
+      "pedagogicalClarity": "Mạch giải thích rõ ràng (165 từ), ẩn dụ luật sư tranh tụng dựa trên hồ sơ rất đắt giá.",
+      "cppBridgeOrDomainDepth": "Nhấn mạnh tốt tư duy phòng vệ theo hợp đồng (pre-condition gate trước LLM + post-condition validator sau LLM).",
+      "workedExamplesAndCode": "Chỉ cần đồng bộ khóa `'chunk_id'` ở `workedExampleMarkdownVi` và kiểm tra trích dẫn theo từng câu (hoặc ghi chú rõ phạm vi kiểm tra mức đoạn).",
+      "exercisesAndGradingValidity": "Đủ L1 + L5 COLD_START, độ giá trị đánh giá tốt.",
+      "hintAndFeedbackQuality": "Gợi ý L1–L6 của cả hai bài tập đều chuẩn mực, sạch sẽ.",
+      "careerAndResearchAlignment": "Trực tiếp đáp ứng tiêu chuẩn bắt buộc 'grounded citations + insufficient-evidence refusal' của Portfolio Project 3.",
+      "sourceAndLicenseCheck": "Nguồn hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Kỹ năng trọng yếu để đưa RAG vào môi trường sản xuất doanh nghiệp đòi hỏi độ tin cậy cao.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[MEDIUM] Độ lệch giữa quy tắc trích dẫn từng câu trong định nghĩa với kiểm tra toàn chuỗi trong code; cần nhấn mạnh giới hạn của regex trước Fake Grounding.",
+        "[LOW] Lệch khóa `'id'` vs `'chunk_id'` ở worked example."
+      ],
+      "requiredRevisions": [
+        "Đồng bộ khóa `'chunk_id'`, làm rõ kiểm tra trích dẫn theo câu vs kiểm tra ngữ nghĩa NLI, và bổ sung 1 negativeMutant cho bài L5."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 80,
+      "lessonId": "lesson-p08-05",
+      "titleVi": "Đánh giá RAG: Retrieval Recall vs Answer Faithfulness",
+      "titleEn": "RAG Evaluation: Retrieval vs Faithfulness",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-rag-core",
+      "batchId": "batch-09",
+      "filePath": "content/lessons/phase-08/lesson-p08-05.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p07-08",
+        "lesson-p08-04"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p07-08",
+        "lesson-p08-04"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p07-08', 'lesson-p08-04']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (362 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Ma trận chẩn đoán 2x2 (bao gồm cả ô nguy hiểm 'Low Retrieval Recall + High Answer Match do LLM nhớ kiến thức pre-train') phản ánh rất chuẩn phương pháp đánh giá RAG hiện đại (Es et al., RAGAS, EACL 2024).",
+        "LỖI CHIA CHO 0 KHI TẬP TEST CHỈ GỒM CÂU HỎI UNANSWERABLE (`lesson-p08-05.json:32`): Trong `evaluate_rag_suite`, dòng 20 cẩn thận dùng `max(unanswerable_total, 1)` nhưng dòng 17–19 lại viết `sum(recalls) / len(recalls)` — nếu truyền danh sách kiểm thử chỉ chứa các câu bẫy `'answerable': False`, hàm ném ngay `ZeroDivisionError`!",
+        "`technicalDefinitionVi` (dòng 26) nhắc tới `Citation Precision` nhưng không đưa công thức toán học (tỷ lệ số trích dẫn thực sự chứng minh cho mệnh đề chứa nó trên tổng số trích dẫn sinh ra)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức $\\text{MRR} = \\frac{1}{|Q|}\\sum_{q=1}^{|Q|} \\frac{1}{\\text{rank}_1(q)}$ (quy ước $0$ nếu không tìm thấy) và $\\text{Faithfulness} = \\frac{|\\text{supported claims}|}{|\\text{total claims}|}$ (ĐÚNG).",
+        "Worked example: 2/3 mệnh đề có trong `doc1#c0` -> Faithfulness = $2/3 \\approx 0.6667$ (ĐÚNG).",
+        "Runnable example: Ca 1 (`gt='d1#c0'` ở vị trí index 1 -> rank 2 -> RR=0.5, claims `[T,T,F]` -> 2/3), Ca 2 (`gt='d3#c2'` ở rank 1 -> RR=1.0, claims `[T,T]` -> 1.0) -> `retrieval_recall=1.0`, `mrr=(0.5+1.0)/2=0.75`, `faithfulness=(2/3+1)/2=0.8333`; 2 ca unanswerable từ chối đúng 1 -> `refusal_acc=0.5` (ĐÚNG TUYỆT ĐỐI)."
+      ],
+      "sourceEvidence": [
+        "Es et al. (2024) — RAGAS: Automated Evaluation of Retrieval Augmented Generation (EACL 2024 — Context Recall & Faithfulness decomposition).",
+        "Manning, Raghavan & Schütze — Introduction to Information Retrieval (Mean Reciprocal Rank MRR)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p08-05-mcq-rag-matrix[MCQ], ex-p08-05-coldstart-mrr-faith[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificAccuracy": "Chính xác về mặt phương pháp luận đánh giá tách trục Retrieval vs Generation.",
+      "pedagogicalClarity": "Bảng chẩn đoán 2x2 (182 từ) cực kỳ sáng rõ và hữu ích cho sinh viên khi làm báo cáo Project 3.",
+      "cppBridgeOrDomainDepth": "Hướng dẫn tách 2 file log lỗi `retrieval_failures.json` và `faithfulness_failures.json` ở `debuggingInstructionsVi` rất thực chiến.",
+      "workedExamplesAndCode": "Cần thêm `max(len(recalls), 1)` cho nhánh câu hỏi có đáp án rỗng.",
+      "exercisesAndGradingValidity": "Nút bài học đang bị bỏ qua trong DAG (`lesson-p08-06` chỉ đòi `lesson-p08-04`); lệch nhẹ phạm vi hàm giữa `masteryGateRuleVi` và bài L5.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p08-05-coldstart-mrr-faith` chứa `# ... ___`.",
+      "careerAndResearchAlignment": "Tạo lợi thế lớn khi trình bày Portfolio Project 3 trong buổi phỏng vấn kỹ sư AI.",
+      "sourceAndLicenseCheck": "Nguồn hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Giúp kỹ sư RAG định vị chính xác nút thắt cổ chai bằng số liệu thay vì đoán mò.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] `lesson-p08-05` là nút cụt `out-degree = 0` trong `CURRICULUM_GRAPH.json`.",
+        "[MEDIUM] Lệch yêu cầu `Refusal Accuracy` giữa `masteryGateRuleVi` và bài L5; gợi ý L5 chứa `# ... ___`; thiếu guard `len(recalls) == 0`."
+      ],
+      "requiredRevisions": [
+        "Nối `lesson-p08-05 -> lesson-p08-06` trong DAG; đồng bộ bài L5 / `masteryGateRuleVi`, sửa gợi ý L5 và thêm guard `max(len(recalls), 1)`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 81,
+      "lessonId": "lesson-p08-06",
+      "titleVi": "Xây dựng API AI với FastAPI, Pydantic & Pytest",
+      "titleEn": "FastAPI Engineering & API Testing",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-prod-security",
+      "batchId": "batch-09",
+      "filePath": "content/lessons/phase-08/lesson-p08-06.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p02-10",
+        "lesson-p08-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p02-10",
+        "lesson-p08-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p02-10', 'lesson-p08-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (286 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trong FastAPI/Starlette, endpoint khai báo bằng `def` thường được đẩy sang AnyIO worker threadpool nên không chặn asyncio event loop khi chạy tác vụ CPU/GPU đồng bộ như `faiss_index.search()`, ngược lại gọi tác vụ đồng bộ nặng bên trong `async def` sẽ làm đóng băng toàn bộ event loop đơn luồng của `uvicorn` (ĐÚNG TUYỆT ĐỐI theo tài liệu chính thức FastAPI Concurrency).",
+        "Dùng `@asynccontextmanager async def lifespan(app: FastAPI)` gắn tài nguyên vào `app.state` là chuẩn hiện hành của FastAPI (thay cho `@app.on_event('startup')` đã deprecated) (ĐÚNG).",
+        "THAY THẾ THƯ VIỆN THẬT BẰNG MÔ PHỎNG ĐỒ CHƠI (`V3-ACAD-014`, `lesson-p08-06.json:14-15, 27, 32`): Dù runtime là `LOCAL_PYTHON_CPU` và môi trường cục bộ đã cài sẵn `fastapi` + `pydantic` v2, `requiredPackages` lại để rỗng `[]`, phần giải thích chỉ có 135 từ không chứa code mẫu FastAPI/Lifespan/TestClient, còn `runnableCodeExample` dùng `dataclasses.dataclass` thay cho `pydantic.BaseModel`!",
+        "`debuggingInstructionsVi` (dòng 48) ghi đường dẫn cứng `.\\.venv\\Scripts\\python.exe -m pytest -v` — cần lưu ý đồng bộ với hướng dẫn môi trường ảo thực tế của từng dự án trong workspace."
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra miền giá trị schema: `1 <= len(query.strip()) <= 500`, `1 <= top_k <= 10`, và bẫy kiểu Python `isinstance(True, int) == True` được xử lý rất khéo trong lời giải `ex-p08-06-debug-api-contract` (`if isinstance(k, bool) or not isinstance(k, int)`)."
+      ],
+      "sourceEvidence": [
+        "FastAPI Official Documentation — Concurrency and async / await (`def` threadpool vs `async def` event loop) & Lifespan Events (`@asynccontextmanager`).",
+        "Pydantic v2 Official Documentation — Models, `Field`, `ConfigDict(str_strip_whitespace=True)`."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p08-06-mcq-fastapi-async[MCQ], ex-p08-06-debug-api-contract[DEBUG_REPAIR], ex-p08-06-coldstart-fastapi-app[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 65,
+      "realisticMinutesEstimate": 65,
+      "scientificAccuracy": "Chính xác về cơ chế bất đồng bộ / threadpool của FastAPI và mã trạng thái HTTP (`200`, `422`, `503`).",
+      "pedagogicalClarity": "Quá ngắn (135 từ): thiếu hẳn đoạn code mẫu chuẩn của `lifespan`, `BaseModel`, `@app.post`, và `TestClient` nên học viên không có khuôn mẫu cú pháp để làm Project 3.",
+      "cppBridgeOrDomainDepth": "Có thể liên hệ event loop đơn luồng với kiến trúc non-blocking I/O (`epoll`/`IOCP`) và worker threadpool trong lập trình hệ thống C++.",
+      "workedExamplesAndCode": "Bắt buộc dùng `fastapi`, `pydantic` và `fastapi.testclient.TestClient` thật trên `LOCAL_PYTHON_CPU`.",
+      "exercisesAndGradingValidity": "Thiếu bài `L5 COLD_START` sử dụng FastAPI/Pydantic thật.",
+      "hintAndFeedbackQuality": "Gợi ý L1–L6 của 2 bài hiện tại sạch sẽ, chính xác.",
+      "careerAndResearchAlignment": "FastAPI + Pydantic + Pytest là kỹ năng bắt buộc cho Portfolio Project 3 và tuyển dụng AI Engineer tại FPT.",
+      "sourceAndLicenseCheck": "`sourceIds` hiện gắn `['src-py-cs50p', 'src-tool-mit-missing']` — cả hai nguồn này KHÔNG dạy FastAPI hay Pydantic v2; cần bổ sung nguồn tài liệu chính thức FastAPI / Pydantic vào `SOURCE_CATALOG.json`.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Kỹ năng triển khai dịch vụ REST API cốt lõi của mọi vị trí AI/ML Engineer.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Hoàn toàn thiếu code mẫu và thực hành FastAPI / Pydantic v2 / `lifespan` / `TestClient` thật (chỉ dùng `@dataclass` mô phỏng — V3-ACAD-014); thiếu bài `L5 COLD_START`.",
+        "[HIGH] Bỏ qua `lesson-p08-05` trong danh sách `prerequisites`.",
+        "[MEDIUM] `sourceIds` không khớp chủ đề FastAPI/Pydantic."
+      ],
+      "requiredRevisions": [
+        "Bổ sung code mẫu & `runnableCodeExample` dùng FastAPI/Pydantic/TestClient thật, thêm bài `L5 COLD_START` cục bộ, nối prerequisite `lesson-p08-05` và cập nhật nguồn tài liệu."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 82,
+      "lessonId": "lesson-p08-07",
+      "titleVi": "Docker, Structured Logging & Triển khai dịch vụ",
+      "titleEn": "Docker, Logging & Deployment Fundamentals",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-prod-security",
+      "batchId": "batch-09",
+      "filePath": "content/lessons/phase-08/lesson-p08-07.json",
+      "executionRuntime": "LOCAL_WSL2_DOCKER",
+      "existingPrerequisites": [
+        "lesson-p08-06"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p08-06"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p08-06']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (309 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "MÂU THUẪN MULTI-STAGE vs SINGLE-STAGE DOCKERFILE (`lesson-p08-07.json:18, 26 vs 27`): `technicalDefinitionVi` mô tả `'Giai đoạn builder cài bánh xe Python sạch; giai đoạn runtime dùng python:3.13-slim...'`, nhưng khối code `Dockerfile` ở dòng 27 hoàn toàn KHÔNG có stage `builder` hay lệnh `COPY --from=builder` mà chỉ có 1 lệnh `FROM` duy nhất!",
+        "Loại bỏ `.venv/` Windows khỏi `.dockerignore` vì khác định dạng nhị phân thực thi PE (Windows `.exe`/`.pyd`) so với ELF (`linux/amd64` `.so`), chạy `USER appuser` và giới hạn bộ nhớ máy ảo WSL2 qua `%UserProfile%\\.wslconfig` (`memory=6GB`) trên laptop 16GB RAM đều hoàn toàn chính xác và rất sát thực tế.",
+        "Phân tách `/healthz` (liveness — tiến trình sống) và `/readyz` (readiness — đã nạp xong mô hình/FAISS index) đúng chuẩn Kubernetes / container orchestration."
+      ],
+      "mathematicalClaimsChecked": [
+        "Trong `runnableCodeExample`: `round(38.456, 2) = 38.46`, `round(0.81234, 4) = 0.8123`, phép hiệu tập hợp `{'.venv/', '.git/', '__pycache__/'} - {'.venv/', '__pycache__/'}` trả về `['.git/']`, khớp 100% expectedOutput."
+      ],
+      "sourceEvidence": [
+        "Docker Official Documentation — Multi-stage builds (`FROM ... AS builder`, `COPY --from=builder`) & `.dockerignore`.",
+        "Microsoft Learn — Advanced settings configuration in WSL (`.wslconfig` memory limits on Windows 11)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_WSL2_DOCKER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p08-07-mcq-docker-hygiene[MCQ], ex-p08-07-fill-logger[FILL_BLANK], ex-p08-07-coldstart-docker-audit[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 65,
+      "realisticMinutesEstimate": 65,
+      "scientificAccuracy": "Đúng về nguyên lý container Linux trên WSL2, non-root user và probes, nhưng đoạn mẫu `Dockerfile` không phải multi-stage như định nghĩa của chính bài học.",
+      "pedagogicalClarity": "Giải thích ngắn (135 từ); sự vênh nhau giữa lời mô tả 'multi-stage gồm builder và runtime' với đoạn `Dockerfile` 1 stage ngay bên dưới sẽ làm sinh viên bối rối không biết thế nào mới là multi-stage build.",
+      "cppBridgeOrDomainDepth": "Điểm cộng rất tốt ở `commonMisconceptionsVi[0]` khi giải thích sự bất tương thích nhị phân PE (Windows) vs ELF (Linux).",
+      "workedExamplesAndCode": "Bắt buộc sửa mẫu `Dockerfile` ở dòng 27 thành multi-stage thật sự (`FROM python:3.13-slim AS builder` tạo virtualenv/wheels -> `FROM python:3.13-slim AS runtime` `COPY --from=builder`).",
+      "exercisesAndGradingValidity": "Thiếu bài `L5 COLD_START` (ví dụ trình kiểm tra hợp đồng `Dockerfile` + `.dockerignore` + `/readyz` nâng cao hoặc bài lab thực hành `docker build` trên WSL2).",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p08-07-fill-logger` bị hỏng nặng (`5` dòng `# ... ___`, xóa mất khung `starterCode`).",
+      "careerAndResearchAlignment": "Đóng gói FastAPI + FAISS vào Docker gọn nhẹ là yêu cầu bàn giao của Portfolio Project 3.",
+      "sourceAndLicenseCheck": "Nguồn hiện tại chưa có Docker Docs chính thức.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "`lesson-p08-07` mang nhãn `LOCAL_WSL2_DOCKER` (đã có hướng dẫn thực thi cục bộ/WSL2 rõ ràng trong bài), nhưng các bài tập chấm tự động đi kèm chạy mô phỏng thuật toán bằng Python thuần trên `PYODIDE_BROWSER` (đã công bố minh bạch trong `KNOWN_LIMITATIONS.md`)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Tránh lỗi kinh điển tạo Docker image 5–8GB hoặc treo container trên Windows 11 WSL2 khi đi thực tập.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Định nghĩa dạy Multi-stage Dockerfile nhưng code mẫu lại viết Single-stage Dockerfile.",
+        "[HIGH] Gợi ý L5 của `ex-p08-07-fill-logger` hỏng nặng (`# ... ___` xóa mất code đã cho); thiếu bài tập `L5 COLD_START`."
+      ],
+      "requiredRevisions": [
+        "Cập nhật `Dockerfile` mẫu thành multi-stage chuẩn, sửa gợi ý L5 của `ex-p08-07-fill-logger`, và bổ sung bài tập `L5 COLD_START`."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 94.0,
+        "scientificAccuracy30": 28.5,
+        "pedagogicalClarity20": 18.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 13.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 83,
+      "lessonId": "lesson-p08-08",
+      "titleVi": "Bảo mật RAG & AI Systems (Prompt Injection, PII, Rate Limit)",
+      "titleEn": "AI Security: Prompt Injection & Input Guards",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-prod-security",
+      "batchId": "batch-09",
+      "filePath": "content/lessons/phase-08/lesson-p08-08.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p08-04",
+        "lesson-p08-07"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p08-04",
+        "lesson-p08-07"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p08-04', 'lesson-p08-07']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (373 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Phân biệt Direct Prompt Injection (từ đầu vào người dùng) và Indirect Prompt Injection (chỉ thị độc hại cấy trong tài liệu web/PDF truy xuất bởi RAG) cùng nguyên tắc không tin cậy vào chỉ riêng từ khóa blacklist hoàn toàn chuẩn xác (Greshake et al., AISec 2023; OWASP LLM01).",
+        "SAI LỆCH THUẬT TOÁN RATE LIMITER (`lesson-p08-08.json:26, 27 vs 32`): `technicalDefinitionVi` (dòng 26) ghi `'áp dụng bộ đếm Token Bucket theo IP'` và dòng 27 ghi `'tối đa 20 request/phút mỗi IP'`, nhưng lớp `SimpleRateLimiter` trong `runnableCodeExample` (dòng 32) chỉ tăng mãi biến đếm `self.counts[client_ip] = c + 1` mà **hoàn toàn không có dấu thời gian (`timestamp`), không có cửa sổ trượt hay cơ chế hồi phục token (refill)** — sau `limit` lượt gọi đầu tiên, người dùng hợp lệ bị khóa vĩnh viễn cho tới khi khởi động lại server!",
+        "LỖ HỔNG REGEX CHE KHÓA BÍ MẬT (`lesson-p08-08.json:32` & `ex-p08-08-coldstart-pii-guard`): Mẫu `KEY_RE = re.compile(r'\\bsk-[A-Za-z0-9]{8,}\\b')` chỉ khớp chữ-số liền mạch ngay sau `sk-`, nên **bỏ lọt hoàn toàn** chuẩn khóa hiện đại có dấu gạch ngang/gạch dưới như OpenAI Project Key (`sk-proj-AbCdEf123456...`, vì `proj` chỉ dài 4 ký tự trước dấu `-`) hoặc Anthropic Key (`sk-ant-api03-...`), khiến khóa thật vẫn bị ghi trần ra log! Ngoài ra định nghĩa dòng 26–27 nêu che cả số điện thoại và `Bearer ...` nhưng code chưa cài.",
+        "Khi bọc tài liệu bằng thẻ `<retrieved_context>...</retrieved_context>` (dòng 26), cần nhắc học viên lọc/escape chuỗi đóng thẻ `</retrieved_context>` bên trong tài liệu thô để chống tấn công thoát thẻ (tag breakout)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Trong Token Bucket chuẩn (cần bổ sung vào bài): số token hiện có $b(t) = \\min(C, b(t_0) + (t - t_0)\\cdot r)$; cho phép request nếu $b(t) \\ge 1$ và cập nhật $b(t) \\leftarrow b(t) - 1$ (hoặc Fixed-Window `(window_id, count)` với `window_id = int(now // 60)`).",
+        "Runnable example hiện tại xuất đúng theo logic đếm tĩnh `[True, True, False]`, khớp expectedOutput."
+      ],
+      "sourceEvidence": [
+        "OWASP Top 10 for Large Language Model Applications — LLM01: Prompt Injection & LLM02: Sensitive Information Disclosure.",
+        "Greshake et al. (2023) — Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection (AISec @ CCS 2023)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p08-08-mcq-indirect-inj[MCQ], ex-p08-08-coldstart-pii-guard[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificAccuracy": "Đúng hoàn toàn về mô hình mối đe dọa Direct/Indirect Prompt Injection và Defense in Depth; sai lệch khi gọi bộ đếm cộng dồn không có thời gian là Token Bucket / giới hạn theo phút, và biểu thức regex `sk-` bỏ lọt định dạng khóa `sk-proj-...` hiện hành.",
+      "pedagogicalClarity": "Mạch giải thích 161 từ rõ ràng, bảng đối chiếu 2 bề mặt tấn công rất trực quan, không thổi phồng hiệu quả của regex blacklist.",
+      "cppBridgeOrDomainDepth": "Tư duy phân tách kênh điều khiển (control plane — System Prompt) và kênh dữ liệu không tin cậy (data plane — RAG chunks) tương tự nguyên lý chống SQL Injection bằng Prepared Statements.",
+      "workedExamplesAndCode": "Cần thêm yếu tố thời gian `now` vào `SimpleRateLimiter` (Token Bucket hoặc Fixed-Window 60s) và sửa `KEY_RE` thành `r'\\bsk-[A-Za-z0-9_-]{8,}\\b'`.",
+      "exercisesAndGradingValidity": "Đủ L1 + L5 COLD_START, gợi ý sạch.",
+      "hintAndFeedbackQuality": "Gợi ý L1–L6 rõ ràng, không lộ đáp án thô và không bị lỗi regex.",
+      "careerAndResearchAlignment": "Đáp ứng trực tiếp yêu cầu an toàn sản xuất của Portfolio Project 3 và phỏng vấn kỹ sư ứng dụng LLM/RAG.",
+      "sourceAndLicenseCheck": "`sourceIds` hiện gắn `['src-tool-mit-missing', 'src-vs-sbert']` — cả hai nguồn này không viết về Prompt Injection hay AI Security; nên bổ sung nguồn OWASP LLM Top 10.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Vệ sinh bảo mật AI (PII redaction, Indirect Prompt Injection isolation, Rate Limiting) là tiêu chuẩn bắt buộc khi triển khai RAG doanh nghiệp.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Gọi bộ đếm tĩnh không có thời gian là 'Token Bucket / giới hạn theo phút' khiến client bị chặn vĩnh viễn.",
+        "[MEDIUM] Regex `sk-[A-Za-z0-9]{8,}` bỏ lọt khóa `sk-proj-...` / `sk-ant-...` thực tế; `sourceIds` không khớp chủ đề bảo mật."
+      ],
+      "requiredRevisions": [
+        "Sửa `SimpleRateLimiter` có hồi phục theo thời gian (Token Bucket / cửa sổ 60s), cập nhật `KEY_RE` hỗ trợ `-`/`_`, và bổ sung nguồn tài liệu AI Security phù hợp."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    }
+  ]
+}

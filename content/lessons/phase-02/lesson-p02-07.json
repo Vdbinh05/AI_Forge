@@ -27,18 +27,19 @@
   "careerRelevanceVi": "Báo cáo thực nghiệm tại NVIDIA / FPT AI luôn yêu cầu biểu đồ training curve, confusion matrix và error histogram rõ nhãn, tái lập được.",
   "quickRecallVi": "Giống việc in bảng giá trị từng bước ở C++, vẽ đồ thị biến thiên loss và validation metric theo epoch giúp nhìn ra ngay xu hướng hội tụ hay phân kỳ.",
   "everydayAnalogyVi": "Đọc loss cuối cùng giống chỉ nhìn cân nặng cuối tháng; nhìn biểu đồ Train vs Val Loss giống theo dõi biểu đồ nhịp tim suốt buổi chạy để biết phút nào bắt đầu kiệt sức (overfit).",
-  "technicalDefinitionVi": "**Figure/Axes OO API & Loss Curve Diagnostics**: Khi `train_loss` giảm sâu nhưng `val_loss` quay đầu đi lên theo epoch (`val_loss - train_loss` tăng lớn), mô hình rơi vào **Overfitting**; khi cả hai đều đứng yên ở mức cao là **Underfitting**; khi loss tăng vọt hoặc thành `NaN` là **Divergence**.",
-  "stepByStepExplanationMarkdownVi": "### 1. Mẫu code Matplotlib an toàn trên Windows 11 (Headless / Script)\n\n```python\nimport matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(6, 4))\nax.plot(epochs, train_losses, label=\"Train Loss\")\nax.plot(epochs, val_losses, label=\"Validation Loss\")\nax.set_xlabel(\"Epoch\")\nax.set_ylabel(\"Loss\")\nax.set_title(\"Theo dõi Train vs Val Loss\")\nax.legend()\nfig.savefig(\"runs/loss_curve.png\", dpi=150, bbox_inches=\"tight\")\nplt.close(fig)\n```\n\n### 2. Chẩn đoán 3 tình huống kinh điển\n\n- **Hội tụ tốt**: Cả `train_loss` và `val_loss` giảm dần rồi tiệm cận sát nhau.\n- **Overfitting**: `train_loss` tiếp tục giảm còn `val_loss` tạo chữ U đi lên -> cần lưu checkpoint tại `argmin(val_loss)`.\n- **Treo cửa sổ `plt.show()`**: Trong script tự động, không gọi `plt.show()` vì sẽ chặn chương trình mãi mãi chờ đóng cửa sổ GUI!",
-  "workedExampleMarkdownVi": "Cho `train = [0.9, 0.5, 0.25, 0.08]` và `val = [0.95, 0.54, 0.36, 0.62]`: epoch tốt nhất để lưu checkpoint là epoch index `2` (epoch thứ 3, `val_loss = 0.36` thấp nhất trước khi val_loss bật tăng lên `0.62` do overfit).",
+  "technicalDefinitionVi": "**Matplotlib Object-Oriented (`Figure`/`Axes`) API & Visual Diagnostics**:\n- **Giao diện hướng đối tượng (OO API)**: gọi `fig, ax = plt.subplots(figsize=(6, 4))`, vẽ qua các phương thức tường minh `ax.plot(...)`, `ax.hist(...)`, `ax.bar(...)`, `ax.scatter(...)`, đặt `ax.set_title(...)`, `ax.set_xlabel(...)`, `ax.set_ylabel(...)`, `ax.legend()`.\n- **Chế độ không giao diện & bảo vệ RAM 16GB**: trong script tự động, đặt `matplotlib.use(\"Agg\")` trước khi `import matplotlib.pyplot as plt`, xuất tệp bằng `fig.savefig(path, dpi=150, bbox_inches=\"tight\")` và **luôn gọi `plt.close(fig)`** ngay sau khi lưu để giải phóng bộ nhớ.",
+  "stepByStepExplanationMarkdownVi": "### 1. Vì sao kỹ sư AI luôn dùng giao diện hướng đối tượng `fig, ax = plt.subplots()`?\n\nMatplotlib có hai cách viết: kiểu trạng thái ngầm `plt.plot(...)` (mô phỏng MATLAB) và kiểu hướng đối tượng tường minh `fig, ax = plt.subplots()`.\n- Khi bạn vẽ nhiều biểu đồ so sánh cạnh nhau (ví dụ cột trái vẽ đường cong Loss, cột phải vẽ phân bố lớp `fig, (ax1, ax2) = plt.subplots(1, 2)`), kiểu `plt.*` toàn cục rất dễ vẽ nhầm nhãn hoặc chồng dữ liệu lên nhầm khung hình!\n- Với OO API, mọi thao tác đều gắn rõ vào đối tượng hệ trục `ax`: `ax.plot(...)`, `ax.set_xlabel(\"Epoch\")`, `ax.set_ylabel(\"Loss\")`, `ax.legend()`.\n- **Quy tắc sống còn trên máy 16GB RAM**: Mỗi đối tượng `Figure` giữ hàng chục MB bộ đệm bitmap trong RAM cho tới khi được đóng tường minh. Trong vòng lặp đánh giá hoặc script không mở cửa sổ đồ họa, hãy bật backend `matplotlib.use(\"Agg\")`, lưu ảnh bằng `fig.savefig(..., dpi=150)` và **gọi ngay `plt.close(fig)`** để không bị rò rỉ tràn RAM!\n\n### 2. Ba biểu đồ Khám phá Dữ liệu (EDA) bắt buộc trước khi huấn luyện\n\nTrước khi đụng tới bất kỳ mô hình nào, trực quan hóa giúp phát hiện lỗi dữ liệu chỉ trong vài giây:\n1. **Histogram (`ax.hist`)**: kiểm tra phân bố một cột số (ví dụ kích thước vật thể bị lệch phải hay có điểm ngoại lai cực đoan `99999` do nhập lỗi).\n2. **Bar Chart (`ax.bar`)**: kiểm tra số lượng mẫu mỗi nhãn lớp (phát hiện sớm dữ liệu mất cân bằng nặng như `950` ảnh thường vs `50` ảnh lỗi).\n3. **Scatter Plot (`ax.scatter`)**: quan sát mối tương quan giữa hai đặc trưng hoặc phát hiện cụm điểm bất thường.\n\n### 3. Đọc hiểu biểu đồ Đường cong Huấn luyện (Train vs Validation Loss)\n\nKhi huấn luyện mô hình qua nhiều vòng lặp (mỗi vòng đi hết tập dữ liệu huấn luyện gọi là **1 Epoch**), ta ghi lại độ sai lệch (**Loss** — càng nhỏ càng khớp) trên hai tập tách biệt: `train_losses` (dữ liệu mô hình được học) và `val_losses` (dữ liệu kiểm định mô hình chưa từng được học):\n- **Giai đoạn học khỏe mạnh**: cả `train_loss` và `val_loss` cùng giảm đều qua các epoch.\n- **Điểm bắt đầu học thuộc lòng (Overfitting)**: từ sau một epoch tối ưu (`best_epoch`), `train_loss` vẫn tiếp tục giảm sát `0`, nhưng `val_loss` **đạt đáy rồi quay đầu tăng ngược lên**. Ta luôn lưu lại trọng số tại đúng `best_epoch` nơi `val_loss` thấp nhất!\n- **Chưa học được quy luật (Underfitting)**: cả hai đường `train_loss` và `val_loss` đều đi ngang ở mức sai số rất cao.",
+  "workedExampleMarkdownVi": "Giả sử sau 5 epoch ta ghi nhận:\n- `train_losses = [0.90, 0.52, 0.28, 0.14, 0.06]`\n- `val_losses   = [0.92, 0.56, 0.34, 0.43, 0.59]`\nKhi vẽ hai đường lên cùng hệ trục `ax` với trục hoành `epochs = [1, 2, 3, 4, 5]`, mắt thường nhận ra ngay đáy của đường Validation nằm tại **Epoch 3 (`val_loss = 0.34`)**. Từ Epoch 4 trở đi, khoảng cách `val_loss - train_loss` phình to do mô hình học thuộc nhiễu của tập huấn luyện.",
   "runnableCodeExample": {
-    "titleVi": "Tự động phát hiện Overfitting và tìm Best Epoch từ Train/Val Loss",
+    "titleVi": "Vẽ biểu đồ Train/Val Loss thật bằng Matplotlib OO API (Agg headless) và đóng giải phóng RAM",
     "language": "python",
-    "code": "def diagnose_curves(train_losses: list[float], val_losses: list[float]) -> dict:\n    best_idx = min(range(len(val_losses)), key=lambda i: val_losses[i])\n    gap_final = val_losses[-1] - train_losses[-1]\n    overfitting = best_idx < len(val_losses) - 1 and val_losses[-1] > val_losses[best_idx] * 1.1\n    return {\n        \"best_epoch\": best_idx + 1,\n        \"best_val_loss\": val_losses[best_idx],\n        \"final_gap\": round(gap_final, 4),\n        \"overfitting_detected\": overfitting,\n    }\n\nprint(diagnose_curves([0.9, 0.5, 0.22, 0.05], [0.92, 0.55, 0.35, 0.58]))",
+    "code": "import io\nimport matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\n\nepochs = [1, 2, 3, 4]\ntrain_losses = [0.90, 0.50, 0.22, 0.05]\nval_losses = [0.92, 0.55, 0.35, 0.58]\nbest_ep = min(range(len(val_losses)), key=lambda i: val_losses[i]) + 1\n\nfig, ax = plt.subplots(figsize=(5, 3))\nax.plot(epochs, train_losses, marker=\"o\", label=\"Train Loss\")\nax.plot(epochs, val_losses, marker=\"s\", label=\"Val Loss\")\nax.set_title(\"Training vs Validation Loss\")\nax.set_xlabel(\"Epoch\")\nax.set_ylabel(\"Loss\")\nax.legend()\n\nbuf = io.BytesIO()\nfig.savefig(buf, format=\"png\", dpi=120, bbox_inches=\"tight\")\nplt.close(fig)\npng_bytes = buf.getvalue()\nprint(f\"Best epoch: {best_ep} (val_loss={val_losses[best_ep - 1]:.2f})\")\nprint(\"PNG hợp lệ:\", png_bytes[:4] == b\"\\x89PNG\", \"| Số đường trên trục:\", len(ax.lines))",
     "lineExplanationsVi": [
-      "Dòng 2: Tìm chỉ số epoch có `val_loss` cực tiểu (`argmin`).",
-      "Dòng 4: Nếu sau mốc tốt nhất mà `val_loss` tăng > 10% trong khi `train_loss` vẫn giảm -> cảnh báo Overfitting."
+      "Dòng 2–4: Thiết lập backend không giao diện `'Agg'` trước khi nạp `pyplot` để chạy mượt trong mọi script tự động và CI.",
+      "Dòng 11–17: Sử dụng chuẩn giao diện hướng đối tượng `fig, ax = plt.subplots()`, gắn đầy đủ tiêu đề, nhãn hai trục và chú giải `legend()`.",
+      "Dòng 19–22: Xuất ảnh PNG vào bộ đệm bộ nhớ và gọi ngay `plt.close(fig)` để thu hồi vùng nhớ đồ họa."
     ],
-    "expectedOutput": "{'best_epoch': 3, 'best_val_loss': 0.35, 'final_gap': 0.53, 'overfitting_detected': True}"
+    "expectedOutput": "Best epoch: 3 (val_loss=0.35)\nPNG hợp lệ: True | Số đường trên trục: 2"
   },
   "commonMisconceptionsVi": [
     "Gọi `plt.show()` trong script tự động hoặc tạo hàng trăm figure mà quên `plt.close(fig)` làm tràn RAM.",
@@ -49,9 +50,10 @@
     "Vẽ `train` và `val` khác độ dài trục X gây `ValueError: x and y must have same first dimension`."
   ],
   "debuggingInstructionsVi": "Luôn kiểm tra `len(epochs) == len(train_losses) == len(val_losses)` và in `best_epoch = np.argmin(val_losses) + 1` cùng với đồ thị.",
-  "guidedPracticeExerciseId": "ex-p02-07-loss-trend",
+  "guidedPracticeExerciseId": "ex-p02-07-early-stop-check",
   "independentPracticeExerciseIds": [
-    "ex-p02-07-early-stop-check"
+    "ex-p02-07-loss-trend",
+    "ex-p02-07-coldstart-plot-curve"
   ],
   "quizChecks": [
     {
@@ -67,15 +69,16 @@
       "explanationVi": "Khoảng cách `val_loss - train_loss` nới rộng và `val_loss` đi lên là dấu hiệu kinh điển của Overfitting."
     }
   ],
-  "masteryGateRuleVi": "Đạt 100% test tại `ex-p02-07-loss-trend` và `ex-p02-07-early-stop-check`.",
+  "masteryGateRuleVi": "Đọc đúng biểu đồ Loss (`ex-p02-07-early-stop-check`), viết chuẩn hàm tìm `best_epoch` (`ex-p02-07-loss-trend`) và tự dựng biểu đồ Matplotlib OO API có đóng `Figure` an toàn (`ex-p02-07-coldstart-plot-curve`).",
   "vocabularyKeys": [
     "term-p02-loss-curve",
     "term-overfitting"
   ],
   "sourceIds": [
     "src-data-numpy-learn",
-    "src-data-kaggle-learn"
+    "src-data-kaggle-learn",
+    "src-viz-matplotlib-docs"
   ],
   "recommendedReviewActivityVi": "Vẽ 1 biểu đồ `fig, ax = plt.subplots()` lưu file PNG bằng `.venv` cục bộ và nhớ đóng bằng `plt.close(fig)`.",
-  "diagramMermaidOrSvgNote": "Train vs Validation loss curves showing underfitting, sweet-spot checkpoint, and overfitting."
+  "diagramMermaidOrSvgNote": "Cấu trúc phân cấp đối tượng Matplotlib & Đọc xu hướng đường cong Loss:\n`Figure (khung tranh tổng)` ──► chứa 1 hoặc nhiều `Axes (hệ trục tọa độ ax)` ──► `ax.plot / ax.hist / ax.scatter` ──► `fig.savefig()` ──► `plt.close(fig)`\n- **Cả Train Loss & Val Loss đều kẹt cao**: mô hình chưa học được quy luật (chưa khớp dữ liệu).\n- **Train Loss giảm sâu nhưng Val Loss quay đầu tăng**: mô hình bắt đầu học vẹt tập huấn luyện từ sau điểm đáy `best_epoch`!"
 }

@@ -33,7 +33,7 @@ research-extension/
 ├── starter/
 │   ├── __init__.py
 │   ├── research_eval.py        # Bộ tính mean±std, Bootstrap 95% CI, Paired Delta & Slice Bias Gap
-│   └── run_ablation.py         # Khung chạy thí nghiệm đa seed + ablation 1 biến
+│   └── run_ablation.py         # Khung chạy thí nghiệm đa seed CV (3x8x8 shortcut learning) + lượng tử hóa đối xứng INT8 (4x)
 ├── reference/
 │   ├── __init__.py
 │   ├── research_eval.py

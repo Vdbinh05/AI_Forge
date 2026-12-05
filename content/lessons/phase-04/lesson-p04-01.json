@@ -26,19 +26,19 @@
   "careerRelevanceVi": "FPT AI và NVIDIA phỏng vấn rất gắt về Data Leakage (đặc biệt leakage theo bệnh nhân/camera/thời gian trong CV và chuẩn hóa trước khi chia tập).",
   "quickRecallVi": "Ở Phase 2 (`lesson-p02-08`), bạn đã biết công thức chuẩn hóa `(x - mean) / std`. Quy tắc sắt từ bài này trở đi: `mean` và `std` CHỈ được phép tính trên `X_train`, tuyệt đối không bao giờ chạm vào `X_val` hay `X_test`.",
   "everydayAnalogyVi": "Nếu cho học sinh làm đề thi thử nhưng lấy luôn đáp án đề thi thật để ôn tủ (fit trước khi split), điểm thi thử cao chót vót nhưng hoàn toàn giả tạo khi gặp dữ liệu mới.",
-  "technicalDefinitionVi": "**Data Leakage & Leak-Free Splitting**: Tập `test` phải bị khóa kín tới tận bước đánh giá cuối cùng. Mọi phép ước lượng tham số tiền xử lý ($\\mu, \\sigma$, imputer median, từ điển encoder, PCA) chỉ được `.fit()` trên dữ liệu train và áp dụng `.transform()` sang val/test. Với dữ liệu phân nhóm (nhiều ảnh cùng 1 người/phiên chụp), phải dùng `GroupKFold`; với chuỗi thời gian phải chia theo mốc thời gian (không shuffle ngẫu nhiên).",
-  "stepByStepExplanationMarkdownVi": "### 1. Quy trình 3 tập chuẩn mực (`Train / Val / Test`)\n- **Train (~60–70%)**: học trọng số mô hình VÀ fit `Scaler`/`Imputer`.\n- **Validation (~15–20%)**: chọn siêu tham số (`alpha`, `lr`, độ sâu cây) hoặc chạy **Stratified K-Fold CV** trên riêng phần Train+Val.\n- **Test (~15–20%)**: đánh giá ĐÚNG MỘT LẦN cuối cùng để báo cáo trung thực.\n\n### 2. Sai lầm kinh điển vs Cách viết đúng trong scikit-learn\n- **SAI (Data Leakage)**: `X_scaled = StandardScaler().fit_transform(X)` rồi mới `train_test_split(X_scaled, y)`.\n- **ĐÚNG**: Bọc trong `Pipeline([('scaler', StandardScaler()), ('clf', LogisticRegression())])` rồi mới truyền vào `cross_val_score(pipe, X_train, y_train, cv=StratifiedKFold(5))`.",
-  "workedExampleMarkdownVi": "Giả sử `train = [10, 20, 30]` ($\\mu_{\\text{train}} = 20, \\sigma_{\\text{train}} \\approx 8.165$) và `val = [100]` (điểm ngoại lai mới).\n- **Nếu fit sai trên gộp cả `[10, 20, 30, 100]`**: $\\mu_{\\text{all}} = 40$, tập train bị kéo lệch âm nặng vì nhìn thấy số `100` của tương lai!\n- **Nếu fit đúng chỉ trên `train`**: $\\mu_{\\text{train}} = 20$, `val` biến đổi thành $(100 - 20)/8.165 \\approx +9.80$, phản ánh trung thực rằng `val` nằm rất xa phân phối train.",
+  "technicalDefinitionVi": "**Train / Validation / Test Isolation, `StratifiedKFold` & Three Leakage Families**:\n- **Ba tập tách biệt**: `Train` (cập nhật trọng số), `Validation` (chọn mô hình/siêu tham số qua $K$-Fold CV), `Test` (khóa kín, chỉ đo đúng **1 lần duy nhất** ở cuối dự án).\n- **Ba họ Data Leakage nguy hiểm**: (1) *Preprocessing Leakage* (gọi `.fit()` bộ chuẩn hóa/điền khuyết trước khi chia tập), (2) *Group Leakage* (các khung hình cùng 1 video / cùng 1 bệnh nhân rơi vào cả `train` và `test` — phải dùng `GroupKFold`), (3) *Temporal Leakage* (dùng dữ liệu tương lai dự đoán quá khứ — phải dùng `TimeSeriesSplit`).",
+  "stepByStepExplanationMarkdownVi": "### 1. Kỷ luật 3 tập dữ liệu và Ba kịch bản Rò rỉ Dữ liệu (Data Leakage) ngoài đời thực\n\nMục tiêu duy nhất của Học máy là **tổng quát hóa** trên dữ liệu mới chưa từng thấy, chứ không phải đạt điểm cao trên dữ liệu đã biết. Nếu thông tin từ tập kiểm thử vô tình lọt vào quá trình huấn luyện (**Data Leakage**), mô hình sẽ báo cáo chỉ số ảo rất đẹp trong phòng thí nghiệm nhưng sụp đổ ngay khi đưa ra thực tế:\n1. **Rò rỉ tiền xử lý (Preprocessing Leakage)**: Gọi `StandardScaler().fit_transform(X)` hoặc `SimpleImputer().fit_transform(X)` trên toàn bộ bảng dữ liệu trước khi gọi `train_test_split` hoặc trước `cross_val_score`.\n2. **Rò rỉ theo nhóm đối tượng (Group Leakage)**: Rất phổ biến trong Thị giác máy tính và Y sinh! Ví dụ bạn trích 20 khung hình liên tiếp từ cùng 1 video camera giao thông rồi chia ngẫu nhiên `train_test_split` — khung thứ 5 vào `train`, khung thứ 6 gần giống hệt vào `test`. Mô hình chỉ cần nhớ cảnh nền cũng đạt `99%`! Khi đó bắt buộc chia theo ID video/bệnh nhân bằng **`GroupKFold`**.\n3. **Rò rỉ thời gian (Temporal Leakage)**: Dùng trung bình trượt bao gồm cả ngày mai để dự đoán doanh số hôm nay, hoặc xáo trộn ngẫu nhiên chuỗi thời gian. Khi đó phải cắt theo mốc thời gian bằng **`TimeSeriesSplit`**.\n\n### 2. Cơ chế `StratifiedKFold` + `Pipeline` trong Scikit-learn\n\nKhi tập dữ liệu vừa phải, tách cứng một tập Validation duy nhất dễ bị dao động may rủi. **`StratifiedKFold(n_splits=5)`** chia `X_train` thành 5 phần đều nhau sao cho **tỷ lệ nhãn lớp ở mỗi phần giữ nguyên y hệt tỷ lệ gốc** (ví dụ luôn giữ đúng `80%` lớp `0` và `20%` lớp `1`).\n- Khi bọc `Pipeline([('scaler', StandardScaler()), ('clf', LogisticRegression())])` truyền vào `cross_val_score`, ở mỗi vòng lặp scikit-learn tự động gọi `scaler.fit()` **chỉ trên 4 phần train** rồi mới áp `.transform()` sang phần validation còn lại! *(Ở đây ta tạm coi `LogisticRegression` là bộ phân loại hộp xám và chỉ số `F1` là thước đo cân bằng cho lớp hiếm — bạn sẽ tự tay cài đặt cả hai từ con số 0 ngay ở Bài 3 và Bài 8 của Phase này!)*\n\n### 3. Cảnh báo đọc kết quả trên tập lệch `80:20`: `pipe.score()` là Accuracy, KHÔNG phải F1!\n\nHàm mặc định `pipe.score(X_test, y_test)` của bộ phân loại trong scikit-learn trả về **Mean Accuracy** (tỷ lệ đoán đúng tổng thể). Trên dữ liệu lệch `80:20` ở ví dụ dưới, `Test Accuracy` đạt tới **`0.80`**, nhưng khi đo riêng bằng `f1_score` trên lớp thiểu số thì `Test F1` thực chất chỉ đạt **`0.4286`**! Luôn import tường minh thước đo cần báo cáo thay vì tin mù quáng vào `.score()`.",
+  "workedExampleMarkdownVi": "Với $200$ mẫu lệch tỷ lệ $80:20$ (`160` âm, `40` dương):\n1. `train_test_split(..., test_size=0.2, stratify=y)` khóa riêng $40$ mẫu kiểm thử (`32` âm, `8` dương) và giữ $160$ mẫu cho huấn luyện.\n2. `StratifiedKFold(5)` chia $160$ mẫu thành $5$ fold, mỗi fold có đúng $32$ mẫu (`25–26` âm, `6–7` dương). `Pipeline` chạy `.fit()` độc lập $5$ lần không rò rỉ.",
   "runnableCodeExample": {
-    "titleVi": "Chia tập Stratified & Cross-Validation không rò rỉ với Pipeline (Local .venv)",
+    "titleVi": "Chia tập Stratified, Cross-Validation với Pipeline & Đối chiếu Test Accuracy vs Test F1",
     "language": "python",
-    "code": "import numpy as np\nfrom sklearn.datasets import make_classification\nfrom sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\n\nX, y = make_classification(n_samples=200, n_features=6, weights=[0.8, 0.2], random_state=42)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, stratify=y, random_state=42\n)\n\npipe = Pipeline([\n    ('scaler', StandardScaler()),\n    ('clf', LogisticRegression(random_state=42)),\n])\ncv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)\nscores = cross_val_score(pipe, X_train, y_train, cv=cv, scoring='f1')\npipe.fit(X_train, y_train)\nprint('CV F1 mean:', round(float(scores.mean()), 4))\nprint('Test F1 ready:', round(float(pipe.score(X_test, y_test)), 4))",
+    "code": "import numpy as np\nfrom sklearn.datasets import make_classification\nfrom sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import accuracy_score, f1_score\n\nX, y = make_classification(n_samples=200, n_features=6, weights=[0.8, 0.2], random_state=42)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, stratify=y, random_state=42\n)\n\npipe = Pipeline([\n    ('scaler', StandardScaler()),\n    ('clf', LogisticRegression(random_state=42)),\n])\ncv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)\nscores = cross_val_score(pipe, X_train, y_train, cv=cv, scoring='f1')\npipe.fit(X_train, y_train)\ny_pred = pipe.predict(X_test)\nprint('CV F1 mean:', round(float(scores.mean()), 4))\nprint('Test Accuracy:', round(float(accuracy_score(y_test, y_pred)), 4), '| Test F1:', round(float(f1_score(y_test, y_pred)), 4))",
     "lineExplanationsVi": [
-      "Dòng 9–11: Tách `X_test` ngay lập tức với `stratify=y` để giữ tỷ lệ 80/20 ở cả train và test.",
-      "Dòng 13–16: Đưa `StandardScaler` vào bên trong `Pipeline` — khi chạy CV, mỗi fold tự fit scaler trên riêng 4/5 fold train.",
-      "Dòng 17–21: Đánh giá F1 bằng `StratifiedKFold`, sau đó fit pipeline cuối trên `X_train` và kiểm tra trên `X_test`."
+      "Dòng 9–11: Khóa riêng `20%` dữ liệu `test` có phân tầng `stratify=y` trước mọi bước tính toán.",
+      "Dòng 13–18: Đóng gói `StandardScaler` vào trong `Pipeline` để mỗi fold của `StratifiedKFold` tự học `mean/std` riêng trên 4/5 dữ liệu train.",
+      "Dòng 21–22: In đối chiếu trực tiếp cả `Test Accuracy` (`0.8`) lẫn `Test F1` (`0.4286`) để thấy rõ sự khác biệt trên dữ liệu mất cân bằng 80:20."
     ],
-    "expectedOutput": "CV F1 mean: <~0.75-0.85 tùy phiên bản sklearn>\nTest F1 ready: <~0.85-0.95>"
+    "expectedOutput": "CV F1 mean: 0.7626\nTest Accuracy: 0.8 | Test F1: 0.4286"
   },
   "commonMisconceptionsVi": [
     "Tưởng rằng `StandardScaler` không học nhãn `y` nên fit trước khi split cũng vô hại — thực tế thông tin phân phối (`mean`, `std`, `min/max`) của tập test vẫn rò rỉ và làm sai lệch đánh giá, đặc biệt khi có outlier hoặc oversampling.",
@@ -49,9 +49,10 @@
     "Quên `stratify=y` khi dữ liệu lệch khiến một fold không có mẫu dương tính nào."
   ],
   "debuggingInstructionsVi": "Kiểm tra ngược pipeline bằng câu hỏi: 'Nếu chỉ có 1 mẫu `X_test` duy nhất mới tinh gửi tới lúc production, bước này có chạy được bằng tham số lưu từ `X_train` không?' Nếu có dòng `.fit(X_all)`, đó chắc chắn là bug leakage.",
-  "guidedPracticeExerciseId": "ex-p04-01-mcq-leakage",
+  "guidedPracticeExerciseId": "ex-p04-01-fit-train-scaler",
   "independentPracticeExerciseIds": [
-    "ex-p04-01-fit-train-scaler"
+    "ex-p04-01-mcq-leakage",
+    "ex-p04-01-coldstart-group-leak"
   ],
   "quizChecks": [
     {
@@ -67,7 +68,7 @@
       "explanationVi": "Mỗi vòng CV phải coi 1 fold là dữ liệu chưa từng thấy, nên `Pipeline` tự động gọi `.fit()` 5 lần độc lập trên 4/5 fold train."
     }
   ],
-  "masteryGateRuleVi": "Nhận diện đúng tình huống leakage (`ex-p04-01-mcq-leakage`) và tự cài hàm chuẩn hóa fit-on-train thuần NumPy (`ex-p04-01-fit-train-scaler`).",
+  "masteryGateRuleVi": "Phát hiện đúng lỗi tiền xử lý trước CV (`ex-p04-01-mcq-leakage`), cài đặt chuẩn hóa Fit-on-Train (`ex-p04-01-fit-train-scaler`) và tự viết hàm kiểm định rò rỉ theo nhóm đối tượng (`ex-p04-01-coldstart-group-leak`).",
   "vocabularyKeys": [
     "term-data-leakage",
     "term-p04-cross-validation",
@@ -77,5 +78,5 @@
     "src-ml-sklearn-guide"
   ],
   "recommendedReviewActivityVi": "Ghi nhớ câu thần chú: 'Split first, Pipeline everything, Test once'.",
-  "diagramMermaidOrSvgNote": "Luồng sạch: Raw Data -> Split (Train+Val | Test) -> CV inside Pipeline (Fit on 4 folds -> Transform 1 fold) -> Final Test."
+  "diagramMermaidOrSvgNote": "Cấu trúc 5-Fold Cross-Validation không rò rỉ bên trong `sklearn.pipeline.Pipeline`:\n`X_train, y_train` ──► Chia 5 phần giữ tỷ lệ lớp (`StratifiedKFold`)\n  - Vòng $k$: `4 phần Train` ──► `scaler.fit_transform()` ──► `clf.fit()`\n              `1 phần Val`   ──► chỉ gọi `scaler.transform()` ──► `clf.predict()`\n*(Tập `X_test, y_test` nằm ngoài hộp khóa kín tới bước báo cáo cuối cùng!)*"
 }

@@ -75,7 +75,44 @@ const PLACEHOLDER_PATTERNS = [
   /\bnội dung mẫu\b/i,
   /\bcoming soon\b/i,
   /\[\s*insert\s+[^\]]+\]/i,
+  /biểu thức tương ứng/i,
 ];
+
+const L5_SPACED_OPERATOR_RE = /(\+\s+=|-\s+=|\*\s+=|\/\s+=|>\s+=|<\s+=|!\s+=)/;
+
+function extractTopLevelPythonDefs(codeStr, classesOnly = false) {
+  if (typeof codeStr !== 'string') return [];
+  const defs = [];
+  for (const line of codeStr.split(/\r?\n/)) {
+    const m = classesOnly
+      ? line.match(/^class\s+([A-Za-z_]\w*)\b/)
+      : line.match(/^(?:async\s+def|def|class)\s+([A-Za-z_]\w*)\b/);
+    if (m) defs.push(m[1]);
+  }
+  return defs;
+}
+
+function hasBalancedDelimitersInCodeBlock(hintText) {
+  const blocks = [...hintText.matchAll(/```python\r?\n([\s\S]*?)```/g)].map((m) => m[1]);
+  const sample = blocks.length > 0 ? blocks.join('\n') : '';
+  if (!sample) return true;
+  let openParen = 0;
+  let closeParen = 0;
+  let openBracket = 0;
+  let closeBracket = 0;
+  for (const rawLine of sample.split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (trimmed.startsWith('#')) continue;
+    const withoutComment = rawLine.replace(/#.*$/, '');
+    for (const ch of withoutComment) {
+      if (ch === '(') openParen += 1;
+      else if (ch === ')') closeParen += 1;
+      else if (ch === '[') openBracket += 1;
+      else if (ch === ']') closeBracket += 1;
+    }
+  }
+  return openParen === closeParen && openBracket === closeBracket;
+}
 
 const CHOICE_SPOILER_RE =
   /(?:(?:đáp án|phương án|lựa chọn)\s*(?:đầu tiên|cuối cùng|thứ\s*\d+|\d+)|chọn\s*(?:đáp án|phương án|lựa chọn)\s*(?:đầu tiên|cuối cùng|thứ\s*\d+|\d+)|chọn\s+(?:đầu tiên|cuối cùng|thứ\s*\d+|\d+\s*(?:[.,)]|$)))/i;
@@ -580,12 +617,47 @@ if (!fs.existsSync(exercisesDir)) {
               }
             }
             if (idx === 4 && CODING_MODALITIES.has(ex.modality)) {
+              const starterTrimmedLines = new Set(
+                String(ex.starterCode ?? '')
+                  .split(/\r?\n/)
+                  .map((l) => l.trim())
+                  .filter(Boolean),
+              );
               const hasReturnLeak = normHint
                 .split(/\r?\n/)
-                .some((ln) => /\breturn\s+(?!___\b)[^\n#]+/.test(ln.trim().replace(/^`|`$/g, '')));
-              const hasVerbatimBodyLeak = refBodyLines.some((rl) => normHint.includes(rl));
+                .some((ln) => {
+                  const cleanLn = ln.trim().replace(/^`|`$/g, '');
+                  if (starterTrimmedLines.has(cleanLn)) return false;
+                  return /\breturn\s+(?!___\b)[^\n#]+/.test(cleanLn);
+                });
+              const hasVerbatimBodyLeak = refBodyLines.some(
+                (rl) => !starterTrimmedLines.has(rl) && normHint.includes(rl),
+              );
               if (hasReturnLeak || hasVerbatimBodyLeak) {
                 err(`Exercise ${ex.id} hint L5 leaks solution body without ___ placeholder`);
+              }
+              if (L5_SPACED_OPERATOR_RE.test(normHint)) {
+                err(`Exercise ${ex.id} hint L5 has corrupted spaced operator (${normHint.match(L5_SPACED_OPERATOR_RE)?.[0]})`);
+              }
+              if (!hasBalancedDelimitersInCodeBlock(normHint)) {
+                err(`Exercise ${ex.id} hint L5 has unbalanced parentheses/brackets in Python code block`);
+              }
+              if (ex.modality === 'FILL_BLANK' && typeof ex.starterCode === 'string') {
+                const starterBlanks = (ex.starterCode.match(/___/g) ?? []).length;
+                const l5Fence = normHint.match(/```(?:python)?\r?\n([\s\S]*?)```/);
+                const l5Target = l5Fence ? l5Fence[1] : normHint;
+                const l5Blanks = (l5Target.match(/___/g) ?? []).length;
+                if (starterBlanks > 0 && l5Blanks > starterBlanks) {
+                  err(`Exercise ${ex.id} FILL_BLANK hint L5 has more blanks (${l5Blanks}) than starterCode (${starterBlanks})`);
+                }
+              }
+            }
+            if (idx === 5 && CODING_MODALITIES.has(ex.modality)) {
+              const l6Match = normHint.match(/```python\r?\n([\s\S]*?)```/);
+              const l6Code = (l6Match ? l6Match[1] : normHint).replace(/\s+/g, ' ').trim();
+              const refNorm = String(ex.referenceSolution ?? '').replace(/\s+/g, ' ').trim();
+              if (l6Code !== refNorm) {
+                err(`Exercise ${ex.id} hint L6 code does not match referenceSolution`);
               }
             }
           }
@@ -608,6 +680,21 @@ if (!fs.existsSync(exercisesDir)) {
           ex.negativeMutants.some((m) => typeof m !== 'string' || m.trim().length === 0)
         ) {
           err(`Exercise ${ex.id} negativeMutants must be an array of non-empty strings`);
+        } else if (CODING_MODALITIES.has(ex.modality)) {
+          const publicRefDefs = extractTopLevelPythonDefs(ex.referenceSolution, false).filter(
+            (name) => !name.startsWith('_'),
+          );
+          const starterClasses = extractTopLevelPythonDefs(ex.starterCode ?? '', true);
+          const requiredDefs = [...new Set([...publicRefDefs, ...starterClasses])];
+          ex.negativeMutants.forEach((mut, mIdx) => {
+            const mutDefs = new Set(extractTopLevelPythonDefs(mut, false));
+            const missingDefs = requiredDefs.filter((d) => !mutDefs.has(d));
+            if (missingDefs.length > 0) {
+              err(
+                `Exercise ${ex.id} negativeMutants[${mIdx}] missing required definition(s): ${missingDefs.join(', ')}`,
+              );
+            }
+          });
         }
       }
       if (CODING_MODALITIES.has(ex.modality)) {
@@ -829,11 +916,16 @@ for (const [id, { rel, lesson }] of authoredLessons.entries()) {
   }
   for (const vk of lesson.vocabularyKeys ?? []) {
     if (!glossaryTermsMap.has(vk)) {
-      // Allow peer phase glossary checks to report cleanly when --phase02-only isn't active
-      const isPhase02 = ['phase-00', 'phase-01', 'phase-02'].includes(lesson.phaseId);
-      if (!PHASE02_ONLY || isPhase02) {
-        err(`Lesson ${rel} references unknown vocabularyKey ${vk} (missing across content/glossary/*.json)`);
-      }
+      err(`Lesson ${rel} references unknown vocabularyKey ${vk} (missing across content/glossary/*.json)`);
+    }
+  }
+
+  // Scan all lesson fields for invalid lab-XX-* IDs (even outside /labs/... links)
+  const rawLessonJson = JSON.stringify(lesson);
+  for (const labMatch of rawLessonJson.matchAll(/\blab-\d{2}-[a-z0-9-]+\b/gi)) {
+    const labRef = labMatch[0].toLowerCase();
+    if (validLabIds.size > 0 && !validLabIds.has(labRef)) {
+      err(`Lesson ${rel} references non-existent lab ID "${labMatch[0]}"`);
     }
   }
 
@@ -1010,8 +1102,16 @@ if (!fs.existsSync(readingsFullPath)) {
     }
     if (seenReadingIds.has(r.id)) err(`Duplicate reading id ${r.id} in ${readingsPath}`);
     seenReadingIds.add(r.id);
+    if (!Number.isInteger(r.estMinutes) || r.estMinutes < 10) {
+      err(`English reading ${r.id} must specify integer estMinutes >= 10 (got ${r.estMinutes})`);
+    }
     if (!graphLessonsMap.has(r.lessonId)) {
       err(`English reading ${r.id} references unknown lessonId ${r.lessonId}`);
+    } else if (weekly && Number.isInteger(r.week)) {
+      const targetWeek = (weekly.weeks ?? []).find((w) => w.week === r.week);
+      if (!targetWeek || !(targetWeek.lessonIds ?? []).includes(r.lessonId)) {
+        err(`English reading ${r.id} (week=${r.week}) is not aligned with the scheduled week of ${r.lessonId}`);
+      }
     }
     if (!Array.isArray(r.vocabulary) || r.vocabulary.length < 3) {
       err(`English reading ${r.id} needs >= 3 vocabulary items`);
@@ -1028,6 +1128,22 @@ if (!fs.existsSync(readingsFullPath)) {
       }
     }
     scanPlaceholders(r, `${readingsPath}#${r.id}`);
+  }
+  if (weekly) {
+    const readingMinutesByWeek = new Map();
+    for (const r of readings) {
+      if (Number.isInteger(r.week) && Number.isInteger(r.estMinutes)) {
+        readingMinutesByWeek.set(r.week, (readingMinutesByWeek.get(r.week) ?? 0) + r.estMinutes);
+      }
+    }
+    for (const w of weekly.weeks ?? []) {
+      const extraRead = readingMinutesByWeek.get(w.week) ?? 0;
+      if (w.totalMinutes + extraRead > 420) {
+        err(
+          `Week ${w.week} exceeds 420-minute ceiling when accounting for paired English readings (${w.totalMinutes} + ${extraRead} = ${w.totalMinutes + extraRead} > 420)`,
+        );
+      }
+    }
   }
 }
 

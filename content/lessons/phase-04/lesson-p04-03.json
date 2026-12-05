@@ -25,9 +25,9 @@
   "careerRelevanceVi": "Là mô hình baseline chuẩn mực mọi kỹ sư AI phải dựng đầu tiên trước khi chạy Random Forest hay Deep Learning nặng nề.",
   "quickRecallVi": "Ở Phase 3 (`lesson-p03-10`), bạn đã viết hàm Binary Cross-Entropy. Logistic Regression dùng Sigmoid $\\sigma(z)$ tạo đầu vào $p$ cho chính hàm BCE đó!",
   "everydayAnalogyVi": "Sigmoid giống van điều áp biến mọi con số điểm thô từ $-\\infty$ đến $+\\infty$ thành tỷ lệ phần trăm tin cậy mượt mà từ `0%` đến `100%`.",
-  "technicalDefinitionVi": "**Logistic Regression**:\n$$\\hat{p} = \\sigma(z) = \\frac{1}{1 + e^{-z}}, \\quad z = \\mathbf{w}^T\\mathbf{x} + b$$\nĐáng chú ý: đạo hàm của Binary Cross-Entropy kết hợp Sigmoid rút gọn tuyệt đẹp về đúng $\\nabla_{\\mathbf{w}}\\mathcal{L} = \\frac{1}{N}X^T(\\hat{\\mathbf{p}} - \\mathbf{y})$ (giống hệt dạng Linear Regression!).",
-  "stepByStepExplanationMarkdownVi": "### 1. Sigmoid ổn định số học\nKhi $z = -1000$, $e^{-z} = e^{1000}$ sẽ tràn số! Ta viết `z_clip = np.clip(z, -500, 500)` hoặc nhánh riêng cho $z < 0$: $\\frac{e^z}{1+e^z}$.\n\n### 2. Ranh giới quyết định & Ngưỡng $\\tau$\nMặc định dự đoán lớp `1` khi $\\hat{p} \\ge 0.5$ (tức $z \\ge 0$). Trong bài toán y tế hoặc phát hiện lỗi hiếm, ta có thể hạ $\\tau = 0.3$ để tăng Recall!",
-  "workedExampleMarkdownVi": "Cho $z = 0.0$ và $z = 2.0$:\n1. Tại $z = 0.0$: $\\sigma(0) = \\frac{1}{1 + e^0} = 0.5$.\n2. Tại $z = 2.0$: $\\sigma(2) = \\frac{1}{1 + e^{-2}} \\approx \\frac{1}{1 + 0.1353} \\approx 0.8808$.",
+  "technicalDefinitionVi": "**Logistic Regression, Decision Hyperplane & Clean BCE+Sigmoid Gradient**:\n- **Mô hình xác suất**: $z = \\mathbf{w}^T\\mathbf{x} + b$, $\\hat{p} = P(y=1 \\mid \\mathbf{x}) = \\sigma(z) = \\frac{1}{1 + e^{-z}}$.\n- **Siêu phẳng ranh giới quyết định**: với ngưỡng mặc định $\\tau = 0.5$, $\\hat{p} \\ge 0.5 \\iff \\mathbf{w}^T\\mathbf{x} + b \\ge 0$ (mặt phẳng chia đôi không gian đặc trưng, có vector pháp tuyến $\\mathbf{w}$).\n- **Sự triệt tiêu đạo hàm kỳ diệu của BCE + Sigmoid**:\n  $$\\nabla_{\\mathbf{w}}\\mathcal{L}_{\\text{BCE}} = \\frac{1}{N} X^T (\\hat{\\mathbf{p}} - \\mathbf{y}), \\qquad \\frac{\\partial \\mathcal{L}_{\\text{BCE}}}{\\partial b} = \\frac{1}{N}\\sum_{i=1}^N (\\hat{p}_i - y_i)$$",
+  "stepByStepExplanationMarkdownVi": "### 1. Siêu phẳng phân cách $\\mathbf{w}^T\\mathbf{x} + b = 0$ và Tại sao không dùng Hồi quy tuyến tính để phân loại?\n\nNếu lấy thẳng đầu ra tuyến tính $z = \\mathbf{w}^T\\mathbf{x} + b \\in (-\\infty, +\\infty)$ khớp vào nhãn $y \\in \\{0, 1\\}$ bằng hàm MSE, chỉ cần một vài mẫu cực đoan nằm rất xa ở phía đúng ($z = +100$) cũng sinh phần dư $(100 - 1)^2$ khổng lồ kéo lệch toàn bộ đường ranh giới phân loại!\n- **Hồi quy Logistic** nén điểm số tuyến tính $z$ qua hàm Sigmoid $\\hat{p} = \\sigma(z) = \\frac{1}{1 + e^{-z}} \\in (0, 1)$.\n- Về mặt hình học (bạn có thể kéo trực tiếp ở `/labs/lab-05-decision-boundary`), tập hợp các điểm có xác suất lưỡng lự $\\hat{p} = 0.5$ tương ứng chính xác với phương trình siêu phẳng **$\\mathbf{w}^T\\mathbf{x} + b = 0$**: vector $\\mathbf{w}$ vuông góc với ranh giới và chỉ về phía lớp dương `1`, còn $b$ dịch chuyển mặt phẳng xa/gần gốc tọa độ. Khi bài toán sợ bỏ sót lỗi (cần tăng Recall), ta hạ ngưỡng cắt $\\tau$ từ `0.5` xuống `0.3` (tức dịch ranh giới sang $z \\ge \\ln\\frac{0.3}{0.7}$).\n\n### 2. Chứng minh 3 dòng công thức $\\frac{\\partial \\ell}{\\partial z} = \\hat{p} - y$: Vẻ đẹp toán học chống bão hòa!\n\nTại sao Hồi quy Logistic luôn đi đôi với hàm mất mát **Binary Cross-Entropy (BCE)** mà không ghép Sigmoid với MSE?\n- Nếu ghép Sigmoid với MSE, đạo hàm là $2(\\hat{p} - y)\\cdot \\hat{p}(1 - \\hat{p})$: khi mô hình đoán **sai trầm trọng** ($y = 1$ nhưng $z = -10 \\implies \\hat{p} \\approx 0.000045$), thừa số $\\hat{p}(1 - \\hat{p}) \\approx 0$ làm **gradient chết sững gần 0**, mô hình không sửa được lỗi!\n- Ngược lại, với BCE $\\ell = -[y\\ln\\hat{p} + (1 - y)\\ln(1 - \\hat{p})]$:\n  $$\\frac{\\partial \\ell}{\\partial z} = \\frac{\\partial \\ell}{\\partial \\hat{p}} \\cdot \\frac{d\\hat{p}}{dz} = \\frac{\\hat{p} - y}{\\hat{p}(1 - \\hat{p})} \\cdot \\hat{p}(1 - \\hat{p}) = \\hat{p} - y$$\n  Thừa số gây bão hòa $\\hat{p}(1 - \\hat{p})$ **tự triệt tiêu hoàn toàn**! Sai càng nặng ($|\\hat{p} - y| \\to 1$), lực kéo đạo hàm càng mạnh! *(Lưu ý nhỏ khi code: đạo hàm BCE có hệ số $\\frac{1}{N}$, không có số $2$ như $\\frac{2}{N}$ của MSE ở bài trước!)*\n\n### 3. Hai cách cài đặt Sigmoid ổn định số học trong NumPy\n\nĐể tránh cảnh báo tràn số `np.exp(1000)` khi $z = -1000$, bạn có thể dùng một trong hai cách chuẩn: (a) kẹp đối số `z_safe = np.clip(z, -500.0, 500.0)` trước `1.0 / (1.0 + np.exp(-z_safe))`, hoặc (b) phân nhánh theo dấu dùng $1/(1+e^{-z})$ cho $z \\ge 0$ và $e^z/(1+e^z)$ cho $z < 0$.",
+  "workedExampleMarkdownVi": "Cho 1 mẫu $x = 2.0,\\; y = 1.0$, trọng số ban đầu $w = 0.0,\\; b = 0.0$ và $\\eta = 0.5$:\n1. $z = 0 \\implies \\hat{p} = \\sigma(0) = 0.5$. Sai số xác suất $e = \\hat{p} - y = 0.5 - 1.0 = -0.5$.\n2. Đạo hàm: $\\text{grad}_w = x \\cdot e = 2.0(-0.5) = -1.0$, $\\text{grad}_b = -0.5$.\n3. Sau 1 bước cập nhật: $w_1 = 0 - 0.5(-1.0) = +0.5$, $b_1 = +0.25 \\implies z_{\\text{new}} = 1.25 \\implies \\hat{p}_{\\text{new}} = \\sigma(1.25) \\approx 0.777$ (tăng vọt về phía nhãn `1`!).",
   "runnableCodeExample": {
     "titleVi": "Logistic Regression từ đầu bằng NumPy & Tránh tràn Sigmoid",
     "language": "python",
@@ -49,7 +49,8 @@
   "debuggingInstructionsVi": "Kiểm tra `sigmoid(-1000)` và `sigmoid(1000)`: phải trả về `0.0` và `1.0` hữu hạn, không xuất hiện cảnh báo `RuntimeWarning: overflow`.",
   "guidedPracticeExerciseId": "ex-p04-03-debug-sigmoid",
   "independentPracticeExerciseIds": [
-    "ex-p04-03-predict-threshold"
+    "ex-p04-03-predict-threshold",
+    "ex-p04-03-coldstart-logistic-gd"
   ],
   "quizChecks": [
     {
@@ -65,7 +66,7 @@
       "explanationVi": "$\\sigma(0) = 1 / (1 + e^0) = 1 / 2 = 0.5$."
     }
   ],
-  "masteryGateRuleVi": "Sửa an toàn hàm Sigmoid (`ex-p04-03-debug-sigmoid`) và dự đoán nhãn theo ngưỡng (`ex-p04-03-predict-threshold`).",
+  "masteryGateRuleVi": "Sửa sạch hàm `safe_sigmoid` (`ex-p04-03-debug-sigmoid`), phân tích đúng dịch chuyển ngưỡng xác suất (`ex-p04-03-predict-threshold`) và tự cài đặt trọn vẹn vòng huấn luyện Logistic Regression bằng NumPy (`ex-p04-03-coldstart-logistic-gd`).",
   "vocabularyKeys": [
     "term-p04-logistic-regression",
     "term-p03-loss-function"
@@ -74,6 +75,6 @@
     "src-ml-google-crash-course",
     "src-ml-stanford-cs229"
   ],
-  "recommendedReviewActivityVi": "So sánh hai công thức gradient Linear Regression và Logistic Regression để ghi nhớ điểm giống nhau đáng kinh ngạc của chúng.",
-  "diagramMermaidOrSvgNote": "Đường cong chữ S của Sigmoid biến trục $z \\in (-\\infty, +\\infty)$ thành $p \\in (0, 1)$ đi qua điểm $(0, 0.5)$."
+  "recommendedReviewActivityVi": "Mở `/labs/lab-05-decision-boundary` xoay thử vector trọng số `(w1, w2)` và dịch `bias` để quan sát trực tiếp siêu phẳng xác suất `0.5`.",
+  "diagramMermaidOrSvgNote": "Rút gọn Chain Rule 3 bước cho 1 mẫu $\\ell(z) = -[y\\ln\\hat{p} + (1-y)\\ln(1-\\hat{p})]$ với $\\hat{p} = \\sigma(z)$:\n1. Đạo hàm Sigmoid: $\\frac{d\\hat{p}}{dz} = \\sigma(z)(1 - \\sigma(z)) = \\hat{p}(1 - \\hat{p})$.\n2. Đạo hàm BCE theo $\\hat{p}$: $\\frac{\\partial \\ell}{\\partial \\hat{p}} = -\\frac{y}{\\hat{p}} + \\frac{1-y}{1-\\hat{p}} = \\frac{\\hat{p} - y}{\\hat{p}(1 - \\hat{p})}$.\n3. Nhân Chain Rule: $\\frac{\\partial \\ell}{\\partial z} = \\frac{\\hat{p} - y}{\\cancel{\\hat{p}(1 - \\hat{p})}} \\cdot \\cancel{\\hat{p}(1 - \\hat{p})} = \\hat{p} - y$ ──► **Không bao giờ tắt đạo hàm khi đoán sai tự tin!**"
 }

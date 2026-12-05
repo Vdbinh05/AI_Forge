@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, HelpCircle, Play, RotateCcw, Square, XCircle } from 'lucide-react';
 import type { CodingAttempt, ExecutionRuntime, Exercise } from '@/types/domain';
 import {
@@ -18,6 +18,7 @@ import {
 import { RuntimeNotice } from '@/components/RuntimeNotice';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 import { verifyLocalExerciseReceipt } from '@/lib/code-runner/localReceipt';
+import { db, ensureInitializedStorage, recordExerciseHintReveal } from '@/lib/storage/db';
 
 const MonacoEditor = dynamic(
   async () => {
@@ -36,6 +37,7 @@ export interface CodePlaygroundPanelProps {
   requiredPackages?: string[];
   exercise?: Exercise;
   examMode?: boolean;
+  independentMode?: boolean;
   onAttemptRecorded?: (attempt: CodingAttempt, result: PythonRunResult) => void | Promise<void>;
 }
 
@@ -47,6 +49,7 @@ export function CodePlaygroundPanel({
   requiredPackages = [],
   exercise,
   examMode = false,
+  independentMode = false,
   onAttemptRecorded,
 }: CodePlaygroundPanelProps) {
   const [code, setCode] = useState(initialCode);
@@ -61,14 +64,54 @@ export function CodePlaygroundPanel({
   );
   const [receiptInput, setReceiptInput] = useState('');
   const [receiptFeedback, setReceiptFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [hasPriorAttempt, setHasPriorAttempt] = useState(false);
   const confirmSolutionDialogRef = useRef<HTMLDialogElement>(null);
 
+  useEffect(() => {
+    if (!exercise) return;
+    let active = true;
+    void ensureInitializedStorage()
+      .then(async () => {
+        const [persisted, priorAttemptsCount] = await Promise.all([
+          db.exerciseStates.get(exercise.id),
+          db.codingAttempts.where('exerciseId').equals(exercise.id).count(),
+        ]);
+        if (!active) return;
+        if (priorAttemptsCount > 0) {
+          setHasPriorAttempt(true);
+        }
+        if (!persisted) return;
+        setHintState((prev) => ({
+          ...prev,
+          highestLevelRevealed: Math.max(
+            prev.highestLevelRevealed,
+            persisted.maxHintLevelRevealed,
+          ) as HintLadderRevealState['highestLevelRevealed'],
+          usedSolutionReveal: prev.usedSolutionReveal || persisted.usedSolutionReveal,
+        }));
+      })
+      .catch(() => {
+        // Ignore non-fatal storage read errors in preview environments
+      });
+    return () => {
+      active = false;
+    };
+  }, [exercise]);
+
   const canRunInBrowser = executionRuntime === 'PYODIDE_BROWSER';
+  const usesStdinByDesign =
+    !exercise ||
+    Boolean(initialStdin.trim()) ||
+    Boolean(exercise.stdinDefault?.trim()) ||
+    /\binput\s*\(|sys\.stdin/.test(
+      `${exercise.starterCode ?? ''}\n${exercise.referenceSolution ?? ''}\n${code}`,
+    );
 
   const recordAttempt = async (attempt: CodingAttempt, runResult: PythonRunResult) => {
     setIsSaving(true);
     try {
       await onAttemptRecorded?.(attempt, runResult);
+      setHasPriorAttempt(true);
       return true;
     } catch {
       setSaveError('Chưa lưu được tiến độ. Hãy thử lại để ghi nhận kết quả.');
@@ -136,10 +179,18 @@ export function CodePlaygroundPanel({
       return;
     }
     setHintState((prev) => revealNextHint(prev, targetLevel, false));
+    if (exercise) {
+      void recordExerciseHintReveal(exercise.id, exercise.lessonId, targetLevel, false).catch(
+        () => {},
+      );
+    }
   };
 
   const confirmRevealSolution = () => {
     setHintState((prev) => revealNextHint(prev, 6, true));
+    if (exercise) {
+      void recordExerciseHintReveal(exercise.id, exercise.lessonId, 6, true).catch(() => {});
+    }
     confirmSolutionDialogRef.current?.close();
   };
 
@@ -148,7 +199,7 @@ export function CodePlaygroundPanel({
     setSaveError(null);
     setResult(null);
     setReceiptFeedback(null);
-    const parsed = verifyLocalExerciseReceipt(receiptInput, exercise.id);
+    const parsed = verifyLocalExerciseReceipt(receiptInput, exercise.id, code);
     if (!parsed.valid) {
       setReceiptFeedback({
         ok: false,
@@ -205,6 +256,33 @@ export function CodePlaygroundPanel({
 
   const visibleHints = exercise ? getVisibleHints(exercise, hintState.highestLevelRevealed) : [];
   const nextHintLevel = Math.min(6, hintState.highestLevelRevealed + 1) as 1 | 2 | 3 | 4 | 5 | 6;
+  const hintsShieldedUntilFirstTry =
+    independentMode && !examMode && !hasPriorAttempt && result === null;
+
+  const stdinField = (
+    <div>
+      <label
+        htmlFor={`stdin-${exercise?.id ?? 'playground'}`}
+        className="block text-xs font-medium mb-1"
+        style={{ color: 'var(--text-muted)' }}
+      >
+        Dữ liệu đầu vào Stdin (mỗi dòng cho một lần gọi <code>input()</code>)
+      </label>
+      <textarea
+        id={`stdin-${exercise?.id ?? 'playground'}`}
+        value={stdin}
+        onChange={(e) => setStdin(e.target.value)}
+        rows={2}
+        placeholder="Ví dụ:&#10;3&#10;420"
+        className="w-full rounded-md border p-2 font-mono text-xs"
+        style={{
+          backgroundColor: 'var(--bg-code)',
+          borderColor: 'var(--border-hairline)',
+          color: 'var(--text-primary)',
+        }}
+      />
+    </div>
+  );
 
   return (
     <section className="surface-card p-4 space-y-4" aria-label={titleVi}>
@@ -259,8 +337,9 @@ export function CodePlaygroundPanel({
         >
           <div>
             Bài thực hành này yêu cầu môi trường cục bộ trên Windows 11 (không chạy trong Pyodide trình
-            duyệt để đảm bảo trung thực phần cứng). Bạn hãy lưu bài làm vào tệp Python trên máy rồi
-            chạy bộ kiểm thử thực tế với negative mutants:
+            duyệt để đảm bảo trung thực phần cứng). Bạn hãy dán đúng mã nguồn đã hoàn thiện vào khung
+            soạn thảo bên dưới, lưu cùng nội dung vào <code>solution.py</code> rồi chạy kiểm thử thực
+            tế với negative mutants:
           </div>
           {exercise && (
             <div className="space-y-2 pt-1 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
@@ -275,7 +354,7 @@ export function CodePlaygroundPanel({
                   htmlFor={`local-receipt-${exercise.id}`}
                   className="block text-xs font-semibold"
                 >
-                  Xác nhận kết quả chạy cục bộ (Local Receipt)
+                  Xác nhận kết quả chạy cục bộ (Local Receipt — đối chiếu SHA-256 với code trong khung)
                 </label>
                 <div className="flex flex-wrap gap-2">
                   <input
@@ -357,6 +436,7 @@ export function CodePlaygroundPanel({
                 minimap: { enabled: false },
                 fontSize: 13,
                 tabSize: 4,
+                fontLigatures: false,
                 scrollBeyondLastLine: false,
                 automaticLayout: true,
               }}
@@ -365,29 +445,17 @@ export function CodePlaygroundPanel({
         )}
       </div>
 
-      {/* Stdin input */}
-      <div>
-        <label
-          htmlFor={`stdin-${exercise?.id ?? 'playground'}`}
-          className="block text-xs font-medium mb-1"
-          style={{ color: 'var(--text-muted)' }}
-        >
-          Dữ liệu đầu vào Stdin (mỗi dòng cho một lần gọi <code>input()</code>)
-        </label>
-        <textarea
-          id={`stdin-${exercise?.id ?? 'playground'}`}
-          value={stdin}
-          onChange={(e) => setStdin(e.target.value)}
-          rows={2}
-          placeholder="Ví dụ:&#10;3&#10;420"
-          className="w-full rounded-md border p-2 font-mono text-xs"
-          style={{
-            backgroundColor: 'var(--bg-code)',
-            borderColor: 'var(--border-hairline)',
-            color: 'var(--text-primary)',
-          }}
-        />
-      </div>
+      {/* Stdin input — visible automatically for playground / input() exercises, collapsible otherwise */}
+      {usesStdinByDesign ? (
+        stdinField
+      ) : (
+        <details className="text-xs" style={{ color: 'var(--text-muted)' }}>
+          <summary className="cursor-pointer select-none font-medium">
+            Mở ô Stdin tùy chọn (bài này chấm trực tiếp qua tham số hàm, không cần nhập Stdin)
+          </summary>
+          <div className="pt-2">{stdinField}</div>
+        </details>
+      )}
 
       {/* Execution Results */}
       {result && (
@@ -432,7 +500,7 @@ export function CodePlaygroundPanel({
           {result.stderr && (
             <div>
               <div className="text-xs font-medium mb-1" style={{ color: 'var(--danger)' }}>
-                Stderr / Traceback gốc
+                Stderr / Traceback bài làm
               </div>
               <pre
                 className="rounded-md border p-3 font-mono text-xs overflow-x-auto m-0"
@@ -457,7 +525,9 @@ export function CodePlaygroundPanel({
             >
               <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <div className="font-semibold text-xs mb-0.5">Gợi ý đọc lỗi tiếng Việt</div>
+                <div className="font-semibold text-xs mb-0.5">
+                  Phân tích lỗi thông minh (Rule-based — đối chiếu C++ → Python, không tự sinh code bằng AI)
+                </div>
                 <div className="text-xs">
                   <MarkdownLesson inline content={result.errorHintVi} />
                 </div>
@@ -468,7 +538,7 @@ export function CodePlaygroundPanel({
           {result.testResults.length > 0 && (
             <div className="space-y-1.5">
               <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                Chi tiết Test Cases (hiển thị & test ẩn)
+                Chi tiết Test Cases (hiển thị &amp; test ẩn)
               </div>
               {result.testResults.map((tc) => (
                 <div
@@ -513,7 +583,7 @@ export function CodePlaygroundPanel({
               Thang gợi ý 6 cấp độ ({hintState.highestLevelRevealed}/6 đã mở)
               {hintState.usedSolutionReveal && (
                 <span className="ml-2 font-semibold" style={{ color: 'var(--warning)' }}>
-                  (Đã xem L6 — chưa tính giải độc lập cho Mastery)
+                  (Đã mở L6 — lưu vết lâu dài; hãy tự giải bài biến thể để khôi phục tính tự lực cho Mastery)
                 </span>
               )}
             </div>
@@ -521,17 +591,38 @@ export function CodePlaygroundPanel({
               <button
                 type="button"
                 className="btn-secondary text-xs"
-                onClick={() => handleRequestHintLevel(nextHintLevel)}
+                disabled={hintsShieldedUntilFirstTry}
+                onClick={() => {
+                  if (hintsShieldedUntilFirstTry) return;
+                  handleRequestHintLevel(nextHintLevel);
+                }}
               >
                 <HelpCircle size={14} aria-hidden="true" />
                 <span>
-                  {nextHintLevel === 6
-                    ? 'Xem lời giải đối chiếu (L6)'
-                    : `Mở gợi ý cấp L${nextHintLevel}`}
+                  {hintsShieldedUntilFirstTry
+                    ? 'Khóa gợi ý cho tới sau lần thử đầu tiên'
+                    : nextHintLevel === 6
+                      ? 'Xem lời giải đối chiếu (L6)'
+                      : `Mở gợi ý cấp L${nextHintLevel}`}
                 </span>
               </button>
             )}
           </div>
+
+          {hintsShieldedUntilFirstTry && (
+            <div
+              className="rounded border px-3 py-2 text-xs"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                borderColor: 'var(--accent)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <strong>Chế độ Tự luyện độc lập (Chống lệ thuộc AI):</strong> Gợi ý L1–L4 tạm khóa cho
+              tới khi bạn tự suy nghĩ, viết code và bấm <strong>Chạy code</strong> (hoặc xác minh biên
+              lai cục bộ) tối thiểu 1 lần.
+            </div>
+          )}
 
           {examMode && (
             <div className="text-xs" style={{ color: 'var(--warning)' }}>
@@ -566,10 +657,11 @@ export function CodePlaygroundPanel({
                 Xác nhận xem lời giải đối chiếu (L6)?
               </h3>
               <p className="text-sm m-0" style={{ color: 'var(--text-secondary)' }}>
-                Khi mở lời giải L6, hệ thống đánh dấu{' '}
-                <code>usedSolutionReveal = true</code>: bạn vẫn chạy thử được code nhưng bài này{' '}
-                <strong>chưa được tính giải độc lập</strong> để lên trạng thái{' '}
-                <code>MASTERED</code> cho tới khi tự giải lại ở lần thử mới.
+                Khi mở lời giải L6, hệ thống lưu vết cố định{' '}
+                <code>usedSolutionReveal = true</code> cho bài tập này (kể cả sau khi tải lại
+                trang): bạn vẫn hoàn thành được bài để đạt <code>PRACTICED</code>, nhưng để đạt{' '}
+                <code>MASTERED</code> bạn cần tự giải độc lập (chỉ dùng tối đa gợi ý L4) trên{' '}
+                <strong>bài tập biến thể</strong> của kỹ năng này.
               </p>
               <div className="flex justify-end gap-2">
                 <button

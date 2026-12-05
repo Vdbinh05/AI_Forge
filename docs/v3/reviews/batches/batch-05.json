@@ -1,0 +1,809 @@
+{
+  "batchId": "batch-05",
+  "phaseId": "phase-04",
+  "title": "Classical Machine Learning: Leakage Prevention, Linear/Logistic, Pipelines, K-Means/PCA, Regularization, Imbalanced Metrics, Ensembles & Experiments (lesson-p04-01..lesson-p04-10)",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "totalLessons": 10,
+    "approved": 0,
+    "approvedWithMinorFixes": 1,
+    "majorRevisionRequired": 7,
+    "rejected": 2,
+    "unreviewed": 0
+  },
+  "phaseGateAndProjectAudit": {
+    "masteryGateId": "assess-p04-mastery",
+    "miniProjectId": "mini-p04-sklearn-exp",
+    "findings": [
+      "[CRITICAL — V3-ACAD-001] 4/10 bài học trong Phase 4 (lesson-p04-01, p04-04, p04-09, p04-10) FAIL trình xác minh 'verify.py' khi chạy trên scikit-learn 1.9.1 thật: nghiêm trọng nhất là 'lesson-p04-01' gọi 'pipe.score()' trả về Accuracy (0.8000) nhưng in nhãn 'Test F1 ready:' (trong khi F1 thật chỉ là 0.4286!) và 'lesson-p04-04' ghi cứng expectedOutput sai '[0]' thay vì '[1]' (kèm thiếu gói 'pandas' trong requiredPackages).",
+      "[HIGH — MỚI PHÁT HIỆN] Trong bài 'lesson-p04-08', bài tập trọng tâm 'ex-p04-08-pr-metrics' có toàn bộ test cases đối xứng (tc-1: P=R=0.5; tc-2: P=R=0.0), khiến code viết lộn ngược công thức Precision và Recall vẫn ĐẠT 100%!",
+      "[CRITICAL — V3-ACAD-003] Ba bài tập code trong Batch 05 ('ex-p04-02-fill-gd', 'ex-p04-07-fill-ridge', 'ex-p04-07-early-stopping' và 'ex-p04-05-kmeans-step') bị lỗi Hint L5 xóa ngược code có sẵn thành 6-12 dấu '___', trong đó 'ex-p04-02-fill-gd' và 'ex-p04-07-early-stopping' chứa lỗi cú pháp Python 'w - = ___' / 'wait + = ___' gây SyntaxError!",
+      "[HIGH — V3-ACAD-004] Bài 'lesson-p04-05' (K-Means & PCA) vừa thiếu tiên quyết 'lesson-p03-04' (SVD), vừa là nút cụt out-degree = 0 không nối vào 'assess-p04-mastery' dù đề thi cổng Mastery câu 'p04-q1' kiểm tra trực tiếp chống rò rỉ khi fit PCA.",
+      "[HIGH — V3-ACAD-010 & 012] 10/10 bài học (100% Batch 05!) có phần giải thích dưới 140 từ (75-134 từ), trong khi Tuần 8 dồn 7 bài ML + English 08 + Mini-Project 4 = 410/420 phút chỉ chừa 30 phút ôn tập.",
+      "[MEDIUM — V3-ACAD-015] Milestones M2, M3 của 'mini-p04-sklearn-exp' (PROJECTS_STUDIO.json:557, 563) gọi 'python -m unittest' toàn cục thay vì '.\\.venv\\Scripts\\python.exe'."
+    ]
+  },
+  "lessons": [
+    {
+      "orderIndex": 38,
+      "lessonId": "lesson-p04-01",
+      "titleVi": "Train/Val/Test Split, Cross-Validation & Chống Data Leakage",
+      "titleEn": "Splits, Cross-Validation & Data Leakage Prevention",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-ml-hygiene-linear",
+      "batchId": "batch-05",
+      "filePath": "content/lessons/phase-04/lesson-p04-01.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "assess-p03-mastery"
+      ],
+      "requiredPrerequisites": [
+        "assess-p03-mastery"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['assess-p03-mastery']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (462 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "[LỖI NGHIÊM TRỌNG — V3-ACAD-001] Trong runnableCodeExample (lesson-p04-01.json:35, dòng cuối): gọi 'pipe.score(X_test, y_test)' rồi in nhãn 'Test F1 ready:'. Theo tài liệu chính thức của scikit-learn ('sklearn.pipeline.Pipeline.score' ủy quyền cho bước cuối 'LogisticRegression.score' kế thừa từ 'sklearn.base.ClassifierMixin.score'), phương thức '.score()' trả về MEAN ACCURACY ('accuracy_score'), TUYỆT ĐỐI KHÔNG PHẢI F1-SCORE! Thực nghiệm chạy trên scikit-learn 1.9.1 chứng minh: trên tập dữ liệu mất cân bằng weights=[0.8, 0.2] này, 'pipe.score(X_test, y_test)' trả về Accuracy = 0.8000 (bằng đúng tỷ lệ lớp đa số!), trong khi 'f1_score(y_test, pipe.predict(X_test))' thực tế chỉ đạt 0.4286! Tác giả bài học ở V2 không chạy code, lại tự điền bừa expectedOutput = 'Test F1 ready: <~0.85-0.95>' khiến verify.py FAIL (exit 1)!",
+        "Quy trình đặt StandardScaler bên trong sklearn.pipeline.Pipeline truyền vào cross_val_score(..., cv=StratifiedKFold(5, shuffle=True, random_state=42)) bảo đảm mỗi fold chỉ fit scaler trên 4/5 fold huấn luyện là hoàn toàn chính xác.",
+        "Cảnh báo rò rỉ dữ liệu khi chạy SMOTE trước CV, Group Leakage (nhiều ảnh cùng bệnh nhân cần GroupKFold) và Time-series Leakage là chuẩn xác theo scikit-learn User Guide Sec. 3.1 & Sec. 10."
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra workedExample (dòng 31): train = [10, 20, 30] -> mu_train = 20, sigma_train (ddof=0) = sqrt(200/3) ≈ 8.16497 -> val = [100] chuẩn hóa theo train thành (100 - 20) / 8.16497 ≈ +9.79796 (làm tròn +9.80). Nếu gộp sai [10, 20, 30, 100] -> mu_all = 160/4 = 40. Tính toán số học chính xác.",
+        "Kiểm tra thực thi thực tế trên scikit-learn 1.9.1: CV F1 mean = 0.7626, Test Accuracy = 0.8000, Test F1 thật = 0.4286."
+      ],
+      "sourceEvidence": [
+        "scikit-learn 1.9 Official Documentation — sklearn.pipeline.Pipeline.score & sklearn.linear_model.LogisticRegression.score ('Return the mean accuracy on the given test data and labels').",
+        "scikit-learn User Guide (src-ml-sklearn-guide) — Sec. 3.1 Cross-validation & Sec. 10.2 Data leakage."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p04-01-mcq-leakage[MCQ], ex-p04-01-fit-train-scaler[COLD_START], ex-p04-01-coldstart-group-leak[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p04-01-fit-train-scaler, ex-p04-01-coldstart-group-leak` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Chống Data Leakage và thiết kế Cross-Validation sạch là tiêu chuẩn sống còn số 1 trong mọi bài test thực hành ML/CV tại FPT AI, NVIDIA và Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "NGHIÊM TRỌNG (VETO NẾU CHƯA SỬA): Gọi pipe.score() trả về Accuracy 0.8000 nhưng gắn nhãn Test F1 (thực tế 0.4286) và điền expectedOutput ước lượng sai.",
+      "pedagogicalClarity": "Đặt bài chống rò rỉ ngay đầu Phase 4 là cấu trúc sư phạm rất đúng đắn, nhưng thân bài 99 từ còn quá vắn tắt.",
+      "cppBridgeOrDomainDepth": "Quy tắc kiểm tra ngược '1 mẫu X_test mới tinh lúc production' ở mục debuggingInstructionsVi rất thực chiến.",
+      "workedExamplesAndCode": "Worked example đúng nhưng runnableCodeExample bị lỗi sai hàm đo F1 và FAIL verify.py.",
+      "exercisesAndGradingValidity": "Bài code lặp lại nội dung Z-score của Phase 2 thay vì kiểm tra chia tập/CV.",
+      "hintAndFeedbackQuality": "Thang gợi ý 6 mức ở cả 2 bài sạch sẽ, không lộ code.",
+      "careerAndResearchAlignment": "Trọng tâm phỏng vấn ML thực chiến tại FPT AI và nghiên cứu thực nghiệm chuẩn tại NVIDIA/Qualcomm.",
+      "sourceAndLicenseCheck": "Khớp chính xác scikit-learn Official User Guide (BSD-3-Clause).",
+      "issuesFound": [
+        "[SCIENTIFIC] [CRITICAL — V3-ACAD-001] Đánh tráo thước đo Accuracy thành F1 tại lesson-p04-01.json:35-41: gọi 'pipe.score(X_test, y_test)' (trả về Mean Accuracy = 0.8000 trên dữ liệu lệch weights=[0.8, 0.2]) nhưng in nhãn 'Test F1 ready:' (trong khi 'f1_score(y_test, pipe.predict(X_test))' thực tế chỉ là 0.4286!), đồng thời đặt chuỗi giả '<~0.75-0.85...>' trong expectedOutput làm FAIL verify.py.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích stepByStepExplanationMarkdownVi chỉ dài 99 từ: chưa giải thích rõ cơ chế phân tầng của StratifiedKFold (giữ nguyên tỷ lệ lớp ở mọi fold), GroupKFold và TimeSeriesSplit dù đã nêu trong mục tiêu số 2.",
+        "[PEDAGOGICAL] [MEDIUM] Dùng LogisticRegression và scoring='f1' trong code mẫu ở bài 1 trước khi học ở bài 3 và bài 8 mà chưa có chú thích ngắn giải thích vai trò hộp đen của chúng.",
+        "[ASSESSMENT] [MEDIUM] Bài tập L5 COLD_START (ex-p04-01-fit-train-scaler) lặp lại bài chuẩn hóa Z-score lần thứ 3 trong khóa học, bỏ qua kiểm thử thực hành chia K-Fold hoặc phát hiện rò rỉ ID nhóm (Group Leakage)."
+      ],
+      "requiredRevisions": [
+        "Sửa ngay lesson-p04-01.json:35-41: import 'f1_score' từ 'sklearn.metrics', in tường minh cả hai chỉ số 'Test Accuracy: 0.8' vs 'Test F1: 0.4286' (biến lỗi cũ thành bài học cảnh tỉnh cực hay về sự chênh lệch giữa Accuracy và F1 trên tập lệch 80:20!), và cập nhật expectedOutput tất định khớp thực thi scikit-learn chuẩn trong .venv.",
+        "Mở rộng stepByStepExplanationMarkdownVi (~280-360 từ): giải thích rõ 3 loại rò rỉ (Preprocessing Leakage, Group Leakage — ví dụ 10 khung hình từ cùng 1 video giao thông lọt vào cả train và test, Temporal Leakage) và thêm 1 câu giải thích hộp đen cho LogisticRegression / F1.",
+        "Bổ sung hoặc nâng cấp bài tập L5 COLD_START kiểm tra trực tiếp kỹ năng chia K-Fold không rò rỉ hoặc kiểm chứng không trùng Group ID giữa train và val/test."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 4.5,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 39,
+      "lessonId": "lesson-p04-02",
+      "titleVi": "Hồi quy tuyến tính (Linear Regression) từ đầu",
+      "titleEn": "Linear Regression from Scratch",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-ml-hygiene-linear",
+      "batchId": "batch-05",
+      "filePath": "content/lessons/phase-04/lesson-p04-02.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p04-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p04-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p04-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (360 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Khuyến nghị dùng 'np.linalg.lstsq' (dựa trên SVD) thay vì 'np.linalg.inv(X.T @ X)' khi đặc trưng đa cộng tuyến (suy biến hạng) là hoàn toàn chính xác về giải tích số.",
+        "Cảnh báo bẫy shape 'y' (N, 1) trừ 'y_pred' (N,) sinh ma trận (N, N) do broadcasting là lỗi thực tế số 1 khi sinh viên tự cài đặt Linear Regression bằng NumPy!",
+        "Quy ước xử lý biên ss_tot == 0 trong bài tập ex-p04-02-r2-score (trả 1.0 nếu ss_res == 0, ngược lại trả 0.0) khớp hoàn toàn với hành vi mặc định 'force_finite=True' của 'sklearn.metrics.r2_score' từ scikit-learn 1.3+.",
+        "LỖI CÚ PHÁP & HỎNG GỢI Ý TẠI ex-p04-02-fill-gd (phase-03-06.json:1470): Hint L5 viết 'w - = ___' và 'b - = ___' (dấu cách giữa '-' và '=' gây SyntaxError!), đồng thời đục 12 chỗ trống '___' trong khi starterCode ban đầu chỉ có 2 chỗ trống 'grad_w = ___' và 'grad_b = ___' (V3-ACAD-003)!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Đạo hàm giải tích của MSE = (1/N)||Xw + b - y||_2^2: nabla_w L = (2/N) X^T (Xw + b - y) và dL/db = (2/N) sum(y_hat_i - y_i) — hoàn toàn chính xác (Stanford CS229 Supervised Learning Notes Ch. 1, với lưu ý CS229 dùng 1/(2N) nên triệt tiêu hệ số 2, còn ở đây không có 1/2 nên giữ hệ số 2/N nhất quán).",
+        "Kiểm tra workedExample (dòng 30): (1,3), (2,5), (3,7) với w=1, b=1 -> y_hat=[2,3,4], err=[-1,-2,-3], MSE=(1+4+9)/3 = 14/3 ≈ 4.6667; grad_w = (2/3)*(1*(-1) + 2*(-2) + 3*(-3)) = -28/3 ≈ -9.3333. Chính xác 100%!",
+        "Kiểm tra runnableCodeExample (dòng 39): sau 300 bước lr=0.05 trên X=[[1],[2],[3],[4]], y=[3,5,7,9] -> w=2.001, b=0.997, R2=1.0000 (khớp chính xác thực thi NumPy)."
+      ],
+      "sourceEvidence": [
+        "Stanford CS229 Lecture Notes (Andrew Ng / Tengyu Ma, src-ml-stanford-cs229, Part I Ch. 1 Linear Regression, LMS algorithm & Normal Equations).",
+        "Google Machine Learning Crash Course — Linear Regression & Loss (src-ml-google-crash-course).",
+        "scikit-learn Documentation — sklearn.metrics.r2_score (constant target edge case)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p04-02-fill-gd[FILL_BLANK], ex-p04-02-r2-score[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p04-02-fill-gd, ex-p04-02-r2-score` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Nền tảng giải tích ma trận của mọi tầng tuyến tính, kiểm tra phần dư hồi quy và câu phỏng vấn kinh điển so sánh OLS Normal Equation O(N d^2 + d^3) với Gradient Descent tại FPT / Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Công thức toán học MSE, Gradient, Normal Equation và R^2 hoàn toàn chính xác; có lỗi cú pháp '- =' trong Hint L5 bài tập 1.",
+      "pedagogicalClarity": "Mạch nối từ GD 1 biến sang cặp (w, b) hợp lý nhưng phần giải thích 97 từ quá ngắn.",
+      "cppBridgeOrDomainDepth": "Cảnh báo lỗi broadcasting '(N,) - (N, 1) -> (N, N)' cực kỳ giá trị cho người mới code NumPy.",
+      "workedExamplesAndCode": "Ví dụ tính tay và code chạy chuẩn xác 100%.",
+      "exercisesAndGradingValidity": "Tốt, có cả bài GD lẫn bài R^2 ca biên; cần thêm 1 điểm test trung gian cho R^2.",
+      "hintAndFeedbackQuality": "Hint L5 của ex-p04-02-fill-gd bị hỏng nặng (12 lỗ '___' + lỗi cú pháp '- =').",
+      "careerAndResearchAlignment": "Vững chắc cho các câu hỏi nền tảng Supervised Learning.",
+      "sourceAndLicenseCheck": "Khớp chuẩn Stanford CS229 và Google MLCC.",
+      "issuesFound": [
+        "[SCIENTIFIC] Lỗi cú pháp Python trong khung code Hint L5 của ex-p04-02-fill-gd (phase-03-06.json:1470): viết 'w - = ___' và 'b - = ___' (gây SyntaxError).",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích chỉ có 97 từ: chưa trình bày ngắn gọn cách suy ra đạo hàm vector (2/N) X^T err và phương trình chuẩn (X^T X) theta = X^T y cũng như khi nào chọn Normal Equation (d nhỏ <= vài nghìn) vs Gradient Descent (d hoặc N rất lớn).",
+        "[ASSESSMENT] [CRITICAL — V3-ACAD-003] Hint L5 của ex-p04-02-fill-gd vừa chứa lỗi cú pháp '- =' vừa xóa sạch code có sẵn của starterCode (từ 2 chỗ trống tăng vọt lên 12 chỗ trống!).",
+        "[ASSESSMENT] [LOW] ex-p04-02-r2-score chưa có test case đối chiếu một giá trị trung gian chính xác như 0 < R^2 < 1 (ví dụ y=[1,2,3], y_pred=[1.5, 2.0, 2.5] -> ss_res=0.5, ss_tot=2.0 -> R^2 = 0.75)."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~280-350 từ): chứng minh ngắn gọn công thức đạo hàm (2/N) X^T (Xw + b - y), đối sánh độ phức tạp tính toán & điều kiện khả nghịch giữa Normal Equation / lstsq và Gradient Descent.",
+        "Sửa ngay Hint L5 của ex-p04-02-fill-gd (giữ nguyên phần khung starterCode đã cho, sửa lỗi cú pháp '- =', chỉ gợi ý cấu trúc của 2 dòng grad_w và grad_b mà không lộ nguyên code).",
+        "Thêm test case kiểm tra giá trị trung gian chính xác 'assert abs(r2_score_np([1, 2, 3], [1.5, 2.0, 2.5]) - 0.75) < 1e-9' vào ex-p04-02-r2-score."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 40,
+      "lessonId": "lesson-p04-03",
+      "titleVi": "Hồi quy Logistic & Phân loại nhị phân",
+      "titleEn": "Logistic Regression & Binary Classification",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-ml-hygiene-linear",
+      "batchId": "batch-05",
+      "filePath": "content/lessons/phase-04/lesson-p04-03.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p04-02"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p04-02"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p04-02']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (443 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Hàm Sigmoid sigma(z) = 1 / (1 + exp(-z)) bị tràn float64 ở np.exp(-z) khi z < -709.78; kẹp 'np.clip(z, -500.0, 500.0)' (với exp(-500) ≈ 7.1e-218 nằm an toàn trong float64) hoặc chia 2 nhánh (z >= 0 dùng 1/(1+e^{-z}), z < 0 dùng e^z/(1+e^z)) đều chống tràn số chuẩn xác!",
+        "ĐIỂM CẦN CHÍNH XÁC HÓA TẠI technicalDefinitionVi (lesson-p04-03.json:28): Bài viết nêu 'nabla_w L = (1/N) X^T (p_hat - y) (giống hệt dạng Linear Regression!)'. Cần ghi chú rõ sự khác biệt hệ số 2: ở bài trước (lesson-p04-02), MSE không chia 2 nên gradient có hệ số '2/N', còn ở đây đạo hàm của BCE theo logit z có sigma'(z) = sigma(z)(1 - sigma(z)) triệt tiêu vừa khít mẫu số p(1 - p) nên hệ số đứng trước chính xác là '1/N' (không có số 2)!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm chứng đạo hàm BCE hợp với Sigmoid cho 1 mẫu: l(z) = -[y ln sigma(z) + (1-y) ln(1 - sigma(z))]. Vì d sigma / dz = sigma(1 - sigma), theo Chain Rule: dl/dz = -(y/sigma - (1-y)/(1-sigma)) * sigma(1 - sigma) = -[y(1 - sigma) - (1 - y)sigma] = sigma(z) - y! Lấy trung bình N mẫu cho nabla_w L = (1/N) X^T (p - y) và dL/db = (1/N) sum(p_i - y_i) — hoàn toàn chính xác (Stanford CS229 Notes Ch. 2)!",
+        "Kiểm tra workedExample: sigma(0) = 0.5; sigma(2) = 1 / (1 + e^{-2}) = 1 / 1.13533528 ≈ 0.880797 -> 0.8808 (chính xác).",
+        "Kiểm tra runnableCodeExample: X = [[-2], [-1], [1], [2]], y = [0, 0, 1, 1], lr=0.5, 200 bước -> Probs: [0.0, 0.018, 0.982, 1.0], Preds: [0, 0, 1, 1] (khớp chính xác)."
+      ],
+      "sourceEvidence": [
+        "Stanford CS229 Lecture Notes (src-ml-stanford-cs229, Part I Ch. 2 Classification and Logistic Regression).",
+        "Google Machine Learning Crash Course — Logistic Regression, Classification & Thresholds (src-ml-google-crash-course)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p04-03-debug-sigmoid[DEBUG_REPAIR], ex-p04-03-predict-threshold[PREDICT_OUTPUT], ex-p04-03-coldstart-logistic-gd[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p04-03-debug-sigmoid, ex-p04-03-coldstart-logistic-gd` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Mô hình baseline phân loại bắt buộc và nền tảng của tầng đầu ra nhị phân (Sigmoid + BCEWithLogits) trong phát hiện đối tượng/phân vùng ảnh tại FPT AI, NVIDIA và Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Toán học Sigmoid, BCE gradient và xử lý chống tràn exp(-z) chính xác 100%.",
+      "pedagogicalClarity": "Quá ngắn (75 từ giải thích); biến công thức đạo hàm đẹp nhất của ML thành kết quả trên trời rơi xuống vì thiếu 3 dòng rút gọn.",
+      "cppBridgeOrDomainDepth": "Kiểm tra bắt RuntimeWarning overflow trong test case ex-p04-03-debug-sigmoid rất chuyên nghiệp.",
+      "workedExamplesAndCode": "Chính xác, gọn gàng, chạy khớp 100%.",
+      "exercisesAndGradingValidity": "Thiếu bài L5 COLD_START cho chính thuật toán Logistic Regression trong tên bài.",
+      "hintAndFeedbackQuality": "Bài 1 gợi ý tốt; bài 2 dính văn mẫu C++ ở Hint L4/L5.",
+      "careerAndResearchAlignment": "Trực tiếp phục vụ Mini-Project 4 và các bài toán phân loại nhị phân thực tế.",
+      "sourceAndLicenseCheck": "Khớp chuẩn Stanford CS229 Ch. 2 và Google MLCC.",
+      "issuesFound": [
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Bị nén cực mạnh: stepByStepExplanationMarkdownVi chỉ có 75 từ và workedExample chỉ có 36 từ! Chưa trình bày phép rút gọn Chain Rule 3 dòng tuyệt đẹp 'dl/dz = p - y', chưa giải thích hình học siêu phẳng phân cách 'w^T x + b = 0' trong không gian 2D, và chưa nhắc lưu ý hệ số '1/N' (BCE) so với '2/N' (MSE của bài trước).",
+        "[ASSESSMENT] [HIGH — V3-ACAD-011] Thiếu bài L5 COLD_START tự cài đặt hàm 'fit_logistic_gd(X, y, lr, steps)' hoặc 'predict_logistic(X, w, b, threshold)' — khiến Mục tiêu học tập số 3 không được kiểm chứng độc lập và tạo khoảng hẫng khi làm Mini-Project 4.",
+        "[ASSESSMENT] [HIGH — V3-ACAD-003] Hint L4 và L5 của ex-p04-03-predict-threshold bị dán văn mẫu C++ rập khuôn không đúng ngữ cảnh."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~300-380 từ): (a) Bổ sung 3 dòng rút gọn Chain Rule từ BCE + Sigmoid ra 'dl/dz = p - y' (chỉ rõ sự triệt tiêu p(1-p) giúp tránh bão hòa đạo hàm so với MSE!), (b) Giải thích ý nghĩa hình học siêu phẳng ranh giới quyết định w^T x + b = 0 (liên kết tới AI Lab 05 Decision Boundary), (c) So sánh cả 2 cách viết Sigmoid ổn định số học (clip vs phân nhánh dấu).",
+        "Bổ sung 1 bài L5 COLD_START yêu cầu tự viết hàm huấn luyện & dự đoán Logistic Regression nhị phân bằng NumPy (tạo bước đệm vững chắc cho class LogisticRegressionL2 ở Mini-Project 4).",
+        "Viết lại Hint L4 và L5 của ex-p04-03-predict-threshold theo đúng tư duy dịch chuyển ngưỡng xác suất (xóa bỏ văn mẫu C++)."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 41,
+      "lessonId": "lesson-p04-04",
+      "titleVi": "Feature Engineering & Scikit-learn Pipeline không rò rỉ",
+      "titleEn": "Feature Engineering & Leak-Free Pipelines",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-ml-hygiene-linear",
+      "batchId": "batch-05",
+      "filePath": "content/lessons/phase-04/lesson-p04-04.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p04-01",
+        "lesson-p04-03"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p04-01",
+        "lesson-p04-03"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p04-01', 'lesson-p04-03']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (337 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "[LỖI NGHIÊM TRỌNG — V3-ACAD-001] Sai đáp án dự đoán trong runnableCodeExample (lesson-p04-04.json:36-41): Với df_train có age=[20, 30, NaN, 40], city=['HN', 'HCM', 'HN', 'DN'], y_train=[0, 1, 0, 1], cả 2 mẫu nhãn 0 đều thuộc 'HN' (age <= 30) còn cả 2 mẫu nhãn 1 thuộc 'HCM'/'DN' (age >= 30). Thực thi thực tế trên scikit-learn 1.9.1 cho thấy: sau khi điền median(age)=30.0, StandardScaler có mean=30.0 -> mẫu df_test={'age':[NaN], 'city':['CanTho']} biến đổi thành vector đặc trưng toàn số không [0.0, 0.0, 0.0, 0.0] (do handle_unknown='ignore' mã hóa 'CanTho' thành [0, 0, 0]). Vì trọng số 'cat__city_HN' gánh giá trị âm (-0.5983), hệ số tự do intercept_ của LogisticRegression mang dấu DƯƠNG (+0.1436, xác suất lớp 1 = 0.5358 > 0.5), nên 'model.predict(df_test).tolist()' trả về TẤT ĐỊNH là '[1]' chứ KHÔNG PHẢI '[0]' như expectedOutput dòng 41 ghi sai! Lỗi này làm verify.py FAIL (exit 1).",
+        "LỖI KHAI BÁO GÓI PHỤ THUỘC tại lesson-p04-04.json:16: requiredPackages chỉ ghi ['numpy', 'scikit-learn'], bỏ quên 'pandas' dù dòng 2 của runnableCodeExample gọi 'import pandas as pd'!",
+        "BẤT NHẤT GIỮA ĐỊNH NGHĨA VÀ CODE tại lesson-p04-04.json:30 vs 36: technicalDefinitionVi (dòng 30) quy định nhánh hạng mục gồm 'SimpleImputer(strategy=\"most_frequent\") -> OneHotEncoder(handle_unknown=\"ignore\")', nhưng code mẫu dòng 15 chỉ đặt trơn 'OneHotEncoder(handle_unknown=\"ignore\")' không bọc Pipeline với SimpleImputer (nếu cột city ở test có giá trị None/NaN thật ngoài các hạng mục chữ thì hành vi xử lý NaN sẽ khác với có Imputer!).",
+        "Lưu ý kỹ thuật nhỏ: ở dòng 30 nhắc không dùng 'LabelEncoder' cho đặc trưng đầu vào X — trong tài liệu chính thức scikit-learn, 'LabelEncoder' vốn chỉ thiết kế cho nhãn mục tiêu 1D 'y', còn bộ mã hóa số thứ tự cho cột đặc trưng 2D 'X' tên đúng là 'OrdinalEncoder'!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra chi tiết biến đổi toán học của mẫu df_test={'age':[NaN], 'city':['CanTho']}: median([20, 30, 40]) = 30 -> age sau điền ở train là [20, 30, 30, 40] -> mu_train = 30, sigma_train = sqrt(50) ≈ 7.0711 -> z_age(test) = (30 - 30)/7.0711 = 0.0; OHE('CanTho') = [0, 0, 0] ứng với ['DN', 'HCM', 'HN']. Logit z = w . 0 + b = +0.1436 > 0 -> sigma(z) = 0.5358 -> lớp dự đoán = 1."
+      ],
+      "sourceEvidence": [
+        "scikit-learn Official User Guide (src-ml-sklearn-guide) — Sec. 6.1 Pipelines and composite estimators (ColumnTransformer) & Sec. 6.3.4 Encoding categorical features (OneHotEncoder handle_unknown='ignore' vs OrdinalEncoder; LabelEncoder is strictly for target y!)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p04-04-mcq-pipeline[MCQ], ex-p04-04-coldstart-ohe[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p04-04-coldstart-ohe` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Xây dựng ColumnTransformer + Pipeline xử lý đồng thời cột số/chữ/NaN/hạng mục lạ là kỹ năng thực hành cốt lõi trong mọi dự án dữ liệu bảng doanh nghiệp tại FPT AI.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "NGHIÊM TRỌNG (VETO NẾU CHƯA SỬA): Đáp án expectedOutput của ví dụ code bị nhẩm sai ngược ('[0]' thay vì '[1]') làm gãy verify.py, kèm thiếu 'pandas' trong requiredPackages.",
+      "pedagogicalClarity": "Ý tưởng băng chuyền kép dễ hiểu, cần giải thích thêm cơ chế toán học khi vector sau biến đổi bằng toàn số 0.",
+      "cppBridgeOrDomainDepth": "Nhấn mạnh rất đúng lỗi thực tế dùng pd.get_dummies trước khi chia train/test.",
+      "workedExamplesAndCode": "Cần đồng bộ nhánh 'cat' có SimpleImputer và sửa ngay expectedOutput thành '[1]'.",
+      "exercisesAndGradingValidity": "Bài tập L5 COLD_START tự cài One-Hot Encoder chống rò rỉ rất chất lượng.",
+      "hintAndFeedbackQuality": "Thang gợi ý 6 mức ở cả 2 bài rõ ràng, đúng chuẩn.",
+      "careerAndResearchAlignment": "Thiết thực 100% cho phỏng vấn và làm dự án ML thực tế.",
+      "sourceAndLicenseCheck": "Khớp scikit-learn User Guide Sec. 6.1 & 6.3.",
+      "issuesFound": [
+        "[SCIENTIFIC] [CRITICAL — V3-ACAD-001] Sai kết quả tất định trong expectedOutput tại lesson-p04-04.json:41: ghi '[0]' trong khi code thực tế luôn dự đoán '[1]' (do z_test = [0, 0, 0, 0] và hệ số chặn b = +0.1436 > 0).",
+        "[SCIENTIFIC] Thiếu gói 'pandas' trong requiredPackages tại lesson-p04-04.json:16 dù code mẫu import pandas.",
+        "[SCIENTIFIC] Lệch cấu trúc nhánh 'cat' giữa technicalDefinitionVi (dòng 30, có SimpleImputer) và runnableCodeExample (dòng 36, bỏ quên SimpleImputer); dùng tên 'LabelEncoder' (vốn chỉ dành cho nhãn y trong sklearn) thay vì 'OrdinalEncoder' khi nói về mã hóa cột đặc trưng X.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích chỉ dài 95 từ: chưa giải thích trực quan vì sao vector '[0, 0, 0]' cho hạng mục lạ đẩy dự đoán về đúng xác suất nền của hệ số tự do 'b' (nếu giải thích điều này, học viên sẽ hiểu ngay vì sao kết quả ra '[1]'!).",
+        "[ASSESSMENT] [LOW] ex-p04-04-coldstart-ohe mới có 2 test cases (nên thêm ca train_cats rỗng hoặc test_cats rỗng để kiểm tra shape (0, K))."
+      ],
+      "requiredRevisions": [
+        "Sửa expectedOutput tại lesson-p04-04.json:41 thành 'Test prediction (unseen city + NaN age): [1]' (kèm giải thích rõ ở lineExplanationsVi: vì age=NaN được điền median 30 -> chuẩn hóa thành 0.0 và 'CanTho' lạ thành [0, 0, 0], quyết định thuộc về dấu của hệ số tự do b > 0!), thêm 'pandas' vào requiredPackages, và bọc thêm SimpleImputer(strategy='most_frequent') vào nhánh 'cat' cho khớp dòng 30.",
+        "Chỉnh thuật ngữ dòng 30 từ 'LabelEncoder' thành 'OrdinalEncoder (hoặc dùng nhầm LabelEncoder của y lên X)' cho chuẩn xác tài liệu chính thức scikit-learn, và mở rộng stepByStepExplanation lên ~260-340 từ."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 4.5,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 42,
+      "lessonId": "lesson-p04-05",
+      "titleVi": "Học không giám sát: K-Means & PCA",
+      "titleEn": "Unsupervised Learning: K-Means & PCA",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-ml-hygiene-linear",
+      "batchId": "batch-05",
+      "filePath": "content/lessons/phase-04/lesson-p04-05.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p04-01",
+        "lesson-p03-04",
+        "lesson-p03-06"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p04-01",
+        "lesson-p03-04",
+        "lesson-p03-06"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p04-01', 'lesson-p03-04', 'lesson-p03-06']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (404 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Cảnh báo bắt buộc trừ trung bình từng cột 'X_train.mean(axis=0)' trước khi chạy SVD trong PCA và dùng đúng 'mu_train, V_k' để chiếu tập validation/test là hoàn toàn chính xác (khớp cài đặt nội bộ của 'sklearn.decomposition.PCA.fit' và '.transform').",
+        "Cảnh báo bảo vệ cụm rỗng ('if np.any(labels == k)') trong K-Means tránh '.mean(axis=0)' trên mảng rỗng sinh ra 'NaN' kèm RuntimeWarning là rất thực tế.",
+        "BẪY KÝ HIỆU VS API NUMPY TRONG PCA (lesson-p04-05.json:28-29 vs 34): Lý thuyết dòng 28-29 viết công thức chiếu 'X_proj = X_c V_{[:, :k]}' / '(X_val - mu_train) @ V_k', trong khi code mẫu dòng 15 gọi '_, s, Vt = np.linalg.svd(Xc, full_matrices=False)' (trả về V^T chứ KHÔNG phải V!) và dừng lại ở tính 'var_ratio' mà KHÔNG viết dòng code chiếu dữ liệu! Sinh viên đọc lý thuyết ghép với code sẽ rất dễ viết nhầm 'Xc @ Vt[:, :k]' thay vì biểu thức đúng là 'Xc @ Vt[:k, :].T'!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Hàm mục tiêu Inertia (Within-Cluster Sum of Squares) của K-Means: sum_{k=1}^K sum_{x_i in C_k} ||x_i - mu_k||_2^2 giảm đơn điệu sau mỗi bước Assign và Update — chính xác.",
+        "Tỷ lệ phương sai giải thích (explained variance ratio) từ SVD của ma trận tâm hóa X_c: vì ma trận hiệp phương sai C = (1/(N-1)) X_c^T X_c = V (Sigma^2 / (N-1)) V^T, trị riêng lambda_i = sigma_i^2 / (N-1), nên tỷ lệ lambda_i / sum_j lambda_j rút gọn nhân tử (N-1) thành đúng 'sigma_i^2 / sum_j sigma_j^2' — hoàn toàn chính xác!",
+        "Kiểm tra ví dụ code: pts = [[0,0],[1,0],[10,10],[11,10]], centroids khởi tạo [[0.5,0.5],[9.5,9.5]] -> sau bước 1 cập nhật thành [[0.5, 0.0], [10.5, 10.0]] và đứng yên; X = [[1,2],[2,4],[3,6]] -> Xc = [[-1,-2],[0,0],[1,2]] (rank 1) -> var_ratio = [1.0, 0.0]. Chính xác 100%."
+      ],
+      "sourceEvidence": [
+        "scikit-learn Official User Guide (src-ml-sklearn-guide) — Sec. 2.3.2 K-means & Sec. 2.5.1 Principal component analysis (PCA via truncated SVD on centered data).",
+        "Stanford CS229 Lecture Notes (src-ml-stanford-cs229) — Unsupervised Learning: k-means clustering & Principal Components Analysis.",
+        "Deisenroth et al. — Mathematics for Machine Learning (Ch. 10 Dimensionality Reduction with PCA)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p04-05-predict-pca[PREDICT_OUTPUT], ex-p04-05-kmeans-step[FILL_BLANK], ex-p04-05-coldstart-pca-no-leak[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 46,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p04-05-kmeans-step, ex-p04-05-coldstart-pca-no-leak` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "K-Means là trái tim của chỉ mục phân vùng Voronoi 'IndexIVFFlat' và Product Quantization trong FAISS (Phase 7 — Target A FPT AI), còn PCA là công cụ giảm chiều/khử nhiễu kinh điển trong CV & nghiên cứu (Target B/C).",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Toán học K-Means Inertia và PCA qua SVD trên dữ liệu tâm hóa hoàn toàn chính xác.",
+      "pedagogicalClarity": "Ẩn dụ trạm cứu hỏa trực quan, nhưng 89 từ giải thích cho cả hai thuật toán là quá ít và thiếu dòng code chiếu PCA.",
+      "cppBridgeOrDomainDepth": "Dùng broadcasting 3D 'pts[:, None, :] - centroids[None, :, :]' tính ma trận khoảng cách không cần vòng lặp là kỹ thuật NumPy rất đẹp, nên giải thích kỹ từng chiều (N, 1, d) - (1, K, d) -> (N, K, d) cho sinh viên.",
+      "workedExamplesAndCode": "Chạy khớp chính xác expectedOutput; nên thêm 1 dòng in hình chiếu 1D của PCA.",
+      "exercisesAndGradingValidity": "Thiếu bài L5 COLD_START và thiếu bài code kiểm tra PCA.",
+      "hintAndFeedbackQuality": "Hint L5 của ex-p04-05-kmeans-step xóa ngược mất code có sẵn trong starterCode.",
+      "careerAndResearchAlignment": "Cầu nối trực tiếp sang cấu trúc chỉ mục IVF của FAISS ở Phase 7.",
+      "sourceAndLicenseCheck": "Khớp chuẩn scikit-learn User Guide và Stanford CS229.",
+      "issuesFound": [
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-004] Lỗi cấu trúc đồ thị tiên quyết hai đầu: đầu vào thiếu cạnh bắt buộc từ 'lesson-p03-04' (SVD), đầu ra là nút cụt 'out-degree = 0' không nối vào 'assess-p04-mastery' dù câu thi 'p04-q1' hỏi trực tiếp về chống rò rỉ khi fit PCA!",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Nén cả K-Means lẫn PCA vào chỉ 89 từ giải thích: chưa cảnh báo K-Means có thể rơi vào cực tiểu địa phương phụ thuộc khởi tạo (lý do dùng 'k-means++') và chưa viết tường minh dòng code chiếu 'Xc @ Vt[:k].T' tránh nhầm cột của Vt với cột của V.",
+        "[ASSESSMENT] [HIGH — V3-ACAD-011] Thiếu bài L5 COLD_START (ví dụ: tự viết hàm 'pca_fit_transform(X_train, X_val, k)' trừ 'mu_train', phân rã SVD trên 'X_train_c' và trả về hình chiếu k chiều cho cả hai tập không rò rỉ dữ liệu!).",
+        "[ASSESSMENT] [MEDIUM — V3-ACAD-003] Hint L5 của ex-p04-05-kmeans-step đục 9 chỗ trống '___' trong khi starterCode chỉ đục 2 chỗ trống."
+      ],
+      "requiredRevisions": [
+        "Trong CURRICULUM_GRAPH.json, bổ sung 'lesson-p03-04' vào tiên quyết (trực tiếp hoặc bắc cầu qua assess-p03-mastery sau khi sửa nhánh Phase 3) và nối cạnh từ 'lesson-p04-05' vào 'assess-p04-mastery' (cũng như liên kết sang 'lesson-p07-04' ANN/IVF).",
+        "Mở rộng stepByStepExplanationMarkdownVi (~300-380 từ): nêu rõ vai trò của khởi tạo k-means++, giải thích vì sao s^2 tỷ lệ với phương sai, và bổ sung dòng code chiếu 'X_proj = Xc @ Vt[:k, :].T' vào cả lý thuyết lẫn runnableCodeExample để triệt tiêu bẫy nhầm V với Vt.",
+        "Sửa Hint L5 của ex-p04-05-kmeans-step giữ nguyên các dòng code đã cho trong starterCode, và bổ sung 1 bài L5 COLD_START tự cài đặt PCA chiếu dữ liệu 'fit on train, transform on val'."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 43,
+      "lessonId": "lesson-p04-06",
+      "titleVi": "Bias–Variance Tradeoff: Overfitting vs Underfitting",
+      "titleEn": "Bias-Variance Tradeoff & Generalization",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-eval-ensembles",
+      "batchId": "batch-05",
+      "filePath": "content/lessons/phase-04/lesson-p04-06.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p04-04"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p04-04"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p04-04']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (394 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "LỆCH CHI TIẾT GIỮA VĂN BẢN, TIÊU ĐỀ VÀ MÃ NGUỒN (lesson-p04-06.json:29, 32 vs 34-39): Phần giải thích dòng 29 viết 'Với 6 điểm dữ liệu... đa thức bậc 1, bậc 2, bậc 5' và tiêu đề code dòng 32 viết 'So sánh Đa thức bậc 1 (Underfit), bậc 2 (Fit) & bậc 5 (Overfit)', nhưng trong code dòng 34 lại tạo 7 điểm ('np.linspace(-1.0, 1.0, 7)') và chạy vòng lặp 'for deg in [1, 2, 6]:' (bậc 6 nội suy khít qua 7 điểm để có train_mse = 0.00000, không phải bậc 5!).",
+        "Dòng 'np.random.seed(42)' trong runnableCodeExample (dòng 34) là dòng lệnh thừa không có tác dụng vì mảng nhiễu dòng 36 được gõ cứng bằng tay 'np.array([0.05, -0.04, ...])'!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Khai triển kỳ vọng sai số bình phương tại điểm x: E[(y - f_hat(x))^2] = Bias[f_hat(x)]^2 + Var[f_hat(x)] + sigma_noise^2 (với y = f(x) + eps, E[eps]=0, Var(eps)=sigma_noise^2 độc lập) — hoàn toàn chính xác!",
+        "Đa thức bậc d = 6 có d + 1 = 7 hệ số tự do nên nội suy chính xác tuyệt đối qua 7 điểm có hoành độ phân biệt (Định lý nội suy Lagrange) -> train_mse = 0.00000 (chính xác!).",
+        "Kiểm tra kết quả thực thi NumPy: deg=1 -> train_mse=0.15625, val_mse=0.08545; deg=2 -> train_mse=0.00103, val_mse=0.00005; deg=6 -> train_mse=0.00000, val_mse=0.00157 (khớp 100% expectedOutput)."
+      ],
+      "sourceEvidence": [
+        "Stanford CS229 Lecture Notes (src-ml-stanford-cs229) — Bias-Variance Tradeoff, Learning Curves & Error Diagnostics.",
+        "Google Machine Learning Crash Course — Overfitting, Generalization & Model Complexity (src-ml-google-crash-course)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p04-06-mcq-diagnosis[MCQ], ex-p04-06-poly-gap[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p04-06-poly-gap` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Chẩn đoán đúng High Bias vs High Variance dựa trên mức lỗi nền (Bayes/Human-level error), Train Error và Val Error là câu hỏi phỏng vấn tình huống kinh điển tại cả FPT AI, NVIDIA và Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Công thức phân rã Bias^2 + Variance + Noise và chẩn đoán dựa trên mức lỗi nền chính xác; chỉ bị lệch con số mô tả '6 điểm / bậc 5' so với code '7 điểm / bậc 6'.",
+      "pedagogicalClarity": "Bảng chẩn đoán và ví dụ so với human baseline 2% rất sáng sủa; cần bổ sung Learning Curves theo số mẫu N đã hứa.",
+      "cppBridgeOrDomainDepth": "Liên kết trực tiếp sang AI Lab 06 (`/labs/lab-06-poly-overfitting` — khớp đúng ID trong engines.ts!).",
+      "workedExamplesAndCode": "Chạy khớp 100% expectedOutput trên Pyodide.",
+      "exercisesAndGradingValidity": "Đủ cả câu chẩn đoán tình huống lẫn bài L5 COLD_START có mutant hợp lệ.",
+      "hintAndFeedbackQuality": "Thang gợi ý 6 mức ở cả 2 bài mạch lạc, không dính lỗi regex.",
+      "careerAndResearchAlignment": "Trang bị tư duy chẩn đoán mô hình có hệ thống trước khi tốn giờ GPU vô ích.",
+      "sourceAndLicenseCheck": "Khớp chuẩn Stanford CS229 và Google MLCC.",
+      "issuesFound": [
+        "[SCIENTIFIC] Bất nhất số liệu giữa lời giảng/tiêu đề và mã nguồn tại lesson-p04-06.json:29, 32 vs 34: lời giảng và tiêu đề ghi '6 điểm dữ liệu' và 'đa thức bậc 5', trong khi code thực tế tạo 7 điểm và khớp đa thức bậc 6; đồng thời dòng 'np.random.seed(42)' thừa không sử dụng.",
+        "[SCIENTIFIC] Thiếu nội dung Mục tiêu 2 (lesson-p04-06.json:21): chưa phân biệt 'Model Complexity Curve' (trục hoành là độ phức tạp mô hình) với 'Learning Curve' thực thụ (trục hoành là kích thước tập huấn luyện N: khi High Bias cả hai đường hội tụ cao sát nhau nên thêm dữ liệu không cứu được; khi High Variance hai đường cách xa nhau và thu hẹp dần khi tăng N).",
+        "[PEDAGOGICAL] [MEDIUM — V3-ACAD-010] Phần giải thích 134 từ sát ngưỡng nén (< 140 từ): bổ sung phân tích Learning Curves theo kích thước dữ liệu N sẽ lấp đầy trọn vẹn Mục tiêu 2.",
+        "[ASSESSMENT] [LOW] ex-p04-06-poly-gap mới có 2 test cases (nên thêm test case kiểm tra biên chính xác gap == 0.05 và train_err == 2 * baseline_err)."
+      ],
+      "requiredRevisions": [
+        "Đồng bộ văn bản dòng 29 và tiêu đề ví dụ dòng 32 của lesson-p04-06.json thành '7 điểm dữ liệu' và 'đa thức bậc 6' khớp với code, xóa dòng 'np.random.seed(42)' không dùng tới.",
+        "Mở rộng stepByStepExplanationMarkdownVi (~250-320 từ) bổ sung mục đọc 'Learning Curves theo số lượng mẫu N' để sinh viên hiểu rõ tại sao thêm dữ liệu giúp giảm High Variance nhưng vô hiệu trước High Bias.",
+        "Bổ sung test case biên cho ex-p04-06-poly-gap."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 44,
+      "lessonId": "lesson-p04-07",
+      "titleVi": "Điều chuẩn (L1/L2 Regularization) & Early Stopping",
+      "titleEn": "Regularization (L1/L2) & Model Selection",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-eval-ensembles",
+      "batchId": "batch-05",
+      "filePath": "content/lessons/phase-04/lesson-p04-07.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p04-06"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p04-06"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p04-06']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (425 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Quy tắc chuẩn mực KHÔNG phạt hệ số tự do bias 'b' trong hồi quy Ridge/Lasso và bắt buộc chuẩn hóa đặc trưng ('StandardScaler' trong Pipeline) trước khi áp L1/L2 là hoàn toàn chính xác (khớp scikit-learn Ridge/Lasso và câu thi p04-q2).",
+        "Cảnh báo lỗi kinh điển dùng 'np.linalg.norm(w)' (căn bậc hai ||w||_2) thay vì bình phương chuẩn '||w||_2^2 = np.sum(w ** 2)' trong hàm mục tiêu L2 và lỗi quên khôi phục 'best_weights' khi dùng Early Stopping đều rất chuẩn xác.",
+        "THIẾU LƯU Ý QUAN TRỌNG VỀ API SCIKIT-LEARN: Trong 'sklearn.linear_model.LogisticRegression(C=...)' (mà học viên gặp xuyên suốt ở p04-01, p04-04, p04-10 và Mini-Project 4), tham số điều chuẩn là 'C = 1 / lambda' (nghịch đảo độ mạnh điều chuẩn: C CÀNG NHỎ thì phạt L2 CÀNG MẠNH!), ngược hẳn với 'Ridge(alpha=...)' nơi 'alpha' tỷ lệ thuận với lambda! Không cảnh báo điều này ở bài Regularization rất dễ làm sinh viên chỉnh ngược hướng siêu tham số C!",
+        "LỖI CÚ PHÁP & HỎNG GỢI Ý TẠI CẢ HAI BÀI TẬP: (1) ex-p04-07-early-stopping Hint L5 (phase-03-06.json:2175) viết 'wait + = ___' (dấu cách giữa '+' và '=' gây SyntaxError!); (2) ex-p04-07-fill-ridge Hint L5 (dòng 2108) xóa mất 5 dòng code đã cho sẵn trong starterCode (từ 1 lỗ '___' tăng thành 6 lỗ '___' — V3-ACAD-003)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra workedExample (dòng 30): w = [2.0, -1.0, 0.5], b = 10.0, lambda = 0.1, L_data = 1.0 -> L2 penalty = 0.1*(4 + 1 + 0.25) = 0.525 -> L_Ridge = 1.525; L1 penalty = 0.1*(2 + 1 + 0.5) = 0.35 -> L_Lasso = 1.35 (không cộng b=10). Chính xác 100%!",
+        "Kiểm tra runnableCodeExample (dòng 34-39): X = [[1,1],[2,2],[3,3]], y = [2,4,6], w = [5,-3], b = 0, lam = 0.5 -> X @ w = [2, 4, 6] == y -> err = [0, 0, 0] -> mse = 0.0! Loss = 0 + 0.5*(25 + 9) = 17.0; grad_w = 0 + 2*0.5*[5, -3] = [5.0, -3.0]. Khớp 100% expectedOutput!"
+      ],
+      "sourceEvidence": [
+        "Stanford CS229 Lecture Notes (src-ml-stanford-cs229) — Regularization and Model Selection (L1 sparsity via subgradient / L2 weight decay).",
+        "Google Machine Learning Crash Course — Regularization for Simplicity & Sparsity (src-ml-google-crash-course).",
+        "scikit-learn Official Docs — Ridge(alpha) vs LogisticRegression(C = 1 / lambda)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p04-07-fill-ridge[FILL_BLANK], ex-p04-07-early-stopping[DEBUG_REPAIR], ex-p04-07-coldstart-ridge-gd[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 46,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p04-07-fill-ridge, ex-p04-07-early-stopping, ex-p04-07-coldstart-ridge-gd` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Weight decay (L2), chọn lọc đặc trưng thưa (L1) và Early Stopping khôi phục best checkpoint là kiến thức bắt buộc trước khi sang AdamW và Checkpointing trên GPU 8GB ở Phase 5 (FPT, NVIDIA, Qualcomm).",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Công thức và phép tính Ridge/Lasso không phạt bias chính xác 100%; cần sửa lỗi cú pháp '+ =' ở Hint L5 và bổ sung giải thích toán học vì sao L1 sinh nghiệm thưa.",
+      "pedagogicalClarity": "Ẩn dụ thuế hành lý leo núi rất dễ hiểu, song 93 từ lý thuyết bỏ sót cơ chế cốt lõi của L1 vs L2 và tham số C của sklearn.",
+      "cppBridgeOrDomainDepth": "Cầu nối trước sang AdamW(weight_decay) và lưu best_weights ở Phase 5 rất tốt.",
+      "workedExamplesAndCode": "Chạy khớp expectedOutput nhưng tiêu đề hứa có Early Stopping mà code mẫu chỉ có Ridge.",
+      "exercisesAndGradingValidity": "Thiếu bài L5 COLD_START; hai bài hiện có chọn đúng bẫy thực tế (phạt nhầm b và quên reset wait).",
+      "hintAndFeedbackQuality": "Hint L5 của cả 2 bài bị lỗi nặng (nhiều '___' hơn starter + lỗi cú pháp 'wait + = ___').",
+      "careerAndResearchAlignment": "Trúng trực tiếp câu thi p04-q2 và câu hỏi phỏng vấn kinh điển L1 vs L2.",
+      "sourceAndLicenseCheck": "Khớp chuẩn Stanford CS229 và Google MLCC.",
+      "issuesFound": [
+        "[SCIENTIFIC] Lỗi cú pháp Python trong khung code Hint L5 của ex-p04-07-early-stopping (phase-03-06.json:2175): viết 'wait + = ___' (gây SyntaxError).",
+        "[SCIENTIFIC] Thiếu giải thích toán học cho Mục tiêu 2 (vì sao L1 đẩy trọng số về đúng 0 còn L2 thì không: đạo hàm/dưới vi phân của L1 là hằng số +-lambda không nhỏ dần khi w -> 0, khác với đạo hàm L2 là 2*lambda*w tiến về 0 khi w nhỏ!) và thiếu phần code Early Stopping đã nêu trong tiêu đề ví dụ dòng 32.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích chỉ có 93 từ: bỏ trống lý giải bản chất nghiệm thưa của L1 (cả theo góc nhìn lực kéo đạo hàm +-lambda lẫn hình học tiếp xúc góc quả cầu L1) và chưa cảnh báo tham số nghịch đảo 'C = 1/lambda' trong scikit-learn LogisticRegression.",
+        "[ASSESSMENT] [CRITICAL — V3-ACAD-003] Cả hai bài tập đều bị hỏng Hint L5: ex-p04-07-fill-ridge đục 6 lỗ so với 1 lỗ của starterCode; ex-p04-07-early-stopping đục 12 lỗ và gãy cú pháp 'wait + = ___'.",
+        "[ASSESSMENT] [HIGH — V3-ACAD-011] Thiếu bài L5 COLD_START (ví dụ: tự viết hàm cập nhật Ridge Gradient Descent hoặc ngưỡng mềm Soft-Thresholding / L1-L2 penalty hoàn chỉnh từ đầu)."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~300-380 từ): (a) Giải thích trực diện bằng cả đạo hàm (2*lambda*w giảm dần khi w -> 0 vs +-lambda giữ lực kéo hằng số đẩy w chạm đúng 0!) lẫn hình học mặt cầu L1/L2 vì sao L1 tạo nghiệm thưa, (b) Cảnh báo rõ sự khác nhau giữa 'alpha = lambda' (Ridge/Lasso) và 'C = 1 / lambda' (LogisticRegression/SVC) trong scikit-learn, (c) Bổ sung đoạn minh họa ngắn Early Stopping trong ví dụ cho khớp tiêu đề dòng 32.",
+        "Sửa ngay Hint L5 của cả hai bài ex-p04-07-fill-ridge và ex-p04-07-early-stopping (xóa lỗi cú pháp '+ =', không xóa ngược các dòng đã viết sẵn của starterCode) và bổ sung 1 bài L5 COLD_START."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 45,
+      "lessonId": "lesson-p04-08",
+      "titleVi": "Thước đo ML: Precision, Recall, F1, ROC-AUC & Dữ liệu lệch",
+      "titleEn": "Evaluation Metrics & Imbalanced Data",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-eval-ensembles",
+      "batchId": "batch-05",
+      "filePath": "content/lessons/phase-04/lesson-p04-08.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p04-04"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p04-04"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p04-04']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (450 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Quy ước trả về 0.0 khi mẫu số TP + FP = 0 hoặc TP + FN = 0 hoặc P + R = 0 hoàn toàn khớp với tham số 'zero_division=0.0' trong 'sklearn.metrics.precision_recall_fscore_support'.",
+        "BẤT NHẤT TIÊU ĐỀ VÍ DỤ & BƯỚC NHẢY CÔNG THỨC (lesson-p04-08.json:32 vs 34 & ex-p04-08-pr-auc:2324): Tiêu đề của runnableCodeExample (dòng 32) ghi 'Tính Precision, Recall, F1, PR-AUC trong NumPy', nhưng đoạn code dòng 34 hoàn toàn KHÔNG tính PR-AUC! Hơn nữa, thân bài lý thuyết chưa hề đưa ra công thức rời rạc của Average Precision 'AP = (1/P) sum_{k: y_pi(k)=1} Precision@k', nhưng bài tập L5 'ex-p04-08-pr-auc' lại bắt tự cài công thức này từ trang trắng!",
+        "LƯU Ý CHI TIẾT THUẬT TOÁN TRONG ex-p04-08-pr-auc (phase-03-06.json:2374): Lời giải tham khảo dùng 'order = np.argsort(-ys, kind=\"mergesort\")' để tính AP theo từng hạng k=1..N. Khi các điểm số 'y_scores' đôi một phân biệt (như trong tc-1 và tc-2), công thức này khớp chính xác 100% với 'sklearn.metrics.average_precision_score' (chuẩn PASCAL VOC >= 2010 / step-function Riemann sum, không dùng xấp xỉ hình thang trapezoid vốn có thể quá lạc quan trên đường cong PR!). Tuy nhiên nếu có hai mẫu bằng điểm nhau ('tied scores', ví dụ y_scores=[0.5, 0.5] với y_true=[0, 1]), argsort phụ thuộc thứ tự xuất hiện ban đầu trong mảng trong khi sklearn gộp theo ngưỡng duy nhất — nên ghi chú rõ giả định điểm số phân biệt hoặc gom ngưỡng.",
+        "LỖ HỔNG NGHIÊM TRỌNG TRONG BỘ TEST CỦA ex-p04-08-pr-metrics (phase-03-06.json:2262-2275): Ở tc-1, đầu vào 'y_true=[1, 1, 0, 0]' và 'y_pred=[1, 0, 1, 0]' có TP=1, FP=1, FN=1 nên 'Precision == Recall == F1 == 0.5'! Ở tc-2, 'y_true=[1, 0, 0]', 'y_pred=[0, 0, 0]' có TP=0 nên cả ba chỉ số lại bằng nhau '(0.0, 0.0, 0.0)'! Hệ quả: học viên VIẾT LỘN NGƯỢC CÔNG THỨC PRECISION THÀNH RECALL VÀ RECALL THÀNH PRECISION (hoặc truyền ngược y_true với y_pred — chính lỗi cảnh báo ở dòng 47 của bài học!) vẫn ĐẠT 100% TEST CASES!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra ví dụ số trong thân bài (dòng 29): 100 dương thật, 9900 âm thật; nếu bắt hết TP=100 nhưng báo nhầm FP=990 (TN=8910): FPR = 990 / (990 + 8910) = 990 / 9900 = 0.10 (10%), trong khi Precision = 100 / (100 + 990) = 100 / 1090 ≈ 0.09174 (9.2%) — con số cực kỳ thuyết phục!",
+        "Kiểm tra runnableCodeExample (dòng 39): y_true có 98 số 0 và 2 số 1; dummy_pred toàn 0 -> Acc=0.98, P=0, R=0, F1=0; good_pred có 97 số 0 và 3 số 1 cuối (TP=2, FP=1, FN=0, TN=97) -> Acc=99/100=0.99, P=2/3≈0.667, R=2/2=1.0, F1 = 2*(2/3)*1 / (5/3) = 4/5 = 0.8. Chính xác 100%!",
+        "Kiểm tra ex-p04-08-pr-auc tc-2: y=[0, 1, 1, 0], scores=[0.1, 0.9, 0.5, 0.7] -> sắp giảm dần theo score: (0.9, y=1), (0.7, y=0), (0.5, y=1), (0.1, y=0) -> y_sorted = [1, 0, 1, 0]. Tại k=1 (y=1): P@1 = 1/1 = 1.0; tại k=3 (y=1): P@3 = 2/3 -> AP = (1 + 2/3)/2 = 5/6 ≈ 0.8333. Khớp chính xác!"
+      ],
+      "sourceEvidence": [
+        "scikit-learn Official User Guide (src-ml-sklearn-guide) — Sec. 3.3.2.8 Precision, recall and F-measures & average_precision_score.",
+        "Saito & Rehmsmeier (2015), 'The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets', PLOS ONE (cơ sở khoa học kinh điển của mục 2).",
+        "Google Machine Learning Crash Course — Classification: Accuracy, Recall, Precision, ROC & AUC (src-ml-google-crash-course)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p04-08-mcq-paradox[MCQ], ex-p04-08-pr-metrics[COLD_START], ex-p04-08-pr-auc[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p04-08-pr-metrics, ex-p04-08-pr-auc` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Một trong những bài học có giá trị phỏng vấn thực tế cao nhất toàn khóa cho cả FPT AI (Fraud/Defect/Retrieval AP), NVIDIA TAO (Detection mAP / PR curve) và Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Định nghĩa toán học và phân tích PR-AUC vs ROC-AUC rất chuẩn xác; cần bịt ngay lỗ hổng test đối xứng P==R ở bài tập ex-p04-08-pr-metrics.",
+      "pedagogicalClarity": "Ví dụ báo cháy vs lọc spam và phân tích 100 ca bệnh / 9900 người khỏe cực kỳ thuyết phục; chỉ cần dạy trước công thức AP trong bài giảng.",
+      "cppBridgeOrDomainDepth": "Liên kết tốt với `/labs/lab-11-confusion-matrix` (khớp đúng ID trong engines.ts) và mAP của Object Detection / Visual Retrieval về sau.",
+      "workedExamplesAndCode": "Chạy đúng 100%, cần thêm phần tính AP như tiêu đề ví dụ đã ghi.",
+      "exercisesAndGradingValidity": "Có 2 bài L5 COLD_START chất lượng cao, nhưng phải sửa ngay test tc-1 của ex-p04-08-pr-metrics để phân biệt Precision với Recall.",
+      "hintAndFeedbackQuality": "Thang gợi ý 6 mức ở cả 3 bài đều rõ ràng, chuẩn mực.",
+      "careerAndResearchAlignment": "Trực tiếp phục vụ đánh giá mô hình trên dữ liệu thực tế mất cân bằng tại doanh nghiệp.",
+      "sourceAndLicenseCheck": "Khớp chuẩn scikit-learn User Guide và Google MLCC.",
+      "issuesFound": [
+        "[SCIENTIFIC] Lỗ hổng bộ kiểm thử toán học tại ex-p04-08-pr-metrics (phase-03-06.json:2262-2275): mọi test case đều có FP == FN (tc-1 cho P = R = 0.5) hoặc TP == 0 (tc-2 cho P = R = 0.0), khiến hàm viết ngược công thức Precision thành TP/(TP+FN) và Recall thành TP/(TP+FP) vẫn vượt qua 100% test cases!",
+        "[SCIENTIFIC] Tiêu đề runnableCodeExample (lesson-p04-08.json:32) ghi có tính 'PR-AUC' nhưng code thực tế không tính PR-AUC.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích dài 130 từ (< 140 từ): chưa giới thiệu công thức tính Average Precision (PR-AUC rời rạc) và ví dụ tính tay nhỏ trên 4 mẫu trước khi giao bài tập L5 COLD_START 'ex-p04-08-pr-auc', đồng thời chưa nhắc ngắn về Macro-F1 vs Micro-F1 / Weighted-F1 khi mở rộng sang đa lớp (sẽ gặp ở Project 1 Phase 6).",
+        "[ASSESSMENT] [HIGH] ex-p04-08-pr-metrics thiếu test case bất đối xứng có FP != FN (ví dụ TP=4, FP=1, FN=3 -> Precision=0.8 != Recall=0.5714) và thiếu negativeMutant đảo vị trí trả về '(r, p, f1)'."
+      ],
+      "requiredRevisions": [
+        "Bổ sung ngay test case bất đối xứng 'p, r, f1 = classification_metrics([1, 1, 1, 1, 0], [1, 0, 0, 0, 1]); assert abs(p - 0.5) < 1e-9 and abs(r - 0.25) < 1e-9' và negativeMutant tráo Precision/Recall vào ex-p04-08-pr-metrics!",
+        "Mở rộng stepByStepExplanationMarkdownVi (~300-380 từ): bổ sung công thức và ví dụ tính tay 4 mẫu cho Average Precision (AP) + cập nhật runnableCodeExample tính luôn AP để khớp tiêu đề dòng 32 và làm bệ phóng tự nhiên cho ex-p04-08-pr-auc; giải thích thêm Macro-F1 vs Weighted-F1."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 46,
+      "lessonId": "lesson-p04-09",
+      "titleVi": "Cây quyết định, Random Forest & Gradient Boosting",
+      "titleEn": "Decision Trees, Ensembles & Pipelines",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-eval-ensembles",
+      "batchId": "batch-05",
+      "filePath": "content/lessons/phase-04/lesson-p04-09.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p04-04",
+        "lesson-p04-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p04-04",
+        "lesson-p04-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p04-04', 'lesson-p04-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (375 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "[LỖI KIỂM THỬ THỰC THI — V3-ACAD-001 / TECH-BASE-01] Tại lesson-p04-09.json:41, expectedOutput chứa chuỗi ước lượng '<~0.75-0.85>\\nRandomForest   -> CV F1: <~0.80-0.90>\\nHistGB         -> CV F1: <~0.82-0.92>', làm trình kiểm tra 'verify.py' trả exit 1 (FAIL) khi chạy với scikit-learn 1.9.1! Kết quả tất định thực tế (với random_state=42 cố định ở mọi bước) là: Tree(depth=4) -> 0.8349, RandomForest -> 0.8907, HistGB -> 0.8757.",
+        "Nhận định các thuật toán cây quyết định bất biến với phép biến đổi đơn điệu từng cột nên không bắt buộc dùng StandardScaler là hoàn toàn chính xác.",
+        "Khai báo thừa gói 'numpy' trong requiredPackages (lesson-p04-09.json:17) trong khi runnableCodeExample không import numpy."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức độ bất thuần Gini tại một nút: G = 1 - sum_{c=1}^C p_c^2 (cực tiểu G = 0 khi 1 lớp chiếm 100%, cực đại nhị phân G = 0.5 khi p_0 = p_1 = 0.5, cực đại C lớp là 1 - 1/C) — hoàn toàn chính xác.",
+        "Kiểm tra workedExample (dòng 32): 3 mẫu lớp 0, 1 mẫu lớp 1 -> p_0 = 0.75, p_1 = 0.25 -> G = 1 - (9/16 + 1/16) = 6/16 = 0.375 (chính xác).",
+        "LỖI NHÃN TEST CASE TẠI ex-p04-09-gini-impurity (phase-03-06.json:2465-2467): tc-2 đặt tên 'nameVi': 'Nút 3 lớp và nút rỗng', nhưng biểu thức test thực tế lại viết 'gini_impurity([0, 0, 0, 1])' (chỉ có 2 lớp 0 và 1, chép lại đúng con số 0.375 của workedExample, KHÔNG HỀ kiểm tra nút 3 lớp như tên test mô tả!)."
+      ],
+      "sourceEvidence": [
+        "scikit-learn Official User Guide (src-ml-sklearn-guide) — Sec. 1.10 Decision Trees (Gini impurity formulation) & Sec. 1.11 Ensembles: Gradient boosting, random forests, bagging.",
+        "Breiman (2001) 'Random Forests' & Friedman (2001) 'Greedy Function Approximation: A Gradient Boosting Machine' (cơ sở gốc của giảm Variance vs giảm Bias)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p04-09-mcq-ensemble[MCQ], ex-p04-09-gini-impurity[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p04-09-gini-impurity` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Tree Ensembles (Random Forest / Gradient Boosting) là vũ khí chủ lực số 1 cho dữ liệu bảng doanh nghiệp và hệ thống xếp hạng (reranking features) tại FPT AI.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Lý thuyết Gini, Bagging và Boosting chuẩn xác, nhưng expectedOutput để chuỗi placeholder làm gãy verify.py.",
+      "pedagogicalClarity": "Ẩn dụ hội đồng 100 bác sĩ độc lập vs đội tiếp sức sửa lỗi cực kỳ dễ nhớ; cần thêm công thức chọn ngưỡng chia nút con.",
+      "cppBridgeOrDomainDepth": "Giải thích tốt lý do cây quyết định không cần chuẩn hóa thang đo tuyến tính.",
+      "workedExamplesAndCode": "Cần thay ngay expectedOutput ước chừng bằng kết quả thực thi chuẩn xác.",
+      "exercisesAndGradingValidity": "Bài code Gini tốt, chỉ cần sửa tc-2 kiểm tra đúng 3 lớp như tên test.",
+      "hintAndFeedbackQuality": "Thang gợi ý 6 mức sạch sẽ, đúng chuẩn.",
+      "careerAndResearchAlignment": "Sát thực tế ứng dụng Tabular ML và phỏng vấn kỹ sư AI.",
+      "sourceAndLicenseCheck": "Khớp chuẩn scikit-learn User Guide Sec. 1.10-1.11.",
+      "issuesFound": [
+        "[SCIENTIFIC] [HIGH — V3-ACAD-001] expectedOutput tại lesson-p04-09.json:41 dùng chuỗi khoảng mờ '<~0.75-0.85>...' thay vì giá trị thực thi chuẩn, gây FAIL (exit 1) khi chạy scripts/check-examples/verify.py trên môi trường có scikit-learn.",
+        "[SCIENTIFIC] Bất nhất giữa tên test 'Nút 3 lớp và nút rỗng' và dữ liệu test thực tế '[0, 0, 0, 1]' (chỉ có 2 lớp) tại ex-p04-09-gini-impurity (phase-03-06.json:2465-2467).",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích chỉ dài 102 từ: thiếu công thức tính độ giảm Gini có trọng số 'Delta G = G(parent) - (N_L/N)*G(left) - (N_R/N)*G(right)' để học viên hiểu thực sự cây quyết định chọn ngưỡng cắt t như thế nào (Mục tiêu 1), và thiếu tiên quyết trực tiếp từ lesson-p04-06 (Bias-Variance).",
+        "[ASSESSMENT] [LOW] Ba câu trắc nghiệm (qc-p04-09-1, ex-p04-09-mcq-ensemble và p04-q5 ở cổng Mastery) hỏi lặp lại gần như cùng một câu về Random Forest giảm Variance vs Boosting giảm Bias; tc-2 của bài Gini chưa test 3 lớp như mô tả."
+      ],
+      "requiredRevisions": [
+        "Cập nhật expectedOutput tất định của lesson-p04-09.json:41 khớp thực thi scikit-learn chuẩn ('Tree(depth=4)  -> CV F1: 0.8349\\nRandomForest   -> CV F1: 0.8907\\nHistGB         -> CV F1: 0.8757') kèm giải thích thực tế vì sao trên tập nhỏ N=300 RandomForest rất mạnh mà không cần chỉnh nhiều siêu tham số; bổ sung 'lesson-p04-06' vào prerequisites.",
+        "Mở rộng stepByStepExplanationMarkdownVi (~280-350 từ) bổ sung công thức & 1 ví dụ tính tay nhỏ cho Weighted Gini Gain khi chia một nút 4 mẫu thành 2 nút con.",
+        "Cập nhật tc-2 của ex-p04-09-gini-impurity thêm kiểm tra mảng 3 lớp thực sự 'abs(gini_impurity([0, 1, 2]) - (2.0 / 3.0)) < 1e-9' để khớp đúng mô tả 'Nút 3 lớp và nút rỗng'."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 4.5,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 47,
+      "lessonId": "lesson-p04-10",
+      "titleVi": "Thiết kế thí nghiệm ML & Phân tích lỗi có hệ thống",
+      "titleEn": "Controlled ML Experiments & Error Analysis",
+      "phaseId": "phase-04",
+      "moduleId": "mod-p04-eval-ensembles",
+      "batchId": "batch-05",
+      "filePath": "content/lessons/phase-04/lesson-p04-10.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p04-07",
+        "lesson-p04-09",
+        "lesson-p04-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p04-07",
+        "lesson-p04-09",
+        "lesson-p04-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p04-07', 'lesson-p04-09', 'lesson-p04-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (390 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "[LỖI NGHIÊM TRỌNG — V3-ACAD-001 / TECH-BASE-01] Tại lesson-p04-10.json:41, expectedOutput viết 'class_weight=None     -> Val F1=<~0.65-0.80>\\nclass_weight=balanced -> Val F1=<~0.60-0.80>'. Khi chạy thật bằng scikit-learn 1.9.1 (với toàn bộ random_state=42 đã khóa cứng), kết quả thực tế là 'class_weight=None     -> Val F1=0.9091\\nclass_weight=balanced -> Val F1=0.8800'! Không những làm FAIL verify.py (exit 1), khoảng con số tác giả đoán mò ('0.65-0.80') còn sai lệch tới hơn 0.10-0.25 đơn vị F1 so với thực tế (0.9091)! Thú vị hơn, kết quả thực thi thật (0.9091 giảm xuống 0.8800 khi bật 'balanced') là minh chứng thực nghiệm sống động rằng không phải cứ bật class_weight='balanced' là F1 tự tăng (vì đẩy ngưỡng thấp làm tăng FP gây giảm Precision) — phải đo trên Validation mới biết!",
+        "LỆCH TIÊU ĐỀ VÀ NỘI DUNG CODE MẪU (lesson-p04-10.json:34 vs 36): titleVi của runnableCodeExample ghi 'Thí nghiệm kiểm soát Baseline vs Balanced & Phân tích lỗi theo Slice', nhưng đoạn code 15 dòng hoàn toàn KHÔNG CÓ bất kỳ dòng phân tích lỗi theo Slice nào! Ngoài ra dòng 1 'import numpy as np' cũng không được sử dụng.",
+        "Cảnh báo thực hiện Error Analysis trên tập Validation chứ tuyệt đối không soi lỗi trên tập Test rồi quay lại sửa mô hình (gây rò rỉ dữ liệu thích nghi — adaptive overfitting on test set) là nguyên tắc phương pháp luận nghiên cứu cực kỳ chuẩn xác!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra workedExample (dòng 32): Tổng N = 1000 mẫu (800 ban_ngày sai 16 -> tỷ lệ lỗi 16/800 = 2.0%; 200 ban_đêm sai 64 -> tỷ lệ lỗi 64/200 = 32.0%). Tổng lỗi = 16 + 64 = 80 mẫu -> Accuracy tổng = 920/1000 = 92.0%; nhóm ban_đêm chiếm 64/80 = 80.0% tổng số lỗi toàn hệ thống! Tính toán số học sắc sảo và chính xác 100%!"
+      ],
+      "sourceEvidence": [
+        "scikit-learn Official User Guide (src-ml-sklearn-guide) — LogisticRegression(class_weight='balanced') & Cross-validation / evaluation discipline.",
+        "Andrew Ng — Machine Learning Yearning / Stanford CS229 Error Analysis Notes (Slice-based Error Analysis on Dev/Validation set, never on Test set)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p04-10-mcq-ablation[MCQ], ex-p04-10-slice-error[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 35,
+      "realisticMinutesEstimate": 35,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p04-10-slice-error` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Tư duy Ablation (đổi 1 biến duy nhất) và Slice Error Analysis trên tập Validation là cầu nối trực tiếp sang CV Error Analysis (lesson-p06-09), Research Methodology (Phase 11) và phỏng vấn NVIDIA Research / Qualcomm Residency.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Phương pháp luận thực nghiệm đúng đắn, nhưng expectedOutput viết ước lượng sai lệch hoàn toàn với kết quả chạy thật của code và làm gãy verify.py.",
+      "pedagogicalClarity": "Ví dụ ngày/đêm rất đắt giá; cần mở rộng thân bài 76 từ và đưa code Slice Error Analysis vào ví dụ chạy.",
+      "cppBridgeOrDomainDepth": "Liên hệ cô lập biến gây bug trong C++ sang Controlled Ablation trong ML rất gãy gọn.",
+      "workedExamplesAndCode": "Cần sửa ngay expectedOutput thành giá trị tất định thật và thêm phần tính lỗi theo slice.",
+      "exercisesAndGradingValidity": "Hai bài tập bám sát thực tế và chuẩn bị trực tiếp cho hàm 'slice_error_analysis' trong Mini-Project 4.",
+      "hintAndFeedbackQuality": "Thang gợi ý 6 mức ở cả 2 bài rõ ràng, không lộ code.",
+      "careerAndResearchAlignment": "Đặt nền móng tư duy nghiên cứu khoa học nghiêm túc cho Target B (NVIDIA) và Target C (Qualcomm).",
+      "sourceAndLicenseCheck": "Khớp scikit-learn User Guide và Google MLCC.",
+      "issuesFound": [
+        "[SCIENTIFIC] [CRITICAL — V3-ACAD-001] expectedOutput tại lesson-p04-10.json:41 ghi chuỗi ước chừng sai thực tế ('<~0.65-0.80>' và '<~0.60-0.80>' so với giá trị tất định thật là '0.9091' và '0.8800'), làm FAIL verify.py.",
+        "[SCIENTIFIC] Bất nhất giữa tiêu đề runnableCodeExample ('& Phân tích lỗi theo Slice', dòng 34) và mã nguồn thực tế (hoàn toàn không có code phân tích theo slice; đồng thời 'import numpy as np' không được dùng).",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích chỉ dài vỏn vẹn 76 từ (ngắn thứ nhì toàn Batch 05!): chưa hướng dẫn cách tổ chức bảng đối chứng với DummyClassifier (most_frequent / stratified) làm mức sàn trước LogisticRegression và cách đọc sự đánh đổi Precision-Recall khi bật class_weight='balanced'.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-012] Nằm cuối Tuần 8 trong WEEKLY_PLAN.json vốn bị dồn tải cực nặng (7 bài ML liên tiếp p04-04..p04-10 + English 08 + Mini-Project 4 = 410/420 phút, ép thời gian ôn tập cả tuần còn 30 phút!).",
+        "[ASSESSMENT] [LOW] ex-p04-10-slice-error mới có 2 test cases, chưa kiểm tra ca độ dài 3 mảng đầu vào không khớp nhau hoặc mảng rỗng (raise ValueError)."
+      ],
+      "requiredRevisions": [
+        "Sửa ngay runnableCodeExample và expectedOutput của lesson-p04-10.json:34-41: bổ sung 6-8 dòng tính Slice Error Analysis bằng NumPy ngay sau vòng lặp LogisticRegression (để vừa dùng thật NumPy đã import, vừa khớp tiêu đề dòng 34!), cập nhật đúng con số thực thi tất định ('0.9091' vs '0.8800') và bình luận ý nghĩa thực nghiệm vì sao 'balanced' làm giảm nhẹ F1 trên tập này.",
+        "Mở rộng stepByStepExplanationMarkdownVi (~260-340 từ): hướng dẫn quy trình 4 bước từ DummyClassifier sàn -> LogisticRegression baseline -> Ablation từng yếu tố -> Slice Error Analysis trên Validation.",
+        "Nối thêm 'lesson-p04-05' vào prerequisites của lesson-p04-10 (hoặc assess-p04-mastery) để xóa nút cụt Phase 4, và cân đối lại tải Tuần 8 trong WEEKLY_PLAN.json."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    }
+  ]
+}

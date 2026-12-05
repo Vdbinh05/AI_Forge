@@ -9,7 +9,8 @@
     "skill-eng-technical"
   ],
   "prerequisites": [
-    "lesson-eng-07"
+    "lesson-eng-07",
+    "lesson-p04-08"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [],
@@ -21,10 +22,10 @@
   ],
   "whyItMattersVi": "Khi sử dụng mô hình trên Hugging Face hoặc trình bày kết quả Portfolio Project, bạn phải đọc hiểu được Model Card để biết mô hình chỉ hỗ trợ miền dữ liệu nào, bị giới hạn ở đâu (`Out-of-Scope`), và diễn giải đúng báo cáo metrics.",
   "careerRelevanceVi": "Chuẩn kỹ năng đọc tài liệu đánh giá và viết Model Card / README cho cả FPT AI Engineer và NVIDIA Research.",
-  "quickRecallVi": "Ở `lesson-p04-08` và `lesson-p06-08`, ta đã học Precision, Recall, F1, Confusion Matrix và Calibration.",
+  "quickRecallVi": "Ở `lesson-p04-08`, ta đã tính thành thạo Precision, Recall, F1 và Confusion Matrix; giờ ta mở rộng sang ngôn ngữ chuẩn của **Model Cards**, **Calibration** và **Tail Latency** trong báo cáo kỹ thuật tiếng Anh.",
   "everydayAnalogyVi": "Model Card giống như **tờ hướng dẫn sử dụng thuốc**: nó không chỉ quảng cáo công dụng (`Intended Use`) mà bắt buộc phải ghi rõ *chống chỉ định cho đối tượng nào* (`Out-of-Scope Uses`) và các tác dụng phụ đã ghi nhận (`Limitations & Biases`).",
   "technicalDefinitionVi": "**Model Card & Metric Discourse**:\n- **Intended Use vs Out-of-Scope**: Mục đích thiết kế hợp lệ vs trường hợp không được phép áp dụng.\n- **Class Imbalance & Majority-Class Baseline**: Khi lớp âm chiếm 99%, accuracy bị đánh lừa; cần đọc `Macro-F1` hoặc `PR-AUC`.\n- **Tradeoff Phrasing**: *'Lowering the classification threshold increases recall **at the expense of** lower precision (higher false positives).'*",
-  "stepByStepExplanationMarkdownVi": "### 1. Cấu trúc 5 mục chuẩn của một Model Card\n\n1. **Model Details**: Kiến trúc, số tham số, giấy phép (`MIT`, `Apache-2.0`), ngày phát hành.\n2. **Intended Use**: Đầu vào mong đợi (ví dụ ảnh RGB 224x224, tiếng Anh).\n3. **Out-of-Scope Uses**: Các ngữ cảnh cấm/không an toàn (ví dụ chẩn đoán y khoa tự động không có bác sĩ).\n4. **Evaluation Data & Metrics**: Phân tách theo nhóm con (slices) chứ không chỉ 1 con số tổng.\n5. **Limitations & Ethical Considerations**: Các ca thất bại điển hình và thiên lệch dữ liệu.\n\n### 2. Cụm từ diễn đạt đánh đổi (`at the expense of`)\n\nKhi hạ ngưỡng phân loại từ `0.5 -> 0.2`, ta bắt được nhiều ca dương tính hơn (**Recall tăng**), nhưng đồng thời bắt nhầm nhiều ca âm tính hơn (**Precision giảm**). Câu tiếng Anh chuẩn: *'Increasing recall comes at the expense of precision.'*",
+  "stepByStepExplanationMarkdownVi": "### 1. Cấu trúc 5 mục bắt buộc của một Model Card chuẩn công nghiệp (Mitchell et al.)\n\nTrên Hugging Face Hub, NVIDIA NGC và báo cáo nghiệm thu Portfolio Projects, một **Model Card** chuyên nghiệp luôn tách bạch rõ 5 tiêu đề Markdown (`##`):\n1. **`Model Details`**: Kiến trúc, phiên bản trọng số, số tham số và giấy phép sử dụng (`MIT`, `Apache-2.0`).\n2. **`Intended Use`**: Miền dữ liệu và bài toán được thiết kế hỗ trợ (ví dụ ảnh linh kiện RGB chụp đủ sáng).\n3. **`Out-of-Scope Uses`**: Các tình huống cấm triển khai trực tiếp hoặc nằm ngoài phạm vi kiểm chứng (ví dụ ảnh hồng ngoại ban đêm, chẩn đoán y tế tự động không có bác sĩ duyệt).\n4. **`Evaluation Factors & Disaggregated Metrics`**: Kết quả đo lường tách theo từng nhóm điều kiện con (*slices*) thay vì chỉ báo cáo một con số Accuracy trung bình dễ đánh lừa khi lệch lớp (*class imbalance*).\n5. **`Limitations & Tradeoffs`**: Phân tích trung thực các dạng lỗi còn tồn tại.\n\n### 2. Ba khái niệm sống còn trong Báo cáo Đánh giá Hệ thống AI\n\n- **Ngôn ngữ đánh đổi (`at the expense of`)**: *\"Lowering the decision threshold boosts recall on rare defects **at the expense of** lower precision (higher false-positive rate).\"* (Tăng độ nhạy bắt lỗi hiếm phải đánh đổi bằng việc tăng báo động giả).\n- **Hiệu chỉnh xác suất (`Probability Calibration`)**: Một mô hình bị gọi là **`overconfident` (poorly calibrated)** khi nó xuất xác suất tự tin `0.95` nhưng thực tế chỉ đoán đúng `60%` số ca đó! Trong y tế hay ngưỡng từ chối trả lời RAG, điểm xác suất cần phản ánh trung thực tần suất đúng thực nghiệm (*well-calibrated confidence*).\n- **Phân vị độ trễ (`p50 Median vs p95 / p99 Tail Latency`)**: Độ trễ trung bình rất dễ bị che mờ; kỹ sư hệ thống luôn báo cáo **`p50`** (50% truy vấn nhanh hơn mức này) cặp đôi với **`p95` / `p99` tail latency** (95% truy vấn hoàn tất dưới mức này — thước đo quyết định trải nghiệm của những người dùng gặp ca chậm nhất!). *(Bài đọc đi kèm: `reading-w08` ~15 phút trên `/english`).*",
   "workedExampleMarkdownVi": "Đọc đoạn Model Card mẫu:\n*'This classifier is evaluated on clean daytime street scenes (macro-F1 = 0.89). Nighttime or heavy rain conditions are out-of-scope and exhibit a 24-point drop in recall.'*\n\n- Hiểu đúng: Đạt 0.89 macro-F1 trên ảnh ban ngày đẹp; ban đêm/mưa lớn nằm ngoài phạm vi thiết kế (`out-of-scope`) và Recall tụt tận 24 điểm phần trăm!",
   "runnableCodeExample": {
     "titleVi": "Kiểm tra tính đầy đủ của Model Card & Tính Precision/Recall/F1 từ Confusion Matrix (Python thuần)",
@@ -67,11 +68,12 @@
   "vocabularyKeys": [
     "term-eng-model-card",
     "term-eng-benchmark-claim",
-    "term-p11-dataset-bias"
+    "term-overfitting"
   ],
   "sourceIds": [
     "src-eng-google-tech-writing",
     "src-tfm-hf-learn"
   ],
-  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 8 (`reading-w08`) trên `/english` và tóm tắt giới hạn của một Model Card mẫu."
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 8 (`reading-w08`) trên `/english` và tóm tắt giới hạn của một Model Card mẫu.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart TD\n    MC[\"Model Card Markdown (# Headings)\"] --> USE[\"Intended Use vs Out-of-Scope Uses\"]\n    MC --> MET[\"Evaluation: Macro-F1 / PR Tradeoff + Calibration (overconfidence) + p50/p95 Tail Latency\"]\n    MC --> LIM[\"Limitations: Failure Slices & Threshold Recalibration Warning\"]\n```"
 }

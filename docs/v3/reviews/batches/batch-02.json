@@ -1,0 +1,430 @@
+{
+  "batchId": "batch-02",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "lessonCount": 8,
+  "lessons": [
+    {
+      "orderIndex": 10,
+      "lessonId": "lesson-p01-09",
+      "titleVi": "Hàm, Tham số mặc định & Bẫy Mutable Default",
+      "titleEn": "Functions, Arguments & Mutable Defaults",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-collections-funcs",
+      "batchId": "batch-02",
+      "filePath": "content/lessons/phase-01/lesson-p01-09.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p01-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (392 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Phân biệt chính xác Call-by-Sharing (gán lại tham số cục bộ không đổi biến người gọi; sửa đối tượng mutable làm đổi biến người gọi) theo Python Execution Model (`lesson-p01-09.json:27-28`).",
+        "Giải thích chính xác thời điểm định giá biểu thức mặc định tại lúc thực thi câu lệnh `def` (`__defaults__`) và mẫu chuẩn sentinel `if history is None: history = []` (`lesson-p01-09.json:28`).",
+        "Nêu đúng bản chất Type Hints trong Python không tự ép kiểu lúc chạy mà phục vụ đọc hiểu & kiểm tra tĩnh (`lesson-p01-09.json:28,43`)."
+      ],
+      "mathematicalClaimsChecked": [],
+      "sourceEvidence": [
+        "Python 3.13 Official Tutorial §4.8.1 (Default Argument Values — evaluated at function definition time in the defining scope)",
+        "Python Programming FAQ — 'How do I write a function with output parameters (call by reference)?' (Call-by-object-reference / Call-by-sharing: mutation vs rebinding)",
+        "Liskov et al. (1974), CLU Reference Manual — Call-by-sharing semantics"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p01-09-fix-mutable-default[DEBUG_REPAIR], ex-p01-09-predict-default-trap[PREDICT_OUTPUT], ex-p01-09-coldstart-typed-config[COLD_START]) + 1 bài biến thể (ex-p01-09-variant-predict-rebind): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Bẫy `def f(x, bag=[]):` và truyền tham số cấu hình mô hình qua `**kwargs` xuất hiện dày đặc trong phỏng vấn kỹ thuật FPT AI cũng như mã nguồn PyTorch/HuggingFace.",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 99.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 15.0,
+        "assessmentValidity10": 10.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 11,
+      "lessonId": "lesson-p01-10",
+      "titleVi": "Phạm vi LEGB, Lambda & List/Dict Comprehensions",
+      "titleEn": "Scope, Lambdas & Comprehensions",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-collections-funcs",
+      "batchId": "batch-02",
+      "filePath": "content/lessons/phase-01/lesson-p01-10.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-09"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-09"
+      ],
+      "recommendedPrerequisites": "Chuỗi tiên quyết `['lesson-p01-09']` hợp lệ.",
+      "learningObjectivesChecked": "4/4 mục tiêu đạt chuẩn (`383` từ giải thích): giải thích sâu 4 tầng LEGB, sự vắng mặt của block scope trên `if/for/while`, nguyên nhân bytecode của `UnboundLocalError`, bẫy late-binding closure `lambda x, step=i: x + step`, List/Dict Comprehension và tính ổn định $O(n \\log n)$ của Timsort.",
+      "technicalClaimsChecked": [
+        "Quy tắc phạm vi LEGB, `nonlocal`, và cơ chế đánh dấu biến cục bộ tại thời điểm biên dịch hàm gây `UnboundLocalError` hoàn toàn chính xác theo Python Execution Model §4.2 (`lesson-p01-10.json:28`).",
+        "Lưu ý scope riêng của biến chạy trong Comprehension và tính ổn định (stable sort) $O(n \\log n)$ của Timsort trong `sorted()` chính xác (`lesson-p01-10.json:27-28`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "`sorted(..., reverse=True)` dùng Timsort có độ phức tạp $O(n \\log n)$ và giữ tính ổn định (stable sort) khi hai phần tử có cùng khóa `key`."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Tutorial §9.2 (Python Scopes and Namespaces — LEGB rule, `global`, `nonlocal`) & §5.1.3 (List Comprehensions)",
+        "Python Sorting HOWTO (`sorted()` key functions and Timsort stability)"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`lesson-p01-10.json:30-40`) minh họa trọn vẹn closure `nonlocal count`, Dict Comprehension và `sorted(..., key=lambda kv: kv[1], reverse=True)`, khớp 100% `expectedOutput`.",
+      "exercisesReviewed": "Đã kiểm chứng `ex-p01-10-list-comp`, `ex-p01-10-dict-comp-filter` (yêu cầu rõ Dict Comprehension + phá hòa bằng tuple khóa `(-kv[1], kv[0])`, đã sửa đúng tên hàm negative mutant `top_passed_names`) và bài biến thể mới `ex-p01-10-variant-legb-closure` kiểm tra trực tiếp `nonlocal`!",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Tạo bảng ánh xạ nhãn `label2id`/`id2label`, lọc/xếp hạng kết quả truy vấn Top-K theo điểm tương đồng trong Visual Search (Phase 7) và RAG (Phase 8).",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 98.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 10.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 12,
+      "lessonId": "lesson-p01-11",
+      "titleVi": "Đọc/ghi tệp với with open, pathlib & JSON",
+      "titleEn": "File Handling, pathlib & JSON",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-collections-funcs",
+      "batchId": "batch-02",
+      "filePath": "content/lessons/phase-01/lesson-p01-11.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-10"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-10"
+      ],
+      "recommendedPrerequisites": "Chuỗi tiên quyết `['lesson-p01-10']` hợp lệ.",
+      "learningObjectivesChecked": "4/4 mục tiêu đã được viết mới hoàn toàn và đạt chuẩn xuất sắc (`341` từ giải thích, khắc phục triệt để `V3-ACAD-019`): dạy đầy đủ `with open(..., encoding='utf-8')` đối chiếu RAII C++, phân biệt `'r'` vs `'w'` vs `'a'`, `pathlib.Path` đa nền tảng và bộ tứ `json.dump`/`load` vs `dumps`/`loads`.",
+      "technicalClaimsChecked": [
+        "Cơ chế Context Manager (`__enter__` / `__exit__`) đóng tệp an toàn tương đương destructor RAII của `std::fstream` C++ và bắt buộc `encoding='utf-8'` trên Windows 11 tránh lỗi `cp1252` chính xác (`lesson-p01-11.json:23-28`).",
+        "Phân biệt chính xác `json.dump`/`json.load` (file object) với `json.dumps`/`json.loads` (chuỗi `str`) kèm `ensure_ascii=False` (`lesson-p01-11.json:28`)."
+      ],
+      "mathematicalClaimsChecked": [],
+      "sourceEvidence": [
+        "Python 3.13 Tutorial §7.2 (Reading and Writing Files — `with open(..., encoding='utf-8')`) & PEP 597",
+        "Python 3.13 Library Reference — `pathlib` (Object-oriented filesystem paths) & `json` (`ensure_ascii`)"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`lesson-p01-11.json:30-40`) chạy trực tiếp với `tempfile.TemporaryDirectory()`, `Path.mkdir(parents=True, exist_ok=True)`, ghi/đọc tệp JSON tiếng Việt thật bằng `with open` và ghi nối `'a'` vào `train.log`, khớp 100% `expectedOutput`.",
+      "exercisesReviewed": "Đã kiểm chứng đủ 3 bài bắt buộc: `ex-p01-11-json-summary`, `ex-p01-11-safe-path-join` và bài mới `ex-p01-11-file-utf8-checkpoint` (`L5 COLD_START` kiểm thử đọc/ghi tệp UTF-8 thật với cả chế độ `'w'` lẫn `'a'` trên hệ thống tệp ảo Pyodide!).",
+      "estimatedMinutes": 35,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p01-11-json-summary` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Lưu/nạp cấu hình thí nghiệm JSON, ghi nhật ký huấn luyện UTF-8 và nối đường dẫn đa nền tảng Windows 11 / Linux container trong mọi dự án AI.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 13,
+      "lessonId": "lesson-p01-12",
+      "titleVi": "Ngoại lệ (try/except/finally) & Xử lý lỗi an toàn",
+      "titleEn": "Exceptions & Error Handling",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-oop-debug",
+      "batchId": "batch-02",
+      "filePath": "content/lessons/phase-01/lesson-p01-12.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-09"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-09"
+      ],
+      "recommendedPrerequisites": "Chuỗi tiên quyết `['lesson-p01-09']` hợp lệ.",
+      "learningObjectivesChecked": "4/4 mục tiêu đạt chuẩn (`393` từ giải thích): giải thích rõ cả 4 nhánh `try / except / else / finally`, vì sao cấm `except:` trần (bắt nhầm cả `KeyboardInterrupt`/`SystemExit` thuộc `BaseException`), đối chiếu triết lý EAFP vs LBYL và nối nguyên nhân `raise ... from exc`.",
+      "technicalClaimsChecked": [
+        "Phân cấp `BaseException` vs `Exception` (lý do `except:` trần nuốt cả `KeyboardInterrupt`) và quy tắc thực thi `else` (chỉ khi không lỗi) vs `finally` (luôn chạy kể cả khi `return`) chính xác tuyệt đối (`lesson-p01-12.json:28`).",
+        "Cú pháp chuỗi ngoại lệ `raise ValueError(...) from exc` bảo toàn `__cause__` chính xác (`lesson-p01-12.json:28,33-39`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra tổng tỷ lệ chia tập dữ liệu $|\\text{train\\_r} + \\text{val\\_r} + \\text{test\\_r} - 1.0| > 10^{-6}$ với điều kiện từng tỷ lệ $> 0$ chính xác về mặt toán học (`phase-00-02.json:1120`), nhưng bộ test lại bỏ lọt trường hợp nghiệm âm có tổng bằng 1!"
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Tutorial §8 (Errors and Exceptions — `try`/`except`/`else`/`finally`, `raise ... from`)",
+        "Python Glossary — EAFP ('Easier to ask for forgiveness than permission') vs LBYL ('Look before you leap')"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`lesson-p01-12.json:30-40`) minh họa đồng thời cả 4 nhánh `try / except / else / finally` và `err.__cause__`, khớp 100% `expectedOutput`.",
+      "exercisesReviewed": "Đã kiểm chứng `ex-p01-12-safe-parse` (test ẩn `tc-3` chặn bắt lười `except Exception:`!) và `ex-p01-12-custom-validation` (đã vá lỗ hổng nghiệm âm `(1.2, -0.1, -0.1)` có tổng bằng `1.0` ở `tc-2` và sửa đúng tên hàm negative mutants `validate_split_ratios`!).",
+      "estimatedMinutes": 35,
+      "realisticMinutesEstimate": 35,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Thiết kế validation đầu vào fail-fast cho API suy luận FastAPI (FPT AI Track A) và kiểm tra tính hợp lệ siêu tham số thực nghiệm trước các lượt chạy GPU dài.",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 14,
+      "lessonId": "lesson-p01-13",
+      "titleVi": "Module, Package & Thư viện chuẩn Python",
+      "titleEn": "Modules, Imports & Standard Library",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-oop-debug",
+      "batchId": "batch-02",
+      "filePath": "content/lessons/phase-01/lesson-p01-13.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-11"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-11"
+      ],
+      "recommendedPrerequisites": "Chuỗi tiên quyết `['lesson-p01-11']` hợp lệ.",
+      "learningObjectivesChecked": "4/4 mục tiêu đạt chuẩn (`345` từ giải thích): giải thích cơ chế ưu tiên thư mục hiện tại của `sys.path` (bẫy đặt tên tệp `random.py`/`torch.py`), lý do cơ chế `spawn` của `multiprocessing` / PyTorch `DataLoader` trên Windows 11 bắt buộc có `if __name__ == '__main__':`, và 4 công cụ chuẩn `Counter`, `defaultdict`, `deque`, `heapq`.",
+      "technicalClaimsChecked": [
+        "Giải thích chính xác cơ chế `spawn` tiến trình con trên Windows 11 khiến code ngoài `if __name__ == '__main__':` bị nạp đệ quy khi `num_workers > 0` (`lesson-p01-13.json:28`).",
+        "Độ phức tạp `deque.popleft()` đạt $O(1)$ (khác `list.pop(0)` $O(n)$) và `heapq.nlargest(k, items)` đạt $O(N \\log K)$ chính xác (`lesson-p01-13.json:27-28`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "So sánh tổng xác suất bằng `math.isclose(sum(probs), 1.0, abs_tol=1e-6)` chính xác quanh mốc `1.0` (`phase-00-02.json:1305`)."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Tutorial §6 (Modules — `__name__ == '__main__'`, module search path `sys.path`)",
+        "Python 3.13 Library Reference — `collections` (`Counter`, `deque`, `defaultdict`), `heapq`, `multiprocessing` Programming Guidelines (Safe importing of main module on Windows spawn)"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`lesson-p01-13.json:30-40`) chạy trọn vẹn `defaultdict(list)`, `deque(maxlen=2)`, `heapq.nlargest`, `Counter` và `math.isclose` trong cổng `__main__`, khớp 100% `expectedOutput`.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc: `ex-p01-13-counter-stdlib`, `ex-p01-13-math-isclose` và bài viết mới `ex-p01-13-coldstart-group-by-label` (`L5 COLD_START` kết hợp `defaultdict` + `deque(maxlen=window_size)`).",
+      "estimatedMinutes": 35,
+      "realisticMinutesEstimate": 35,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Tăng tốc trực tiếp bài thi DSA phỏng vấn (`Counter`, `defaultdict`, `deque`, `heapq`) và tránh lỗi treo `DataLoader(num_workers=2)` trên Windows 11 + RTX 4060.",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 15,
+      "lessonId": "lesson-p01-14",
+      "titleVi": "OOP cơ bản: Class, self, __init__ & @dataclass",
+      "titleEn": "Basic OOP & Dataclasses (from C++ classes)",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-oop-debug",
+      "batchId": "batch-02",
+      "filePath": "content/lessons/phase-01/lesson-p01-14.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-13"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-13"
+      ],
+      "recommendedPrerequisites": "Chuỗi tiên quyết `['lesson-p01-13']` hợp lệ.",
+      "learningObjectivesChecked": "4/4 mục tiêu đã được mở rộng toàn diện và đạt chuẩn xuất sắc (`370` từ giải thích, khắc phục hoàn toàn `V3-ACAD-019`): dạy rõ `self` tường minh, Class vs Instance Attribute, kế thừa lớp `class Sub(Base):` kèm `super().__init__(...)` nối thẳng sang `torch.nn.Module`, giao thức `__len__`/`__getitem__`/`__repr__` của `Dataset`, và `@dataclass` + `field(default_factory=list)`.",
+      "technicalClaimsChecked": [
+        "Giải thích chính xác cơ chế chuyển lời gọi `obj.method(x)` thành `Class.method(obj, x)`, sự khác biệt giữa Class Attribute dùng chung với `self.attr` trong `__init__`, và yêu cầu gọi tường minh `super().__init__()` trong Python (`lesson-p01-14.json:27-28`).",
+        "Nêu đúng cơ chế bảo vệ của `@dataclass` chủ động ném `ValueError` khi khai báo trường mutable `= []` và bắt buộc dùng `field(default_factory=list)` (`lesson-p01-14.json:28,46`)."
+      ],
+      "mathematicalClaimsChecked": [],
+      "sourceEvidence": [
+        "Python 3.13 Tutorial §9.3 (A First Look at Classes — Class and Instance Variables, Inheritance `super()`)",
+        "Python 3.13 Library Reference — `dataclasses` (PEP 557 `field(default_factory=...)`) & Data Model (`__len__`, `__getitem__`, `__repr__`)"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`lesson-p01-14.json:30-40`) minh họa đồng thời kế thừa `LoRALayer(BaseLayer)` với `super().__init__`, `@dataclass ExpConfig` và `MiniDataset` đủ 3 dunder methods, khớp 100% `expectedOutput`.",
+      "exercisesReviewed": "Đã kiểm chứng `ex-p01-14-dataclass-config` (sửa lỗi Class Attribute, đã đồng bộ tên lớp negative mutant `MetricsHistory`), `ex-p01-14-tracker-class` (kiểm tra trực tiếp kế thừa `SampleDataset(BaseDataset)` + `super().__init__` + `__len__`/`__getitem__` + chống aliasing) và bài biến thể mới `ex-p01-14-variant-exp-dataclass` (yêu cầu viết `@dataclass` + `field(default_factory=list)`!).",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Trực tiếp chuẩn bị cho `torch.utils.data.Dataset` (`__len__`, `__getitem__`), `torch.nn.Module` (`super().__init__()`) và quản lý cấu hình thí nghiệm bằng `@dataclass`.",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 98.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 10.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 16,
+      "lessonId": "lesson-p01-15",
+      "titleVi": "Đọc Traceback & Tự gỡ lỗi không phụ thuộc AI",
+      "titleEn": "Reading Tracebacks & Systematic Debugging",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-oop-debug",
+      "batchId": "batch-02",
+      "filePath": "content/lessons/phase-01/lesson-p01-15.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-12",
+        "lesson-p01-14"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-12",
+        "lesson-p01-14"
+      ],
+      "recommendedPrerequisites": "Hội tụ hợp lý `['lesson-p01-12', 'lesson-p01-14']`.",
+      "learningObjectivesChecked": "4/4 mục tiêu đạt xuất sắc (`496` từ giải thích): quy trình 4 bước mổ xẻ Traceback ngược từ đáy, bảng chẩn đoán chi tiết đủ 6 nhóm ngoại lệ cốt lõi (`SyntaxError`, `NameError`, `TypeError`, `IndexError`, `KeyError`, `ValueError`) gắn với thói quen sai từ C++, và giải thích quy ước trả về `None` của các phương thức sửa tại chỗ (`.sort()`, `.append()`).",
+      "technicalClaimsChecked": [
+        "Quy trình đọc `Traceback (most recent call last)` từ dòng cuối cùng ngược lên frame mã nguồn người dùng và nguyên nhân lỗi `'NoneType' object is not subscriptable` khi gán `ordered = scores.sort()` (do các phương thức sửa tại chỗ `.sort()`, `.append()`, `.reverse()` của `list` trả về `None` theo thiết kế API chuẩn Python) hoàn toàn chính xác (`lesson-p01-15.json:28-38`)."
+      ],
+      "mathematicalClaimsChecked": [],
+      "sourceEvidence": [
+        "Python 3.13 Tutorial §8.1–8.2 & Built-in Exceptions hierarchy (`SyntaxError`, `NameError`, `TypeError`, `LookupError -> IndexError/KeyError`, `ValueError`)",
+        "Python Design & History FAQ — Why does `list.sort()` return `None`?"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`lesson-p01-15.json:31-40`) đối chiếu trực tiếp `scores.sort()` trả `None` với `sorted(scores)` trả list mới, khớp 100% `expectedOutput`; đồng thời `pyodideHarness.ts` và `errorHints.ts` trên UI lọc gọn frame lỗi người học rất nhất quán với bài giảng.",
+      "exercisesReviewed": "Đã kiểm chứng đủ 3 bài bắt buộc: `ex-p01-15-debug-traceback`, `ex-p01-15-fix-nested-dict` (giữ đúng cả ca `lr = 0.0` ở `tc-3`!) và bài tổng hợp mới `ex-p01-15-coldstart-triage-pipeline` (`L5 COLD_START` phòng vệ đồng thời cả 6 dạng lỗi dữ liệu bẩn).",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 48,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "Thời lượng thực tế ước tính khoảng `48` phút so với `estMinutes: 40` danh nghĩa (chênh `+8` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Kỹ năng sống còn để cai nghiện thói quen copy-paste lỗi vào AI — bắt buộc trong phỏng vấn live debugging và khi gỡ lỗi tensor shape / config trên máy cục bộ.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 17,
+      "lessonId": "lesson-p01-16",
+      "titleVi": "Kiểm thử với assert/pytest & Chuẩn bị CLI Checkpoint",
+      "titleEn": "Basic Testing & CLI Checkpoint Prep",
+      "phaseId": "phase-01",
+      "moduleId": "mod-p01-oop-debug",
+      "batchId": "batch-02",
+      "filePath": "content/lessons/phase-01/lesson-p01-16.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p01-15"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p01-15"
+      ],
+      "recommendedPrerequisites": "Chuỗi tiên quyết `['lesson-p01-15']` dẫn trực tiếp sang `mini-p01-cli-tracker` và `assess-p01-mastery`.",
+      "learningObjectivesChecked": "4/4 mục tiêu đạt xuất sắc (`370` từ giải thích): kiến trúc tách hàm thuần túy khỏi lớp CLI/File I/O, 4 nhóm ca kiểm thử bắt buộc (Happy path, Ca biên, Không sửa list gốc, Kiểm thử bắt lỗi âm `ValueError`), và lệnh chạy `.\\.venv\\Scripts\\python.exe -m pytest -v` trên Windows 11.",
+      "technicalClaimsChecked": [
+        "Nguyên lý tách hàm tính toán thuần túy (pure function) khỏi lớp giao tiếp I/O (`input`/`print`), lệnh chạy `.\\.venv\\Scripts\\python.exe -m pytest -v` trên PowerShell Windows 11, và so sánh số thực bằng `math.isclose` / `pytest.approx` đều chính xác (`lesson-p01-16.json:27-38`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức $\\text{Precision} = \\frac{TP}{TP + FP}$ với quy ước trả `0.0` khi $TP + FP = 0$ chính xác (`phase-00-02.json:1589`)."
+      ],
+      "sourceEvidence": [
+        "pytest Documentation (Good Integration Practices & `pytest.approx`)",
+        "Python 3.13 Language Reference §7.3 (`assert` statements) & `math.isclose`"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`lesson-p01-16.json:30-39`) tách rõ hàm `summarize_week` và hàm `test_summarize_week()` dùng `assert` + `math.isclose`, khớp 100% `expectedOutput`.",
+      "exercisesReviewed": "Đã kiểm chứng thiết kế mới rất xuất sắc của `ex-p01-16-assert-suite` (`L4 COLD_START` yêu cầu người học tự viết hàm kiểm thử `run_precision_tests(fn)` bằng `assert` và chấm bằng Mutation Testing trên các hàm `fn` lỗi!), `ex-p01-16-cli-checkpoint-core` (đã ghi rõ đặc tả `max(0, budget - total)` và đồng bộ negative mutants `tally_study_logs`) cùng bài biến thể `ex-p01-16-variant-precision-impl`.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Viết unit test `pytest` tách biệt logic khỏi I/O là yêu cầu bắt buộc để vượt qua `mini-p01-cli-tracker`, các dự án Portfolio `proj-1..4`, và quy trình CI thực tế tại FPT AI / NVIDIA.",
+      "revisionRequests": [],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 10.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    }
+  ]
+}

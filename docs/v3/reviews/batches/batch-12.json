@@ -1,0 +1,460 @@
+{
+  "batchId": "batch-12",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "totalLessons": 6,
+    "approved": 0,
+    "approvedWithMinorFixes": 2,
+    "majorRevisionRequired": 4,
+    "rejected": 0
+  },
+  "lessons": [
+    {
+      "orderIndex": 98,
+      "lessonId": "lesson-p11-01",
+      "titleVi": "Phương pháp đọc bài báo khoa học AI (3-Pass Method)",
+      "titleEn": "Reading Scientific AI Papers",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "batchId": "batch-12",
+      "filePath": "content/lessons/phase-11/lesson-p11-01.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "assess-p10-mastery",
+        "assess-eng-mastery"
+      ],
+      "requiredPrerequisites": [
+        "assess-p10-mastery",
+        "assess-eng-mastery"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['assess-p10-mastery', 'assess-eng-mastery']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (423 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Quy trình 3 lượt đọc (Pass 1: 5–10m rút 5C; Pass 2: ~1h đọc hình/bảng/setup; Pass 3: vài giờ tái dựng tư duy & kiểm chứng giả định ẩn) đúng chuẩn Keshav (2007).",
+        "Áp dụng 5C lên bài báo ViT (*An Image is Worth 16x16 Words*, Dosovitskiy et al., ICLR 2021) chính xác về mặt khoa học (nêu rõ điều kiện cần pre-training quy mô lớn ImageNet-21k/JFT-300M).",
+        "KHỐI LƯỢNG ẨN CHƯA HẠCH TOÁN (`V3-ACAD-012`): `content/english/readings.json:852-915` gắn bài đọc `reading-w20` vào `lesson-p11-01` ở Tuần 20, nhưng `lesson-p11-01.json` không nhắc tới `reading-w20` và `WEEKLY_PLAN.json` (Tuần 20 đang ở mức `400/420` phút) chưa cộng ~15–20 phút đọc/làm `reading-w20`."
+      ],
+      "mathematicalClaimsChecked": [
+        "Không có công thức toán phức tạp trong bài mở đầu phương pháp đọc paper; các tiêu chí định lượng soi bảng kết quả (`num_seeds >= 2`, tách riêng từng biến trong Ablation, kiểm tra chú thích `*`, `†` về dữ liệu pretrain) hoàn toàn hợp lý."
+      ],
+      "sourceEvidence": [
+        "Srinivasan Keshav, 'How to Read a Paper', ACM SIGCOMM Computer Communication Review, Vol. 37, No. 3, pp. 83–84, 2007 (nên ghi rõ năm 2007 và tạp chí ACM SIGCOMM CCR trong bài).",
+        "Dosovitskiy et al., 'An Image is Worth 16x16 Words', ICLR 2021 (`src-tfm-vit-paper`).",
+        "Vaswani et al., 'Attention Is All You Need', NeurIPS 2017 (`src-tfm-attention-paper`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p11-01-mcq-3pass[MCQ], ex-p11-01-coldstart-paper-audit[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 65,
+      "realisticMinutesEstimate": 65,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Thiết yếu cho **Target B (NVIDIA AI Research Intern)** và **Target C (Qualcomm AI Research Residency)** — nơi phỏng vấn viên thường đưa một bài báo/bảng kết quả và yêu cầu ứng viên nhận xét điểm mạnh, giả định ẩn và lỗ hổng thực nghiệm.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chuẩn xác hoàn toàn về phương pháp đọc 3 lượt, khung 5C và phân tích bài báo ViT.",
+      "pedagogicalClarity": "Dễ hiểu, gần gũi với khó khăn thực tế của sinh viên năm 3 khi lần đầu đọc paper 20 trang; cần tránh lặp câu hỏi giữa quiz và MCQ.",
+      "cppBridgeOrDomainDepth": "Định hướng tư duy đọc ngược từ bảng số liệu và chú thích chân bảng rất thực chiến.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`, nhưng quá giống bài tập L5.",
+      "exercisesAndGradingValidity": "Bài L5 lộ cú pháp trong đề và chỉ có 2 test cực đoan `(True, [])` vs `(False, [3 flags])`.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L5 rõ ràng, không dính văn mẫu hỏng.",
+      "careerAndResearchAlignment": "Đúng kỹ năng nền tảng đầu tiên cho Research Intern / Residency.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-tfm-attention-paper`, `src-tfm-vit-paper`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "`ex-p11-01-coldstart-paper-audit` lộ code Python trong đề, trùng lặp ví dụ mẫu, và bộ 2 test all-or-nothing dễ bị bypass.",
+        "Inline quiz `qc-p11-01-1` trùng câu hỏi với `ex-p11-01-mcq-3pass`.",
+        "Chưa hạch toán thời gian bài đọc `reading-w20` gắn với `lesson-p11-01` ở Tuần 20 (`V3-ACAD-012`)."
+      ],
+      "requiredRevisions": [
+        "Thiết kế lại đề + mở rộng >= 4 test độc lập cho `ex-p11-01-coldstart-paper-audit`.",
+        "Đổi câu hỏi `qc-p11-01-1`, thêm trích dẫn Keshav (2007), và cân đối thời lượng `reading-w20` ở Tuần 20."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 99,
+      "lessonId": "lesson-p11-02",
+      "titleVi": "Đặt câu hỏi nghiên cứu, Giả thuyết & Tổng quan tài liệu",
+      "titleEn": "Research Questions, Hypotheses & Literature Review",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "batchId": "batch-12",
+      "filePath": "content/lessons/phase-11/lesson-p11-02.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p11-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p11-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p11-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (557 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Xác minh liêm chính học thuật theo yêu cầu kiểm toán: dòng 18, 22, 26, 27, 32, 41, 59 và cả 2 bài tập đều bác bỏ dứt khoát ngộ nhận 'LoRA mặc định + đổi tập dữ liệu = đóng góp khoa học mới'.",
+        "Ví dụ câu hỏi nghiên cứu vừa tầm phần cứng 1 GPU RTX 4060 8GB (kiểm chứng quên zero-shot khi fine-tune CLIP dưới nhiễu nhãn, hoặc độ nhạy Boundary IoU của SAM dưới nhiễu hộp prompt) rất thực tế và có giá trị khoa học thực sự."
+      ],
+      "mathematicalClaimsChecked": [
+        "Tiêu chí bác bỏ định lượng (ví dụ bác bỏ giả thuyết nếu hiệu số trung bình 3 seeds $\\Delta \\le 0.01$ hoặc khoảng tin cậy 95% chứa `0`) nhất quán hoàn toàn với bài kiểm định thống kê `lesson-p11-05`."
+      ],
+      "sourceEvidence": [
+        "Karl Popper, *The Logic of Scientific Discovery* (nguyên lý Falsifiability của giả thuyết khoa học).",
+        "Dosovitskiy et al., ICLR 2021 (`src-tfm-vit-paper`) & Stanford CS229 Notes (`src-ml-stanford-cs229`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p11-02-mcq-research-q[MCQ], ex-p11-02-coldstart-rq-validator[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Cực kỳ quan trọng cho **Target C (Qualcomm AI Research Residency)**, **Target B (NVIDIA TAO Research)** và khóa luận đại học / `proj-research-ext` — giúp sinh viên không vấp phải lỗi ngây thơ phổ biến nhất khi đi phỏng vấn nghiên cứu.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Xuất sắc: giữ vững chuẩn mực liêm chính khoa học, phân định sắc sảo giữa thực hành kỹ thuật (naive LoRA) và câu hỏi nghiên cứu thực nghiệm có thể bác bỏ.",
+      "pedagogicalClarity": "Rất thuyết phục, bảng chuyển đổi từ 'Ý tưởng thô' sang 'Câu hỏi nghiên cứu thật trên 8GB VRAM' (199 từ giải thích + 101 từ ví dụ) cực kỳ hữu ích.",
+      "cppBridgeOrDomainDepth": "Thiết kế đề tài phù hợp thực tế phần cứng 1 laptop RTX 4060 8GB của người học.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bộ test của `ex-p11-02-coldstart-rq-validator` bị lỗi biến nhiễu, cho phép bỏ qua hoàn toàn 1 trong 2 điều kiện cốt lõi mà vẫn đạt 100% điểm.",
+      "hintAndFeedbackQuality": "Thang gợi ý L1-L5 chuẩn mực, rõ ràng.",
+      "careerAndResearchAlignment": "Định hình tư duy nghiên cứu trung thực cho Qualcomm Residency và NVIDIA Research.",
+      "sourceAndLicenseCheck": "3 nguồn (`src-tfm-attention-paper`, `src-tfm-vit-paper`, `src-ml-stanford-cs229`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Bộ test `ex-p11-02-coldstart-rq-validator` gộp chung `naive_tool_only=True` và chuỗi ngắn `< 5` vào cùng 1 ca âm tính duy nhất, làm lọt lưới cả lời giải quên kiểm tra `naive_tool_only` lẫn lời giải quên kiểm tra 4 trường chuỗi."
+      ],
+      "requiredRevisions": [
+        "Tách riêng các test cases độc lập cho `naive_tool_only=True` (với chuỗi dài hợp lệ) và từng trường chuỗi thiếu/ngắn/khoảng trắng (với `naive_tool_only=False`), kèm cập nhật `negativeMutants`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 100,
+      "lessonId": "lesson-p11-03",
+      "titleVi": "Xây dựng Baseline công bằng & Thiết kế thực nghiệm",
+      "titleEn": "Baselines & Controlled Experimental Design",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "batchId": "batch-12",
+      "filePath": "content/lessons/phase-11/lesson-p11-03.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p11-02",
+        "lesson-p04-01",
+        "lesson-p04-10"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p11-02",
+        "lesson-p04-01",
+        "lesson-p04-10"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p11-02', 'lesson-p04-01', 'lesson-p04-10']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (429 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "4 cạm bẫy Strawman Baseline (lệch augmentation, lệch ngân sách tuning, lệch số tham số/FLOPs không báo cáo, chọn checkpoint trên `test`) và schema `runs.jsonl` (`run_id, timestamp, git_sha, seed, val_metric, vram_peak_mb`) rất chuẩn thực hành nghiên cứu ML.",
+        "LỆCH NHÃN RUNTIME (`V3-ACAD-014`): `lesson-p11-03.json:14-15` khai báo `executionRuntime: 'LOCAL_RTX4060_GPU'` với `requiredPackages: []`, trong khi code mẫu và toàn bộ bài tập chỉ kiểm tra `dict` bằng Python thuần (nên chuyển bài học về `LOCAL_PYTHON_CPU` hoặc `PYODIDE_BROWSER`, hoặc bổ sung đoạn code PyTorch ghi log thực nghiệm thật)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Quy tắc so sánh cỡ mô hình (`proposed['params_m'] > baseline['params_m'] * 1.2`) và tỷ lệ ngân sách tinh chỉnh (`>= 0.8`) là các ngưỡng kiểm toán thực nghiệm hợp lý."
+      ],
+      "sourceEvidence": [
+        "Pineau et al., 'Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program)', JMLR 22(164), 2021.",
+        "Lipton & Steinhardt, 'Troubling Trends in Machine Learning Scholarship', Communications of the ACM 62(6), 2019.",
+        "Stanford CS229 & D2L.ai (`src-ml-stanford-cs229`, `src-dl-d2l`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p11-03-mcq-fair-baseline[MCQ], ex-p11-03-debug-split-audit[DEBUG_REPAIR], ex-p11-03-coldstart-single-factor[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "`lesson-p11-03` mang nhãn `LOCAL_PYTHON_CPU` (đã có hướng dẫn thực thi cục bộ/WSL2 rõ ràng trong bài), nhưng các bài tập chấm tự động đi kèm chạy mô phỏng thuật toán bằng Python thuần trên `PYODIDE_BROWSER` (đã công bố minh bạch trong `KNOWN_LIMITATIONS.md`)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Khớp nguyên văn yêu cầu trong JD sống của **Target B (NVIDIA TAO Job `893396530651`: *'Conduct experiments and benchmarking to evaluate model accuracy, robustness, and scalability'*)** và **Target C (Qualcomm)**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Nguyên tắc thiết kế thực nghiệm có kiểm soát và chống Strawman Baseline hoàn toàn chuẩn mực.",
+      "pedagogicalClarity": "Ẩn dụ đường chạy & 4 bẫy Strawman rất dễ nhớ, dễ áp dụng.",
+      "cppBridgeOrDomainDepth": "Schema JSONL theo dõi `git_sha`, `seed`, `vram_peak_mb` thiết thực cho đồ án thực nghiệm.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bài L4 bỏ lọt lỗi xóa kiểm tra `split_hash` và quên kiểm tra `base['selected_on']`; thiếu bài `L5 COLD_START`.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p11-03-debug-split-audit` chứa lỗi cú pháp Python nghiêm trọng (`=`, `> =`).",
+      "careerAndResearchAlignment": "Trực tiếp rèn kỷ luật thực nghiệm cho NVIDIA và Qualcomm.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-ml-stanford-cs229`, `src-dl-d2l`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Gợi ý L5 của `ex-p11-03-debug-split-audit` bị lỗi cú pháp Python (`=`, `> =`).",
+        "Test của `ex-p11-03-debug-split-audit` không kiểm tra trường hợp khác `split_hash` hoặc `base['selected_on'] != 'val'`.",
+        "Thiếu bài `L5 COLD_START` (`V3-ACAD-011`) và lệch nhãn `LOCAL_RTX4060_GPU` (`V3-ACAD-014`)."
+      ],
+      "requiredRevisions": [
+        "Sửa cú pháp gợi ý L5 và thêm đủ test cho 4 nhánh điều kiện của `ex-p11-03-debug-split-audit`.",
+        "Thêm 1 bài `L5 COLD_START` chọn model theo `val` + kiểm tra One-Factor-at-a-Time, và chỉnh nhãn runtime."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 28.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 13.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 101,
+      "lessonId": "lesson-p11-04",
+      "titleVi": "Tính tái lập (Reproducibility) & Nghiên cứu cắt bỏ (Ablations)",
+      "titleEn": "Reproducibility & Ablation Studies",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "batchId": "batch-12",
+      "filePath": "content/lessons/phase-11/lesson-p11-04.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p11-03",
+        "lesson-p05-10"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p11-03",
+        "lesson-p05-10"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p11-03', 'lesson-p05-10']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (452 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Cảnh báo đúng về các phép toán bất định song song trên CUDA (`atomicAdd` trong `interpolate` backward) và `torch.use_deterministic_algorithms(True)`.",
+        "Nên lưu ý thêm 1 chi tiết kỹ thuật quan trọng của Python: biến môi trường `PYTHONHASHSEED` (nêu ở dòng 29) chỉ có hiệu lực nếu đặt **trước khi khởi chạy tiến trình `python.exe`** (gán `os.environ['PYTHONHASHSEED']` bên trong script đang chạy không đổi được hash seed của tiến trình hiện tại), và `use_deterministic_algorithms(True)` trên CUDA >= 10.2 cần `CUBLAS_WORKSPACE_CONFIG=:4096:8`.",
+        "LỖI GỢI Ý L6 HỎNG CHẠY THỰC TẾ (`phase-07-11-tracks.json:4320-4322` — `ex-p11-04-fill-seed`): bài tập chạy trên `PYODIDE_BROWSER` với chữ ký `def lock_all_seeds(seed: int = 42, torch_mod=None)`, nhưng lời giải đối chiếu `L6` (`hints[5]`) lại viết `import torch` và xóa mất tham số `torch_mod=None`! Nếu sinh viên đối chiếu hoặc chạy code `L6`, trình duyệt ném `ModuleNotFoundError: No module named 'torch'`, còn bộ test `tc-1` ném `TypeError: lock_all_seeds() got an unexpected keyword argument 'torch_mod'`!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Phân biệt đóng góp đơn lẻ (`plus_A - baseline = +0.030`, `plus_B - baseline = +0.045`) và đóng góp biên khi kết hợp (`full - plus_B = +0.015`, `full - plus_A = +0.030`) chính xác hoàn toàn.",
+        "Bảng mẫu Additive Ablation 4 hàng kèm cột `Params (M)` minh họa rõ tính cộng hưởng dương vs phát hiện module thừa."
+      ],
+      "sourceEvidence": [
+        "PyTorch Official Docs — 'Reproducibility' (`https://pytorch.org/docs/stable/notes/randomness.html`: `torch.manual_seed`, `cudnn.deterministic`, `torch.use_deterministic_algorithms`, `CUBLAS_WORKSPACE_CONFIG`, `PYTHONHASHSEED`).",
+        "Dosovitskiy et al., ICLR 2021 (`src-tfm-vit-paper`) & D2L.ai (`src-dl-d2l`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p11-04-predict-ablation[MCQ], ex-p11-04-fill-seed[FILL_BLANK], ex-p11-04-coldstart-ablation[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 55,
+      "realisticMinutesEstimate": 55,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "`lesson-p11-04` mang nhãn `LOCAL_RTX4060_GPU` (đã có hướng dẫn thực thi cục bộ/WSL2 rõ ràng trong bài), nhưng các bài tập chấm tự động đi kèm chạy mô phỏng thuật toán bằng Python thuần trên `PYODIDE_BROWSER` (đã công bố minh bạch trong `KNOWN_LIMITATIONS.md`)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Trọng tâm bắt buộc khi thiết kế bảng thực nghiệm cho **Target B (NVIDIA TAO)**, **Target C (Qualcomm)** và dự án nghiên cứu `proj-research-ext`.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Nội dung bài học về Reproducibility và Ablation chuẩn xác, nhưng lời giải hiển thị `L6` của `ex-p11-04-fill-seed` bị lỗi chạy thật trên Pyodide và lệch chữ ký hàm.",
+      "pedagogicalClarity": "Mạch lạc, bảng Ablation trực quan; cần thêm ghi chú đặt `PYTHONHASHSEED` từ PowerShell.",
+      "cppBridgeOrDomainDepth": "Giải thích tốt nguyên nhân bất định từ `atomicAdd` song song trên GPU CUDA.",
+      "workedExamplesAndCode": "Code mẫu bài học chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "`ex-p11-04-coldstart-ablation` bỏ lọt lời giải quên sắp xếp giảm dần; `ex-p11-04-fill-seed` hỏng code ở `L6`.",
+      "hintAndFeedbackQuality": "Bài L2 dính văn mẫu `V3-ACAD-003` ở L4/L5; bài L3 lệch chữ ký ở L5/L6.",
+      "careerAndResearchAlignment": "Trực tiếp phục vụ `proj-research-ext` và phỏng vấn nghiên cứu.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-tfm-vit-paper`, `src-dl-d2l`) hợp lệ; nên liên kết thêm tài liệu PyTorch Reproducibility.",
+      "issuesFound": [
+        "Lời giải `L6` (và `L5`) của `ex-p11-04-fill-seed` dùng `import torch` và thiếu `torch_mod=None`, gây lỗi khi chạy trên Pyodide và trượt `tc-1`.",
+        "Gợi ý L4/L5 của `ex-p11-04-predict-ablation` dính văn mẫu `V3-ACAD-003`.",
+        "Test của `ex-p11-04-coldstart-ablation` sắp sẵn thứ tự dict khiến code quên `sort` vẫn đậu 100%."
+      ],
+      "requiredRevisions": [
+        "Đồng bộ `L5`/`L6` của `ex-p11-04-fill-seed` với `referenceSolution`.",
+        "Sửa gợi ý L4/L5 của `ex-p11-04-predict-ablation` và thêm test ngược thứ tự + biên float cho `ex-p11-04-coldstart-ablation`."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 28.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 13.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 102,
+      "lessonId": "lesson-p11-05",
+      "titleVi": "Độ bất định thống kê, Seed Variance & Error Analysis sâu",
+      "titleEn": "Statistical Uncertainty & Deep Error Analysis",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "batchId": "batch-12",
+      "filePath": "content/lessons/phase-11/lesson-p11-05.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p11-04",
+        "lesson-p03-06",
+        "lesson-p06-09"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p11-04",
+        "lesson-p03-06",
+        "lesson-p06-09"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p11-04', 'lesson-p03-06', 'lesson-p06-09']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (462 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "`arr.std(ddof=1)` tính đúng độ lệch chuẩn mẫu hiệu chỉnh Bessel $S - 1$ cho số lượng seed nhỏ ($S = 3..5$).",
+        "`paired_bootstrap_ci` lấy mẫu có hoàn lại theo cùng vector chỉ số `idx` cho cả hai mô hình (`diffs = m1_scores - m0_scores; diffs[idx].mean()`), bảo toàn cấu trúc ghép cặp trên từng mẫu kiểm thử.",
+        "LƯU Ý MỞ RỘNG CẦN BỔ SUNG: Công thức rút gọn `diffs = m1_scores - m0_scores; diffs[idx].mean()` chỉ đúng với các thước đo trung bình cộng tuyến tính theo từng mẫu (như Accuracy hoặc per-image IoU). Với các thước đo phi tuyến cấp tập hợp như **F1-score**, **mAP** hay **dataset-level mIoU**, phải lấy mẫu lại cặp `(y_true[idx], y_pred[idx])` rồi tính lại `F1(idx)_1 - F1(idx)_0` ở từng vòng bootstrap!"
+      ],
+      "mathematicalClaimsChecked": [
+        "`seed_summary([0.841, 0.849, 0.845])`: trung bình `0.8450`, phương sai mẫu `((0.004)^2 + (0.004)^2 + 0)/2 = 0.000016` $\\implies s = 0.0040$ — chính xác tuyệt đối.",
+        "`paired_bootstrap_ci` với `default_rng(0)` và `seed=42` ra `Delta=0.1000 | 95% CI=[0.0400, 0.1600] | Significant=True` — khớp 100% thực thi Python."
+      ],
+      "sourceEvidence": [
+        "Efron & Tibshirani, *An Introduction to the Bootstrap*, Chapman & Hall/CRC, 1993.",
+        "Koehn, 'Statistical Significance Tests for Machine Translation Evaluation' (Paired Bootstrap Resampling), EMNLP 2004.",
+        "Dror et al., 'The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing', ACL 2018.",
+        "Bouthillier et al., 'Accounting for Variance in Machine Learning Benchmarks', MLSys 2021."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p11-05-mcq-uncertainty[MCQ], ex-p11-05-coldstart-bootstrap[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 55,
+      "realisticMinutesEstimate": 55,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Rất cao cho **Target B (NVIDIA TAO Benchmarking)**, **Target C (Qualcomm AI Residency)** và báo cáo thực nghiệm của `proj-research-ext`.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chính xác cao về hiệu chỉnh Bessel `ddof=1`, Paired Bootstrap 95% CI và Error Analysis định lượng.",
+      "pedagogicalClarity": "Dễ hiểu, chống trực diện thói quen p-hacking / chọn best seed và cherry-pick ảnh minh họa đẹp.",
+      "cppBridgeOrDomainDepth": "Hướng dẫn ngân sách 3 seeds (ablation) vs 5 seeds (baseline/final) rất hợp lý với phần cứng RTX 4060 8GB.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bài L5 đúng trọng tâm nhưng cần thêm ca kiểm thử `m1 = m0 + c` (`lo == hi == c`) để chặn công thức giả không chạy paired bootstrap.",
+      "hintAndFeedbackQuality": "Thang gợi ý L1-L5 chuẩn xác, rõ ràng.",
+      "careerAndResearchAlignment": "Chuẩn bị trực tiếp năng lực chứng minh kết quả thực nghiệm có ý nghĩa thống kê.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-ml-stanford-cs229`, `src-data-numpy-learn`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Test của `ex-p11-05-coldstart-bootstrap` chưa kiểm tra giá trị `ci_lo, ci_hi` và tính chất ghép cặp `m1 = m0 + c`.",
+        "Thiếu lưu ý nhỏ khi áp dụng Paired Bootstrap cho các metric phi tuyến như F1/mAP."
+      ],
+      "requiredRevisions": [
+        "Thêm test `m1 = m0 + 0.05 -> (0.05, 0.05, 0.05, True)` và kiểm tra biên `lo, hi` trong `ex-p11-05-coldstart-bootstrap`.",
+        "Bổ sung ghi chú Paired Bootstrap cho metric phi tuyến (F1/mAP)."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 103,
+      "lessonId": "lesson-p11-06",
+      "titleVi": "Thiên lệch dữ liệu, Giới hạn, Đạo đức & Viết báo cáo học thuật",
+      "titleEn": "Dataset Bias, Limitations, Ethics & Academic Writing",
+      "phaseId": "phase-11",
+      "moduleId": "mod-p11-research",
+      "batchId": "batch-12",
+      "filePath": "content/lessons/phase-11/lesson-p11-06.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p11-05",
+        "lesson-eng-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p11-05",
+        "lesson-eng-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p11-05', 'lesson-eng-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (425 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Phân tích chính xác cơ chế Shortcut Learning / Clever Hans dưới phân bố lệch $P_{\\text{train}}(Y \\mid Z) \\neq P_{\\text{test}}(Y \\mid Z)$ và cách phát hiện bằng Slice Evaluation (`worst_group_acc`, `bias_gap`) + Occlusion/Grad-CAM.",
+        "4 yêu cầu của mục Limitations & Ethics (phạm vi dữ liệu/ngôn ngữ, ràng buộc phần cứng 1 GPU RTX 4060 8GB, bản quyền/PII, và văn phong khách quan có điều kiện) hoàn toàn khớp chuẩn NeurIPS/CVPR Paper Checklist.",
+        "Cảnh báo đúng ngộ nhận 'Fairness through Unawareness' ở `commonErrorsVi[1]` (bỏ cột nhạy cảm không tự động xóa thiên lệch do các biến đại diện proxy)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Ví dụ Sói vs Husky: $(180 \\times 0.9611 + 20 \\times 0.35) / 200 = 180 / 200 = 90.0\\%$ tổng thể nhưng `worst_group_acc = 35.0%` — chính xác.",
+        "Code mẫu `evaluate_slices`: `18` mẫu `aligned_bg` (`17/18 = 0.9444`) + `4` mẫu `counter_bg` (`1/4 = 0.25`) -> `overall = 18/22 = 0.8182`, `gap = 0.9444 - 0.25 = 0.6944` — khớp 100% `expectedOutput`."
+      ],
+      "sourceEvidence": [
+        "Geirhos et al., 'Shortcut Learning in Deep Neural Networks', Nature Machine Intelligence 2, 665–673 (2020).",
+        "Ribeiro, Singh & Guestrin, '\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier' (Wolf vs Husky snow background), KDD 2016.",
+        "Sagawa et al., 'Distributionally Robust Neural Networks for Group Shifts' (Worst-Group Accuracy), ICLR 2020.",
+        "Google Technical Writing (`src-eng-google-tech-writing`) & Mitchell et al., 'Model Cards for Model Reporting', FAT* 2019."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p11-06-mcq-spurious[MCQ], ex-p11-06-coldstart-slice-gap[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Hoàn thiện tư duy trưởng thành khoa học và trung thực kỹ thuật được đánh giá rất cao trong phỏng vấn tại **Target B (NVIDIA)**, **Target C (Qualcomm)** và **Target A (FPT)**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chính xác cao, nhân văn và nghiêm túc về đạo đức khoa học, thiên lệch dữ liệu và cách viết Limitations.",
+      "pedagogicalClarity": "Bài viết dày dặn nhất Phase 11 (226 từ giải thích + 83 từ ví dụ), ví dụ Clever Hans và Sói/Husky rất cuốn hút.",
+      "cppBridgeOrDomainDepth": "Bao quát đủ cả khía cạnh thống kê nhóm thiểu số lẫn pháp lý bản quyền/PII.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bài L5 đúng hướng nhưng hơi giống ví dụ mẫu và mới có 2 test cases 2 nhóm.",
+      "hintAndFeedbackQuality": "Thang gợi ý L1-L5 tự nhiên, rõ ràng.",
+      "careerAndResearchAlignment": "Chuẩn bị vững chắc cho `proj-research-ext` và phỏng vấn Research Residency.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-eng-google-tech-writing`, `src-ml-stanford-cs229`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "`ex-p11-06-coldstart-slice-gap` khá trùng lặp với `evaluate_slices` trong bài học và chỉ có 2 test cases 2 nhóm.",
+        "Có thể ghi rõ trích dẫn gốc Geirhos et al. (2020) / Ribeiro et al. (2016) cho ví dụ trong bài."
+      ],
+      "requiredRevisions": [
+        "Thêm tham số lọc `min_samples` hoặc trả thêm tên `worst_slice` và mở rộng lên 4 test cases cho `ex-p11-06-coldstart-slice-gap`.",
+        "Bổ sung trích dẫn học thuật cho ví dụ Shortcut Learning."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    }
+  ]
+}

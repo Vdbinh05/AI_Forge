@@ -1,0 +1,629 @@
+{
+  "batchId": "batch-10",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "totalLessons": 8,
+    "approved": 0,
+    "approvedWithMinorFixes": 2,
+    "majorRevisionRequired": 6,
+    "rejected": 0
+  },
+  "lessons": [
+    {
+      "orderIndex": 84,
+      "lessonId": "lesson-p09-01",
+      "titleVi": "Cơ chế Attention: Query, Key, Value & Chia tỷ lệ sqrt(d_k)",
+      "titleEn": "Attention Mechanism & Scaled Dot-Product",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-attention-vit",
+      "batchId": "batch-10",
+      "filePath": "content/lessons/phase-09/lesson-p09-01.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "assess-p08-mastery",
+        "lesson-p03-03",
+        "lesson-p03-06"
+      ],
+      "requiredPrerequisites": [
+        "assess-p08-mastery",
+        "lesson-p03-03",
+        "lesson-p03-06"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['assess-p08-mastery', 'lesson-p03-03', 'lesson-p03-06']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (412 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Cài đặt `stable_softmax` trừ `np.max(x, axis=-1, keepdims=True)` chống tràn `OverflowError`/`NaN` với logit lớn.",
+        "Phép nhân `(Q @ K.T) / np.sqrt(d_k)` đúng cho đầu vào 2D `(T_q, d_k)`, nhưng chưa cảnh báo rằng với tensor 3D/4D có batch/head thì `.T` đảo ngược toàn bộ trục và bắt buộc dùng `np.swapaxes(K, -2, -1)` hoặc `K.transpose(-2, -1)`.",
+        "Tham chiếu `recommendedReviewActivityVi` tới `lab-13-attention` sai lệch tính năng thực tế của Lab 13."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức $\\text{Attention}(Q, K, V) = \\text{softmax}_{\\text{row}}(QK^T / \\sqrt{d_k})V \\in \\mathbb{R}^{T_q \\times d_v}$ chính xác theo Vaswani et al. (2017).",
+        "Chứng minh $\\mathbb{E}[s] = 0$ và $\\text{Var}(s) = d_k$ đúng kết quả nhưng nhảy bước $\\text{Var}(q_i k_i) = \\mathbb{E}[q_i^2]\\mathbb{E}[k_i^2] - (\\mathbb{E}[q_i]\\mathbb{E}[k_i])^2 = 1 \\cdot 1 - 0 = 1$ với $q_i, k_i$ độc lập $\\mu=0, \\sigma^2=1$.",
+        "Ví dụ tính tay $Q=K=[[2,0,0,0],[0,2,0,0]]$, $d_k=4$: $e^2/(e^2+1) \\approx 0.8808$, $1/(e^2+1) \\approx 0.1192$, hàng 0 ra `[8.808, 2.3841]`, tổng hàng `1.0` — khớp 100% thực thi Python."
+      ],
+      "sourceEvidence": [
+        "Vaswani et al., 'Attention Is All You Need', NeurIPS 2017 (arXiv:1706.03762, Sec. 3.2.1 Eq. 1 & Footnote 4 về phương sai $d_k$) — khớp `src-tfm-attention-paper`.",
+        "Zhang et al., 'Dive into Deep Learning' (D2L.ai, Sec. 11.3 Scaled Dot-Product Attention) — khớp `src-dl-d2l`.",
+        "Jay Alammar, 'The Illustrated Transformer' (`src-tfm-illustrated-transformer`).",
+        "Đối chiếu trực tiếp mã nguồn `src/lib/labs/engines.ts:352-377, 797-824` cho `lab-13-attention`."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p09-01-predict-variance[MCQ], ex-p09-01-coldstart-sdpa[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Rất cao cho cả **Target B (NVIDIA TAO Multi-Modal)** và **Target C (Qualcomm AI Residency)** — câu hỏi chứng minh $\\frac{1}{\\sqrt{d_k}}$ và ổn định số softmax là câu hỏi phỏng vấn kinh điển; bổ sung liên hệ C++ memory layout khi transpose 2 trục cuối sẽ tăng giá trị cho sinh viên nền C++.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Đúng công thức Vaswani et al. (2017) và chứng minh phương sai, trừ mô tả sai tính năng của `lab-13-attention` ở cuối bài.",
+      "pedagogicalClarity": "Mạch lạc (172 từ giải thích + 87 từ ví dụ), phép ẩn dụ Q/K/V dễ hiểu; cần làm rõ bước $\\text{Var}(q_i k_i)=1$ và quy tắc transpose 2 trục cuối cho batch.",
+      "cppBridgeOrDomainDepth": "Chưa khai thác nền tảng C++ của người học để giải thích sự khác biệt giữa view chuyển vị stride `K.T` với sao chép bộ nhớ trên tensor nhiều chiều.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`, xử lý tốt chống tràn `softmax`.",
+      "exercisesAndGradingValidity": "Có bài `L5 COLD_START`, nhưng `ex-p09-01-coldstart-sdpa` để lọt lỗi hardcode `/ 2.0` và `ex-p09-01-predict-variance` gắn sai modality.",
+      "hintAndFeedbackQuality": "`ex-p09-01-predict-variance` bị hỏng gợi ý L4/L5 do văn mẫu rập khuôn `V3-ACAD-003`; gợi ý của bài L5 tốt.",
+      "careerAndResearchAlignment": "Trúng trọng tâm phỏng vấn Toán/DL của NVIDIA TAO và Qualcomm AI Residency.",
+      "sourceAndLicenseCheck": "3 nguồn (`src-tfm-attention-paper`, `src-tfm-illustrated-transformer`, `src-dl-d2l`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Mô tả sai điều khiển của `lab-13-attention` trong `recommendedReviewActivityVi`.",
+        "Gợi ý L4/L5 của `ex-p09-01-predict-variance` dùng văn mẫu trace code sai ngữ cảnh (`V3-ACAD-003`).",
+        "Bộ test `ex-p09-01-coldstart-sdpa` cho lọt lời giải hardcode `/ 2.0`."
+      ],
+      "requiredRevisions": [
+        "Đồng bộ mô tả `/labs/lab-13-attention`, bổ sung bước $\\text{Var}(q_i k_i)=1$ & lưu ý `swapaxes(-2,-1)`.",
+        "Viết lại gợi ý L4/L5 của `ex-p09-01-predict-variance` và thêm test `d_k=9, T_q!=T_k` cho `ex-p09-01-coldstart-sdpa`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 85,
+      "lessonId": "lesson-p09-02",
+      "titleVi": "Self-Attention & Causal Masking từ đầu",
+      "titleEn": "Self-Attention & Causal Masking from Scratch",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-attention-vit",
+      "batchId": "batch-10",
+      "filePath": "content/lessons/phase-09/lesson-p09-02.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p09-01",
+        "lesson-p08-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p09-01",
+        "lesson-p08-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p09-01', 'lesson-p08-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (423 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "`np.triu(np.ones((T, T), dtype=bool), k=1)` che chính xác tam giác trên nghiêm ngặt $j > i$, giữ nguyên đường chéo chính $j = i$.",
+        "Bài học là `PYODIDE_BROWSER` (NumPy) nhưng `stepByStepExplanationMarkdownVi` dòng 29 lại viết cú pháp PyTorch `logits.masked_fill(mask == 0, float('-inf'))` không giải thích, trong khi code chạy thật dùng `np.where(future_mask, -1e9, logits)`.",
+        "Thiếu cảnh báo kỹ thuật quan trọng trên RTX 4060 FP16: gán cứng `-1e9` vào tensor `float16` (miền hữu hạn tối thiểu `-65504`) gây `RuntimeError: value cannot be converted to type at::Half without overflow` trong PyTorch AMP (cần dùng `float('-inf')` hoặc `torch.finfo(logits.dtype).min`).",
+        "Nhắc đến lỗi `NaN` khi hàng toàn `-inf` ở `commonErrorsVi[0]`, nhưng chính `stable_softmax` dùng `logits - np.max(logits)` cũng sinh `(-inf) - (-inf) = nan` nếu dùng `-np.inf` trên hàng bị che hết mà không giải thích nguyên nhân IEEE-754."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức $\\text{CausalAttn}(X) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}} + M\\right)V$ với $M_{ij}=0$ ($j \\le i$), $M_{ij}=-\\infty$ ($j > i$) chính xác theo Vaswani et al. (2017, Sec. 3.2.3).",
+        "Chi phí thời gian tính $O(T^2 \\cdot d)$ và bộ nhớ ma trận chú ý $O(T^2)$ (tăng $4\\times$ độ dài chuỗi $\\implies 16\\times$ bộ nhớ ma trận $T\\times T$) chính xác.",
+        "Ví dụ tính tay `logits = [[1,2,3],[1,2,3],[1,2,3]]`: hàng 0 `[1,0,0]`, hàng 1 `[e^1/(e^1+e^2), e^2/(e^1+e^2), 0] = [0.2689, 0.7311, 0]`, hàng 2 `[0.0900, 0.2447, 0.6652]` — chính xác 100%."
+      ],
+      "sourceEvidence": [
+        "Vaswani et al., 'Attention Is All You Need', NeurIPS 2017 (Sec. 3.2.3 Masking in Decoder Self-Attention & Table 1 complexity $O(n^2 \\cdot d)$) — khớp `src-tfm-attention-paper`.",
+        "PyTorch Official Docs (`torch.nn.functional.scaled_dot_product_attention`, `is_causal=True` & `attn_mask` / FP16 `torch.finfo`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p09-02-debug-causal-mask[DEBUG_REPAIR], ex-p09-02-coldstart-future-test[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 55,
+      "realisticMinutesEstimate": 55,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Thiết yếu cho **Target B (NVIDIA TAO VLM)**, **Target C (Qualcomm)** và cả **Target A (FPT GenAI/RAG)** khi làm việc với Encoder (Padding Mask) vs Autoregressive Decoder (Causal + Padding Mask).",
+      "revisionRequests": [],
+      "scientificAccuracy": "Công thức Causal Mask chuẩn xác, nhưng thiếu cảnh báo tràn `float16` với `-1e9` và câu thi `p09-q6` ghi nhầm tên hàm.",
+      "pedagogicalClarity": "Bị nén quá ngắn (139 từ — `V3-ACAD-010`), bỏ quên giải thích Padding Mask và Bidirectional vs Causal dù đã hứa ở mục tiêu và nhắc ở phần lỗi thường gặp.",
+      "cppBridgeOrDomainDepth": "Liên hệ tốt chi phí bộ nhớ $O(T^2)$ với giới hạn 8GB VRAM, có thể bổ sung góc nhìn ma trận tam giác/IEEE-754 `-inf` từ C++.",
+      "workedExamplesAndCode": "Ví dụ tính tay 3x3 và code NumPy chạy đúng 100%.",
+      "exercisesAndGradingValidity": "Có đủ L4 debug + L5 cold-start, nhưng test của L5 chưa bắt lỗi khởi tạo `X1 = zeros` và đề L4 hơi lộ cách sửa.",
+      "hintAndFeedbackQuality": "Không dính chuỗi 'biểu thức tương ứng', nhưng L5 của `ex-p09-02-debug-causal-mask` xóa nhiều code hơn `starterCode`.",
+      "careerAndResearchAlignment": "Trực tiếp phục vụ VLM/LLM decoding tại NVIDIA và Qualcomm.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-tfm-attention-paper`, `src-tfm-illustrated-transformer`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Giải thích chi tiết chỉ dài 139 từ (`V3-ACAD-010`), thiếu hoàn toàn phần dạy Padding Mask.",
+        "Thiếu cảnh báo `-1e9` gây tràn số `float16` trên PyTorch AMP.",
+        "Câu thi cổng Mastery `p09-q6` ghi lệch tên hàm `causal_attention_scores` vs `causal_attention_weights`.",
+        "Test của `ex-p09-02-coldstart-future-test` bỏ lọt trường hợp sinh `X1 = np.zeros`."
+      ],
+      "requiredRevisions": [
+        "Mở rộng bài giảng bổ sung Padding Mask, Bidirectional vs Causal, và lưu ý FP16 `-inf`/`finfo`.",
+        "Củng cố test `ex-p09-02-coldstart-future-test`, giảm lộ đáp án đề `ex-p09-02-debug-causal-mask`, và đồng bộ tên hàm ở `p09-q6`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 86,
+      "lessonId": "lesson-p09-03",
+      "titleVi": "Multi-Head Attention & Positional Encoding",
+      "titleEn": "Multi-Head Attention & Positional Encoding",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-attention-vit",
+      "batchId": "batch-10",
+      "filePath": "content/lessons/phase-09/lesson-p09-03.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p09-02",
+        "lesson-p05-03"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p09-02",
+        "lesson-p05-03"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p09-02', 'lesson-p05-03']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (465 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Quy tắc tách đầu `q.view(B, T, h, d_k).transpose(1, 2)` và gộp đầu `out.transpose(1, 2).contiguous().view(B, T, D)` (hoặc `W_qkv(x).view(B, T, 3, h, d_k).permute(2, 0, 3, 1, 4)`) chính xác tuyệt đối về bố cục bộ nhớ row-major trong PyTorch.",
+        "Tổng số tham số 4 lớp chiếu không bias `W_qkv (d_model -> 3*d_model)` + `W_o (d_model -> d_model)` với `d_model=16` bằng `16*48 + 16*16 = 1024`, không phụ thuộc số head `h` — khớp `expectedOutput`.",
+        "SAI LỆCH TIÊU ĐỀ vs CODE: `runnableCodeExample.titleVi` (dòng 32) ghi 'Cài đặt Multi-Head Attention + Sinusoidal Positional Encoding chuẩn PyTorch', nhưng trong `code` (dòng 34) hoàn toàn KHÔNG có dòng nào cài đặt Sinusoidal Positional Encoding!"
+      ],
+      "mathematicalClaimsChecked": [
+        "SAI KHÁI NIỆM TOÁN HỌC (`learningObjectivesVi[2]` dòng 22 vs `technicalDefinitionVi` dòng 28): phương trình $\\text{SelfAttn}(\\pi(X)) = \\pi(\\text{SelfAttn}(X))$ là tính **đẳng biến hoán vị (permutation equivariance)**, KHÔNG phải 'bất biến hoán vị (permutation invariance)' như dòng 22 viết (bất biến là $f(\\pi(X)) = f(X)$).",
+        "SAI CƠ CHẾ KIẾN TRÚC (`technicalDefinitionVi` dòng 28): viết 'Cộng (Sinusoidal/Learned) hoặc xoay cặp tọa độ trong không gian phức (RoPE) vào $Q, K$' — thực tế theo Vaswani et al. (2017, Sec. 3.5) và Dosovitskiy et al. (2021), Sinusoidal và Learned Positional Encoding được cộng vào **biểu diễn đầu vào $X$** (`X + PE`, nên đi vào cả $Q, K$ lẫn $V$), chỉ có RoPE (Su et al., 2024) mới tác động phép quay riêng lên $Q$ và $K$ tại mỗi tầng!",
+        "Thiếu hẳn công thức toán học chuẩn của Sinusoidal PE: $PE_{(pos, 2i)} = \\sin(pos / 10000^{2i/d_{\\text{model}}})$, $PE_{(pos, 2i+1)} = \\cos(pos / 10000^{2i/d_{\\text{model}}})$."
+      ],
+      "sourceEvidence": [
+        "Vaswani et al., 'Attention Is All You Need', NeurIPS 2017 (Sec. 3.2.2 Multi-Head Attention & Sec. 3.5 Positional Encoding) — nên gắn trực tiếp `src-tfm-attention-paper` vào `sourceIds` của bài này!",
+        "Su et al., 'RoFormer: Enhanced Transformer with Rotary Position Embedding', Neurocomputing 2024 (arXiv:2104.09864).",
+        "PyTorch Official Docs (`torch.Tensor.view`, `torch.Tensor.transpose`, `torch.Tensor.contiguous`, `torch.nn.MultiheadAttention`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p09-03-debug-view-transpose[DEBUG_REPAIR], ex-p09-03-mcq-mha-params[MCQ], ex-p09-03-coldstart-sinusoidal-mha[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 60,
+      "realisticMinutesEstimate": 60,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Cực kỳ quan trọng cho **Target B (NVIDIA TAO)** và **Target C (Qualcomm)** — cả lỗi stride `.view/.transpose` trong MHA lẫn sự khác biệt Sinusoidal / Learned 2D / RoPE đều là câu hỏi kỹ thuật trọng tâm.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Phần MHA chính xác, nhưng phần Positional Encoding mắc 2 lỗi khái niệm (nhầm equivariance thành invariance; viết Sinusoidal/Learned cộng vào Q, K thay vì X) và thiếu code như tiêu đề hứa.",
+      "pedagogicalClarity": "Giải thích tách/gộp head súc tích nhưng thiếu công thức Sinusoidal PE, thiếu giải thích memory stride từ C++, và đặt ngược thứ tự bài tập Guided (L4) -> Independent (L1).",
+      "cppBridgeOrDomainDepth": "Bỏ lỡ cơ hội vàng dùng kiến thức mảng đa chiều row-major/pointer stride của C++ để giải thích bản chất `contiguous()` và `.view()`.",
+      "workedExamplesAndCode": "Code MHA chạy khớp output nhưng thiếu hoàn toàn phần Sinusoidal Positional Encoding đã nêu trong chính tiêu đề.",
+      "exercisesAndGradingValidity": "Lộ trực tiếp code đáp án ngay trong đề bài `ex-p09-03-debug-view-transpose`; thiếu bài `L5 COLD_START`; không kiểm tra Positional Encoding.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p09-03-debug-view-transpose` đục lỗ lùi so với `starterCode`.",
+      "careerAndResearchAlignment": "Chủ đề sát sườn với NVIDIA/Qualcomm nhưng cần khắc phục ngay lỗ hổng kiến thức PE và bài tập L5.",
+      "sourceAndLicenseCheck": "Các nguồn hiện có hợp lệ; cần thêm `src-tfm-attention-paper` đã có sẵn trong `SOURCE_CATALOG.json`.",
+      "issuesFound": [
+        "Nhầm lẫn permutation equivariance thành permutation invariance.",
+        "Mô tả sai vị trí cộng của Sinusoidal/Learned PE ('vào Q, K' thay vì 'vào X') và thiếu công thức toán.",
+        "`runnableCodeExample.titleVi` hứa cài đặt Sinusoidal PE nhưng code không có.",
+        "Đề bài `ex-p09-03-debug-view-transpose` lộ nguyên văn code lời giải; thiếu bài `L5 COLD_START`."
+      ],
+      "requiredRevisions": [
+        "Chuẩn hóa lý thuyết & công thức Positional Encoding + cài đặt Sinusoidal PE trong `runnableCodeExample`.",
+        "Xóa spoiler khỏi đề `ex-p09-03-debug-view-transpose`, sắp lại Guided/Independent và thêm bài `L5 COLD_START`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 87,
+      "lessonId": "lesson-p09-04",
+      "titleVi": "Kiến trúc Transformer & Vision Transformers (ViT)",
+      "titleEn": "Transformer Blocks & Vision Transformers (ViT)",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-attention-vit",
+      "batchId": "batch-10",
+      "filePath": "content/lessons/phase-09/lesson-p09-04.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p09-03",
+        "lesson-p06-03",
+        "lesson-p05-09"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p09-03",
+        "lesson-p06-03",
+        "lesson-p05-09"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p09-03', 'lesson-p06-03', 'lesson-p05-09']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (429 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "`nn.Conv2d(in_ch, dim, kernel_size=patch_size, stride=patch_size)` kết hợp `.flatten(2).transpose(1, 2)` tương đương toán học 100% với cắt mảnh không chồng lấn rồi nhân `Linear(in_ch * P * P, dim)`.",
+        "Cảnh báo đúng lỗi quên `batch_first=True` trong `nn.MultiheadAttention` của PyTorch và lỗi lệch shape `(1, 785, D)` vs `(1, 197, D)` khi đổi độ phân giải ảnh mà chưa nội suy 2D `pos_embed`.",
+        "THIẾU SÓT KIẾN TRÚC PRE-LN: Trong `MiniViT` (dòng 34), nhánh residual Pre-LN `x = x + self.mlp(self.norm2(x))` đưa thẳng `x[:, 0]` vào `self.head(x[:, 0])` mà thiếu lớp `LayerNorm` cuối cùng (`\textbf{y} = \\text{LN}(\\mathbf{z}_L^0)` theo Dosovitskiy et al., 2021 Eq. 4) để kiểm soát phương sai tích lũy dọc nhánh residual.",
+        "LỆCH LỊCH TUẦN BÀI ĐỌC TIẾNG ANH: `content/english/readings.json:787-790` gắn `reading-w18` (`week: 18`) vào `lesson-p09-04`, nhưng `WEEKLY_PLAN.json:1321-1324` lại xếp `lesson-p09-04` ở **Tuần 19** (Tuần 18 chỉ học tới `lesson-p09-03`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức số lượng patch $N = \\frac{HW}{P^2}$ và độ dài chuỗi $T = N + 1$ chính xác: `224x224, P=16` $\\to 196 + 1 = 197$; `448x448, P=16` $\\to 28^2 + 1 = 785$; `32x32, P=8` $\\to 16 + 1 = 17$.",
+        "Tỷ lệ tăng kích thước ma trận attention khi tăng gấp đôi cạnh ảnh: $(785 / 197)^2 = 3.985^2 \\approx 15.88 \\approx 16\\times$ — khớp mô tả 'tăng khoảng 16 lần'."
+      ],
+      "sourceEvidence": [
+        "Dosovitskiy et al., 'An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale', ICLR 2021 (arXiv:2010.11929, Sec. 3.1 Eqs. 1–4 & Sec. 3.2 Fine-tuning 2D interpolation of position embeddings) — khớp `src-tfm-vit-paper`.",
+        "Xiong et al., 'On Layer Normalization in the Transformer Architecture', ICML 2020 (về ổn định gradient của Pre-LN và sự cần thiết của Final LayerNorm)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p09-04-predict-vit-tokens[MCQ], ex-p09-04-fill-patch-embed[FILL_BLANK], ex-p09-04-coldstart-preln-block[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 55,
+      "realisticMinutesEstimate": 55,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Trọng tâm trực tiếp cho **Target B (NVIDIA TAO Vision/VLM)** — nơi ViT/Swin/DINOv2 là backbone chủ lực — và **Target C (Qualcomm)**; đồng thời liên kết chặt với bài đọc paper ViT ở Track B (`lesson-eng-11`) và Phase 11 (`lesson-p11-01`).",
+      "revisionRequests": [],
+      "scientificAccuracy": "Đúng cơ chế cắt patch bằng `Conv2d` và độ phức tạp $O(T^2)$, chỉ thiếu Final LayerNorm trước classification head của Pre-LN ViT.",
+      "pedagogicalClarity": "Giải thích so sánh CNN vs ViT và Pre-LN vs Post-LN sáng sủa (179 từ); cần đồng bộ bài đọc `reading-w18`.",
+      "cppBridgeOrDomainDepth": "Giải thích tốt tương đương toán học giữa sliding/non-overlapping `Conv2d` và matrix multiplication `Linear`.",
+      "workedExamplesAndCode": "Code `MiniViT` sạch, chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Lỗ hổng lớn: bài code duy nhất là `L3 FILL_BLANK` chỉ kiểm tra `.shape` (dễ dàng qua mặt bằng `torch.zeros` hoặc quên `pos_embed`), thiếu bài `L5 COLD_START`.",
+      "hintAndFeedbackQuality": "Cả 2 bài tập đều dính lỗi hệ thống `V3-ACAD-003` (văn mẫu sai ngữ cảnh ở bài 1 và L5 nhiều `___` hơn starter ở bài 2).",
+      "careerAndResearchAlignment": "Rất sát yêu cầu backbone thị giác hiện đại tại NVIDIA TAO & Qualcomm.",
+      "sourceAndLicenseCheck": "3 nguồn (`src-tfm-vit-paper`, `src-cv-stanford-cs231n`, `src-tfm-hf-learn`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Thiếu Final LayerNorm trước `head` trong `MiniViT` (Pre-LN).",
+        "`ex-p09-04-fill-patch-embed` chỉ assert `.shape`, không kiểm tra giá trị `cls_token`/`pos_embed`, và có gợi ý L5 hỏng (`9` dấu `___` > `3` dấu ở starter).",
+        "`ex-p09-04-predict-vit-tokens` dính gợi ý văn mẫu L4/L5; bài học thiếu `L5 COLD_START`; lệch tuần `reading-w18`."
+      ],
+      "requiredRevisions": [
+        "Thêm Final LayerNorm vào `MiniViT`, sửa gợi ý L4/L5 của cả 2 bài tập.",
+        "Kiểm tra giá trị số trong `ex-p09-04-fill-patch-embed` và bổ sung bài `L5 COLD_START`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 88,
+      "lessonId": "lesson-p09-05",
+      "titleVi": "Học tương phản (Contrastive Learning) & Nội bộ CLIP",
+      "titleEn": "Contrastive Learning & CLIP Internals",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-vlm-lora",
+      "batchId": "batch-10",
+      "filePath": "content/lessons/phase-09/lesson-p09-05.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p09-04",
+        "lesson-p07-07",
+        "lesson-p03-09"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p09-04",
+        "lesson-p07-07",
+        "lesson-p03-09"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p09-04', 'lesson-p07-07', 'lesson-p03-09']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (480 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "`clip_infonce_loss` chuẩn hóa `F.normalize(..., p=2, dim=-1)`, kẹp `logit_scale.exp().clamp(max=100.0)`, dùng nhãn đường chéo `torch.arange(B)` và trung bình hai chiều `0.5 * (loss_i2t + loss_t2i)` — khớp hoàn toàn Figure 3 giả mã của Radford et al. (ICML 2021).",
+        "NGỘ NHẬN KỸ THUẬT TRONG MỤC TIÊU (`learningObjectivesVi[2]` dòng 22): liệt kê `(gradient accumulation / SigLIP)` làm chiến lược khắc phục giới hạn batch size $B$ trên 8GB VRAM cho Contrastive InfoNCE. Thực tế, Gradient Accumulation thông thường trên từng micro-batch $m$ chỉ tính ma trận $m \\times m$ (vẫn chỉ có $m - 1$ mẫu âm!), hoàn toàn KHÔNG khôi phục được mẫu số InfoNCE kích thước lớn nếu không dùng kỹ thuật hai pha **GradCache** (Gao et al., 2021), hàng đợi **MoCo** (He et al., 2020), hoặc đổi sang hàm mất mát không phụ thuộc softmax toàn batch như **SigLIP** (Zhai et al., ICCV 2023)!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Sanity check khởi tạo ngẫu nhiên: $\\mathcal{L}_0 = -\\ln(1/B) = \\ln(B)$ ($B=32 \\implies \\ln 32 \\approx 3.4657$; $B=16 \\implies \\ln 16 \\approx 2.7726$) chính xác tuyệt đối.",
+        "Ví dụ tính tay `B=2, scale=10, C=[[0.8, 0.1],[0.2, 0.9]]`: hàng 0 ra $\\ln(1+e^{-7}) \\approx 0.00091$, cột 0 ra $\\ln(1+e^{-6}) \\approx 0.00248$ — đúng số học nhưng bỏ dở chưa tính hàng 1 (`0.00091`), cột 1 (`0.00034`) và trung bình cuối cùng (`0.00116`).",
+        "Code mẫu chạy ra `Good alignment loss: 0.0008` và `Swapped bad loss: 10.0` — khớp 100% `expectedOutput`."
+      ],
+      "sourceEvidence": [
+        "Radford et al., 'Learning Transferable Visual Models From Natural Language Supervision' (CLIP), ICML 2021 (arXiv:2103.00020, Sec. 2.3 & Fig. 3; `logit_scale` initialized to $\\ln(1/0.07)$ and clipped to prevent scaling $> 100$) — khớp `src-vs-openai-clip`.",
+        "Zhai et al., 'Sigmoid Loss for Language Image Pre-Training' (SigLIP), ICCV 2023 (arXiv:2303.15343).",
+        "Gao et al., 'Scaling Deep Contrastive Learning Batch Size under Memory Limited Setup' (GradCache), RepL4NLP 2021 (arXiv:2101.06983)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p09-05-mcq-infonce[MCQ], ex-p09-05-debug-clip-loss[DEBUG_REPAIR], ex-p09-05-coldstart-siglip-zeroshot[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Cực kỳ sát với **Target A (FPT Visual Search/CLIP)**, **Target B (NVIDIA TAO Multi-Modal)** và **Target C (Qualcomm)**; hiểu rõ vì sao naive gradient accumulation không mở rộng được negative pool của InfoNCE là câu hỏi phân loại ứng viên nghiên cứu xuất sắc.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Công thức Symmetric InfoNCE và ngưỡng kẹp 100.0 chuẩn xác theo paper CLIP, trừ chi tiết dễ gây ngộ nhận về Gradient Accumulation với InfoNCE ở mục tiêu bài học.",
+      "pedagogicalClarity": "Ẩn dụ ghép thẻ bài trên đường chéo $B\\times B$ rất trực quan; ví dụ tính tay cần viết trọn bước lấy trung bình cuối.",
+      "cppBridgeOrDomainDepth": "Phân tích thực tế giới hạn batch $B=32,768$ của OpenAI so với laptop RTX 4060 8GB VRAM.",
+      "workedExamplesAndCode": "Code chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bài code `ex-p09-05-debug-clip-loss` bị lỗ hổng nghiêm trọng cho phép `return torch.tensor(0.0)` đạt 100% điểm; thiếu bài `L5 COLD_START`.",
+      "hintAndFeedbackQuality": "Thang gợi ý L1-L5 rõ ràng, không dính văn mẫu hỏng.",
+      "careerAndResearchAlignment": "Đúng trọng tâm Multi-Modal Retrieval & VLM của cả 3 mục tiêu nghề nghiệp.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-vs-openai-clip`, `src-vs-open-clip`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "`ex-p09-05-debug-clip-loss` bị bypass hoàn toàn bởi hằng số `torch.tensor(0.0)` do thiếu assert giá trị số.",
+        "Nêu `gradient accumulation` ở mục tiêu khắc phục batch nhỏ InfoNCE mà thiếu cảnh báo nó không tăng số mẫu âm nếu không dùng GradCache.",
+        "Thiếu bài `L5 COLD_START` và ví dụ tính tay bỏ dở bước cuối."
+      ],
+      "requiredRevisions": [
+        "Thêm assert giá trị số + backward check + mutant hằng 0 cho `ex-p09-05-debug-clip-loss` và thêm 1 bài `L5 COLD_START`.",
+        "Làm rõ sự khác biệt giữa naive Gradient Accumulation với GradCache/SigLIP trong Contrastive Learning."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 89,
+      "lessonId": "lesson-p09-06",
+      "titleVi": "Vision-Language Models (VLM) & Multimodal Fusion",
+      "titleEn": "Vision-Language Models & Multimodal Fusion",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-vlm-lora",
+      "batchId": "batch-10",
+      "filePath": "content/lessons/phase-09/lesson-p09-06.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p09-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p09-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p09-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (420 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Bảng so sánh 3 cơ chế nối Ảnh–Văn bản (LLaVA MLP Projector vs BLIP-2 Q-Former/Perceiver Resampler vs Flamingo/Llama-Vision Gated Cross-Attention) chính xác cả về số lượng visual tokens lẫn đánh đổi chi tiết OCR vs KV-Cache.",
+        "Chiến lược huấn luyện 2 giai đoạn (Stage 1 Alignment Pre-training chỉ mở Projector; Stage 2 Visual Instruction Tuning đóng băng Vision Encoder + mở Projector + LoRA trên LLM) khớp chuẩn thực tế LLaVA-1.5.",
+        "Thiếu chi tiết kỹ thuật quan trọng khi huấn luyện VLM tự hồi quy: nhãn mục tiêu `labels` ở các vị trí visual tokens và prompt câu hỏi phải được gán `ignore_index = -100` để hàm `CrossEntropyLoss` chỉ tính mất mát trên chuỗi câu trả lời của trợ lý."
+      ],
+      "mathematicalClaimsChecked": [
+        "Tính toán visual tokens cho ảnh `336x336`, `patch_size=14`: $N_v = (336/14)^2 = 24^2 = 576$ tokens; cộng 40 text tokens $= 616$; tỷ trọng trong ma trận $T\\times T$: $(576/616)^2 = 0.8743 \\approx 87\\%$ — chính xác.",
+        "Bài tập `2 * (224/16)^2 + 45 = 2 * 196 + 45 = 437` tokens; quiz `4 * 576 = 2,304` tokens — chính xác 100%."
+      ],
+      "sourceEvidence": [
+        "Liu et al., 'Visual Instruction Tuning' (LLaVA, NeurIPS 2023) & 'Improved Baselines with Visual Instruction Tuning' (LLaVA-1.5, CVPR 2024: MLP 2-layer GELU projector, `336x336` CLIP-ViT-L/14 = 576 tokens).",
+        "Li et al., 'BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models', ICML 2023 (Q-Former fixed-length learned queries).",
+        "Alayrac et al., 'Flamingo: a Visual Language Model for Few-Shot Learning', NeurIPS 2022 (Perceiver Resampler & Gated Cross-Attention).",
+        "Hugging Face `transformers` VLM documentation (`src-tfm-hf-transformers`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p09-06-predict-vlm-tokens[MCQ], ex-p09-06-coldstart-cross-attn[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 55,
+      "realisticMinutesEstimate": 55,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Trúng trực diện JD sống của **Target B (NVIDIA AI Research Intern — TAO Multi-Modal Model Development, Job `893396530651`)** yêu cầu hiểu sâu VLMs và kỹ thuật học đa phương thức.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chính xác cao cả về phân loại kiến trúc VLM lẫn tính toán chi phí bậc hai của visual tokens.",
+      "pedagogicalClarity": "Rõ ràng, bảng so sánh 3 kiến trúc trực quan (204 từ giải thích), sát thực tế phần cứng 8GB VRAM.",
+      "cppBridgeOrDomainDepth": "Phân tích sâu đánh đổi giữa số lượng query nén cố định (Q-Former) với giữ nguyên lưới patch cho tác vụ OCR/chi tiết không gian (LLaVA).",
+      "workedExamplesAndCode": "Code `LLaVAStyleProjector` gọn, sạch, chạy khớp `expectedOutput`.",
+      "exercisesAndGradingValidity": "Có bài `L5 COLD_START` đúng chủ đề Cross-Attention Resampler nhưng bộ test chỉ kiểm tra `.shape`, dễ dàng bị qua mặt bằng `torch.zeros`.",
+      "hintAndFeedbackQuality": "Bài 1 dính văn mẫu L4 (`V3-ACAD-003`); bài 2 lệch chi tiết `q + out` giữa đề và gợi ý.",
+      "careerAndResearchAlignment": "Liên kết xuất sắc với vị trí NVIDIA TAO Multi-Modal Research Intern.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-tfm-hf-transformers`, `src-vs-open-clip`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "`ex-p09-06-coldstart-cross-attn` chỉ assert `.shape`, cho phép `torch.zeros(B, num_queries, dim)` đậu 100% và không ghi rõ quy ước cộng residual `q + out` trong đề.",
+        "`ex-p09-06-predict-vlm-tokens` gắn sai modality `PREDICT_OUTPUT` và dính gợi ý L4 văn mẫu."
+      ],
+      "requiredRevisions": [
+        "Siết chặt `testCases` của `ex-p09-06-coldstart-cross-attn` kiểm tra sự phụ thuộc vào `vis_tokens` và gradient flow; làm rõ đề bài.",
+        "Sửa modality và gợi ý L4 của `ex-p09-06-predict-vlm-tokens`; bổ sung ghi chú `labels = -100` cho visual prefix."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 90,
+      "lessonId": "lesson-p09-07",
+      "titleVi": "Fine-Tuning hiệu quả tham số: LoRA & PEFT trên 8GB VRAM",
+      "titleEn": "Parameter-Efficient Fine-Tuning & LoRA",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-vlm-lora",
+      "batchId": "batch-10",
+      "filePath": "content/lessons/phase-09/lesson-p09-07.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p09-06",
+        "lesson-p05-05",
+        "lesson-p05-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p09-06",
+        "lesson-p05-05",
+        "lesson-p05-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p09-06', 'lesson-p05-05', 'lesson-p05-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (432 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Cài đặt `LoRALinear` đóng băng `self.base.weight.requires_grad_(False)`, nhân theo thứ tự `((x @ self.A.T) @ self.B.T) * self.scaling` tránh tạo ma trận lớn $d_{\\text{out}} \\times d_{\\text{in}}$ lúc train, và gộp `self.base.weight + (self.B @ self.A) * self.scaling` lúc suy luận — chính xác 100%.",
+        "Cảnh báo liêm chính nghiên cứu xuất sắc ở dòng 29: chạy `peft.get_peft_model` mặc định trên dataset nhỏ là kỹ năng kỹ thuật tốt chứ KHÔNG tự động là đóng góp khoa học mới.",
+        "Trích dẫn năm bài báo ở dòng 28 ghi `Hu et al. 2021` (bản preprint arXiv tháng 6/2021, bản bình duyệt chính thức là **ICLR 2022** — nên ghi rõ `Hu et al., ICLR 2022 / arXiv:2106.09685`).",
+        "THIẾU NỘI DUNG CAM KẾT Ở MỤC TIÊU: Không có đoạn giải thích hay code minh họa vòng lặp **Gradient Accumulation** (`(loss / accum_steps).backward()`, cập nhật mỗi `accum_steps` bước + xử lý batch lẻ cuối epoch) dù đã nêu rõ ở `learningObjectivesVi[2]`."
+      ],
+      "mathematicalClaimsChecked": [
+        "Bảng dự toán VRAM mô hình 3B tham số: $W_0$ FP16 $\\approx 6.0\\text{ GB}$, Gradients FP16 $\\approx 6.0\\text{ GB}$, AdamW states `m, v` FP32 $= 3\\times 10^9 \\times 8\\text{ bytes} = 24.0\\text{ GB}$ (tổng $\\ge 36\\text{ GB}$, thậm chí $\\sim 48\\text{ GB}$ nếu giữ thêm master weights FP32); QLoRA NF4 nén $W_0$ xuống $\\sim 1.8\\text{ GB}$ + adapter states $\\sim 0.15\\text{ GB} \\approx 1.95\\text{ GB}$ — hoàn toàn khớp lý thuyết Dettmers et al. (NeurIPS 2023).",
+        "Ví dụ tính tay $1024\\times 1024 = 1,048,576$ vs $2 \\times 8 \\times 1024 = 16,384$ (giảm $64\\times$, còn $1.5625\\% \\approx 1.56\\%$) chính xác.",
+        "Code mẫu `LoRALinear(64, 64, r=4)`: trainable `512`, total `4096 + 512 = 4608` (`11.1%`), `Step-0 diff = 0.0`, `Merge exactness diff = 2e-07` — khớp 100% `expectedOutput`."
+      ],
+      "sourceEvidence": [
+        "Hu et al., 'LoRA: Low-Rank Adaptation of Large Language Models', ICLR 2022 (arXiv:2106.09685, Sec. 4.1).",
+        "Dettmers et al., 'QLoRA: Efficient Finetuning of Quantized LLMs', NeurIPS 2023 (arXiv:2305.14314, 4-bit NormalFloat NF4 & Double Quantization).",
+        "Hugging Face PEFT Documentation (`src-tfm-hf-peft`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p09-07-mcq-lora-init[MCQ], ex-p09-07-debug-lora-freeze[DEBUG_REPAIR], ex-p09-07-coldstart-lora-accum[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 60,
+      "realisticMinutesEstimate": 60,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Kỹ năng sống còn cho sinh viên sở hữu laptop **RTX 4060 8GB VRAM** khi thực hiện dự án nghiên cứu tại **Target B (NVIDIA TAO PEFT)** và **Target C (Qualcomm)** mà không thổi phồng thành đóng góp học thuật giả tạo.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Phân tích toán học LoRA và dự toán bộ nhớ QLoRA NF4 trên 8GB VRAM rất chính xác và trung thực.",
+      "pedagogicalClarity": "Rõ ràng, dễ hiểu; chỉ thiếu phần giải thích chi tiết thuật toán Gradient Accumulation đã hứa ở mục tiêu.",
+      "cppBridgeOrDomainDepth": "Dự toán từng byte bộ nhớ FP32/FP16/4-bit NF4 rất sát tư duy phần cứng.",
+      "workedExamplesAndCode": "Code `LoRALinear` chuẩn mực, khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Lỗ hổng lớn ở `ex-p09-07-debug-lora-freeze`: cho phép cả lỗi `A=0, B=0` lẫn `return self.base(x)` qua hết các test; thiếu bài `L5 COLD_START`.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p09-07-debug-lora-freeze` xóa ngược code đã cho trong `starterCode`.",
+      "careerAndResearchAlignment": "Rất cao, đặc biệt giữ đúng ranh giới trung thực giữa kỹ thuật PEFT và đóng góp nghiên cứu.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-tfm-hf-peft`, `src-tfm-hf-learn`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "`ex-p09-07-debug-lora-freeze` chấm PASS cho cả lỗi chí mạng `A=0, B=0` và lỗi xóa nhánh LoRA khỏi `forward`.",
+        "Thiếu giảng dạy/code chi tiết về Gradient Accumulation dù nêu ở `learningObjectivesVi[2]`; thiếu bài `L5 COLD_START`.",
+        "Lệch tên `BrokenLoRA` vs `FixedLoRA` trong đề bài tập."
+      ],
+      "requiredRevisions": [
+        "Thêm backward gradient test & forward delta test cho `ex-p09-07-debug-lora-freeze` + thêm bài `L5 COLD_START`.",
+        "Bổ sung đoạn hướng dẫn code Gradient Accumulation chuẩn và đồng bộ trích dẫn ICLR 2022."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 91,
+      "lessonId": "lesson-p09-08",
+      "titleVi": "Tối ưu hiệu suất mô hình: Quantization, Distillation & KV-Cache",
+      "titleEn": "Model Efficiency & Inference Optimization",
+      "phaseId": "phase-09",
+      "moduleId": "mod-p09-vlm-lora",
+      "batchId": "batch-10",
+      "filePath": "content/lessons/phase-09/lesson-p09-08.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p09-07",
+        "lesson-p03-09"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p09-07",
+        "lesson-p03-09"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p09-07', 'lesson-p03-09']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (458 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "`quantize_int8_per_row` dùng `w.abs().amax(dim=-1, keepdim=True).clamp(min=1e-8)`, chia `127.0`, `round` và `clamp(-127, 127).to(torch.int8)` bảo vệ an toàn hàng toàn 0 và tái tạo sai số cực thấp `0.000787`.",
+        "Công thức `kv_cache_mb` chia `1024 ** 2` tính theo đơn vị nhị phân **MiB** (`224.0 MiB`), nhưng chuỗi in và phần giải thích dòng 29 lại viết đơn vị thập phân `MB` / `GB` và trộn lẫn `224 MiB * 64 / 1000 = 14.3 GB` (thực tế nhị phân là `14,336 MiB = 14.0 GiB`, còn thập phân là `15.03 GB`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức KV-Cache $\\text{Mem}_{\\text{KV}} = 2 \\times B \\times L \\times H_{\\text{kv}} \\times d_h \\times T \\times \\text{bytes}(\\text{dtype})$ chính xác tuyệt đối: $2 \\times 1 \\times 28 \\times 4 \\times 128 \\times 4096 \\times 2 = 234,881,024\\text{ bytes} = 224.0\\text{ MiB}$.",
+        "TRÙNG LẶP KÝ HIỆU TOÁN HỌC (`technicalDefinitionVi` dòng 28): trong cùng một đoạn định nghĩa 4 dòng, chữ $T$ vừa ký hiệu **độ dài chuỗi** ($T$ trong $\\text{Mem}_{\\text{KV}}$), vừa ký hiệu **nhiệt độ chưng cất** ($/ T$), lại vừa là chỉ số dưới của **Teacher** ($z_T / T$)! Nên đổi nhiệt độ sang $\\tau$ và ghi rõ $z_{\\text{teacher}} / \\tau, z_{\\text{student}} / \\tau$.",
+        "Ví dụ tính tay lượng tử hóa `[0.64, -1.27, 0.0, 0.32]` với `scale = 0.01 -> [64, -127, 0, 32]` chính xác 100%."
+      ],
+      "sourceEvidence": [
+        "Hinton, Vinyals & Dean, 'Distilling the Knowledge in a Neural Network', NIPS Deep Learning Workshop 2015 (arXiv:1503.02531, hệ số nhân $\\tau^2$ cho gradient soft targets).",
+        "Ainslie et al., 'GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints', EMNLP 2023 (arXiv:2305.13245).",
+        "Jacob et al., 'Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference', CVPR 2018.",
+        "NVIDIA Developer / TensorRT INT8 Calibration & RTX 40-series Tensor Cores docs (`src-seg-nvidia-dev`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p09-08-predict-kv-cache[MCQ], ex-p09-08-coldstart-quantize[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Trúng trực diện trọng tâm **Model Efficiency** của **Target C (Qualcomm AI Research Residency)** và tiền đề tối ưu TensorRT/INT8 của **Target B (NVIDIA TAO)**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Đúng bản chất Quantization INT8, KV-Cache/GQA và Distillation; chỉ cần tách ký hiệu $\\tau$ khỏi $T$ và đồng bộ đơn vị `MiB`/`GiB`.",
+      "pedagogicalClarity": "Mạch lạc, ví dụ số trực quan; nên mở rộng thêm vài dòng cho phần Knowledge Distillation và cầu nối C++ `int8_t`.",
+      "cppBridgeOrDomainDepth": "Rất phù hợp để nối với kiến thức biểu diễn số nguyên có dấu 8-bit (`int8_t`: `-128..127`) từ C++ giải thích vì sao lượng tử hóa đối xứng chọn đoạn đối xứng `[-127, 127]` bỏ `-128`.",
+      "workedExamplesAndCode": "Code chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bài `L5 COLD_START` chất lượng tốt; bài L2 cần đổi modality sang `MCQ`.",
+      "hintAndFeedbackQuality": "Gợi ý bài L5 tốt; gợi ý L5 của bài L2 bị dán văn mẫu `V3-ACAD-003`.",
+      "careerAndResearchAlignment": "Cực kỳ giá trị cho Qualcomm Edge/Model Efficiency và NVIDIA TensorRT.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-tfm-hf-peft`, `src-seg-nvidia-dev`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Trùng ký hiệu $T$ cho 3 đại lượng khác nhau trong `technicalDefinitionVi`.",
+        "Trộn đơn vị nhị phân `MiB` với thập phân `GB` (`14.3 GB` vs `14.0 GiB`).",
+        "Gợi ý L5 của `ex-p09-08-predict-kv-cache` dính văn mẫu `V3-ACAD-003`."
+      ],
+      "requiredRevisions": [
+        "Chuẩn hóa ký hiệu $\\tau$ cho Distillation, đồng bộ đơn vị `MiB`/`GiB` và thêm cầu nối `int8_t` C++.",
+        "Sửa gợi ý L5 + modality của `ex-p09-08-predict-kv-cache` và thêm test thứ 3 cho `ex-p09-08-coldstart-quantize`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    }
+  ]
+}

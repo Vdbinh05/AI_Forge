@@ -9,7 +9,8 @@
     "skill-eng-technical"
   ],
   "prerequisites": [
-    "lesson-eng-05"
+    "lesson-eng-05",
+    "lesson-p03-08"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [],
@@ -21,10 +22,10 @@
   ],
   "whyItMattersVi": "Khi phỏng vấn kỹ thuật hoặc trao đổi trên GitHub/Slack với đồng đội quốc tế, bạn cần giải thích trôi chảy hiện tượng huấn luyện mà không lẫn lộn giữa `overfit`, `diverge`, hay `plateau`.",
   "careerRelevanceVi": "Phục vụ trực tiếp mô tả thực nghiệm khi phỏng vấn NVIDIA / Qualcomm và viết commit message/PR mô tả quá trình tối ưu.",
-  "quickRecallVi": "Ở `lesson-p03-08` và `lesson-p03-10`, ta đã chạy Gradient Descent và tính các hàm mất mát MSE, BCE, CE bằng NumPy.",
+  "quickRecallVi": "Ở `lesson-p03-07` và `lesson-p03-08`, ta đã tính đạo hàm riêng và chạy vòng lặp Gradient Descent bằng NumPy; giờ ta làm chủ hệ thuật ngữ tiếng Anh chuẩn để mô tả hành vi hội tụ và gỡ lỗi tối ưu.",
   "everydayAnalogyVi": "Mô tả đồ thị Loss bằng tiếng Anh giống như tường thuật thời tiết trên biểu đồ leo núi: **`converges`** là xuống tới thung lũng êm đẹp; **`plateaus`** là đi ngang trên cao nguyên mãi không giảm thêm; **`oscillates`** là bật qua bật lại hai bên sườn núi; **`diverges`** là văng lên trời thành `NaN` vì bước quá lớn!",
   "technicalDefinitionVi": "**Optimization Discourse Vocabulary**:\n- `Step size / Learning rate` ($\\eta$): bước cập nhật.\n- `Converge` vs `Diverge`: hội tụ về cực tiểu vs phân kỳ (loss tăng bùng nổ thành `inf`/`NaN`).\n- `Plateau`: loss đi ngang không giảm thêm (thường dùng LR scheduler hoặc kiểm tra vanishing gradient).\n- `Chain rule`: quy tắc dây chuyền lan truyền gradient.\n- `Regularization penalty`: thành phần phạt độ phức tạp trọng số (như $L_2$ weight decay).",
-  "stepByStepExplanationMarkdownVi": "### 1. Bốn động từ mô tả đồ thị Loss chuẩn xác\n\n| Động từ tiếng Anh | Hình dạng Loss Curve | Nguyên nhân kỹ thuật điển hình |\n|---|---|---|\n| **`converges`** | Giảm đều và ổn định quanh đáy | Learning rate phù hợp, gradient ổn định |\n| **`diverges` (explodes)** | Tăng vọt rồi thành `NaN` | `lr` quá cao, thiếu gradient clipping, chia cho 0 |\n| **`oscillates`** | Răng cưa nhảy lên xuống liên tục | `lr` hơi lớn quanh đáy hẹp hoặc batch size quá nhỏ |\n| **`plateaus` (stagnates)** | Đi ngang phẳng lì ở mức cao | `lr` quá nhỏ, kẹt saddle point, hoặc vanishing gradient |\n\n### 2. Mẫu câu tiếng Anh giải thích hành động kỹ thuật\n\n- *'When the learning rate is too high, the updates overshoot the minimum and the training loss diverges.'*\n- *'To stabilize training, we clip the gradient norm at 1.0 and apply cosine learning-rate decay.'*",
+  "stepByStepExplanationMarkdownVi": "### 1. Bốn động từ chuẩn mực mô tả đường cong Hàm mất mát (Loss Curve Discourse)\n\nTrong báo cáo thực nghiệm, GitHub Issues hay phỏng vấn kỹ thuật, không bao giờ viết câu mơ hồ kiểu *\"the loss looks weird\"*. Hãy dùng đúng 4 động từ chuyên ngành gắn chặt với cơ chế toán học:\n\n| Động từ / Cụm danh từ | Dấu hiệu định lượng trên đồ thị | Chẩn đoán nguyên nhân & Hướng xử lý tiếng Anh chuẩn |\n|---|---|---|\n| **`converges smoothly`** | `train_loss` và `val_loss` giảm đều, tiệm cận vùng ổn định thấp | Tốc độ học (`learning rate`) và chuẩn hóa dữ liệu đang khớp tốt. |\n| **`diverges` / `explodes to NaN`** | Loss vọt ngược từ `1.2 -> 15.8 -> inf / NaN` chỉ sau vài chục bước | Bước nhảy quá lớn vượt lố đáy thung lũng (*updates overshoot the minimum*) hoặc chia `0` trong `log` $\\to$ *reduce learning rate, enable gradient clipping*. |\n| **`oscillates` / `fluctuates wildly`** | Đường loss giật răng cưa biên độ lớn liên tục quanh một dải | `learning_rate` hơi cao ở hẻm núi hẹp hoặc `batch_size` quá nhỏ gây nhiễu phương sai đạo hàm. |\n| **`plateaus` / `stagnates prematurely`** | Loss đi ngang phẳng lì rất sớm ở mức lỗi còn cao | `learning_rate` quá nhỏ, kẹt vùng phẳng yên ngựa (*saddle point*), hoặc bão hòa làm triệt tiêu đạo hàm (*vanishing gradients*). |\n\n### 2. Phân biệt Khoảng cách Khái quát hóa (`Generalization Gap`)\n\n- **`Underfitting` (High Bias)**: Cả `train_loss` lẫn `val_loss` đều kẹt ở mức cao — mô hình quá nhỏ hoặc phạt điều chuẩn (*regularization penalty*) quá nặng.\n- **`Overfitting` (High Variance)**: `train_loss` giảm sâu sát `0` nhưng `val_loss` chạm đáy rồi **ngoặt đầu tăng ngược lên** (*validation loss rebounds as the generalization gap widens*) — dấu hiệu kích hoạt `Early Stopping`, tăng `weight_decay` hoặc bổ sung dữ liệu. *(Bài đọc thực hành đi kèm: `reading-w06` ~15 phút trên `/english`).*",
   "workedExampleMarkdownVi": "Cho chuỗi giá trị `train_loss = [2.4, 1.8, 1.3, 1.31, 1.30, 1.30]`:\n\n- Giai đoạn 1 (`2.4 -> 1.3`): `decreases steadily`.\n- Giai đoạn 2 (`1.31 -> 1.30 -> 1.30`): **`plateaus`** (bão hòa đi ngang).\nKhông gọi đây là `diverges` (phân kỳ phải tăng vọt lên `5.0 -> inf`!).",
   "runnableCodeExample": {
     "titleVi": "Phân loại trạng thái Loss Curve sang thuật ngữ tiếng Anh chuẩn (Python thuần)",
@@ -75,5 +76,6 @@
     "src-eng-google-tech-writing",
     "src-ml-google-crash-course"
   ],
-  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 6 (`reading-w06`) trên `/english` về Gradient Descent & Loss Landscapes."
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 6 (`reading-w06`) trên `/english` về Gradient Descent & Loss Landscapes.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart TD\n    CURVE[\"Quan sat Train Loss & Val Loss theo Epoch\"] --> DIV[\"Tang vot / NaN -> 'diverges' (overshoot, giam lr / clip grad)\"]\n    CURVE --> PLA[\"Di ngang som o muc cao -> 'plateaus' (vanishing grad / lr qua nho)\"]\n    CURVE --> OVF[\"Train giam sau nhung Val tang nguoc -> 'overfitting' (generalization gap widens)\"]\n    CURVE --> CNV[\"Ca hai giam on dinh -> 'converges smoothly'\"]\n```"
 }

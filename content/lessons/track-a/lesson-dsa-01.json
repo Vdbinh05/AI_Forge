@@ -24,7 +24,7 @@
   "quickRecallVi": "Trong C++, `std::vector::push_back` tốn $O(1)$ amortized còn chèn đầu mảng tốn $O(N)$; Python `list` hoạt động y hệt mảng động đó.",
   "everydayAnalogyVi": "Tìm một tên trong danh bạ điện thoại chưa sắp xếp (`x in list`) giống như đọc từng dòng từ trang 1 ($O(N)$). Tra trong bảng băm (`x in set`) giống như mở đúng ngăn tủ có gắn thẻ chữ cái đầu ($O(1)$).",
   "technicalDefinitionVi": "**Asymptotic Big-O & Python Cost Model**: Ký hiệu $T(n) = O(f(n))$ biểu thị cận trên tiệm cận của số phép toán cơ bản khi $n \\to \\infty$. Trong Python 3, `list` là mảng con trỏ liên tiếp (`insert(0)`/`pop(0)` tốn $O(n)$), `str` là bất biến (nối nhiều phần dùng `''.join(parts)` tốn $O(n)$), còn `dict`/`set` dùng bảng băm mở cho tra cứu trung bình $O(1)$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bảng đối chiếu chi phí ẩn C++ STL vs Python 3\n\n| Thao tác | C++ STL | Python 3 | Độ phức tạp |\n|---|---|---|---|\n| Thêm cuối mảng | `vec.push_back(x)` | `lst.append(x)` | $O(1)$ amortized |\n| Xóa/chèn đầu mảng | `vec.erase(vec.begin())` | `lst.pop(0)` / `lst.insert(0, x)` | **$O(N)$** (dịch chuyển toàn bộ!) |\n| Tra cứu thành viên | `unordered_set::count(x)` | `x in my_set` | $O(1)$ trung bình |\n| Tra cứu trong mảng | `std::find(vec...)` | `x in my_list` | **$O(N)$** |\n| Nối chuỗi $N$ lần | `s += c;` (mutable) | `''.join(parts)` (thay cho `s += c`) | $O(N)$ |\n\n### 2. Quy tắc nhẩm nhanh giới hạn $N$ (Python thuần)\n\n- $N \\le 10^3$: $O(N^2)$ vẫn chạy mượt.\n- $N \\le 10^5$: bắt buộc $O(N \\log N)$ hoặc $O(N)$.\n- $N \\ge 10^6$: ưu tiên $O(N)$ hoặc $O(\\log N)$ và chuyển qua NumPy khi xử lý số học.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng đối chiếu mô hình bộ nhớ & chi phí ẩn C++ STL vs Python 3\n\nSinh viên chuyển từ C++ sang Python rất dễ viết mã trông ngắn gọn chỉ 2 dòng nhưng ẩn chứa vòng lặp $O(N^2)$ bên dưới tầng C:\n- Trong C++, `std::vector<int>` lưu các số nguyên `4 bytes` liền kề nhau trên RAM. Trong Python, `list` là mảng động chứa các **con trỏ `PyObject*`** (`8 bytes` trên hệ 64-bit) trỏ tới từng đối tượng nằm rời rạc trên heap.\n\n| Thao tác | C++ STL tương đương | Python 3 chuẩn | Độ phức tạp & Giải thích cơ chế |\n|---|---|---|---|\n| Thêm vào cuối mảng | `vec.push_back(x)` | `lst.append(x)` | **$O(1)$ khấu hao (amortized)** nhờ cấp phát dư hệ số tăng trưởng |\n| Xóa / chèn tại chỉ số `0` | `vec.erase(vec.begin())` | `lst.pop(0)` / `lst.insert(0, x)` | **$O(N)$** — phải dịch chuyển toàn bộ $N-1$ con trỏ phía sau! |\n| Kiểm tra tồn tại trong mảng | `std::find(v.begin(), v.end(), x)` | `x in my_list` | **$O(N)$** — quét tuần tự từ đầu mảng tới khi gặp `x` |\n| Kiểm tra tồn tại trong tập băm | `unordered_set.count(x)` | `x in my_set` / `k in my_dict` | **$O(1)$ trung bình** nhờ bảng băm địa chỉ mở (*open addressing*) |\n| Ghép $N$ mảnh chuỗi con | `s += piece;` (`std::string` khả biến) | `''.join(parts)` | **$O(N)$ đảm bảo theo đặc tả ngôn ngữ** (cấp phát đúng 1 lần!) |\n\n### 2. Vì sao luôn dùng `''.join(parts)` thay vì `s += c`?\n\nChuỗi `str` trong Python là **bất biến (immutable)**. Về mặt lý thuyết, lặp $N$ lần `s = s + c` phải cấp phát chuỗi mới và chép lại $1 + 2 + \\dots + N = O(N^2)$ ký tự. Dù CPython có mẹo tối ưu cục bộ khi bộ đếm tham chiếu `refcount == 1`, tối ưu đó **không nằm trong đặc tả ngôn ngữ Python** — chỉ cần có thêm một biến khác cùng tham chiếu tới `s` hoặc chạy trên môi trường khác (như PyPy), tốc độ lập tức sụp đổ về $O(N^2)$! Thu gom vào `parts: list[str]` rồi gọi `''.join(parts)` cam kết $O(N)$ trên mọi trình thông dịch.\n\n### 3. Quy tắc nhẩm nhanh trần dữ liệu trong 1 giây (~$10^7$ bước Python thuần)\n\nVòng lặp bytecode của Python chậm hơn vòng lặp C++ đã biên dịch `-O2` khoảng $20\\text{-}50\\times$: với $N \\le 10^3$ có thể chấp nhận $O(N^2)$; với $N \\in [10^4, 2 \\cdot 10^5]$ **bắt buộc tối ưu xuống $O(N \\log N)$ hoặc $O(N)$**; còn khi xử lý tensor/ma trận $N \\ge 10^6$ trong AI, phải đẩy xuống vector hóa C/CUDA của NumPy và PyTorch.",
   "workedExampleMarkdownVi": "Đoạn code tìm số phần tử chung giữa hai mảng $A, B$ dài $N = 10{,}000$:\n\n1. Cách ngây thơ `[x for x in A if x in B]`: mỗi phần tử `x` quét tuyến tính $B$ $\\implies O(N^2) \\approx 10^8$ bước (chậm hàng giây!).\n2. Cách tối ưu: `b_set = set(B); [x for x in A if x in b_set]` $\\implies O(|B| + |A|) = O(N)$ (chạy trong vài mili-giây!).",
   "runnableCodeExample": {
     "titleVi": "So sánh số phép so sánh của tìm giao O(N^2) vs O(N) trong Python thuần",
@@ -47,6 +47,7 @@
   "debuggingInstructionsVi": "Đếm biến `ops` bên trong vòng lặp sâu nhất trên kích thước $N=100$ và $N=400$: nếu `ops` tăng $16\\times$ khi $N$ tăng $4\\times$, code của bạn đang là $O(N^2)$.",
   "guidedPracticeExerciseId": "ex-dsa-01-mcq-bigo",
   "independentPracticeExerciseIds": [
+    "ex-dsa-01-debug-log-dedup",
     "ex-dsa-01-coldstart-linear-dup"
   ],
   "quizChecks": [
@@ -63,7 +64,7 @@
       "explanationVi": "Lần lượt dịch $N-1, N-2, \\dots, 0$ phần tử cho tổng $\\frac{N(N-1)}{2} = O(N^2)$."
     }
   ],
-  "masteryGateRuleVi": "Xác định đúng độ phức tạp ẩn của các cấu trúc Python (L1) và viết hàm kiểm tra trùng lặp/giao trong $O(N)$ (L5).",
+  "masteryGateRuleVi": "Nhận diện đúng chi phí ẩn $O(N^2)$ của `list` (L1), sửa sạch hàm khử trùng log bị $O(N^2)$ vì `pop(0)` và `in list` (L4), và tự cài đặt tìm phần tử lặp đầu tiên đạt $O(N)$ vượt qua mảng $N = 15{,}000$ (L5).",
   "vocabularyKeys": [
     "term-dsa-big-o",
     "term-dsa-hash-table"
@@ -72,5 +73,6 @@
     "src-dsa-opendatastructures",
     "src-py-official-tutorial"
   ],
-  "recommendedReviewActivityVi": "Rà lại bảng so sánh $O(N)$ vs $O(1)$ của `list`, `deque`, `set`, `dict` trước khi làm bài DSA 02."
+  "recommendedReviewActivityVi": "Rà lại bảng so sánh $O(N)$ vs $O(1)$ của `list`, `deque`, `set`, `dict` trước khi làm bài DSA 02.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    IN[\"Bai toan N >= 10^4 phan tu\"] --> BAD[\"Bay O(N^2): x in list, list.pop(0), cong chuoi lap\"]\n    IN --> GOOD[\"Chuan O(N): x in set/dict, deque.popleft(), ''.join(parts)\"]\n    BAD -->|\"~10^8+ phep toan\"| TLE[\"Qua gio (TLE > 1s)\"]\n    GOOD -->|\"~10^4 phep toan\"| FAST[\"Hoan thanh trong vai mili-giay\"]\n```"
 }

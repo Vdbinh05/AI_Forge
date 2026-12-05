@@ -9,22 +9,23 @@
     "skill-eng-technical"
   ],
   "prerequisites": [
-    "lesson-eng-03"
+    "lesson-eng-03",
+    "lesson-p02-06"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [],
   "translationStatus": "AI_TECHNICALLY_REVIEWED",
   "learningObjectivesVi": [
-    "Đọc chính xác chữ ký hàm (API Signature) trong tài liệu NumPy & Pandas (`axis`, `keepdims`, `inplace`, `dtype`, `copy=False`, `view vs copy`).",
-    "Phân biệt các cụm từ quan trọng trong docs: **`returns a view`** (dùng chung bộ nhớ!) vs **`returns a copy`**.",
-    "Hiểu các cảnh báo đặc trưng của Pandas như `SettingWithCopyWarning` và tham số `numeric_only`."
+    "Đọc chính xác chữ ký hàm (API Signature) trong tài liệu NumPy & Pandas (`axis`, `keepdims`, `/`, `*`, `dtype`, `copy`, `view vs copy`).",
+    "Phân biệt rạch ròi **`returns a view`** (dùng chung vùng đệm bộ nhớ gốc — sửa view là sửa gốc!) với **`returns a copy`**.",
+    "Nắm vững cơ chế **Copy-on-Write (CoW)** mặc định trên **Pandas 3.0+** và giải mã lỗi **`ChainedAssignmentError`** (thay thế cảnh báo `SettingWithCopyWarning` cũ của Pandas 1.x/2.x)."
   ],
   "whyItMattersVi": "Khi đọc tài liệu NumPy thấy dòng `'Returns a view whenever possible'`, nếu bạn không hiểu nghĩa tiếng Anh của nó, bạn sẽ sửa nhầm dữ liệu gốc thông qua mảng con vừa cắt mà không biết tại sao!",
   "careerRelevanceVi": "Tài liệu chính thức của NumPy và Pandas viết hoàn toàn bằng tiếng Anh ngắn gọn — đọc đúng `view vs copy` và `axis` là kỹ năng hằng ngày của AI/Data Engineer.",
   "quickRecallVi": "Ở `lesson-p02-05` và `lesson-p02-06`, ta đã dùng `np.mean(..., axis=0)` và Pandas DataFrame.",
   "everydayAnalogyVi": "Một **View** giống như cửa kính nhìn vào cùng một căn phòng — sơn lại cái bàn qua ô cửa kính thì cái bàn thật trong phòng cũng đổi màu! Một **Copy** là chụp một bức ảnh in ra giấy — vẽ lên bức ảnh không làm bẩn căn phòng thật.",
   "technicalDefinitionVi": "**NumPy/Pandas API Signatures**:\n- `axis=None | int | tuple[int, ...]`: Chiều bị **thu gọn (collapsed)** trong phép toán giảm (như `sum`, `mean`).\n- `keepdims=False`: Có giữ chiều bị thu gọn dưới dạng kích thước `1` để broadcasting được hay không.\n- **View vs Copy**: Slicing cơ bản trên NumPy (`a[1:3]`) trả về **View** (chia sẻ buffer bộ nhớ); Fancy indexing (`a[[0, 2]]`) hoặc Boolean mask trả về **Copy**.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bảng giải mã từ khóa API NumPy & Pandas\n\n| Từ khóa trong Docs | Nghĩa & Hệ quả lập trình |\n|---|---|\n| `axis=0` / `axis=1` | `0`: tính dọc theo hàng (gộp từng cột); `1`: tính ngang theo cột (gộp từng hàng) |\n| `keepdims=True` | Giữ shape `(N, 1)` thay vì ép thành `(N,)` — cực kỳ quan trọng khi chia chuẩn $L_2$! |\n| `returns a view` | Mảng kết quả dùng chung bộ nhớ với mảng gốc (aliasing!) |\n| `inplace=True` | Sửa trực tiếp đối tượng và trả về `None` (Pandas khuyến nghị **tránh** `inplace=True` và gán lại `df = df.dropna()` để sạch hơn) |\n| `broadcasting rules` | Tự mở rộng chiều kích thước `1` từ phải sang trái để khớp phép tính |\n\n### 2. Chú ý dấu `/` và `*` trong chữ ký hàm Python/NumPy\n\nVí dụ `def mean(a, /, *, axis=None, dtype=None)`: tham số trước `/` chỉ nhận vị trí (`positional-only`), tham số sau `*` bắt buộc ghi tên (`keyword-only`, tức phải viết `axis=0`).",
+  "stepByStepExplanationMarkdownVi": "### 1. Giải mã các từ khóa cốt lõi trong Tài liệu API NumPy & Pandas\n\n| Cụm từ trong Docs | Ý nghĩa bộ nhớ / Hình học mảng & Hệ quả thực tế |\n|---|---|\n| `axis=0` vs `axis=1` | `axis` chỉ định **trục bị thu gọn (collapsed)**: trên bảng 2D `(N, D)`, `axis=0` gộp dọc qua $N$ mẫu để ra thống kê từng cột `(D,)`; `axis=1` gộp ngang qua $D$ cột của từng mẫu. |\n| `keepdims=True` | Giữ lại trục vừa thu gọn với kích thước `1` (ví dụ `(N, 1)` thay vì `(N,)`), giúp phép chia chuẩn hóa `X / norms` khớp quy tắc **broadcasting** từ phải sang trái! |\n| `returns a view` vs `a copy` | Trong NumPy, cắt lát cơ bản `a[1:4]` trả về **view** trỏ thẳng vào buffer của `a` (`b[0] = 99` làm đổi luôn `a[1]`!), còn fancy indexing `a[[0, 2]]` hoặc mặt nạ boolean tạo **copy** độc lập. |\n| Ký hiệu `/` và `*` trong Signature | Trong `def fn(x, /, axis=None, *, keepdims=False):`, mọi tham số đứng trước `/` là **positional-only** (cấm truyền `x=...`), còn đứng sau `*` là **keyword-only** (bắt buộc ghi rõ tên `keepdims=True`). |\n\n### 2. Cập nhật quan trọng trên Pandas 3.0+: Copy-on-Write & `ChainedAssignmentError`\n\nNếu đọc các bài hướng dẫn cũ thời Pandas 1.x/2.x, bạn thường gặp cảnh báo mơ hồ `SettingWithCopyWarning`. Từ **Pandas 3.0+ (bao gồm `pandas 3.0.3` trong dự án này)**, chế độ **Copy-on-Write (CoW)** đã được bật mặc định hoàn toàn:\n- Mọi phép trích xuất tập con (như `sub = df[df['score'] > 0.8]`) đều hành xử ngữ nghĩa như một bản sao độc lập (nhưng trì hoãn nhân bản RAM vật lý cho tới khi thực sự ghi dữ liệu).\n- Hệ quả trực tiếp: phép gán nối chuỗi hai ngoặc vuông **`df[df['a'] > 0]['b'] = 1`** không bao giờ cập nhật được `df` gốc nữa và Pandas 3.0 lập tức **ném ngoại lệ cứng `ChainedAssignmentError`**! Cách viết đúng chuẩn duy nhất trong tài liệu chính thức là gộp vào một lời gọi định vị đơn: **`df.loc[df['a'] > 0, 'b'] = 1`**. *(Bài đọc đi kèm: `reading-w04` ~15 phút trên `/english`).*",
   "workedExampleMarkdownVi": "Đọc chữ ký tài liệu:\n`numpy.linalg.norm(x, ord=None, axis=None, keepdims=False)`\n\n- Nếu `X` có shape `(10, 512)` và gọi `np.linalg.norm(X, axis=1, keepdims=True)` -> trả về shape `(10, 1)`, chia `X / norms` hợp lệ ngay nhờ broadcasting!\n- Nếu quên `keepdims=True` -> shape `(10,)`, chia `X / norms` sẽ ném `ValueError: operands could not be broadcast together with shapes (10,512) (10,)`!",
   "runnableCodeExample": {
     "titleVi": "Mô phỏng phân tích Signature API & Kiểm chứng quy tắc View vs Copy (Python thuần)",
@@ -41,8 +42,8 @@
     "Tưởng ký hiệu `*` trong chữ ký hàm Python là con trỏ C++ (trong chữ ký hàm Python, `*` đơn đứng riêng đánh dấu mọi tham số phía sau là **keyword-only**!)."
   ],
   "commonErrorsVi": [
-    "`ValueError: operands could not be broadcast together` do quên `keepdims=True` khi chuẩn hóa theo hàng.",
-    "`SettingWithCopyWarning` trong Pandas khi viết gán chuỗi `df[df['a'] > 0]['b'] = 1` thay vì `df.loc[df['a'] > 0, 'b'] = 1`."
+    "`ValueError: operands could not be broadcast together with shapes (10,512) (10,)` do quên truyền `keepdims=True` khi tính chuẩn hoặc cực đại theo hàng.",
+    "`ChainedAssignmentError` trên Pandas 3.0+ (Copy-on-Write mặc định) khi gán nối tiếp `df[df['a'] > 0]['b'] = 1` thay vì dùng một bước `df.loc[df['a'] > 0, 'b'] = 1`."
   ],
   "debuggingInstructionsVi": "Mỗi khi đọc chữ ký hàm NumPy/Pandas mới, hãy tìm ngay 3 chữ: `axis`, `keepdims`/`dtype`, và `view` vs `copy`.",
   "guidedPracticeExerciseId": "ex-eng-04-mcq-api-sig",
@@ -74,5 +75,6 @@
     "src-data-pandas-docs",
     "src-eng-google-tech-writing"
   ],
-  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 4 (`reading-w04`) trên `/english` về broadcasting và `view vs copy`."
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 4 (`reading-w04`) trên `/english` về broadcasting và `view vs copy`.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    SIG[\"def f(pos_only, /, standard, *, kw_only=True)\"] --> NP[\"NumPy Slicing: basic slice -> View (chung RAM) vs mask/fancy -> Copy\"]\n    SIG --> PD[\"Pandas 3.0+ Copy-on-Write: df[cond]['col']=v -> ChainedAssignmentError! Dung df.loc[cond, 'col']=v\"]\n```"
 }

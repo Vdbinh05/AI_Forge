@@ -5,33 +5,38 @@
   "titleVi": "OOP cơ bản: Class, self, __init__ & @dataclass",
   "titleEn": "Basic OOP & Dataclasses (from C++ classes)",
   "estMinutes": 50,
-  "skillIds": ["skill-py-functions-oop"],
-  "prerequisites": ["lesson-p01-13"],
+  "skillIds": [
+    "skill-py-functions-oop"
+  ],
+  "prerequisites": [
+    "lesson-p01-13"
+  ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [],
   "translationStatus": "AI_TECHNICALLY_REVIEWED",
   "learningObjectivesVi": [
-    "Ánh xạ `this` C++ sang tham số tường minh `self` và constructor sang `__init__(self, ...)` của Python.",
-    "Phân biệt thuộc tính thực thể (`self.name` trong `__init__`) với thuộc tính lớp (class attribute dùng chung — dễ gây bẫy chia sẻ mutable state!).",
-    "Dùng `@dataclass` (kèm `field(default_factory=list)`) để mô hình hóa cấu hình thí nghiệm và bản ghi gọn gàng.",
-    "Cài đặt các phương thức đặc biệt (dunder) như `__len__`, `__repr__` cho đối tượng giống PyTorch `Dataset`."
+    "Viết lớp Python với `__init__` và tham số tường minh `self` (so sánh với con trỏ ẩn `this` trong C++).",
+    "Phân biệt rạch ròi thuộc tính lớp (Class Attribute dùng chung) với thuộc tính thực thể (`self.x` độc lập từng đối tượng).",
+    "Nắm vững kế thừa lớp `class Sub(Base):` và lệnh `super().__init__()` — điều kiện bắt buộc trước khi viết `torch.nn.Module` ở Phase 5.",
+    "Sử dụng `@dataclass` kèm `field(default_factory=list)` và cài đặt các phương thức đặc biệt `__len__`, `__getitem__`, `__repr__`."
   ],
   "whyItMattersVi": "Mọi mô hình PyTorch (`nn.Module`) và bộ nạp dữ liệu (`Dataset` có `__len__` và `__getitem__`) đều là Class Python! Quên truyền `self` vào phương thức hoặc đặt `items = []` ở cấp Class thay vì trong `__init__` là hai lỗi OOP hay gặp nhất khi chuyển từ C++.",
   "careerRelevanceVi": "Hiểu `__len__`, `__getitem__`, `super().__init__()` và `@dataclass` là điều kiện bắt buộc để viết PyTorch Model/Dataset sạch sẽ.",
   "quickRecallVi": "Ở C++, con trỏ `this` ẩn đi trong chữ ký phương thức và các trường dữ liệu khai báo ở thân `class`. Ở Python, `self` phải viết tường minh ở vị trí đầu tiên và thuộc tính thực thể gán trên `self.` bên trong `__init__`.",
   "everydayAnalogyVi": "Class attribute giống bảng thông báo chung treo ngoài hành lang (mọi căn hộ đều nhìn chung một bảng); Instance attribute (`self.x`) giống sổ nhật ký riêng trong từng căn hộ.",
   "technicalDefinitionVi": "**Explicit `self` & `@dataclass`**: Khi gọi `obj.method(x)`, Python thực chất gọi `ClassName.method(obj, x)`. Decorator `@dataclass` tự sinh `__init__`, `__repr__` và `__eq__`; mọi trường mutable mặc định bắt buộc dùng `field(default_factory=list)`.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bẫy thuộc tính lớp (Class Attribute Trap)\n\n```python\nclass BadDataset:\n    samples = []  # DÙNG CHUNG cho MỌI thực thể!\n\nclass GoodDataset:\n    def __init__(self):\n        self.samples = []  # Tách riêng từng đối tượng\n```\n\n### 2. `@dataclass` cho Config AI\n\nDùng `@dataclass` với `field(default_factory=list)` giúp tránh bẫy mutable default ở cấp lớp và tự động in đẹp khi debug.",
-  "workedExampleMarkdownVi": "Tạo `@dataclass class TrainConfig`: chứa `model_name: str`, `epochs: int`, `tags: list[str] = field(default_factory=list)` và phương thức `summary() -> str`; khởi tạo 2 config độc lập không bị trộn `tags`.",
+  "stepByStepExplanationMarkdownVi": "### 1. `self` tường minh và bẫy Class Attribute vs Instance Attribute\n\n- Trong C++, con trỏ `this` được truyền ngầm vào phương thức thành viên. Trong Python, tham số đầu tiên của mọi phương thức thực thể phải khai báo tường minh là **`self`** (`ds.add(0.8)` được dịch thành `MetricsHistory.add(ds, 0.8)`).\n- **Bẫy Class Attribute khả biến**: Biến khai báo ngay dưới dòng `class Box: items = []` là **thuộc tính cấp lớp dùng chung cho mọi đối tượng** (giống thành viên `static` trong C++)! Để mỗi đối tượng sở hữu danh sách riêng biệt, bắt buộc gắn qua `self.items = []` bên trong `def __init__(self):`.\n\n### 2. Kế thừa lớp và `super().__init__()` — Nền móng của PyTorch `nn.Module`\n\nKhi lớp con kế thừa lớp cha theo cú pháp `class ConvBlock(BaseModule):`, phương thức `__init__` của lớp con **không tự động gọi hàm tạo lớp cha** như constructor mặc định của C++! Bạn bắt buộc phải gọi tường minh **`super().__init__(...)`** ngay dòng đầu tiên của `__init__`:\n\n```python\nclass BaseModule:\n    def __init__(self, name: str) -> None:\n        self.name = name\n        self.training = True\n\nclass LinearAdapter(BaseModule):\n    def __init__(self, name: str, rank: int) -> None:\n        super().__init__(name)  # Khởi tạo đầy đủ trạng thái của lớp cha!\n        self.rank = rank\n```\n*(Ở Phase 5, nếu quên `super().__init__()` trong lớp kế thừa `torch.nn.Module`, PyTorch sẽ báo `AttributeError: cannot assign module before Module.__init__() call` ngay lập tức).*\n\n### 3. Giao thức Dunder Methods (`__len__`, `__getitem__`, `__repr__`)\n\nCác phương thức có hai dấu gạch dưới hai đầu tích hợp lớp của bạn vào cú pháp tự nhiên của Python (và đúng chuẩn `torch.utils.data.Dataset`):\n- `__len__(self) -> int`: Cho phép gọi `len(ds)`.\n- `__getitem__(self, idx: int)`: Cho phép truy cập chỉ mục `ds[idx]` (và lặp `for x in ds`).\n- `__repr__(self) -> str`: Chuỗi mô tả rõ trạng thái đối tượng khi `print(ds)` để gỡ lỗi nhanh.\n\n### 4. Quản lý cấu hình thí nghiệm gọn sạch bằng `@dataclass`\n\nDecorator `@dataclass` tự động sinh `__init__`, `__repr__` và `__eq__` từ các khai báo thuộc tính có type hints. Đặc biệt, `@dataclass` chủ động cấm viết `tags: list[str] = []` (ném `ValueError` ngay lúc nạp lớp để bảo vệ bạn!) — muốn tạo list mới cho từng thực thể, hãy dùng `field(default_factory=list)`.",
+  "workedExampleMarkdownVi": "1. Lớp cha `BaseTracker` khởi tạo `self.name` và `self.active = True`; lớp con `LossTracker(BaseTracker)` gọi `super().__init__(name)` rồi tạo `self.losses = []` riêng biệt cho từng thực thể.\n2. `ExpConfig` dùng `@dataclass` với `tags: list[str] = field(default_factory=list)` đảm bảo hai cấu hình `c1`, `c2` không bao giờ trộn lẫn nhãn `tags`.\n3. `MiniDataset` cài đủ `__len__`, `__getitem__`, `__repr__` và sao chép danh sách mẫu đầu vào bằng `.copy()` để chống aliasing từ bên ngoài.",
   "runnableCodeExample": {
-    "titleVi": "Class Dataset với __len__/__repr__ và @dataclass với default_factory",
+    "titleVi": "Kế thừa super().__init__(), @dataclass default_factory và MiniDataset (__len__/__getitem__/__repr__)",
     "language": "python",
-    "code": "from dataclasses import dataclass, field\n\n@dataclass\nclass ExpConfig:\n    name: str\n    epochs: int = 5\n    tags: list[str] = field(default_factory=list)\n\nc1 = ExpConfig(\"baseline\")\nc2 = ExpConfig(\"augmented\")\nc1.tags.append(\"fp16\")\nprint(\"c1:\", c1)\nprint(\"c2:\", c2)\n\nclass MiniDataset:\n    def __init__(self, items: list[int]):\n        self._items = items.copy()\n    def __len__(self) -> int:\n        return len(self._items)\n    def __getitem__(self, idx: int) -> int:\n        return self._items[idx]\n\nds = MiniDataset([10, 20, 30])\nprint(\"len(ds):\", len(ds), \"| ds[1]:\", ds[1])",
+    "code": "from dataclasses import dataclass, field\n\nclass BaseLayer:\n    def __init__(self, name: str) -> None:\n        self.name = name\n        self.trainable = True\n\nclass LoRALayer(BaseLayer):\n    def __init__(self, name: str, rank: int) -> None:\n        super().__init__(name)\n        self.rank = rank\n\n@dataclass\nclass ExpConfig:\n    model: str\n    lr: float = 1e-3\n    tags: list[str] = field(default_factory=list)\n\nclass MiniDataset:\n    def __init__(self, items: list[str]) -> None:\n        self._items = items.copy()\n    def __len__(self) -> int:\n        return len(self._items)\n    def __getitem__(self, idx: int) -> str:\n        return self._items[idx]\n    def __repr__(self) -> str:\n        return f\"MiniDataset(n={len(self._items)})\"\n\nlayer = LoRALayer(\"attn_q\", rank=8)\nc1, c2 = ExpConfig(\"resnet18\"), ExpConfig(\"vit\")\nc1.tags.append(\"aug\")\nds = MiniDataset([\"img_01.jpg\", \"img_02.jpg\"])\nprint(f\"Layer={layer.name}, rank={layer.rank}, trainable={layer.trainable}\")\nprint(\"Tags tách biệt:\", c1.tags, c2.tags)\nprint(ds, \"| len:\", len(ds), \"| phần tử 1:\", ds[1])",
     "lineExplanationsVi": [
-      "Dòng 3–7: `@dataclass` dùng `field(default_factory=list)` tạo danh sách `tags` riêng cho mỗi instance.",
-      "Dòng 15–21: Cài đặt `__len__` và `__getitem__` giống đúng chuẩn `torch.utils.data.Dataset`."
+      "Dòng 3–11: `LoRALayer` kế thừa `BaseLayer` và gọi `super().__init__(name)` để nhận thuộc tính `self.name` và `self.trainable`.",
+      "Dòng 13–17 & 30–31: `@dataclass` dùng `field(default_factory=list)` tạo list `tags` độc lập cho mỗi cấu hình `c1`, `c2`.",
+      "Dòng 19–27 & 32: `MiniDataset` sao chép an toàn `items.copy()` và cài đặt trọn bộ `__len__`, `__getitem__`, `__repr__`."
     ],
-    "expectedOutput": "c1: ExpConfig(name='baseline', epochs=5, tags=['fp16'])\nc2: ExpConfig(name='augmented', epochs=5, tags=[])\nlen(ds): 3 | ds[1]: 20"
+    "expectedOutput": "Layer=attn_q, rank=8, trainable=True\nTags tách biệt: ['aug'] []\nMiniDataset(n=2) | len: 2 | phần tử 1: img_02.jpg"
   },
   "commonMisconceptionsVi": [
     "Khai báo `self.data = []` ngay dưới dòng `class MyModel:` thay vì trong `__init__`.",
@@ -43,7 +48,9 @@
   ],
   "debuggingInstructionsVi": "Nếu `len(obj)` hoặc `obj[0]` báo `TypeError`, kiểm tra class đã cài `__len__` và `__getitem__` hay chưa; nếu hai đối tượng dùng chung list, kiểm tra nó có bị đặt làm thuộc tính lớp không.",
   "guidedPracticeExerciseId": "ex-p01-14-dataclass-config",
-  "independentPracticeExerciseIds": ["ex-p01-14-tracker-class"],
+  "independentPracticeExerciseIds": [
+    "ex-p01-14-tracker-class"
+  ],
   "quizChecks": [
     {
       "id": "qc-p01-14-1",
@@ -59,8 +66,14 @@
     }
   ],
   "masteryGateRuleVi": "Đạt 100% test tại `ex-p01-14-dataclass-config` và `ex-p01-14-tracker-class`.",
-  "vocabularyKeys": ["term-p01-dataclass", "term-p01-mutable-default"],
-  "sourceIds": ["src-py-official-tutorial", "src-py-cs50p"],
+  "vocabularyKeys": [
+    "term-p01-dataclass",
+    "term-p01-mutable-default"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-py-cs50p"
+  ],
   "recommendedReviewActivityVi": "Tự viết một lớp `BatchBuffer` có `__init__`, `add()`, `__len__()` mà không nhìn mẫu.",
-  "diagramMermaidOrSvgNote": "Class blueprint vs distinct instance heaps."
+  "diagramMermaidOrSvgNote": "Ba trụ cột OOP Python chuẩn bị cho PyTorch:\n1. **Instance State**: `self.values = []` trong `__init__` *(tránh Class Attribute dùng chung)*\n2. **Inheritance**: `class Sub(Base): def __init__(self, ...): super().__init__(...)` *(bắt buộc cho `nn.Module`)*\n3. **Protocols & Config**: `__len__` + `__getitem__` + `__repr__` (`Dataset`) & `@dataclass` + `field(default_factory=list)`"
 }

@@ -63,7 +63,7 @@ test('core routes, editor and browser Python stay on localhost, including restar
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
   await page.goto('/dashboard');
-  await expect(page.getByRole('heading', { name: 'Bảng điều khiển học tập AI Forge V2' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bàn học' })).toBeVisible();
   await page.getByRole('button', { name: 'Giao diện Tối' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
@@ -125,8 +125,8 @@ test('all browser coding exercises including 42 NumPy and SQLite exercises pass 
   context, page,
 }) => {
   const { external } = await localhostOnly(context, page);
-  expect(browserExercises).toHaveLength(138);
-  expect(packageExercises).toHaveLength(42);
+  expect(browserExercises).toHaveLength(177);
+  expect(packageExercises).toHaveLength(56);
   // Drive the live worker instance so the test preserves the production bundler's loading mode.
   await page.addInitScript(() => {
     const workers: Worker[] = [];

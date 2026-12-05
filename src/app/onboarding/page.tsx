@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Compass, Play } from 'lucide-react';
 import type { DiagnosticResult } from '@/types/domain';
-import { getAssessmentSpec } from '@/lib/content/curriculum';
+import { getAssessmentSpec, getLessonNode } from '@/lib/content/curriculum';
 import {
   DIAGNOSTIC_DOMAIN_LABELS_VI,
   scoreDiagnosticAssessment,
@@ -51,11 +51,13 @@ export default function OnboardingPage() {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    resultSectionRef.current?.scrollIntoView({
-      behavior: prefersReduced ? 'auto' : 'smooth',
-      block: 'start',
+    requestAnimationFrame(() => {
+      resultSectionRef.current?.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+      resultSectionRef.current?.focus({ preventScroll: true });
     });
-    resultSectionRef.current?.focus({ preventScroll: true });
   }, [result]);
 
   useEffect(() => {
@@ -234,7 +236,12 @@ export default function OnboardingPage() {
               href={`/learn/${result.recommendedStartingLessonId}`}
               className="btn-secondary no-underline"
             >
-              <span>Bắt đầu bài {result.recommendedStartingLessonId}</span>
+              <span>
+                Bắt đầu học:{' '}
+                {getLessonNode(result.recommendedStartingLessonId)?.titleVi ??
+                  result.recommendedStartingLessonId}{' '}
+                ({result.recommendedStartingLessonId})
+              </span>
               <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>

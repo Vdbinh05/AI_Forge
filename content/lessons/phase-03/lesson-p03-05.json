@@ -25,18 +25,18 @@
   "careerRelevanceVi": "Phân tích false positives ở dữ liệu hiếm (defect detection tại nhà máy / lọc nội dung FPT AI) và ước lượng độ bất định trong nghiên cứu AI.",
   "quickRecallVi": "Xác suất điều kiện giống việc thu hẹp không gian mẫu: thay vì chia cho tổng toàn bộ `N`, ta chỉ chia cho tập con thỏa mãn điều kiện `B`.",
   "everydayAnalogyVi": "Nếu 99% người đi khám chỉ bị cảm nhẹ và 1% mắc bệnh hiếm, một xét nghiệm có tỷ lệ báo giả 5% sẽ tạo ra nhiều kết quả dương tính giả từ nhóm 99% khỏe mạnh hơn là từ nhóm 1% mắc bệnh thật.",
-  "technicalDefinitionVi": "**Conditional Probability & Bayes' Theorem**:\n- $P(A|B) = \\frac{P(A \\cap B)}{P(B)}$ với $P(B) > 0$.\n- Định lý Bayes: $$P(H|E) = \\frac{P(E|H)P(H)}{P(E)} = \\frac{P(E|H)P(H)}{P(E|H)P(H) + P(E|\\neg H)P(\\neg H)}$$\ntrong đó $P(H)$ là tiên nghiệm (prior), $P(E|H)$ là hợp lý (likelihood), $P(H|E)$ là hậu nghiệm (posterior).",
-  "stepByStepExplanationMarkdownVi": "### 1. Từ đếm tần suất sang xác suất điều kiện\nNếu sự kiện $E$ (báo lỗi `+`) xảy ra ở cả hai nhánh (lỗi thật $H$ và không lỗi $\\neg H$), xác suất tổng $P(E)$ phải cộng cả hai nhánh theo quy tắc xác suất toàn phần.\n\n### 2. Bẫy tỷ lệ nền (Base-rate Fallacy)\nKhi $P(H) = 0.01$ rất nhỏ, ngay cả $P(E|\\neg H) = 0.05$ nhỏ cũng nhân với $0.99$ thành lượng báo giả khổng lồ, kéo $P(H|E)$ xuống thấp bất ngờ.",
-  "workedExampleMarkdownVi": "Một nhà máy có 1% linh kiện lỗi ($P(D) = 0.01$, $P(\\neg D) = 0.99$). Camera AI phát hiện lỗi đúng 90% ($P(+|D) = 0.90$) nhưng báo nhầm 5% linh kiện tốt ($P(+|\\neg D) = 0.05$).\n1. Dương tính thật: $0.90 \\times 0.01 = 0.009$\n2. Dương tính giả: $0.05 \\times 0.99 = 0.0495$\n3. Tổng $P(+) = 0.009 + 0.0495 = 0.0585$\n4. Hậu nghiệm: $P(D|+) = \\frac{0.009}{0.0585} \\approx 0.1538$ (chỉ **15.38%** số ca bị gắn cờ là lỗi thật!).",
+  "technicalDefinitionVi": "**Conditional Probability, Statistical Independence & Bayes' Theorem**:\n- **Xác suất có điều kiện**: $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$ với $P(B) > 0$; **Độc lập thống kê**: $A \\perp B \\iff P(A \\cap B) = P(A)P(B)$ (khác hoàn toàn với xung khắc $A \\cap B = \\emptyset$!).\n- **Định lý Bayes đa giả thuyết**: với họ phân hoạch $\\{H_1, \\dots, H_K\\}$ và bằng chứng $E$:\n  $$P(H_k \\mid E) = \\frac{P(E \\mid H_k)\\,P(H_k)}{\\sum_{j=1}^K P(E \\mid H_j)\\,P(H_j)}$$\n- **Trong phân loại Học máy**: hậu nghiệm lớp $P(y = c \\mid \\mathbf{x}) = \\frac{P(\\mathbf{x} \\mid y = c)\\,P(y = c)}{P(\\mathbf{x})}$ phụ thuộc trực tiếp vào tiên nghiệm lớp $P(y = c)$. ",
+  "stepByStepExplanationMarkdownVi": "### 1. Xác suất có điều kiện và Bẫy nhầm lẫn Độc lập vs Xung khắc\n\nKhi biết biến cố $B$ đã xảy ra ($P(B) > 0$), không gian mẫu thu hẹp về $B$ nên xác suất của $A$ trở thành $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$. Có một ngộ nhận rất phổ biến khi sinh viên ôn lại xác suất:\n- **Hai biến cố xung khắc ($A \\cap B = \\emptyset$)**: không thể cùng xảy ra (ví dụ một bức ảnh đơn nhãn không thể vừa mang nhãn thật `'mèo'` vừa mang nhãn thật `'ô tô'`). Nếu $P(A), P(B) > 0$ và xung khắc thì $P(A \\mid B) = 0 \\ne P(A)$ — tức chúng **phụ thuộc cực mạnh** vào nhau!\n- **Hai biến cố độc lập thống kê ($P(A \\cap B) = P(A)P(B)$)**: việc biết $B$ xảy ra không làm thay đổi khả năng của $A$ ($P(A \\mid B) = P(A)$). Trong thực nghiệm ML, giả thiết các mẫu kiểm thử được lấy **độc lập và cùng phân phối (i.i.d.)** cho phép nhân các xác suất hợp lý lại với nhau (hoặc cộng các log-likelihood).\n\n### 2. Định lý Bayes và Bẫy tỷ lệ nền (Base-Rate Fallacy)\n\nĐịnh lý Bayes đảo chiều từ xác suất thuận dễ đo $P(+ \\mid D)$ (độ nhạy TPR của cảm biến/mô hình trên mẫu lỗi) sang xác suất thực tế người vận hành cần biết $P(D \\mid +)$ (khi máy hú còi báo lỗi, khả năng thật sự có lỗi là bao nhiêu?):\n$$P(D \\mid +) = \\frac{P(+ \\mid D)\\,P(D)}{P(+ \\mid D)\\,P(D) + P(+ \\mid \\neg D)\\,P(\\neg D)}$$\nKhi lớp dương rất hiếm (ví dụ $P(D) = 0.01$, tức $99\\%$ sản phẩm là bình thường), dù tỷ lệ báo giả chỉ $P(+ \\mid \\neg D) = 0.05$, lượng báo nhầm $0.05 \\times 0.99 = 0.0495$ vẫn lớn gấp hơn 5 lần lượng bắt đúng $0.90 \\times 0.01 = 0.009$, kéo độ tin cậy thực sự $P(D \\mid +)$ tụt xuống chỉ còn $15.38\\%$!\n\n### 3. Cầu nối trực tiếp sang Học máy: Tiên nghiệm $P(y)$, Hợp lý $P(\\mathbf{x} \\mid y)$ và Lệch phân phối\n\nMọi mô hình phân loại xác suất (như Logistic Regression ở Phase 4 hay mạng CNN ở Phase 6) đều ước lượng **xác suất hậu nghiệm** $P(y = c \\mid \\mathbf{x})$:\n- Nếu bạn huấn luyện mô hình trên tập dữ liệu nhân tạo cân bằng $50:50$ ($P_{\\text{train}}(y=1) = 0.5$), nhưng mang ra dây chuyền thực tế nơi tỷ lệ lỗi thật chỉ là $P_{\\text{real}}(y=1) = 0.005$ (**Prior Shift**), ngưỡng cắt $0.5$ mặc định sẽ sinh hàng loạt báo động giả! Hiểu Định lý Bayes giúp bạn hiệu chỉnh lại ngưỡng quyết định hoặc trọng số lớp một cách có cơ sở toán học.",
+  "workedExampleMarkdownVi": "Xét dây chuyền có $1.000$ bo mạch: $10$ bo lỗi ($P(D)=0.01$) và $990$ bo tốt ($P(\\neg D)=0.99$). Camera AI có $\\text{TPR}=0.90$, $\\text{FPR}=0.05$:\n- Số bo lỗi bị bắt đúng: $10 \\times 0.90 = 9$ bo.\n- Số bo tốt bị báo nhầm: $990 \\times 0.05 = 49.5$ bo.\n- Trong tổng cộng $9 + 49.5 = 58.5$ lần còi kêu, tỷ lệ lỗi thật chỉ là $9 / 58.5 \\approx 0.1538$ ($15.38\\%$).",
   "runnableCodeExample": {
-    "titleVi": "Tính xác suất hậu nghiệm Bayes & Kiểm chứng Base-rate Fallacy",
+    "titleVi": "Cập nhật Bayes đa lớp bằng vector hóa NumPy & Minh họa tác động của Prior Shift",
     "language": "python",
-    "code": "import numpy as np\n\ndef bayes_posterior(prior: float, tpr: float, fpr: float) -> float:\n    evidence = tpr * prior + fpr * (1.0 - prior)\n    if evidence == 0.0:\n        return 0.0\n    return (tpr * prior) / evidence\n\nfor p in [0.01, 0.10, 0.50]:\n    post = bayes_posterior(prior=p, tpr=0.90, fpr=0.05)\n    print(f'Prior={p:.2f} -> Posterior P(D|+)={post:.4f}')",
+    "code": "import numpy as np\n\ndef bayes_vec_posterior(priors: np.ndarray, likelihoods: np.ndarray) -> np.ndarray:\n    unnorm = priors * likelihoods\n    return unnorm / np.sum(unnorm)\n\nlikelihoods = np.array([0.90, 0.05])  # [P(+|loi), P(+|tot)]\nfor p_defect in [0.01, 0.10, 0.50]:\n    priors = np.array([p_defect, 1.0 - p_defect])\n    post = bayes_vec_posterior(priors, likelihoods)\n    print(f\"Prior={p_defect:.2f} -> P(loi|+)={post[0]:.4f}\")",
     "lineExplanationsVi": [
-      "Dòng 3–7: Cài công thức Bayes hoàn chỉnh, kiểm tra mẫu số `evidence == 0.0`.",
-      "Dòng 9–11: Thử thay đổi tỷ lệ nền `prior` từ 1% lên 50% để thấy độ nhạy của hậu nghiệm."
+      "Dòng 3–5: Dùng phép nhân mảng NumPy tính đồng thời tử số $P(E \\mid H_k)P(H_k)$ cho mọi lớp rồi chia cho hằng số chuẩn hóa $P(E)$.",
+      "Dòng 7–11: Giữ cố định chất lượng cảm biến `(0.90, 0.05)` nhưng thay đổi tỷ lệ nền `p_defect` để thấy xác suất hậu nghiệm nhảy vọt từ `15.38%` lên `94.74%`."
     ],
-    "expectedOutput": "Prior=0.01 -> Posterior P(D|+)=0.1538\nPrior=0.10 -> Posterior P(D|+)=0.6667\nPrior=0.50 -> Posterior P(D|+)=0.9474"
+    "expectedOutput": "Prior=0.01 -> P(loi|+)=0.1538\nPrior=0.10 -> P(loi|+)=0.6667\nPrior=0.50 -> P(loi|+)=0.9474"
   },
   "commonMisconceptionsVi": [
     "Nhầm lẫn $P(D|+)$ (xác suất thực sự lỗi khi máy báo dương tính) với $P(+|D)$ (độ nhạy của máy).",
@@ -47,9 +47,10 @@
     "Không kiểm tra trường hợp `evidence == 0` khi cả `tpr` và `fpr` đều bằng 0."
   ],
   "debuggingInstructionsVi": "Vẽ nhanh cây xác suất 2 nhánh ($H$ và $\\neg H$) trên 1000 mẫu giả lập: đếm số dương tính thật vs dương tính giả để kiểm tra trực quan kết quả công thức.",
-  "guidedPracticeExerciseId": "ex-p03-05-mcq-bayes",
+  "guidedPracticeExerciseId": "ex-p03-05-bayes-posterior",
   "independentPracticeExerciseIds": [
-    "ex-p03-05-bayes-posterior"
+    "ex-p03-05-mcq-bayes",
+    "ex-p03-05-coldstart-multiclass-bayes"
   ],
   "quizChecks": [
     {
@@ -65,7 +66,7 @@
       "explanationVi": "Dương tính thật $\\approx 0.00099$, dương tính giả $\\approx 0.00999$ (gấp 10 lần!), nên $P(D|+) \\approx 9\\%$."
     }
   ],
-  "masteryGateRuleVi": "Trả lời đúng bài tập Bayes (`ex-p03-05-mcq-bayes`) và điền chuẩn hàm `bayes_posterior` (`ex-p03-05-bayes-posterior`).",
+  "masteryGateRuleVi": "Tính đúng kịch bản Bayes mới (`ex-p03-05-mcq-bayes`), hoàn thiện hàm hậu nghiệm nhị phân (`ex-p03-05-bayes-posterior`) và tự viết hàm Bayes đa lớp bằng NumPy (`ex-p03-05-coldstart-multiclass-bayes`).",
   "vocabularyKeys": [
     "term-p03-bayes-theorem"
   ],
@@ -74,5 +75,5 @@
     "src-math-mit-ocw"
   ],
   "recommendedReviewActivityVi": "Tự tính bằng tay lại ví dụ 1000 linh kiện (10 lỗi, 990 tốt) để ghi nhớ sâu Base-rate Fallacy.",
-  "diagramMermaidOrSvgNote": "Cây xác suất 2 tầng: Tầng 1 chia Prior (D vs not D) -> Tầng 2 chia kết quả test (+ vs -)."
+  "diagramMermaidOrSvgNote": "Cơ chế Định lý Bayes cập nhật niềm tin cho bộ phân loại ML:\n`Tiên nghiệm P(y)` (Tỷ lệ nền của từng lớp)  `×`  `Hợp lý P(x | y)` (Mức khớp đặc trưng)\n                             │ Chia chuẩn hóa cho tổng P(x)\n                             ▼\n              `Hậu nghiệm P(y | x)` (Xác suất dự đoán cuối cùng!)"
 }

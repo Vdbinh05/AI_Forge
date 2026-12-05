@@ -65,7 +65,9 @@ export default function LabDetailPage() {
   const [searchQy, setSearchQy] = useState(0.25);
   const [topK, setTopK] = useState(2);
 
-  const [attnScale, setAttnScale] = useState(1);
+  const [attnScale, setAttnScale] = useState(1.5);
+  const [attnDk, setAttnDk] = useState<2 | 4 | 8 | 16>(8);
+  const [useSqrtDk, setUseSqrtDk] = useState(true);
   const [chunkSize, setChunkSize] = useState(6);
   const [chunkOverlap, setChunkOverlap] = useState(2);
 
@@ -543,15 +545,74 @@ export default function LabDetailPage() {
         );
       }
       case 'lab-13-attention': {
-        const Q = [[attnScale, 0], [0, attnScale]];
-        const K = [[1, 0], [0, 1], [0.5, 0.5]];
+        const halfPairs = attnDk / 2;
+        const repeatPair = (a: number, b: number) =>
+          Array.from({ length: halfPairs }, () => [a, b]).flat();
+        const Q = [repeatPair(attnScale, 0), repeatPair(0, attnScale)];
+        const K = [repeatPair(1, 0), repeatPair(0, 1), repeatPair(0.5, 0.5)];
         const V = [[1, 0], [0, 1], [1, 1]];
-        const res = computeScaledDotProductAttention(Q, K, V);
+        const res = computeScaledDotProductAttention(Q, K, V, useSqrtDk);
+        const counterpart = computeScaledDotProductAttention(Q, K, V, !useSqrtDk);
         return (
           <div className="space-y-4">
-            <label className="block text-xs">Cường độ Query = {attnScale}<input type="range" min={0.5} max={4} step={0.5} value={attnScale} onChange={(e) => setAttnScale(Number(e.target.value))} className="w-full" /></label>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+              <label htmlFor="lab13-query-scale" className="block text-xs">
+                Cường độ Query = {attnScale.toFixed(1)}
+                <input
+                  id="lab13-query-scale"
+                  type="range"
+                  min={0.5}
+                  max={4}
+                  step={0.5}
+                  value={attnScale}
+                  onChange={(e) => setAttnScale(Number(e.target.value))}
+                  className="w-full"
+                />
+              </label>
+              <label htmlFor="lab13-dk-select" className="block text-xs">
+                Số chiều khóa d_k = {attnDk} (√d_k = {Math.sqrt(attnDk).toFixed(2)})
+                <select
+                  id="lab13-dk-select"
+                  value={attnDk}
+                  onChange={(e) => setAttnDk(Number(e.target.value) as 2 | 4 | 8 | 16)}
+                  className="w-full rounded border px-2 py-1 text-xs mt-1"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-strong)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  {([2, 4, 8, 16] as const).map((d) => (
+                    <option key={d} value={d}>
+                      d_k = {d}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="surface-subtle p-2.5 rounded border" style={{ borderColor: 'var(--border-hairline)' }}>
+                <label htmlFor="lab13-sqrt-scale" className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                  <input
+                    id="lab13-sqrt-scale"
+                    type="checkbox"
+                    checked={useSqrtDk}
+                    onChange={(e) => setUseSqrtDk(e.target.checked)}
+                  />
+                  <span>Chia cho √d_k (Scaled Dot-Product)</span>
+                </label>
+                <div className="text-[11px] mt-1" style={{ color: 'var(--text-muted)' }}>
+                  {useSqrtDk
+                    ? `Đang chia √${attnDk} = ${res.scaleFactor}: giữ Softmax không bão hòa.`
+                    : `Đang TẮT chia √d_k: tích vô hướng tăng theo d_k=${attnDk} gây bão hòa Softmax!`}
+                </div>
+              </div>
+            </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-4 font-mono text-xs space-y-1">
+              <div className="surface-subtle p-4 font-mono text-xs space-y-1.5">
+                <div>
+                  Chế độ hiện tại ({useSqrtDk ? `Chia √${attnDk}` : 'Không chia √d_k'}): max weight ={' '}
+                  <strong>{res.maxWeight.toFixed(4)}</strong> (đối chiếu khi{' '}
+                  {useSqrtDk ? 'tắt' : 'bật'} chia √d_k: {counterpart.maxWeight.toFixed(4)})
+                </div>
                 <div>Attention Softmax Weights: {JSON.stringify(res.weights)}</div>
                 <div>Output Matrix: {JSON.stringify(res.output)}</div>
               </div>
@@ -569,7 +630,7 @@ export default function LabDetailPage() {
       }
       case 'lab-14-rag-chunking': {
         const sampleText =
-          'AI Forge V2 dùng Pyodide chạy Python trên trình duyệt và PyTorch CUDA trên RTX 4060 8GB với AMP fp16 để tránh tràn VRAM khi huấn luyện mô hình thị giác máy tính.';
+          'AI Forge dùng Pyodide chạy Python trên trình duyệt và PyTorch CUDA trên RTX 4060 8GB với AMP fp16 để tránh tràn VRAM khi huấn luyện mô hình thị giác máy tính.';
         const sim = simulateRagChunking(sampleText, chunkSize, chunkOverlap);
         return (
           <div className="space-y-4">

@@ -135,8 +135,8 @@ describe('curriculum prerequisite evidence', () => {
   });
 
   it('keeps the CV gate after all classifier time in baseline and adaptive plans', () => {
-    expect(WEEKLY_PLAN.core12WeekPlannedMinutes).toBe(4680);
-    expect(WEEKLY_PLAN.totalPlannedMinutes).toBe(8515);
+    expect(WEEKLY_PLAN.core12WeekPlannedMinutes).toBe(4600);
+    expect(WEEKLY_PLAN.totalPlannedMinutes).toBe(8520);
     expect(WEEKLY_PLAN.weeks[11].activities.some((activity) => activity.refId === CV_GATE)).toBe(false);
     expect(WEEKLY_PLAN.weeks[12].activities.slice(0, 2).map((activity) => activity.refId))
       .toEqual([CLASSIFIER, CV_GATE]);

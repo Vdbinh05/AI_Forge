@@ -25,18 +25,18 @@
   "careerRelevanceVi": "Tối ưu hóa mô hình gọn nhẹ, loại bỏ đặc trưng thừa (L1) và tiết kiệm chi phí huấn luyện GPU bằng Early Stopping.",
   "quickRecallVi": "Nhớ lại `lesson-p04-06`: khi đa thức bậc cao overfit, các hệ số $w_i$ thường phình to lên hàng trăm/hàng nghìn để uốn lượn qua từng điểm nhiễu.",
   "everydayAnalogyVi": "Điều chuẩn giống đánh thuế theo kích thước hành lý khi leo núi: nếu muốn mang thêm một đặc trưng (trọng số $w_j$ lớn), đặc trưng đó phải chứng minh nó giảm được lỗi dự đoán đủ nhiều để bù tiền thuế $\\lambda$.",
-  "technicalDefinitionVi": "**L1/L2 Regularization & Early Stopping**:\n- **Ridge (L2)**: $\\mathcal{L}_{\\text{Ridge}} = \\mathcal{L}_{\\text{data}} + \\lambda \\sum_j w_j^2$, đạo hàm thêm $+ 2\\lambda w_j$ giúp co trọng số mượt.\n- **Lasso (L1)**: $\\mathcal{L}_{\\text{Lasso}} = \\mathcal{L}_{\\text{data}} + \\lambda \\sum_j |w_j|$, đẩy trọng số yếu về đúng $0$.\n- Lưu ý chuẩn: **KHÔNG** phạt hệ số tự do (bias $b$)! Chỉ phạt trọng số $\\mathbf{w}$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Vì sao không phạt Bias $b$ và cần chuẩn hóa trước L1/L2?\n- Bias $b$ chỉ dịch chuyển mức trung bình đầu ra nên phạt $b$ gây thiên lệch vô ích.\n- Phạt $\\lambda \\sum w_j^2$ đối xử bình đẳng với mọi $w_j$ **chỉ khi** các đặc trưng đã được chuẩn hóa cùng thang đo (`StandardScaler`).\n\n### 2. Cơ chế Early Stopping\nTheo dõi `val_loss` sau mỗi epoch: nếu `val_loss` không cải thiện (ít hơn `min_delta`) trong `patience` bước liên tiếp thì dừng sớm và nạp lại trọng số tốt nhất.",
-  "workedExampleMarkdownVi": "Cho $\\mathbf{w} = [2.0, -1.0, 0.5]$, $b = 10.0$, $\\lambda = 0.1$, lỗi dữ liệu $\\mathcal{L}_{\\text{data}} = 1.0$:\n- Phạt L2: $\\lambda (2^2 + (-1)^2 + 0.5^2) = 0.1 \\times 5.25 = 0.525 \\implies \\mathcal{L}_{\\text{Ridge}} = 1.525$.\n- Phạt L1: $\\lambda (|2| + |-1| + |0.5|) = 0.1 \\times 3.5 = 0.35 \\implies \\mathcal{L}_{\\text{Lasso}} = 1.35$.\n(Bias $b=10.0$ không bị đưa vào tổng phạt!).",
+  "technicalDefinitionVi": "**$L_2$ (Ridge) vs $L_1$ (Lasso) Regularization, Inverse `C` Convention & Early Stopping**:\n- **Ridge ($L_2$)**: $\\mathcal{L}_{\\text{Ridge}} = \\mathcal{L}_{\\text{data}} + \\lambda \\sum_{j=1}^d w_j^2$ (KHÔNG phạt hệ số chặn $b$); gradient trọng số cộng thêm $+2\\lambda \\mathbf{w}$.\n- **Lasso ($L_1$)**: $\\mathcal{L}_{\\text{Lasso}} = \\mathcal{L}_{\\text{data}} + \\lambda \\sum_{j=1}^d |w_j|$; dưới vi phân (subgradient) cộng thêm $+\\lambda\\,\\text{sign}(\\mathbf{w})$ đẩy các đặc trưng yếu chạm đúng **`0.0`** (nghiệm thưa).\n- **Quy ước tham số trong `scikit-learn`**: `Ridge(alpha=lam)` / `Lasso(alpha=lam)` dùng $\\alpha \\equiv \\lambda$ (tăng `alpha` $\\to$ phạt mạnh hơn), nhưng `LogisticRegression(C=...)` và `SVC(C=...)` dùng **$C = 1 / \\lambda$** (**giảm `C` $\\to$ phạt mạnh hơn**!).",
+  "stepByStepExplanationMarkdownVi": "### 1. Bản chất toán học: Tại sao $L_1$ sinh nghiệm thưa (`w_j == 0`) còn $L_2$ thì không?\n\nKhi mô hình bị Overfitting với các hệ số vọt lên hàng nghìn để uốn theo nhiễu, **Điều chuẩn (Regularization)** cộng thêm một khoản phạt độ lớn trọng số $\\mathbf{w}$ vào hàm mất mát (lưu ý **không bao giờ phạt hệ số chệch $b$** vì $b$ chỉ dịch chuyển mức trung bình của nhãn $y$):\n- **Điều chuẩn $L_2$ (Ridge / Weight Decay)**: cộng $\\lambda \\sum_j w_j^2$. Đạo hàm phạt là $+2\\lambda w_j$, nên bước cập nhật trở thành $w_j \\leftarrow (1 - 2\\eta\\lambda)w_j - \\eta \\frac{\\partial \\mathcal{L}_{\\text{data}}}{\\partial w_j}$. Khi $w_j$ đã thu nhỏ về gần $0$, lực kéo $2\\lambda w_j$ cũng yếu dần tỷ lệ thuận với $w_j$, khiến mọi trọng số nhỏ mượt đều nhau nhưng hiếm khi chạm đúng số `0` tuyệt đối.\n- **Điều chuẩn $L_1$ (Lasso)**: cộng $\\lambda \\sum_j |w_j|$. Đạo hàm (dưới vi phân) của $|w_j|$ là $+\\lambda\\,\\text{sign}(w_j) = \\pm\\lambda$ — **một lực kéo hằng số không hề suy yếu ngay cả khi $w_j = 0.0001$**! Bất kỳ đặc trưng nào có đạo hàm dữ liệu $\\left|\\frac{\\partial \\mathcal{L}_{\\text{data}}}{\\partial w_j}\\right| < \\lambda$ sẽ bị lực hằng số này ép sập về chính xác **`0.0`** (tự động chọn lọc đặc trưng; về hình học tương ứng với việc đường elip hàm loss va vào góc nhọn trên trục tọa độ của hình thoi $|w_1| + |w_2| \\le t$).\n\n### 2. Bẫy tham số nghịch đảo trong `scikit-learn`: `alpha` vs `C = 1 / lambda`!\n\nRất nhiều sinh viên gặp tai nạn khi chuyển từ `Ridge` sang `LogisticRegression` trong `scikit-learn`:\n- Trong `Ridge(alpha=10.0)` và `Lasso(alpha=10.0)`: `alpha` chính là $\\lambda$ — **tăng `alpha`** nghĩa là tăng điều chuẩn.\n- Trong `LogisticRegression(C=0.1)` và `SVC(C=0.1)`: hàm mục tiêu nhân $C$ vào phần mất mát dữ liệu $C \\cdot \\mathcal{L}_{\\text{data}} + \\frac{1}{2}\\|\\mathbf{w}\\|_2^2$, tức **$C = \\frac{1}{\\lambda}$** — muốn phạt điều chuẩn mạnh hơn để chống Overfitting, bạn phải **GIẢM `C`** (ví dụ `C = 0.01`), còn tăng `C = 1000` là tắt điều chuẩn!\n\n### 3. Early Stopping (Dừng sớm theo Validation Loss)\n\nTrong huấn luyện lặp (Gradient Boosting hoặc Deep Learning), phức tạp hiệu dụng của mô hình tăng dần theo từng epoch. **Early Stopping** theo dõi `val_loss` sau mỗi epoch: lưu lại bản sao trọng số tốt nhất mỗi khi `val_loss` lập kỷ lục mới, và nếu qua `patience` vòng liên tiếp không cải thiện thì dừng huấn luyện rồi **khôi phục trọng số tại `best_epoch`** (chứ không dùng trọng số ở epoch dừng cuối!).",
+  "workedExampleMarkdownVi": "Với `val_losses = [1.0, 0.8, 0.85, 0.6, 0.7, 0.75]` và `patience = 2` (đánh số từ `0`):\n- Epoch `0` (`1.0`, best=0), Epoch `1` (`0.8`, best=1, wait=0), Epoch `2` (`0.85`, wait=1), Epoch `3` (`0.6` lập đáy mới! `best=3`, reset `wait=0`), Epoch `4` (`0.7`, wait=1), Epoch `5` (`0.75`, `wait=2 == patience` $\\to$ dừng!).\n- Trọng số được chọn cuối cùng là tại **`best_epoch = 3`** (`val_loss = 0.6`), không phải Epoch `5`!",
   "runnableCodeExample": {
-    "titleVi": "Hồi quy Ridge (L2) thuần NumPy & Logic Early Stopping",
+    "titleVi": "Tính Loss + Gradient Hồi quy Ridge (L2 không phạt b) & Truy vết Early Stopping",
     "language": "python",
-    "code": "import numpy as np\n\ndef ridge_loss_and_grad(X, y, w, b, lam):\n    err = (X @ w + b) - y\n    mse = float(np.mean(err ** 2))\n    loss = mse + lam * float(np.sum(w ** 2))\n    grad_w = (2.0 / len(X)) * (X.T @ err) + 2.0 * lam * w\n    grad_b = float((2.0 / len(X)) * np.sum(err))\n    return loss, grad_w, grad_b\n\nX = np.array([[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]])\ny = np.array([2.0, 4.0, 6.0])\nw = np.array([5.0, -3.0])\nloss, gw, gb = ridge_loss_and_grad(X, y, w, 0.0, lam=0.5)\nprint('Ridge loss:', round(loss, 4), '| grad_w:', np.round(gw, 4).tolist())",
+    "code": "import numpy as np\n\ndef ridge_loss_and_grad(X, y, w, b, lam):\n    err = (X @ w + b) - y\n    mse = float(np.mean(err ** 2))\n    loss = mse + lam * float(np.sum(w ** 2))\n    grad_w = (2.0 / len(X)) * (X.T @ err) + 2.0 * lam * w\n    grad_b = float((2.0 / len(X)) * np.sum(err))\n    return loss, grad_w, grad_b\n\nX = np.array([[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]])\ny = np.array([2.0, 4.0, 6.0])\nw = np.array([5.0, -3.0])\nloss, gw, gb = ridge_loss_and_grad(X, y, w, 0.0, lam=0.5)\nprint('Ridge loss:', round(loss, 4), '| grad_w:', np.round(gw, 4).tolist())\n\nval_curve = [0.85, 0.62, 0.48, 0.51, 0.57]\nbest_ep = int(np.argmin(val_curve))\nprint('Early stopping restores best epoch (0-based):', best_ep, 'with val_loss:', val_curve[best_ep])",
     "lineExplanationsVi": [
-      "Dòng 5–8: Cộng phạt L2 `lam * sum(w**2)` vào loss và `+ 2 * lam * w` vào `grad_w`, giữ nguyên `grad_b` không bị phạt.",
-      "Dòng 13–15: Tính thử trên trọng số `[5.0, -3.0]` để thấy lực kéo trọng số về 0."
+      "Dòng 6–8: Chỉ cộng phần phạt `lam * sum(w ** 2)` và `2 * lam * w` vào trọng số `w`, giữ nguyên `grad_b` không bị phạt.",
+      "Dòng 16–18: Minh họa chọn điểm khôi phục trọng số tại `best_ep` có `val_loss` thấp nhất trước khi đường cong bật tăng."
     ],
-    "expectedOutput": "Ridge loss: 17.0 | grad_w: [5.0, -3.0]"
+    "expectedOutput": "Ridge loss: 17.0 | grad_w: [5.0, -3.0]\nEarly stopping restores best epoch (0-based): 2 with val_loss: 0.48"
   },
   "commonMisconceptionsVi": [
     "Đưa cả bias $b$ vào hàm phạt L1/L2 làm mô hình dịch sai giá trị trung bình.",
@@ -49,7 +49,8 @@
   "debuggingInstructionsVi": "Kiểm tra trọng số không phạt bias bằng cách đặt thử `b = 100.0`: giá trị thành phần phạt $\\lambda \\sum w^2$ phải không đổi.",
   "guidedPracticeExerciseId": "ex-p04-07-fill-ridge",
   "independentPracticeExerciseIds": [
-    "ex-p04-07-early-stopping"
+    "ex-p04-07-early-stopping",
+    "ex-p04-07-coldstart-ridge-gd"
   ],
   "quizChecks": [
     {
@@ -65,7 +66,7 @@
       "explanationVi": "$\\lambda$ quá lớn làm trọng số $\\mathbf{w} \\to \\mathbf{0}$, mô hình chỉ còn dự đoán hằng số $b$, dẫn đến Underfitting."
     }
   ],
-  "masteryGateRuleVi": "Hoàn thiện hàm phạt Ridge (`ex-p04-07-fill-ridge`) và tự viết bộ theo dõi Early Stopping (`ex-p04-07-early-stopping`).",
+  "masteryGateRuleVi": "Hoàn thiện hàm mất mát Ridge không phạt bias (`ex-p04-07-fill-ridge`), sửa bộ theo dõi Early Stopping (`ex-p04-07-early-stopping`) và tự cài đặt vòng huấn luyện Ridge Gradient Descent (`ex-p04-07-coldstart-ridge-gd`).",
   "vocabularyKeys": [
     "term-p04-regularization",
     "term-p04-bias-variance"
@@ -75,5 +76,5 @@
     "src-ml-google-crash-course"
   ],
   "recommendedReviewActivityVi": "Ghi nhớ khác biệt thực dụng: L1 cho đặc trưng thưa (feature selection), L2 (`weight_decay`) giữ mọi trọng số mượt mà.",
-  "diagramMermaidOrSvgNote": "Hình học L1 vs L2: Hình thoi L1 cắt đồng mức loss tại góc trục (triệt tiêu w=0), hình tròn L2 thu nhỏ đều mọi chiều."
+  "diagramMermaidOrSvgNote": "Vì sao $L_1$ (Lasso) tạo trọng số bằng đúng `0` còn $L_2$ (Ridge) chỉ ép nhỏ dần?\n- **Góc nhìn lực kéo Đạo hàm khi $w \\to 0^+$**:\n  - $L_2$: lực kéo $-2\\lambda w$ **yếu dần về 0** khi $w$ nhỏ (ví dụ $w=0.001 \\implies$ lực kéo rất nhẹ, chỉ tiệm cận $0$).\n  - $L_1$: lực kéo $-\\lambda\\,\\text{sign}(w) = -\\lambda$ giữ **cường độ hằng số không giảm**, tống thẳng trọng số vượt vạch về đúng `0.0`!\n- **Góc nhìn Hình học**: đường đồng mức hàm loss tiếp xúc quả cầu $L_1$ hình thoi sắc nhọn ngay tại **đỉnh nằm trên trục tọa độ** ($w_j = 0$)."
 }

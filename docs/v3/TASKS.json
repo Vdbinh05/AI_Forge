@@ -1,0 +1,356 @@
+{
+  "schema_version": "3.0.0",
+  "updated_at": "2026-12-05T19:50:00+07:00",
+  "valid_statuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "IMPLEMENTED",
+    "UNDER_REVIEW",
+    "REVISION_REQUIRED",
+    "VERIFIED",
+    "BLOCKED"
+  ],
+  "tasks": [
+    {
+      "id": "V3-P0-GOV-INIT",
+      "phase": 0,
+      "priority": "P0",
+      "title": "Khởi tạo hệ thống quản trị nhiệm vụ, checkpoint docs/v3/ và thành lập Swarm 5 vai trò",
+      "assigned_agent": "LEADER",
+      "affected_files": [
+        "docs/v3/MASTER_GOAL.md",
+        "docs/v3/AGENT_ROSTER.md",
+        "docs/v3/TASKS.json",
+        "docs/v3/STATUS.md",
+        "docs/v3/DECISIONS.md",
+        "docs/v3/BUG_REGISTER.md",
+        "docs/v3/ACADEMIC_ISSUES.json",
+        "docs/v3/LESSON_AUDIT_MATRIX.json",
+        "docs/v3/NEXT_TASKS.md",
+        "docs/v3/evidence/README.md",
+        "docs/v3/reviews/README.md"
+      ],
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Tất cả file quản trị trong docs/v3/ được tạo đúng cấu trúc yêu cầu ở Phần 3",
+        "Thành lập đầy đủ 5 vai trò chính (LEADER, BUILDER, TESTER, USER, INDEPENDENT PROFESSOR) trên Native Swarm kèm cơ chế cô lập file",
+        "Bảo toàn nguyên vẹn các thay đổi chưa commit của Codex trên nhánh codex/ai-forge-workspace-ux"
+      ],
+      "implementation_status": "VERIFIED",
+      "verification_evidence": [
+        "docs/v3/MASTER_GOAL.md..NEXT_TASKS.md initialized; 5-role Native Swarm active; Codex uncommitted changes preserved"
+      ],
+      "independent_review_status": "VERIFIED",
+      "outstanding_issues": []
+    },
+    {
+      "id": "V3-P1-INVENTORY",
+      "phase": 1,
+      "priority": "P0",
+      "title": "Khảo sát repository, phân tích thay đổi Codex, phương án bảo toàn dữ liệu và kiểm kê toàn bộ giáo trình",
+      "assigned_agent": "BUILDER",
+      "affected_files": [
+        "docs/v3/evidence/P1_REPO_AND_CURRICULUM_INVENTORY.md",
+        "docs/v3/evidence/curriculum_inventory.json"
+      ],
+      "dependencies": ["V3-P0-GOV-INIT"],
+      "acceptance_criteria": [
+        "Ghi nhận chính xác git status, branch, commit, và phân tích chi tiết các file uncommitted của Codex",
+        "Kiểm kê đầy đủ tất cả phase, module, 125 core lesson IDs, exercises, quizzes, mastery gates, mini-projects, portfolio projects, AI Labs, reference library, English lessons, career milestones",
+        "Phân loại rõ Core / Extended / Reference và trạng thái kiểm chứng (verified vs unverified, 0 HUMAN_REVIEWED)",
+        "Đối chiếu trung thực với bản kiểm toán cũ của platform cũ và upstream repo (không thực thi bất kỳ script nào trong reference/upstream-aifs)",
+        "Xác nhận cơ chế bảo toàn dữ liệu IndexedDB (Dexie) và JSON import/export"
+      ],
+      "implementation_status": "VERIFIED",
+      "verification_evidence": [
+        "docs/v3/evidence/P1_REPO_AND_CURRICULUM_INVENTORY.md",
+        "docs/v3/evidence/curriculum_inventory.json"
+      ],
+      "independent_review_status": "VERIFIED",
+      "outstanding_issues": [
+        "V3-BUG-001: globals.css dropped global prefers-reduced-motion: reduce in Codex uncommitted diff",
+        "V3-BUG-002: searchCurriculum() only indexes 9/258 exercises and 43/153 glossary items",
+        "V3-SCHED-001: Verify whether lesson.estMinutes includes linked exercise.estMinutes in WEEKLY_PLAN.json"
+      ]
+    },
+    {
+      "id": "V3-P1-BASELINE-TEST",
+      "phase": 1,
+      "priority": "P0",
+      "title": "Chạy toàn bộ kiểm thử kỹ thuật baseline và xác minh lại 12 hạng mục lỗi lịch sử V2/V2.1",
+      "assigned_agent": "TESTER",
+      "affected_files": [
+        "docs/v3/evidence/P1_TECHNICAL_BASELINE.md"
+      ],
+      "dependencies": ["V3-P0-GOV-INIT"],
+      "acceptance_criteria": [
+        "Chạy thực tế typecheck, lint, validate:content, test:unit, verify:examples, verify:projects, build, test:e2e (gồm cả workspace-navigation.spec.ts và localhost-only.spec.ts)",
+        "Kiểm tra từng hạng mục lịch sử ở Mục 1.2 (NumPy/SQLite localhost-only, Monaco local vs CDN, nút Học tiếp, thứ tự cổng CV vs project tiên quyết, sai lệch thời lượng weekly plan vs CURRICULUM_SPEC, trạng thái GPU RTX 4060 / PyTorch)",
+        "Khởi chạy production server tại http://127.0.0.1:3000 sạch sẽ để bàn giao cho USER học thử"
+      ],
+      "implementation_status": "VERIFIED",
+      "verification_evidence": [
+        "docs/v3/evidence/P1_TECHNICAL_BASELINE.md",
+        "sync:assets:check PASS, typecheck PASS, lint PASS, validate:content PASS (125 lessons, 258 exercises, 14 assessments, 9 projects), test:unit 53/53 PASS, verify:projects 57/57 PASS (0 skips on .venv/stabilization-projects), build PASS (max chunk 420.9 KB), test:e2e 17/17 PASS (incl. localhost-only 3/3 & workspace-navigation 1/1)",
+        "Production server live at http://127.0.0.1:3000"
+      ],
+      "independent_review_status": "VERIFIED",
+      "outstanding_issues": [
+        "V3-BUG-004 (TECH-BASE-01, P0/HIGH): verify.py fails exit 1 on 4 Phase-04 lessons (p04-01, 04, 09, 10) when executed with real scikit-learn 1.9.1 in .venv/stabilization-projects",
+        "V3-BUG-005 (TECH-BASE-02/03, MEDIUM): package.json verify:examples uses global python instead of configured .venv with sklearn; torch is 2.14.0+cpu on RTX 4060"
+      ]
+    },
+    {
+      "id": "V3-P1-USER-BASELINE",
+      "phase": 1,
+      "priority": "P0",
+      "title": "USER mở trình duyệt thực hiện buổi học thử Python baseline theo đúng hồ sơ sinh viên CNTT năm 3",
+      "assigned_agent": "USER",
+      "affected_files": [
+        "docs/v3/reviews/P1_USER_BASELINE_SESSION.md"
+      ],
+      "dependencies": ["V3-P1-BASELINE-TEST"],
+      "acceptance_criteria": [
+        "Mở http://127.0.0.1:3000 bằng browser subagent mà không đọc đáp án hoặc source code",
+        "Thực hiện chẩn đoán/bài học Python đầu tiên, thử nhập lỗi phổ biến của sinh viên biết C++ quên cú pháp Python",
+        "Ghi nhận trung thực thuật ngữ khó hiểu, ma sát giao diện (kể cả trên bản UI mới của Codex), chất lượng hint/feedback và trả lời sơ bộ 8 câu hỏi độc lập"
+      ],
+      "implementation_status": "VERIFIED",
+      "verification_evidence": [
+        "docs/v3/reviews/P1_USER_BASELINE_SESSION.md",
+        "3 full-window browser screenshots captured at 1440x900 on http://127.0.0.1:3000"
+      ],
+      "independent_review_status": "VERIFIED",
+      "outstanding_issues": [
+        "USR-B-01..08 logged in docs/v3/BUG_REGISTER.md for Phase 3-4 remediation"
+      ]
+    },
+    {
+      "id": "V3-P1-PROFESSOR-PRELIM",
+      "phase": 1,
+      "priority": "P0",
+      "title": "Professor đánh giá học thuật sơ bộ cấu trúc giáo trình, thứ tự tiên quyết, rủi ro lớn và khởi tạo ma trận 125 bài",
+      "assigned_agent": "INDEPENDENT PROFESSOR",
+      "affected_files": [
+        "docs/v3/reviews/P1_PROFESSOR_PRELIMINARY_AUDIT.md",
+        "docs/v3/LESSON_AUDIT_MATRIX.json",
+        "docs/v3/ACADEMIC_ISSUES.json"
+      ],
+      "dependencies": ["V3-P0-GOV-INIT"],
+      "acceptance_criteria": [
+        "Đánh giá độc lập cấu trúc giáo trình, DAG tiên quyết, ngân sách 420 phút/tuần (5.040 phút / 12 tuần đầu), bài đại diện và cơ chế chấm bài",
+        "Xác định các nhóm rủi ro học thuật lớn trên 4 lĩnh vực (Scientific, Pedagogical, Assessment, Career/Research)",
+        "Điền danh sách đầy đủ 125 core lesson IDs vào docs/v3/LESSON_AUDIT_MATRIX.json với trạng thái khởi đầu trung thực"
+      ],
+      "implementation_status": "VERIFIED",
+      "verification_evidence": [
+        "docs/v3/reviews/P1_PROFESSOR_PRELIMINARY_AUDIT.md",
+        "docs/v3/LESSON_AUDIT_MATRIX.json (125/125 core lessons initialized UNREVIEWED across batch-01..14)",
+        "docs/v3/ACADEMIC_ISSUES.json (16 systemic & lesson-specific findings logged: 3 CRITICAL, 9 HIGH, 4 MEDIUM)"
+      ],
+      "independent_review_status": "VERIFIED",
+      "outstanding_issues": [
+        "V3-ACAD-001..016 logged in docs/v3/ACADEMIC_ISSUES.json for Phase 2-4 remediation"
+      ]
+    },
+    {
+      "id": "V3-P1-SYNTHESIS",
+      "phase": 1,
+      "priority": "P0",
+      "title": "Tổng hợp BASELINE_REPORT.md và xử lý dứt điểm mọi lỗi P0 phát hiện ở Baseline trước khi sang Giai đoạn 2",
+      "assigned_agent": "LEADER",
+      "affected_files": [
+        "docs/v3/BASELINE_REPORT.md",
+        "docs/v3/BUG_REGISTER.md",
+        "docs/v3/TASKS.json",
+        "docs/v3/STATUS.md"
+      ],
+      "dependencies": [
+        "V3-P1-INVENTORY",
+        "V3-P1-BASELINE-TEST",
+        "V3-P1-USER-BASELINE",
+        "V3-P1-PROFESSOR-PRELIM"
+      ],
+      "acceptance_criteria": [
+        "docs/v3/BASELINE_REPORT.md lưu đầy đủ bằng chứng trạng thái trước nâng cấp để đối sánh V2/V2.1 với V3",
+        "Mọi lỗi P0 kỹ thuật ở baseline (nếu có) được giao Builder sửa và Tester xác minh trước khi mở rộng"
+      ],
+      "implementation_status": "VERIFIED",
+      "verification_evidence": [
+        "docs/v3/BASELINE_REPORT.md",
+        "docs/v3/BUG_REGISTER.md (V3-BUG-001..012)",
+        "docs/v3/ACADEMIC_ISSUES.json (V3-ACAD-001..016)"
+      ],
+      "independent_review_status": "VERIFIED",
+      "outstanding_issues": []
+    },
+    {
+      "id": "V3-P2-FULL-AUDIT",
+      "phase": 2,
+      "priority": "P0",
+      "title": "Professor kiểm toán học thuật từng bài toàn bộ 125 bài Core Curriculum theo thứ tự tiên quyết (14 batches)",
+      "assigned_agent": "INDEPENDENT PROFESSOR",
+      "affected_files": [
+        "docs/v3/LESSON_AUDIT_MATRIX.json",
+        "docs/v3/ACADEMIC_ISSUES.json",
+        "docs/v3/ACADEMIC_AUDIT.md",
+        "docs/v3/PROFESSOR_REVISION_REQUESTS.md",
+        "docs/v3/reviews/batches/"
+      ],
+      "dependencies": ["V3-P1-SYNTHESIS"],
+      "acceptance_criteria": [
+        "100% bài học Core Curriculum (125/125 bài) có hồ sơ kiểm định riêng đầy đủ 18 trường theo Mục 2.2",
+        "Kiểm tra nghiêm ngặt các chủ đề bắt buộc ở Mục 2.4 và đối chiếu nguồn chuẩn ở Mục 2.5 (không bịa citation)",
+        "Tạo danh sách lỗi có bằng chứng cụ thể, mức độ nghiêm trọng và revision requests rõ ràng theo thứ tự ưu tiên"
+      ],
+      "implementation_status": "VERIFIED",
+      "verification_evidence": [
+        "docs/v3/LESSON_AUDIT_MATRIX.json (125/125 lessons audited, 0 UNREVIEWED: 0 APPROVED, 21 APPROVED_WITH_MINOR_FIXES, 102 MAJOR_REVISION_REQUIRED, 2 REJECTED)",
+        "docs/v3/ACADEMIC_ISSUES.json (27 consolidated issues: 6 CRITICAL, 17 HIGH, 4 MEDIUM; 538 lesson-level cited findings)",
+        "docs/v3/ACADEMIC_AUDIT.md",
+        "docs/v3/PROFESSOR_REVISION_REQUESTS.md",
+        "docs/v3/reviews/batches/batch-01.json..batch-14.json + reference-library-audit.md"
+      ],
+      "independent_review_status": "VERIFIED",
+      "outstanding_issues": [
+        "V3-ACAD-001..027 queued in PROFESSOR_REVISION_REQUESTS.md for Phase 3 remediation"
+      ]
+    },
+    {
+      "id": "V3-P3-CURRICULUM-UPGRADE",
+      "phase": 3,
+      "priority": "P0",
+      "title": "Nâng cấp giáo trình, phương pháp giảng dạy, bài tập L1–L5, feedback, Mastery và lịch 420p/tuần theo từng batch",
+      "assigned_agent": "BUILDER",
+      "affected_files": [
+        "content/lessons/**",
+        "content/exercises/**",
+        "content/assessments/**",
+        "content/curriculum/**",
+        "content/glossary/**",
+        "src/lib/assessments/**",
+        "src/lib/code-runner/**",
+        "src/lib/scheduling/**",
+        "docs/v3/CURRICULUM_CHANGES.md"
+      ],
+      "dependencies": ["V3-P2-FULL-AUDIT"],
+      "acceptance_criteria": [
+        "Thực hiện đầy đủ quy trình 8 bước cho mỗi batch: Professor review -> Builder sửa -> Tester chạy code & bài tập -> USER học thử bài trọng điểm -> Professor thẩm định lại",
+        "Python Recovery hỗ trợ chuyển đổi tư duy C++ sang Python, có bài viết từ trang trắng và bài biến thể",
+        "Toán, ML, PyTorch, CV, Visual Retrieval, Transformer/VLM, RAG, Research giải thích bản chất, công thức, kích thước dữ liệu, ví dụ tính tay, điều kiện áp dụng",
+        "Feedback khi sai chỉ rõ test/input/output/loại lỗi/khái niệm ôn tập mà không lộ đáp án ngay lần đầu; xử lý triệt để AUD-11 (hint L4 lộ code)",
+        "Ngân sách học chuẩn giữ <= 420 phút/tuần (<= 5.040 phút trong 12 tuần đầu)"
+      ],
+      "implementation_status": "VERIFIED",
+      "verification_evidence": [
+        "docs/v3/CURRICULUM_CHANGES.md",
+        "docs/v3/evidence/WAVE_3C_CONTENT_LOG.md",
+        "docs/v3/reviews/WAVE_3A_PROFESSOR_REVIEW.md",
+        "docs/v3/reviews/WAVE_3BC_PROFESSOR_REVIEW.md (125/125 core lessons accredited: 54 APPROVED, 71 APPROVED_WITH_MINOR_FIXES, 0 MAJOR_REVISION_REQUIRED, 0 REJECTED, 0 UNREVIEWED; 100-pt rubric mean 96.26, min 94.0; 27/27 ACADEMIC_ISSUES RESOLVED_VERIFIED)",
+        "docs/v3/LESSON_AUDIT_MATRIX.json",
+        "docs/v3/ACADEMIC_ISSUES.json"
+      ],
+      "independent_review_status": "VERIFIED",
+      "outstanding_issues": []
+    },
+    {
+      "id": "V3-P4-EXPERIENCE-PROJECTS",
+      "phase": 4,
+      "priority": "P1",
+      "title": "Nâng cấp trải nghiệm Learning IDE, 6 chế độ học, AI Mentor/Explain My Error, Interactive Labs, Project Studio, Career & Research",
+      "assigned_agent": "BUILDER",
+      "affected_files": [
+        "src/app/**",
+        "src/components/**",
+        "src/lib/labs/**",
+        "projects/**",
+        "content/projects/**",
+        "content/career/**",
+        "docs/v3/CURRICULUM_CHANGES.md"
+      ],
+      "dependencies": ["V3-P3-CURRICULUM-UPGRADE"],
+      "acceptance_criteria": [
+        "Màn hình học trả lời rõ 6 câu hỏi định hướng; bảo toàn cải tiến workspace UX của Codex",
+        "6 chế độ học (Learn, Guided Practice, Independent Practice, Exam, Review, Project) hoạt động thực chất, khác biệt rõ ràng",
+        "Hệ thống hỗ trợ 6 tầng + Explain My Error trung thực (không mạo nhận LLM nếu là rule-based, không đòi API trả phí)",
+        "Interactive AI Labs được Professor xác minh toán học, Tester kiểm thử giá trị chuẩn, USER xác nhận dễ hiểu",
+        "9 projects (đặc biệt 3 portfolio projects trọng tâm) có milestone rõ ràng, không đưa full solution ngay đầu, tiên quyết khớp giáo trình",
+        "Career Center và hướng nghiên cứu RTX 4060 8GB trung thực, có bằng chứng và giao thức thực nghiệm chuẩn"
+      ],
+      "implementation_status": "VERIFIED",
+      "verification_evidence": [
+        "docs/v3/CURRICULUM_CHANGES.md",
+        "docs/v3/KNOWN_LIMITATIONS.md",
+        "docs/v3/TECHNICAL_TEST_REPORT.md (verify:all exit 0: 60/60 Vitest, 19/19 Chromium E2E incl. v3-phase4-experience.spec.ts verifying 6 learning modes, untruncated 542-item /resources search, Lab 13 sqrt(d_k) toggle, research-extension 5-seed INT8 4.0x ablation)",
+        "docs/v3/reviews/WAVE_3BC_PROFESSOR_REVIEW.md"
+      ],
+      "independent_review_status": "VERIFIED",
+      "outstanding_issues": []
+    },
+    {
+      "id": "V3-P5-USER-AND-QA",
+      "phase": 5,
+      "priority": "P0",
+      "title": "USER thực hiện 6 kịch bản học thử độc lập (Scenarios A–F + transfer) và TESTER kiểm thử toàn diện hệ thống",
+      "assigned_agent": "TESTER",
+      "affected_files": [
+        "tests/**",
+        "docs/v3/reviews/USER_LEARNING_REPORT.md",
+        "docs/v3/USER_LEARNING_REPORT.md",
+        "docs/v3/reviews/TECHNICAL_TEST_REPORT.md",
+        "docs/v3/TECHNICAL_TEST_REPORT.md"
+      ],
+      "dependencies": ["V3-P4-EXPERIENCE-PROJECTS"],
+      "acceptance_criteria": [
+        "USER hoàn thành Scenarios A–F trên trình duyệt thực tế kèm bài transfer chưa từng gặp, trả lời đầy đủ 8 câu hỏi người học",
+        "TESTER chạy toàn bộ verify:all, localhost-only Pyodide, kiểm thử đáp án đúng/biến thể đúng/lời giải sai/tolerance số thực, smoke test GPU/CPU thực tế và kiểm thử hồi quy ổn định nhiều lượt",
+        "Mọi lỗi phát hiện được Builder sửa và USER + TESTER xác minh lại"
+      ],
+      "implementation_status": "REVISION_REQUIRED",
+      "verification_evidence": [
+        "TESTER 100% VERIFIED: docs/v3/TECHNICAL_TEST_REPORT.md (npm run verify:all exit 0: 60/60 Vitest, 19/19 Chromium E2E, 177/177 Pyodide, 217/217 coding, 320/320 mutants, 57/57 project tests, 5/5 repeat stability, 45/45 HTTP 200 sources)",
+        "USER Scenarios A-F 100% COMPLETE on Desktop 1440x900 & Mobile 390x844 (0px overflow): docs/v3/USER_LEARNING_REPORT.md & docs/v3/reviews/USER_SCENARIOS_B_TO_F.md"
+      ],
+      "independent_review_status": "REVISION_REQUIRED",
+      "outstanding_issues": [
+        "USR-P5-01 (MEDIUM): Unescaped LaTeX pipes inside Markdown table in content/lessons/phase-07/lesson-p07-08.json break table columns",
+        "USR-P5-02 (MEDIUM): Mode 2/3 exercise filter hides required exercises without clarifying PRACTICED count; variant display shows 4/3",
+        "USR-P5-03 (LOW-MED): Raw Mermaid DSL text rendered in Phases 9-11 & /resources",
+        "USR-P5-04 (LOW): /career missing-evidence badges lack separators and subtitle/title still say AI Forge V2"
+      ]
+    },
+    {
+      "id": "V3-P6-FINAL-EXAM-HANDOFF",
+      "phase": 6,
+      "priority": "P0",
+      "title": "Professor Final Examination (instance mới), vòng sửa lỗi cuối và xuất bản toàn bộ hồ sơ bàn giao V3",
+      "assigned_agent": "INDEPENDENT PROFESSOR",
+      "affected_files": [
+        "docs/v3/reviews/PROFESSOR_FINAL_EXAM.md",
+        "docs/v3/FINAL_ACADEMIC_VERDICT.md",
+        "docs/v3/COMPLETION_MATRIX.json",
+        "docs/v3/KNOWN_LIMITATIONS.md",
+        "docs/v3/FINAL_REPORT.md",
+        "START_HERE.md",
+        "HANDOFF.md",
+        "AGENTS.md"
+      ],
+      "dependencies": ["V3-P5-USER-AND-QA"],
+      "acceptance_criteria": [
+        "Reviewer độc lập mới (professor-final) kiểm tra trực tiếp giáo trình, 71 bài APPROVED_WITH_MINOR_FIXES, source code, bài tập, kết quả thực thi, tài liệu tham khảo và bằng chứng học thử (không dựa vào tự đánh giá của builder)",
+        "Trả lời đầy đủ, thẳng thắn, có dẫn chứng toàn bộ 30 câu hỏi phản biện ở Mục 6.3 và chấm Rubric Toàn Chương trình 100 điểm (Mục 6.2)",
+        "Thực hiện vòng sửa lỗi Builder -> Tester (verify:all) -> User/Professor-Final cho mọi vấn đề ảnh hưởng chất lượng học tập được phát hiện",
+        "Xuất bản đầy đủ tài liệu bàn giao trong docs/v3/, START_HERE.md, HANDOFF.md, AGENTS.md"
+      ],
+      "implementation_status": "BLOCKED",
+      "verification_evidence": [
+        "Lead professor completed 125/125 re-audit (Mean 96.26/100, Min 94.0/100, 0 Veto Blockers, 27/27 ACADEMIC_ISSUES RESOLVED_VERIFIED): docs/v3/reviews/WAVE_3BC_PROFESSOR_REVIEW.md",
+        "Checkpoint handed off to Codex via HANDOFF.md & local git commit"
+      ],
+      "independent_review_status": "PARTIAL",
+      "outstanding_issues": [
+        "HANDOFF-TO-CODEX: professor-final stopped on 429 quota before writing PROFESSOR_FINAL_EXAM.md; Codex to fix USR-P5-01..04, review 71 APPROVED_WITH_MINOR_FIXES (incl. p05-05/p05-10 COLD_START & research-extension 2x2 ablation arm), complete 30-Q exam, and run final verify:all"
+      ]
+    }
+  ]
+}

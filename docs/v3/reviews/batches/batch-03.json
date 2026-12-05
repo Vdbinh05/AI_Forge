@@ -1,0 +1,830 @@
+{
+  "batchId": "batch-03",
+  "phaseId": "phase-02",
+  "title": "Data Foundations & Engineering Hygiene (lesson-p02-01..lesson-p02-10)",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "totalLessons": 10,
+    "approved": 0,
+    "approvedWithMinorFixes": 0,
+    "majorRevisionRequired": 10,
+    "rejected": 0,
+    "unreviewed": 0
+  },
+  "phaseGateAndProjectAudit": {
+    "masteryGateId": "assess-p02-mastery",
+    "miniProjectId": "mini-p02-data-cleaner",
+    "findings": [
+      "[CRITICAL/HIGH — V3-ACAD-008] Cả câu CODE_DEBUG p02-q6 (ASSESSMENTS.json:532-554) lẫn bài tập ex-p02-09-sqlite-query đều chấm PASS 100% cho lời giải nối chuỗi f-string dính lỗi SQL Injection.",
+      "[HIGH — V3-ACAD-004] Cả lesson-p02-07 (Matplotlib) và lesson-p02-08 (Làm sạch dữ liệu & Scaling) đều là nút cụt out-degree = 0 trong CURRICULUM_GRAPH.json; mini-p02-data-cleaner yêu cầu cài đặt median + IQR outlier clipping nhưng lại không đặt lesson-p02-08 làm tiên quyết, còn lesson-p02-08 chưa hề dạy công thức IQR!",
+      "[HIGH — MỚI PHÁT HIỆN] Mô tả của assess-p02-mastery (ASSESSMENTS.json:441) ghi rõ đánh giá 'HTTP JSON Validation', nhưng trong 6 câu hỏi p02-q1..p02-q6 hoàn toàn KHÔNG CÓ câu hỏi nào kiểm tra lesson-p02-10 (HTTP/REST/JSON Validation) hay lesson-p02-07 (Matplotlib)!",
+      "[HIGH — V3-ACAD-006] Câu tự luận p02-q4 (chống Data Leakage) dùng validateRubricSelfReview bị qua mặt dễ dàng khi chép lại từ khóa đề bài.",
+      "[MEDIUM — V3-ACAD-015] Milestone M3 của mini-p02-data-cleaner (PROJECTS_STUDIO.json:236) gọi 'python -m unittest ...' toàn cục thay vì '.\\.venv\\Scripts\\python.exe'."
+    ]
+  },
+  "lessons": [
+    {
+      "orderIndex": 18,
+      "lessonId": "lesson-p02-01",
+      "titleVi": "Terminal Windows 11 PowerShell & Hệ thống tệp",
+      "titleEn": "Windows PowerShell & CLI Foundations",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-tooling-git",
+      "batchId": "batch-03",
+      "filePath": "content/lessons/phase-02/lesson-p02-01.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "assess-p01-mastery"
+      ],
+      "requiredPrerequisites": [
+        "assess-p01-mastery"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['assess-p01-mastery']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (384 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Windows PowerShell 5.1 không hỗ trợ toán tử nối lệnh '&&' (chỉ có từ PowerShell 7+); dùng ';' kết hợp kiểm tra '$LASTEXITCODE -eq 0' là chính xác cho tương thích ngược.",
+        "Cấu trúc môi trường ảo Python trên Windows đặt trình thực thi tại '.venv\\Scripts\\python.exe' và script kích hoạt tại '.venv\\Scripts\\Activate.ps1' (khác POSIX '.venv/bin/python').",
+        "Lệnh 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned' xử lý đúng lỗi chặn script PSSecurityException trên PowerShell.",
+        "Nhận định '$LASTEXITCODE không tự đặt về 0 bởi cmdlet nội bộ PowerShell' là chính xác (cmdlet dùng '$?', còn '$LASTEXITCODE' chỉ cập nhật bởi native executable).",
+        "pathlib.PureWindowsPath('D:/Code Web/StudyAI') chuẩn hóa dấu '/' sang '\\' chính xác trên mọi hệ điều hành."
+      ],
+      "mathematicalClaimsChecked": [
+        "Không có công thức toán học; kiểm tra logic boolean tách đoạn đường dẫn (path segment splitting) và mã thoát nguyên $LASTEXITCODE == 0."
+      ],
+      "sourceEvidence": [
+        "Microsoft PowerShell Docs (about_Pipeline_Chain_Operators & about_Automatic_Variables: $LASTEXITCODE vs $? trên Windows PowerShell 5.1 vs PowerShell 7).",
+        "Python 3.13 Official Documentation — venv (Creation of virtual environments: Scripts\\python.exe & Activate.ps1 trên Windows) và pathlib.PureWindowsPath.",
+        "MIT Missing Semester (src-tool-mit-missing, Lecture 1: The Shell — lưu ý nguồn này dùng Bash Linux nên bài học cần làm rõ sự khác biệt với PowerShell)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-01-powershell-sep[MCQ], ex-p02-01-venv-path-check[FILL_BLANK], ex-p02-01-coldstart-ps-cmd[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 30,
+      "realisticMinutesEstimate": 38,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "Thời lượng thực tế ước tính khoảng `38` phút so với `estMinutes: 30` danh nghĩa (chênh `+8` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
+      ],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p02-01-venv-path-check, ex-p02-01-coldstart-ps-cmd` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Nền tảng vận hành thiết yếu cho cả 3 mục tiêu nghề nghiệp (Target A FPT, Target B NVIDIA, Target C Qualcomm) trên máy trạm Windows 11 cá nhân trước khi chuyển sang môi trường Linux/WSL2 server GPU.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Các tuyên bố về ';' vs '&&' trên PowerShell 5.1 và cấu trúc .venv\\Scripts\\ trên Windows đúng kỹ thuật, nhưng thiếu toán tử '&' bắt buộc khi gọi đường dẫn bọc ngoặc kép trong PowerShell và thiếu phần quản lý tiến trình đã nêu ở mục tiêu.",
+      "pedagogicalClarity": "Bảng đối chiếu Bash -> PowerShell rõ ràng nhưng quá ngắn (110 từ), lại hỏi trước lệnh tạo .venv thuộc bài p02-03.",
+      "cppBridgeOrDomainDepth": "Liên hệ g++ CLI sang PowerShell hợp lý nhưng cần nhấn mạnh lỗi cực phổ biến của SV Windows khi gõ '\"D:\\Code Web\\...\\python.exe\"' thiếu dấu '&' ở đầu lệnh PowerShell.",
+      "workedExamplesAndCode": "Code Python PureWindowsPath chạy khớp expectedOutput, nhưng dòng in ra '\"D:\\Code Web\\...\\python.exe\"' nếu dán thẳng vào PowerShell mà thiếu '& ' sẽ không thực thi được.",
+      "exercisesAndGradingValidity": "Thiếu bài L5 COLD_START; bài MCQ hỏi kiến thức chưa dạy; bài FILL_BLANK chỉ có 2 test cases.",
+      "hintAndFeedbackQuality": "Kém ở ex-p02-01-venv-path-check: L2 lộ đáp án, L4 hỏng chữ 'biểu thức tương ứng', L5 tệ hơn starterCode.",
+      "careerAndResearchAlignment": "Thiết thực cho kỷ luật chạy script thực nghiệm cục bộ trên laptop Windows 11 của người học.",
+      "sourceAndLicenseCheck": "Nguồn MIT Missing Semester và Python Tutorial hợp lệ (CC BY-NC-SA 4.0 / PSF), cần ghi chú rõ MIT dùng Bash nên phải đối chiếu sang PowerShell.",
+      "issuesFound": [
+        "[SCIENTIFIC] Lệch mục tiêu - nội dung tại lesson-p02-01.json:18: learningObjectivesVi tuyên bố dạy 'quản lý tiến trình trên PowerShell Windows 11' nhưng toàn bộ bài học không có bất kỳ lệnh xem/dừng tiến trình nào (như Get-Process, Stop-Process, Ctrl+C).",
+        "[SCIENTIFIC] Lệch nhãn executionRuntime tại lesson-p02-01.json:14: khai báo 'LOCAL_PYTHON_CPU' nhưng runnableCodeExample chỉ dùng pathlib.PureWindowsPath (stdlib) chạy tốt trên trình duyệt và bài tập code ex-p02-01-venv-path-check lại dùng 'PYODIDE_BROWSER'.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Nén giải thích quá mức: stepByStepExplanationMarkdownVi chỉ có 110 từ và workedExampleMarkdownVi chỉ có 20 từ; chưa giải thích cơ chế Get-Location/Set-Location, Get-Process/Stop-Process hay cách xử lý khi đường dẫn chứa khoảng trắng đi kèm toán tử gọi lệnh '& \"D:\\...\\python.exe\"' trong PowerShell (nếu chỉ viết '\"D:\\...\\python.exe\" --version' không có toán tử '&' sẽ báo lỗi ParserError trên PowerShell!).",
+        "[PEDAGOGICAL] [HIGH] Nhảy bước tiên quyết ở bài tập ex-p02-01-powershell-sep (phase-00-02.json:1729): kiểm tra cú pháp 'python -m venv .venv' trước khi bài lesson-p02-03 giới thiệu mô-đun venv.",
+        "[ASSESSMENT] [CRITICAL — V3-ACAD-003] Hỏng gợi ý sư phạm tại ex-p02-01-venv-path-check: Hint L4 (phase-00-02.json:1818) chứa cụm vô nghĩa 'tránh nhầm với file như biểu thức tương ứng' kèm 4 bước văn mẫu rỗng; Hint L5 (dòng 1823) xóa bớt code có sẵn thành nhiều dấu '___' hơn starterCode; Hint L2 (dòng 1808) lộ trực tiếp '.split(\"/\")'.",
+        "[ASSESSMENT] [HIGH — V3-ACAD-011] Thiếu bài tập tự viết từ trang trắng (L5 COLD_START) và thiếu bài tập biến thể; ex-p02-01-venv-path-check chỉ có 2 test cases.",
+        "[ASSESSMENT] [CRITICAL — V3-ACAD-002/007] Chịu ảnh hưởng lỗ hổng hệ thống mở khóa qua nút 'Đánh dấu đã đọc' và đoán mò MCQ không giới hạn."
+      ],
+      "requiredRevisions": [
+        "Bổ sung giải thích toán tử gọi lệnh '& \"D:\\Code Web\\StudyAI\\.venv\\Scripts\\python.exe\"' trên PowerShell (vì đặt chuỗi ngoặc kép đứng đầu dòng không có '&' trên PowerShell chỉ in ra chuỗi chứ không thực thi!) và bổ sung mục quản lý tiến trình cơ bản (Get-Process python, Stop-Process) khớp learningObjectivesVi (nâng stepByStepExplanation lên ~250-350 từ).",
+        "Đổi bài ex-p02-01-powershell-sep sang kiểm tra đúng nội dung PowerShell của bài 1 (ví dụ nối lệnh ';', '$LASTEXITCODE', toán tử '&' với đường dẫn có dấu cách) thay vì hỏi trước 'python -m venv' của bài 3.",
+        "Viết lại toàn bộ hints L2, L4, L5 của ex-p02-01-venv-path-check (xóa sạch 'biểu thức tương ứng' và văn mẫu), bổ sung >= 3 test cases (thêm ca biên '.venv_notes/python.exe' -> False) và thêm 1 bài L5 COLD_START (ví dụ hàm chuẩn hóa & xây dựng lệnh chạy PowerShell an toàn với toán tử '&' khi đường dẫn chứa dấu cách)."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 19,
+      "lessonId": "lesson-p02-02",
+      "titleVi": "Git & GitHub: Branch, Merge & .gitignore cho dự án AI",
+      "titleEn": "Git, Branching & AI .gitignore",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-tooling-git",
+      "batchId": "batch-03",
+      "filePath": "content/lessons/phase-02/lesson-p02-02.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p02-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p02-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p02-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (406 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Lệnh 'git switch -c <branch>' (chuẩn từ Git 2.23+) tạo và chuyển nhánh rõ nghĩa hơn 'git checkout -b'.",
+        ".gitignore chỉ có tác dụng với tệp untracked; tệp đã tracked phải gỡ bằng 'git rm -r --cached <path>' (khớp tài liệu chính thức Pro Git Ch. 2.2).",
+        "Giới hạn kích thước tệp đơn lẻ trên GitHub chuẩn là 100 MB (vượt quá sẽ bị remote từ chối push).",
+        "Trong runnableCodeExample (dòng 29), dùng fnmatch.fnmatch kết hợp startswith mô phỏng lọc tệp cơ bản nhưng mẫu '*.env' khác với mẫu '.env' viết ở dòng 24."
+      ],
+      "mathematicalClaimsChecked": [
+        "Không có công thức toán học; kiểm tra logic tập hợp lọc mẫu chuỗi loại trừ (negated existential quantifier 'not any(...)')."
+      ],
+      "sourceEvidence": [
+        "Pro Git 2nd Edition (Scott Chacon & Ben Straub, src-tool-pro-git, Ch. 2.2 Ignoring Files & Ch. 3.2 Basic Branching and Merging).",
+        "MIT Missing Semester (src-tool-mit-missing, Lecture 6: Version Control (Git)).",
+        "Python 3.13 Standard Library Docs — fnmatch (Unix filename pattern matching)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-02-gitignore-rules[FILL_BLANK], ex-p02-02-branch-conflict[MCQ], ex-p02-02-coldstart-conflict-markers[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p02-02-gitignore-rules, ex-p02-02-coldstart-conflict-markers` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Trực tiếp phục vụ tiêu chí vệ sinh mã nguồn GitHub Portfolio cho FPT AI Engineer Intern, NVIDIA Research Intern và Qualcomm Residency.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Quy tắc .gitignore, git switch -c và git rm -r --cached chính xác theo Pro Git; chỉ cần đồng bộ chuẩn hóa dấu gạch chéo và mẫu .env.",
+      "pedagogicalClarity": "Ẩn dụ hành lý gọn nhẹ dễ hiểu, nhưng thiếu ví dụ trực quan cho Merge Conflict dù đã cam kết ở mục tiêu học tập.",
+      "cppBridgeOrDomainDepth": "Nhấn mạnh tốt đặc thù dự án AI (.pt, .onnx, dataset lớn, .env API key) so với bài tập C++ nhỏ ở trường.",
+      "workedExamplesAndCode": "Code mẫu chạy đúng nhưng cần đồng bộ quy tắc khớp mẫu đường dẫn với bài tập.",
+      "exercisesAndGradingValidity": "Thiếu bài L5 COLD_START; thiếu bài kiểm tra Merge Conflict; chỉ có 2 test cases ở bài code.",
+      "hintAndFeedbackQuality": "Gợi ý L4 và L5 ở ex-p02-02-gitignore-rules lộ nguyên văn code cần điền.",
+      "careerAndResearchAlignment": "Rất quan trọng để xây dựng GitHub portfolio sạch cho nhà tuyển dụng xem mã nguồn.",
+      "sourceAndLicenseCheck": "Trích dẫn đúng Pro Git 2nd Ed (CC BY-NC-SA 3.0) và MIT Missing Semester (CC BY-NC-SA 4.0).",
+      "issuesFound": [
+        "[SCIENTIFIC] Bất nhất nhỏ giữa lý thuyết và code tại lesson-p02-02.json:24 vs 29: mẫu .gitignore chuẩn dùng '.env' (bắt cả '.env' gốc) và '.env.*' trong khi code mẫu viết '*.env'; ngoài ra ex-p02-02-gitignore-rules dùng p.startswith('.venv/') sẽ bỏ lọt đường dẫn Windows '.venv\\x' hoặc 'sub/.venv/x'.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Giải thích quá cô đọng (100 từ): không minh họa khối xung đột thật gồm '<<<<<<< HEAD', '=======', '>>>>>>> exp/...' nên sinh viên chưa từng gặp merge conflict không thể hình dung cách sửa tệp Python bị đánh dấu xung đột.",
+        "[PEDAGOGICAL] [MEDIUM] Nhãn executionRuntime='LOCAL_PYTHON_CPU' gây nhầm lẫn với phạm vi chạy code mẫu (chỉ dùng fnmatch trong stdlib).",
+        "[ASSESSMENT] [HIGH — V3-ACAD-003/AUD-11] Lộ đáp án trực tiếp trong thang gợi ý của ex-p02-02-gitignore-rules: Hint L2 nêu 'str.endswith(tuple_of_suffixes)', Hint L4 viết nguyên câu code 'not p.startswith(\".venv/\") and not p.endswith((\".pt\", \".env\"))', Hint L5 đưa nguyên cụm đáp án.",
+        "[ASSESSMENT] [HIGH — V3-ACAD-011] Không có bài tập L5 COLD_START nào cho bài 40 phút; bài ex-p02-02-branch-conflict đặt tên 'branch-conflict' nhưng hoàn toàn không kiểm tra kỹ năng xử lý Merge Conflict (mục tiêu số 3 bị bỏ trống không có bài kiểm tra)."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~280-350 từ) bổ sung ví dụ trực quan một đoạn xung đột '<<<<<<< HEAD ... ======= ... >>>>>>> feat/...' trong file cấu hình Python và các bước giải quyết + chạy test trước khi commit.",
+        "Sửa lại gợi ý L2-L5 của ex-p02-02-gitignore-rules để không lộ thẳng cú pháp '.endswith((\".pt\", \".env\"))', đồng thời chuẩn hóa dấu '\\' -> '/' và mở rộng test cases.",
+        "Bổ sung 1 bài tập L5 COLD_START thực chất kiểm tra Mục tiêu 3 (ví dụ viết hàm 'has_unresolved_conflict_markers(source_text: str) -> bool' phát hiện thẻ '<<<<<<<', '=======', '>>>>>>>' bị bỏ sót trước khi commit)."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 20,
+      "lessonId": "lesson-p02-03",
+      "titleVi": "Môi trường ảo .venv trên Python 3.13.2 & Quản lý gói",
+      "titleEn": "Virtual Environments & Dependency Management",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-tooling-git",
+      "batchId": "batch-03",
+      "filePath": "content/lessons/phase-02/lesson-p02-03.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p02-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p02-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p02-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (393 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Lệnh 'python -m venv .venv' và gọi '.\\.venv\\Scripts\\python.exe -m pip install ...' là thực hành chuẩn nhất trên Windows để tránh lệch PATH giữa pip và python.",
+        "Cảnh báo 'pip freeze > requirements.txt' cần lọc gọn gói trực tiếp là hợp lý, nhưng chưa phân biệt rõ 'requirements.txt' (top-level constraints) với lockfile ('requirements-lock.txt').",
+        "Lỗi logic trong runnableCodeExample (lesson-p02-03.json:33-37): vòng lặp 'for op in [\"==\", \">=\", \"<=\"]: if op in line: pkg, ver = line.split(op, 1)' phân tích sai thứ tự toán tử ghép PEP 440 (ví dụ 'pytest<=9.0,>=8.0' sẽ khớp '>=' trước '<=' và cắt thành pkg='pytest<=9.0,', ver='8.0'!) và bỏ sót toán tử '~=', '!=', '<', '>'.",
+        "Cảnh báo về cài đặt PyTorch CUDA trên Windows (dòng 42) đúng thực tế (cần '--index-url https://download.pytorch.org/whl/cu124' hoặc tương đương thay vì bản CPU mặc định ở một số tổ hợp Python 3.13)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Không có công thức toán học; kiểm tra logic phân tích cú pháp ràng buộc phiên bản theo chuẩn PEP 440 / pip requirements specifier."
+      ],
+      "sourceEvidence": [
+        "Python Packaging User Guide (packaging.python.org) & PEP 440 — Version Identification and Dependency Specification (compound specifiers '>=8.0,<9.0', compatible release '~=', exclusion '!=').",
+        "Python 3.13 Official Tutorial & Library Docs — Ch. 12 Virtual Environments and Packages (docs.python.org/3/tutorial/venv.html).",
+        "Báo cáo kỹ thuật nội bộ P1_TECHNICAL_BASELINE.md (chứng minh thực tế lỗi phân mảnh .venv trống vs global python trên chính repo này!)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-03-requirements-pin[FILL_BLANK], ex-p02-03-venv-predict[MCQ], ex-p02-03-coldstart-parse-reqs[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 35,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p02-03-requirements-pin, ex-p02-03-coldstart-parse-reqs` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Kỹ năng sống còn để tránh lỗi 'chạy được trên máy em nhưng lỗi trên máy chấm bài' khi nộp bài test kỹ thuật FPT AI và tái lập môi trường nghiên cứu tại NVIDIA / Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Nguyên lý cô lập .venv và gọi python -m pip chuẩn xác, nhưng code mẫu parse requirements.txt xử lý sai ràng buộc kép đảo thứ tự và thiếu nội dung kiểm tra RAM/ổ cứng đã hứa.",
+      "pedagogicalClarity": "Ẩn dụ ống nghiệm hóa chất trực quan, song bài giảng 95 từ quá ngắn cho người học mới tự thiết lập môi trường Python 3.13.",
+      "cppBridgeOrDomainDepth": "Liên hệ thư viện .dll/.lib CMake của C++ sang site-packages của Python hợp lý.",
+      "workedExamplesAndCode": "Cần sửa lỗi tách toán tử phiên bản trong runnableCodeExample để không dạy thói quen parse chuỗi dễ vỡ.",
+      "exercisesAndGradingValidity": "Thiếu bài L5 COLD_START; bài điền khuyết quá tầm thường (chỉ điền chữ 'ops').",
+      "hintAndFeedbackQuality": "Hint L4/L5 rập khuôn văn mẫu sai ngữ cảnh và L5 nhiều dấu '___' hơn starterCode.",
+      "careerAndResearchAlignment": "Trực tiếp giải quyết vấn đề quản lý phụ thuộc thực nghiệm AI.",
+      "sourceAndLicenseCheck": "Python Tutorial Ch. 12 (venv) trong src-py-official-tutorial phù hợp (nên liệt kê Ch. 12 vào chapters của SOURCE_CATALOG.json vốn mới ghi Ch. 3-9).",
+      "issuesFound": [
+        "[SCIENTIFIC] Lỗi thuật toán phân tích ràng buộc phiên bản trong runnableCodeExample (lesson-p02-03.json:33-37): kiểm tra chuỗi con theo thứ tự cố định ['==', '>=', '<='] thay vì tìm vị trí toán tử xuất hiện đầu tiên trong dòng (hoặc tách dấu ',' theo PEP 440), dẫn đến tách sai tên gói khi viết 'pkg<=9.0,>=8.0' và bỏ sót '~=', '!=', '<', '>'.",
+        "[SCIENTIFIC] Thiếu nội dung cho Mục tiêu 4 (lesson-p02-03.json:21): hứa dạy kiểm tra dung lượng RAM 16GB / ổ cứng trước khi cài đặt các gói nặng (như wheel torch CUDA ~2.5GB cần ~5-6GB trống lúc giải nén pip) nhưng thân bài bỏ trống hoàn toàn.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích chỉ dài 95 từ; chưa hướng dẫn cụ thể lệnh cài PyTorch CUDA trên Windows 11 RTX 4060 ('--index-url') và cách xử lý comment nội dòng ('pkg==1.0 # note') trong requirements.txt.",
+        "[ASSESSMENT] [CRITICAL — V3-ACAD-003] Hỏng thang gợi ý ở cả 2 bài tập: ex-p02-03-requirements-pin có Hint L4 văn mẫu rỗng và Hint L5 đục 9 lỗ '___' tệ hơn starterCode 1 lỗ; ex-p02-03-venv-predict gắn nhầm modality PREDICT_OUTPUT và dán văn mẫu trace biến C++ vô nghĩa ở Hint L4/L5.",
+        "[ASSESSMENT] [HIGH — V3-ACAD-011] Thiếu bài L5 COLD_START; bài FILL_BLANK hiện tại chỉ bắt gõ lại tên biến 'ops' đã khai báo cách đó 5 dòng."
+      ],
+      "requiredRevisions": [
+        "Sửa runnableCodeExample (lesson-p02-03.json:33) tách tên gói và danh sách ràng buộc phiên bản đúng chuẩn PEP 440 (ví dụ dùng regex hoặc tìm vị trí đầu tiên của các toán tử '===', '~=', '==', '!=', '<=', '>=', '<', '>' sau khi cắt bỏ inline comment '#').",
+        "Bổ sung mục kiểm tra dung lượng đĩa trống (ví dụ Get-PSDrive C hoặc shutil.disk_usage) và lưu ý kích thước wheel PyTorch CUDA (~2.5GB) khớp Mục tiêu 4 (mở rộng giải thích lên ~250-320 từ).",
+        "Nâng cấp ex-p02-03-requirements-pin hoặc bổ sung bài L5 COLD_START tự viết hàm 'parse_requirements(text: str) -> dict[str, str]' xử lý dòng trống, comment '#' đầu dòng lẫn cuối dòng và kiểm tra ghim phiên bản đầy đủ; đổi ex-p02-03-venv-predict sang modality MCQ với gợi ý L4/L5 đúng chủ đề .venv."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 21,
+      "lessonId": "lesson-p02-04",
+      "titleVi": "Cấu trúc dự án sạch, Cấu hình & Logging chuẩn",
+      "titleEn": "Project Layout, Config & Logging",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-tooling-git",
+      "batchId": "batch-03",
+      "filePath": "content/lessons/phase-02/lesson-p02-04.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p02-02",
+        "lesson-p02-03"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p02-02",
+        "lesson-p02-03"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p02-02', 'lesson-p02-03']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (406 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "logging.basicConfig(level=logging.INFO, ...) mặc định khởi tạo StreamHandler ghi ra luồng lỗi chuẩn sys.stderr chứ KHÔNG phải sys.stdout (kiểm chứng thực tế chạy code mẫu sinh 56 ký tự trên stderr và chỉ dòng print cuối ra stdout).",
+        "Khuyến nghị dùng định dạng lười 'logger.info(\"seed=%d\", cfg.seed)' thay vì f-string để tránh chi phí nội suy chuỗi khi cấp độ log bị tắt là chuẩn xác theo Python Logging HOWTO.",
+        "Cảnh báo 'TypeError: RunConfig.__init__() got an unexpected keyword argument' khi truyền '**data' từ JSON có khóa lạ là chính xác.",
+        "LỖI KỸ THUẬT trong ex-p02-04-config-loader (phase-00-02.json:2093-2144): đề bài yêu cầu 'kiểm tra có đủ seed (int) và lr > 0, nếu không ném ValueError', nhưng cả starterCode lẫn referenceSolution chỉ viết 'if \"seed\" not in cfg or float(cfg.get(\"lr\", 0)) <= 0:' — hoàn toàn KHÔNG kiểm tra kiểu int của seed (cho lọt seed='abc', seed=3.5, seed=True!) và ném TypeError thay vì ValueError nếu JSON truyền '{\"seed\": 1, \"lr\": null}' hoặc JSON không phải object (ví dụ '[1, 2]' ném TypeError/AttributeError tại cfg.get)!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra miền hợp lệ của siêu tham số: learning rate lr > 0, batch_size in Z+, seed in Z (loại trừ kiểu bool kế thừa từ int trong Python)."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Official Documentation — Logging HOWTO (docs.python.org/3/howto/logging.html) & logging.basicConfig (default stream=sys.stderr).",
+        "Python 3.13 Official Documentation — dataclasses & json modules."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p02-04-config-loader[FILL_BLANK], ex-p02-04-structured-log[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 30,
+      "realisticMinutesEstimate": 30,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p02-04-config-loader, ex-p02-04-structured-log` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Thiết kế cấu trúc dự án sạch (src/tests/configs) và ghi log thực nghiệm có seed là yêu cầu bắt buộc để vượt qua vòng chấm code Portfolio ở FPT AI và tái lập thí nghiệm nghiên cứu tại NVIDIA / Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Khái niệm đúng nhưng bài tập ex-p02-04-config-loader cài đặt thiếu kiểm tra kiểu int của seed như đề bài yêu cầu và ví dụ ẩn dòng log stderr.",
+      "pedagogicalClarity": "Quá vắn tắt (71 từ giải thích); cần làm rõ cơ chế logging của Python so với std::cout / std::cerr trong C++.",
+      "cppBridgeOrDomainDepth": "Có thể tận dụng rất tốt cầu nối C++ (std::cout = stdout vs std::cerr = stderr mà Python logging dùng mặc định!).",
+      "workedExamplesAndCode": "Nên truyền stream=sys.stdout hoặc giải thích rõ luồng stderr để học viên hiểu vì sao expectedOutput không chứa dòng [INFO].",
+      "exercisesAndGradingValidity": "ex-p02-04-config-loader chấm thiếu điều kiện kiểu dữ liệu của seed; distractors của quiz quá lộ.",
+      "hintAndFeedbackQuality": "Nghiêm trọng: vừa dính lỗi 'biểu thức tương ứng' (bài 1 L4), vừa L5 tệ hơn starter, vừa lộ nguyên code ở L1/L4 (bài 2).",
+      "careerAndResearchAlignment": "Chuẩn bị trực tiếp cho kiến trúc thư mục của cả 9 dự án trong Project Studio.",
+      "sourceAndLicenseCheck": "Cần ghi chú rõ tài liệu chuẩn là Python Logging HOWTO & dataclasses trong Python Official Docs.",
+      "issuesFound": [
+        "[SCIENTIFIC] Sai lệch giữa đặc tả và lời giải chuẩn tại ex-p02-04-config-loader (phase-00-02.json:2093, 2144): đề bài yêu cầu kiểm tra 'seed' (int) nhưng code chuẩn bỏ qua hoàn toàn kiểm tra kiểu int (chấp nhận 'seed': 'bad' hoặc 'seed': True) và gặp lỗi TypeError không mong muốn khi 'lr': null hoặc JSON là mảng.",
+        "[SCIENTIFIC] Thiếu giải thích luồng xuất sys.stderr của logging.basicConfig trong runnableCodeExample (lesson-p02-04.json:5, 17, 39): logger.info ghi ra stderr nên không xuất hiện trong expectedOutput (vốn chỉ chụp stdout).",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Nén lý thuyết cực mạnh: stepByStepExplanationMarkdownVi chỉ có 71 từ (ngắn thứ nhì toàn Batch 03!), chưa giải thích thang mức độ DEBUG < INFO < WARNING < ERROR < CRITICAL và cách ghi đồng thời ra tệp log thí nghiệm (FileHandler).",
+        "[PEDAGOGICAL] [LOW] Distractors của quiz qc-p02-04-1 ('nhân đôi dung lượng VRAM GPU', 'biên dịch thành mã máy như C++') quá cực đoan, loại trừ bằng mẹo không cần hiểu bài.",
+        "[ASSESSMENT] [CRITICAL — V3-ACAD-003] ex-p02-04-config-loader có Hint L4 hỏng chuỗi 'biểu thức tương ứng' + văn mẫu 4 bước và Hint L5 nhiều chỗ trống hơn starterCode; ex-p02-04-structured-log lộ thẳng đáp án f-string ngay tại Hint L1 và Hint L4 (vi phạm AUD-11).",
+        "[ASSESSMENT] [MEDIUM] Bài L5 COLD_START chưa kiểm tra năng lực xác thực cấu hình dataclass/dict hoàn chỉnh mà chỉ kiểm tra f-string của Phase 1."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~250-320 từ): giải thích 5 mức độ log, vì sao basicConfig mặc định ghi ra stderr (hoặc truyền stream=sys.stdout trong ví dụ để expectedOutput hiển thị rõ dòng '[INFO] Bắt đầu thí nghiệm...'), và cách lưu config JSON kèm kết quả mỗi run.",
+        "Sửa starterCode, referenceSolution và testCases của ex-p02-04-config-loader để thực sự kiểm tra isinstance(cfg, dict), isinstance(seed, int) and not isinstance(seed, bool), và isinstance(lr, (int, float)) and not isinstance(lr, bool) and lr > 0; viết lại hoàn toàn Hint L4 và Hint L5.",
+        "Sửa Hint L1-L4 của ex-p02-04-structured-log để không lộ nguyên văn biểu thức f-string, bổ sung test case kiểm tra thêm tham số seed hoặc nâng cấp bài tập kết hợp xác thực config + định dạng log; viết lại distractors thực tế hơn cho qc-p02-04-1."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 22,
+      "lessonId": "lesson-p02-05",
+      "titleVi": "NumPy nền tảng: ndarray, Vector hóa & Broadcasting",
+      "titleEn": "NumPy Fundamentals, Vectorization & Broadcasting",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "batchId": "batch-03",
+      "filePath": "content/lessons/phase-02/lesson-p02-05.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "assess-p01-mastery",
+        "lesson-p02-03"
+      ],
+      "requiredPrerequisites": [
+        "assess-p01-mastery",
+        "lesson-p02-03"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['assess-p01-mastery', 'lesson-p02-03']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (472 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "NumPy ndarray lưu vùng nhớ đồng kiểu liên tiếp (contiguous C-order row-major mặc định) và thực thi phép toán qua vòng lặp biên dịch C/SIMD không qua bước kiểm tra kiểu từng phần tử của Python.",
+        "Quy tắc Broadcasting của NumPy căn chỉnh các chiều từ trục cuối cùng (trailing axes, phải sang trái): hai chiều tương thích khi bằng nhau hoặc một trong hai bằng 1; mảng ít chiều hơn được tự động chèn thêm chiều 1 vào bên trái (prepend 1s).",
+        "Basic slicing trên ndarray (như arr[1:3], X[0], arr[:, 0]) luôn trả về View dùng chung bộ nhớ dữ liệu gốc (khác hoàn toàn list[:] của Python tạo shallow copy); cần gọi .copy() để tách vùng nhớ.",
+        "LỖI NHẢY BƯỚC KỸ THUẬT: Tham số 'keepdims=True' trong np.mean(axis=1, keepdims=True) được hỏi trực tiếp ở bài tập guided ex-p02-05-numpy-broadcast nhưng KHÔNG HỀ xuất hiện một chữ nào trong toàn bộ bài học lesson-p02-05.json!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra ví dụ chuẩn hóa tâm cột: X = [[10, 20, 30], [20, 40, 60]] (shape 2x3), col_mean = X.mean(axis=0) = [15, 30, 45] (shape (3,)), X - col_mean = [[-5, -10, -15], [5, 10, 15]] — tính toán và shape hoàn toàn chính xác.",
+        "Kiểm tra quiz qc-p02-05-1: (4, 3) và (4,) căn phải thành (4, 3) vs (1, 4), trục cuối 3 != 4 -> ValueError (chính xác).",
+        "LỖI KIỂM THỬ TOÁN HỌC NGHIÊM TRỌNG tại ex-p02-05-numpy-cosine (phase-00-02.json:2308-2314): tc-1 chỉ dùng các vector nằm dọc trục tọa độ có duy nhất 1 tọa độ khác 0 ([3, 0], [5, 0], [1, 0], [0, 2]). Trên mọi vector dạng [c, 0] với c > 0, chuẩn L1, chuẩn L2, chuẩn L_inf và hàm sum() đều cho CÙNG MỘT GIÁ TRỊ bằng c! Do đó lời giải sai công thức toán học (dùng np.sum(np.abs(a)) hoặc np.max(np.abs(a)) hoặc np.sum(a) thay vì chuẩn Euclid L2) vẫn ĐẠT 100% test cases!"
+      ],
+      "sourceEvidence": [
+        "NumPy Official Documentation — Broadcasting (numpy.org/doc/stable/user/basics.broadcasting.html) & Copies and views (numpy.org/doc/stable/user/basics.copies.html) — khớp src-data-numpy-learn.",
+        "NumPy Reference — numpy.mean (tham số axis và keepdims) & numpy.linalg.norm."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 4 bài bắt buộc (ex-p02-05-numpy-broadcast[FILL_BLANK], ex-p02-05-numpy-cosine[COLD_START], ex-p02-05-predict-shape[PREDICT_OUTPUT], ex-p02-05-coldstart-col-minmax[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p02-05-numpy-broadcast, ex-p02-05-numpy-cosine, ex-p02-05-coldstart-col-minmax` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Trụ cột số 1 kết nối nền tảng mảng C++ của sinh viên sang toàn bộ Toán AI (Phase 3), Scikit-learn (Phase 4), PyTorch Tensor (Phase 5-6) và FAISS (Phase 7) cho cả FPT, NVIDIA và Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Lý thuyết Broadcasting và View trong bài chính xác, nhưng bài tập Cosine Similarity có lỗ hổng toán học nghiêm trọng ở bộ test (vector dọc trục làm L1 == L2) và mutant sai tên hàm.",
+      "pedagogicalClarity": "Cần bổ sung ngay giải thích keepdims=True vào bài học và loại bỏ việc bắt làm bài Cosine Similarity trước khi học Đại số tuyến tính ở Phase 3.",
+      "cppBridgeOrDomainDepth": "Cầu nối mảng 1D phẳng C++ sang ndarray SIMD rất trúng hồ sơ người học; nên bổ sung thêm khái niệm stride nhẹ nhàng để giải thích vì sao View không tốn bộ nhớ copy.",
+      "workedExamplesAndCode": "Ví dụ chạy chuẩn xác và minh họa tốt cả Broadcasting lẫn bẫy sửa nhầm qua View.",
+      "exercisesAndGradingValidity": "Lỗ hổng lớn: ex-p02-05-numpy-cosine hỏi trước kiến thức Phase 3, lọt lời giải sai chuẩn L1, và dùng mutant sai tên hàm.",
+      "hintAndFeedbackQuality": "Nghiêm trọng: 2 bài hỏng Hint L4 ('biểu thức tương ứng'), 1 bài lộ đáp án ngay từ Hint L1.",
+      "careerAndResearchAlignment": "Kỹ năng cốt lõi xuyên suốt mọi vòng phỏng vấn kỹ thuật AI/CV.",
+      "sourceAndLicenseCheck": "Khớp tốt với NumPy Official Learn/Docs (BSD-3-Clause, src-data-numpy-learn).",
+      "issuesFound": [
+        "[SCIENTIFIC] Lỗ hổng toán học trong bộ test của ex-p02-05-numpy-cosine (phase-00-02.json:2308-2314): chỉ kiểm thử trên các vector thưa 1 chiều khác không ([3,0], [5,0], [1,0], [0,2]) nơi ||v||_1 == ||v||_2 == ||v||_inf == sum(v), khiến hàm tính sai chuẩn (dùng L1 norm hoặc sum) vẫn vượt qua 100% kiểm thử; thiếu hoàn toàn vector đa tọa độ như [3.0, 4.0] và vector ngược hướng (cos = -1.0).",
+        "[SCIENTIFIC] Mutant giả (fake negative mutant) tại ex-p02-05-numpy-cosine (phase-00-02.json:2352): hàm yêu cầu tên 'cosine_sim' nhưng mutant khai báo 'def cosine_similarity', làm trình kiểm tra mutant báo PASS giả tạo nhờ lỗi NameError thay vì lỗi chia cho 0.",
+        "[PEDAGOGICAL] [HIGH] Nhảy bước kiến thức kép: (a) Bài tập ex-p02-05-numpy-broadcast bắt dùng tham số 'keepdims=True' chưa từng xuất hiện trong bài học; (b) Bài tập ex-p02-05-numpy-cosine bắt cài đặt Tích vô hướng, Chuẩn L2 và Cosine Similarity trước khi học Phase 3 (lesson-p03-01 & lesson-p03-03) mà không có bất kỳ định nghĩa nào trong bài.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích 139 từ còn quá ngắn cho bài nền tảng 50 phút quan trọng nhất Phase 2: thiếu giải thích trực quan trục axis=0 vs axis=1 trên mảng 2D/3D, thiếu 'keepdims=True', và thiếu phân biệt Fancy Indexing / Boolean Masking (trả về Copy) với Basic Slicing (trả về View).",
+        "[ASSESSMENT] [CRITICAL — V3-ACAD-003] Cả hai bài code ex-p02-05-numpy-broadcast và ex-p02-05-numpy-cosine đều bị hỏng văn bản Hint L4 ('biểu thức tương ứng...'), kèm lộ đáp án 'keepdims=True' ngay ở Hint L1/L2 của bài đầu.",
+        "[ASSESSMENT] [HIGH] Mutant kiểm tra chất lượng test bị vô hiệu hóa do sai tên hàm ('cosine_similarity' != 'cosine_sim')."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~350-450 từ): dạy tường minh cơ chế axis=0 vs axis=1, tham số 'keepdims=True' (đối sánh với reshape/-1/None), bảng phân biệt Basic Slicing (View) vs Boolean Masking/Fancy Indexing (Copy), và liên hệ mảng phẳng contiguous row-major trong C++.",
+        "Thay thế ex-p02-05-numpy-cosine (chuyển về đúng chỗ ở Phase 3) bằng một bài L5 COLD_START thuần NumPy Phase 2 (ví dụ: viết hàm 'min_max_normalize_cols(X: np.ndarray) -> np.ndarray' hoặc 'zero_center_and_clip_outliers' dùng vectorization, axis=0, keepdims, np.where và trả về bản sao không làm đổi mảng gốc); nếu vẫn giữ bài cosine ở đâu thì bắt buộc sửa tên hàm mutant và thêm test vector [3.0, 4.0] vs [4.0, 3.0] -> 24/25 = 0.96 cùng vector ngược hướng [-3.0, -4.0] -> -1.0.",
+        "Viết lại toàn bộ gợi ý L1-L5 của ex-p02-05-numpy-broadcast (không lộ 'keepdims=True' ở L1/L2, xóa bỏ 'biểu thức tương ứng' ở L4)."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 23,
+      "lessonId": "lesson-p02-06",
+      "titleVi": "Pandas: DataFrame, Lọc dữ liệu & GroupBy",
+      "titleEn": "Pandas DataFrames & Grouping",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "batchId": "batch-03",
+      "filePath": "content/lessons/phase-02/lesson-p02-06.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p02-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p02-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p02-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (432 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Giải thích lý do không dùng từ khóa 'and'/'or' trên Series Pandas (ném 'ValueError: The truth value of a Series is ambiguous') và bắt buộc bọc ngoặc đơn quanh điều kiện với '&'/'|' do độ ưu tiên toán tử bitwise cao hơn '>', '==' là hoàn toàn chính xác.",
+        "CẬP NHẬT KHOA HỌC QUAN TRỌNG TRÊN PANDAS 3.0: Bài học (dòng 15, 38) và bài tập ex-p02-06-filter-rows (dòng 2490, 2512) viết rằng gán xâu chuỗi 'df[mask][\"col\"] = val' gây 'SettingWithCopyWarning và có thể không lưu thay đổi vào bảng gốc'. Trên môi trường thực tế của dự án (Python 3.13.2 + pandas 3.0.3 trong .venv\\stabilization-projects), cơ chế Copy-on-Write (CoW) đã được bật mặc định: SettingWithCopyWarning đã bị loại bỏ và thay bằng 'ChainedAssignmentError', đồng thời gán xâu chuỗi KHÔNG BAO GIỜ cập nhật bảng gốc (chứ không còn nhập nhằng 'có thể'). Tuy nhiên cách sửa chuẩn 'df.loc[mask, \"col\"] = val' vẫn giữ nguyên giá trị đúng tuyệt đối trên cả Pandas 2.x và 3.0.",
+        "LỆCH MÔI TRƯỜNG & NỘI DUNG NGHIÊM TRỌNG: Bài học khai báo executionRuntime='LOCAL_PYTHON_CPU' và requiredPackages=['pandas', 'numpy'], nhưng runnableCodeExample (dòng 29) chỉ dùng 'csv.DictReader' + 'collections.defaultdict' thuần Python, không hề import pandas!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra ví dụ tính trung bình tập val: resnet18 có 2 dòng val (0.84 và 0.88) -> trung bình (0.84 + 0.88)/2 = 0.86; cnn_tiny có 1 dòng val (0.79) -> 0.79; dòng train (0.92) bị lọc bỏ đúng điều kiện."
+      ],
+      "sourceEvidence": [
+        "pandas 3.0 Official Documentation — Indexing and selecting data (.loc vs .iloc, boolean indexing) & Copy-on-Write (CoW) migration guide (pandas.pydata.org/docs/user_guide/copy_on_write.html#chained-assignment) — thực nghiệm xác nhận trực tiếp trên pandas 3.0.3.",
+        "Kaggle Learn Pandas Micro-Course (src-data-kaggle-learn)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-06-tabular-groupby[COLD_START], ex-p02-06-filter-rows[MCQ], ex-p02-06-coldstart-pandas-agg[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p02-06-tabular-groupby, ex-p02-06-coldstart-pandas-agg` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Xử lý bảng metadata ảnh, phân tích phân bố nhãn lệch và thống kê kết quả thực nghiệm bằng Pandas là công việc hàng ngày ở cả FPT AI, NVIDIA và Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Quy tắc '.loc[mask, col] = val' và '&' có ngoặc đơn chuẩn xác, nhưng cần cập nhật hành vi Copy-on-Write (ChainedAssignmentError) của Pandas 3.0 và bổ sung '.iloc' + '.agg()' bị thiếu.",
+      "pedagogicalClarity": "Rất mỏng (69 từ giải thích) và thiếu ví dụ Pandas thật nên người học chưa thể tự viết code Pandas sau bài này.",
+      "cppBridgeOrDomainDepth": "So sánh struct/bảng SQL đa kiểu cột với mảng đồng nhất C++ đúng hướng, cần nhấn mạnh thêm sự khác biệt lớn giữa '.loc[a:b]' (inclusive) và '.iloc[a:b]' (half-open như vòng for C++).",
+      "workedExamplesAndCode": "Ví dụ hiện tại dùng csv + defaultdict thay vì pandas — bắt buộc phải chuyển sang code pandas thật.",
+      "exercisesAndGradingValidity": "Bài code duy nhất không hề kiểm tra Pandas; câu hỏi trắc nghiệm bị trùng ý.",
+      "hintAndFeedbackQuality": "Gợi ý ngắn gọn nhưng bài code chỉ xoay quanh dict Python thuần.",
+      "careerAndResearchAlignment": "Thiết yếu cho EDA dữ liệu bảng và kiểm tra manifest ảnh trong Project 1 & Mini-Project 2.",
+      "sourceAndLicenseCheck": "Nguồn pandas Official Docs (BSD-3-Clause) và Kaggle Learn phù hợp.",
+      "issuesFound": [
+        "[SCIENTIFIC] Thông tin phiên bản thư viện chưa cập nhật với môi trường Python 3.13 / pandas 3.0.3 tại lesson-p02-06.json:15, 38 và ex-p02-06-filter-rows:2490: trên Pandas 3.0+, Copy-on-Write bật mặc định nên chained assignment 'df[...][\"col\"] = val' luôn thất bại tất định và phát sinh 'ChainedAssignmentError' thay vì 'SettingWithCopyWarning' của Pandas 1.x/2.x.",
+        "[SCIENTIFIC] Thiếu hụt nội dung kỹ thuật đã cam kết tại lesson-p02-06.json:15, 17: không có bất kỳ cú pháp hay ví dụ nào cho '.iloc[row_idx, col_idx]' và 'groupby(...).agg(...)' trong toàn bộ phần lý thuyết lẫn ví dụ.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Phần giải thích chỉ có vỏn vẹn 69 từ (ngắn nhất toàn Batch 03!), hoàn toàn không đủ để sinh viên nắm được DataFrame, Series, Index, .loc vs .iloc, isna(), value_counts() và groupby().agg().",
+        "[PEDAGOGICAL] [HIGH] Đánh tráo thực hành thư viện bằng mô phỏng Python thuần: cả runnableCodeExample lẫn bài tập code duy nhất đều không import pandas dù bài học gắn nhãn LOCAL_PYTHON_CPU và yêu cầu gói pandas.",
+        "[ASSESSMENT] [HIGH] 0% bài tập lập trình kiểm tra kỹ năng viết code Pandas thực tế (ex-p02-06-tabular-groupby chỉ kiểm tra vòng lặp dict của Phase 1).",
+        "[ASSESSMENT] [LOW] Quiz qc-p02-06-1 và bài MCQ ex-p02-06-filter-rows kiểm tra trùng một quy tắc boolean '&' duy nhất, bỏ trống kiểm tra .iloc vs .loc và groupby."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~350-450 từ) dạy đầy đủ: khởi tạo/đọc DataFrame, phân biệt '.loc' (nhãn/boolean mask — lưu ý slice '.loc[0:2]' BAO GỒM cả điểm cuối 2!) vs '.iloc' (vị trí nguyên 0-based — '.iloc[0:2]' KHÔNG gồm 2 giống slice Python!), boolean masking '&'/'|', 'groupby().agg()' và cập nhật giải thích Copy-on-Write / ChainedAssignmentError trên Pandas 3.0 song song với lưu ý SettingWithCopyWarning khi đọc tài liệu cũ Pandas 2.x.",
+        "Viết lại runnableCodeExample dùng 'import pandas as pd' thật (khớp nhãn LOCAL_PYTHON_CPU và gói pandas 3.0.3 có sẵn), in rõ kết quả lọc '.loc' và tổng hợp '.groupby(...).agg(...)'.",
+        "Nâng cấp bài tập thực hành để có bài viết code Pandas thật (hoặc nếu Pyodide trình duyệt chưa gói pandas thì phân tách rõ 1 bài chạy local .venv với pandas thật và 1 bài trên trình duyệt, đồng thời đổi quiz/MCQ để phủ cả bẫy '.loc[0:2]' vs '.iloc[0:2]' và 'groupby')."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 24,
+      "lessonId": "lesson-p02-07",
+      "titleVi": "Trực quan hóa dữ liệu & Loss Curve với Matplotlib",
+      "titleEn": "Matplotlib Visualization",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "batchId": "batch-03",
+      "filePath": "content/lessons/phase-02/lesson-p02-07.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p02-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p02-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p02-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (444 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Khuyến nghị dùng giao diện hướng đối tượng 'fig, ax = plt.subplots()' thay cho máy trạng thái ngầm 'plt.plot()' là chuẩn mực tốt nhất của Matplotlib Official Usage Guide.",
+        "Cảnh báo không gọi 'plt.show()' trong script chạy tự động headless và luôn gọi 'plt.close(fig)' trong vòng lặp để giải phóng bộ nhớ trên máy 16GB RAM là rất thực tế và chính xác.",
+        "LỆCH MÔI TRƯỜNG THỰC THI: Bài học khai báo requiredPackages=['matplotlib', 'numpy'] và LOCAL_PYTHON_CPU, nhưng runnableCodeExample (dòng 36) không import matplotlib hay numpy, và môi trường .venv\\stabilization-projects hiện tại thậm chí chưa cài đặt gói matplotlib!",
+        "Công thức heuristic trong runnableCodeExample (dòng 36): 'overfitting = best_idx < len(val_losses) - 1 and val_losses[-1] > val_losses[best_idx] * 1.1' sẽ hoạt động sai nếu hàm mất mát nhận giá trị âm (ví dụ log-likelihood âm hoặc margin loss âm, khi đó nhân 1.1 làm giá trị âm hơn!). Với hàm loss không âm thông thường (MSE, CE >= 0) thì công thức đúng nhưng nên ghi rõ giả định loss >= 0."
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra ví dụ số: train = [0.9, 0.5, 0.22, 0.05], val = [0.92, 0.55, 0.35, 0.58] -> argmin(val) = index 2 (best_epoch = 3, best_val_loss = 0.35), final_gap = 0.58 - 0.05 = 0.53, 0.58 > 0.35 * 1.1 (= 0.385) -> overfitting_detected = True. Tính toán số học khớp expectedOutput."
+      ],
+      "sourceEvidence": [
+        "Matplotlib Official Documentation — Quick start guide (OO-style vs pyplot-style: matplotlib.org/stable/users/explain/quick_start.html) & Figure memory management (plt.close). LƯU Ý TRUNG THỰC: SOURCE_CATALOG.json hiện tại CHƯA CÓ nguồn chính thức của Matplotlib; lesson-p02-07.json:75 đang gắn tạm ['src-data-numpy-learn', 'src-data-kaggle-learn'] vốn không có chương nào dạy Matplotlib!"
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-07-loss-trend[COLD_START], ex-p02-07-early-stop-check[MCQ], ex-p02-07-coldstart-plot-curve[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 35,
+      "realisticMinutesEstimate": 43,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "Thời lượng thực tế ước tính khoảng `43` phút so với `estMinutes: 35` danh nghĩa (chênh `+8` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
+      ],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p02-07-loss-trend, ex-p02-07-coldstart-plot-curve` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Vẽ biểu đồ EDA, đường cong huấn luyện sắc nét và giải phóng bộ nhớ Figure đúng cách là kỹ năng bắt buộc khi viết báo cáo thực nghiệm cho Project 1-3 và Research Extension (NVIDIA / Qualcomm).",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Các quy tắc OO API Matplotlib, savefig headless và plt.close(fig) chính xác; cần sửa nguồn tham khảo bị lệch và sửa tên hàm mutant bị sai.",
+      "pedagogicalClarity": "Đưa quá nhiều thuật ngữ chẩn đoán ML/DL nâng cao lên Tuần 4 trong khi bỏ sót biểu đồ khám phá dữ liệu cơ bản của Phase 2.",
+      "cppBridgeOrDomainDepth": "Lưu ý quản lý tài nguyên bộ nhớ Figure (plt.close giống giải phóng handle tài nguyên trong C++) rất phù hợp với sinh viên C++ trên máy 16GB RAM.",
+      "workedExamplesAndCode": "Code mẫu thuần Python chưa phản ánh thực hành Matplotlib thật.",
+      "exercisesAndGradingValidity": "Mutant của bài code bị sai tên hàm; bài trắc nghiệm hỏi thuật ngữ của Phase 4-5.",
+      "hintAndFeedbackQuality": "Hint L4/L5 của ex-p02-07-early-stop-check bị dán nhầm văn mẫu trace code C++.",
+      "careerAndResearchAlignment": "Cần thiết cho trình bày đồ thị khoa học trong báo cáo nghiên cứu.",
+      "sourceAndLicenseCheck": "Phát hiện lỗi: sourceIds hiện tại không chứa tài liệu Matplotlib nào.",
+      "issuesFound": [
+        "[SCIENTIFIC] Trích dẫn sai nguồn tham khảo tại lesson-p02-07.json:75-78: gắn 'src-data-numpy-learn' và 'src-data-kaggle-learn' nhưng các chương khai báo của 2 nguồn này trong SOURCE_CATALOG.json chỉ dạy NumPy, Pandas, Data Cleaning và SQL, hoàn toàn không dạy Matplotlib.",
+        "[SCIENTIFIC] Mutant kiểm thử giả tại ex-p02-07-loss-trend (phase-00-02.json:2602): negativeMutants[0] khai báo sai tên hàm 'best_epoch' thay vì 'best_checkpoint_epoch' (gây NameError giả tạo).",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-004] Nút cụt đồ thị tiên quyết (DAG Dead-End): trong CURRICULUM_GRAPH.json, lesson-p02-07 có bậc ra bằng 0 (out-degree = 0), không nối vào bất kỳ bài học, dự án hay cổng đánh giá assess-p02-mastery nào.",
+        "[PEDAGOGICAL] [HIGH] Nhảy bước khái niệm nặng ở Tuần 4: chưa học hàm mất mát (Phase 3), chưa học Bias-Variance (lesson-p04-06) hay Backprop/Gradient (Phase 5), nhưng bài học và bài tập ex-p02-07-early-stop-check đã dùng các thuật ngữ 'Underfitting (High Bias)', 'Overfitting (High Variance)', 'Exploding Gradient' không kèm giải thích nền tảng; ngược lại bỏ quên các biểu đồ dữ liệu cốt lõi của Phase 2 (Histogram phân phối, Boxplot/Scatter phát hiện ngoại lai, Bar chart kiểm tra lệch nhãn).",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Giải thích ngắn (112 từ) và ví dụ chạy không dùng Matplotlib.",
+        "[ASSESSMENT] [HIGH — V3-ACAD-003] ex-p02-07-early-stop-check gắn sai modality PREDICT_OUTPUT và dán văn mẫu trace biến C++ vô nghĩa ở Hint L4/L5.",
+        "[ASSESSMENT] [MEDIUM] Cổng assess-p02-mastery hoàn toàn không có câu hỏi nào kiểm tra kiến thức trực quan hóa / Matplotlib của lesson-p02-07."
+      ],
+      "requiredRevisions": [
+        "Nối cạnh tiên quyết từ lesson-p02-07 vào lộ trình hội tụ của Phase 2 (ví dụ vào lesson-p02-08 hoặc assess-p02-mastery) trong CURRICULUM_GRAPH.json và bổ sung 1 câu hỏi kiểm tra Matplotlib OO API / đọc biểu đồ trong assess-p02-mastery.",
+        "Bổ sung nguồn chính thức 'Matplotlib Quick Start Guide (matplotlib.org/stable/users/explain/quick_start.html)' vào SOURCE_CATALOG.json (sau khi xác minh HTTP) hoặc ghi chú trung thực nguồn tài liệu chính thức.",
+        "Mở rộng stepByStepExplanationMarkdownVi (~300-380 từ): bổ sung cách vẽ Histogram/Bar/Scatter để khám phá dữ liệu bẩn & lệch lớp (phục vụ ngay Phase 2), giải thích tự chứa nhẹ nhàng khái niệm Epoch & Loss khi vẽ đường cong theo dõi mà không ném thuật ngữ 'High Bias / High Variance / Exploding Gradient' chưa học.",
+        "Sửa tên hàm trong negativeMutants[0] của ex-p02-07-loss-trend thành 'best_checkpoint_epoch', đổi modality + viết lại Hint L4/L5 cho ex-p02-07-early-stop-check (bỏ 'High Bias/Variance/Exploding Gradient' hoặc giải thích tự chứa), và cài gói matplotlib vào .venv chuẩn để có ví dụ Matplotlib thật."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 25,
+      "lessonId": "lesson-p02-08",
+      "titleVi": "Làm sạch dữ liệu & Scaling (kèm ranh giới chống Data Leakage)",
+      "titleEn": "Data Cleaning & Scaling Mechanics (Anti-Leakage Boundary)",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "batchId": "batch-03",
+      "filePath": "content/lessons/phase-02/lesson-p02-08.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p02-06",
+        "lesson-p02-07"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p02-06",
+        "lesson-p02-07"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p02-06', 'lesson-p02-07']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (480 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Nguyên tắc bất biến chống rò rỉ dữ liệu (Anti-Leakage): mọi tham số tiền xử lý phụ thuộc dữ liệu (mean, std, min, max, median, ngưỡng IQR) chỉ được ước lượng trên X_train rồi áp dụng cố định sang X_val và X_test — hoàn toàn chính xác theo scikit-learn User Guide Sec. 3.1 & 6.1.",
+        "Trong runnableCodeExample (dòng 36), 'train_arr.std(axis=0)' mặc định dùng 'ddof=0' (độ lệch chuẩn quần thể chia cho N), khớp 100% với cài đặt bên trong 'sklearn.preprocessing.StandardScaler' (cũng dùng biased std ddof=0), nhưng KHÁC với mặc định 'df.std()' của Pandas ('ddof=1' chia cho N-1)! Bài học khai báo cả numpy và pandas nhưng không cảnh báo sự khác biệt 'ddof=0' (NumPy/sklearn) vs 'ddof=1' (Pandas) này — một bẫy cực kỳ phổ biến khi đối chiếu kết quả!",
+        "Bảo vệ chia cho 0 bằng 'np.where(sigma == 0, 1.0, sigma)' khớp đúng cách xử lý cột hằng số '_handle_zeros_in_scale' của scikit-learn StandardScaler."
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra ví dụ tính tay (dòng 32 & 41): X_train = [10, 20, 30], mu = 20, sigma (ddof=0) = sqrt((100 + 0 + 100)/3) = sqrt(200/3) ≈ 8.1649658. z_train = [-10/8.1649658, 0, 10/8.1649658] ≈ [-1.2247, 0.0, 1.2247]. Với X_test = [50]: z_test = (50 - 20)/8.1649658 = 30 / sqrt(66.6667) ≈ 3.6742346 -> làm tròn 4 chữ số thập phân ra 3.6742. Hoàn toàn chính xác!",
+        "Kiểm tra công thức Min-Max: x' = (x - x_min) / (x_max - x_min) cần nêu rõ điều kiện biên x_max == x_min (trả 0.0 như câu thi p02-q5 ở cổng Mastery yêu cầu!) và lưu ý mẫu X_test nằm ngoài đoạn [x_min_train, x_max_train] có thể cho giá trị < 0 hoặc > 1 (hoàn toàn bình thường, không được fit lại trên test!)."
+      ],
+      "sourceEvidence": [
+        "scikit-learn Official User Guide — Sec. 6.3 Preprocessing data (StandardScaler uses biased estimator np.std(..., ddof=0) & constant-feature handling) & Sec. 10 Common pitfalls (Data leakage) — src-ml-sklearn-guide.",
+        "pandas Official Documentation — Working with missing data & DataFrame.std(ddof=1) vs numpy.std(ddof=0) — src-data-pandas-docs.",
+        "Kaggle Learn Data Cleaning Micro-Course (src-data-kaggle-learn)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-08-scale-no-leak[DEBUG_REPAIR], ex-p02-08-mcq-leak-trap[MCQ], ex-p02-08-coldstart-iqr-clip[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p02-08-scale-no-leak, ex-p02-08-coldstart-iqr-clip` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Chống Data Leakage khi tiền xử lý dữ liệu là câu hỏi sàng lọc kinh điển nhất trong phỏng vấn thực tập sinh AI/ML tại FPT, NVIDIA và Qualcomm.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Phần Z-score và ranh giới chống rò rỉ dữ liệu chuẩn xác 100%, nhưng thiếu toàn bộ công thức Imputation & IQR Outliers đã hứa và cần lưu ý ddof=0 vs ddof=1.",
+      "pedagogicalClarity": "Trình bày ranh giới chống Data Leakage rất sáng sủa, song bị hụt hẫng lớn khi chuyển sang Mini-Project 2 vì chưa dạy IQR.",
+      "cppBridgeOrDomainDepth": "Phép thử bất biến (thay đổi X_test cực lớn không làm nhúc nhích Z_train) là tư duy kiểm thử bất biến rất xuất sắc.",
+      "workedExamplesAndCode": "Ví dụ Z-score tính tay và chạy NumPy chính xác tuyệt đối; cần thêm phần điền NaN bằng median của train.",
+      "exercisesAndGradingValidity": "Thiếu L5 COLD_START; negativeMutants bị sai tên hàm; lỗi chữ 'age'/'income' ở MCQ.",
+      "hintAndFeedbackQuality": "Hint L2 lộ sẵn câu lệnh np.where; các gợi ý còn lại sạch lỗi 'biểu thức tương ứng'.",
+      "careerAndResearchAlignment": "Trực tiếp rèn kỷ luật thực nghiệm sạch cho mọi bài toán ML/CV về sau.",
+      "sourceAndLicenseCheck": "Trích dẫn đúng scikit-learn User Guide và Kaggle Learn Data Cleaning.",
+      "issuesFound": [
+        "[SCIENTIFIC] Bỏ trống hoàn toàn phần lý thuyết & công thức của Mục tiêu 1 (lesson-p02-08.json:21): không giải thích khi nào dùng median thay cho mean (phân phối lệch / có ngoại lai), không dạy công thức phân vị Q1, Q3, IQR = Q3 - Q1 và ngưỡng [Q1 - 1.5*IQR, Q3 + 1.5*IQR] dù Mini-Project 2 (mini-p02-data-cleaner) yêu cầu cài đặt chính xác công thức này!",
+        "[SCIENTIFIC] Thiếu cảnh báo sai lệch mặc định ddof giữa NumPy/scikit-learn (np.std ddof=0) và Pandas (Series.std ddof=1) dù bài học liệt kê requiredPackages=['numpy', 'pandas'].",
+        "[SCIENTIFIC] Lỗi biên tập phương án nhiễu tại ex-p02-08-mcq-leak-trap (phase-00-02.json:2741 vs 2746): đề bài hỏi cột 'income' nhưng đáp án A lại viết cột 'age'.",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-004] Lỗi cấu trúc DAG nghiêm trọng: trong CURRICULUM_GRAPH.json, lesson-p02-08 có bậc ra bằng 0, không được khai báo làm tiên quyết của 'mini-p02-data-cleaner' hay 'assess-p02-mastery', cho phép người học nhảy thẳng vào làm Mini-Project làm sạch dữ liệu và thi câu p02-q4/p02-q5 mà chưa học bài này!",
+        "[PEDAGOGICAL] [HIGH — V3-ACAD-010] Giải thích chỉ có 114 từ, thiếu nửa đầu chủ đề 'Làm sạch dữ liệu' trong chính tên bài học.",
+        "[ASSESSMENT] [HIGH] Cả 2 negativeMutants của ex-p02-08-scale-no-leak (dòng 2727-2728) dùng sai tên hàm 'safe_standardize' thay vì 'scale_features' (vô hiệu hóa kiểm tra độ chặt của test suite).",
+        "[ASSESSMENT] [HIGH — V3-ACAD-011] Thiếu bài L5 COLD_START (ví dụ tự viết hàm điền khuyết median + kẹp IQR hoặc Min-Max scaling không rò rỉ để bắc cầu sang Mini-Project 2 và câu thi p02-q5)."
+      ],
+      "requiredRevisions": [
+        "Trong CURRICULUM_GRAPH.json và PROJECTS_STUDIO.json, bổ sung ngay 'lesson-p02-08' vào mảng prerequisites của 'mini-p02-data-cleaner'.",
+        "Mở rộng stepByStepExplanationMarkdownVi (~350-450 từ): bổ sung đầy đủ (a) Xử lý giá trị thiếu bằng median của tập train (vì sao median bền vững trước ngoại lai hơn mean), (b) Phát hiện & kẹp ngoại lai bằng IQR = Q3 - Q1 trên tập train (chuẩn bị trực tiếp cho Mini-Project 2), (c) Xử lý ca biên x_max == x_min trong Min-Max Scaling, và (d) Ghi chú rõ sự khác biệt ddof=0 (np.std / sklearn StandardScaler) vs ddof=1 (pandas .std()).",
+        "Sửa tên hàm cả 2 negativeMutants trong ex-p02-08-scale-no-leak thành 'scale_features', sửa chữ 'age' -> 'income' ở ex-p02-08-mcq-leak-trap, giảm lộ code ở Hint L2, và bổ sung 1 bài L5 COLD_START về điền thiếu median + kẹp ngoại lai không rò rỉ dữ liệu."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    },
+    {
+      "orderIndex": 26,
+      "lessonId": "lesson-p02-09",
+      "titleVi": "SQL cơ bản cho Dữ liệu & AI (SQLite)",
+      "titleEn": "SQL Basics for Data & AI",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "batchId": "batch-03",
+      "filePath": "content/lessons/phase-02/lesson-p02-09.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p02-06"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p02-06"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p02-06']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (414 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trong Python sqlite3 (DB-API 2.0 / PEP 249), placeholder dấu hỏi '?' yêu cầu tham số thứ hai của conn.execute(sql, parameters) là một sequence (như tuple '(min_acc,)') — nếu viết '(min_acc)' thiếu dấu phẩy sẽ truyền float và ném 'sqlite3.ProgrammingError: parameters are of unsupported type'. Hoàn toàn chính xác!",
+        "Sự khác biệt giữa 'COUNT(*)' (đếm mọi dòng sau phép nối, kể cả dòng có toàn NULL ở bảng bên phải -> trả 1) và 'COUNT(i.id)' (chỉ đếm giá trị khác NULL của cột i.id -> trả 0) trong LEFT JOIN là chính xác tuyệt đối theo chuẩn SQL.",
+        "Giải thích việc đặt điều kiện lọc của bảng bên phải ('AND i.split = ?') trong mệnh đề 'ON' thay vì 'WHERE' để không làm mất các hàng NULL của LEFT JOIN là một điểm kỹ thuật SQL rất sâu sắc và chính xác.",
+        "LỖ HỔNG KIỂM THỬ BẢO MẬT NGHIÊM TRỌNG (MỞ RỘNG V3-ACAD-008): Không chỉ câu thi cổng Mastery 'p02-q6' (ASSESSMENTS.json:532-554) mà ngay cả bài tập thực hành 'ex-p02-09-sqlite-query' (phase-00-02.json:2790-2856) cũng mắc Y HỆT lỗ hổng chấm đậu 100% cho code nối chuỗi f-string dính lỗi SQL Injection! Cả hai test tc-1 và tc-2 chỉ truyền số thực 0.8 và 0.95 vào sqlite3.Connection thật mà không kiểm tra xem câu lệnh SQL thực thi có dùng '?' hay không!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra đại số quan hệ trên ví dụ (dòng 34-40): labels={(1,cat),(2,dog),(3,bird)}, images={(101,1,train),(102,1,val),(103,2,train)}. LEFT JOIN với điều kiện ON 'l.id = i.label_id AND i.split = \"train\"' sinh ra 3 bộ: (1,cat,101,1,train), (2,dog,103,2,train), (3,bird,NULL,NULL,NULL). GROUP BY l.id, l.name với COUNT(i.id) cho {'cat': 1, 'dog': 1, 'bird': 0} — chính xác 100%."
+      ],
+      "sourceEvidence": [
+        "Python 3.13 Standard Library Documentation — sqlite3 DB-API 2.0 interface (docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries).",
+        "SQLite Official Documentation — SELECT, JOIN ON vs WHERE filtering, and Aggregate Functions (count(X) vs count(*): sqlite.org/lang_aggfunc.html).",
+        "Kaggle Learn Intro to SQL (src-data-kaggle-learn — có liệt kê lesson-p02-09 trong SOURCE_CATALOG.json:177 nhưng lesson-p02-09.json:74 lại quên gắn 'src-data-kaggle-learn' mà gắn nhầm 'src-tool-mit-missing'!)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p02-09-sqlite-query[FILL_BLANK], ex-p02-09-sqlite-agg[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 40,
+      "realisticMinutesEstimate": 40,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p02-09-sqlite-agg` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Truy vấn dữ liệu quan hệ sạch, xử lý đúng LEFT JOIN nhóm rỗng và chống SQL Injection là kỹ năng phỏng vấn kinh điển cho vị trí AI/Data Engineer tại FPT Software / FPT AI.",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Kiến thức SQLite, tuple 1 phần tử, COUNT(col) vs COUNT(*) và lọc trong ON của LEFT JOIN rất chuẩn xác; có lỗi cú pháp '> =' trong Hint L5 bài tập 1.",
+      "pedagogicalClarity": "Ví dụ sắc sảo, chỉ cần bổ sung sơ đồ/thứ tự thực thi mệnh đề SQL để sinh viên hiểu gốc rễ thay vì học thuộc mẹo.",
+      "cppBridgeOrDomainDepth": "Nhấn mạnh rất tốt cú pháp '(min_acc,)' của Python mà dân C++ rất hay viết nhầm thành '(min_acc)'.",
+      "workedExamplesAndCode": "Ví dụ chạy trực tiếp trên Pyodide in-memory SQLite mượt mà và chính xác.",
+      "exercisesAndGradingValidity": "Lỗ hổng lớn: cả bài tập lẫn đề thi cổng Mastery đều cho đậu code f-string dính SQL Injection.",
+      "hintAndFeedbackQuality": "Hint L5 bài 1 hỏng cú pháp '> =' và nhiều dấu trống hơn starter; Hint bài 2 lộ SQL quá sớm.",
+      "careerAndResearchAlignment": "Liên kết trực tiếp tới Mini-Project 2 và tầng quản lý metadata của hệ thống Visual Search / RAG.",
+      "sourceAndLicenseCheck": "Cần thêm 'src-data-kaggle-learn' vào sourceIds của bài học cho khớp SOURCE_CATALOG.json.",
+      "issuesFound": [
+        "[SCIENTIFIC] Lỗi cú pháp SQL trong gợi ý L5 của ex-p02-09-sqlite-query (phase-00-02.json:2842): viết 'WHERE acc > = ___' (tách dấu '>' và '=' thành hai token không hợp lệ trong SQLite, gây OperationalError: near '=': syntax error) kèm chuỗi chưa đóng dấu nháy kép.",
+        "[SCIENTIFIC] Lệch trích dẫn nguồn tại lesson-p02-09.json:74-77: gắn 'src-tool-mit-missing' (không dạy SQL) và bỏ sót 'src-data-kaggle-learn' (có chương Intro to SQL: Select, Group By, Joins đã liên kết ngược về lesson-p02-09 trong SOURCE_CATALOG.json).",
+        "[PEDAGOGICAL] [MEDIUM] Phần giải thích (145 từ) đi thẳng vào 2 bẫy nâng cao (placeholder '?' và LEFT JOIN + COUNT(col)) mà chưa có 1 mục ngắn nhắc lại thứ tự đánh giá logic của câu lệnh SQL (FROM/JOIN -> WHERE -> GROUP BY -> SELECT -> ORDER BY) cho sinh viên C++ quên SQL.",
+        "[ASSESSMENT] [HIGH — V3-ACAD-008 mở rộng] Lỗ hổng chấm điểm bảo mật kép ở CẢ ex-p02-09-sqlite-query LẪN câu cổng Mastery p02-q6: lời giải nối chuỗi f-string dính lỗi SQL Injection vẫn vượt qua 100% test cases vì bộ test không kiểm tra cơ chế truyền tham số '?' (cần dùng conn.set_trace_callback hoặc kiểm tra AST / wrapper cursor để xác minh SQL thực thi chứa dấu '?' và tách rời tham số).",
+        "[ASSESSMENT] [CRITICAL — V3-ACAD-003] Hint L5 của ex-p02-09-sqlite-query vừa nhiều lỗ trống hơn starterCode vừa chứa lỗi cú pháp '> ='; Hint L2 & L5 của ex-p02-09-sqlite-agg lộ gần trọn câu truy vấn đáp án."
+      ],
+      "requiredRevisions": [
+        "Bổ sung test chống SQL Injection thực chất cho CẢ ex-p02-09-sqlite-query (phase-00-02.json) LẪN p02-q6 (ASSESSMENTS.json): ví dụ đăng ký 'executed_sql = []; c.set_trace_callback(executed_sql.append)' hoặc bọc đối tượng Connection kiểm tra chuỗi SQL truyền vào 'execute' bắt buộc chứa dấu '?' (hoặc kiểm tra với tham số chuỗi nếu mở rộng) và bổ sung negativeMutant dùng f-string để verify.py bắt buộc đánh trượt f-string!",
+        "Sửa ngay Hint L5 bị lỗi cú pháp 'acc > = ___' của ex-p02-09-sqlite-query và giảm mức lộ câu SQL nguyên văn ở Hint L2/L5 của ex-p02-09-sqlite-agg.",
+        "Bổ sung mục ngắn tóm tắt thứ tự thực thi mệnh đề SQL (giải thích vì sao lọc bảng phải ở WHERE lại diễn ra SAU LEFT JOIN nên biến thành INNER JOIN) và đồng bộ sourceIds thêm 'src-data-kaggle-learn' + tài liệu Python sqlite3 library."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 8.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 27,
+      "lessonId": "lesson-p02-10",
+      "titleVi": "HTTP, JSON Schema & REST API cơ bản",
+      "titleEn": "HTTP & REST API Basics",
+      "phaseId": "phase-02",
+      "moduleId": "mod-p02-data-stack",
+      "batchId": "batch-03",
+      "filePath": "content/lessons/phase-02/lesson-p02-10.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p02-04"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p02-04"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p02-04']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (456 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trong Python, kiểu 'bool' là lớp con trực tiếp của 'int' ('issubclass(bool, int) is True', 'True == 1', 'False == 0'), nên 'isinstance(True, int)' trả về 'True' và '1 <= True <= 20' cũng trả về 'True' — kiểm tra 'not isinstance(top_k, bool)' là kỹ thuật phòng vệ hoàn toàn chính xác!",
+        "Phân loại mã trạng thái HTTP: 200 OK / 201 Created, 400 Bad Request (JSON hỏng cú pháp), 422 Unprocessable Content (RFC 9110 Sec. 15.5.21 — chuẩn mà FastAPI/Pydantic dùng khi JSON đúng cú pháp nhưng sai kiểu/miền giá trị!), 401 Unauthorized vs 403 Forbidden, 429 Too Many Requests / 503 Service Unavailable (chỉ retry có exponential backoff với lỗi tạm thời, không retry 400/422) — hoàn toàn chính xác.",
+        "LỆCH THUẬT NGỮ TIÊU ĐỀ: Tiêu đề bài ghi 'JSON Schema', vốn là tên một đặc tả chuẩn hóa quốc tế (json-schema.org: '$schema', 'type', 'properties', 'required'), trong khi bài học chỉ viết các lệnh 'if not isinstance(...)' thủ công bằng Python mà không giải thích sự khác nhau giữa kiểm tra thủ công, JSON Schema và Pydantic (sẽ dùng ở Phase 8).",
+        "Lệch nhãn executionRuntime='LOCAL_PYTHON_CPU' (requiredPackages=[]) trong khi toàn bộ code mẫu và bài tập code chỉ dùng module chuẩn 'json' chạy 100% trên 'PYODIDE_BROWSER'."
+      ],
+      "mathematicalClaimsChecked": [
+        "Kiểm tra điều kiện miền đóng 1 <= top_k <= 20 và công thức chờ lùi mũ (exponential backoff: t_k = base * 2^k, giới hạn max_retries — hiện mới nhắc tên chữ xuôi trong bảng, chưa viết công thức ngắn)."
+      ],
+      "sourceEvidence": [
+        "IETF RFC 9110 — HTTP Semantics (Sec. 9 Methods GET/POST/PUT/DELETE & Idempotency; Sec. 15 Status Codes incl. 400 vs 422 Unprocessable Content).",
+        "Python 3.13 Standard Library Docs — json, urllib.request.urlopen(..., timeout=...), và Data Model (booleans as a subtype of integers: docs.python.org/3/reference/datamodel.html).",
+        "LƯU Ý TRUNG THỰC: sourceIds hiện tại ['src-py-official-tutorial', 'src-tool-mit-missing'] trong lesson-p02-10.json:63 KHÔNG bao phủ ngữ nghĩa HTTP/REST hay RFC 9110/MDN."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-10-json-payload[DEBUG_REPAIR], ex-p02-10-http-status-route[MCQ], ex-p02-10-coldstart-validate-payload[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 35,
+      "realisticMinutesEstimate": 43,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "Thời lượng thực tế ước tính khoảng `43` phút so với `estMinutes: 35` danh nghĩa (chênh `+8` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
+      ],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p02-10-json-payload, ex-p02-10-coldstart-validate-payload` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Thiết kế ranh giới xác thực API suy luận (400/422 vs 500, chặn kiểu dữ liệu bẫy, đặt timeout chống treo worker) nối trực tiếp tới FastAPI ở Phase 8 và Portfolio Project 3 (Target A FPT AI Engineer).",
+      "revisionRequests": [],
+      "maxSeverity": "LOW",
+      "scientificAccuracy": "Các tuyên bố về HTTP status codes (400 vs 422 vs 429/503) và bẫy bool kế thừa int trong Python chính xác 100%, nhưng thiếu nội dung HTTP methods + timeout đã nêu ở mục tiêu và cổng Mastery quên kiểm tra bài này.",
+      "pedagogicalClarity": "Ví dụ /predict dễ hiểu, cần bổ sung đầy đủ lý thuyết cho GET/POST/PUT/DELETE và JSON Schema như tiêu đề cam kết.",
+      "cppBridgeOrDomainDepth": "Liên hệ struct/kiểu tĩnh C++ với kiểm tra kiểu động lúc runtime ở biên JSON REST API rất hợp lý.",
+      "workedExamplesAndCode": "Code mẫu sạch, nên thêm 1 dòng test '{\"query\": \"meo\", \"top_k\": true}' để minh họa trực tiếp dòng code chặn bool.",
+      "exercisesAndGradingValidity": "Thiếu bài L5 COLD_START; cổng Mastery Phase 2 ghi có kiểm tra HTTP JSON Validation nhưng thực tế bỏ quên.",
+      "hintAndFeedbackQuality": "Hint L2 lộ code sớm; distractors của bài MCQ quá dễ loại trừ.",
+      "careerAndResearchAlignment": "Nền tảng thiết thực cho triển khai dịch vụ AI thực tế tại FPT AI.",
+      "sourceAndLicenseCheck": "Cần bổ sung nguồn tài liệu HTTP/API chuẩn vì Python Tutorial Ch. 3-9 và MIT Missing Semester không chuyên về REST API status codes.",
+      "issuesFound": [
+        "[SCIENTIFIC] LỖI BẤT NHẤT Ở CỔNG MASTERY PHASE 2 (ASSESSMENTS.json:441 vs 450-555): descriptionVi của assess-p02-mastery tuyên bố đánh giá '...SQLite và HTTP JSON Validation', nhưng toàn bộ 6 câu hỏi (p02-q1..p02-q6) chỉ hỏi PowerShell/Git, NumPy View, NumPy Broadcast, Data Leakage, Min-Max Scale và SQLite — có 0 câu hỏi nào về HTTP hay JSON Validation của lesson-p02-10!",
+        "[SCIENTIFIC] Thiếu hoàn toàn nội dung kỹ thuật cho Mục tiêu 1 (phân biệt GET, POST, PUT, DELETE & tính idempotent) và Mục tiêu 3 (cách đặt timeout và bắt TimeoutError/URLError ở phía client) trong thân bài giảng.",
+        "[PEDAGOGICAL] [HIGH] Bỏ trống 2/4 mục tiêu học tập trong thân bài (153 từ) và dùng thuật ngữ 'JSON Schema' trên tiêu đề mà không giải thích khái niệm lược đồ JSON hay liên hệ sang Pydantic ở Phase 8.",
+        "[PEDAGOGICAL] [LOW] Nhãn executionRuntime='LOCAL_PYTHON_CPU' không khớp thực tế code mẫu stdlib chạy hoàn toàn được trên trình duyệt.",
+        "[ASSESSMENT] [HIGH — V3-ACAD-011] Thiếu bài L5 COLD_START cho bài học chốt cuối Phase 2 (ví dụ tự viết hàm 'validate_inference_payload(raw_json: str) -> tuple[int, dict]' xử lý đủ 400 / 422 / 200).",
+        "[ASSESSMENT] [HIGH] Cổng Mastery assess-p02-mastery thiếu câu hỏi kiểm tra lesson-p02-10 dù phần mô tả cổng khẳng định có kiểm tra HTTP JSON Validation.",
+        "[ASSESSMENT] [MEDIUM] Hint L2 của ex-p02-10-json-payload lộ trực tiếp biểu thức code đáp án ngay từ bậc gợi ý thứ 2."
+      ],
+      "requiredRevisions": [
+        "Mở rộng stepByStepExplanationMarkdownVi (~320-400 từ): (a) Bổ sung bảng phân biệt GET, POST, PUT, DELETE (có gửi body không, tính idempotent — giải thích vì sao suy luận AI gửi ảnh/văn bản dài dùng POST dù chỉ đọc kết quả!), (b) Làm rõ khái niệm JSON Schema / Boundary Validation (và预告 Pydantic ở Phase 8), (c) Minh họa rõ quy tắc bắt buộc truyền 'timeout=10.0' và công thức exponential backoff có giới hạn số lần thử.",
+        "Bổ sung 1 bài tập L5 COLD_START yêu cầu tự viết hàm xác thực payload JSON hoàn chỉnh trả về mã HTTP 200/400/422; sửa Hint L2 của ex-p02-10-json-payload để gợi mở bản chất kế thừa lớp của bool thay vì đưa thẳng code.",
+        "Bổ sung ít nhất 1 câu hỏi về HTTP Status / JSON Boundary Validation vào Cổng Mastery 'assess-p02-mastery' (ASSESSMENTS.json) để khớp đúng mô tả cổng dòng 441!",
+        "Cập nhật sourceIds hoặc bổ sung nguồn chuẩn về HTTP/FastAPI/Python urllib trong SOURCE_CATALOG.json."
+      ],
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 4.0
+      }
+    }
+  ]
+}

@@ -9,7 +9,8 @@
     "skill-cv-cnn-transfer"
   ],
   "prerequisites": [
-    "lesson-p06-01"
+    "lesson-p06-01",
+    "lesson-p03-02"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [
@@ -25,18 +26,19 @@
   "careerRelevanceVi": "Mọi phỏng vấn CV (FPT AI, NVIDIA, Qualcomm) đều có câu tính kích thước đầu ra sau `Conv2d` và câu hỏi về ưu điểm parameter sharing / translation equivariance của Conv vs MLP.",
   "quickRecallVi": "Ở Phase 3 (`lesson-p03-03`), bạn đã học tích vô hướng $\\mathbf{a}\\cdot\\mathbf{b}$. Tích chập tại một vị trí chỉ là tích vô hướng giữa mảnh ảnh $K\\times K$ và ma trận kernel $K\\times K$!",
   "everydayAnalogyVi": "Phép tích chập giống việc cầm một khung kính lúp nhỏ $3\\times 3$ có dán mẫu 'cạnh đứng', trượt từng ô từ trái qua phải, từ trên xuống dưới toàn bức ảnh để chấm điểm xem chỗ nào giống cạnh đứng nhất.",
-  "technicalDefinitionVi": "**2D Convolution (Cross-correlation in DL)**:\nCho ảnh 1 kênh kích thước $H \\times W$, kernel $K \\times K$, padding $P$, stride $S$:\n$$H_{\\text{out}} = \\left\\lfloor \\frac{H + 2P - K}{S} \\right\\rfloor + 1, \\quad W_{\\text{out}} = \\left\\lfloor \\frac{W + 2P - K}{S} \\right\\rfloor + 1$$\nVới $C_{\\text{in}}$ kênh vào và $C_{\\text{out}}$ bộ lọc (filters), mỗi bộ lọc có kích thước $(C_{\\text{in}}, K, K)$, nên tổng số trọng số (không tính bias) là $C_{\\text{out}} \\cdot C_{\\text{in}} \\cdot K^2$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Công thức hình học cần thuộc lòng\n- **Không đệm ($P=0, S=1$)**: ảnh $4\\times 4$ qua kernel $3\\times 3$ thu nhỏ thành $(4 - 3)/1 + 1 = 2\\times 2$.\n- **Same Padding ($K=3, P=1, S=1$)**: $(H + 2(1) - 3)/1 + 1 = H$ (giữ nguyên kích thước không gian!).\n- **Stride $S=2$ ($H=32, K=3, P=1$)**: $\\lfloor (32 + 2 - 3)/2 \\rfloor + 1 = \\lfloor 31/2 \\rfloor + 1 = 15 + 1 = 16$ (giảm một nửa kích thước!).\n\n### 2. Tại sao dùng `Conv2d(3, 16, kernel_size=3)` trên ảnh $224\\times 224$ chỉ tốn rất ít tham số?\nChỉ có $16 \\times 3 \\times 3 \\times 3 + 16 = 448$ tham số, bất kể ảnh to $224\\times 224$ hay $1024\\times 1024$!",
-  "workedExampleMarkdownVi": "Tính tích chập không padding ($P=0, S=1$) của ảnh $3\\times 3$ với kernel $2\\times 2$:\n$$I = \\begin{bmatrix} 1 & 2 & 0 \\\\ 0 & 1 & 3 \\\\ 2 & 1 & 1 \\end{bmatrix}, \\quad K = \\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix}$$\nKích thước ra: $(3 - 2)/1 + 1 = 2\\times 2$.\n- Góc trên-trái `(0, 0)`: $1(1) + 2(0) + 0(0) + 1(-1) = 0$.\n- Góc trên-phải `(0, 1)`: $2(1) + 0(0) + 1(0) + 3(-1) = -1$.\n- Góc dưới-trái `(1, 0)`: $0(1) + 1(0) + 2(0) + 1(-1) = -1$.\n- Góc dưới-phải `(1, 1)`: $1(1) + 3(0) + 1(0) + 1(-1) = 0$.",
+  "technicalDefinitionVi": "**Multi-Channel 2D Convolution (Cross-Correlation), Padding, Stride & Dilation**:\n- **Công thức kích thước không gian tổng quát** (ảnh $(H, W)$, kernel $(K_H, K_W)$, padding $P$, stride $S$, hệ số giãn `dilation` $d \\ge 1$):\n  $$H_{\\text{out}} = \\left\\lfloor \\frac{H + 2P - d(K_H - 1) - 1}{S} \\right\\rfloor + 1, \\qquad W_{\\text{out}} = \\left\\lfloor \\frac{W + 2P - d(K_W - 1) - 1}{S} \\right\\rfloor + 1$$\n  *(Khi mặc định $d = 1$, rút gọn về $\\lfloor (H + 2P - K) / S \\rfloor + 1$).*\n- **Tích chập đa kênh trong `nn.Conv2d(C_in, C_out, K)`**: mỗi bộ lọc thứ $m \\in \\{1..C_{\\text{out}}\\}$ là một khối 3D kích thước **$(C_{\\text{in}}, K, K)$** trượt đồng thời trên tất cả các kênh vào, cộng tổng xuyên qua $C_{\\text{in}}$ kênh rồi cộng $1$ số thực bias $b_m$. Tổng tham số $= C_{\\text{out}}(C_{\\text{in}} K^2 + 1)$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Tại sao dùng Tích chập 2D thay vì nối thẳng ảnh vào tầng `nn.Linear`?\n\nNếu duỗi phẳng một bức ảnh nhỏ `224 x 224 x 3` (`150.528` số) nối vào một tầng ẩn `Linear` chỉ có `1.000` neuron, riêng tầng đầu tiên đã ngốn tới **$150.5$ triệu tham số** (`~600 MB` trọng số!), vừa phá nát quan hệ láng giềng 2D giữa các điểm ảnh sát cạnh nhau, vừa học vẹt tức thì!\n**Tích chập 2D (2D Convolution — chính xác toán học là phép tương quan chéo *Cross-Correlation* trong Deep Learning)** giải quyết triệt để nhờ hai nguyên lý:\n1. **Kết nối cục bộ (Locality)**: mỗi đầu ra chỉ nhìn một cửa sổ nhỏ $K \\times K$ (thường là $3 \\times 3$).\n2. **Chia sẻ trọng số (Weight Sharing)**: cùng một bộ lọc phát hiện cạnh dọc trượt qua mọi tọa độ $(i, j)$ trên toàn bức ảnh!\n\n### 2. Cơ chế Đa kênh (`C_in -> C_out`) và Lưu ý dùng `np.pad` trên mảng 3D\n\nMột điểm sinh viên rất hay nhầm khi tính số tham số CNN: một bộ lọc trên ảnh màu `C_in = 3` kênh **không phải là một ma trận phẳng $3 \\times 3$**, mà là một viên gạch 3 chiều **`(3, 3, 3)` gồm $27$ trọng số**! Tại mỗi vị trí trượt, viên gạch này nhân từng phần tử trên cả 3 kênh R, G, B rồi **cộng gộp tất cả thành một con số vô hướng duy nhất** (cộng thêm `1` bias của bộ lọc đó). Có `C_out = 16` bộ lọc như vậy sẽ sinh ra `16` kênh bản đồ đặc trưng mới `(16, H_out, W_out)`.\n- **Cảnh báo `np.pad` trong NumPy**: Trên ảnh 2D `(H, W)`, viết tắt `np.pad(img, padding)` đệm đều 4 cạnh rất gọn. Nhưng trên tensor 3D `(C, H, W)`, viết `np.pad(x, 1)` sẽ **đệm nhầm thêm 2 kênh toàn số 0 vào cả trục `C`** làm `3` kênh biến thành `5` kênh! Với mảng 3D `(C, H, W)`, phải chỉ định rõ `np.pad(x, ((0, 0), (p, p), (p, p)))`.\n- **Luôn kiểm thử trên ảnh chữ nhật $H \\ne W$**: Khi tự viết hàm `conv2d_2d`, nếu bạn vô tình gõ nhầm `H` vào công thức tính `w_out`, các bài test ảnh vuông `3x3` hay `32x32` sẽ bỏ lọt hoàn toàn lỗi đó!",
+  "workedExampleMarkdownVi": "Cho ảnh chữ nhật `H = 4, W = 6` đi qua kernel `3 x 3` với `padding = 1, stride = 2`:\n- Chiều cao ra: $H_{\\text{out}} = \\lfloor (4 + 2(1) - 3) / 2 \\rfloor + 1 = \\lfloor 3 / 2 \\rfloor + 1 = 1 + 1 = 2$.\n- Chiều rộng ra: $W_{\\text{out}} = \\lfloor (6 + 2(1) - 3) / 2 \\rfloor + 1 = \\lfloor 5 / 2 \\rfloor + 1 = 2 + 1 = 3 \\implies$ đầu ra có shape **`(2, 3)`**.",
   "runnableCodeExample": {
-    "titleVi": "Cài đặt Conv2D 1 kênh từ đầu bằng NumPy & kiểm tra kích thước",
+    "titleVi": "Cài đặt hàm conv2d_2d chuẩn bằng NumPy & Kiểm chứng trên ảnh chữ nhật 4x6",
     "language": "python",
-    "code": "import numpy as np\n\ndef conv2d_single(img: np.ndarray, kernel: np.ndarray, padding: int = 0, stride: int = 1) -> np.ndarray:\n    H, W = img.shape\n    K, _ = kernel.shape\n    padded = np.pad(img, padding, mode='constant')\n    H_out = (H + 2 * padding - K) // stride + 1\n    W_out = (W + 2 * padding - K) // stride + 1\n    out = np.zeros((H_out, W_out), dtype=float)\n    for i in range(H_out):\n        for j in range(W_out):\n            patch = padded[i * stride : i * stride + K, j * stride : j * stride + K]\n            out[i, j] = np.sum(patch * kernel)\n    return out\n\nimg = np.array([[1., 2., 0.], [0., 1., 3.], [2., 1., 1.]])\nker = np.array([[1., 0.], [0., -1.]])\nres = conv2d_single(img, ker, padding=0, stride=1)\nprint('Output shape:', res.shape)\nprint(res)",
+    "code": "import numpy as np\n\ndef conv2d_2d(img: np.ndarray, kernel: np.ndarray, padding: int = 0, stride: int = 1) -> np.ndarray:\n    H, W = img.shape\n    kh, kw = kernel.shape\n    padded = np.pad(img, padding, mode='constant') if padding > 0 else img\n    h_out = (H + 2 * padding - kh) // stride + 1\n    w_out = (W + 2 * padding - kw) // stride + 1\n    out = np.zeros((h_out, w_out), dtype=float)\n    for i in range(h_out):\n        for j in range(w_out):\n            patch = padded[i * stride : i * stride + kh, j * stride : j * stride + kw]\n            out[i, j] = np.sum(patch * kernel)\n    return out\n\nimg = np.arange(24, dtype=float).reshape(4, 6)  # Ảnh chữ nhật H=4, W=6\nker = np.array([[1., 0., -1.], [1., 0., -1.], [1., 0., -1.]])\nres = conv2d_2d(img, ker, padding=1, stride=2)\nprint('Rect 4x6 -> Output shape:', res.shape)\nprint(res)",
     "lineExplanationsVi": [
-      "Dòng 6–8: Đệm viền 0 với `np.pad` và tính chính xác `H_out, W_out` bằng chia nguyên `//`.",
-      "Dòng 10–13: Cắt từng mảnh `patch` theo bước nhảy `stride` và lấy tích vô hướng phần tử `np.sum(patch * kernel)`."
+      "Dòng 3–8: Tách riêng chiều cao `H, kh` và chiều rộng `W, kw` để tính `h_out` và `w_out` độc lập.",
+      "Dòng 9–12: Trượt cửa sổ bắt đầu từ `(i * stride, j * stride)` với bề rộng `(kh, kw)` trên ảnh đã đệm.",
+      "Dòng 15–19: Kiểm chứng trên ảnh chữ nhật `4x6` với bộ lọc Sobel dọc `3x3, pad=1, stride=2` cho đúng kích thước `(2, 3)`."
     ],
-    "expectedOutput": "Output shape: (2, 2)\n[[ 0. -1.]\n [-1.  0.]]"
+    "expectedOutput": "Rect 4x6 -> Output shape: (2, 3)\n[[ -8.  -4.  -4.]\n [-39.  -6.  -6.]]"
   },
   "commonMisconceptionsVi": [
     "Nhầm công thức `H_out`: cộng `padding` thay vì `2 * padding` (vì đệm cả 2 phía trên/dưới hoặc trái/phải!).",
@@ -65,7 +67,7 @@
       "explanationVi": "$\\lfloor (32 + 2(1) - 3) / 2 \\rfloor + 1 = \\lfloor 31 / 2 \\rfloor + 1 = 15 + 1 = 16$."
     }
   ],
-  "masteryGateRuleVi": "Tính đúng kích thước đầu ra Conv2D (`ex-p06-03-numeric-shape`) và tự cài hàm `conv2d_single` có `padding` và `stride` (`ex-p06-03-conv2d-pad`).",
+  "masteryGateRuleVi": "Tính chuẩn kích thước Feature Map (`ex-p06-03-numeric-shape`) và tự cài đặt hàm `conv2d_2d` vượt qua cả test ảnh vuông lẫn ảnh chữ nhật $H \\ne W$ (`ex-p06-03-conv2d-pad`).",
   "vocabularyKeys": [
     "term-convolution",
     "term-p06-padding-stride"
@@ -75,5 +77,5 @@
     "src-dl-d2l"
   ],
   "recommendedReviewActivityVi": "Mở `/labs/lab-09-conv2d` để tự kéo chọn kernel phát hiện cạnh ngang/dọc và đổi Padding/Stride.",
-  "diagramMermaidOrSvgNote": "Ảnh HxW + viền Padding P -> Kernel KxK trượt bước Stride S -> Feature Map H_out x W_out."
+  "diagramMermaidOrSvgNote": "Cơ chế cộng gộp xuyên kênh của 1 bộ lọc trong `nn.Conv2d(C_in=3, C_out=16, kernel_size=3)`:\n`Ảnh vào (3, H, W)` ──(Nhân vô hướng với Khối lọc thứ m cỡ `(3, 3, 3)` = 27 trọng số + 1 bias)──► `1 Bản đồ đặc trưng (1, H_out, W_out)`\n`Lặp cho đủ 16 bộ lọc độc lập (m = 0..15)` ──► Ghép chồng thành `Output Tensor (16, H_out, W_out)`!"
 }

@@ -3,16 +3,21 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { liveQuery } from 'dexie';
-import { ArrowLeft, Bookmark, CheckCircle2, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, CheckCircle2, Clock } from 'lucide-react';
 import type { Exercise, GlossaryEntry, Lesson, LessonProgress } from '@/types/domain';
 import {
+  WEEKLY_PLAN,
   getLessonNode,
   getModuleById,
   getPhaseById,
   getSourcesForLesson,
 } from '@/lib/content/curriculum';
 import { applyReadingProgress } from '@/lib/assessments/mastery';
-import { getLessonMasteryGateId, getMissingPrerequisites } from '@/lib/curriculum/prerequisites';
+import {
+  getCurriculumActivityHref,
+  getLessonMasteryGateId,
+  getMissingPrerequisites,
+} from '@/lib/curriculum/prerequisites';
 import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
 import { db, ensureInitializedStorage } from '@/lib/storage/db';
 import { CodePlaygroundPanel } from '@/components/CodePlaygroundPanel';
@@ -52,6 +57,7 @@ export function LessonDetailClient({
   const [quizChecked, setQuizChecked] = useState<Record<string, boolean>>({});
   const [noteSavedMsg, setNoteSavedMsg] = useState('');
   const [progressError, setProgressError] = useState('');
+  const [learningMode, setLearningMode] = useState<'all' | 'learn' | 'guided' | 'independent'>('all');
   const progress = snapshot?.officialLessonProgress.find((item) => item.lessonId === lessonId);
   const missingPrerequisites = snapshot ? getMissingPrerequisites(lessonId, snapshot.completedRefIds) : [];
 
@@ -121,13 +127,59 @@ export function LessonDetailClient({
     if (saved) setNoteSavedMsg('Đã lưu ghi chú.');
   };
 
-  const exerciseIds = exercises.map((ex) => ex.id);
+  const coreExercises = exercises.filter((ex) => !ex.variantOfExerciseId);
+  const variantExercises = exercises.filter((ex) => Boolean(ex.variantOfExerciseId));
+  const guidedFiltered = coreExercises.filter(
+    (ex) =>
+      ex.id === lesson?.guidedPracticeExerciseId ||
+      (ex.level !== 'L5' && ex.modality !== 'COLD_START'),
+  );
+  const guidedExercises = guidedFiltered.length > 0 ? guidedFiltered : coreExercises;
+  const independentFiltered = coreExercises.filter(
+    (ex) =>
+      Boolean(lesson?.independentPracticeExerciseIds?.includes(ex.id)) ||
+      ex.level === 'L5' ||
+      ex.modality === 'COLD_START',
+  );
+  const independentCoreExercises =
+    independentFiltered.length > 0 ? independentFiltered : coreExercises;
+  const visibleCoreExercises =
+    learningMode === 'guided'
+      ? guidedExercises
+      : learningMode === 'independent'
+        ? independentCoreExercises
+        : coreExercises;
+  const showTheorySections = learningMode === 'all' || learningMode === 'learn';
+  const showPracticeSection =
+    learningMode === 'all' || learningMode === 'guided' || learningMode === 'independent';
+  const coreExerciseIds = coreExercises.map((ex) => ex.id);
+  const corePassedCount = coreExerciseIds.filter((id) =>
+    progress?.passedExerciseIds.includes(id),
+  ).length;
   const gateId = getLessonMasteryGateId(lessonId);
   const nextGateHref = gateId ? `/assessments/${gateId}` : '/onboarding';
 
+  const orderedCurriculumSteps = WEEKLY_PLAN.weeks.flatMap((week) =>
+    week.activities
+      .filter((act) => act.kind !== 'review')
+      .map((act) => ({
+        refId: act.refId.split('__part')[0] ?? act.refId,
+        titleVi: act.titleVi,
+        week: week.week,
+        minutes: act.minutes,
+      })),
+  );
+  const currentStepIndex = orderedCurriculumSteps.findLastIndex((step) => step.refId === lessonId);
+  const nextCurriculumStep =
+    currentStepIndex >= 0
+      ? orderedCurriculumSteps
+          .slice(currentStepIndex + 1)
+          .find((step) => step.refId !== lessonId)
+      : undefined;
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="lesson-reader space-y-5">
+      <div className="lesson-reader-heading flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <Link
             href="/learn"
@@ -136,12 +188,11 @@ export function LessonDetailClient({
           >
             ← Kho bài học / {phase?.titleVi ?? graphNode.phaseId}
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight m-0">{graphNode.titleVi}</h1>
+          <h1>{graphNode.titleVi}</h1>
           <div
             className="text-xs flex flex-wrap items-center gap-3"
             style={{ color: 'var(--text-muted)' }}
           >
-            <span className="font-mono">{graphNode.id}</span>
             <span>{mod?.titleVi ?? graphNode.moduleId}</span>
             <span className="inline-flex items-center gap-1 tabular-nums">
               <Clock size={12} aria-hidden="true" />
@@ -185,9 +236,101 @@ export function LessonDetailClient({
         </div>
       </div>
 
+      {lesson && (
+        <nav aria-label="Mục lục bài học" className="lesson-jump">
+          <a
+            href="#lesson-section-overview"
+            onClick={() => {
+              if (!showTheorySections) setLearningMode('all');
+            }}
+          >
+            Mục tiêu
+          </a>
+          <a
+            href="#lesson-section-explanation"
+            onClick={() => {
+              if (!showTheorySections) setLearningMode('all');
+            }}
+          >
+            Lý thuyết &amp; ví dụ
+          </a>
+          {exercises.length > 0 && (
+            <a
+              href="#lesson-section-practice"
+              onClick={() => {
+                if (!showPracticeSection) setLearningMode('all');
+              }}
+            >
+              Thực hành
+            </a>
+          )}
+          <a href="#lesson-section-notes">Ghi chú</a>
+        </nav>
+      )}
+
+      {lesson && (
+        <section
+          aria-label="6 chế độ học tập"
+          className="surface-card p-3.5 space-y-2.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+              Chế độ học tập chủ động (6 chế độ rèn tư duy độc lập):
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <Link href="/notes" className="btn-secondary text-xs no-underline">
+                4. Ôn tập SM-2
+              </Link>
+              <Link href={nextGateHref} className="btn-secondary text-xs no-underline">
+                5. Thi kiểm tra (0 gợi ý)
+              </Link>
+              <Link href="/projects" className="btn-secondary text-xs no-underline">
+                6. Dự án thực chiến
+              </Link>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                { id: 'all', label: 'Đầy đủ (Mặc định)' },
+                { id: 'learn', label: '1. Học lý thuyết & Trace' },
+                { id: 'guided', label: '2. Thực hành có hướng dẫn (L1–L4)' },
+                { id: 'independent', label: '3. Tự luyện độc lập (Khóa gợi ý đầu)' },
+              ] as const
+            ).map((mode) => {
+              const active = learningMode === mode.id;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setLearningMode(mode.id)}
+                  className={active ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
+                  style={{
+                    borderBottomWidth: active ? '3px' : undefined,
+                  }}
+                >
+                  {mode.label}
+                </button>
+              );
+            })}
+          </div>
+          {learningMode !== 'all' && (
+            <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              {learningMode === 'learn' &&
+                'Đang tập trung đọc sâu lý thuyết, sơ đồ tư duy, trace từng bước và câu hỏi kiểm tra nhanh.'}
+              {learningMode === 'guided' &&
+                `Đang lọc ${guidedExercises.length} bài thực hành có khung dẫn dắt (mở dần gợi ý L1–L4 khi bí, tránh bấm L6).`}
+              {learningMode === 'independent' &&
+                `Đang bật Chế độ Tự luyện độc lập (${independentCoreExercises.length} bài cốt lõi + ${variantExercises.length} biến thể): gợi ý bị khóa cho tới sau lần chạy thử đầu tiên.`}
+            </div>
+          )}
+        </section>
+      )}
+
       {progressError && <p role="alert">{progressError}</p>}
       {missingPrerequisites.length > 0 && (
-        <aside aria-label="Điều kiện tiên quyết" className="surface-card p-4 text-sm">
+        <aside aria-label="Điều kiện tiên quyết" className="lesson-preview surface-card p-4 text-sm">
           <p className="mt-0">Bạn có thể xem trước bài này. Lộ trình ghi nhận bài sau khi bạn hoàn thành:</p>
           <ul className="mb-0 pl-5">
             {missingPrerequisites.map((item) => <li key={item.id}><Link href={item.href}>{item.titleVi}</Link></li>)}
@@ -211,8 +354,10 @@ export function LessonDetailClient({
               )}
             </section>
           ) : (
-            <div className="space-y-6">
-              <section className="surface-card p-5 space-y-4">
+            <div className="lesson-reader-content space-y-6">
+              {showTheorySections && (
+              <>
+              <section id="lesson-section-overview" className="surface-card p-5 space-y-4">
                 <div>
                   <h2 className="text-base font-semibold m-0 mb-2">Mục tiêu học tập</h2>
                   <ul
@@ -268,8 +413,24 @@ export function LessonDetailClient({
                 </div>
               </section>
 
-              <section className="surface-card p-5 space-y-4">
+              <section id="lesson-section-explanation" className="surface-card p-5 space-y-4">
                 <h2 className="text-base font-semibold m-0">Giải thích chi tiết từng bước</h2>
+                {lesson.diagramMermaidOrSvgNote && (
+                  <div
+                    className="rounded-md border p-3.5 text-xs space-y-1.5"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      borderColor: 'var(--border-strong)',
+                    }}
+                  >
+                    <div className="font-semibold" style={{ color: 'var(--accent)' }}>
+                      Sơ đồ tư duy &amp; luồng bộ nhớ / dữ liệu
+                    </div>
+                    <div style={{ color: 'var(--text-primary)' }}>
+                      <MarkdownLesson content={lesson.diagramMermaidOrSvgNote} />
+                    </div>
+                  </div>
+                )}
                 <MarkdownLesson content={lesson.stepByStepExplanationMarkdownVi} />
 
                 <div
@@ -340,25 +501,92 @@ export function LessonDetailClient({
                   </p>
                 </div>
               </section>
+              {learningMode === 'learn' && exercises.length > 0 && (
+                <div className="surface-subtle p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <span>
+                    Đã đọc xong lý thuyết và chạy thử ví dụ? Chuyển sang rèn tay có hướng dẫn hoặc tự luyện từ trang giấy trắng:
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="btn-primary text-xs"
+                      onClick={() => setLearningMode('guided')}
+                    >
+                      Sang 2. Thực hành có hướng dẫn →
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-secondary text-xs"
+                      onClick={() => setLearningMode('independent')}
+                    >
+                      Sang 3. Tự luyện độc lập →
+                    </button>
+                  </div>
+                </div>
+              )}
+              </>
+              )}
 
-              <section className="space-y-4">
+              {showPracticeSection && (
+              <section id="lesson-section-practice" className="space-y-4">
                 <div>
                   <h2 className="text-lg font-bold m-0">
-                    Thực hành L1–L5 để nâng trạng thái sang PRACTICED / MASTERED
+                    Thực hành L1–L5
                   </h2>
                   <p className="text-xs mt-1 m-0" style={{ color: 'var(--text-muted)' }}>
                     Quy tắc Mastery: <MarkdownLesson inline content={lesson.masteryGateRuleVi} />{' '}
-                    (Đọc bài không tự động tính đạt Mastery).
+                    (Cần giải đạt toàn bộ {coreExercises.length} bài tập bắt buộc để bài học chuyển sang{' '}
+                    <code>PRACTICED</code>; bấm &quot;Đánh dấu đã đọc&quot; chỉ ghi nhận{' '}
+                    <code>LEARNING</code>).
                   </p>
                 </div>
-                {exercises.map((ex) => (
+                {visibleCoreExercises.map((ex) => (
                   <ExerciseCard
                     key={ex.id}
                     exercise={ex}
-                    lessonExerciseIds={exerciseIds}
+                    independentMode={learningMode === 'independent'}
+                    lessonExerciseIds={coreExerciseIds}
                   />
                 ))}
+                {learningMode === 'guided' && (
+                  <div className="surface-subtle p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span>Đã hoàn thành bài dẫn dắt? Hãy thử sức ở chế độ khóa gợi ý đầu:</span>
+                    <button
+                      type="button"
+                      className="btn-primary text-xs"
+                      onClick={() => setLearningMode('independent')}
+                    >
+                      Chuyển sang 3. Tự luyện độc lập →
+                    </button>
+                  </div>
+                )}
+                {learningMode !== 'guided' && variantExercises.length > 0 && (
+                  <div className="space-y-3 pt-2">
+                    <div
+                      className="rounded-md border p-3 text-xs"
+                      style={{
+                        backgroundColor: 'var(--bg-subtle)',
+                        borderColor: 'var(--border-hairline)',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      <strong>Bài tập biến thể (Tự luyện thêm / Khôi phục Mastery):</strong> Nếu ở bài
+                      bắt buộc bên trên bạn đã mở lời giải L6 hoặc chọn sai trắc nghiệm ở lần đầu, hãy
+                      tự giải độc lập bài biến thể tương ứng bên dưới (chỉ dùng tối đa gợi ý L4) để
+                      khôi phục điều kiện lên <code>MASTERED</code>.
+                    </div>
+                    {variantExercises.map((ex) => (
+                      <ExerciseCard
+                        key={ex.id}
+                        exercise={ex}
+                        independentMode={learningMode === 'independent'}
+                        lessonExerciseIds={coreExerciseIds}
+                      />
+                    ))}
+                  </div>
+                )}
               </section>
+              )}
 
               {lesson.quizChecks.length > 0 && (
                 <section className="surface-card p-5 space-y-4">
@@ -447,7 +675,13 @@ export function LessonDetailClient({
 
           {linkedSources.length > 0 && (
             <section className="surface-card p-5 space-y-2">
-              <h2 className="text-base font-semibold m-0">Tài liệu tham khảo chính thức</h2>
+              <h2 className="text-base font-semibold m-0">
+                Tài liệu tra cứu chính thức (Tự chọn — không tính vào trần 420 phút/tuần)
+              </h2>
+              <p className="text-xs m-0" style={{ color: 'var(--text-muted)' }}>
+                Chỉ dùng để tra cứu mục liên quan khi cần đào sâu; thời lượng bên dưới là ước lượng tổng
+                của tài liệu gốc bên ngoài, không phải bài bắt buộc trong tuần.
+              </p>
               <ul className="m-0 pl-5 space-y-1 text-sm">
                 {linkedSources.map((src) => (
                   <li key={src.id}>
@@ -466,7 +700,7 @@ export function LessonDetailClient({
                       );
                     })()}{' '}
                     <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                      ({src.org} · ~{src.estMinutes}p)
+                      ({src.org} · tài liệu gốc ~{src.estMinutes}p, tra cứu tự chọn)
                     </span>
                   </li>
                 ))}
@@ -474,7 +708,7 @@ export function LessonDetailClient({
             </section>
           )}
 
-          <section className="surface-card p-5 space-y-3">
+          <section id="lesson-section-notes" className="surface-card p-5 space-y-3">
             <h2 className="text-base font-semibold m-0">Ghi chú cá nhân cho bài học</h2>
             <textarea
               aria-label="Ghi chú cá nhân cho bài học"
@@ -503,6 +737,31 @@ export function LessonDetailClient({
               )}
             </div>
           </section>
+
+          {nextCurriculumStep && (
+            <section
+              aria-label="Bước học tiếp theo trong lộ trình"
+              className="surface-card p-5 flex flex-wrap items-center justify-between gap-4"
+              style={{ borderColor: 'var(--accent)' }}
+            >
+              <div className="space-y-1">
+                <div className="text-xs font-semibold" style={{ color: 'var(--accent)' }}>
+                  Bước tiếp theo trong lộ trình (Tuần {nextCurriculumStep.week})
+                </div>
+                <div className="text-base font-semibold">{nextCurriculumStep.titleVi}</div>
+                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Hoàn thành đủ {coreExercises.length} bài tập bắt buộc ở trên trước khi chuyển sang bước kế tiếp (~{nextCurriculumStep.minutes} phút).
+                </div>
+              </div>
+              <Link
+                href={getCurriculumActivityHref(nextCurriculumStep.refId)}
+                className="btn-primary no-underline"
+              >
+                <span>Tiếp tục lộ trình</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </section>
+          )}
         </div>
 
         <aside
@@ -512,9 +771,13 @@ export function LessonDetailClient({
           <div>
             <h2 className="text-sm font-semibold m-0">Trạng thái &amp; Mastery</h2>
             <p className="text-xs mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
-              Hiện tại: <strong>{progress?.masteryState ?? 'NOT_STARTED'}</strong> · Bài tập đạt:{' '}
+              Hiện tại: <strong>{progress?.masteryState ?? 'NOT_STARTED'}</strong> · Bài bắt buộc đạt:{' '}
               <span className="tabular-nums">
-                {progress?.independentSolveExerciseIds.length ?? 0}/{exercises.length}
+                {corePassedCount}/{coreExercises.length}
+              </span>{' '}
+              · Độc lập:{' '}
+              <span className="tabular-nums">
+                {progress?.independentSolveExerciseIds.length ?? 0}/{coreExercises.length}
               </span>
             </p>
           </div>

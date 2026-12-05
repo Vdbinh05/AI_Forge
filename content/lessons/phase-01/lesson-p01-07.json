@@ -25,18 +25,18 @@
   "quickRecallVi": "Trong C++, hoán đổi hai biến cần `std::swap(a, b)` hoặc biến tạm `tmp`, còn hàm muốn trả về nhiều giá trị phải dùng `std::pair`/`std::tuple` và `std::tie`.",
   "everydayAnalogyVi": "Nếu `list` là giỏ đi chợ bạn có thể thêm bớt đồ liên tục, thì `tuple` giống thẻ căn cước niêm phong sẵn kích thước cố định `(chiều_rộng, chiều_cao)` không ai sửa nhầm dọc đường.",
   "technicalDefinitionVi": "**Immutable Sequence (`tuple`) & Unpacking**: `tuple` là chuỗi tuần tự không cho phép thêm/xóa/gán lại phần tử ở cấp ngoài. Một tuple **chỉ chứa các phần tử bất biến** là **hashable** nên dùng làm key của `dict` hoặc phần tử của `set` được.",
-  "stepByStepExplanationMarkdownVi": "### 1. Bẫy Tuple 1 phần tử `(x,)`\n\n- `t1 = (3)` có kiểu **`int`**, không phải tuple!\n- Muốn tạo tuple 1 phần tử phải viết dấu phẩy ở cuối: `t1 = (3,)` (ví dụ padding hoặc chiều tensor 1D).\n\n### 2. Unpacking & Starred Expression\n\n- Hoán đổi trực tiếp: `a, b = b, a` (không cần biến tạm).\n- Tách đầu/đuôi: `first, *middle, last = [10, 20, 30, 40]` -> `first=10`, `middle=[20, 30]`, `last=40`.\n- Cẩn thận ngoại lệ: tuple chứa một `list` bên trong (`t = ([1, 2], 3)`) vẫn cho phép `t[0].append(9)` nhưng làm `t` không còn hashable nữa!",
-  "workedExampleMarkdownVi": "Cho tọa độ lưới ảnh `(row, col)`:\n1. Khai báo `visited = {(0, 0), (0, 1)}` hoàn toàn hợp lệ vì `(0, 0)` là tuple chứa 2 `int` bất biến.\n2. Trả về nhiều kết quả từ hàm đánh giá: `return acc, loss` thực chất trả một tuple `(acc, loss)` và người gọi nhận bằng `acc, loss = evaluate()`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bản chất bất biến của `tuple` trong Python và AI\n\nKhác `list` dùng cho tập hợp đồng nhất co giãn động, `tuple` là dãy **bất biến (immutable)** đại diện cho một bản ghi cố định cấu trúc (tương tự `std::tuple` / `std::pair` trong C++):\n- Kích thước tensor trong NumPy/PyTorch luôn là tuple, ví dụ `img.shape == (32, 3, 224, 224)`.\n- Tọa độ hộp giới hạn đối tượng (bounding box) `(x1, y1, x2, y2)` hoặc hàm trả về nhiều giá trị `return loss, accuracy` thực chất đều đóng gói thành một `tuple`.\n- Vì bất biến, mọi phép gán phần tử `t[0] = 99` đều bị chặn ngay bằng `TypeError`.\n\n### 2. Bẫy cú pháp kinh điển: Tuple 1 phần tử `(x,)` vs `(x)`\n\nTrong biểu thức toán học, dấu ngoặc tròn dùng để nhóm phép tính. Vì vậy:\n- Viết `a = (224)` chỉ tạo ra **số nguyên `int`** `224` (`type(a)` là `int`)!\n- Muốn tạo **`tuple` có đúng 1 phần tử**, bắt buộc phải có **dấu phẩy ở sau**: `b = (224,)` (`type(b)` là `tuple`, `len(b) == 1`). Đây là chi tiết bắt buộc khi khai báo kích thước vector 1 chiều `shape = (224,)` trong NumPy và PyTorch.\n\n### 3. Giải nén (Tuple Unpacking) và toán tử thu gom `*rest`\n\n- **Giải nén khớp vị trí & hoán đổi**: `x1, y1, x2, y2 = bbox` gán 4 biến trong một dòng; `a, b = b, a` hoán đổi giá trị an toàn không cần biến `temp` trung gian.\n- **Giải nén mở rộng có dấu sao (`*`)**: Khi chỉ cần tách phần đầu/cuối và gom phần còn lại thành một `list`, dùng dấu `*`: ví dụ với `shape = (16, 3, 224, 224)`, lệnh `batch, channels, *spatial = shape` cho `batch = 16`, `channels = 3`, và `spatial = [224, 224]`.\n\n### 4. Điều kiện Hashable đệ quy của `tuple`\n\nMột đối tượng có giá trị băm cố định (`hash(obj)` hợp lệ, chuẩn bị làm khóa tra cứu nhanh ở Bài 8) chỉ khi trạng thái của nó không bao giờ đổi. Do đó, một `tuple` **chỉ hashable khi mọi phần tử con bên trong nó cũng bất biến**: `hash((10, 20))` chạy tốt, nhưng `hash(([10, 20], 30))` sẽ ném `TypeError: unhashable type: 'list'` vì chứa `list` khả biến bên trong.",
+  "workedExampleMarkdownVi": "Theo dõi thao tác đóng gói và giải nén kích thước ảnh Computer Vision:\n1. Với `n = 64`, `(n)` là `int`, còn `one_d = (n,)` là `tuple` độ dài `1` bằng `(64,)`.\n2. Cho `tensor_shape = (64, 3, 224, 224)`, giải nén `b, c, *hw = tensor_shape` tách `b = 64`, `c = 3`, `hw = [224, 224]`.\n3. Chuyển `tuple(hw)` thu lại `(224, 224)` bất biến hoàn toàn (gọi `hash((224, 224))` thành công).",
   "runnableCodeExample": {
-    "titleVi": "Tuple 1 phần tử, Unpacking nhiều giá trị và Key tọa độ",
+    "titleVi": "Phân biệt (224) vs (224,), giải nén *spatial và kiểm tra điều kiện hashable",
     "language": "python",
-    "code": "not_a_tuple = (224)\nsingle_tuple = (224,)\nprint(type(not_a_tuple).__name__, type(single_tuple).__name__)\n\na, b = 10, 99\na, b = b, a\nfirst, *rest = [\"epoch1\", 0.5, 0.4, 0.3]\nprint(\"Swap:\", a, b, \"| Unpack:\", first, rest)\n\ngrid_labels = {(0, 0): \"background\", (1, 2): \"edge\"}\nprint(\"Ô (1, 2):\", grid_labels.get((1, 2)))",
+    "code": "not_tuple = (224)\nsingle_tuple = (224,)\nprint(\"Kiểu (224):\", type(not_tuple).__name__, \"| Kiểu (224,):\", type(single_tuple).__name__, len(single_tuple))\n\nshape = (16, 3, 224, 224)\nbatch, channels, *spatial = shape\nspatial_tuple = tuple(spatial)\nprint(f\"Batch={batch}, C={channels}, Spatial={spatial_tuple}\")\nprint(\"Hashable tuple số nguyên:\", isinstance(hash(spatial_tuple), int))",
     "lineExplanationsVi": [
-      "Dòng 1–3: `(224)` là `int`, chỉ `(224,)` mới là `tuple`.",
-      "Dòng 6–7: Hoán đổi biến và gom phần dư bằng `*rest`.",
-      "Dòng 10: Dùng tuple `(1, 2)` làm khóa từ điển hashable."
+      "Dòng 1–3: Đối chiếu trực tiếp `(224)` (`int`) với `(224,)` (`tuple` độ dài 1 nhờ dấu phẩy).",
+      "Dòng 5–8: Giải nén mở rộng `batch, channels, *spatial = shape` rồi ép `spatial` sang `tuple` bất biến `(224, 224)`.",
+      "Dòng 9: Xác nhận `spatial_tuple` gồm toàn số nguyên bất biến nên tính được mã băm `hash(...)`."
     ],
-    "expectedOutput": "int tuple\nSwap: 99 10 | Unpack: epoch1 [0.5, 0.4, 0.3]\nÔ (1, 2): edge"
+    "expectedOutput": "Kiểu (224): int | Kiểu (224,): tuple 1\nBatch=16, C=3, Spatial=(224, 224)\nHashable tuple số nguyên: True"
   },
   "commonMisconceptionsVi": [
     "Tưởng `(5)` là tuple chứa một số 5.",
@@ -75,5 +75,5 @@
     "src-py-exercism"
   ],
   "recommendedReviewActivityVi": "Tự viết hàm trả về `(min_val, max_val)` dưới dạng tuple và giải nén kết quả.",
-  "diagramMermaidOrSvgNote": "Tuple immutability vs list mutability."
+  "diagramMermaidOrSvgNote": "Quy tắc Tuple & Unpacking:\n- `(224)` ──► `int` ❌ · `(224,)` ──► `tuple` 1 phần tử ✅\n- `batch, channels, *spatial = (16, 3, 224, 224)` ──► `batch=16`, `channels=3`, `spatial=[224, 224]`\n- `(10, 20)` ──► Hashable ✅ · `([10, 20], 30)` ──► `TypeError: unhashable type: 'list'` ❌"
 }

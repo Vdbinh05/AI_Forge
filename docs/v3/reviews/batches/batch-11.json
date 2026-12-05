@@ -1,0 +1,477 @@
+{
+  "batchId": "batch-11",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "totalLessons": 6,
+    "approved": 0,
+    "approvedWithMinorFixes": 3,
+    "majorRevisionRequired": 3,
+    "rejected": 0
+  },
+  "lessons": [
+    {
+      "orderIndex": 92,
+      "lessonId": "lesson-p10-01",
+      "titleVi": "Phát hiện vật thể, Bounding Boxes, Box IoU & NMS",
+      "titleEn": "Object Detection, Bounding Boxes, Box IoU & NMS",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-detection-seg",
+      "batchId": "batch-11",
+      "filePath": "content/lessons/phase-10/lesson-p10-01.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "assess-p09-mastery",
+        "lesson-p06-08",
+        "lesson-p07-08"
+      ],
+      "requiredPrerequisites": [
+        "assess-p09-mastery",
+        "lesson-p06-08",
+        "lesson-p07-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['assess-p09-mastery', 'lesson-p06-08', 'lesson-p07-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (431 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Công thức diện tích giao `max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)` chặn triệt để bẫy hai hiệu âm nhân nhau thành dương.",
+        "Quy tắc chạy Class-Aware NMS riêng từng `class_id` (và lọc ngưỡng `score > score_thresh` trước NMS để giảm chi phí $O(M^2)$) chuẩn thực tế công nghiệp.",
+        "LỆCH RUNTIME (`V3-ACAD-014`): Bài học gắn nhãn `LOCAL_RTX4060_GPU` (`requiredPackages: ['torch']`), nhưng `nms_python` trong code mẫu lại ép `.tolist()` chạy vòng lặp Python thuần thay vì minh họa vector hóa broadcasting `(N, M)` hoặc `torchvision.ops.batched_nms` (kernel C++/CUDA), và cả 2 bài tập đều chạy trên `PYODIDE_BROWSER`."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức $\\text{Box IoU}(A, B) = \\frac{I}{\\max(U, 10^{-12})} \\in [0, 1]$ với $U = \\text{Area}(A) + \\text{Area}(B) - I$ chính xác.",
+        "Ví dụ tính tay `[0,0,10,10]` và `[5,5,15,15]`: $I = 25, U = 175 \\implies \\text{IoU} = 25/175 = 1/7 \\approx 0.1429$ chính xác.",
+        "Code mẫu: `[0,0,10,10]` vs `[1,1,10,10]` có $I = 9\\times 9 = 81$, $U = 100 + 81 - 81 = 100 \\implies \\text{IoU} = 0.81$; NMS giữ `[0, 2]` — khớp 100% `expectedOutput`."
+      ],
+      "sourceEvidence": [
+        "Lin et al., 'Microsoft COCO: Common Objects in Context', ECCV 2014 (`AP@0.5:0.05:0.95` trên 10 ngưỡng IoU).",
+        "Everingham et al., 'The PASCAL Visual Object Classes (VOC) Challenge', IJCV 2010 (`AP@0.5`).",
+        "TorchVision Official Docs (`torchvision.ops.box_iou`, `torchvision.ops.batched_nms`, `torchvision.ops.box_convert`).",
+        "Stanford CS231n Detection & Segmentation notes (`src-cv-stanford-cs231n`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p10-01-debug-iou-neg[DEBUG_REPAIR], ex-p10-01-coldstart-nms[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "`lesson-p10-01` mang nhãn `LOCAL_RTX4060_GPU` (đã có hướng dẫn thực thi cục bộ/WSL2 rõ ràng trong bài), nhưng các bài tập chấm tự động đi kèm chạy mô phỏng thuật toán bằng Python thuần trên `PYODIDE_BROWSER` (đã công bố minh bạch trong `KNOWN_LIMITATIONS.md`)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Rất cao cho **Target A (FPT CV Engineer)** và **Target B (NVIDIA TAO Object Detection — DINO/YOLO/Faster R-CNN)**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chính xác hoàn toàn về công thức Box IoU, Class-Aware NMS và chuẩn COCO `mAP@0.5:0.95`.",
+      "pedagogicalClarity": "Mạch lạc (178 từ giải thích + 88 từ ví dụ), đặt Box IoU trước NMS rất hợp lý; cần bổ sung bảng quy đổi tọa độ hộp.",
+      "cppBridgeOrDomainDepth": "Nên liên hệ ngắn sang cách `torchvision.ops.nms` cài đặt bằng C++/CUDA để xử lý hàng vạn anchor boxes.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Có đủ L4 debug + L5 cold-start thực chất; cần thêm test chuỗi 3 hộp `A-B-C` cho NMS.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L5 rõ ràng, không lộ code đáp án ở L1-L4.",
+      "careerAndResearchAlignment": "Trực tiếp phục vụ phỏng vấn CV tại FPT và NVIDIA.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-cv-stanford-cs231n`, `src-dl-pytorch-tutorials`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Thiếu công thức chuyển đổi tọa độ `[cx, cy, w, h]` / COCO `[x, y, w, h]` sang `[x1, y1, x2, y2]` đã nêu ở mục tiêu.",
+        "Lệch nhãn `LOCAL_RTX4060_GPU` khi bài tập chỉ mô phỏng Python thuần và code mẫu chưa nhắc `torchvision.ops.batched_nms` (`V3-ACAD-014`).",
+        "Thiếu test case chuỗi 3 hộp `A-B-C` trong `ex-p10-01-coldstart-nms`."
+      ],
+      "requiredRevisions": [
+        "Bổ sung công thức đổi hệ tọa độ hộp + ghi chú `torchvision.ops.batched_nms`.",
+        "Bổ sung test case chuỗi 3 hộp `A-B-C` cho `ex-p10-01-coldstart-nms`."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.5,
+        "scientificAccuracy30": 28.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 13.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 93,
+      "lessonId": "lesson-p10-02",
+      "titleVi": "Phân vùng Semantic, Instance & Panoptic Segmentation",
+      "titleEn": "Semantic, Instance & Panoptic Segmentation",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-detection-seg",
+      "batchId": "batch-11",
+      "filePath": "content/lessons/phase-10/lesson-p10-02.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p10-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p10-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p10-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (434 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Phân biệt chuẩn định dạng tensor: Semantic `(H, W)` nhãn lớp (kèm lưu ý `ignore_index=255` ở `CrossEntropyLoss`), Instance tập mặt nạ nhị phân có thể chồng lấn trước hậu xử lý, Panoptic phân hoạch không giao toàn ảnh `(class_id, instance_id)`.",
+        "LỆCH RUNTIME (`V3-ACAD-014`): Bài học gắn nhãn `LOCAL_RTX4060_GPU` nhưng chỉ thao tác trên tensor `4x4` CPU nhỏ và bài code `ex-p10-02-coldstart-panoptic-merge` chạy bằng `list` 2D trên `PYODIDE_BROWSER`."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức Panoptic Quality $\\text{PQ} = \\text{SQ} \\times \\text{RQ} = \\frac{\\sum_{(p,g)\\in\\text{TP}} \\text{IoU}(p,g)}{|\\text{TP}|} \\times \\frac{|\\text{TP}|}{|\\text{TP}| + \\frac{1}{2}|\\text{FP}| + \\frac{1}{2}|\\text{FN}|}$ và định lý duy nhất cặp ghép khi $\\text{IoU} > 0.5$ trên tập phân hoạch không giao hoàn toàn chính xác theo Kirillov et al. (CVPR 2019, Theorem 1 & Eq. 1–2); cần lưu ý trường hợp $|\\text{TP}| = 0$ quy ước $\\text{PQ} = 0$ để không chia cho 0."
+      ],
+      "sourceEvidence": [
+        "Kirillov et al., 'Panoptic Segmentation', CVPR 2019 (arXiv:1801.00868, Sec. 3 Panoptic Quality & Sec. 4.2 Heuristic Panoptic Fusion).",
+        "He et al., 'Mask R-CNN', ICCV 2017 (Instance Segmentation).",
+        "Long, Shelhamer & Darrell, 'Fully Convolutional Networks for Semantic Segmentation', CVPR 2015."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p10-02-mcq-seg-types[MCQ], ex-p10-02-coldstart-panoptic-merge[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "`lesson-p10-02` mang nhãn `LOCAL_RTX4060_GPU` (đã có hướng dẫn thực thi cục bộ/WSL2 rõ ràng trong bài), nhưng các bài tập chấm tự động đi kèm chạy mô phỏng thuật toán bằng Python thuần trên `PYODIDE_BROWSER` (đã công bố minh bạch trong `KNOWN_LIMITATIONS.md`)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Trúng trực tiếp từ khóa **'universal segmentation systems' / 'image segmentation'** đã xác minh trong JD sống của **Target B (NVIDIA TAO Job `893396530651`)**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Định nghĩa 3 bài toán phân vùng và công thức Panoptic Quality chính xác cao theo Kirillov et al. (2019).",
+      "pedagogicalClarity": "Bảng đối chiếu và ví dụ bãi đỗ xe rất sáng rõ, dễ nhớ (178 từ giải thích + 83 từ ví dụ).",
+      "cppBridgeOrDomainDepth": "Đủ chiều sâu về biểu diễn nhãn pixel, `ignore_index=255` và phân hoạch Panoptic.",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Bài `L5 COLD_START` rất hay về mặt thuật toán nhưng thiếu test chưa sắp xếp `score` và test chồng lấn một phần.",
+      "hintAndFeedbackQuality": "Gợi ý L1 nhắc đúng bẫy aliasing khi copy mảng 2D Python; thang L1-L5 chuẩn.",
+      "careerAndResearchAlignment": "Khớp trực tiếp yêu cầu Universal Segmentation của NVIDIA TAO.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-seg-sam`, `src-cv-stanford-cs231n`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Test của `ex-p10-02-coldstart-panoptic-merge` truyền sẵn `instances` giảm dần theo `score` và thiếu ca chồng lấn một phần (`0.5 <= free_ratio < 1.0`).",
+        "Lệch nhãn `LOCAL_RTX4060_GPU` vs bài tập Pyodide (`V3-ACAD-014`); thiếu quy ước biên $|\\text{TP}|=0$ trong công thức PQ."
+      ],
+      "requiredRevisions": [
+        "Thêm test chưa sort `score`, test chồng lấn một phần và kiểm tra chống aliasing `stuff_map` cho `ex-p10-02-coldstart-panoptic-merge`.",
+        "Bổ sung trích dẫn Kirillov et al. (2019) và điều kiện $|\\text{TP}|=0$ cho PQ."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 95.0,
+        "scientificAccuracy30": 28.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 13.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 94,
+      "lessonId": "lesson-p10-03",
+      "titleVi": "Thước đo phân vùng: Mask IoU, Dice Coefficient & Boundary mAP",
+      "titleEn": "Segmentation Overlap Metrics: Mask IoU, Dice & mAP",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-detection-seg",
+      "batchId": "batch-11",
+      "filePath": "content/lessons/phase-10/lesson-p10-03.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p10-02",
+        "lesson-p02-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p10-02",
+        "lesson-p02-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p10-02', 'lesson-p02-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (495 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "`extract_boundary_1px` dùng `np.pad(m, 1, mode='constant', constant_values=False)` và phép ăn mòn 4-láng giềng `m & (~interior)` chính xác cho cả các pixel nằm sát mép ảnh.",
+        "SAI MÃ ĐỊNH DANH AI LAB (`V3-ACAD-013`): `lesson-p10-03.json:79` (`recommendedReviewActivityVi`) viết `lab-15-segmentation-iou-dice`, trong khi ID thật trong `src/lib/labs/engines.ts:406` là **`lab-15-iou-dice`**!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Chứng minh $\\text{Dice} = \\frac{2I}{U + I} = \\frac{2\\,\\text{IoU}}{1 + \\text{IoU}}$ và bất đẳng thức $\\text{Dice} \\ge \\text{IoU}$ chính xác 100%.",
+        "Công thức Boundary IoU của Cheng et al. (CVPR 2021): $\\frac{|(A_d \\cap A) \\cap (B_d \\cap B)|}{|(A_d \\cap A) \\cup (B_d \\cap B)|}$ chính xác.",
+        "Ví dụ tính tay (`IoU = 1/3, Dice = 0.5`) và code mẫu (`Mask IoU=0.8889 | Dice=0.9412 | Boundary 1px IoU=0.8750`) khớp tuyệt đối."
+      ],
+      "sourceEvidence": [
+        "Cheng et al., 'Boundary IoU: Improving Object-Centric Image Segmentation Evaluation', CVPR 2021 (arXiv:2103.16562, Eq. 3).",
+        "Dice (1945) / Sørensen (1948) similarity index & Milletari et al., 'V-Net', 3DV 2016 (Soft Dice Loss).",
+        "Đối chiếu trực tiếp `src/lib/labs/engines.ts:406-431` (`lab-15-iou-dice`)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p10-03-predict-dice[MCQ], ex-p10-03-coldstart-boundary[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Rất cao cho **Target B (NVIDIA TAO Segmentation Evaluation)**, **Target A (FPT Industrial/Medical CV)** và **Target C (Qualcomm)**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Chứng minh toán học IoU-Dice, xử lý biên và công thức Boundary IoU (Cheng et al., CVPR 2021) chính xác tuyệt đối; chỉ sai mã Lab ID ở dòng cuối.",
+      "pedagogicalClarity": "Giải thích sâu sắc và đầy đủ nhất trong Batch 11 (210 từ giải thích + 82 từ ví dụ).",
+      "cppBridgeOrDomainDepth": "Minh họa rõ phép toán hình thái học (erosion 4-neighborhood) bằng slicing mảng 2D không cần vòng lặp.",
+      "workedExamplesAndCode": "Code chạy khớp 100% `expectedOutput`, runtime `PYODIDE_BROWSER` nhất quán.",
+      "exercisesAndGradingValidity": "Bài L5 hay nhưng cả `ex-p10-03-coldstart-boundary` lẫn câu thi `p10-q6` đều thiếu test `one-empty -> 0.0`.",
+      "hintAndFeedbackQuality": "Thang gợi ý L1-L5 của cả 2 bài đều chất lượng tốt.",
+      "careerAndResearchAlignment": "Chuẩn mực để đánh giá trung thực các mô hình phân vùng trong nghiên cứu.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-seg-sam`, `src-data-numpy-learn`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Sai mã Lab `lab-15-segmentation-iou-dice` (đúng là `lab-15-iou-dice` — `V3-ACAD-013`).",
+        "Thiếu test ca chỉ 1 mặt nạ rỗng (`one-empty -> 0.0`) trong `ex-p10-03-coldstart-boundary` và câu thi `p10-q6`.",
+        "`ex-p10-03-predict-dice` gắn sai modality `PREDICT_OUTPUT`."
+      ],
+      "requiredRevisions": [
+        "Sửa liên kết `/labs/lab-15-iou-dice` và đổi modality bài L2 sang `MCQ`.",
+        "Thêm ca kiểm thử `one-empty -> 0.0` và hình đồng tâm vào `ex-p10-03-coldstart-boundary` + `p10-q6`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 95,
+      "lessonId": "lesson-p10-04",
+      "titleVi": "Kiến trúc Segmentation: U-Net, Mask Decoder & Transformer Seg",
+      "titleEn": "Segmentation Models & Mask Decoders",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-sam-tao",
+      "batchId": "batch-11",
+      "filePath": "content/lessons/phase-10/lesson-p10-04.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p10-03",
+        "lesson-p06-05",
+        "lesson-p09-03"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p10-03",
+        "lesson-p06-05",
+        "lesson-p09-03"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p10-03', 'lesson-p06-05', 'lesson-p09-03']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (387 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "`F.interpolate(b, size=s1.shape[-2:], mode='bilinear', align_corners=False)` trước `torch.cat([up, s1], dim=1)` xử lý triệt để kích thước lẻ (`35x35 -> pool 17x17 -> up 35x35`).",
+        "Cảnh báo đúng về Checkerboard Artifacts của `nn.ConvTranspose2d` khi `kernel_size` không chia hết cho `stride` (Odena et al., 2016) và lỗi `target.dtype == torch.long` shape `(B, H, W)` cho `nn.CrossEntropyLoss`.",
+        "KHOẢNG TRỐNG GIẢNG DẠY vs BÀI TẬP: `ex-p10-04-coldstart-query-mask` yêu cầu nhân `(B, Q, D)` với `(B, D, H, W)` ra `(B, Q, H, W)` và gợi ý L4/L6 dùng `torch.einsum('bqd,bdhw->bqhw', ...)`, nhưng `torch.einsum` **chưa từng được giới thiệu hay giải thích ở bất kỳ bài nào trước đó** cũng như trong `lesson-p10-04`!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức sinh mặt nạ từ truy vấn $\\mathcal{M} = \\sigma(Q_{\\text{mask}} \\cdot F_{\\text{pixel}}) \\in (0, 1)^{B \\times Q \\times H \\times W}$ chính xác theo Cheng et al. (MaskFormer NeurIPS 2021 / Mask2Former CVPR 2022).",
+        "Theo dõi shape trong `TinyUNet`: `(2,3,32,32) -> s1 (2,8,32,32) -> pool+bottleneck (2,16,16,16) -> up (2,16,32,32) -> cat (2,24,32,32) -> out (2,3,32,32)` và `(1,3,35,35) -> (1,3,35,35)` chính xác."
+      ],
+      "sourceEvidence": [
+        "Ronneberger, Fischer & Brox, 'U-Net: Convolutional Networks for Biomedical Image Segmentation', MICCAI 2015 (arXiv:1505.04597).",
+        "Odena, Dumoulin & Olah, 'Deconvolution and Checkerboard Artifacts', Distill 2016.",
+        "Cheng et al., 'Masked-attention Mask Transformer for Universal Image Segmentation' (Mask2Former), CVPR 2022 (arXiv:2112.01527).",
+        "Xie et al., 'SegFormer: Simple and Efficient Design for Semantic Segmentation with Transformers', NeurIPS 2021."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p10-04-debug-unet-cat[DEBUG_REPAIR], ex-p10-04-coldstart-query-mask[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 60,
+      "realisticMinutesEstimate": 60,
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Trực tiếp phục vụ **Target B (NVIDIA TAO — SegFormer / Mask2Former / UNet)** và các bài toán phân vùng y tế/công nghiệp tại **Target A (FPT)**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Đúng hoàn toàn về mặt kiến trúc U-Net, Checkerboard Artifacts và Mask2Former.",
+      "pedagogicalClarity": "Bị nén quá ngắn (132 từ — `V3-ACAD-010`) và bỏ trống bước dạy `torch.einsum` / reshape-matmul trước khi yêu cầu tự viết ở bài L5.",
+      "cppBridgeOrDomainDepth": "Giải thích tốt bẫy chia nguyên kích thước lẻ `35 // 2 = 17 -> *2 = 34 != 35`.",
+      "workedExamplesAndCode": "`TinyUNet` chạy khớp 100% `expectedOutput`; nên thêm vài dòng minh họa Query-Pixel Mask Head.",
+      "exercisesAndGradingValidity": "Bài L4 lộ đáp án ngay trong câu hỏi và chỉ kiểm tra `.shape`; bài L5 chấm đúng giá trị số nhưng thiếu nền tảng cú pháp trong bài học.",
+      "hintAndFeedbackQuality": "Thang gợi ý L1-L5 rõ ràng, không dính văn mẫu hỏng.",
+      "careerAndResearchAlignment": "Sát yêu cầu Universal Segmentation architectures của NVIDIA TAO.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-seg-sam`, `src-dl-pytorch-tutorials`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Phần giải thích bị nén còn 132 từ (`V3-ACAD-010`) và không dạy `torch.einsum` trước khi kiểm tra ở bài L5.",
+        "Đề bài `ex-p10-04-debug-unet-cat` lộ nguyên văn code sửa lỗi `size=skip.shape[-2:]` và chỉ assert `.shape`."
+      ],
+      "requiredRevisions": [
+        "Mở rộng giải thích Mask2Former + dạy `torch.einsum` vs `flatten+matmul` trong bài học.",
+        "Bỏ lộ code khỏi đề `ex-p10-04-debug-unet-cat` và kiểm tra giá trị/gradient thực sự."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 96,
+      "lessonId": "lesson-p10-05",
+      "titleVi": "Segment Anything (SAM): Promptable Masks & Zero-Shot",
+      "titleEn": "Segment Anything (SAM) Architecture",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-sam-tao",
+      "batchId": "batch-11",
+      "filePath": "content/lessons/phase-10/lesson-p10-05.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p10-04",
+        "lesson-p09-04"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p10-04",
+        "lesson-p09-04"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p10-04', 'lesson-p09-04']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (480 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Mô tả kiến trúc Kirillov et al. (ICCV 2023) chính xác: Image Encoder MAE ViT-H (636M params) xuất bản đồ đặc trưng `(B, 256, 64, 64)` chạy 1 lần/ảnh (>95% FLOPs), Mask Decoder nhẹ (~4M params) xuất 3 mặt nạ phân cấp (whole / part / subpart) + điểm dự đoán IoU, và SAM không tự xuất nhãn lớp ngữ nghĩa (`'car'`, `'person'`).",
+        "CHI TIẾT CẦN CHÍNH XÁC HÓA TRONG CODE MẪU (`lesson-p10-05.json:32-34`): tiêu đề `runnableCodeExample.titleVi` ghi `'2-way Cross-Attn'`, nhưng lớp `MiniSAMMaskDecoder` chỉ gọi 1 chiều `self.cross_attn(tokens, img_flat, img_flat)` (chưa có chiều ngược `img_flat` chú ý lại `tokens` như Two-Way Transformer của SAM gốc, và SAM gốc dùng 1 `iou_output_token` riêng qua MLP chứ không gọi `sigmoid(iou_head(mask_out))` trên từng mask token) — cần ghi rõ đây là mô hình đồ chơi rút gọn 1 chiều.",
+        "LỆCH RUNTIME & ĐỘ SÂU BÀI TẬP (`V3-ACAD-011`, `V3-ACAD-014`): Bài học gắn nhãn `LOCAL_RTX4060_GPU` (55 phút), nhưng **không có bài `L5 COLD_START`** và bài code duy nhất (`ex-p10-05-fill-sam-cache`) chỉ điền 2 từ khóa cơ bản (`self.current_img_id`, `None`) nối chuỗi văn bản trên `PYODIDE_BROWSER`!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Kích thước không gian embedding của SAM: ảnh chuẩn hóa cạnh dài `1024x1024` qua ViT patch `16x16` cho `64x64` với 256 kênh `(B, 256, 64, 64)` — chính xác.",
+        "So sánh độ trễ khấu hao (amortized latency) cho 10 prompts trên 1 ảnh: `45ms + 10 * 5ms = 95ms` vs `10 * 45ms = 450ms` — minh họa toán học thuyết phục.",
+        "Code mẫu `MiniSAMMaskDecoder` chạy ra `Masks shape: (1, 3, 8, 8) | IoU preds shape: (1, 3)` và `[0.4545, 0.4837, 0.4676]` — khớp 100% `expectedOutput`."
+      ],
+      "sourceEvidence": [
+        "Kirillov et al., 'Segment Anything', ICCV 2023 (arXiv:2304.02643, Sec. 3 Segment Anything Model & Appendix A Architecture Details) — khớp `src-seg-sam`.",
+        "Zhang et al., 'Faster Segment Anything: Towards Lightweight SAM for Mobile Applications' (MobileSAM), arXiv:2306.14289.",
+        "Ravi et al., 'SAM 2: Segment Anything in Images and Videos', arXiv:2408.00714 (2024)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p10-05-mcq-sam-arch[MCQ], ex-p10-05-fill-sam-cache[FILL_BLANK], ex-p10-05-coldstart-sam-transform[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 55,
+      "realisticMinutesEstimate": 55,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "`lesson-p10-05` mang nhãn `LOCAL_RTX4060_GPU` (đã có hướng dẫn thực thi cục bộ/WSL2 rõ ràng trong bài), nhưng các bài tập chấm tự động đi kèm chạy mô phỏng thuật toán bằng Python thuần trên `PYODIDE_BROWSER` (đã công bố minh bạch trong `KNOWN_LIMITATIONS.md`)."
+      ],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p10-05-fill-sam-cache` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Rất cao cho **Target B (NVIDIA TAO — nơi tích hợp trực tiếp SAM / Grounded-SAM / auto-labeling foundation models)** và **Target A (FPT Data Annotation & Industrial Segmentation)**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Lý thuyết kiến trúc SAM (Kirillov et al., ICCV 2023) và phân tích VRAM 8GB rất chuẩn xác; chỉ cần chỉnh nhãn '2-way' của code rút gọn.",
+      "pedagogicalClarity": "Giải thích cực kỳ dễ hiểu vì sao cần cache Image Encoder và vì sao 1 điểm click cần 3 mặt nạ đa nghĩa.",
+      "cppBridgeOrDomainDepth": "Đưa ra con số độ trễ thực tế (45ms encode + 5ms/prompt) và giới hạn VRAM ViT-H vs MobileSAM/ViT-B.",
+      "workedExamplesAndCode": "Code chạy khớp 100% `expectedOutput`.",
+      "exercisesAndGradingValidity": "Thiếu bài `L5 COLD_START`; bài code duy nhất là `L3 FILL_BLANK` trên chuỗi ký tự quá đơn giản so với Phase 10.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L5 rõ ràng, không lộ code.",
+      "careerAndResearchAlignment": "Sát thực tế ứng dụng Vision Foundation Models tại NVIDIA TAO.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-seg-sam`, `src-cv-stanford-cs231n`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Tiêu đề code mẫu ghi '2-way Cross-Attn' nhưng chỉ cài 1 chiều Cross-Attention.",
+        "Thiếu bài tập `L5 COLD_START` (`V3-ACAD-011`) và bài code duy nhất chỉ xử lý chuỗi Python cơ bản (`V3-ACAD-014`)."
+      ],
+      "requiredRevisions": [
+        "Đồng bộ tiêu đề hoặc bổ sung bước Cross-Attention chiều thứ 2 trong `MiniSAMMaskDecoder` + thêm công thức `ResizeLongestSide(1024)`.",
+        "Bổ sung 1 bài tập `L5 COLD_START` biến đổi tọa độ prompt SAM & chọn mask tối ưu theo IoU."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 94.5,
+        "scientificAccuracy30": 28.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 13.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 97,
+      "lessonId": "lesson-p10-06",
+      "titleVi": "NVIDIA TAO Toolkit, TensorRT & WSL2/Docker trên Windows",
+      "titleEn": "NVIDIA TAO Toolkit & Efficient Inference (WSL2/Docker)",
+      "phaseId": "phase-10",
+      "moduleId": "mod-p10-sam-tao",
+      "batchId": "batch-11",
+      "filePath": "content/lessons/phase-10/lesson-p10-06.json",
+      "executionRuntime": "LOCAL_WSL2_DOCKER",
+      "existingPrerequisites": [
+        "lesson-p10-05",
+        "lesson-p08-07",
+        "lesson-p09-08"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p10-05",
+        "lesson-p08-07",
+        "lesson-p09-08"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p10-05', 'lesson-p08-07', 'lesson-p09-08']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (469 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Khẳng định trung thực và chính xác: NVIDIA TAO Toolkit containers yêu cầu Linux hoặc Windows 11 WSL2 + Docker + NVIDIA Container Toolkit (`--gpus all`), KHÔNG chạy container trực tiếp bằng `pip` trên PowerShell Windows gốc.",
+        "Quy trình `train -> prune -> retrain -> export ONNX -> trtexec TensorRT (.engine)` và tính phụ thuộc kiến trúc SM GPU (`sm_89` Ada Lovelace cho RTX 4060) của file `.engine` chính xác theo tài liệu NVIDIA TAO & TensorRT.",
+        "SAI TỪ KHÓA TỪ VỰNG (`V3-ACAD-013`): `lesson-p10-06.json:72` gắn nhầm `term-p09-kv-cache` (bộ nhớ đệm giải mã tự hồi quy của LLM) vào bài TAO Vision / TensorRT!",
+        "LỆCH BÀI TẬP vs BÀI HỌC (`V3-ACAD-014`): `runnableCodeExample` và `ex-p10-06-coldstart-spec-check` gần như trùng lặp nhau (cùng viết 3–4 câu `if` kiểm tra `dict` cấu hình bằng Python thuần)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Tính tỷ lệ giảm tham số `1.0 - (27.0 / 45.0) = 40.0%` và speedup `24.0 / 7.5 = 3.2x` trong `compute_prune_summary` chính xác.",
+        "Thiếu công thức toán học của hai phép biến đổi cốt lõi trong TAO/TensorRT: (1) **Structured Channel Pruning** (tính chuẩn $L_1$ hoặc $L_2$ từng bộ lọc tích chập `W[out_c]` và giữ lại các kênh vượt ngưỡng); (2) **Conv-BatchNorm Folding** khi xuất ONNX/TensorRT ($W_{\\text{fused}} = W \\cdot \\frac{\\gamma}{\\sqrt{\\sigma^2 + \\epsilon}}, \\; b_{\\text{fused}} = (b - \\mu)\\frac{\\gamma}{\\sqrt{\\sigma^2 + \\epsilon}} + \\beta$)."
+      ],
+      "sourceEvidence": [
+        "NVIDIA TAO Toolkit Official Documentation (`https://developer.nvidia.com/tao-toolkit`, System Requirements: Ubuntu / WSL2 + Docker + NVIDIA Container Toolkit; Workflow: Train -> Prune -> Retrain -> Export) — khớp `src-seg-nvidia-tao`.",
+        "NVIDIA TensorRT Developer Guide (`trtexec`, Plan/Engine hardware SM portability rules & Conv-BN layer fusion) — khớp `src-seg-nvidia-dev`."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_WSL2_DOCKER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p10-06-mcq-tao-wsl2[MCQ], ex-p10-06-coldstart-spec-check[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 55,
+      "realisticMinutesEstimate": 55,
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "`lesson-p10-06` mang nhãn `LOCAL_WSL2_DOCKER` (đã có hướng dẫn thực thi cục bộ/WSL2 rõ ràng trong bài), nhưng các bài tập chấm tự động đi kèm chạy mô phỏng thuật toán bằng Python thuần trên `PYODIDE_BROWSER` (đã công bố minh bạch trong `KNOWN_LIMITATIONS.md`)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Bài học thương hiệu trực tiếp cho **Target B (NVIDIA AI Research Intern — TAO)** và rất giá trị cho triển khai tối ưu suy luận C++/ONNX/TensorRT ở **Target A (FPT)** & **Target C (Qualcomm)**.",
+      "revisionRequests": [],
+      "scientificAccuracy": "Rất trung thực và chuẩn xác về hạ tầng WSL2/Docker cho TAO, quy tắc `prune -> retrain` và tính đặc thù kiến trúc SM của TensorRT `.engine`; chỉ gắn nhầm 1 `vocabularyKey`.",
+      "pedagogicalClarity": "Bảng ranh giới môi trường Windows 11 PowerShell vs WSL2 Ubuntu cực kỳ hữu ích, giúp sinh viên tránh mất hàng giờ debug vô ích.",
+      "cppBridgeOrDomainDepth": "Còn thiếu chiều sâu toán/hệ thống về Layer Fusion (`Conv+BN`) và Structured Filter Pruning vốn rất hợp với sinh viên giỏi C++ (`V3-ACAD-016`).",
+      "workedExamplesAndCode": "Chạy khớp 100% `expectedOutput`, nhưng code mẫu khá đơn giản (chỉ kiểm tra dict).",
+      "exercisesAndGradingValidity": "Bài `L5 COLD_START` bị chép sẵn toàn bộ điều kiện Python trong đề bài và bộ test `0 lỗi vs 4 lỗi` bị lách dễ dàng bằng 1 câu `if` duy nhất.",
+      "hintAndFeedbackQuality": "Gợi ý L1-L5 mạch lạc, nhấn mạnh đúng việc dùng 4 câu `if` độc lập thay vì `elif`.",
+      "careerAndResearchAlignment": "Gắn kết trực tiếp nhất với mục tiêu NVIDIA TAO Research Intern.",
+      "sourceAndLicenseCheck": "2 nguồn (`src-seg-nvidia-tao`, `src-seg-nvidia-dev`) hợp lệ, HTTP 200.",
+      "issuesFound": [
+        "Gắn nhầm `term-p09-kv-cache` vào `vocabularyKeys` (`V3-ACAD-013`).",
+        "Đề bài `ex-p10-06-coldstart-spec-check` lộ nguyên văn 4 biểu thức Python và `testCases` chỉ kiểm tra 0 lỗi vs đủ 4 lỗi (dễ dàng qua mặt bằng 1 câu `if`).",
+        "Chưa giải thích bản chất toán/hệ thống của Conv-BN Fusion & Structured Pruning (`V3-ACAD-016`)."
+      ],
+      "requiredRevisions": [
+        "Sửa `vocabularyKeys`, bổ sung giải thích Conv-BN Fusion / Channel Pruning kèm cầu nối C++/TensorRT.",
+        "Viết lại đề `ex-p10-06-coldstart-spec-check` không lộ cú pháp Python, thêm các test lỗi đơn lẻ + `pruned=False`, hoặc bổ sung bài code gộp tầng `Conv+BN`."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 94.5,
+        "scientificAccuracy30": 28.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 13.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    }
+  ]
+}

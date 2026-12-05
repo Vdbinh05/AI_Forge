@@ -4,7 +4,7 @@
   "moduleId": "mod-p07-clip-eval",
   "titleVi": "Cơ sở dữ liệu vector Milvus (Milvus Lite CPU vs Docker/WSL2)",
   "titleEn": "Milvus Vector Database Architecture",
-  "estMinutes": 45,
+  "estMinutes": 65,
   "skillIds": [
     "skill-cv-clip-milvus"
   ],
@@ -23,27 +23,27 @@
   "careerRelevanceVi": "FPT AI / Visual Search nhắc đích danh Milvus như một công cụ quản trị vector kết hợp lọc thuộc tính trong sản xuất.",
   "quickRecallVi": "Ở `lesson-p07-05`, FAISS xử lý tìm kiếm vector trong RAM rất nhanh nhưng không quản lý bảng metadata SQL/JSON hay xóa-sửa giao dịch (CRUD).",
   "everydayAnalogyVi": "FAISS giống như một bảng mục lục tốc độ cao chỉ ghi số trang; còn Vector Database (Milvus) giống như cả hệ thống thư viện có tủ hồ sơ (metadata), lưu trữ bền vững xuống ổ đĩa (MinIO/etcd), cho phép hỏi 'tìm 5 ảnh giày thể thao sản xuất năm 2025 giống ảnh này nhất'.",
-  "technicalDefinitionVi": "**Milvus Vector Database Architecture**: Hệ cơ sở dữ liệu vector tách lớp lưu trữ và tính toán. **Milvus Lite** chạy nhúng cục bộ vào một tệp `.db` qua `MilvusClient` (tốt cho kiểm thử/nhỏ), còn **Milvus Standalone** chạy qua Docker Compose (cần Windows 11 **WSL2 + Docker Desktop** để chạy ổn định các dịch vụ phụ thuộc `etcd` và `MinIO`) hỗ trợ Collection, Partition, Hybrid Search và Scalar Filtering.",
-  "stepByStepExplanationMarkdownVi": "### 1. Milvus Lite vs Milvus Standalone (Docker / WSL2)\n\n| Tiêu chí | Milvus Lite (CPU cục bộ) | Milvus Standalone (Docker / WSL2) |\n|---|---|---|\n| Cách chạy | `MilvusClient(\"./visual_search.db\")` ngay trong Python | `docker compose up -d` trong WSL2 / Docker Desktop |\n| Thành phần | Thư viện nhúng đơn tiến trình | Milvus Server + `etcd` (metadata) + `MinIO` (object storage) |\n| Quy mô phù hợp | Nguyên mẫu nhỏ (<100k vector), bài tập portfolio | Dịch vụ tách rời API, hàng triệu vector, nhiều worker |\n| Ràng buộc Windows 11 | Thử nghiệm nhanh CPU; lưu ý hỗ trợ wheel theo hệ điều hành | **Khuyến nghị dùng WSL2 Ubuntu + Docker** |\n\n### 2. Quy trình chuẩn thiết kế Collection Milvus\n\n1. **Khai báo Schema**: `id` (primary key), `embedding` (`FLOAT_VECTOR`, `dim=512`), và các trường lọc (`category: VARCHAR`, `year: INT64`).\n2. **Tạo Index trước khi load**: chọn `metric_type=\"COSINE\"` (hoặc `\"IP\"` trên vector chuẩn hóa) cùng `index_type=\"HNSW\"` (`M=16`, `efConstruction=200`).\n3. **Load vào RAM trước khi tìm kiếm**: `client.load_collection(...)`.\n4. **Filtered Search**: truyền `filter='category == \"sneakers\"'` kết hợp `anns_field=\"embedding\"`.",
+  "technicalDefinitionVi": "**Milvus Vector Database Architecture**: Hệ quản trị cơ sở dữ liệu vector tách rời lưu trữ và tính toán, bổ sung quản lý Schema, CRUD theo khóa chính, lưu trữ bền vững và lọc thuộc tính vô hướng bằng mặt nạ bit (**Bitset Pre-filtering**). Trên **Windows 11**, gói `milvus-lite` **không có wheel Windows native** (chỉ hỗ trợ Linux/macOS hoặc chạy bên trong Python của **WSL2 Ubuntu**), còn **Milvus Standalone** chạy cụm container (`milvus`, `etcd`, `minio`) qua **Docker Desktop với WSL2 backend**.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng phân định môi trường thực tế trên Windows 11: FAISS vs Milvus Lite vs Milvus Standalone\n\n| Tiêu chí | `faiss-cpu` (Thư viện Index) | `milvus-lite` (Embedded DB) | `Milvus Standalone` (Docker Service) |\n|---|---|---|---|\n| **Bản chất** | Thư viện C++/Python tìm kiếm mảng trong RAM | Tiến trình Milvus rút gọn ghi vào tệp `.db` | Hệ cơ sở dữ liệu đầy đủ (`Milvus` + `etcd` + `MinIO`) |\n| **Chạy trên Windows 11** | Chạy **trực tiếp (native)** trên PowerShell `.venv` | **Không hỗ trợ Windows native**; phải chạy trong Python của **WSL2 Ubuntu** (hoặc Linux/macOS) | Chạy qua **Docker Compose trên WSL2 backend** (cổng gRPC `19530`) |\n| **Lọc Metadata & CRUD** | Không có sẵn (phải tự nối SQLite bên ngoài) | Hỗ trợ `filter='year >= 2024'` & xóa/sửa theo ID | Hỗ trợ Partition, Hybrid Sparse+Dense, multi-client |\n\n### 2. Quy tắc chiều Vector (`FLOAT_VECTOR` vs `BINARY_VECTOR`) & Bitset Pre-filtering\n\n- **Quy tắc số chiều (`dim`)**: Với vector số thực `FLOAT_VECTOR` (như MiniLM `384`, CLIP `512`, hay Word2Vec `300`), Milvus chấp nhận mọi số nguyên dương $2 \\le d \\le 32{,}768$ (**không hề bắt buộc chia hết cho 8**!). Điều kiện `dim % 8 == 0` chỉ áp dụng riêng cho `BINARY_VECTOR` vì các bit nhị phân phải đóng gói tròn byte 8-bit.\n- **Cơ chế lọc Bitset trong HNSW**: Milvus đánh giá biểu thức `filter` trước để dựng một mảng bit (`bitset`) đánh dấu các bản ghi hợp lệ rồi mới duyệt đồ thị HNSW. Nếu bộ lọc quá hẹp (chỉ giữ `< 0.1%` bản ghi), các nút hợp lệ bị cô lập làm **đứt tính liên thông đường đi trên đồ thị HNSW** khiến truy vấn trả về thiếu kết quả (cần tăng `ef` hoặc chuyển sang chế độ lọc lặp `iterative_filter`).\n\n### 3. Môi trường thực hành kép (`V3-ACAD-014`)\n\nVì môi trường trình duyệt và PowerShell thuần trên Windows không chạy daemon Milvus, bài tập đi kèm trên trang học (`PYODIDE_BROWSER`) mô phỏng chính xác thuật toán lọc metadata + xếp hạng vector bằng Python thuần; khi mở **WSL2 Ubuntu**, bạn kiểm chứng `pymilvus` thật với 6 dòng sau:\n```python\nfrom pymilvus import MilvusClient\nclient = MilvusClient(\"./demo_wsl2.db\")  # Chạy bên trong WSL2 Ubuntu / Linux\nclient.create_collection(collection_name=\"items\", dimension=384, metric_type=\"COSINE\")\n```",
   "workedExampleMarkdownVi": "Kiểm tra kích thước cấu hình Collection cho 50.000 ảnh sản phẩm:\n\n- Mỗi bản ghi: `id (8B)` + `embedding (512 * 4B = 2048B)` + `category (~32B)` $\\approx 2.1\\text{ KB}$.\n- Tổng dữ liệu thô $\\approx 105\\text{ MB}$; thêm chỉ mục HNSW (`M=16`) tốn thêm $\\approx 60\\text{ MB}$ -> toàn bộ Collection chiếm dưới $200\\text{ MB}$ trên máy 16GB RAM.\n- Lệnh WSL2 Docker mẫu: `wsl -d Ubuntu` -> `docker compose up -d` -> kiểm tra cổng `19530` (gRPC) và `9091` (metrics).",
   "runnableCodeExample": {
     "titleVi": "Kiểm tra cấu hình Milvus Collection Schema & Lọc Metadata + Vector (Python thuần mô phỏng hợp đồng)",
     "language": "python",
-    "code": "from dataclasses import dataclass\n\n@dataclass\nclass MilvusCollectionSpec:\n    name: str\n    dim: int\n    metric_type: str\n    index_type: str\n    hnsw_m: int = 16\n\n    def validate(self) -> list[str]:\n        errs = []\n        if self.dim <= 0 or self.dim % 8 != 0:\n            errs.append('dim phải dương và chia hết cho 8')\n        if self.metric_type not in {'COSINE', 'IP', 'L2'}:\n            errs.append('metric_type không hợp lệ')\n        if self.index_type == 'HNSW' and not (4 <= self.hnsw_m <= 64):\n            errs.append('hnsw_m nên nằm trong [4, 64]')\n        return errs\n\ndef filtered_search(records: list[dict], q: list[float], category: str, k: int = 2) -> list[tuple[int, float]]:\n    cands = [r for r in records if r['category'] == category]\n    scored = [(r['id'], sum(a * b for a, b in zip(r['vec'], q))) for r in cands]\n    scored.sort(key=lambda x: -x[1])\n    return scored[:k]\n\nspec = MilvusCollectionSpec('visual_products', dim=512, metric_type='COSINE', index_type='HNSW', hnsw_m=16)\nrecords = [\n    {'id': 101, 'category': 'shoes', 'vec': [0.8, 0.6]},\n    {'id': 102, 'category': 'bag', 'vec': [0.99, 0.14]},\n    {'id': 103, 'category': 'shoes', 'vec': [0.6, 0.8]},\n]\nprint('Schema errors:', spec.validate())\nprint('Filtered shoes top-2:', [(i, round(s, 3)) for i, s in filtered_search(records, [0.8, 0.6], 'shoes', 2)])",
+    "code": "from dataclasses import dataclass\n\n@dataclass\nclass MilvusCollectionSpec:\n    name: str\n    dim: int\n    vector_type: str = 'FLOAT_VECTOR'\n    metric_type: str = 'COSINE'\n    index_type: str = 'HNSW'\n    hnsw_m: int = 16\n\n    def validate(self) -> list[str]:\n        errs = []\n        if self.vector_type == 'FLOAT_VECTOR':\n            if not (2 <= self.dim <= 32768):\n                errs.append('FLOAT_VECTOR yêu cầu 2 <= dim <= 32768')\n            if self.metric_type not in {'COSINE', 'IP', 'L2'}:\n                errs.append('metric_type cho FLOAT_VECTOR phải thuộc {COSINE, IP, L2}')\n        elif self.vector_type == 'BINARY_VECTOR':\n            if self.dim <= 0 or self.dim % 8 != 0:\n                errs.append('BINARY_VECTOR bắt buộc dim dương và chia hết cho 8 (tròn byte)')\n            if self.metric_type not in {'HAMMING', 'JACCARD'}:\n                errs.append('metric_type cho BINARY_VECTOR phải là HAMMING hoặc JACCARD')\n        else:\n            errs.append('vector_type không hợp lệ')\n        if self.index_type == 'HNSW' and not (4 <= self.hnsw_m <= 64):\n            errs.append('hnsw_m nên nằm trong [4, 64]')\n        return errs\n\ndef filtered_search(records: list[dict], q: list[float], category: str, k: int = 2) -> list[tuple[int, float]]:\n    if k <= 0:\n        return []\n    bitset_valid = [r for r in records if r['category'] == category]\n    scored = [(r['id'], sum(a * b for a, b in zip(r['vec'], q))) for r in bitset_valid]\n    scored.sort(key=lambda x: (-x[1], x[0]))\n    return scored[:k]\n\nfloat_spec = MilvusCollectionSpec('visual_products', dim=300, vector_type='FLOAT_VECTOR', metric_type='COSINE')\nbad_bin_spec = MilvusCollectionSpec('hash_codes', dim=300, vector_type='BINARY_VECTOR', metric_type='HAMMING')\nrecords = [\n    {'id': 101, 'category': 'shoes', 'vec': [0.8, 0.6]},\n    {'id': 102, 'category': 'bag', 'vec': [0.99, 0.14]},\n    {'id': 103, 'category': 'shoes', 'vec': [0.6, 0.8]},\n]\nprint('FLOAT dim=300 errors:', float_spec.validate())\nprint('BINARY dim=300 errors:', bad_bin_spec.validate())\nprint('Filtered shoes top-2:', [(i, round(s, 3)) for i, s in filtered_search(records, [0.8, 0.6], 'shoes', 2)])",
     "lineExplanationsVi": [
-      "Dòng 10–18: Kiểm tra hợp đồng schema Collection Milvus trước khi tạo bảng trên WSL2/Docker.",
-      "Dòng 20–24: Mô phỏng Filtered Vector Search (`filter='category == \"shoes\"'`) — điểm khác biệt cốt lõi so với FAISS thuần.",
-      "Dòng 32–33: Dù bản ghi `102` (`bag`) có điểm rất cao, bộ lọc metadata loại nó trước/trong lúc tìm để chỉ trả về sản phẩm `shoes`."
+      "Dòng 14–23: Tách biệt chuẩn xác quy tắc `FLOAT_VECTOR` (`dim=300` hoàn toàn hợp lệ!) với `BINARY_VECTOR` (bắt buộc `dim % 8 == 0`).",
+      "Dòng 30–36: Mô phỏng tạo tập hợp lệ theo bộ lọc trước khi chấm điểm tương đồng và phá hòa tất định theo `id` tăng dần.",
+      "Dòng 45–47: Xác nhận `dim=300` đạt chuẩn ở `FLOAT_VECTOR`, bị từ chối ở `BINARY_VECTOR`, và lọc đúng nhóm `shoes`."
     ],
-    "expectedOutput": "Schema errors: []\nFiltered shoes top-2: [(101, 1.0), (103, 0.96)]"
+    "expectedOutput": "FLOAT dim=300 errors: []\nBINARY dim=300 errors: ['BINARY_VECTOR bắt buộc dim dương và chia hết cho 8 (tròn byte)']\nFiltered shoes top-2: [(101, 1.0), (103, 0.96)]"
   },
   "commonMisconceptionsVi": [
-    "Tưởng rằng Milvus và FAISS là hai đối thủ hoàn toàn loại trừ nhau — thực tế Milvus tích hợp sẵn các nhân tìm kiếm vector (bao gồm cả kiểu chỉ mục của FAISS/Knowhere) và bổ sung lớp database/metadata/persistence.",
-    "Cố chạy Milvus Standalone phân tán trực tiếp trên PowerShell Windows mà không qua Docker Desktop / WSL2."
+    "Tưởng rằng `FLOAT_VECTOR` trong Milvus bắt buộc `dim` chia hết cho 8 (quy tắc bội số của 8 thực chất chỉ dành cho `BINARY_VECTOR`).",
+    "Tưởng rằng `pip install milvus-lite` chạy trực tiếp trên PowerShell Windows 11 gốc — trên Windows 11, cả `milvus-lite` lẫn `Milvus Standalone` đều cần môi trường Linux bên trong **WSL2**."
   ],
   "commonErrorsVi": [
-    "Chèn dữ liệu xong nhưng quên gọi `load_collection()` trước khi truy vấn khiến Milvus báo lỗi collection chưa được nạp vào bộ nhớ.",
-    "Áp dụng bộ lọc metadata quá chặt (chỉ còn 0.1% dữ liệu thỏa mãn) khiến HNSW traversal không tìm đủ `top_k` phần tử (hiện tượng post-filtering starvation)."
+    "Chèn dữ liệu xong nhưng quên gọi `load_collection()` trước khi truy vấn khiến Milvus báo lỗi collection chưa được nạp vào RAM.",
+    "Áp dụng bộ lọc bitset quá hẹp (chỉ còn `< 0.1%` đỉnh thỏa mãn) làm đứt gãy đường đi tham lam trên đồ thị HNSW khiến kết quả trả về ít hơn `top_k`."
   ],
   "debuggingInstructionsVi": "Nếu chạy Milvus Standalone trong WSL2 Docker bị lỗi kết nối cổng `19530`, chạy `docker compose ps` kiểm tra xem cả 3 container (`milvus-standalone`, `milvus-etcd`, `milvus-minio`) có đang ở trạng thái `healthy` hay không.",
   "guidedPracticeExerciseId": "ex-p07-06-mcq-milvus-arch",
@@ -53,15 +53,15 @@
   "quizChecks": [
     {
       "id": "qc-p07-06-1",
-      "questionVi": "Trên Windows 11, sự khác biệt chính giữa Milvus Lite và Milvus Standalone là gì?",
+      "questionVi": "Trên máy tính Windows 11, phát biểu nào sau đây CHÍNH XÁC về môi trường chạy và quy tắc chiều vector của Milvus?",
       "optionsVi": [
-        "Milvus Lite chỉ hỗ trợ khoảng cách Exact L2 và không thể lưu dữ liệu xuống đĩa",
-        "Milvus Standalone không hỗ trợ lọc trường metadata cùng lúc với tìm kiếm ANN",
-        "Milvus Lite nhúng cục bộ vào file; Milvus Standalone chạy dịch vụ Docker/WSL2",
-        "Milvus Lite bắt buộc phải có GPU RTX 4090 để chạy tìm kiếm vector đơn giản"
+        "`FLOAT_VECTOR` bắt buộc số chiều `dim` phải chia hết cho 8 giống hệt `BINARY_VECTOR`",
+        "`milvus-lite` chạy trực tiếp trên PowerShell Windows gốc mà không cần đến WSL2 hay Linux",
+        "`milvus-lite` cần chạy trong WSL2 Ubuntu (không hỗ trợ Windows native), còn `Milvus Standalone` chạy qua Docker/WSL2; `FLOAT_VECTOR` không đòi `dim % 8 == 0`",
+        "Milvus Standalone không hỗ trợ kết hợp lọc trường metadata với tìm kiếm vector HNSW"
       ],
       "correctIndex": 2,
-      "explanationVi": "Milvus Lite phù hợp thử nghiệm nhẹ cục bộ; Milvus Standalone cần Docker (khuyến nghị WSL2 trên Windows 11) cùng etcd và MinIO."
+      "explanationVi": "Trên Windows 11, `milvus-lite` chỉ có wheel Linux nên chạy trong Python của WSL2, còn Standalone chạy Docker Compose trên WSL2; quy tắc `dim % 8 == 0` chỉ áp dụng cho `BINARY_VECTOR`."
     }
   ],
   "masteryGateRuleVi": "Phân biệt đúng kiến trúc Milvus Lite vs WSL2/Docker Standalone và hoàn thành bài cài đặt lọc metadata + vector search.",
@@ -74,5 +74,6 @@
     "src-vs-milvus",
     "src-vs-faiss"
   ],
-  "recommendedReviewActivityVi": "Vẽ sơ đồ 3 thành phần của Milvus Standalone (Milvus + etcd + MinIO) và ghi chú lý do cần WSL2/Docker trên Windows 11."
+  "recommendedReviewActivityVi": "Vẽ sơ đồ 3 thành phần của Milvus Standalone (Milvus + etcd + MinIO) và ghi chú lý do cần WSL2/Docker trên Windows 11.",
+  "diagramMermaidOrSvgNote": "Kiến trúc Milvus trên Windows 11 (WSL2):\n`App Python` ──gRPC 19530──► `[WSL2 Docker: Milvus Standalone]` ──► `Bitset Metadata Filter` + `Knowhere HNSW/IVF`\n                                    ├──► `etcd` (Quản lý Schema & Metadata trạng thái)\n                                    └──► `MinIO` (Lưu bền vững phân đoạn Vector & Index)"
 }

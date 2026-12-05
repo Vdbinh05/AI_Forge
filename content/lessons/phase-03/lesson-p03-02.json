@@ -25,9 +25,9 @@
   "careerRelevanceVi": "Tối ưu nhân ma trận trên Tensor Cores (RTX 4060 / TensorRT) là kiến thức nền tảng cho cả NVIDIA Research Intern và kỹ sư triển khai mô hình.",
   "quickRecallVi": "Trong C++, nhân hai ma trận cần 3 vòng lặp lồng nhau độ phức tạp $O(mkn)$. Trong Python/NumPy, dùng toán tử `@` (hoặc `np.matmul`) thay cho `*`.",
   "everydayAnalogyVi": "Ma trận giống một dây chuyền chế biến: mỗi hàng của ma trận đầu vào $X$ là một khách hàng (mẫu dữ liệu), còn mỗi cột của ma trận trọng số $W$ là một công thức chấm điểm khác nhau.",
-  "technicalDefinitionVi": "**Matrix Multiplication (Phép nhân ma trận)**: Với $A \\in \\mathbb{R}^{m\\times k}$ và $B \\in \\mathbb{R}^{k\\times n}$, tích $C = A @ B \\in \\mathbb{R}^{m\\times n}$ có phần tử $C_{ij} = \\sum_{p=1}^{k} A_{ip} B_{pj}$. Phép nhân này **không giao hoán** ($AB \\ne BA$ nói chung) và đòi hỏi số cột của $A$ bằng số hàng của $B$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Trực giác biến đổi không gian & Batch dữ liệu\n- Ma trận $W \\in \\mathbb{R}^{2 \\times 2}$ biến vector $[x, y]^T$ thành vị trí mới (xoay, kéo dãn, lật).\n- Trong ML, ta gộp $B$ mẫu thành ma trận $X \\in \\mathbb{R}^{B \\times d_{in}}$, nhân với $W \\in \\mathbb{R}^{d_{in} \\times d_{out}}$ cộng bias $b \\in \\mathbb{R}^{d_{out}}$: $$Y = X @ W + b \\in \\mathbb{R}^{B \\times d_{out}}$$\n\n### 2. Phân biệt `@` vs `*` vs `.T`\n- `A @ B`: nhân ma trận chuẩn (khớp chiều trong $k$).\n- `A * B`: nhân từng cặp phần tử cùng vị trí (yêu cầu cùng shape hoặc broadcast được).\n- `A.T`: chuyển vị (transpose), đổi hàng thành cột $(m \\times n) \\to (n \\times m)$, thỏa $(AB)^T = B^T A^T$.",
-  "workedExampleMarkdownVi": "Cho batch $X$ gồm 2 mẫu, mỗi mẫu 3 đặc trưng, và ma trận trọng số $W$ $(3 \\times 2)$:\n$$X = \\begin{bmatrix} 1 & 2 & 0 \\\\ 0 & -1 & 3 \\end{bmatrix}, \\quad W = \\begin{bmatrix} 2 & 1 \\\\ 0 & -1 \\\\ 1 & 4 \\end{bmatrix}$$\nTính tay hàng 1 của $Y = X @ W$:\n- $Y_{0,0} = 1\\cdot 2 + 2\\cdot 0 + 0\\cdot 1 = 2$\n- $Y_{0,1} = 1\\cdot 1 + 2\\cdot (-1) + 0\\cdot 4 = -1$\nTính tay hàng 2:\n- $Y_{1,0} = 0\\cdot 2 + (-1)\\cdot 0 + 3\\cdot 1 = 3$\n- $Y_{1,1} = 0\\cdot 1 + (-1)\\cdot (-1) + 3\\cdot 4 = 13$\nKết quả: $Y = [[2, -1], [3, 13]]$ với shape $(2, 2)$.",
+  "technicalDefinitionVi": "**Matrix Multiplication (`@`), Basis Transformation & Affine Layer**:\n- **Nhân ma trận**: với $A \\in \\mathbb{R}^{m \\times k}$ và $B \\in \\mathbb{R}^{k \\times n}$, tích $C = A B$ (`A @ B`) có kích thước $(m \\times n)$ với phần tử $C_{ij} = \\sum_{r=1}^k A_{ir} B_{rj}$ (yêu cầu chiều trong $k$ phải khớp nhau).\n- **Khác biệt với tích Hadamard (`A * B`)**: toán tử `*` trong NumPy/PyTorch nhân từng vị trí tương ứng $A_{ij} B_{ij}$ (cùng shape), KHÔNG phải nhân ma trận!\n- **Quy ước `nn.Linear(d_in, d_out)` trong PyTorch**: lưu ma trận trọng số $W \\in \\mathbb{R}^{d_{\\text{out}} \\times d_{\\text{in}}}$ (mỗi hàng là một bộ lọc neuron đầu ra), nên với batch đầu vào $X \\in \\mathbb{R}^{B \\times d_{\\text{in}}}$, phép chiếu thuận là $Y = X W^T + \\mathbf{b} \\in \\mathbb{R}^{B \\times d_{\\text{out}}}$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Hai vai trò của Ma trận trong AI: Bảng Batch Dữ liệu và Phép Biến đổi Không gian\n\nTrong mã nguồn học sâu, bạn sẽ gặp ma trận ở hai tư cách hoàn toàn khác nhau:\n1. **Ma trận dữ liệu $X \\in \\mathbb{R}^{B \\times d_{\\text{in}}}$**: gom $B$ mẫu dữ liệu thành một lô (**Batch**), trong đó mỗi hàng là một mẫu độc lập có $d_{\\text{in}}$ đặc trưng.\n2. **Ma trận trọng số biến đổi tuyến tính**: khi nhân một ma trận $M \\in \\mathbb{R}^{2 \\times 2}$ với vector $\\mathbf{x} = x_1 \\mathbf{e}_1 + x_2 \\mathbf{e}_2$, kết quả là $M\\mathbf{x} = x_1 (M\\mathbf{e}_1) + x_2 (M\\mathbf{e}_2)$. Điều này có nghĩa hình học cực đẹp: **các cột của ma trận biến đổi chính là tọa độ mới của các vector cơ sở chuẩn $\\mathbf{e}_1 = [1, 0]^T, \\mathbf{e}_2 = [0, 1]^T$ sau khi lưới không gian bị xoay, co giãn hoặc trượt nghiêng**!\n\n### 2. Phân biệt sống còn: Nhân ma trận `A @ B` vs Nhân từng phần tử `A * B`\n\nSinh viên chuyển từ toán trên giấy vào Python rất hay viết nhầm `A * B`:\n- **`A * B` (Hadamard / Element-wise product)**: nhân từng cặp ô cùng tọa độ $A_{ij} \\cdot B_{ij}$, yêu cầu hai ma trận cùng kích thước (hoặc broadcast được). Dùng khi áp mặt nạ (masking) hoặc cổng kích hoạt.\n- **`A @ B` (Matrix multiplication, tương đương `np.matmul(A, B)`)**: lấy tích vô hướng giữa **hàng $i$ của $A$** và **cột $j$ của $B$**. Quy tắc kiểm tra nhẩm trong 1 giây: viết liền hai cặp kích thước $(m \\times k) \\; @ \\; (k \\times n)$ — hai số ở sát nhau bên trong phải **bằng nhau** ($k == k$), và kích thước đầu ra là hai số ở rìa ngoài $(m \\times n)$!\n- **Tính chất chuyển vị của tích**: $(A B)^T = B^T A^T$ (đảo ngược thứ tự nhân khi lấy chuyển vị — quy tắc này sẽ dùng trực tiếp khi tính đạo hàm lan truyền ngược ở Phase 5!).\n\n### 3. Tại sao `nn.Linear(d_in, d_out)` trong PyTorch lại tính $Y = X W^T + \\mathbf{b}$?\n\nTrong PyTorch (sẽ học ở Phase 5), một tầng `nn.Linear(in_features=64, out_features=10)` lưu ma trận trọng số `W` có shape **`(10, 64)`** — mỗi hàng ứng với vector trọng số của 1 trong 10 neuron đầu ra. Vì dữ liệu đầu vào `X` đi theo hàng có shape `(Batch, 64)`, bạn không thể nhân `(Batch, 64) @ (10, 64)` trực tiếp mà phải chuyển vị `W.T` thành `(64, 10)`:\n$$Y = X W^T + \\mathbf{b} \\quad \\big((B \\times 64) @ (64 \\times 10) + (10,) \\to (B \\times 10)\\big)$$",
+  "workedExampleMarkdownVi": "Cho batch 2 mẫu $X = \\begin{bmatrix} 1 & 2 \\\\ 0 & 1 \\end{bmatrix}$ (`(2, 2)`), trọng số 2 neuron $W = \\begin{bmatrix} 2 & -1 \\\\ 0.5 & 3 \\end{bmatrix}$ (`(2, 2)` lưu theo hàng `d_out x d_in`) và $\\mathbf{b} = [1, -1]$:\n1. Chuyển vị $W^T = \\begin{bmatrix} 2 & 0.5 \\\\ -1 & 3 \\end{bmatrix}$.\n2. Nhân $X W^T = \\begin{bmatrix} 1(2)+2(-1) & 1(0.5)+2(3) \\\\ 0(2)+1(-1) & 0(0.5)+1(3) \\end{bmatrix} = \\begin{bmatrix} 0 & 6.5 \\\\ -1 & 3 \\end{bmatrix}$.\n3. Cộng broadcast $\\mathbf{b}$ vào từng hàng: $Y = \\begin{bmatrix} 1.0 & 5.5 \\\\ 0.0 & 2.0 \\end{bmatrix}$.",
   "runnableCodeExample": {
     "titleVi": "Nhân ma trận tầng Linear (X @ W + b) và kiểm tra Transpose",
     "language": "python",
@@ -48,25 +48,38 @@
     "Khởi tạo ma trận 1D `(3,)` thay vì 2D `(1, 3)` khiến ghép batch bị lệch bậc."
   ],
   "debuggingInstructionsVi": "Khi bị lỗi `matmul` không khớp chiều, hãy viết ra giấy hoặc `print(A.shape, B.shape)` và đối chiếu hai số ở giữa: `(m, k1) @ (k2, n)` chỉ chạy được khi `k1 == k2`.",
-  "guidedPracticeExerciseId": "ex-p03-02-mcq-shape",
+  "guidedPracticeExerciseId": "ex-p03-02-fill-linear",
   "independentPracticeExerciseIds": [
-    "ex-p03-02-fill-linear"
+    "ex-p03-02-mcq-shape",
+    "ex-p03-02-coldstart-two-layer"
   ],
   "quizChecks": [
     {
       "id": "qc-p03-02-1",
-      "questionVi": "Cho ma trận $X$ có shape `(16, 64)` và $W$ có shape `(10, 64)`. Muốn tính đầu ra `(16, 10)` ta viết thế nào?",
+      "questionVi": "Cho ma trận $X$ có shape `(16, 64)` và $W$ có shape `(10, 64)`. Muốn tính đầu ra tầng tuyến tính shape `(16, 10)` ta viết thế nào?",
       "optionsVi": [
-        "`X @ W` (không đổi chiều)",
+        "`X @ W` (giữ nguyên không chuyển vị)",
         "`X @ W.T`",
-        "`X * W` (nhân từng phần tử)",
-        "`W @ X` (đảo thứ tự nhân)"
+        "`X * W` (nhân từng phần tử tương ứng)",
+        "`W @ X` (đảo thứ tự hai ma trận)"
       ],
       "correctIndex": 1,
-      "explanationVi": "`W.T` có shape `(64, 10)`, nên `(16, 64) @ (64, 10)` cho shape `(16, 10)`."
+      "explanationVi": "`W.T` đổi shape sang `(64, 10)`, khớp chiều trong `64` với `X` `(16, 64)` để sinh đầu ra `(16, 10)`."
+    },
+    {
+      "id": "qc-p03-02-2",
+      "questionVi": "Với hai ma trận vuông $A, B$ cùng kích thước `(3, 3)`, sự khác biệt giữa `A * B` và `A @ B` trong NumPy là gì?",
+      "optionsVi": [
+        "Hai biểu thức cho kết quả hoàn toàn giống nhau khi hai ma trận đều vuông",
+        "`A * B` nhân từng cặp phần tử cùng vị trí $(i, j)$, còn `A @ B` tính tích ma trận hàng-nhân-cột",
+        "`A * B` là tích ma trận chuẩn, còn `A @ B` chỉ dùng để nối ghép hai mảng theo chiều ngang",
+        "`A @ B` chỉ chạy được trên vector 1 chiều, không dùng được cho ma trận 2 chiều"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Kể cả khi hai ma trận cùng kích thước `(3, 3)`, `A * B` là tích Hadamard từng ô $(A_{ij} B_{ij})$, hoàn toàn khác tích ma trận `A @ B` ($\\sum_k A_{ik} B_{kj}$)."
     }
   ],
-  "masteryGateRuleVi": "Trả lời đúng bài tập phân tích shape (`ex-p03-02-mcq-shape`) và hoàn thiện `linear_forward` (`ex-p03-02-fill-linear`).",
+  "masteryGateRuleVi": "Nắm vững quy tắc khớp chiều (`ex-p03-02-mcq-shape`), hoàn thiện `linear_forward` (`ex-p03-02-fill-linear`) và tự viết chuỗi 2 phép biến đổi tuyến tính có kiểm tra shape (`ex-p03-02-coldstart-two-layer`).",
   "vocabularyKeys": [
     "term-p03-matrix-multiplication",
     "term-p03-linear-transformation"
@@ -77,5 +90,5 @@
     "src-math-3blue1brown"
   ],
   "recommendedReviewActivityVi": "Lấy bút nháp nhân tay hai ma trận $(2\\times 2)$ rồi kiểm chứng nhanh trên `/playground`.",
-  "diagramMermaidOrSvgNote": "Sơ đồ khớp chiều `(B, d_in) @ (d_in, d_out) -> (B, d_out)` với mũi tên nối chiều trong $d_{in}$."
+  "diagramMermaidOrSvgNote": "Quy tắc khớp chiều trong tầng tuyến tính mạng nơ-ron ($Y = X W^T + \\mathbf{b}$):\n`X: (Batch B, d_in)`  `@`  `W.T: (d_in, d_out)`  `+`  `b: (d_out,)`  `──►`  `Y: (Batch B, d_out)`\n                            ▲ hai chiều trong `d_in` khớp khít nhau!"
 }

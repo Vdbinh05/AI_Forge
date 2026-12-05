@@ -46,7 +46,7 @@ test.describe('Milestone 3 Integration & UX-M2-01..06 Browser Verification', () 
     // UX-M2-02: /roadmap and /career render localized Vietnamese descriptions
     await page.goto('/roadmap', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: /Lộ trình học thích ứng/i })).toBeVisible();
-    await expect(page.locator('main')).toContainText(/4\.680 phút trong 12 tuần đầu/i);
+    await expect(page.locator('main')).toContainText(/4\.600 phút trong 12 tuần đầu/i);
     await expect(page.locator('main')).toContainText(/Tuần 13 hoàn tất Image Classifier rồi mở cổng Computer Vision/i);
     await expect(page.locator('main')).not.toContainText(/Baseline FULL_STUDY initial 12 weeks/i);
 
@@ -119,7 +119,7 @@ test.describe('Milestone 3 Integration & UX-M2-01..06 Browser Verification', () 
     // /practice renders M3 exercise catalog + HIDDEN dynamic stdin anti-hardcode check (M3-VETO-03)
     const practiceRes = await page.goto('/practice', { waitUntil: 'networkidle' });
     expect(practiceRes?.status()).toBe(200);
-    await expect(page.locator('main')).toContainText('258');
+    await expect(page.locator('main')).toContainText('315');
 
     await page.goto('/practice/ex-p01-02-stdin-summary', { waitUntil: 'networkidle' });
     await page

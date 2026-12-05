@@ -18,9 +18,18 @@ import {
 export const MAX_BACKUP_BYTES = 10 * 1024 * 1024; // 10 MB
 
 const backupTables = [
-  db.userProfile, db.curriculumVersion, db.lessonProgress, db.codingAttempts,
-  db.assessmentResults, db.skillEvidence, db.studySessions, db.reviewSchedules,
-  db.completedProjects, db.projectMilestones,
+  db.userProfile,
+  db.curriculumVersion,
+  db.lessonProgress,
+  db.codingAttempts,
+  db.assessmentResults,
+  db.skillEvidence,
+  db.studySessions,
+  db.reviewSchedules,
+  db.completedProjects,
+  db.projectMilestones,
+  db.exerciseStates,
+  db.projectReveals,
 ];
 
 export async function exportBackupBundle(): Promise<BackupExportBundle> {
@@ -37,18 +46,24 @@ export async function exportBackupBundle(): Promise<BackupExportBundle> {
     reviewSchedules,
     completedProjects,
     projectMilestones,
-  ] = await db.transaction('r', backupTables, () => Promise.all([
-    db.userProfile.get('learner-primary'),
-    db.curriculumVersion.get('active-curriculum'),
-    db.lessonProgress.toArray(),
-    db.codingAttempts.toArray(),
-    db.assessmentResults.toArray(),
-    db.skillEvidence.toArray(),
-    db.studySessions.toArray(),
-    db.reviewSchedules.toArray(),
-    db.completedProjects.toArray(),
-    db.projectMilestones.toArray(),
-  ]));
+    exerciseStates,
+    projectReveals,
+  ] = await db.transaction('r', backupTables, () =>
+    Promise.all([
+      db.userProfile.get('learner-primary'),
+      db.curriculumVersion.get('active-curriculum'),
+      db.lessonProgress.toArray(),
+      db.codingAttempts.toArray(),
+      db.assessmentResults.toArray(),
+      db.skillEvidence.toArray(),
+      db.studySessions.toArray(),
+      db.reviewSchedules.toArray(),
+      db.completedProjects.toArray(),
+      db.projectMilestones.toArray(),
+      db.exerciseStates.toArray(),
+      db.projectReveals.toArray(),
+    ]),
+  );
 
   const rawBundle: BackupExportBundle = {
     schemaVersion: SCHEMA_VERSION,
@@ -63,6 +78,8 @@ export async function exportBackupBundle(): Promise<BackupExportBundle> {
     reviewSchedules,
     completedProjectIds: completedProjects.map((p) => p.id),
     projectMilestones,
+    exerciseStates,
+    projectReveals,
   };
 
   return BackupExportBundleSchema.parse(rawBundle);
@@ -107,43 +124,43 @@ export async function importBackupBundle(rawJsonText: string): Promise<BackupExp
   };
   const importedAt = new Date().toISOString();
 
-  await db.transaction(
-    'rw',
-    backupTables,
-    async () => {
-      await Promise.all([
-        db.userProfile.clear(),
-        db.lessonProgress.clear(),
-        db.codingAttempts.clear(),
-        db.assessmentResults.clear(),
-        db.skillEvidence.clear(),
-        db.studySessions.clear(),
-        db.reviewSchedules.clear(),
-        db.completedProjects.clear(),
-        db.projectMilestones.clear(),
-        db.curriculumVersion.clear(),
-      ]);
+  await db.transaction('rw', backupTables, async () => {
+    await Promise.all([
+      db.userProfile.clear(),
+      db.lessonProgress.clear(),
+      db.codingAttempts.clear(),
+      db.assessmentResults.clear(),
+      db.skillEvidence.clear(),
+      db.studySessions.clear(),
+      db.reviewSchedules.clear(),
+      db.completedProjects.clear(),
+      db.projectMilestones.clear(),
+      db.exerciseStates.clear(),
+      db.projectReveals.clear(),
+      db.curriculumVersion.clear(),
+    ]);
 
-      await db.userProfile.put(bundle.userProfile);
-      await db.curriculumVersion.put(bundle.curriculumVersion);
-      if (bundle.lessonProgress.length > 0) await db.lessonProgress.bulkPut(bundle.lessonProgress);
-      if (bundle.codingAttempts.length > 0) await db.codingAttempts.bulkPut(bundle.codingAttempts);
-      if (bundle.assessmentResults.length > 0) await db.assessmentResults.bulkPut(bundle.assessmentResults);
-      if (bundle.skillEvidence.length > 0) await db.skillEvidence.bulkPut(bundle.skillEvidence);
-      if (bundle.studySessions.length > 0) await db.studySessions.bulkPut(bundle.studySessions);
-      if (bundle.reviewSchedules.length > 0) await db.reviewSchedules.bulkPut(bundle.reviewSchedules);
-      if (bundle.projectMilestones.length > 0) await db.projectMilestones.bulkPut(bundle.projectMilestones);
-      if (bundle.completedProjectIds.length > 0) {
-        await db.completedProjects.bulkPut(
-          bundle.completedProjectIds.map((id) => ({
-            id,
-            completedAt: importedAt,
-            notesVi: 'Khôi phục từ bản sao lưu JSON.',
-          })),
-        );
-      }
-    },
-  );
+    await db.userProfile.put(bundle.userProfile);
+    await db.curriculumVersion.put(bundle.curriculumVersion);
+    if (bundle.lessonProgress.length > 0) await db.lessonProgress.bulkPut(bundle.lessonProgress);
+    if (bundle.codingAttempts.length > 0) await db.codingAttempts.bulkPut(bundle.codingAttempts);
+    if (bundle.assessmentResults.length > 0) await db.assessmentResults.bulkPut(bundle.assessmentResults);
+    if (bundle.skillEvidence.length > 0) await db.skillEvidence.bulkPut(bundle.skillEvidence);
+    if (bundle.studySessions.length > 0) await db.studySessions.bulkPut(bundle.studySessions);
+    if (bundle.reviewSchedules.length > 0) await db.reviewSchedules.bulkPut(bundle.reviewSchedules);
+    if (bundle.projectMilestones.length > 0) await db.projectMilestones.bulkPut(bundle.projectMilestones);
+    if (bundle.exerciseStates.length > 0) await db.exerciseStates.bulkPut(bundle.exerciseStates);
+    if (bundle.projectReveals.length > 0) await db.projectReveals.bulkPut(bundle.projectReveals);
+    if (bundle.completedProjectIds.length > 0) {
+      await db.completedProjects.bulkPut(
+        bundle.completedProjectIds.map((id) => ({
+          id,
+          completedAt: importedAt,
+          notesVi: 'Khôi phục từ bản sao lưu JSON.',
+        })),
+      );
+    }
+  });
 
   return bundle;
 }

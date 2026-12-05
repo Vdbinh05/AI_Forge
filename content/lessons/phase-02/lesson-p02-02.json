@@ -5,8 +5,12 @@
   "titleVi": "Git & GitHub: Branch, Merge & .gitignore cho dự án AI",
   "titleEn": "Git, Branching & AI .gitignore",
   "estMinutes": 40,
-  "skillIds": ["skill-git-cli"],
-  "prerequisites": ["lesson-p02-01"],
+  "skillIds": [
+    "skill-git-cli"
+  ],
+  "prerequisites": [
+    "lesson-p02-01"
+  ],
   "executionRuntime": "LOCAL_PYTHON_CPU",
   "requiredPackages": [],
   "translationStatus": "AI_TECHNICALLY_REVIEWED",
@@ -20,18 +24,19 @@
   "careerRelevanceVi": "Portfolio dự án sạch (mã nguồn gọn, `.gitignore` chuẩn, lịch sử commit rõ ràng từng bước thực nghiệm) là thứ đầu tiên kỹ sư tuyển dụng mở xem.",
   "quickRecallVi": "Nếu bạn đã từng dùng `git clone` hoặc `git commit`, hãy nhớ Git theo dõi ảnh chụp (snapshot) từng phiên bản theo nhánh; nhánh `main` luôn phải chạy được và kiểm thử xanh.",
   "everydayAnalogyVi": "`.gitignore` giống danh sách đồ nặng không mang lên máy bay (túi áo khoác `.venv`, thùng ảnh dataset, cục tạ checkpoint `.pt`): bạn để chúng ở máy cá nhân và chỉ đưa công thức nấu ăn gọn nhẹ (`.py`, `requirements.txt`, `README.md`) vào hành lý xách tay Git.",
-  "technicalDefinitionVi": "**Version Control Branching & `.gitignore`**: Git tính hash cho mọi tệp được theo dõi; `.gitignore` chặn các mẫu đường dẫn chưa theo dõi (`untracked`) trước khi `git add`. Nếu tệp đã lỡ commit trước đó, phải gỡ khỏi index bằng `git rm -r --cached <path>`.",
-  "stepByStepExplanationMarkdownVi": "### 1. Mẫu `.gitignore` tối thiểu cho mọi dự án AI Python\n\n```gitignore\n.venv/\n__pycache__/\n*.pyc\n.env\ndata/raw/\ncheckpoints/\n*.pt\n*.pth\n*.onnx\n```\n\n### 2. Tách nhánh làm thí nghiệm\n\n1. `git switch -c exp/resnet18-baseline`\n2. Viết code + test nhỏ gọn.\n3. Kiểm tra `git status` và `git diff` trước khi `git commit` — tuyệt đối không `git add .` mù quáng.\n\n### 3. Xử lý khi gặp Merge Conflict\n\nMở tệp có thẻ `<<<<<<< HEAD`, chọn phiên bản đúng (kết hợp cả hai nếu cần), xóa hết thẻ đánh dấu, chạy lại unit test rồi mới `git commit`.",
-  "workedExampleMarkdownVi": "Giả sử `git status` hiện đồng thời `src/train.py`, `.venv/Lib/...`, và `weights/model.pt`:\n1. Thêm `.venv/` và `*.pt` vào `.gitignore`.\n2. Chạy lại `git status` -> chỉ còn `src/train.py` và `.gitignore`, lúc này mới `git add src/train.py .gitignore`.",
+  "technicalDefinitionVi": "**Git Branching, `.gitignore` & Merge Conflict Resolution**:\n- **Luồng nhánh chuẩn**: `git status` $\\to$ `git switch -c feat/<ten-nhanh>` $\\to$ chỉnh sửa & chạy test $\\to$ `git add <tệp>` $\\to$ `git commit -m \"...\"` $\\to$ gộp về nhánh chính.\n- **`.gitignore` cho AI/CV**: chỉ chặn các tệp **chưa được theo dõi (`untracked`)**. Nếu đã lỡ commit `.venv/` hay `*.pt`, phải chạy `git rm -r --cached <path>` rồi commit lại.\n- **Cấu trúc xung đột Merge**: Git đánh dấu vùng xung đột bằng 3 mốc `<<<<<<< HEAD` (nhánh hiện tại), `=======` (ranh giới), và `>>>>>>> <nhánh-gộp>`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Quy trình nhánh độc lập (Feature Branch Workflow)\n\nKhi phát triển mô hình học máy hay sửa lỗi tiền xử lý, tuyệt đối không sửa trực tiếp hỗn độn trên nhánh `main`. Hãy tạo nhánh riêng cho từng thay đổi nhỏ:\n1. Kiểm tra trạng thái sạch bằng `git status` và tạo nhánh mới `git switch -c feat/normalize-rgb`.\n2. Soát lại từng dòng thay đổi bằng `git diff` trước khi đưa vào vùng chờ (`git add src/preprocess.py tests/test_preprocess.py`) — tránh thói quen mù quáng `git add .` dễ cuốn theo rác sinh ra lúc chạy thử!\n3. Ghi nhận lịch sử rõ nghĩa bằng `git commit -m \"fix: guard zero std in channel normalization\"`.\n\n### 2. Thiết kế `.gitignore` chuẩn cho dự án AI/ML & bảo mật khóa bí mật\n\nMột kho mã nguồn AI sạch **chỉ lưu mã nguồn, cấu hình, tài liệu và bài kiểm thử**, tuyệt đối loại trừ 4 nhóm tệp sau trong `.gitignore`:\n- **Môi trường & bộ đệm**: `.venv/`, `__pycache__/`, `.pytest_cache/`.\n- **Trọng số & tạo phẩm lớn**: `*.pt`, `*.pth`, `*.onnx`, `*.bin`, `runs/`, `checkpoints/` (nặng hàng trăm MB làm phình kho Git vĩnh viễn).\n- **Dữ liệu thô**: `data/raw/`, `*.zip`, `*.tar.gz`.\n- **Khóa bí mật**: `.env`, `*.pem`, API keys (đẩy khóa lên GitHub công khai sẽ bị bot quét tự động trong vài giây!).\n- **Lưu ý sống còn**: `.gitignore` không có tác dụng hồi tố trên tệp đã từng commit. Nếu lỡ commit `.venv/`, bạn phải gỡ khỏi chỉ mục theo dõi bằng `git rm -r --cached .venv` (giữ nguyên tệp trên ổ đĩa) rồi tạo commit mới.\n\n### 3. Đọc hiểu và giải quyết xung đột gộp nhánh (Merge Conflict)\n\nKhi hai nhánh cùng sửa một vùng dòng trong cùng một tệp (ví dụ `configs/train.json`), lệnh `git merge` sẽ tạm dừng và chèn 3 mốc đánh dấu:\n```python\n<<<<<<< HEAD\nbatch_size = 32\n=======\nbatch_size = 16  # Giảm để vừa 8GB VRAM RTX 4060\n>>>>>>> fix/vram-oom\n```\nQuy trình giải quyết chuẩn gồm 4 bước: (1) Đọc hiểu lý do của cả hai phía (`HEAD` là nhánh bạn đang đứng, phía dưới `=======` là nhánh gộp vào), (2) Giữ lại đoạn mã đúng (ví dụ `batch_size = 16`) và **xóa triệt để cả 3 dòng ký hiệu `<<<<<<<`, `=======`, `>>>>>>>`**, (3) Chạy lại bộ test xác nhận không vỡ cú pháp, (4) Chạy `git add` tệp vừa sửa và `git commit` hoàn tất phép gộp.",
+  "workedExampleMarkdownVi": "Giả sử chạy `git status` trước khi commit thấy xuất hiện:\n- `modified: src/model.py`\n- `Untracked files: .venv/, checkpoints/epoch_10.pt, .env, tests/test_model.py`\nTa cập nhật `.gitignore` bổ sung `.venv/`, `checkpoints/`, `*.pt`, `.env`. Chạy lại `git status` chỉ còn đúng `.gitignore`, `src/model.py` và `tests/test_model.py` — sạch gọn và an toàn tuyệt đối.",
   "runnableCodeExample": {
-    "titleVi": "Kiểm tra bộ lọc mẫu .gitignore bằng Python pathlib/fnmatch",
+    "titleVi": "Kiểm tra lọc đường dẫn .gitignore đa nền tảng (Windows \\ và POSIX /) & dò dấu hiệu Conflict",
     "language": "python",
-    "code": "import fnmatch\n\nignore_patterns = [\".venv/*\", \"__pycache__/*\", \"*.pt\", \"*.env\", \"data/raw/*\"]\nfiles = [\"src/train.py\", \".venv/Scripts/python.exe\", \"checkpoints/best.pt\", \"README.md\", \"data/raw/img1.jpg\"]\n\ntracked = [\n    f for f in files\n    if not any(fnmatch.fnmatch(f, pat) or f.startswith(pat.rstrip(\"*\")) for pat in ignore_patterns)\n]\nprint(\"Các tệp sạch được phép commit:\", tracked)",
+    "code": "import fnmatch\n\nignore_patterns = [\".venv/*\", \"__pycache__/*\", \"*.pt\", \".env\", \"data/raw/*\"]\nraw_paths = [\n    r\"src\\train.py\",\n    r\".venv\\Scripts\\python.exe\",\n    \"checkpoints/best.pt\",\n    \".env\",\n    \"README.md\",\n]\n\nsafe_files = []\nfor raw in raw_paths:\n    p = raw.replace(\"\\\\\", \"/\")\n    if not any(fnmatch.fnmatch(p, pat) or p.startswith(pat.rstrip(\"*\")) for pat in ignore_patterns):\n        safe_files.append(p)\n\nsample_code = \"x = 1\\n<<<<<<< HEAD\\ny = 2\\n=======\\ny = 3\\n>>>>>>> feat\\n\"\nhas_conflict = any(line.startswith((\"<<<<<<<\", \"=======\", \">>>>>>>\")) for line in sample_code.splitlines())\nprint(\"Tệp sạch được commit:\", safe_files)\nprint(\"Phát hiện conflict sót lại:\", has_conflict)",
     "lineExplanationsVi": [
-      "Dòng 3: Danh sách quy tắc loại trừ tệp nặng và biến môi trường bí mật.",
-      "Dòng 6–9: Lọc chỉ giữ lại mã nguồn và tài liệu sạch."
+      "Dòng 13: Chuẩn hóa dấu `\\` của Windows sang `/` trước khi so khớp mẫu `.gitignore` để không bỏ lọt `.venv\\Scripts\\python.exe`.",
+      "Dòng 14–15: Loại bỏ mọi đường dẫn khớp danh sách cấm (`.venv/*`, `*.pt`, `.env`).",
+      "Dòng 17–18: Quét từng dòng mã nguồn để chặn việc vô tình commit tệp vẫn còn dính dấu xung đột `<<<<<<<` / `=======` / `>>>>>>>`."
     ],
-    "expectedOutput": "Các tệp sạch được phép commit: ['src/train.py', 'README.md']"
+    "expectedOutput": "Tệp sạch được commit: ['src/train.py', 'README.md']\nPhát hiện conflict sót lại: True"
   },
   "commonMisconceptionsVi": [
     "Thêm `.venv/` vào `.gitignore` sau khi đã lỡ commit `.venv/` rồi thì nghĩ Git tự xóa nó khỏi repo (phải chạy `git rm -r --cached .venv`).",
@@ -43,7 +48,10 @@
   ],
   "debuggingInstructionsVi": "Luôn chạy `git status` và `git diff --cached --stat` trước khi gõ `git commit` để nhìn kích thước và danh sách tệp sắp đưa vào lịch sử.",
   "guidedPracticeExerciseId": "ex-p02-02-gitignore-rules",
-  "independentPracticeExerciseIds": ["ex-p02-02-branch-conflict"],
+  "independentPracticeExerciseIds": [
+    "ex-p02-02-branch-conflict",
+    "ex-p02-02-coldstart-conflict-markers"
+  ],
   "quizChecks": [
     {
       "id": "qc-p02-02-1",
@@ -58,9 +66,14 @@
       "explanationVi": "Chỉ lưu code, test, cấu hình tái lập (`requirements.txt`) và tài liệu vào Git; loại trừ môi trường `.venv/`, bí mật `.env` và file nặng."
     }
   ],
-  "masteryGateRuleVi": "Đạt test tại `ex-p02-02-gitignore-rules` và `ex-p02-02-branch-conflict`.",
-  "vocabularyKeys": ["term-p02-git-branch"],
-  "sourceIds": ["src-tool-pro-git", "src-tool-mit-missing"],
+  "masteryGateRuleVi": "Đạt 100% test ở bộ lọc `.gitignore` chuẩn hóa đường dẫn Windows (`ex-p02-02-gitignore-rules`), xử lý `--cached` (`ex-p02-02-branch-conflict`) và tự viết bộ quét dấu hiệu xung đột Git (`ex-p02-02-coldstart-conflict-markers`).",
+  "vocabularyKeys": [
+    "term-p02-git-branch"
+  ],
+  "sourceIds": [
+    "src-tool-pro-git",
+    "src-tool-mit-missing"
+  ],
   "recommendedReviewActivityVi": "Kiểm tra `.gitignore` trong một thư mục dự án nhỏ và thử tạo nhánh nhánh phụ rồi gộp về `main`.",
-  "diagramMermaidOrSvgNote": "Working tree -> Staging area -> Branch commit history."
+  "diagramMermaidOrSvgNote": "Cấu trúc khối xung đột Merge trong Git cần giải quyết thủ công:\n```text\n<<<<<<< HEAD          <-- Phần code đang có trên nhánh hiện tại của bạn\nlr = 1e-3\n=======               <-- Vạch ngăn cách hai phiên bản\nlr = 3e-4\n>>>>>>> feat/tune-lr  <-- Phần code đến từ nhánh đang được gộp vào\n```\n*(Cách xử lý: chọn hoặc kết hợp logic đúng ──► xóa sạch cả 3 dòng đánh dấu `<<<`, `===`, `>>>` ──► chạy lại unit test ──► `git add` & `git commit`)*"
 }

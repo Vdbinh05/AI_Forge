@@ -9,7 +9,8 @@
     "skill-eng-technical"
   ],
   "prerequisites": [
-    "lesson-eng-09"
+    "lesson-eng-09",
+    "lesson-p05-08"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [],
@@ -24,7 +25,7 @@
   "quickRecallVi": "Ở `lesson-p05-07` và `lesson-p05-08`, ta đã chạy Training Loop với AMP và Checkpointing.",
   "everydayAnalogyVi": "Lưu `state_dict()` giống như chỉ lưu **bộ tham số đo đạc đã học** (dễ mang sang máy mới, an toàn), còn lưu nguyên object `torch.save(model)` giống như đóng băng cả bộ khung mã nguồn cũ — chỉ cần đổi tên thư mục code là file checkpoint cũ không mở được nữa!",
   "technicalDefinitionVi": "**PyTorch Training & Serialization Docs**:\n- `optimizer.zero_grad(set_to_none=True)`: Xóa gradient tích lũy (đặt `None` nhanh và tiết kiệm bộ nhớ hơn gán `0`).\n- `model.eval()` vs `torch.no_grad()`: Độc lập và **bổ sung cho nhau** (phải dùng cả hai khi đánh giá!).\n- `torch.save(model.state_dict(), path)` + `torch.load(path, map_location=device, weights_only=True)`: Chuẩn bảo mật và tính di động khi tải lại trọng số (tránh thực thi mã pickle độc hại).",
-  "stepByStepExplanationMarkdownVi": "### 1. Giải mã 4 cụm cảnh báo quan trọng trong PyTorch Docs\n\n1. **`Gradients accumulate by default`**: PyTorch cộng dồn gradient mỗi lần `.backward()` — quên `optimizer.zero_grad()` sẽ làm gradient sai cộng dồn (trừ khi cố tình làm Gradient Accumulation!).\n2. **`eval() does not turn off autograd`**: Chuyển `model.eval()` chỉ đổi Dropout/BatchNorm; vẫn phải bọc `with torch.no_grad():` để không tốn RAM đồ thị.\n3. **`GradScaler` prevents fp16 underflow**: Khi dùng `fp16`, các gradient cực nhỏ ($< 6 \\times 10^{-5}$) bị làm tròn thành `0` (`underflow`); `GradScaler` phóng đại loss trước `backward()`, rồi thu nhỏ gradient (`unscale_`) trước `optimizer.step()`.\n4. **`weights_only=True`**: Ngăn tấn công thực thi mã tùy ý (arbitrary code execution) ẩn trong tệp `.pt` pickle không rõ nguồn gốc!",
+  "stepByStepExplanationMarkdownVi": "### 1. Bốn cảnh báo cốt tử trong Tài liệu PyTorch Training Loop & Eval\n\n1. **`Gradients accumulate by default`**: Mặc định `.backward()` cộng dồn đạo hàm vào `.grad`. Nếu không chủ đích chạy Gradient Accumulation, bắt buộc xóa bằng `optimizer.zero_grad(set_to_none=True)` ở đầu mỗi bước cập nhật.\n2. **`model.eval()` $\\neq$ `torch.no_grad()`**: Hai lệnh này hoàn toàn độc lập! `model.eval()` chuyển hành vi của `Dropout` (tắt ngẫu nhiên) và `BatchNorm` (dùng thống kê trượt `running_mean/var`), nhưng **không tắt bộ máy Autograd**. Khi đánh giá vẫn phải bọc `with torch.no_grad():` (hoặc `torch.inference_mode()`), và ngay khi xong vòng `val` nhớ gọi lại **`model.train()`** cho epoch kế tiếp!\n\n### 2. Chuỗi 4 bước chuẩn của `torch.amp.GradScaler` trên RTX 4060 FP16\n\nTrong chế độ hỗn hợp `float16`, các đạo hàm nhỏ ($< 6 \\times 10^{-5}$) dễ tụt về `0` (*underflow*). Tài liệu `torch.amp` quy định nghiêm ngặt **4 bước theo đúng thứ tự**:\n1. **`scaler.scale(loss).backward()`**: Nhân phóng đại `loss` lên hệ số an toàn $S$ (ví dụ $2^{16}$) trước khi truyền ngược để giữ đạo hàm nằm trong miền biểu diễn `fp16`.\n2. **`scaler.unscale_(optimizer)`**: **Bắt buộc gọi TRƯỚC `clip_grad_norm_`** để chia trả đạo hàm về biên độ thật trước khi cắt chuẩn `max_norm = 1.0`!\n3. **`scaler.step(optimizer)`**: Tự kiểm tra nếu đạo hàm không chứa `inf`/`NaN` thì cập nhật trọng số, ngược lại tự động bỏ qua bước lỗi đó an toàn.\n4. **`scaler.update()`**: Điều chỉnh hệ số phóng đại $S$ cho vòng lặp tiếp theo.\n\n### 3. Bảo mật Checkpoint trên PyTorch 2.6+: Mặc định `weights_only=True` & `map_location`\n\nLưu `torch.save(model.state_dict(), path)` giúp tách rời trọng số khỏi cấu trúc đường dẫn file lớp Python. Đặc biệt, **từ PyTorch 2.6+ trở đi (bao gồm PyTorch 2.14 trong dự án này), `torch.load` đã đổi mặc định sang `weights_only=True`** nhằm chặn đứng lỗ hổng thực thi mã độc tùy ý (*arbitrary code execution*) ẩn trong định dạng `pickle`! Hãy luôn ghi tường minh `torch.load(path, map_location='cpu', weights_only=True)` để vừa tương thích an toàn mọi phiên bản vừa tải mượt checkpoint GPU lên máy chỉ có CPU. *(Bài đọc đi kèm: `reading-w10` ~18 phút trên `/english`).*",
   "workedExampleMarkdownVi": "Đọc đoạn PyTorch docs:\n*'If you are loading a checkpoint saved on a GPU onto a CPU-only machine, pass `map_location=torch.device(\"cpu\")` to `torch.load`.'*\n-> Nếu quên `map_location`, máy không có GPU sẽ ném lỗi `Attempting to deserialize object on a CUDA device but torch.cuda.is_available() is False`.",
   "runnableCodeExample": {
     "titleVi": "Kiểm tra Checklist hợp đồng Training Loop & Checkpoint Serialization (Python thuần)",
@@ -41,8 +42,8 @@
     "Tưởng lưu nguyên `torch.save(model, 'm.pt')` tốt hơn `state_dict()` vì ngắn hơn."
   ],
   "commonErrorsVi": [
-    "Tải tệp checkpoint `.pt` trên mạng với `weights_only=False` tiềm ẩn rủi ro bảo mật pickle.",
-    "Quên gọi `model.train()` quay lại sau khi kết thúc vòng `validate()`, khiến Dropout và BatchNorm bị đóng băng trong các epoch train kế tiếp!"
+    "Cố tình truyền `weights_only=False` để tải tệp `.pt` trôi nổi trên mạng khiến máy tính đối mặt nguy cơ bị thực thi mã độc `pickle`.",
+    "Gọi `clip_grad_norm_` trước khi gọi `scaler.unscale_(optimizer)` trong vòng lặp AMP làm ngưỡng cắt bị sai lệch hàng vạn lần, hoặc quên bật lại `model.train()` sau vòng đánh giá."
   ],
   "debuggingInstructionsVi": "Luôn kiểm tra 2 dòng đầu hai hàm `train_one_epoch` (`model.train()`) và `evaluate` (`model.eval()` + `@torch.no_grad()`), và dùng `weights_only=True` khi tải trọng số.",
   "guidedPracticeExerciseId": "ex-eng-10-mcq-eval-nograd",
@@ -73,5 +74,6 @@
     "src-dl-pytorch-tutorials",
     "src-eng-google-tech-writing"
   ],
-  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 10 (`reading-w10`) trên `/english` về `GradScaler`, AMP và bảo mật checkpoint."
+  "recommendedReviewActivityVi": "Đọc bài Track B Tuần 10 (`reading-w10`) trên `/english` về `GradScaler`, AMP và bảo mật checkpoint.",
+  "diagramMermaidOrSvgNote": "```mermaid\nflowchart LR\n    AMP[\"AMP FP16 Loop\"] --> B1[\"1. scaler.scale(loss).backward()\"]\n    B1 --> B2[\"2. scaler.unscale_(opt) TRUOC clip_grad_norm_\"]\n    B2 --> B3[\"3. scaler.step(opt) -> 4. scaler.update()\"]\n    CKPT[\"Checkpoint Load (PyTorch 2.6+)\"] --> SAFE[\"state_dict + map_location='cpu' + weights_only=True\"]\n```"
 }

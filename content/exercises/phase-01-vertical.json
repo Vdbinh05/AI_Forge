@@ -10,11 +10,11 @@
       "level": "L1",
       "modality": "FILL_BLANK",
       "titleVi": "Tính tổng phút học và kiểm tra trần 420 phút/tuần",
-      "promptMarkdownVi": "Hoàn thiện hàm `remaining_budget(spent_minutes)` trả về số phút còn lại trong tuần (trần **420 phút**), nếu `spent_minutes > 420` thì trả về `0`.",
+      "promptMarkdownVi": "Hoàn thiện hàm `remaining_budget(spent_minutes)` nhận số phút đã học trong tuần và trả về số phút còn lại so với trần **420 phút**. Nếu `spent_minutes` vượt quá `420` thì kẹp kết quả về `0` (không trả số âm).",
       "estMinutes": 5,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
-      "starterCode": "def remaining_budget(spent_minutes: int) -> int:\n    # Sửa dòng dưới: dùng phép trừ và max(0, ...)\n    return ___\n\nprint(remaining_budget(350))\n",
+      "starterCode": "def remaining_budget(spent_minutes):\n    # Điền biểu thức dùng phép trừ và hàm chuẩn kẹp dưới tại 0\n    return ___\n\nprint(remaining_budget(350))\n",
       "testCases": [
         {
           "id": "tc-1",
@@ -30,45 +30,45 @@
         },
         {
           "id": "tc-3",
-          "nameVi": "Vượt trần 450 phút trả về 0",
+          "nameVi": "Vượt trần 450 phút hoặc 0 phút đầu tuần",
           "visibility": "HIDDEN",
-          "testCode": "assert remaining_budget(450) == 0"
+          "testCode": "assert remaining_budget(450) == 0 and remaining_budget(0) == 420"
         }
       ],
       "hints": [
         {
           "level": 1,
           "labelVi": "L1 · Làm rõ đề bài",
-          "contentVi": "Hàm nhận số phút đã học `spent_minutes`, tính `420 - spent_minutes` và không cho phép âm."
+          "contentVi": "Hàm nhận số phút đã học `spent_minutes`, cần tính khoảng cách tới trần 420 phút và không bao giờ trả về số âm."
         },
         {
           "level": 2,
           "labelVi": "L2 · Nhắc lại kiến thức",
-          "contentVi": "Hàm chuẩn `max(a, b)` của Python hoạt động tương tự `std::max(a, b)` trong C++."
+          "contentVi": "Hàm tích hợp sẵn chọn giá trị lớn hơn giữa hai số trong Python có tên giống hệt hàm chuẩn trong C++ nhưng không cần tiền tố namespace."
         },
         {
           "level": 3,
           "labelVi": "L3 · Hướng giải",
-          "contentVi": "So sánh `420 - spent_minutes` với `0` bằng `max`."
+          "contentVi": "Lấy 420 trừ đi số phút đã học, sau đó đặt cùng số 0 vào hàm chọn giá trị lớn hơn."
         },
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "trả về giá trị lớn hơn giữa 0 và (420 - spent_minutes)."
+          "contentVi": "Bước 1: Tính phần hiệu giữa ngân sách chuẩn 420 và số phút đã tiêu tốn. Bước 2: Lấy giá trị lớn hơn giữa mốc không âm 0 và phần hiệu vừa tính để gửi ra đầu ra."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef remaining_budget(spent_minutes: int) -> int:\n    return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef remaining_budget(spent_minutes):\n    return ___\n```"
         },
         {
           "level": 6,
           "labelVi": "L6 · Lời giải đối chiếu",
-          "contentVi": "```python\ndef remaining_budget(spent_minutes: int) -> int:\n    return max(0, 420 - spent_minutes)\n```"
+          "contentVi": "```python\ndef remaining_budget(spent_minutes):\n    return max(0, 420 - spent_minutes)\n```"
         }
       ],
-      "referenceSolution": "def remaining_budget(spent_minutes: int) -> int:\n    return max(0, 420 - spent_minutes)\n",
-      "explanationVi": "`max(0, 420 - spent_minutes)` vừa tính phần dư vừa kẹp dưới tại 0 trong một biểu thức sạch sẽ.",
+      "referenceSolution": "def remaining_budget(spent_minutes):\n    return max(0, 420 - spent_minutes)\n",
+      "explanationVi": "Dùng `max(0, 420 - spent_minutes)` vừa tính quỹ thời gian còn dư vừa kẹp dưới tại `0` an toàn.",
       "translationStatus": "VIETNAMESE_AUTHORED",
       "negativeMutants": [
         "def remaining_budget(spent_minutes):\n    return 420 - spent_minutes\n"
@@ -98,27 +98,27 @@
         {
           "level": 1,
           "labelVi": "L1 · Làm rõ đề bài",
-          "contentVi": "Chú ý sự khác biệt giữa toán tử `/` và `//` trong Python 3."
+          "contentVi": "Hai toán tử chia một gạch chéo và hai gạch chéo trong Python 3 trả về cả giá trị lẫn kiểu dữ liệu khác nhau."
         },
         {
           "level": 2,
           "labelVi": "L2 · Nhắc lại kiến thức",
-          "contentVi": "Khác C++, dấu `/` trong Python 3 luôn trả về `float`."
+          "contentVi": "Khác C++ khi chia hai biến nguyên, một gạch chéo trong Python 3 luôn cho ra số thực dấu phẩy động."
         },
         {
           "level": 3,
           "labelVi": "L3 · Hướng giải",
-          "contentVi": "Tính riêng `90 / 60` (float) và `90 // 60` (chia nguyên)."
+          "contentVi": "Tính thương số thực của 90 chia 60 cho kết quả đầu, và lấy phần nguyên làm tròn xuống của 90 chia 60 cho kết quả thứ hai."
         },
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán output (không chạy code): Chia nguyên `//` vs `/`\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
+          "contentVi": "Bước 1: Đánh giá phép chia thực 90 cho 60 giữ cả phần lẻ thập phân. Bước 2: Đánh giá phép chia sàn 90 cho 60 giữ kiểu số nguyên không có đuôi chấm không."
         },
         {
           "level": 5,
           "labelVi": "L5 · Gợi ý kết quả",
-          "contentVi": "Số đầu có phần thập phân `.5`, số sau là số nguyên `1`."
+          "contentVi": "Giá trị thứ nhất có phần thập phân năm mươi phần trăm, còn giá trị thứ hai là một số nguyên thuần túy."
         },
         {
           "level": 6,
@@ -128,6 +128,63 @@
       ],
       "referenceSolution": "1.5 1",
       "explanationVi": "`90 / 60` cho `1.5` (`float`), còn `90 // 60` là chia nguyên cho `1` (`int`).",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p00-01-variant-floor-neg",
+      "lessonId": "lesson-p00-01",
+      "variantOfExerciseId": "ex-p00-01-predict-budget",
+      "skillIds": [
+        "skill-diagnostic-baseline"
+      ],
+      "level": "L2",
+      "modality": "PREDICT_OUTPUT",
+      "titleVi": "Biến thể tự luyện: Phép chia `//` trên số âm khác C++ thế nào?",
+      "promptMarkdownVi": "Nhẩm kết quả in ra của đoạn code Python sau (chú ý quy tắc làm tròn xuống về phía $-\\infty$):\n\n```python\ndelta = -5\nprint(delta // 2, delta / 2)\n```",
+      "estMinutes": 4,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "optionsVi": [
+        "-3 -2.5",
+        "-2 -2.5",
+        "-3 -2",
+        "-2 -2.0"
+      ],
+      "correctOptionIndex": 0,
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Thương thực của -5 chia 2 là -2.5; hãy xét số nguyên lớn nhất không vượt quá -2.5."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "C++ cắt phần thập phân về phía 0 (cho -2), nhưng toán tử chia hai gạch chéo của Python làm tròn xuống trục số."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Trên trục số thực, số nguyên nằm ngay bên trái điểm -2.5 là số nào?"
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Bước 1: Xác định thương thực của âm năm chia hai. Bước 2: Làm tròn xuống về phía âm vô cùng cho vế đầu và giữ nguyên số thực cho vế thứ hai."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Gợi ý kết quả",
+          "contentVi": "Số đầu tiên nhỏ hơn âm hai, số thứ hai là âm hai phẩy năm."
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "Đáp án đúng là `-3 -2.5`."
+        }
+      ],
+      "referenceSolution": "-3 -2.5",
+      "explanationVi": "Python làm tròn xuống $\\lfloor -2.5 \\rfloor = -3$ cho `-5 // 2` (khác `-2` trong C++), còn `-5 / 2` trả về số thực `-2.5`.",
       "translationStatus": "VIETNAMESE_AUTHORED"
     },
     {
@@ -154,27 +211,27 @@
         {
           "level": 1,
           "labelVi": "L1 · Làm rõ đề bài",
-          "contentVi": "Kiểm tra xem `backup = layers` có tạo list mới hay dùng chung object."
+          "contentVi": "Xem xét phép gán `backup = layers` có cấp phát danh sách mới trên heap hay chỉ gắn thêm nhãn tên."
         },
         {
           "level": 2,
           "labelVi": "L2 · Nhắc lại kiến thức",
-          "contentVi": "`list` là đối tượng khả biến (mutable), phép gán `=` chỉ tạo bí danh (alias)."
+          "contentVi": "Danh sách trong Python là đối tượng khả biến; phép gán dấu bằng đơn thuần tạo bí danh dùng chung vùng nhớ."
         },
         {
           "level": 3,
           "labelVi": "L3 · Hướng giải",
-          "contentVi": "Khi sửa `backup[0] = 256`, object chung thay đổi theo."
+          "contentVi": "Khi phần tử đầu tiên bị ghi đè qua bí danh `backup`, danh sách mà `layers` đang trỏ tới cũng chính là đối tượng đó."
         },
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Thuật toán suy luận cho bài \"Dự đoán output: Bẫy Aliasing giữa C++ và Python\": (1) Xác định biến/đối tượng bị tác động ở từng dòng; (2) Loại trừ ngay các phương án vi phạm bất biến hoặc sai kiểu; (3) Theo dõi giá trị cuối cùng tại bước in kết quả."
+          "contentVi": "Bước 1: Vẽ một danh sách hai phần tử trên heap có cả hai nhãn `layers` và `backup` cùng trỏ vào. Bước 2: Cập nhật ô chỉ số 0 lên 256. Bước 3: Đọc lại ô 0 qua `layers` và kiểm tra hai nhãn có cùng định danh đối tượng hay không."
         },
         {
           "level": 5,
           "labelVi": "L5 · Gợi ý kết quả",
-          "contentVi": "Checklist tự kiểm trước khi chốt đáp án: đối chiếu lại kiểu dữ liệu, phạm vi biến, thứ tự thực thi từng dòng và loại trừ các phương án bẫy phổ biến từ C++."
+          "contentVi": "Phần tử đầu đã bị đổi sang giá trị mới và phép kiểm tra đồng nhất đối tượng mang kết quả đúng."
         },
         {
           "level": 6,
@@ -199,7 +256,7 @@
       "estMinutes": 8,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
-      "starterCode": "def add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    updated = tags\n    updated.append(new_tag)\n    return updated\n\norig = [\"python\", \"cv\"]\nres = add_tag_safely(orig, \"pytorch\")\nprint(\"orig:\", orig, \"res:\", res)\n",
+      "starterCode": "def add_tag_safely(tags, new_tag):\n    updated = tags\n    updated.append(new_tag)\n    return updated\n\norig = [\"python\", \"cv\"]\nres = add_tag_safely(orig, \"pytorch\")\nprint(\"orig:\", orig, \"res:\", res)\n",
       "testCases": [
         {
           "id": "tc-1",
@@ -215,7 +272,7 @@
         },
         {
           "id": "tc-3",
-          "nameVi": "List trả về là object khác (r is not o)",
+          "nameVi": "List trả về là object khác (r is not o) kể cả khi đầu vào rỗng",
           "visibility": "HIDDEN",
           "testCode": "o = []\nr = add_tag_safely(o, 'x')\nassert r == ['x'] and o == [] and (r is not o)"
         }
@@ -224,39 +281,39 @@
         {
           "level": 1,
           "labelVi": "L1 · Làm rõ đề bài",
-          "contentVi": "Hiện tại `updated = tags` làm `updated.append(...)` sửa trực tiếp `tags`."
+          "contentVi": "Hiện tại biến cục bộ `updated` đang trỏ thẳng vào cùng danh sách `tags` của người gọi nên thao tác nối cuối làm biến đổi bản gốc."
         },
         {
           "level": 2,
           "labelVi": "L2 · Nhắc lại kiến thức",
-          "contentVi": "Muốn tách bản sao list cấp 1 trong Python, dùng `.copy()`, `list(tags)`, hoặc `tags + [new_tag]`."
+          "contentVi": "Để tách vỏ danh sách cấp 1 thành đối tượng độc lập trên heap trong $O(n)$, hãy gọi phương thức tạo bản sao nông của danh sách."
         },
         {
           "level": 3,
           "labelVi": "L3 · Hướng giải",
-          "contentVi": "Tạo một đối tượng `list` tách biệt trước khi gọi `.append(...)` để không làm đổi `tags` gốc."
+          "contentVi": "Sửa dòng khởi tạo biến `updated` sao cho nó nhận một bản sao nông của `tags` trước khi thêm `new_tag` vào cuối."
         },
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Mã giả khái niệm (Dùng biểu thức tương ứng (hoặc biểu thức tương ứng) tạo đối tượng biểu thức tương ứng mới tách biệt hoàn toàn với biểu thức tương ứng gốc): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
+          "contentVi": "Bước 1: Tạo danh sách bản sao cấp 1 tách rời khỏi tham số đầu vào. Bước 2: Nối nhãn mới vào cuối danh sách bản sao. Bước 3: Gửi danh sách bản sao ra kết quả hàm."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    updated = ___\n    # ... ___\n    return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef add_tag_safely(tags, new_tag):\n    updated = ___\n    updated.append(new_tag)\n    return updated\n```"
         },
         {
           "level": 6,
           "labelVi": "L6 · Lời giải đối chiếu",
-          "contentVi": "```python\ndef add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    updated = tags.copy()\n    updated.append(new_tag)\n    return updated\n```"
+          "contentVi": "```python\ndef add_tag_safely(tags, new_tag):\n    updated = tags.copy()\n    updated.append(new_tag)\n    return updated\n```"
         }
       ],
-      "referenceSolution": "def add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    updated = tags.copy()\n    updated.append(new_tag)\n    return updated\n",
-      "explanationVi": "Dùng `tags.copy()` (hoặc `[*tags, new_tag]`) tạo đối tượng `list` mới tách biệt hoàn toàn với `tags` gốc.",
+      "referenceSolution": "def add_tag_safely(tags, new_tag):\n    updated = tags.copy()\n    updated.append(new_tag)\n    return updated\n",
+      "explanationVi": "Gọi `tags.copy()` tạo đối tượng `list` mới độc lập trên heap trước khi `.append(new_tag)`, giữ nguyên `tags` ban đầu.",
       "negativeMutants": [
-        "def add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    tags.append(new_tag)\n    return tags\n",
-        "def add_tag_safely(tags: list[str], new_tag: str) -> list[str]:\n    return tags\n"
+        "def add_tag_safely(tags, new_tag):\n    tags.append(new_tag)\n    return tags\n",
+        "def add_tag_safely(tags, new_tag):\n    return tags\n"
       ],
       "translationStatus": "VIETNAMESE_AUTHORED"
     },
@@ -268,68 +325,143 @@
       ],
       "level": "L5",
       "modality": "COLD_START",
-      "titleVi": "Tự viết hàm kiểm tra trạng thái tham chiếu và giá trị",
-      "promptMarkdownVi": "Hãy tự viết hàm `compare_refs(a, b)` trả về chuỗi:\n- `\"SAME_OBJECT\"` nếu `a is b`\n- `\"EQUAL_COPY\"` nếu `a is not b` và `a == b`\n- `\"DIFFERENT\"` trong trường hợp còn lại.",
+      "titleVi": "Tự viết hàm nhân bản danh sách và kiểm chứng `==` vs `is`",
+      "promptMarkdownVi": "Hãy tự viết hàm `clone_and_audit(items, extra_item)` thực hiện tuần tự bằng đúng kiến thức Bài 1 (chưa cần dùng `if/else`):\n1. Tạo một bản sao nông `cloned` tách biệt khỏi `items` (không làm thay đổi `items`).\n2. Kiểm tra ngay trước khi thêm phần tử: lưu `equal_before` là kết quả so sánh giá trị giữa `cloned` và `items`, và `same_obj` là kết quả kiểm tra đồng nhất vùng nhớ (`is`) giữa `cloned` và `items`.\n3. Thêm `extra_item` vào cuối `cloned` rồi trả về danh sách 3 phần tử `[cloned, equal_before, same_obj]`.",
       "estMinutes": 10,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
-      "starterCode": "def compare_refs(a, b) -> str:\n    # Viết code của bạn tại đây\n    pass\n",
+      "starterCode": "def clone_and_audit(items, extra_item):\n    # Tự viết tuần tự: tạo bản sao nông, đo == và is, thêm extra_item rồi trả về list 3 phần tử\n    pass\n",
       "testCases": [
         {
           "id": "tc-1",
-          "nameVi": "Cùng object trả về SAME_OBJECT",
+          "nameVi": "Bản sao bằng giá trị ban đầu nhưng khác object (True, False)",
           "visibility": "VISIBLE",
-          "testCode": "x = [1, 2]\ny = x\nassert compare_refs(x, y) == 'SAME_OBJECT'"
+          "testCode": "orig = [10, 20]\nres = clone_and_audit(orig, 30)\nassert res == [[10, 20, 30], True, False]"
         },
         {
           "id": "tc-2",
-          "nameVi": "Bản sao bằng giá trị trả về EQUAL_COPY",
+          "nameVi": "Danh sách gốc hoàn toàn không bị thay đổi",
           "visibility": "VISIBLE",
-          "testCode": "x = [1, 2]\nz = x.copy()\nassert compare_refs(x, z) == 'EQUAL_COPY'"
+          "testCode": "orig = ['cnn', 'vit']\nres = clone_and_audit(orig, 'lora')\nassert orig == ['cnn', 'vit'] and (res[0] is not orig)"
         },
         {
           "id": "tc-3",
-          "nameVi": "Giá trị khác trả về DIFFERENT",
+          "nameVi": "Hoạt động chính xác với danh sách rỗng ban đầu (chặn hardcode)",
           "visibility": "HIDDEN",
-          "testCode": "assert compare_refs([1, 2], [1, 3]) == 'DIFFERENT'"
+          "testCode": "empty = []\nres = clone_and_audit(empty, 99)\nassert res == [[99], True, False] and empty == [] and isinstance(res[1], bool) and isinstance(res[2], bool)"
         }
       ],
       "hints": [
         {
           "level": 1,
           "labelVi": "L1 · Làm rõ đề bài",
-          "contentVi": "Hàm cần phân biệt 3 trường hợp dựa trên `is` và `==`."
+          "contentVi": "Bài toán yêu cầu tạo bản sao độc lập, ghi nhận hai phép đo `==` và `is` lúc bản sao còn giống hệt nội dung gốc, sau đó mới nối thêm phần tử mới."
         },
         {
           "level": 2,
           "labelVi": "L2 · Nhắc lại kiến thức",
-          "contentVi": "Kiểm tra `a is b` trước `a == b`, vì mọi object giống hệt chính nó cũng có `a == b`."
+          "contentVi": "Phương thức sao chép nông trên danh sách tạo ra một đối tượng mới có nội dung bằng bản gốc nhưng khác địa chỉ định danh."
         },
         {
           "level": 3,
           "labelVi": "L3 · Hướng giải",
-          "contentVi": "Kiểm tra danh tính đối tượng trước, rồi mới so sánh ngang bằng giá trị để tránh nhầm bản sao với cùng tham chiếu."
+          "contentVi": "Hãy lưu hai kết quả boolean so sánh giá trị và đồng nhất đối tượng vào hai biến tạm trước dòng lệnh thêm `extra_item` vào `cloned`."
         },
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "nếu a is b -> SAME_OBJECT; ngược lại nếu a == b -> EQUAL_COPY; còn lại -> DIFFERENT."
+          "contentVi": "Bước 1: Khởi tạo `cloned` bằng bản sao nông của `items`. Bước 2: Gán `equal_before` bằng phép so sánh bằng giá trị và `same_obj` bằng phép kiểm tra cùng đối tượng giữa `cloned` và `items`. Bước 3: Thêm `extra_item` vào cuối `cloned` rồi đóng gói ba kết quả vào một danh sách trả về."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef compare_refs(a, b) -> str:\n    if ___:\n        return ___\n    if ___:\n        return ___\n    return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef clone_and_audit(items, extra_item):\n    cloned = ___\n    equal_before = ___\n    same_obj = ___\n    ___\n    return ___\n```"
         },
         {
           "level": 6,
           "labelVi": "L6 · Lời giải đối chiếu",
-          "contentVi": "```python\ndef compare_refs(a, b) -> str:\n    if a is b:\n        return \"SAME_OBJECT\"\n    if a == b:\n        return \"EQUAL_COPY\"\n    return \"DIFFERENT\"\n```"
+          "contentVi": "```python\ndef clone_and_audit(items, extra_item):\n    cloned = items.copy()\n    equal_before = cloned == items\n    same_obj = cloned is items\n    cloned.append(extra_item)\n    return [cloned, equal_before, same_obj]\n```"
         }
       ],
-      "referenceSolution": "def compare_refs(a, b) -> str:\n    if a is b:\n        return \"SAME_OBJECT\"\n    if a == b:\n        return \"EQUAL_COPY\"\n    return \"DIFFERENT\"\n",
-      "explanationVi": "Phải kiểm tra `a is b` trước vì hai biến trỏ cùng object cũng luôn thỏa mãn `a == b` (trừ trường hợp đặc biệt như `float('nan')`).",
+      "referenceSolution": "def clone_and_audit(items, extra_item):\n    cloned = items.copy()\n    equal_before = cloned == items\n    same_obj = cloned is items\n    cloned.append(extra_item)\n    return [cloned, equal_before, same_obj]\n",
+      "explanationVi": "Trước khi nối phần tử mới, bản sao `.copy()` có nội dung bằng `items` (`equal_before == True`) nhưng nằm ở vùng nhớ khác (`same_obj == False`), và việc `.append()` trên bản sao giữ nguyên `items` gốc.",
       "negativeMutants": [
-        "def compare_refs(a, b) -> str:\n    if a == b:\n        return 'EQUAL_COPY'\n    if a is b:\n        return 'SAME_OBJECT'\n    return 'DIFFERENT'\n"
+        "def clone_and_audit(items, extra_item):\n    cloned = items\n    equal_before = cloned == items\n    same_obj = cloned is items\n    cloned.append(extra_item)\n    return [cloned, equal_before, same_obj]\n",
+        "def clone_and_audit(items, extra_item):\n    cloned = items.copy()\n    cloned.append(extra_item)\n    return [cloned, cloned == items, cloned is items]\n"
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p01-01-variant-safe-replace",
+      "lessonId": "lesson-p01-01",
+      "variantOfExerciseId": "ex-p01-01-debug-alias",
+      "skillIds": [
+        "skill-py-syntax"
+      ],
+      "level": "L4",
+      "modality": "DEBUG_REPAIR",
+      "titleVi": "Biến thể khôi phục Mastery: Sửa lỗi ghi đè phần tử đầu làm hỏng cấu hình gốc",
+      "promptMarkdownVi": "Hàm `with_first_lr(lrs, new_first)` cần trả về một danh sách mới giống `lrs` nhưng phần tử tại chỉ số `0` được đổi thành `new_first`, **không làm thay đổi `lrs` gốc**. Hãy sửa lỗi aliasing trong đoạn code dưới đây.",
+      "estMinutes": 6,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def with_first_lr(lrs, new_first):\n    out = lrs\n    out[0] = new_first\n    return out\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Đổi đúng phần tử đầu trong danh sách trả về",
+          "visibility": "VISIBLE",
+          "testCode": "base = [0.01, 0.001]\nassert with_first_lr(base, 0.05) == [0.05, 0.001]"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Bảo toàn nguyên vẹn danh sách gốc",
+          "visibility": "VISIBLE",
+          "testCode": "base = [0.01, 0.001]\n_ = with_first_lr(base, 0.05)\nassert base == [0.01, 0.001]"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Đối tượng trả về tách rời hoàn toàn bản gốc",
+          "visibility": "HIDDEN",
+          "testCode": "base = [1.0]\nres = with_first_lr(base, 1.0)\nassert res == [1.0] and (res is not base)"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Gán `out = lrs` khiến `out[0] = new_first` ghi đè thẳng vào ô nhớ 0 của `lrs`."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Hãy tạo bản sao nông của danh sách đầu vào trước khi gán lại phần tử chỉ số 0."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Chỉ cần thay vế phải ở dòng khởi tạo `out` bằng lời gọi sao chép danh sách."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Bước 1: Sao chép nông danh sách tham số sang biến `out`. Bước 2: Cập nhật phần tử đầu tiên của `out` thành giá trị mới. Bước 3: Xuất danh sách `out`."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef with_first_lr(lrs, new_first):\n    out = ___\n    out[0] = new_first\n    return out\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef with_first_lr(lrs, new_first):\n    out = lrs.copy()\n    out[0] = new_first\n    return out\n```"
+        }
+      ],
+      "referenceSolution": "def with_first_lr(lrs, new_first):\n    out = lrs.copy()\n    out[0] = new_first\n    return out\n",
+      "explanationVi": "Tạo bản sao nông `lrs.copy()` trước khi gán `out[0] = new_first` ngăn chặn hoàn toàn tác dụng phụ lên danh sách của người gọi.",
+      "negativeMutants": [
+        "def with_first_lr(lrs, new_first):\n    lrs[0] = new_first\n    return lrs\n"
       ],
       "translationStatus": "VIETNAMESE_AUTHORED"
     },
@@ -341,12 +473,12 @@
       ],
       "level": "L3",
       "modality": "FILL_BLANK",
-      "titleVi": "Ép kiểu an toàn và tính tỷ lệ Accuracy",
-      "promptMarkdownVi": "Hoàn thiện hàm `format_accuracy(correct_str, total_str)` nhận hai chuỗi (từ `input()` hoặc file CSV), chuyển sang số nguyên và trả về chuỗi dạng `\"Accuracy: 85.00%\"` (làm tròn 2 chữ số sau dấu phẩy; nếu `total <= 0` trả về `\"INVALID\"`).",
+      "titleVi": "Ép kiểu chuỗi có khoảng trắng và định dạng tỷ lệ Accuracy",
+      "promptMarkdownVi": "Hoàn thiện hàm `format_accuracy(correct_str, total_str)` nhận hai chuỗi số nguyên dương (ví dụ đọc từ tệp CSV có thể dính khoảng trắng hai đầu như `' 17 '` và `' 20 '`), cắt khoảng trắng, ép kiểu sang số nguyên và trả về chuỗi dạng `\"Accuracy: 85.00%\"` (làm tròn đúng 2 chữ số thập phân; dữ liệu đầu vào đảm bảo `total >= 1`).",
       "estMinutes": 7,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
-      "starterCode": "def format_accuracy(correct_str: str, total_str: str) -> str:\n    correct = ___\n    total = ___\n    if total <= 0:\n        return \"INVALID\"\n    pct = (correct / total) * 100\n    return f\"Accuracy: {___}\"\n",
+      "starterCode": "def format_accuracy(correct_str, total_str):\n    correct = ___\n    total = ___\n    pct = (correct / total) * 100\n    return f\"Accuracy: {___}%\"\n",
       "testCases": [
         {
           "id": "tc-1",
@@ -356,54 +488,55 @@
         },
         {
           "id": "tc-2",
-          "nameVi": "Xử lý khoảng trắng thừa",
+          "nameVi": "Xử lý khoảng trắng thừa và số thập phân tuần hoàn",
           "visibility": "VISIBLE",
           "testCode": "assert format_accuracy(' 1 ', ' 3 ') == 'Accuracy: 33.33%'"
         },
         {
           "id": "tc-3",
-          "nameVi": "Mẫu số <= 0 trả về INVALID",
+          "nameVi": "Định dạng đủ 2 chữ số 0 sau dấu chấm khi tròn trăm",
           "visibility": "HIDDEN",
-          "testCode": "assert format_accuracy('5', '0') == 'INVALID'"
+          "testCode": "assert format_accuracy('8', '8') == 'Accuracy: 100.00%' and format_accuracy('0', '4') == 'Accuracy: 0.00%'"
         }
       ],
       "hints": [
         {
           "level": 1,
           "labelVi": "L1 · Làm rõ đề bài",
-          "contentVi": "Chuyển 2 chuỗi thành `int`, kiểm tra chia cho 0 rồi format 2 chữ số thập phân."
+          "contentVi": "Hai tham số đầu vào đang ở kiểu chuỗi và có thể chứa khoảng trắng ở đầu/cuối; kết quả phần trăm cần cố định 2 chữ số sau dấu chấm."
         },
         {
           "level": 2,
           "labelVi": "L2 · Nhắc lại kiến thức",
-          "contentVi": "Dùng `int(s.strip())` và f-string `{pct:.2f}%`."
+          "contentVi": "Kết hợp phương thức cắt khoảng trắng hai đầu của chuỗi bên trong hàm chuyển đổi sang số nguyên; trong `f-string`, đặt đặc tả định dạng số thực hai chữ số sau dấu hai chấm."
         },
         {
           "level": 3,
           "labelVi": "L3 · Hướng giải",
-          "contentVi": "Ép kiểu `correct` và `total`, tính `(correct / total) * 100`."
+          "contentVi": "Ở hai dòng đầu, làm sạch và chuyển `correct_str`, `total_str` thành số nguyên; ở dòng cuối, định dạng biến `pct` với độ chính xác 2 chữ số thập phân (lưu ý ký hiệu `%` đã có sẵn ngoài ngoặc nhọn)."
         },
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Mã giả khái niệm (Dùng biểu thức tương ứng giúp loại bỏ khoảng trắng và ép sang biểu thức tương ứng; dấu biểu thức tương ứng cho phép chia thực chính xác rồi biểu thức tương ứng làm tròn 2 chữ số thập phân): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
+          "contentVi": "Bước 1: Làm sạch khoảng trắng và ép `correct_str` sang số nguyên. Bước 2: Làm sạch khoảng trắng và ép `total_str` sang số nguyên. Bước 3: Tính phần trăm thực `pct` rồi nhúng vào chuỗi định dạng cố định 2 chữ số lẻ."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef format_accuracy(correct_str: str, total_str: str) -> str:\n    correct = ___\n    total = ___\n    if ___:\n        return ___\n    pct = ___\n    return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef format_accuracy(correct_str, total_str):\n    correct = ___\n    total = ___\n    pct = (correct / total) * 100\n    return f\"Accuracy: {___}%\"\n```"
         },
         {
           "level": 6,
           "labelVi": "L6 · Lời giải đối chiếu",
-          "contentVi": "```python\ndef format_accuracy(correct_str: str, total_str: str) -> str:\n    correct = int(correct_str.strip())\n    total = int(total_str.strip())\n    if total <= 0:\n        return \"INVALID\"\n    pct = (correct / total) * 100\n    return f\"Accuracy: {pct:.2f}%\"\n```"
+          "contentVi": "```python\ndef format_accuracy(correct_str, total_str):\n    correct = int(correct_str.strip())\n    total = int(total_str.strip())\n    pct = (correct / total) * 100\n    return f\"Accuracy: {pct:.2f}%\"\n```"
         }
       ],
-      "referenceSolution": "def format_accuracy(correct_str: str, total_str: str) -> str:\n    correct = int(correct_str.strip())\n    total = int(total_str.strip())\n    if total <= 0:\n        return \"INVALID\"\n    pct = (correct / total) * 100\n    return f\"Accuracy: {pct:.2f}%\"\n",
-      "explanationVi": "Dùng `int(...strip())` giúp loại bỏ khoảng trắng và ép sang `int`; dấu `/` cho phép chia thực chính xác rồi `:.2f` làm tròn 2 chữ số thập phân.",
+      "referenceSolution": "def format_accuracy(correct_str, total_str):\n    correct = int(correct_str.strip())\n    total = int(total_str.strip())\n    pct = (correct / total) * 100\n    return f\"Accuracy: {pct:.2f}%\"\n",
+      "explanationVi": "Dùng `int(s.strip())` làm sạch khoảng trắng và ép kiểu an toàn; phép chia `/` tính tỷ lệ thực chính xác và `{pct:.2f}` luôn giữ đúng 2 chữ số thập phân.",
       "translationStatus": "VIETNAMESE_AUTHORED",
       "negativeMutants": [
-        "def format_accuracy(correct_str, total_str):\n    pct = (int(correct_str) / int(total_str)) * 100\n    return f'Accuracy: {pct:.1f}%'\n"
+        "def format_accuracy(correct_str, total_str):\n    pct = (int(correct_str) / int(total_str)) * 100\n    return f'Accuracy: {pct:.1f}%'\n",
+        "def format_accuracy(correct_str, total_str):\n    pct = (int(correct_str.strip()) // int(total_str.strip())) * 100\n    return f'Accuracy: {pct:.2f}%'\n"
       ]
     },
     {
@@ -415,11 +548,11 @@
       "level": "L5",
       "modality": "COLD_START",
       "titleVi": "Đọc `input()` tính tốc độ học tuần",
-      "promptMarkdownVi": "Viết chương trình đọc 2 dòng từ `input()`:\n- Dòng 1: số bài học (`int`)\n- Dòng 2: thời lượng trung bình mỗi bài theo phút (`float`)\nIn ra đúng một dòng dạng: `Total: <phút> min (<giờ làm tròn 1 chữ số>h)` (ví dụ `10` và `35.5` -> `Total: 355.0 min (5.9h)`).",
+      "promptMarkdownVi": "Viết chương trình từ đầu đọc 2 dòng từ `input()`:\n- Dòng 1: số bài học (`int`)\n- Dòng 2: thời lượng trung bình mỗi bài theo phút (`float`)\nIn ra đúng một dòng dạng: `Total: <phút làm tròn 1 chữ số> min (<giờ làm tròn 1 chữ số>h)` (ví dụ ô Stdin có `10` và `35.5` -> in `Total: 355.0 min (5.9h)`).",
       "estMinutes": 8,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
-      "starterCode": "lessons = int(input().strip())\nmins_per_lesson = float(input().strip())\n# Tính total và hours rồi in ra theo đúng định dạng\n",
+      "starterCode": "# Tự đọc 2 dòng từ input(), tính tổng số phút và số giờ rồi in ra theo đúng định dạng\n",
       "stdinDefault": "10\n35.5",
       "expectedStdout": "Total: 355.0 min (5.9h)",
       "testCases": [
@@ -440,27 +573,27 @@
         {
           "level": 1,
           "labelVi": "L1 · Làm rõ đề bài",
-          "contentVi": "Đọc hai giá trị từ `input()`, tính tổng số phút rồi quy đổi ra giờ (`60` phút/giờ)."
+          "contentVi": "Chương trình cần gọi hàm đọc dòng đầu vào hai lần riêng biệt: dòng thứ nhất chuyển sang số nguyên, dòng thứ hai chuyển sang số thực."
         },
         {
           "level": 2,
           "labelVi": "L2 · Nhắc lại kiến thức",
-          "contentVi": "Format số thực 1 chữ số thập phân trong `f-string` bằng đặc tả `:.1f`."
+          "contentVi": "Nhớ làm sạch khoảng trắng cuối dòng trước khi ép kiểu số, dùng phép chia thực một gạch chéo khi đổi từ phút sang giờ (chia 60), và định dạng một chữ số lẻ sau dấu chấm."
         },
         {
           "level": 3,
           "labelVi": "L3 · Hướng giải",
-          "contentVi": "Tính tổng thời gian theo phút, chia cho `60` để ra số giờ, rồi in theo đúng mẫu `Total: <phút> min (<giờ>h)`."
+          "contentVi": "Nhân số bài với số phút mỗi bài để được tổng phút `total`, lấy `total` chia thực cho 60 để được `hours`, rồi xuất chuỗi định dạng có cả hai số đều làm tròn 1 chữ số thập phân."
         },
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "in `f\"Total: {total:.1f} min ({hours:.1f}h)\"`."
+          "contentVi": "Bước 1: Đọc dòng 1, cắt khoảng trắng và ép sang số nguyên `lessons`. Bước 2: Đọc dòng 2, cắt khoảng trắng và ép sang số thực `mins_per_lesson`. Bước 3: Tính tích `total` và thương thực `hours` khi chia cho 60. Bước 4: In ra dòng văn bản theo mẫu `Total: ... min (...h)` với đặc tả 1 chữ số thập phân cho cả hai đại lượng."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\nlessons = ___\nmins_per_lesson = ___\ntotal = ___\nhours = ___\n# ... ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\nlessons = ___\nmins_per_lesson = ___\ntotal = ___\nhours = ___\nprint(___)\n```"
         },
         {
           "level": 6,
@@ -469,10 +602,84 @@
         }
       ],
       "referenceSolution": "lessons = int(input().strip())\nmins_per_lesson = float(input().strip())\ntotal = lessons * mins_per_lesson\nhours = total / 60\nprint(f\"Total: {total:.1f} min ({hours:.1f}h)\")\n",
-      "explanationVi": "Kết hợp đọc `input()`, ép kiểu `int`/`float` và `f-string` để xuất thông tin rõ ràng.",
+      "explanationVi": "Đọc lần lượt từng dòng qua `input().strip()`, ép kiểu tường minh `int`/`float`, đổi giờ bằng phép chia thực `/ 60` và định dạng `:.1f`.",
       "negativeMutants": [
         "print('Total: 355.0 min (5.9h)')\n",
         "lessons = int(input().strip())\nmins_per_lesson = float(input().strip())\ntotal = lessons * mins_per_lesson\nprint(f'Total: {total:.1f} min ({total // 60:.1f}h)')\n"
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p01-02-variant-batch-steps",
+      "lessonId": "lesson-p01-02",
+      "variantOfExerciseId": "ex-p01-02-fill-casting",
+      "skillIds": [
+        "skill-py-syntax"
+      ],
+      "level": "L3",
+      "modality": "FILL_BLANK",
+      "titleVi": "Biến thể khôi phục Mastery: Tính số batch nguyên và phần dư mẫu bằng `//` và `%`",
+      "promptMarkdownVi": "Hoàn thiện hàm `batch_summary(samples_str, batch_str)` nhận hai chuỗi số nguyên dương, trả về chuỗi dạng `\"Batches: 15, Remainder: 20\"` (trong đó số batch đầy đủ tính bằng chia nguyên `//` và số mẫu lẻ còn dư tính bằng `%`).",
+      "estMinutes": 6,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def batch_summary(samples_str, batch_str):\n    n = int(samples_str.strip())\n    bs = int(batch_str.strip())\n    full_batches = ___\n    rem = ___\n    return f\"Batches: {full_batches}, Remainder: {rem}\"\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "500 mẫu với batch 32 -> 15 batch dư 20",
+          "visibility": "VISIBLE",
+          "testCode": "assert batch_summary('500', '32') == 'Batches: 15, Remainder: 20'"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Chia hết không dư",
+          "visibility": "VISIBLE",
+          "testCode": "assert batch_summary(' 128 ', ' 64 ') == 'Batches: 2, Remainder: 0'"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Ít mẫu hơn kích thước 1 batch",
+          "visibility": "HIDDEN",
+          "testCode": "assert batch_summary('12', '32') == 'Batches: 0, Remainder: 12'"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Hai biến `n` và `bs` đã được ép kiểu nguyên sẵn; bạn chỉ cần tính thương nguyên và số dư."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Toán tử hai gạch chéo lấy phần nguyên làm tròn xuống, còn toán tử phần trăm lấy số dư."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Dùng phép chia nguyên giữa `n` và `bs` cho `full_batches`, và phép chia lấy dư giữa `n` và `bs` cho `rem`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Bước 1: Lấy tổng số mẫu chia nguyên cho kích thước batch. Bước 2: Lấy tổng số mẫu chia lấy dư cho kích thước batch rồi trả về chuỗi kết quả."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef batch_summary(samples_str, batch_str):\n    n = int(samples_str.strip())\n    bs = int(batch_str.strip())\n    full_batches = ___\n    rem = ___\n    return f\"Batches: {full_batches}, Remainder: {rem}\"\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef batch_summary(samples_str, batch_str):\n    n = int(samples_str.strip())\n    bs = int(batch_str.strip())\n    full_batches = n // bs\n    rem = n % bs\n    return f\"Batches: {full_batches}, Remainder: {rem}\"\n```"
+        }
+      ],
+      "referenceSolution": "def batch_summary(samples_str, batch_str):\n    n = int(samples_str.strip())\n    bs = int(batch_str.strip())\n    full_batches = n // bs\n    rem = n % bs\n    return f\"Batches: {full_batches}, Remainder: {rem}\"\n",
+      "explanationVi": "Phép chia nguyên `n // bs` tính số batch trọn vẹn và `n % bs` xác định số mẫu lẻ cuối epoch (tương ứng tùy chọn `drop_last` trong PyTorch `DataLoader`).",
+      "negativeMutants": [
+        "def batch_summary(samples_str, batch_str):\n    n = int(samples_str.strip())\n    bs = int(batch_str.strip())\n    return f'Batches: {n / bs}, Remainder: {n % bs}'\n"
       ],
       "translationStatus": "VIETNAMESE_AUTHORED"
     },
@@ -505,36 +712,36 @@
         },
         {
           "id": "tc-3",
-          "nameVi": "Số dương hợp lệ giữ nguyên",
+          "nameVi": "Số dương hợp lệ giữ nguyên và số âm trả INVALID",
           "visibility": "HIDDEN",
-          "testCode": "assert resolve_lr(0.01) == 0.01 and resolve_lr(-0.5) == 'INVALID'"
+          "testCode": "assert resolve_lr(0.01) == 0.01 and resolve_lr(-0.5) == 'INVALID' and resolve_lr(0) == 'INVALID'"
         }
       ],
       "hints": [
         {
           "level": 1,
           "labelVi": "L1 · Làm rõ đề bài",
-          "contentVi": "Khi `lr = 0.0`, `not 0.0` là `True` nên nhánh đầu bắt mất trước khi xuống `lr <= 0`."
+          "contentVi": "Khi truyền `0.0`, biểu thức phủ định truthiness đánh giá thành đúng nên lọt nhầm vào nhánh gán mặc định thay vì nhánh báo lỗi miền giá trị."
         },
         {
           "level": 2,
           "labelVi": "L2 · Nhắc lại kiến thức",
-          "contentVi": "Luôn kiểm tra `None` bằng `is None`, không dùng `not x` nếu `0` có nghĩa khác `None`."
+          "contentVi": "Trong Python, cả `None` lẫn `0.0` đều là Falsy; muốn kiểm tra riêng trường hợp thiếu tham số, phải dùng toán tử kiểm tra định danh với `None`."
         },
         {
           "level": 3,
           "labelVi": "L3 · Hướng giải",
-          "contentVi": "Dùng toán tử định danh `is None` cho nhánh kiểm tra thiếu tham số để không bắt nhầm giá trị `0.0`."
+          "contentVi": "Sửa điều kiện ở câu lệnh rẽ nhánh đầu tiên sang kiểm tra đồng nhất đối tượng với `None`."
         },
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "nếu lr is None -> 0.001; nếu lr <= 0 -> INVALID; còn lại trả về lr."
+          "contentVi": "Bước 1: Kiểm tra xem tham số đầu vào có đúng là đối tượng `None` hay không để trả về hằng số mặc định. Bước 2: Nếu khác `None`, kiểm tra nhỏ hơn hoặc bằng 0 để báo không hợp lệ. Bước 3: Trường hợp còn lại giữ nguyên giá trị dương."
         },
         {
           "level": 5,
           "labelVi": "L5 · Khung gợi ý",
-          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef resolve_lr(lr):\n    if ___:\n        return ___\n    if ___:\n        return ___\n    return ___\n```"
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef resolve_lr(lr):\n    if ___:\n        return 0.001\n    if lr <= 0:\n        return \"INVALID\"\n    return lr\n```"
         },
         {
           "level": 6,
@@ -543,7 +750,7 @@
         }
       ],
       "referenceSolution": "def resolve_lr(lr):\n    if lr is None:\n        return 0.001\n    if lr <= 0:\n        return \"INVALID\"\n    return lr\n",
-      "explanationVi": "Dùng `if lr is None:` tách biệt hoàn toàn trường hợp thiếu tham số (`None`) với giá trị số `0.0` không hợp lệ.",
+      "explanationVi": "Dùng `if lr is None:` tách biệt hoàn toàn trường hợp chưa truyền tham số (`None`) với giá trị số `0.0` không hợp lệ.",
       "negativeMutants": [
         "def resolve_lr(lr):\n    if lr is None:\n        return 0.001\n    if lr < 0:\n        return 'INVALID'\n    return lr\n"
       ],
@@ -558,7 +765,7 @@
       "level": "L5",
       "modality": "COLD_START",
       "titleVi": "Tự viết hàm đánh giá cổng đạt chuẩn không dùng `&&`/`||`",
-      "promptMarkdownVi": "Viết hàm `can_unlock_mastery(exam_score: float, independent_solves: int, used_l6: bool) -> bool` trả về `True` khi và chỉ khi:\n- `0.8 <= exam_score <= 1.0`, VÀ\n- `independent_solves >= 1` VÀ `not used_l6`.",
+      "promptMarkdownVi": "Viết hàm `can_unlock_mastery(exam_score: float, independent_solves: int, used_l6: bool) -> bool` trả về `True` khi và chỉ khi đồng thời thỏa cả 3 điều kiện:\n- Điểm kiểm tra nằm trong đoạn `0.8 <= exam_score <= 1.0`, VÀ\n- Số bài tự giải độc lập `independent_solves >= 1`, VÀ\n- Chưa mở lời giải mẫu (`used_l6` là `False`).",
       "estMinutes": 8,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
@@ -566,7 +773,7 @@
       "testCases": [
         {
           "id": "tc-1",
-          "nameVi": "Đạt cả 3 điều kiện",
+          "nameVi": "Đạt cả 3 điều kiện trả về True",
           "visibility": "VISIBLE",
           "testCode": "assert can_unlock_mastery(0.85, 2, False) is True"
         },
@@ -578,31 +785,31 @@
         },
         {
           "id": "tc-3",
-          "nameVi": "Biên 0.8 và lỗi điểm > 1.0",
+          "nameVi": "Kiểm tra biên 0.8, 1.0, điểm ngoài đoạn và số bài độc lập bằng 0",
           "visibility": "HIDDEN",
-          "testCode": "assert can_unlock_mastery(0.8, 1, False) is True and can_unlock_mastery(1.2, 1, False) is False and can_unlock_mastery(0.79, 3, False) is False"
+          "testCode": "assert can_unlock_mastery(0.8, 1, False) is True and can_unlock_mastery(1.0, 1, False) is True and can_unlock_mastery(1.2, 1, False) is False and can_unlock_mastery(0.79, 3, False) is False and can_unlock_mastery(0.9, 0, False) is False"
         }
       ],
       "hints": [
         {
           "level": 1,
           "labelVi": "L1 · Làm rõ đề bài",
-          "contentVi": "Kết hợp kiểm tra khoảng điểm `[0.8, 1.0]`, số bài giải độc lập >= 1 và chưa dùng L6."
+          "contentVi": "Hàm trả về kiểu `bool` dựa trên phép hội của ba điều kiện: khoảng điểm hợp lệ, số bài giải độc lập tối thiểu và cờ chưa mở đáp án."
         },
         {
           "level": 2,
           "labelVi": "L2 · Nhắc lại kiến thức",
-          "contentVi": "Python cho phép viết `0.8 <= exam_score <= 1.0` trực tiếp."
+          "contentVi": "Python hỗ trợ viết bất đẳng thức kép nối chuỗi cho khoảng `[0.8, 1.0]` và dùng các từ khóa tiếng Anh thay cho ký hiệu logic của C++."
         },
         {
           "level": 3,
           "labelVi": "L3 · Hướng giải",
-          "contentVi": "Trả về biểu thức `and` của 3 điều kiện."
+          "contentVi": "Kết nối điều kiện khoảng điểm, điều kiện số bài từ 1 trở lên, và phép phủ định của biến `used_l6` bằng từ khóa hội logic."
         },
         {
           "level": 4,
           "labelVi": "L4 · Mã giả",
-          "contentVi": "Mã giả khái niệm (Dùng so sánh chuỗi biểu thức tương ứng kết hợp biểu thức tương ứng và biểu thức tương ứng chuẩn Python): Bước 1: Kiểm tra điều kiện biên đầu vào (rỗng, None, chia cho 0 hoặc kiểu không hợp lệ). Bước 2: Chuẩn hóa/chuyển đổi dữ liệu theo đúng cấu trúc và thứ tự thao tác yêu cầu. Bước 3: Áp dụng quy tắc tổng hợp hoặc lọc cốt lõi của bài mà không làm biến đổi ngoài ý muốn bản gốc. Bước 4: Trả về kết quả đúng định dạng và kiểu dữ liệu cam kết trong chữ ký hàm."
+          "contentVi": "Bước 1: Kiểm tra điểm thi nằm từ 0.8 đến 1.0 bằng so sánh nối chuỗi. Bước 2: Kiểm tra số lượng bài giải độc lập đạt ít nhất 1. Bước 3: Kiểm tra cờ mở lời giải đang tắt, rồi kết hợp đồng thời cả ba mệnh đề để trả về giá trị boolean."
         },
         {
           "level": 5,
@@ -616,11 +823,86 @@
         }
       ],
       "referenceSolution": "def can_unlock_mastery(exam_score: float, independent_solves: int, used_l6: bool) -> bool:\n    return (0.8 <= exam_score <= 1.0) and (independent_solves >= 1) and (not used_l6)\n",
-      "explanationVi": "Dùng so sánh chuỗi `0.8 <= exam_score <= 1.0` kết hợp `and` và `not` chuẩn Python.",
+      "explanationVi": "Kết hợp so sánh nối chuỗi `0.8 <= exam_score <= 1.0` với từ khóa logic `and` và `not` chuẩn Python.",
       "translationStatus": "VIETNAMESE_AUTHORED",
       "negativeMutants": [
-        "def can_unlock_mastery(exam_score, independent_solves, used_l6):\n    return (exam_score >= 0.8) and (independent_solves >= 1)\n"
+        "def can_unlock_mastery(exam_score, independent_solves, used_l6):\n    return (exam_score >= 0.8) and (independent_solves >= 1)\n",
+        "def can_unlock_mastery(exam_score, independent_solves, used_l6):\n    return (0.8 <= exam_score <= 1.0) or (not used_l6)\n"
       ]
+    },
+    {
+      "id": "ex-p01-03-variant-compare-refs",
+      "lessonId": "lesson-p01-03",
+      "variantOfExerciseId": "ex-p01-03-coldstart-grade",
+      "skillIds": [
+        "skill-py-syntax"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Biến thể khôi phục Mastery: Phân loại quan hệ tham chiếu và giá trị bằng `if/elif/else`",
+      "promptMarkdownVi": "Hãy tự viết hàm `compare_refs(a, b) -> str` sử dụng cấu trúc `if / elif / else` vừa học ở Bài 3:\n- Trả về `\"SAME_OBJECT\"` nếu `a` và `b` trỏ cùng một đối tượng trên bộ nhớ.\n- Trả về `\"EQUAL_COPY\"` nếu khác đối tượng nhưng có giá trị bằng nhau.\n- Trả về `\"DIFFERENT\"` trong các trường hợp còn lại.",
+      "estMinutes": 8,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def compare_refs(a, b) -> str:\n    # Viết cấu trúc if / elif / else phân biệt 3 trạng thái\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Cùng object trả về SAME_OBJECT",
+          "visibility": "VISIBLE",
+          "testCode": "x = [1, 2]\ny = x\nassert compare_refs(x, y) == 'SAME_OBJECT'"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Bản sao bằng giá trị trả về EQUAL_COPY",
+          "visibility": "VISIBLE",
+          "testCode": "x = [1, 2]\nz = x.copy()\nassert compare_refs(x, z) == 'EQUAL_COPY'"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Khác giá trị trả về DIFFERENT",
+          "visibility": "HIDDEN",
+          "testCode": "assert compare_refs([1, 2], [1, 3]) == 'DIFFERENT' and compare_refs(None, None) == 'SAME_OBJECT'"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "L1 · Làm rõ đề bài",
+          "contentVi": "Thứ tự kiểm tra điều kiện rất quan trọng: hai biến cùng trỏ một đối tượng bình thường cũng đồng thời có giá trị bằng nhau."
+        },
+        {
+          "level": 2,
+          "labelVi": "L2 · Nhắc lại kiến thức",
+          "contentVi": "Hãy kiểm tra định danh đối tượng trước tiên ở nhánh đầu, rồi mới xét so sánh giá trị ở nhánh `elif` kế tiếp."
+        },
+        {
+          "level": 3,
+          "labelVi": "L3 · Hướng giải",
+          "contentVi": "Nhánh 1 kiểm tra cùng vùng nhớ trả `SAME_OBJECT`; nhánh 2 kiểm tra bằng giá trị trả `EQUAL_COPY`; nhánh cuối trả `DIFFERENT`."
+        },
+        {
+          "level": 4,
+          "labelVi": "L4 · Mã giả",
+          "contentVi": "Bước 1: Nếu hai tham số cùng định danh đối tượng, xuất nhãn cùng đối tượng. Bước 2: Ngược lại nếu hai tham số có nội dung ngang bằng, xuất nhãn bản sao bằng nhau. Bước 3: Ngược lại xuất nhãn khác biệt."
+        },
+        {
+          "level": 5,
+          "labelVi": "L5 · Khung gợi ý",
+          "contentVi": "Khung cấu trúc cần điền:\n```python\ndef compare_refs(a, b) -> str:\n    if ___:\n        return ___\n    elif ___:\n        return ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "L6 · Lời giải đối chiếu",
+          "contentVi": "```python\ndef compare_refs(a, b) -> str:\n    if a is b:\n        return \"SAME_OBJECT\"\n    elif a == b:\n        return \"EQUAL_COPY\"\n    return \"DIFFERENT\"\n```"
+        }
+      ],
+      "referenceSolution": "def compare_refs(a, b) -> str:\n    if a is b:\n        return \"SAME_OBJECT\"\n    elif a == b:\n        return \"EQUAL_COPY\"\n    return \"DIFFERENT\"\n",
+      "explanationVi": "Đặt nhánh `if a is b:` lên trước `elif a == b:` đảm bảo trường hợp cùng tham chiếu không bị bắt nhầm sang bản sao bằng giá trị.",
+      "negativeMutants": [
+        "def compare_refs(a, b) -> str:\n    if a == b:\n        return 'EQUAL_COPY'\n    elif a is b:\n        return 'SAME_OBJECT'\n    return 'DIFFERENT'\n"
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
     }
   ]
 }

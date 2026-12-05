@@ -9,7 +9,9 @@
     "skill-ml-classical"
   ],
   "prerequisites": [
-    "lesson-p04-01"
+    "lesson-p04-01",
+    "lesson-p03-04",
+    "lesson-p03-06"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
   "requiredPackages": [
@@ -25,18 +27,19 @@
   "careerRelevanceVi": "K-Means là bước cốt lõi để tạo Inverted File (`IndexIVFFlat`) trong thư viện tìm kiếm vector FAISS tại FPT AI.",
   "quickRecallVi": "Ở Phase 3 (`lesson-p03-04`), bạn đã biết SVD phân rã $A = U\\Sigma V^T$. PCA chính là chạy SVD trên ma trận đã trừ trung bình $X_c = X - \\mu_{\\text{train}}$!",
   "everydayAnalogyVi": "K-Means giống đặt $K$ trạm cứu hỏa trong thành phố: mỗi nhà chọn trạm gần nhất, sau đó dời mỗi trạm về đúng tâm trọng lượng khu vực nó phụ trách và lặp lại đến khi vị trí trạm đứng yên.",
-  "technicalDefinitionVi": "**K-Means & Principal Component Analysis (PCA)**:\n- **K-Means**: Tối thiểu hóa tổng bình phương khoảng cách nội cụm (Inertia): $\\sum_{k=1}^K \\sum_{\\mathbf{x}_i \\in C_k} \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2$.\n- **PCA**: Trừ trung bình $\\boldsymbol{\\mu}_{\\text{train}}$, phân rã SVD $X_c = U\\Sigma V^T$, chiếu $X_{\\text{proj}} = X_c V_{[:, :k]}$. Tỷ lệ phương sai giữ lại của thành phần thứ $i$ là $\\frac{\\sigma_i^2}{\\sum_j \\sigma_j^2}$.",
-  "stepByStepExplanationMarkdownVi": "### 1. Hai bước lặp của K-Means & Lưu ý khởi tạo\n- **Assign**: Gán mỗi điểm vào cụm có tâm gần nhất theo khoảng cách L2.\n- **Update**: Tính lại mỗi tâm cụm thành trung bình cộng các điểm thuộc cụm (nếu cụm rỗng, giữ nguyên hoặc chọn lại điểm xa nhất).\n\n### 2. Nguyên tắc chống rò rỉ trong PCA\nCả $\\boldsymbol{\\mu}_{\\text{train}}$ và các trục thành phần chính $V_k$ đều chỉ được fit trên `X_train`, sau đó dùng `(X_val - mu_train) @ V_k` để chiếu tập validation/test!",
-  "workedExampleMarkdownVi": "Cho 4 điểm 1D `[0, 2, 10, 12]` và 2 tâm khởi tạo `c0 = 1, c1 = 11`:\n- Gần `1`: `[0, 2]`; gần `11`: `[10, 12]`.\n- Cập nhật tâm: `c0_new = (0+2)/2 = 1.0`, `c1_new = (10+12)/2 = 11.0` -> hội tụ ngay!\nVới PCA: Ma trận `X = [[1, 2], [2, 4], [3, 6]]` có trung bình `[2, 4]`, dữ liệu sau khi trừ trung bình nằm hoàn toàn trên 1 đường thẳng nên thành phần chính 1 giải thích **100%** phương sai!",
+  "technicalDefinitionVi": "**K-Means (`k-means++` Inertia Minimization) & SVD-Backed PCA**:\n- **K-Means**: tối thiểu hóa tổng bình phương khoảng cách nội cụm $\\sum_{k=1}^K \\sum_{\\mathbf{x}_i \\in C_k} \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2$ bằng lặp luân phiên Gán nhãn $\\to$ Cập nhật tâm (dùng khởi tạo **`k-means++`** tránh rơi vào cực tiểu địa phương xấu).\n- **PCA qua SVD**: tâm hóa dữ liệu bằng $\\boldsymbol{\\mu}_{\\text{train}} = \\frac{1}{N}\\sum \\mathbf{x}_i$, phân rã $X_{\\text{train}, c} = U \\Sigma V^T$ (`np.linalg.svd(..., full_matrices=False)`). Tỷ lệ phương sai giải thích là $\\frac{s_j^2}{\\sum_m s_m^2}$ và phép chiếu xuống $k$ chiều chính là **`Z = Xc @ Vt[:k, :].T`**.",
+  "stepByStepExplanationMarkdownVi": "### 1. Thuật toán phân cụm K-Means và Vai trò của khởi tạo `k-means++`\n\nKhi chưa có nhãn $y$, **K-Means** gom $N$ điểm dữ liệu thành $K$ cụm sao cho tổng bình phương khoảng cách Euclid từ mỗi điểm tới tâm cụm của nó (**Inertia**) nhỏ nhất, qua hai bước lặp:\n1. **Bước Gán cụm (Assignment)**: giữ cố định $K$ tâm $\\boldsymbol{\\mu}_k$, gán mỗi điểm về tâm gần nhất theo chuẩn $L_2$.\n2. **Bước Cập nhật tâm (Update)**: giữ cố định nhãn cụm, dời mỗi tâm $\\boldsymbol{\\mu}_k$ về trung bình cộng các điểm thuộc cụm đó (nếu một cụm rỗng thì giữ nguyên tâm cũ để tránh `mean([]) -> NaN`!).\n- **Cảnh báo cực tiểu địa phương**: Vì bài toán tối ưu K-Means không lồi, nếu chọn ngẫu nhiên 2 tâm ban đầu vô tình nằm chụm vào cùng một đám mây điểm, thuật toán sẽ hội tụ vào nghiệm chia cụm rất tệ! Đó là lý do `sklearn.cluster.KMeans` mặc định dùng thuật toán khởi tạo **`init='k-means++'`**: chọn tâm đầu ngẫu nhiên, sau đó ưu tiên chọn các tâm tiếp theo ở xa các tâm đã có với xác suất tỷ lệ với bình phương khoảng cách $D(\\mathbf{x})^2$.\n\n### 2. Phân tích thành phần chính (PCA) qua SVD và Lý do $s_j^2$ tỷ lệ với phương sai\n\nPCA tìm $k$ hướng trực giao giữ lại nhiều phương sai (lượng thông tin trải rộng) nhất của đám mây dữ liệu đã trừ trung bình $X_c = X - \\boldsymbol{\\mu}_{\\text{train}}$:\n- Từ bài `lesson-p03-06`, ma trận hiệp phương sai mẫu là $\\Sigma_{\\text{cov}} = \\frac{1}{N - 1} X_c^T X_c$. Thay phân rã SVD $X_c = U S V^T$ (với $U^T U = I$) vào, ta thấy ngay:\n  $$\\Sigma_{\\text{cov}} = \\frac{1}{N - 1} V S^T U^T U S V^T = V \\left(\\frac{S^2}{N - 1}\\right) V^T$$\n  Vậy phương sai dọc theo trục chính thứ $j$ bằng chính xác **$\\lambda_j = \\frac{s_j^2}{N - 1}$**, nên tỷ lệ phương sai giữ lại là $\\frac{s_j^2}{\\sum_m s_m^2}$!\n- **Cú pháp chiếu chuẩn không bao giờ nhầm**: Hàm `U, s, Vt = np.linalg.svd(Xc, full_matrices=False)` trả về **`Vt` là $V^T$** (mỗi **hàng** `Vt[j, :]` là một vector trục chính). Để chiếu ma trận `(N, d)` xuống `(N, k)`, bạn phải lấy $k$ hàng đầu của `Vt` rồi **chuyển vị** lại thành cột:\n  `X_proj = Xc @ Vt[:k, :].T` *(và với tập Validation, bắt buộc dùng lại đúng `mu_train` và `Vt[:k, :].T` đã học từ `X_train`!)*. ",
+  "workedExampleMarkdownVi": "Cho 3 điểm thẳng hàng $X = [[1, 2], [2, 4], [3, 6]]$:\n1. Tâm $\\boldsymbol{\\mu} = [2, 4] \\implies X_c = [[-1, -2], [0, 0], [1, 2]]$.\n2. SVD cho $s = [\\sqrt{10}, 0] \\implies s^2 / \\sum s^2 = [1.0, 0.0]$ (trục đầu giữ trọn `100%` phương sai). Phép chiếu `Xc @ Vt[:1, :].T` nén bảng `(3, 2)` về `(3, 1)` không mất chút thông tin nào!",
   "runnableCodeExample": {
-    "titleVi": "Cài đặt K-Means 2 bước & PCA qua SVD thuần NumPy",
+    "titleVi": "Cài đặt K-Means an toàn cụm rỗng & Chiếu dữ liệu PCA tường minh qua Vt[:k, :].T",
     "language": "python",
-    "code": "import numpy as np\n\npts = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 10.0], [11.0, 10.0]])\ncentroids = np.array([[0.5, 0.5], [9.5, 9.5]])\nfor _ in range(5):\n    dists = np.linalg.norm(pts[:, None, :] - centroids[None, :, :], axis=2)\n    labels = np.argmin(dists, axis=1)\n    for k in range(2):\n        if np.any(labels == k):\n            centroids[k] = pts[labels == k].mean(axis=0)\nprint('K-Means labels:', labels.tolist(), '| Centroids:', centroids.tolist())\n\nX = np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0]])\nXc = X - X.mean(axis=0)\n_, s, Vt = np.linalg.svd(Xc, full_matrices=False)\nvar_ratio = (s ** 2) / np.sum(s ** 2)\nprint('PCA explained variance ratio:', np.round(var_ratio, 4).tolist())",
+    "code": "import numpy as np\n\npts = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 10.0], [11.0, 10.0]])\ncentroids = np.array([[0.5, 0.5], [9.5, 9.5]])\nfor _ in range(5):\n    dists = np.linalg.norm(pts[:, None, :] - centroids[None, :, :], axis=2)\n    labels = np.argmin(dists, axis=1)\n    for k in range(2):\n        if np.any(labels == k):\n            centroids[k] = pts[labels == k].mean(axis=0)\nprint('K-Means labels:', labels.tolist(), '| Centroids:', centroids.tolist())\n\nX = np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0]])\nXc = X - X.mean(axis=0)\n_, s, Vt = np.linalg.svd(Xc, full_matrices=False)\nX_proj = Xc @ Vt[:1, :].T\nvar_ratio = (s ** 2) / np.sum(s ** 2)\nprint('PCA explained variance ratio:', np.round(var_ratio, 4).tolist(), '| Proj shape:', X_proj.shape)",
     "lineExplanationsVi": [
-      "Dòng 6–10: Tính khoảng cách từ mọi điểm tới mọi tâm bằng broadcasting `(N, 1, d) - (1, K, d)` rồi cập nhật tâm cụm không rỗng.",
-      "Dòng 14–16: Trừ trung bình theo cột trước khi gọi `np.linalg.svd`, rồi tính tỷ lệ phương sai từ bình phương giá trị kỳ dị $\\sigma_i^2$."
+      "Dòng 6–10: Thực hiện gán cụm bằng broadcasting 3D `(N, 1, d) - (1, K, d)` và kiểm tra `np.any(labels == k)` bảo vệ cụm rỗng.",
+      "Dòng 14–16: Tâm hóa cột `Xc = X - X.mean(axis=0)`, phân rã SVD và chiếu tường minh `X_proj = Xc @ Vt[:1, :].T` ra shape `(3, 1)`.",
+      "Dòng 17–18: Tính tỷ lệ phương sai từ bình phương giá trị kỳ dị `s ** 2`."
     ],
-    "expectedOutput": "K-Means labels: [0, 0, 1, 1] | Centroids: [[0.5, 0.0], [10.5, 10.0]]\nPCA explained variance ratio: [1.0, 0.0]"
+    "expectedOutput": "K-Means labels: [0, 0, 1, 1] | Centroids: [[0.5, 0.0], [10.5, 10.0]]\nPCA explained variance ratio: [1.0, 0.0] | Proj shape: (3, 1)"
   },
   "commonMisconceptionsVi": [
     "Chạy `np.linalg.svd(X)` trong PCA mà quên trừ trung bình `X - X.mean(axis=0)` trước.",
@@ -47,9 +50,10 @@
     "Dùng `X_test.mean(axis=0)` khi chiếu `X_test` qua PCA thay vì trừ `mu_train`."
   ],
   "debuggingInstructionsVi": "In `var_ratio.sum()` trong PCA (phải xấp xỉ `1.0`) và kiểm tra xem mọi cụm K-Means có ít nhất 1 điểm trước khi lấy trung bình hay không.",
-  "guidedPracticeExerciseId": "ex-p04-05-predict-pca",
+  "guidedPracticeExerciseId": "ex-p04-05-kmeans-step",
   "independentPracticeExerciseIds": [
-    "ex-p04-05-kmeans-step"
+    "ex-p04-05-predict-pca",
+    "ex-p04-05-coldstart-pca-no-leak"
   ],
   "quizChecks": [
     {
@@ -65,7 +69,7 @@
       "explanationVi": "PCA tìm các trục phương sai đi qua tâm dữ liệu, nên bắt buộc trừ trung bình từng đặc trưng trước SVD."
     }
   ],
-  "masteryGateRuleVi": "Dự đoán đúng tỷ lệ phương sai PCA (`ex-p04-05-predict-pca`) và tự cài 1 bước gán+cập nhật K-Means (`ex-p04-05-kmeans-step`).",
+  "masteryGateRuleVi": "Tính đúng tỷ lệ phương sai PCA (`ex-p04-05-predict-pca`), hoàn thiện bước lặp K-Means (`ex-p04-05-kmeans-step`) và tự viết hàm chiếu PCA Fit-on-Train không rò rỉ dữ liệu (`ex-p04-05-coldstart-pca-no-leak`).",
   "vocabularyKeys": [
     "term-p04-kmeans-pca",
     "term-p03-svd"
@@ -75,5 +79,5 @@
     "src-ml-stanford-cs229"
   ],
   "recommendedReviewActivityVi": "Ghi nhớ liên kết: PCA dùng SVD trên dữ liệu đã center; K-Means tối ưu khoảng cách L2 nên nhạy với scaling.",
-  "diagramMermaidOrSvgNote": "Chu trình lặp K-Means (Assign nearest centroid <-> Recompute mean) và phép xoay trục PCA hướng phương sai cực đại."
+  "diagramMermaidOrSvgNote": "Tránh bẫy nhầm lẫn giữa hàng của `Vt` và cột của `V` khi chiếu PCA bằng `np.linalg.svd`:\n`Xc: (N, d)` ──`svd(Xc)`──► `Vt: (r, d)` *(Mỗi HÀNG `Vt[j, :]` là một trục thành phần chính đơn vị!)*\n- Lấy $k$ trục đầu: `W_pca = Vt[:k, :]` có shape `(k, d)`.\n- Chiếu dữ liệu sang không gian $k$ chiều: **`Z = Xc @ Vt[:k, :].T`** ──► `(N, d) @ (d, k) = (N, k)` ✅"
 }

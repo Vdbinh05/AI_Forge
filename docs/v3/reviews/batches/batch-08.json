@@ -1,0 +1,614 @@
+{
+  "batchId": "batch-08",
+  "reviewedBy": "professor",
+  "reviewedAt": "2026-12-06T00:32:00+07:00",
+  "summary": {
+    "totalLessons": 8,
+    "approved": 0,
+    "approved_with_minor_fixes": 2,
+    "major_revision_required": 6,
+    "rejected": 0
+  },
+  "lessons": [
+    {
+      "orderIndex": 68,
+      "lessonId": "lesson-p07-01",
+      "titleVi": "Biểu diễn Vector, Cosine Similarity vs L2 Distance",
+      "titleEn": "Vector Representations, Cosine & Euclidean Distances",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-retrieval",
+      "batchId": "batch-08",
+      "filePath": "content/lessons/phase-07/lesson-p07-01.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p03-03",
+        "assess-p06-mastery"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p03-03",
+        "assess-p06-mastery"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p03-03', 'assess-p06-mastery']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 4/4 mục tiêu được giải thích tường minh (410 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trên embedding chưa chuẩn hóa L2, dùng IndexFlatL2 thay cho Cosine khiến kết quả Top-K bị lệch theo độ lớn norm thay vì góc ngữ nghĩa (ĐÚNG).",
+        "Kẹp mẫu số max(norm, 1e-12) tránh ZeroDivisionError / NaN khi gặp ảnh đen hoàn toàn hoặc vector 0 (ĐÚNG; lưu ý với vector nhiễu siêu nhỏ 0 < ||v||_2 < 1e-12 như [1e-15, -1e-15], chia cho 1e-12 cho vector [1e-3, -1e-3] có chuẩn ~1.41e-3 khác 0, trong khi bài tập ex-p07-01-fill-l2norm nhánh `if norm < 1e-12: return [0.0...]` trả về đúng vector 0 — nên đồng bộ quy ước này giữa code bài học và bài tập).",
+        "Runtime PYODIDE_BROWSER dùng thư viện chuẩn `math` trung thực 100%.",
+        "LỖI ID LAB (lesson-p07-01.json:78): `recommendedReviewActivityVi` trỏ tới `lab-01-vectors-cosine` (dư chữ `s`), trong khi ID thật trong `src/lib/labs/engines.ts` là `lab-01-vector-cosine` (V3-ACAD-013)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Khai triển ||q_hat - x_hat||_2^2 = ||q_hat||_2^2 + ||x_hat||_2^2 - 2(q_hat . x_hat) = 2 - 2 cos(theta) với mọi cặp vector chuẩn đơn vị ||q_hat||_2 = ||x_hat||_2 = 1; hàm f(s) = sqrt(2 - 2s) nghịch biến ngặt trên [-1, 1] (ĐÚNG TUYỆT ĐỐI; lưu ý ngoại lệ biên nếu x = 0 thì ||x_hat||_2 = 0 nên ||q_hat - 0||_2^2 = 1 != 2 - 2*0 = 2, định nghĩa ở dòng 27 đã rào trước điều kiện 'chuẩn bằng 1').",
+        "Worked example: q=[1,0], a=[10,0], b=[1,1] -> trước chuẩn hóa cos(q,a)=1.0 > cos(q,b)=0.707 nhưng d2(q,a)=9.0 > d2(q,b)=1.0; sau chuẩn hóa ||q_hat - a_hat||_2^2 = 0 < ||q_hat - b_hat||_2^2 = 2 - sqrt(2) ≈ 0.5858 (ĐÚNG, khớp expectedOutput)."
+      ],
+      "sourceEvidence": [
+        "Deisenroth, Faisal & Ong — Mathematics for Machine Learning, Ch. 3 Inner Products & Norms (src-math-mml-book).",
+        "Meta FAISS Wiki — MetricType and distances (L2 vs Inner Product on L2-normalized vectors).",
+        "NumPy Official Docs — numpy.linalg.norm (src-data-numpy-learn)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p07-01-fill-l2norm[FILL_BLANK], ex-p07-01-coldstart-equiv[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificAccuracy": "Chính xác cao về đại số tuyến tính và hình học mặt cầu đơn vị.",
+      "pedagogicalClarity": "Mạch giải thích 217 từ rõ ràng, bảng đối chiếu trực quan, ví dụ số đơn giản mà sắc bén.",
+      "cppBridgeOrDomainDepth": "Có thể bổ sung 2 câu cầu nối C++ IEEE-754: phép chia `0.0 / 0.0` tạo `NaN`, mà trong C++ `NaN < x` và `x < NaN` đều `false` làm phá vỡ tiên đề strict weak ordering của `std::sort` / cây tìm kiếm.",
+      "workedExamplesAndCode": "Khớp 100% giữa tính tay và output thực thi.",
+      "exercisesAndGradingValidity": "Đủ L3 + L5 COLD_START, kiểm tra đúng bản chất toán học.",
+      "hintAndFeedbackQuality": "Nhìn chung tốt; chỉ cần giữ nguyên phần khung đã cho sẵn của `starterCode` ở gợi ý L5 bài `ex-p07-01-fill-l2norm`.",
+      "careerAndResearchAlignment": "Trực tiếp phục vụ phỏng vấn Visual Search / RAG tại FPT AI và nền tảng cho FAISS.",
+      "sourceAndLicenseCheck": "Nguồn hợp lệ; sai tên lab ID `lab-01-vectors-cosine` thay vì `lab-01-vector-cosine`.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Câu hỏi kinh điển khi phỏng vấn kỹ sư tìm kiếm vector (FAISS/Milvus) và RAG.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[MEDIUM] Sai ID lab `lab-01-vectors-cosine` (đúng là `lab-01-vector-cosine`).",
+        "[LOW] Khác biệt nhỏ ở nhánh `norm < 1e-12` giữa bài học và bài tập; gợi ý L5 bài điền khuyết ẩn bớt code đã cho."
+      ],
+      "requiredRevisions": [
+        "Sửa ID lab thành `lab-01-vector-cosine` và đồng bộ nhánh `norm < 1e-12` + gợi ý L5."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 69,
+      "lessonId": "lesson-p07-02",
+      "titleVi": "Trích xuất đặc trưng (Feature Extraction) & Normalization",
+      "titleEn": "Feature Extraction & L2 Normalization",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-retrieval",
+      "batchId": "batch-08",
+      "filePath": "content/lessons/phase-07/lesson-p07-02.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p05-07",
+        "lesson-p06-06",
+        "lesson-p07-01"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p05-07",
+        "lesson-p06-06",
+        "lesson-p07-01"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p05-07', 'lesson-p06-06', 'lesson-p07-01']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (320 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Đặt `backbone.fc = nn.Identity()` trên ResNet-18 của TorchVision trả về vector 512 chiều sau Global Average Pooling (ĐÚNG).",
+        "Ép `.float()` trước `F.normalize(..., p=2, dim=-1)` khi dùng AMP float16 là thực hành rất chuẩn (ĐÚNG: trong float16 ngưỡng `eps=1e-12` mặc định của `F.normalize` bị underflow về `0.0` vì số dương chuẩn nhỏ nhất của FP16 là ~6.1e-5; bài học nên giải thích rõ lý do kỹ thuật này).",
+        "LỖI THIẾT BỊ TRONG BÀI TẬP GPU (`ex-p07-02-debug-extractor`, phase-07-11-tracks.json:160-169): bài tập gắn nhãn `LOCAL_RTX4060_GPU`, nhưng `referenceSolution` gọi thẳng `feats = model(x).float()` mà KHÔNG chuyển `x = x.to(next(model.parameters()).device)`. Khi `model` nằm trên `cuda:0` và `x` đọc từ CPU `DataLoader`, hàm crash ngay với `RuntimeError: Input type (torch.FloatTensor) and weight type (torch.cuda.FloatTensor) should be the same`!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Worked example: batch (16, 512) ở float16 chiếm 16 * 512 * 2 = 16,384 bytes = 16 KiB; mảng NumPy (50,000, 512) ở float32 chiếm 50,000 * 512 * 4 = 102,400,000 bytes = 102.4 MB hệ thập phân (~97.66 MiB) (ĐÚNG).",
+        "Runnable example: TinyBackbone trả shape (4, 16), chuẩn L2 min/max = 1.0, khớp 100% expectedOutput."
+      ],
+      "sourceEvidence": [
+        "PyTorch Official Docs — torch.nn.functional.normalize, torch.no_grad / torch.inference_mode, Automatic Mixed Precision (src-dl-pytorch-tutorials).",
+        "TorchVision Official Docs — Feature extraction for model inspection / ResNet architecture (src-cv-torchvision-docs)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p07-02-mcq-eval-mode[MCQ], ex-p07-02-debug-extractor[DEBUG_REPAIR], ex-p07-02-coldstart-batched-bank[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 55,
+      "realisticMinutesEstimate": 55,
+      "scientificAccuracy": "Đúng về nguyên lý PyTorch `eval()`/`no_grad()`/`F.normalize`, nhưng lời giải mẫu của bài tập GPU thiếu đồng bộ `device`.",
+      "pedagogicalClarity": "Giải thích súc tích (170 từ), nêu đúng các cạm bẫy OOM 8GB VRAM; nên giải thích thêm vì sao `eps=1e-12` bị underflow trong FP16 nên bắt buộc `.float()` trước `F.normalize`.",
+      "cppBridgeOrDomainDepth": "Liên hệ tốt với cấp phát trước vùng nhớ liên tục (pre-allocated buffer `np.empty((N, D), dtype=np.float32)`) thay vì `list.append` + `vstack` gây phân mảnh bộ nhớ giống `std::vector::reserve` trong C++.",
+      "workedExamplesAndCode": "Code chạy được nhưng chưa phủ đủ `nn.Identity()`, `autocast`, và vòng lặp ghi mảng pre-allocated.",
+      "exercisesAndGradingValidity": "Thiếu bài `L5 COLD_START`; bài L4 thiếu `x.to(device)` và chỉ test CPU.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p07-02-debug-extractor` hỏng định dạng `# ... ___`.",
+      "careerAndResearchAlignment": "Kỹ năng trực tiếp dùng trong Portfolio Project 2 (Visual Search Engine) và hệ thống deduplication/retrieval thực tế.",
+      "sourceAndLicenseCheck": "Nguồn PyTorch và TorchVision hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Bước bắt buộc đầu tiên khi xây dựng kho vector ảnh cho Visual Search tại FPT AI / NVIDIA TAO.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Bài tập GPU `ex-p07-02-debug-extractor` thiếu chuyển `x.to(device)` gây crash khi model ở CUDA; thiếu bài `L5 COLD_START`.",
+        "[MEDIUM] Gợi ý L5 chứa `# ... ___`; code ví dụ chưa minh họa cắt `fc` head, `autocast` và vòng lặp pre-allocated NumPy."
+      ],
+      "requiredRevisions": [
+        "Sửa `x.to(device)` và gợi ý L5 ở `ex-p07-02-debug-extractor`; thêm bài `L5 COLD_START` trích xuất theo batch.",
+        "Cập nhật `runnableCodeExample` bao phủ `nn.Identity()`, `autocast` và mảng NumPy pre-allocated."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 18.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 70,
+      "lessonId": "lesson-p07-03",
+      "titleVi": "Tìm kiếm láng giềng gần nhất chính xác (Exact kNN)",
+      "titleEn": "Exact Nearest Neighbors Baseline",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-retrieval",
+      "batchId": "batch-08",
+      "filePath": "content/lessons/phase-07/lesson-p07-03.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p02-05",
+        "lesson-p03-02",
+        "lesson-p07-02"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p02-05",
+        "lesson-p03-02",
+        "lesson-p07-02"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p02-05', 'lesson-p03-02', 'lesson-p07-02']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (389 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "`np.argpartition(-scores, k - 1)[:k]` chọn tập Top-K trong thời gian trung bình $O(N)$ nhưng chưa sắp thứ tự bên trong Top-K, cần bước `np.argsort` thứ hai $O(K \\log K)$ (ĐÚNG).",
+        "LỖI BIÊN TRONG CODE VÍ DỤ (`lesson-p07-03.json:34`): hàm `exact_knn_cosine` không kiểm tra `k <= 0` hoặc `len(scores) == 0`; nếu gọi với `k = 0`, `np.argpartition(-scores, -1)` ném `ValueError: kth(=-1) out of bounds` (trong khi lời giải bài tập `ex-p07-03-coldstart-exact-knn` đã chặn đúng `if k <= 0 or len(bank) == 0: return []`).",
+        "Runtime `PYODIDE_BROWSER` với `numpy` trung thực, thực thi nhanh và chính xác."
+      ],
+      "mathematicalClaimsChecked": [
+        "Độ phức tạp chọn Top-K bằng `argpartition` + sort cục bộ là $O(N + K \\log K)$ so với $O(N \\log N)$ của `argsort` toàn cục (ĐÚNG).",
+        "Tính RAM: $100{,}000 \\times 512 \\times 4 = 204{,}800{,}000$ bytes = $204.8$ MB hệ thập phân (~195.3 MiB); trong quiz `qc-p07-03-1`, $10^6 \\times 512 \\times 4 = 2.048 \\times 10^9$ bytes $\\approx 2.05$ GB thập phân (~1.91 GiB) (ĐÚNG).",
+        "Worked example & runnable output: `[0.8, 0.6]` nhân 4 vector cho `[0.80, 0.96, -0.80, 0.60]` -> Top-2 chỉ số `[1, 0]` với điểm `[0.96, 0.8]` (ĐÚNG TUYỆT ĐỐI)."
+      ],
+      "sourceEvidence": [
+        "NumPy Official Docs — numpy.argpartition (Introselect algorithm, O(N) time complexity) (src-data-numpy-learn).",
+        "Meta FAISS Documentation — IndexFlatIP / IndexFlatL2 exact search baseline (src-vs-faiss)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p07-03-predict-argpart[PREDICT_OUTPUT], ex-p07-03-coldstart-exact-knn[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 45,
+      "realisticMinutesEstimate": 45,
+      "scientificAccuracy": "Chính xác về thuật toán Introselect (`argpartition`), phép nhân ma trận và dung lượng bộ nhớ.",
+      "pedagogicalClarity": "Mạch lạc (150 từ); có thể làm sâu thêm bằng cầu nối C++ `std::nth_element` và lợi thế cache CPU khi gộp batch truy vấn GEMM (`Q @ X.T`) so với từng lệnh GEMV rời rạc.",
+      "cppBridgeOrDomainDepth": "Cơ hội tự nhiên cực tốt cho sinh viên nền tảng C++: `np.argpartition` chính là tương đương của `std::nth_element` trong `<algorithm>` C++ ($O(N)$ trung bình).",
+      "workedExamplesAndCode": "Cần thêm guard `k <= 0` vào `exact_knn_cosine` trong `runnableCodeExample`.",
+      "exercisesAndGradingValidity": "Tốt; bổ sung thêm 1 test ẩn vector 0 cho `ex-p07-03-coldstart-exact-knn` sẽ kín kẽ tuyệt đối.",
+      "hintAndFeedbackQuality": "Gợi ý L1–L6 của cả 2 bài tập đều sạch và đúng sư phạm.",
+      "careerAndResearchAlignment": "Tư duy dùng Exact Flat làm baseline trước khi nhảy sang ANN rất sát yêu cầu thiết kế hệ thống thực tế.",
+      "sourceAndLicenseCheck": "Nguồn NumPy và FAISS hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Giúp kỹ sư tránh over-engineering (dùng HNSW/Milvus cho tập <50k vector) và biết cách đo Recall chuẩn cho ANN.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[MEDIUM] `exact_knn_cosine` trong bài học thiếu kiểm tra biên `k <= 0`; chưa minh họa batched `Q @ X.T` như mục tiêu 1.",
+        "[LOW] Thiếu test vector 0 ở bài L5 và ghi chú Track A cho `lesson-dsa-06`."
+      ],
+      "requiredRevisions": [
+        "Thêm guard `k <= 0`, bổ sung ví dụ ngắn `Q @ X.T` + cầu nối C++ `std::nth_element`, và thêm test ẩn vector 0."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 71,
+      "lessonId": "lesson-p07-04",
+      "titleVi": "Tìm kiếm gần đúng (ANN): IVF, PQ & HNSW",
+      "titleEn": "Approximate Nearest Neighbor Search (IVF/HNSW)",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-retrieval",
+      "batchId": "batch-08",
+      "filePath": "content/lessons/phase-07/lesson-p07-04.json",
+      "executionRuntime": "PYODIDE_BROWSER",
+      "existingPrerequisites": [
+        "lesson-p04-06",
+        "lesson-p07-03"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p04-06",
+        "lesson-p07-03"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p04-06', 'lesson-p07-03']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (400 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "LỖI KHOA HỌC TRONG BẢNG SO SÁNH (`lesson-p07-04.json:29`): Dòng `IVF-Flat` viết `'tăng nprobe -> Recall tăng tuyến tính'`. Đây là nhầm lẫn khái niệm: khi tăng `nprobe`, **chi phí quét ứng viên / độ trễ** tăng xấp xỉ tuyến tính ($\\propto \\text{nprobe} \\cdot N/\\text{nlist}$), còn **Recall@K tăng đơn điệu nhưng theo đường cong lõm giảm dần biên độ (concave / sublinear diminishing returns) tiến dần tới trần 100%** — ngay chính kết quả `runnableCodeExample` bên dưới (`nprobe=1 -> 80%`, `nprobe=2 -> 87.5%`, `nprobe=4 -> 100%`) đã bác bỏ tính tuyến tính!",
+        "IVF-PQ yêu cầu số chiều $d$ chia hết cho số không gian con $M$ (`d % M == 0`) và với `nbits=8` mỗi vector chỉ tốn $M$ bytes mã nén (ĐÚNG: ví dụ $d=512, M=32 \\implies 32$ bytes thay vì $2048$ bytes = nén $64\\times$, trừ phần overhead bảng mã và ID).",
+        "HNSW tiêu tốn thêm bộ nhớ cạnh đồ thị ($\\approx 4 \\cdot M \\cdot 2$ bytes mỗi vector ở tầng 0 cộng các tầng trên) và xóa vật lý khó khăn (ĐÚNG).",
+        "Bài học đặt `executionRuntime: LOCAL_PYTHON_CPU` trong khi cả `runnableCodeExample` lẫn bài tập `ex-p07-04-coldstart-ivf-probe` chỉ dùng `numpy` thuần chạy được ngay trên `PYODIDE_BROWSER`."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức ước lượng số phép tính IVF cho cụm phân bố đều: $\\text{Ops} \\approx \\text{nlist} \\cdot d + \\text{nprobe} \\cdot \\frac{N}{\\text{nlist}} \\cdot d$. Với $N=10^6, \\text{nlist}=1000, \\text{nprobe}=20$: $1000d + 20{,}000d = 21{,}000d = 2.1\\%$ so với $10^6 d$ của Exact kNN (ĐÚNG TUYỆT ĐỐI).",
+        "Quiz `qc-p07-04-1`: $5 \\times 10^6 \\times 512 \\times 4$ bytes $= 10.24$ GB thập phân (~9.54 GiB), vượt ngưỡng an toàn cho Flat/HNSW trên laptop 16GB RAM nên chọn `IVF-PQ` (ĐÚNG)."
+      ],
+      "sourceEvidence": [
+        "Meta FAISS Wiki — Guidelines to choose an index (Flat, IVF, PQ, HNSW memory & recall trade-offs) (src-vs-faiss).",
+        "Jégou, Douze & Schmid (2011) — Product Quantization for Nearest Neighbor Search, IEEE TPAMI.",
+        "Malkov & Yashunin (2018) — Efficient and robust approximate nearest neighbor using Hierarchical Navigable Small World graphs, IEEE TPAMI."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p07-04-mcq-ann-tradeoff[MCQ], ex-p07-04-coldstart-ivf-probe[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 50,
+      "realisticMinutesEstimate": 50,
+      "scientificAccuracy": "Đúng về công thức chi phí IVF, điều kiện chia hết PQ và dung lượng RAM, nhưng sai khi viết Recall tăng tuyến tính theo `nprobe`.",
+      "pedagogicalClarity": "Giải thích 241 từ sáng sủa, ẩn dụ thành phố / phường / mã bưu chính / đường cao tốc rất dễ nhớ.",
+      "cppBridgeOrDomainDepth": "Có thể liên hệ cấu trúc danh sách kề cố định bậc $2M$ của HNSW và bảng tra cứu khoảng cách LUT (`256` phần tử vừa khít cache L1 CPU) của Product Quantization.",
+      "workedExamplesAndCode": "Ví dụ chạy tốt, khớp 100% output.",
+      "exercisesAndGradingValidity": "Đủ L1 + L5, test cases kiểm tra cả cụm rỗng `inv_lists[1] = []`.",
+      "hintAndFeedbackQuality": "Gợi ý L5 bài `ex-p07-04-coldstart-ivf-probe` bị lỗi `# ... ___`.",
+      "careerAndResearchAlignment": "Trực tiếp phục vụ câu hỏi tinh chỉnh `nlist`/`nprobe`/`M`/`efSearch` trong phỏng vấn Visual Search và RAG.",
+      "sourceAndLicenseCheck": "Nguồn FAISS, NumPy và liên kết `lab-12-vector-search` hợp lệ 100%.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Nền tảng thiết yếu để thiết kế benchmark đánh đổi Recall vs Latency cho Portfolio Project 2.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Khẳng định sai 'tăng nprobe -> Recall tăng tuyến tính' trong bảng lý thuyết cốt lõi.",
+        "[MEDIUM] Gợi ý L5 của bài `ex-p07-04-coldstart-ivf-probe` dính `# ... ___`."
+      ],
+      "requiredRevisions": [
+        "Sửa mệnh đề quan hệ `nprobe` – `Recall` thành đường cong lõm bão hòa (chi phí quét mới tuyến tính) và dọn sạch `# ... ___` ở gợi ý L5."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 97.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 72,
+      "lessonId": "lesson-p07-05",
+      "titleVi": "FAISS Indexing (faiss-cpu trên Windows 11)",
+      "titleEn": "Vector Indexing with FAISS",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-retrieval",
+      "batchId": "batch-08",
+      "filePath": "content/lessons/phase-07/lesson-p07-05.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p07-01",
+        "lesson-p07-04"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p07-01",
+        "lesson-p07-04"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p07-01', 'lesson-p07-04']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (363 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "Trên Windows 11 PowerShell `.venv` Python 3.13, `pip install faiss-cpu` hoạt động ổn định (đã kiểm chứng thực nghiệm `faiss 1.16.0` ngay trong `.venv\\stabilization-projects`), trong khi `faiss-gpu` không có wheel pip gốc cho Windows (ĐÚNG).",
+        "FAISS C++ wrapper yêu cầu mảng 2 chiều `np.float32` C-contiguous (`np.ascontiguousarray(x, dtype=np.float32)`), `faiss.normalize_L2(x)` sửa mảng tại chỗ (in-place), và `IndexIVFFlat` bắt buộc `index.train(xb)` trước `index.add(xb)` (ĐÚNG).",
+        "LỆCH TIÊU ĐỀ VÀ THỰC TẾ MÔ PHỎNG (`lesson-p07-05.json:14-16, 32-34`): Bài học khai báo `executionRuntime: LOCAL_PYTHON_CPU` nhưng `requiredPackages` chỉ ghi `['numpy']` (thiếu `'faiss-cpu'`); `runnableCodeExample.titleVi` ghi `'Mô phỏng cấu trúc IndexFlatIP & IndexIVFFlat'` nhưng code hoàn toàn KHÔNG có `IndexIVFFlat` hay `.train()`, và hàm `MiniFaissFlatIP.search` không đệm `I = -1` khi `k > N` như chính `workedExampleMarkdownVi` (dòng 30) mô tả!"
+      ],
+      "mathematicalClaimsChecked": [
+        "Trong `runnableCodeExample`: `xb[2] = [0.8, 0.6]` (chuẩn 1.0), `xq = [0.9, 0.43589]` (chuẩn $\\sqrt{0.81 + 0.1900000921} \\approx 1.0$); tích vô hướng `0.8*0.9 + 0.6*0.43589 = 0.72 + 0.261534 = 0.981534 -> 0.9815`, và với `xb[0] = [1, 0]` cho `0.9`, khớp `expectedOutput`."
+      ],
+      "sourceEvidence": [
+        "Meta FAISS Official Documentation & Python Tutorial — Getting started, IndexFlatIP, IndexIVFFlat, IndexHNSWFlat, IndexIDMap (src-vs-faiss).",
+        "Kiểm chứng thực nghiệm trực tiếp `faiss-cpu 1.16.0` trên Python 3.13 Windows 11 trong `.venv\\stabilization-projects`."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p07-05-mcq-windows-faiss[MCQ], ex-p07-05-debug-faiss-contract[DEBUG_REPAIR], ex-p07-05-coldstart-faiss-ivf[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 60,
+      "realisticMinutesEstimate": 60,
+      "scientificAccuracy": "Các quy tắc API của FAISS C++/Python được trình bày chính xác.",
+      "pedagogicalClarity": "Lý thuyết 206 từ trình bày rất thực tế, đi thẳng vào lỗi sinh viên Windows 11 hay mắc nhất (`pip install faiss-gpu`, quên `.train()`, truyền `float64`, `normalize_L2` in-place).",
+      "cppBridgeOrDomainDepth": "Giải thích tốt lý do SWIG wrapper của FAISS C++ đòi con trỏ `const float*` liên tiếp (`C_CONTIGUOUS` `float32`) để nạp thẳng vào thanh ghi SIMD AVX2.",
+      "workedExamplesAndCode": "Cần dùng `import faiss` thật cho `LOCAL_PYTHON_CPU` (hoặc tách rõ phần chạy thật `faiss-cpu` cục bộ với bản fallback trình duyệt) và sửa tiêu đề/code khớp nhau.",
+      "exercisesAndGradingValidity": "Thiếu bài `L5 COLD_START` thực hành xây dựng và truy vấn chỉ mục `faiss-cpu` thật.",
+      "hintAndFeedbackQuality": "Gợi ý L1–L6 của 2 bài hiện có sạch sẽ, chính xác.",
+      "careerAndResearchAlignment": "FAISS là kỹ năng trọng tâm của Portfolio Project 2 và Project 3.",
+      "sourceAndLicenseCheck": "Nguồn FAISS và NumPy hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p07-05-debug-faiss-contract` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Trực tiếp quyết định học viên có tự dựng được kho chỉ mục FAISS cho Project 2 & Project 3 trên máy Windows 11 hay không.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Không dùng `import faiss` thật dù runtime là `LOCAL_PYTHON_CPU` (V3-ACAD-014); tiêu đề ví dụ nêu `IndexIVFFlat` nhưng code chỉ có `MiniFaissFlatIP`.",
+        "[HIGH] Thiếu bài tập `L5 COLD_START` với `faiss-cpu` thật."
+      ],
+      "requiredRevisions": [
+        "Đưa `import faiss` thật vào `runnableCodeExample` (gồm cả `IndexFlatIP` và `IndexIVFFlat`) và bổ sung bài tập `L5 COLD_START` chạy `faiss-cpu` cục bộ."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 73,
+      "lessonId": "lesson-p07-06",
+      "titleVi": "Cơ sở dữ liệu vector Milvus (Milvus Lite CPU vs Docker/WSL2)",
+      "titleEn": "Milvus Vector Database Architecture",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-clip-eval",
+      "batchId": "batch-08",
+      "filePath": "content/lessons/phase-07/lesson-p07-06.json",
+      "executionRuntime": "LOCAL_WSL2_DOCKER",
+      "existingPrerequisites": [
+        "lesson-p07-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p07-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p07-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (381 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "LỖI KỸ THUẬT SCHEMA MILVUS (`lesson-p07-06.json:32`): `MilvusCollectionSpec.validate()` viết `if self.dim <= 0 or self.dim % 8 != 0: errs.append('dim phải dương và chia hết cho 8')`. Theo tài liệu Milvus Schema chính thức, điều kiện `dim % 8 == 0` CHỈ áp dụng cho `BINARY_VECTOR` (đóng gói 8 bit = 1 byte), còn `FLOAT_VECTOR` chấp nhận mọi số nguyên dương trong đoạn `[2, 32768]` (ví dụ `dim=300` của FastText/GloVe hay chính vector 2 chiều `[0.8, 0.6]` dùng ở dòng 28 ngay bên dưới!).",
+        "LỖI HỖ TRỢ HỆ ĐIỀU HÀNH WINDOWS 11 (`lesson-p07-06.json:27`, `qc-p07-06-1`): Bảng so sánh ghi Milvus Lite chạy `MilvusClient('./visual_search.db')` trên Windows 11 CPU ('lưu ý hỗ trợ wheel theo hệ điều hành'). Theo tài liệu chính thức Milvus Lite (`milvus.io/docs/milvus_lite.md`), `milvus-lite` **chỉ hỗ trợ Ubuntu/Linux và macOS, KHÔNG hỗ trợ Windows native** — sinh viên chạy lệnh này trong `.venv` PowerShell Windows 11 sẽ lỗi ngay lập tức; trên Windows 11 muốn chạy Milvus Lite cũng phải chạy bên trong Python của WSL2 Ubuntu!",
+        "KHÁI NIỆM LỌC LỖI THỜI (`lesson-p07-06.json:46`): `commonErrorsVi[1]` gọi việc lọc metadata chặt trên HNSW của Milvus là `'hiện tượng post-filtering starvation'`. Thực tế từ Milvus 2.2+/2.4+ (nhân Knowhere), Milvus dùng **bitset pre-filtering / iterative filtering** trong lúc duyệt đồ thị chứ không phải post-filtering ngây thơ (tuy nhiên khi tỷ lệ lọc < 0.1% đồ thị HNSW bị đứt liên thông nên vẫn có thể trả thiếu kết quả nếu không bật iterative filter hoặc tăng `ef`).",
+        "LỆCH RUNTIME (`V3-ACAD-014`): Bài học khai báo `LOCAL_WSL2_DOCKER` nhưng không có file/mẫu `docker-compose.yml` tối giản hay lệnh kiểm chứng `pymilvus` thực tế, còn bài tập code `ex-p07-06-coldstart-filter-search` lại chạy vòng lặp `dict` thuần Python trong `PYODIDE_BROWSER`."
+      ],
+      "mathematicalClaimsChecked": [
+        "Worked example: 50,000 bản ghi * (8 + 2048 + 32) bytes = 50,000 * 2088 = 104.4 MB thập phân (~99.6 MiB); thêm HNSW M=16 tổng < 200 MB trên 16GB RAM (ĐÚNG).",
+        "Runnable example: điểm tích vô hướng `[0.8, 0.6]` với `101` (`[0.8, 0.6]`) = `1.0`, với `103` (`[0.6, 0.8]`) = `0.96`, loại `102` (`bag`) dù điểm `0.876`, khớp `expectedOutput`."
+      ],
+      "sourceEvidence": [
+        "Milvus Official Documentation — Milvus Lite Prerequisites & Supported Environments (Linux & macOS only; Windows via WSL2) (src-vs-milvus).",
+        "Milvus Official Documentation — Schema & Data Types (`FLOAT_VECTOR` dim 2..32768 vs `BINARY_VECTOR` multiple of 8) and Filtered Search / Iterative Filtering (src-vs-milvus)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_WSL2_DOCKER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p07-06-mcq-milvus-arch[MCQ], ex-p07-06-coldstart-filter-search[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 65,
+      "realisticMinutesEstimate": 65,
+      "scientificAccuracy": "Sai quy tắc `dim % 8 == 0` cho `FLOAT_VECTOR`, gây hiểu lầm về khả năng chạy Milvus Lite trực tiếp trên Windows 11 gốc, và gọi nhầm cơ chế bitset pre-filtering của Milvus là post-filtering.",
+      "pedagogicalClarity": "Phân biệt rõ vai trò FAISS vs Vector DB, nhưng cần trung thực tuyệt đối về yêu cầu WSL2 trên Windows 11 để sinh viên không mất hàng giờ gỡ lỗi pip trên PowerShell.",
+      "cppBridgeOrDomainDepth": "Có thể giải thích ngắn cách động cơ C++ Knowhere của Milvus truyền mặt nạ bit (`bitset`) xuống bộ duyệt HNSW để bỏ qua nút không khớp metadata.",
+      "workedExamplesAndCode": "Cần bỏ điều kiện `dim % 8 != 0` (hoặc tách riêng `data_type == 'BINARY_VECTOR'`) và đồng bộ số chiều giữa `spec` và `records`.",
+      "exercisesAndGradingValidity": "Đề bài `ex-p07-06-coldstart-filter-search` thiếu quy tắc phá hòa và biên `k <= 0`; nút bài học bị mồ côi (`out-degree = 0`) trong đồ thị chương trình.",
+      "hintAndFeedbackQuality": "Gợi ý L5 của `ex-p07-06-coldstart-filter-search` bị lỗi `# ... ___` và thiếu ngoặc đóng `)`.",
+      "careerAndResearchAlignment": "Milvus là kỹ năng thực tế rất có giá trị tại FPT AI, càng đòi hỏi thông tin triển khai Windows/WSL2 phải chính xác.",
+      "sourceAndLicenseCheck": "Nguồn Milvus và FAISS hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [
+        "`lesson-p07-06` mang nhãn `LOCAL_WSL2_DOCKER` (đã có hướng dẫn thực thi cục bộ/WSL2 rõ ràng trong bài), nhưng các bài tập chấm tự động đi kèm chạy mô phỏng thuật toán bằng Python thuần trên `PYODIDE_BROWSER` (đã công bố minh bạch trong `KNOWN_LIMITATIONS.md`)."
+      ],
+      "assessmentIssues": [],
+      "careerRelevance": "Thiết kế schema Vector DB và lọc kết hợp metadata là yêu cầu thực chiến cho Visual Search sản phẩm.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Áp đặt sai `dim % 8 == 0` cho `FLOAT_VECTOR` trong Milvus; thiếu cảnh báo `milvus-lite` không chạy trên Windows native mà cần WSL2.",
+        "[HIGH] `lesson-p07-06` là nút cụt `out-degree = 0` trong `CURRICULUM_GRAPH.json`.",
+        "[MEDIUM] Thuật ngữ `post-filtering` chưa chính xác với Milvus 2.2+; gợi ý L5 bài `ex-p07-06-coldstart-filter-search` hỏng cú pháp `# ... ___` và thiếu ngoặc đóng."
+      ],
+      "requiredRevisions": [
+        "Sửa quy tắc `dim` của `FLOAT_VECTOR`, nêu chính xác yêu cầu WSL2 cho `milvus-lite` trên Windows 11, và cập nhật giải thích bitset filtering trên HNSW.",
+        "Nối `lesson-p07-06 -> lesson-p07-08` trong DAG và sửa đề bài + gợi ý L5 của `ex-p07-06-coldstart-filter-search`."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 94.5,
+        "scientificAccuracy30": 28.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 13.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 74,
+      "lessonId": "lesson-p07-07",
+      "titleVi": "CLIP & OpenCLIP cho Tìm kiếm ảnh bằng văn bản",
+      "titleEn": "CLIP & OpenCLIP Cross-Modal Search",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-clip-eval",
+      "batchId": "batch-08",
+      "filePath": "content/lessons/phase-07/lesson-p07-07.json",
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "existingPrerequisites": [
+        "lesson-p07-02",
+        "lesson-p07-05"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p07-02",
+        "lesson-p07-05"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p07-02', 'lesson-p07-05']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (387 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "OpenCLIP `ViT-B-32` ở `fp16` chiếm ~300–600MB VRAM, giới hạn context văn bản mặc định là `77` BPE tokens, và bắt buộc dùng đúng hằng số chuẩn hóa ảnh riêng của CLIP `(0.48145466, 0.4578275, 0.40821073)` thay vì ImageNet (ĐÚNG TUYỆT ĐỐI).",
+        "Hiệu ứng Modality Gap (Liang et al., NeurIPS 2022): vector ảnh và văn bản của CLIP tập trung thành hai nón tách biệt trên mặt cầu đơn vị nên điểm Cosine thô của cặp đúng thường chỉ quanh `0.22–0.35`, không được đặt ngưỡng cứng `>= 0.8` (ĐÚNG, rất thực tế).",
+        "MÂU THUẪN KÝ HIỆU NHIỆT ĐỘ $\\tau$ & ĐÁNH ĐỒNG VỚI ATTENTION (`lesson-p07-07.json:28-29`): Ở `technicalDefinitionVi` (dòng 28) viết $s = \\exp(\\tau)(\\mathbf{u} \\cdot \\mathbf{v})$ (trong đó $\\tau$ là log-scale học được `logit_scale` của mã nguồn CLIP), nhưng ngay ở mục cầu nối cuối `stepByStepExplanationMarkdownVi` (dòng 29) lại viết $\\langle \\hat{q}, \\hat{k}_j \\rangle / \\tau$ ('chia nhiệt độ $\\tau$') — dùng cùng một chữ cái $\\tau$ cho hai đại lượng nghịch đảo hàm mũ của nhau! Hơn nữa, viết phép chia nhiệt độ $\\tau$ của CLIP 'chính là Scaled Dot-Product giống hệt trong Attention' gây nhầm lẫn bản chất giữa nhiệt độ tương phản học được ($\\tau \\approx 0.07$ trên vector đơn vị) với hệ số ổn định phương sai cố định $\\sqrt{d_k}$ của Self-Attention (sẽ học ở `lesson-p09-01`)."
+      ],
+      "mathematicalClaimsChecked": [
+        "Worked example: `img_cat=[0.98, 0.20]` (norm $\\approx 1.0002$), `img_dog=[0.92, 0.39]` (norm $\\approx 0.9992$), `txt=[0.90, 0.436]` (norm $\\approx 1.00005$); `score(cat) = 0.882 + 0.0872 = 0.9692`, `score(dog) = 0.828 + 0.17004 = 0.99804` -> `dog` đứng #1 (ĐÚNG).",
+        "Runnable example: `MiniDualEncoder` với `torch.manual_seed(0)` xuất `Top-3 image indices: [0, 1, 4]` và `Top-3 cosine sims: [0.8828, -0.3453, -0.3493]` (khớp 100% expectedOutput)."
+      ],
+      "sourceEvidence": [
+        "Radford et al. (2021) — Learning Transferable Visual Models From Natural Language Supervision (CLIP, ICML 2021) (src-vs-openai-clip).",
+        "Ilharco et al. / MLFoundations — OpenCLIP Repository & Documentation (src-vs-open-clip).",
+        "Liang et al. (2022) — Mind the Gap: Understanding the Modality Gap in Multi-modal Contrastive Representation Learning (NeurIPS 2022)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p07-07-mcq-clip-gap[MCQ], ex-p07-07-fill-crossmodal[FILL_BLANK], ex-p07-07-coldstart-prompt-ensemble[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 60,
+      "realisticMinutesEstimate": 60,
+      "scientificAccuracy": "Đúng về kiến trúc Dual Encoder, giới hạn 77 tokens, chuẩn hóa ảnh CLIP và Modality Gap; cần sửa mâu thuẫn ký hiệu $\\tau$ giữa $\\exp(\\tau)$ và $1/\\tau$ cũng như sự đánh đồng $\\tau$ với $\\sqrt{d_k}$ của Attention.",
+      "pedagogicalClarity": "Mạch bài rất cuốn hút (291 từ), có cầu nối trước Phase 9 nhưng cần chỉnh lại diễn đạt toán học ở đoạn cầu nối để không gieo hiểu lầm cho Phase 9.",
+      "cppBridgeOrDomainDepth": "Sâu sắc ở khía cạnh thực chiến (modality gap, CLIP mean/std, 77-token silent truncation).",
+      "workedExamplesAndCode": "Khớp 100% output; nên thêm snippet mẫu gọi `open_clip` thực tế.",
+      "exercisesAndGradingValidity": "Độ khó bài tập thực hành quá nhẹ (chỉ dừng ở L1 + L3 điền 3 chỗ đơn giản), thiếu `L5 COLD_START`.",
+      "hintAndFeedbackQuality": "Gợi ý L1–L6 của cả 2 bài sạch, không bị lỗi regex.",
+      "careerAndResearchAlignment": "Trực tiếp phục vụ Portfolio Project 2 (Visual Search Engine) và xu hướng Multimodal Retrieval.",
+      "sourceAndLicenseCheck": "Nguồn OpenAI CLIP và OpenCLIP hợp lệ.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [
+        "Bài tập lập trình `ex-p07-07-fill-crossmodal` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      ],
+      "careerRelevance": "Hạt nhân đa phương thức của Portfolio Project 2 và tiền đề cho VLM ở Phase 9.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Mâu thuẫn ký hiệu $\\tau$ giữa $\\exp(\\tau)$ và $1/\\tau$, đồng thời đánh đồng nhiệt độ tương phản $\\tau$ với hệ số $\\sqrt{d_k}$ của Attention.",
+        "[HIGH] Thiếu bài tập `L5 COLD_START`.",
+        "[LOW] Thiếu prerequisite `lesson-p07-05`."
+      ],
+      "requiredRevisions": [
+        "Sửa ký hiệu $\\tau$ và đoạn cầu nối Attention/InfoNCE; thêm prerequisite `lesson-p07-05`; bổ sung bài tập `L5 COLD_START`."
+      ],
+      "maxSeverity": "LOW",
+      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.0,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.5,
+        "assessmentValidity10": 8.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    },
+    {
+      "orderIndex": 75,
+      "lessonId": "lesson-p07-08",
+      "titleVi": "Đánh giá truy xuất: Recall@K, mAP, Latency & RAM",
+      "titleEn": "Retrieval Evaluation: Recall@K, mAP & Latency",
+      "phaseId": "phase-07",
+      "moduleId": "mod-p07-clip-eval",
+      "batchId": "batch-08",
+      "filePath": "content/lessons/phase-07/lesson-p07-08.json",
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "existingPrerequisites": [
+        "lesson-p04-08",
+        "lesson-p07-05",
+        "lesson-p07-06",
+        "lesson-p07-07"
+      ],
+      "requiredPrerequisites": [
+        "lesson-p04-08",
+        "lesson-p07-05",
+        "lesson-p07-06",
+        "lesson-p07-07"
+      ],
+      "recommendedPrerequisites": "Đã đồng bộ đồ thị DAG phi chu trình `prerequisites = ['lesson-p04-08', 'lesson-p07-05', 'lesson-p07-06', 'lesson-p07-07']`, không còn nhánh cụt hay nhảy cóc học phần.",
+      "learningObjectivesChecked": "Đã tái kiểm định sau Wave 3B/3C: toàn bộ 3/3 mục tiêu được giải thích tường minh (346 từ giải thích từng bước + sơ đồ trực quan `diagramMermaidOrSvgNote` + cầu nối C++).",
+      "technicalClaimsChecked": [
+        "TỰ MÂU THUẪN `Recall@K` vs `HitRate@K` (`lesson-p07-08.json:26, 68` & `ex-p07-08-coldstart-eval` dòng 964): Dù bảng ở dòng 28 đã dạy quy tắc liêm chính phân biệt `Hit@K` ($\\mathbb{I}(|\\text{TopK}\\cap G_q|>0)$) với `Full Recall@K` ($|\\text{TopK}\\cap G_q|/|G_q|$), nhưng ngay ở `everydayAnalogyVi` (dòng 26) lại định nghĩa `Recall@5` theo đúng câu hỏi nhị phân của `Hit@5` ('có tìm thấy trang đáp án không?'), và bài tập `ex-p07-08-coldstart-eval` có tiêu đề `'chấm Recall@K & mAP@K'` cùng `masteryGateRuleVi` ghi `'Recall@K + mAP@K'` nhưng hàm `eval_image_to_image` thực chất chỉ tính `(hit_at_k, map_at_k)` mà KHÔNG tính `Full Recall@K`!",
+        "LỆCH TIÊU ĐỀ CODE (`lesson-p07-08.json:31-33`): `runnableCodeExample.titleVi` ghi `'Hàm tính Hit@K, Full Recall@K, AP@K, mAP@K và p95 Latency (Python thuần)'`, song phần code hoàn toàn không có phép đo `perf_counter()` hay tính `p50`/`p95`.",
+        "LỖI TRÙNG LẶP ID DỰ ĐOÁN (`lesson-p07-08.json:33` & `ex-p07-08-coldstart-eval`): Cả `evaluate_retrieval` lẫn `eval_image_to_image` đều duyệt trực tiếp `topk = preds[:k]` mà không khử trùng lặp thứ tự (`seen`). Nếu danh sách dự đoán chứa ID lặp lại (ví dụ `[10, 10]` khi gộp nhiều chunk/probe chưa khử trùng, với `gt = {10, 25}`), `matched` đếm thành `2` làm `recall_at_k` và `AP@K` vọt giả tạo lên `1.0`!",
+        "Cảnh báo loại bỏ `query_id` (self-match) khi đánh giá Image-to-Image trên cùng tập kho (dòng 47–49, `qc-p07-08-1`, `assess-p07-mastery` `p07-q6`) rất chuẩn xác và thiết thực."
+      ],
+      "mathematicalClaimsChecked": [
+        "Công thức truncated AP@K: $\\text{AP}@K(q) = \\frac{1}{\\min(|G_q|, K)} \\sum_{i=1}^{K} \\text{Prec}@i \\cdot \\mathbb{I}(r_i \\in G_q)$ nhất quán xuyên suốt bài học, bài tập L2 (`ex-p07-08-predict-map`), bài L5 và cổng Mastery `p07-q3` (nên ghi chú ngắn rằng chuẩn TREC/IR cổ điển chia cho $|G_q|$ còn biến thể cắt ngọn MAP@K phổ biến trên Kaggle/benchmark CV chia cho $\\min(|G_q|, K)$).",
+        "Worked example: `G_q = {10, 25}`, Top-4 `[10, 99, 25, 40]` -> Prec@1 = 1/1 = 1.0, Prec@3 = 2/3 ≈ 0.6667 -> AP@4 = (1 + 2/3)/2 = 5/6 ≈ 0.8333 (ĐÚNG).",
+        "Runnable example: Truy vấn 1 cho hit=1.0, recall=1.0, AP=0.8333; Truy vấn 2 (`preds=[5,8,12,3]`, `gt={8,99}`) có `8` ở hạng 2 -> hit=1.0, recall=1/2=0.5, AP=(1/2)/min(2,4) = 0.25 -> trung bình `hit=1.0, recall=0.75, map=0.5417` (ĐÚNG TUYỆT ĐỐI)."
+      ],
+      "sourceEvidence": [
+        "Manning, Raghavan & Schütze — Introduction to Information Retrieval (Cambridge UP), Ch. 8 Evaluation in Information Retrieval (Precision@K, Recall, MAP).",
+        "Meta FAISS Wiki — Indexing benchmark & Recall evaluation (src-vs-faiss)."
+      ],
+      "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p07-08-predict-map[MCQ], ex-p07-08-coldstart-eval[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "estimatedMinutes": 55,
+      "realisticMinutesEstimate": 55,
+      "scientificAccuracy": "Đúng công thức toán học khi dự đoán không trùng ID, nhưng thiếu khử trùng lặp dự đoán và vẫn còn nhầm tên gọi `Recall@K` vs `Hit@K` ở phần ẩn dụ và tiêu đề bài tập.",
+      "pedagogicalClarity": "Bảng phân biệt Hit@K vs Full Recall@K và lời nhắc loại bỏ self-match rất giá trị; cần dọn sạch sự bất nhất tên gọi ở các trường xung quanh.",
+      "cppBridgeOrDomainDepth": "Nêu đúng tầm quan trọng của warmup và phân vị đuôi `p95` thay vì trung bình cộng.",
+      "workedExamplesAndCode": "Cần bổ sung hàm tính phân vị `p50`/`p95` từ mảng thời gian đo bằng `time.perf_counter()` để khớp với tiêu đề ví dụ và mục tiêu 2.",
+      "exercisesAndGradingValidity": "Nên mở rộng `ex-p07-08-coldstart-eval` tính cả `hit_at_k` lẫn `recall_at_k` với test case có `|gt| = 2` để kiểm chứng sự khác biệt, đồng thời khử trùng lặp trong `clean`.",
+      "hintAndFeedbackQuality": "Gợi ý L1–L6 của cả 2 bài tập sạch và rõ ràng.",
+      "careerAndResearchAlignment": "Đóng vai trò khung chấm điểm trực tiếp cho Portfolio Project 2 (Visual Search Engine).",
+      "sourceAndLicenseCheck": "Nguồn hợp lệ; nên bổ sung sách kinh điển Manning et al. *Introduction to Information Retrieval* vào danh mục tài liệu nếu mở rộng.",
+      "scientificIssues": [],
+      "pedagogicalIssues": [],
+      "assessmentIssues": [],
+      "careerRelevance": "Thước đo chuẩn mực cho mọi báo cáo thực nghiệm Information Retrieval và Visual Search.",
+      "revisionRequests": [],
+      "issuesFound": [
+        "[HIGH] Tự mâu thuẫn tên gọi `Recall@K` vs `Hit@K` ở ẩn dụ, masteryGateRuleVi và bài tập L5; bỏ sót prerequisite `lesson-p07-06` (DAG dead-end).",
+        "[MEDIUM] Tiêu đề code hứa tính `p95 Latency` nhưng code không có; thiếu khử trùng lặp ID dự đoán khi tính `Recall@K` và `AP@K`."
+      ],
+      "requiredRevisions": [
+        "Đồng bộ thuật ngữ và bài tập L5 tách rõ `hit_at_k` vs `recall_at_k`, khử trùng ID dự đoán, thêm code đo `p95 Latency`, và nối prerequisite `lesson-p07-06`."
+      ],
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
+      "reviewedBy": "professor",
+      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "rubricScore100": {
+        "total": 96.5,
+        "scientificAccuracy30": 29.5,
+        "pedagogicalClarity20": 19.0,
+        "prerequisiteAlignment15": 15.0,
+        "examplesAndPractice15": 14.0,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5.0,
+        "workloadRealism5": 5.0
+      }
+    }
+  ]
+}

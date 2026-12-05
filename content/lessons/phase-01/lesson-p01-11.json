@@ -25,17 +25,18 @@
   "quickRecallVi": "Ở C++, `std::ifstream` / `std::ofstream` tự giải phóng file descriptor trong destructor khi ra khỏi block. Python dùng Context Manager `with open(...) as f:` cho hành vi RAII tương tự.",
   "everydayAnalogyVi": "`with open(...)` giống vào thư viện mượn phòng đọc có thẻ tự động: dù bạn học xong bình thường hay gặp sự cố bỏ ra ngoài gấp, cửa phòng vẫn tự động khóa và trả chìa an toàn.",
   "technicalDefinitionVi": "**Context Manager & `pathlib.Path` & JSON**: Khối `with` gọi `__enter__` khi vào và luôn đảm bảo gọi `__exit__` (đóng file) khi rời khối. `Path` biểu diễn đường dẫn hướng đối tượng dùng toán tử `/` (`root / 'data' / 'train.json'`).",
-  "stepByStepExplanationMarkdownVi": "### 1. Bắt buộc ghi `encoding=\"utf-8\"` trên Windows 11\n\n```python\nfrom pathlib import Path\nimport json\n\nmetrics_path = Path(\"runs\") / \"exp01\" / \"metrics.json\"\n```\n\n### 2. Chuyển đổi JSON trong bộ nhớ vs trên đĩa\n\n- `json.dumps(obj, ensure_ascii=False, indent=2)` -> trả về `str` (chú ý `ensure_ascii=False` để không biến chữ tiếng Việt thành `\\u1ebf`).\n- `json.loads(json_str)` -> chuyển ngược thành `dict` / `list` Python.",
-  "workedExampleMarkdownVi": "Với dữ liệu `cfg = {\"model\": \"ResNet18\", \"note\": \"Độ chính xác\"}`:\n1. `raw = json.dumps(cfg, ensure_ascii=False)` giữ nguyên dấu tiếng Việt.\n2. `parsed = json.loads(raw)` khôi phục đúng `parsed[\"note\"] == \"Độ chính xác\"`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Đọc/ghi tệp an toàn bằng `with open(..., encoding=\"utf-8\")`\n\nTrong C++, `std::ifstream` và `std::ofstream` tự đóng tệp nhờ destructor (RAII). Trong Python, cấu trúc tương đương bắt buộc phải dùng là **Context Manager `with open(...) as f:`** — tự động gọi `f.close()` ngay khi rời khối lệnh kể cả khi bên trong phát sinh ngoại lệ!\n- **Quy tắc bắt buộc trên Windows 11**: Luôn truyền tường minh `encoding=\"utf-8\"`. Nếu bỏ trống, Python 3.13 trên Windows dùng bảng mã hệ thống cục bộ (như `cp1252`), gây lỗi `UnicodeDecodeError` hoặc làm hỏng toàn bộ dấu tiếng Việt.\n- **Ba chế độ mở tệp (`mode`) cần phân biệt rõ**:\n  - `\"r\"`: Chỉ đọc (mặc định); ném `FileNotFoundError` nếu tệp chưa tồn tại.\n  - `\"w\"`: **Ghi mới / Ghi đè** — tạo tệp nếu chưa có, nhưng **xóa trắng toàn bộ nội dung cũ** nếu tệp đã tồn tại!\n  - `\"a\"`: **Ghi nối tiếp (Append)** — giữ nguyên dữ liệu cũ và ghi thêm dòng mới vào cuối tệp (rất chuẩn để ghi nhật ký huấn luyện `.jsonl` theo từng epoch).\n\n```python\nfrom pathlib import Path\nimport json\n\nmetrics_path = Path(\"runs\") / \"exp01\" / \"metrics.json\"\nmetrics_path.parent.mkdir(parents=True, exist_ok=True)\nwith open(metrics_path, \"w\", encoding=\"utf-8\") as f:\n    json.dump({\"model\": \"ResNet18\", \"ghi_chu\": \"Đạt chuẩn\"}, f, ensure_ascii=False, indent=2)\n```\n\n### 2. Đường dẫn đa nền tảng với `pathlib.Path`\n\nThay vì ghép chuỗi thủ công `\"runs\\\\\" + name` dễ dính lỗi ký tự thoát `\\n`, `\\t` trên Windows rồi gãy khi đưa lên Linux Docker, `Path(\"runs\") / name / \"best.pt\"` tự động chuẩn hóa dấu phân cách theo hệ điều hành, hỗ trợ `.parent.mkdir(parents=True, exist_ok=True)`, `.exists()`, `.name`, `.suffix`.\n\n### 3. Phân biệt bộ tứ hàm `json`: `dump`/`load` vs `dumps`/`loads`\n\n- **Làm việc trực tiếp với tệp (`file object`)**: `json.dump(obj, f, ensure_ascii=False)` ghi ra tệp `f`; `json.load(f)` đọc từ tệp `f` thành `dict`/`list`.\n- **Làm việc với chuỗi trong bộ nhớ (`str`, chữ `s` = string)**: `json.dumps(obj, ensure_ascii=False)` xuất ra chuỗi JSON; `json.loads(text)` giải mã từ chuỗi JSON. Luôn bật `ensure_ascii=False` để tiếng Việt có dấu không bị mã hóa thành `\\u1ebf`.",
+  "workedExampleMarkdownVi": "Quy trình lưu và nạp lại báo cáo thí nghiệm tiếng Việt trên hệ thống tệp tạm thời (`/tmp` trên Pyodide hoặc thư mục tạm trên Windows 11):\n1. Tạo đường dẫn `cfg_path = Path(tmp_dir) / \"exp01\" / \"report.json\"` và tạo thư mục cha bằng `cfg_path.parent.mkdir(parents=True, exist_ok=True)`.\n2. Mở tệp ở chế độ `\"w\"` kèm `encoding=\"utf-8\"`, gọi `json.dump(..., f, ensure_ascii=False)` để ghi dữ liệu xuống đĩa.\n3. Mở lại ở chế độ `\"a\"` trên tệp `train.log` để nối thêm 2 dòng nhật ký mà không mất dòng đầu, rồi đọc kiểm chứng bằng `\"r\"`.",
   "runnableCodeExample": {
-    "titleVi": "Thao tác pathlib.PureWindowsPath và JSON tiếng Việt trong bộ nhớ",
+    "titleVi": "Ghi/đọc tệp JSON tiếng Việt thật bằng with open(..., encoding='utf-8') và pathlib",
     "language": "python",
-    "code": "import json\nfrom pathlib import PureWindowsPath\n\nckpt = PureWindowsPath(\"D:/Code Web/StudyAI\") / \"checkpoints\" / \"best.pt\"\nprint(\"Đường dẫn:\", ckpt, \"| Tên file:\", ckpt.name, \"| Đuôi:\", ckpt.suffix)\n\nreport = {\"week\": 1, \"topic\": \"Phục hồi Python\", \"passed\": True}\npayload = json.dumps(report, ensure_ascii=False)\nprint(\"JSON:\", payload)\nrestored = json.loads(payload)\nprint(\"Đọc lại:\", restored[\"topic\"], restored[\"passed\"])",
+    "code": "import json\nimport tempfile\nfrom pathlib import Path\n\nwith tempfile.TemporaryDirectory() as tmp:\n    report_path = Path(tmp) / \"runs\" / \"exp01\" / \"report.json\"\n    report_path.parent.mkdir(parents=True, exist_ok=True)\n\n    payload = {\"week\": 1, \"chu_de\": \"Phục hồi Python\", \"passed\": True}\n    with open(report_path, \"w\", encoding=\"utf-8\") as f:\n        json.dump(payload, f, ensure_ascii=False)\n\n    with open(report_path, \"r\", encoding=\"utf-8\") as f:\n        loaded = json.load(f)\n\n    log_path = report_path.parent / \"train.log\"\n    with open(log_path, \"w\", encoding=\"utf-8\") as f:\n        f.write(\"epoch=1 loss=0.82\\n\")\n    with open(log_path, \"a\", encoding=\"utf-8\") as f:\n        f.write(\"epoch=2 loss=0.54\\n\")\n    lines = log_path.read_text(encoding=\"utf-8\").splitlines()\n\nprint(\"Đọc từ tệp JSON:\", loaded[\"chu_de\"], \"| passed:\", loaded[\"passed\"])\nprint(\"Số dòng log sau append:\", len(lines), \"| Dòng cuối:\", lines[-1])",
     "lineExplanationsVi": [
-      "Dòng 4: Toán tử `/` nối thư mục tự động theo chuẩn hệ điều hành.",
-      "Dòng 8–10: `ensure_ascii=False` giữ nguyên ký tự Unicode tiếng Việt trong JSON."
+      "Dòng 6–7: Dùng `Path` nối đường dẫn con và `.parent.mkdir(parents=True, exist_ok=True)` tạo sẵn cây thư mục cha an toàn.",
+      "Dòng 10–14: Ghi và đọc tệp JSON thật bằng `with open(..., encoding=\"utf-8\")` kết hợp `json.dump` / `json.load` giữ nguyên dấu tiếng Việt.",
+      "Dòng 16–21: Minh họa sự khác nhau giữa chế độ `'w'` (tạo dòng đầu) và `'a'` (ghi nối dòng thứ hai mà không xóa dòng đầu)."
     ],
-    "expectedOutput": "Đường dẫn: D:\\Code Web\\StudyAI\\checkpoints\\best.pt | Tên file: best.pt | Đuôi: .pt\nJSON: {\"week\": 1, \"topic\": \"Phục hồi Python\", \"passed\": true}\nĐọc lại: Phục hồi Python True"
+    "expectedOutput": "Đọc từ tệp JSON: Phục hồi Python | passed: True\nSố dòng log sau append: 2 | Dòng cuối: epoch=2 loss=0.54"
   },
   "commonMisconceptionsVi": [
     "Dùng `'D:\\data\\new'` trong chuỗi thường khiến `\\n` bị hiểu nhầm thành ký tự xuống dòng (phải dùng `Path(...)`, raw string `r\"D:\\data\"`, hoặc `'/'`).",
@@ -48,7 +49,8 @@
   "debuggingInstructionsVi": "Luôn kiểm tra `path.exists()` trước khi đọc tệp và kiểm tra chuỗi đầu vào không rỗng trước `json.loads(...)`.",
   "guidedPracticeExerciseId": "ex-p01-11-json-summary",
   "independentPracticeExerciseIds": [
-    "ex-p01-11-safe-path-join"
+    "ex-p01-11-safe-path-join",
+    "ex-p01-11-file-utf8-checkpoint"
   ],
   "quizChecks": [
     {
@@ -64,7 +66,7 @@
       "explanationVi": "Chỉ định tường minh `encoding=\"utf-8\"` giúp Windows không rơi về codepage mặc định cục bộ."
     }
   ],
-  "masteryGateRuleVi": "Hoàn thành độc lập `ex-p01-11-json-summary` và `ex-p01-11-safe-path-join`.",
+  "masteryGateRuleVi": "Giải đạt đủ 3 bài bắt buộc (`ex-p01-11-json-summary`, `ex-p01-11-safe-path-join`, `ex-p01-11-file-utf8-checkpoint`) không mở lời giải L6.",
   "vocabularyKeys": [
     "term-p01-context-manager"
   ],
@@ -73,5 +75,5 @@
     "src-py-cs50p"
   ],
   "recommendedReviewActivityVi": "Viết một hàm nhận dict thí nghiệm, chuyển thành JSON giữ dấu tiếng Việt và parse ngược lại kiểm tra bằng `assert`.",
-  "diagramMermaidOrSvgNote": "Context manager lifecycle __enter__ -> body -> __exit__."
+  "diagramMermaidOrSvgNote": "Vòng đời Context Manager & Bảng chế độ mở tệp:\n`with open(path, mode, encoding=\"utf-8\") as f:` ──► `__enter__()` ──► Thao tác tệp ──► `__exit__()` *(luôn đóng tệp an toàn)*\n- `'r'`: đọc · `'w'`: ghi đè từ đầu · `'a'`: nối thêm cuối tệp\n- Tệp: `json.dump` / `json.load` · Chuỗi: `json.dumps` / `json.loads`"
 }
