@@ -1,74 +1,110 @@
-# AI Forge V2
+# AI Forge V3 — Local-First Vietnamese AI/ML Learning IDE
 
-A **local-first Vietnamese AI/ML Learning IDE** built specifically for a 3rd-year Vietnamese IT student (GPA 3.36/4.0, basic C++ background, rusty Python syntax, habit of AI over-reliance, intermediate-to-weak technical English, fixed **7 hours/week = 420 min/week** budget, Windows 11 + RTX 4060 8GB VRAM / 16GB RAM).
+**AI Forge V3** là môi trường học AI/ML cá nhân hóa chạy hoàn toàn cục bộ (**local-first**) bằng tiếng Việt, thiết kế riêng cho sinh viên CNTT năm 3 tại Việt Nam (nền tảng C++, đang phục hồi cú pháp Python, hướng tới AI Engineer / AI Research Intern với quỹ thời gian cứng **7 giờ/tuần = 420 phút/tuần**, Windows 11 + RTX 4060 8GB VRAM / 16GB RAM).
 
-> **Honesty & Provenance Notice:**
-> - **Translation / Review Status:** `0 HUMAN_REVIEWED` across all authored curriculum files (`125` lessons, `258` exercises, `14` assessments, `153` glossary terms, `14` English readings are tagged `VIETNAMESE_AUTHORED` or `AI_TECHNICALLY_REVIEWED`). The `542` archived reference lessons under `content/imported/` retain `ORIGINAL_ENGLISH` / `UNREVIEWED_IMPORT`.
-> - **No External Database or Login Required:** All progress, code attempts, spaced-repetition schedules, notes, and project verification milestones are stored locally in browser IndexedDB (Dexie v2) with JSON backup/restore.
-
----
-
-## Core Capabilities
-
-- **Anti-C++-Bypass Diagnostic & Adaptive 420m/wk Planner** (`/onboarding`, `/roadmap`): 21-item diagnostic across 7 domains; strong C++ logic never skips Python syntax recovery unless D2 & D3 scores pass >= 85% (and `QUICK_REVIEW` starts at `lesson-p01-09` instead of skipping Phase 1). Supports `60..420` min/week ceiling.
-- **125 Authored Core Lessons + 258 Scaffolded Exercises** (`/learn`, `/practice`, `/playground`):
-  - **Pyodide 0.29.5 Web Worker Sandbox**: Hardened Python 3.13 execution blocking `js`, `pyodide`, `pyodide_js`, `urllib`, `http`, `socket`, and browser `fetch`/`XHR`/`WebSocket`/`indexedDB` while running stdlib, `sqlite3`, and `numpy`.
-  - **Local GPU/Python Receipt Verification**: Non-Pyodide PyTorch/CUDA exercises keep browser execution disabled for hardware honesty and verify via `npm run verify:exercise -- <exerciseId> <filePath>`, producing a deterministic `AIFORGE-RECEIPT-V1` receipt.
-  - **L1–L6 Anti-AI-Dependency Hint Ladder**: Conceptual pseudocode (`L4`), `___` skeletons (`L5`), and gated full solutions (`L6` / post-wrong MCQ explanation lock) that track `usedSolutionReveal` against `MASTERED`.
-- **6-State Mastery Engine & Hard-Gated Assessments** (`/assessments`): `NOT_STARTED -> LEARNING -> PRACTICED -> ASSESSMENT_PASSED -> MASTERED <-> REVIEW_NEEDED`. `MASTERY_GATE` assessments require passing **all** `CODE_DEBUG` coding tasks plus `>= 80%` score and validated non-trivial `RUBRIC_SELF_REVIEW` explanations.
-- **15 Interactive AI Math/ML/CV/RAG/Segmentation Labs** (`/labs`): Pure-TS browser math visualizers (vectors, matrix mult, regression, diverging GD, polynomial overfitting ridge fit, Conv2D padding/stride, pooling, IoU/Dice, scaled attention, RAG chunking) clearly labeled as browser math simulations.
-- **Project Studio (5 Mini-Projects + 3 Portfolio Projects + Research Extension)** (`/projects`): Genuine `starter/` (TODOs failing tests) vs `reference/` (passing tests) Python projects under `projects/`, gated by `doneCount === milestones.length` and verified `unittest` output (`Ran ... OK`).
-- **Career Center & Technical English (Track B)** (`/career`, `/english`, `/notes`): Live gap analysis against FPT AI, NVIDIA TAO Research, and Qualcomm AI Residency (`HISTORICAL`, `VERIFIED_MANDATORY`, `INFERRED_PREPARATION`, `UNKNOWN_UNVERIFIED`), SM-2 flashcards, and `153` bilingual C++ -> AI glossary cards.
+> **Minh bạch nguồn gốc & Trạng thái hiện tại:**
+> - **Kiểm định nội dung:** `0 HUMAN_REVIEWED` trên toàn bộ học liệu (`125` bài học Core, `315` bài tập, `14` bài đánh giá, `153` thuật ngữ song ngữ, `14` bài đọc tiếng Anh kỹ thuật đều mang nhãn trung thực `VIETNAMESE_AUTHORED` hoặc `AI_TECHNICALLY_REVIEWED`; `542` bài tham khảo tại `content/imported/` mang nhãn `ORIGINAL_ENGLISH` / `UNREVIEWED_IMPORT`).
+> - **Không cần tài khoản / máy chủ ngoài:** Toàn bộ tiến độ học, bài nộp code, lịch ôn tập SM-2, ghi chú và mốc dự án lưu trong **IndexedDB trình duyệt (`AIForgeV2DB`, Dexie v3)** kèm sao lưu/khôi phục JSON tại `/settings`.
+> - **Trạng thái bàn giao V3:** Xem chi tiết tại [START_HERE.md](START_HERE.md), [HANDOFF.md](HANDOFF.md), [AGENTS.md](AGENTS.md) và [docs/v3/STATUS.md](docs/v3/STATUS.md).
 
 ---
 
-## Quick Start (Windows 11 / PowerShell)
+## Tính năng Cốt lõi (AI Forge V3)
 
-**Prerequisites:**
-- Node.js `>= 22` (verified on `v24.15`) & npm (`npm.cmd` in PowerShell)
-- Python `3.13.x` (`python` or local `.venv\Scripts\python.exe`)
+- **125 Bài học Core + 315 Bài tập Thực hành (217 bài code, 320 `negativeMutants`)** (`/learn`, `/practice`, `/playground`):
+  - **6 Chế độ học tập:** `Đầy đủ`, `1. Học lý thuyết`, `2. Thực hành có hướng dẫn`, `3. Tự luyện độc lập` (khóa gợi ý trước lần chạy thử đầu), `4. Ôn tập SM-2`, `5. Thi kiểm tra`, `6. Dự án`.
+  - **Pyodide 0.29.5 Web Worker Sandbox (Localhost-only):** Thực thi trực tiếp `177` bài Python trình duyệt (gồm `56` bài dùng wheel `numpy` và `sqlite3`) hoàn toàn tại `http://127.0.0.1:3000` sau khi đồng bộ tài nguyên, kèm Monaco Editor cục bộ (`/monaco/vs/`).
+  - **Xác thực Bài tập & Dự án Cục bộ:** Các bài `LOCAL_PYTHON_CPU` / `LOCAL_RTX4060_GPU` xác minh qua `npm.cmd run verify:exercise -- <exerciseId> <file.py>` (`AIFORGE-RECEIPT-V1`), và 9 dự án Python xác minh qua `npm.cmd run verify:project -- <projectId>` (`AIFORGE-PROJECT-RECEIPT-V1`).
+- **Đánh giá & Chống Học vẹt (`/onboarding`, `/assessments`, `/roadmap`)**: Chẩn đoán đầu vào 21 câu (không cho bỏ qua Python chỉ vì logic C++), lịch 22 tuần giữ trần `<= 420 phút/tuần` (tính cả 14 bài đọc tiếng Anh), lưu vết mở gợi ý `L6` bền vững qua tải lại trang, và khôi phục `MASTERED` qua bài biến thể (`variantOfExerciseId`).
+- **15 Phòng thí nghiệm AI Labs (`/labs`)**, **Project Studio 9 Dự án (`/projects`)**, **Thư viện Tham khảo 542 bài (`/resources`)** và **Career Center (`/career`)** đối chiếu FPT AI, NVIDIA TAO & Qualcomm Research.
+
+---
+
+## Cài đặt & Chạy trên Một Máy Windows 11 Mới
+
+### 1. Yêu cầu Phần mềm
+- **Git** (Git for Windows)
+- **Node.js `>= 22`** (đã kiểm chứng trên `v24.x`) và `npm` (dùng `npm.cmd` trong PowerShell)
+- **Python `3.13.x`** (cài đặt sẵn trong PATH để tạo `.venv` cục bộ cho các bài ML/PyTorch và 9 dự án Python)
+- **Kết nối Internet ở lần cài đặt đầu tiên** để tải gói npm, wheel Pyodide (`numpy`, `sqlite3`) có kiểm tra SHA-256 và font lúc build. Sau bước build, ứng dụng chạy `100%` cục bộ tại `http://127.0.0.1:3000`.
+
+### 2. Clone Repository & Chuyển Nhánh Đang Phát triển (V3)
 
 ```powershell
-# 1. Install Node dependencies
-npm.cmd install
-
-# 2. Sync public Pyodide & reference index assets (also runs on predev/prebuild)
-npm.cmd run sync:assets
-
-# 3. Development server (127.0.0.1:3000)
-npm.cmd run dev
-
-# OR Production build & start (recommended for smooth browsing)
-npm.cmd run build; if ($LASTEXITCODE -eq 0) { npm.cmd run start }
+git clone https://github.com/Vdbinh05/AI_Forge.git
+cd AI_Forge
+git checkout codex/ai-forge-workspace-ux
 ```
 
-Open `http://127.0.0.1:3000` in Chrome/Edge. On Windows, you can also double-click `start-ai-forge.bat` after running `npm.cmd run build`.
+*(Nếu chỉ tải nhánh mặc định, luôn chạy `git branch -a` và đảm bảo đang ở nhánh `codex/ai-forge-workspace-ux` chứa toàn bộ mã nguồn và hồ sơ AI Forge V3 mới nhất).*
 
-> PowerShell note: Use `;` instead of `&&` when chaining commands in older PowerShell profiles. See [`WINDOWS_SETUP.md`](WINDOWS_SETUP.md) for `.venv`, RTX 4060 CUDA, and 16GB RAM WSL2/Docker guidance.
+### 3. Cài đặt Node Dependencies, Đồng bộ Pyodide/Monaco & Khởi chạy
+
+> **Lưu ý Windows PowerShell 5.1:** Dùng dấu `;` thay cho `&&` khi nối lệnh.
+
+```powershell
+# 1. Cài đặt đúng phiên bản dependency theo package-lock.json
+npm.cmd ci
+
+# 2. Đồng bộ Pyodide 0.29.5 (numpy, sqlite3), Monaco 0.58.0 và chỉ mục 542 bài tham khảo
+npm.cmd run sync:assets
+
+# 3. Build bản production (tự kiểm tra tài nguyên cục bộ trước khi build)
+npm.cmd run build
+
+# 4. Khởi động máy chủ cục bộ tại http://127.0.0.1:3000
+npm.cmd run start
+```
+
+Mở **[http://127.0.0.1:3000](http://127.0.0.1:3000)** trên Chrome hoặc Edge. Từ lần mở sau (khi đã có `.next`), bạn có thể chạy nhanh `npm.cmd run start` hoặc mở đúp tệp `start-ai-forge.bat`. Để phát triển giao diện nóng (hot-reload), dùng `npm.cmd run dev`.
+
+### 4. Khôi phục Môi trường Python Cục bộ (`.venv`) cho Phase 2–11 & 9 Dự án
+
+Mọi script kiểm thử (`scripts/resolve-python.mjs`) tự động ưu tiên tìm `.venv\stabilization-projects\Scripts\python.exe` → `.venv\Scripts\python.exe` → `python` hệ thống. Không cài package vào Python toàn cục:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install numpy pandas scikit-learn scipy pillow fastapi pydantic httpx uvicorn faiss-cpu transformers
+
+# Tùy chọn PyTorch (CPU hoặc CUDA 12.x cho GPU RTX 4060 8GB):
+# Bản CPU nhẹ:
+.\.venv\Scripts\python.exe -m pip install torch torchvision
+# HOẶC bản CUDA 12.x (xem hướng dẫn chi tiết tại WINDOWS_SETUP.md):
+# .\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+```
+
+Xem chi tiết tối ưu 16GB RAM, `num_workers=0`, AMP `fp16` và WSL2/Docker tại [WINDOWS_SETUP.md](WINDOWS_SETUP.md).
+
+### 5. Chuyển Tiến độ Học tập Cá nhân từ Máy Cũ sang Máy Mới
+
+Tiến độ học tập lưu trong IndexedDB của trình duyệt nên **không đồng bộ qua Git**:
+1. Trên **máy cũ**: mở `http://127.0.0.1:3000/settings` → bấm **Xuất JSON sao lưu** (lưu file ra USB/Cloud cá nhân, không commit vào Git).
+2. Trên **máy mới**: mở `http://127.0.0.1:3000/settings` → bấm **Nhập JSON sao lưu** để khôi phục toàn bộ lịch sử bài học, bài nộp, ghi chú, lịch SM-2 và mốc dự án.
 
 ---
 
-## Verification & Quality Gates
+## Các Lệnh Kiểm định Chất lượng (Verification Commands)
 
-| Command | Purpose |
+| Lệnh PowerShell | Mục đích |
 |---|---|
-| `npm.cmd run typecheck` | TypeScript strict type-checking (`tsc --noEmit`) |
-| `npm.cmd run lint` | ESLint checks across `src/` |
-| `npm.cmd run validate:content` | Validates 125 lessons, 258 exercises (L4/L5 anti-spoiler, 164/164 negativeMutants, translationStatus), 14 assessments, 153 glossary entries, 14 readings, 9 studio projects, 36 sources, 22 weeks, and 15 lab links |
-| `npm.cmd run verify:examples` | Executes lesson examples, exercise `referenceSolution`s, starter failures, 173 negative mutants, and assessment `CODE_DEBUG` items in Python |
-| `npm.cmd run verify:exercise -- <id> <file.py>` | Locally tests a `.py` solution against an exercise's `testCases` + `negativeMutants` and issues an `AIFORGE-RECEIPT-V1` token |
-| `npm.cmd run verify:projects` | Runs all 9 Python `projects/` `unittest` suites (`starter` expected fail, `reference` expected pass) |
-| `npm.cmd run test:unit` | Runs Vitest unit & integration suites (`src/__tests__/` and `tests/`) |
-| `npm.cmd run build` | Builds Next.js production bundle (`max static chunk < 500 KB`) |
-| `npm.cmd run test:e2e` | Runs Playwright Chromium E2E suite against `127.0.0.1:3000` |
-| `npm.cmd run verify:sources` | HTTP-checks all 36 external resource URLs in `SOURCE_CATALOG.json` |
-| `npm.cmd run verify:all` | Consolidated runner executing `typecheck`, `lint`, `validate:content`, `verify:examples`, all 9 Python `projects/` `unittest` checks, `test:unit`, `build` + `< 500 KB` chunk gate, and `test:e2e` |
+| `npm.cmd run sync:assets:check` | Xác minh SHA-256 của Pyodide (`numpy`, `sqlite3`), Monaco và thư viện tham khảo cục bộ |
+| `npm.cmd run typecheck` | Kiểm tra kiểu TypeScript (`tsc --noEmit`) |
+| `npm.cmd run lint` | Kiểm tra ESLint toàn bộ `src/` |
+| `npm.cmd run validate:content` | Kiểm tra `125` bài học, `315` bài tập, `14` đề đánh giá, `153` thuật ngữ, `14` bài đọc, `9` dự án, `45` nguồn, `22` tuần `<= 420p` |
+| `npm.cmd run verify:examples` | Chạy thực tế các ví dụ bài học, `217` bài code, `320` `negativeMutants` và `15` câu `CODE_DEBUG` qua `.venv` |
+| `npm.cmd run verify:projects` | Chạy `unittest` cho cả `9` dự án Python (`reference` PASS, `starter` FAIL) |
+| `npm.cmd run verify:exercise -- <id> <file.py>` | Chấm bài cục bộ và xuất biên lai `AIFORGE-RECEIPT-V1` |
+| `npm.cmd run verify:project -- <projectId>` | Chấm dự án từ thư mục `starter/` đã sửa và xuất biên lai `AIFORGE-PROJECT-RECEIPT-V1` |
+| `npm.cmd run test:unit` | Chạy bộ kiểm thử đơn vị & tích hợp Vitest (`60` tests) |
+| `npm.cmd run test:e2e` | Chạy Playwright Chromium E2E (nếu lần đầu trên máy mới: chạy `npx.cmd playwright install chromium` trước) |
+| `npm.cmd run verify:sources` | Kiểm tra HTTP `200` cho `45` liên kết nguồn chuẩn trong `SOURCE_CATALOG.json` |
+| `npm.cmd run verify:all` | Chạy toàn bộ cổng kiểm thử hợp nhất (`typecheck` → `test:e2e`) |
 
 ---
 
-## Backup, Troubleshooting & Known Limitations
+## Bảo mật, Giới hạn & Multi-AI Handoff
 
-- **JSON Export / Import (`/settings`):** Browser IndexedDB can be wiped if you clear site data. Export a JSON backup (`schemaVersion = 1`) regularly from `/settings` (max import size: `10 MB`).
-- **Missing Optional Python Libraries (`torch`, `faiss-cpu`, `open-clip-torch`):** Minimal `.venv` environments safely skip optional GPU/vector-index tests; install optional requirements per `projects/<project>/requirements.txt` inside `.venv` when running locally.
-- **Hardware Estimates:** All VRAM/RAM figures shown in Project Studio and Career Center (`isEstimate: true`) are reference estimates for RTX 4060 8GB / 16GB RAM, not live benchmarks measured on your machine.
-- **Local browser runtime:** `npm.cmd run sync:assets` provisions Pyodide with manifest-verified wheels and copies the installed Monaco runtime. Installation and the first production build can access the network. `npm.cmd run start` verifies assets locally before serving the app. Non-Pyodide exercises use local `.venv` Python via `npm.cmd run verify:exercise`.
+- **Thư mục `reference/upstream-aifs/`** (nếu tự clone nguồn upstream) là dữ liệu không tin cậy chỉ đọc — **tuyệt đối không thực thi** script/hook bên trong; thư mục này đã bị bỏ qua trong `.gitignore`.
+- Đọc [AGENTS.md](AGENTS.md) và [HANDOFF.md](HANDOFF.md) trước khi tiếp tục phát triển bằng Codex hoặc Antigravity trên máy mới.
+- Xem đầy đủ giới hạn đã công bố (PyTorch CPU vs CUDA, `0 HUMAN_REVIEWED`, kiến trúc local-first) tại [docs/v3/KNOWN_LIMITATIONS.md](docs/v3/KNOWN_LIMITATIONS.md).
