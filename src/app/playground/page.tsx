@@ -26,6 +26,13 @@ const SNIPPET_PRESETS = [
     code: `import sqlite3\n\nconn = sqlite3.connect(":memory:")\ncur = conn.cursor()\ncur.execute("CREATE TABLE study (week INT, minutes INT)")\ncur.executemany("INSERT INTO study VALUES (?, ?)", [(1, 350), (2, 410)])\ntotal = cur.execute("SELECT SUM(minutes) FROM study").fetchone()[0]\nprint("Tổng phút 2 tuần:", total)\n`,
   },
   {
+    id: 'numpy-demo',
+    label: 'NumPy Vector & Cosine',
+    stdin: '',
+    packages: ['numpy'],
+    code: `import numpy as np\n\nq = np.array([1.0, 2.0, 2.0])\nk = np.array([2.0, 2.0, 1.0])\ncosine = float(np.dot(q, k) / (np.linalg.norm(q) * np.linalg.norm(k)))\nprint(f"Cosine similarity: {cosine:.4f}")\n`,
+  },
+  {
     id: 'infinite-loop',
     label: 'Thử nghiệm Watchdog Timeout (5s)',
     stdin: '',

@@ -10,7 +10,11 @@ import path from 'node:path';
 const CATALOG_PATH = path.resolve(process.cwd(), 'content/resources/SOURCE_CATALOG.json');
 const catalog = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
 
-async function checkUrl(url) {
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function checkUrlOnce(url) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
@@ -34,6 +38,19 @@ async function checkUrl(url) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function checkUrl(url, maxRetries = 2) {
+  let last = null;
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    last = await checkUrlOnce(url);
+    const isTransient = last.status === 0 || last.status === 429 || last.status >= 500;
+    if (!isTransient || attempt === maxRetries) {
+      return { ...last, attempts: attempt + 1 };
+    }
+    await sleep(1000 * (attempt + 1));
+  }
+  return last;
 }
 
 async function main() {

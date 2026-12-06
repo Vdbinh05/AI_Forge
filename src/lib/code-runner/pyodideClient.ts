@@ -1,5 +1,8 @@
 import type { TestCase } from '@/types/domain';
 import { capOutputText, translatePythonErrorToVi } from '@/lib/code-runner/errorHints';
+import { inferPyodidePackages, stripPythonStringsAndComments } from '@/lib/code-runner/pyodideHarness';
+
+export { inferPyodidePackages, stripPythonStringsAndComments };
 
 export interface PythonTestResult {
   id: string;
@@ -255,12 +258,19 @@ export class PyodideRunnerClient {
         });
       }, timeoutMs);
 
+      const mergedPackages = Array.from(
+        new Set([
+          ...(request.requiredPackages ?? []),
+          ...inferPyodidePackages(request.code, request.testCases),
+        ]),
+      );
+
       worker.postMessage({
         id: reqId,
         type: 'RUN',
         code: request.code,
         stdin: request.stdin ?? '',
-        requiredPackages: request.requiredPackages ?? [],
+        requiredPackages: mergedPackages,
         testCases: request.testCases ?? [],
       });
     });

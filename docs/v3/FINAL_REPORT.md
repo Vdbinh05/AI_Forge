@@ -1,67 +1,78 @@
 # BÁO CÁO BÀN GIAO TỔNG KẾT AI FORGE V3 (`FINAL_REPORT.md`)
 
-- **Thời điểm lập báo cáo**: `2026-12-06T00:54:00+07:00`
-- **Nhánh làm việc**: `codex/ai-forge-workspace-ux` (bảo toàn 100% cải tiến giao diện của Codex và tương thích ngược toàn diện dữ liệu người học IndexedDB Dexie `v1 → v2 → v3`)
-- **Phân loại Trạng thái Tổng thể AI Forge V3 (theo Phần 4 & Mục 6.5)**:
-  - **Kỹ thuật & Runtime (`Technical Acceptance`)**: **`VERIFIED`** (`npm.cmd run verify:all` trả `exit 0`)
-  - **Học phần Phục hồi Python (`Phase 0 + Phase 1`: 17 bài học, 55 bài tập)**: **`VERIFIED`** (đạt đầy đủ kiểm định của `professor`, `tester` và học thử trình duyệt của `user-learner`)
-  - **Toàn bộ Chương trình V3 (`125` bài học Core)**: **`PARTIAL` *(Đã hoàn tất nâng cấp 125/125 bài & đạt Professor Re-Audit `96.26/100` với `0` lỗi phủ quyết; tạm dừng tại Giai đoạn 5.1 Scenarios B–F và Giai đoạn 6 `professor-final` do chạm trần Quota hệ thống `RESOURCE_EXHAUSTED 429` lúc `00:48:54+07:00`)***
+- **Thời điểm lập báo cáo**: `2026-12-06T21:48:00+07:00`
+- **Workspace & Branch**: `e:\AI_Forge` (`codex/ai-forge-workspace-ux` @ `185ee89a8b08ab7ff90cf210303f3a865172f3df` + working changes đã qua trọn vẹn chiến dịch `TEAMWORK → SWARM → BOOST → RUN-WORKFLOW → FINAL AUDIT`)
+- **Trạng thái Tổng thể AI Forge V3**: **`PARTIAL_PENDING_HUMAN_ACCEPTANCE`** (**Gate B (Kỹ thuật): `VERIFIED`**; **Gate E (Bàn giao): `VERIFIED`**; **Gate C (Chất lượng học tập) & Gate D (Trải nghiệm sản phẩm): `APPROVED_WITH_MINOR_FIXES`**; **Gate A (Học thuật): `PARTIAL`** do thiếu nguyên văn đặc tả V3 Mục 6.2/6.3/6.5 trong repo; **Gate F (Nghiệm thu con người): `PENDING_HUMAN_ACCEPTANCE`** do `0 HUMAN_REVIEWED`).
 
 ---
 
-## 1. Tóm tắt Những Nâng cấp Cốt lõi của V3 so với V2 / V2.1
+## A. Phục hồi Checkpoint & Sai khác Thực tế (`Recovery`)
+- **Checkpoint được báo cáo trước chiến dịch**: `D:\Code Web\StudyAI`, nhánh `codex/ai-forge-workspace-ux`, commit `c90ef48c99d9932a92ecefe3d3be330279a80b2e`, chưa có git remote, chưa chạy `professor-final`, còn mở `USR-P5-01..04`, `315` bài tập, `320` mutants, `54 APPROVED / 71 APPROVED_WITH_MINOR_FIXES`.
+- **Thực trạng xác minh & kế thừa tại `e:\AI_Forge`**:
+  - Git HEAD thực tế là `185ee89a8b08ab7ff90cf210303f3a865172f3df` (`docs(ai-forge-v3): update Windows migration README and harden .gitignore`, đi trước `c90ef48` 1 commit); remote `origin https://github.com/Vdbinh05/AI_Forge.git` đã cấu hình.
+  - Môi trường Python cục bộ nằm tại `e:\AI_Forge\.venv\Scripts\python.exe` (`Python 3.13.7`, `numpy 2.5.5`, `pandas 3.1.2`, `scikit-learn 1.9.1`, `torch 2.15.0+cpu` với `CUDA=False`, `faiss-cpu 1.16.1`, `fastapi 0.165.2`).
+  - **Tìm kiếm nguyên văn V3 Mục 6.2 / 6.3 / 6.5**: Quét toàn diện `e:\AI_Forge` và `%USERPROFILE%\Downloads` xác nhận nguyên văn đặc tả V3 Mục 6.2, 6.3 (30 câu gốc), 6.5 **không tồn tại trong repository** (`BLOCKED`).
 
-1. **Kiểm toán Học thuật 100% Không Lấy Mẫu & Đại tu Toàn bộ 125 Bài học Core**:
-   - Ở Giai đoạn 2, `INDEPENDENT PROFESSOR` đã đọc từng dòng toàn bộ `125/125` bài học, `258` bài tập, `14` đề đánh giá và `542` bài tham khảo, phát hiện **538 mục lỗi cấp bài học** và **27 vấn đề hệ thống** (`6 CRITICAL`, `17 HIGH`, `4 MEDIUM` — xem [ACADEMIC_AUDIT.md](ACADEMIC_AUDIT.md)).
-   - Ở Giai đoạn 3, toàn bộ `125/125` bài học đã được viết sâu lên **`286–640` từ/bài** (trung vị `406` từ, xóa bỏ hoàn toàn tình trạng `72/125` bài bị nén dưới `140` từ ở V2), bổ sung `125/125` sơ đồ trực quan, sửa toàn bộ các lỗi khoa học/thư viện nghiêm trọng:
-     - Sửa lỗi đánh tráo `pipe.score()` (Accuracy `0.80`) thành `'Test F1 ready:'` (F1 thật `0.4286`) ở `lesson-p04-01` và lỗi dự đoán `[0]` vs `[1]` + thiếu `pandas`/`SimpleImputer` ở `lesson-p04-04`.
-     - Sửa phát biểu Định lý Eckart–Young–Mirsky (chuẩn phổ $\sigma_{k+1}$ vs chuẩn Frobenius $\sqrt{\sum_{i>k}\sigma_i^2}$) ở `lesson-p03-04` và cài đặt đúng Fused Log-Sum-Exp tránh tràn dưới mất đạo hàm ở `lesson-p03-10`.
-     - Cập nhật hành vi Copy-on-Write (`ChainedAssignmentError`) của `pandas 3.0.3` + chạy thật `pandas`, `matplotlib`, `faiss-cpu`, `FastAPI`.
-     - Bổ sung trọn vẹn `with open(..., encoding="utf-8")` ở `lesson-p01-11`, kế thừa `super().__init__()` + `@dataclass` ở `lesson-p01-14`, *Mutation vs Rebinding* + Type Hints ở `lesson-p01-09`.
-     - Sửa hành vi `BatchNorm2d` vs `BatchNorm1d` khi `B=1` (`p05-09`), công thức ECE đa thùng (`p06-08`), thêm `x = x.to(device)` chống sập trên GPU (`p06-10`, `p07-02`), bẫy đóng băng `BatchNorm` trên 8GB VRAM (`p06-07`), đặc tả Milvus `FLOAT_VECTOR` & WSL2 (`p07-06`), phân biệt `Recall@K` vs `HitRate@K` (`p07-08`), Multi-stage `Dockerfile` 2 tầng (`p08-07`), Token Bucket có thời gian & regex bắt khóa `sk-proj-...` (`p08-08`), đẳng biến hoán vị + Sinusoidal PE (`p09-03`), và `LayerNorm` cuối của Pre-LN ViT (`p09-04`).
-2. **Đóng Toàn bộ Lỗ hổng Chấm bài, Chống Học vẹt & Mở rộng Kho Bài tập lên `315` Bài**:
-   - Bấm *"Đánh dấu đã đọc"* chỉ còn ghi nhận `LEARNING`, không còn mở khóa giả toàn bộ đồ thị DAG; bắt buộc giải đạt 100% bài tập bắt buộc mới lên `PRACTICED`.
-   - Nâng cấp Dexie `v3` lưu bền vững lịch sử mở đáp án `L6` và số lần đoán sai trắc nghiệm qua cả thao tác `F5` tải lại trang; người học muốn khôi phục trạng thái `MASTERED` phải tự giải sạch bài tập biến thể (`variantOfExerciseId`).
-   - Bổ sung **+57 bài tập mới** (`258 → 315` bài, trong đó bài lập trình tăng `164 → 217` bài, `negativeMutants` tăng `180 → 320` và được kiểm tra AST chặn 100% lỗi `NameError` giả), xóa sạch `100%` gợi ý hỏng `"biểu thức tương ứng"` / lộ code, khóa SQL Injection bằng kiểm tra tham số `?`, chặn sao chép đề bài ở câu tự luận `RUBRIC_SELF_REVIEW`, chặn phát hành biên lai dự án từ `--target reference` (`exit 3`) và `starter/` chưa sửa (`exit 4`), và thêm kiểm thử độ phức tạp $N \ge 10^4$ trên toàn bộ 10 bài DSA (kèm tháo liên kết lặp chống tràn ngăn xếp V8 WASM trên Pyodide).
-3. **Nâng cấp Trải nghiệm Học tập, Labs, Thư viện Tham khảo & Nghiên cứu (Giai đoạn 4)**:
-   - Triển khai thanh **6 Chế độ học tập** (`Học lý thuyết`, `Thực hành có hướng dẫn`, `Tự luyện độc lập` khóa gợi ý trước lần chạy đầu, `Ôn tập SM-2`, `Thi kiểm tra`, `Dự án`).
-   - Tắt ligature nối dấu `==` thành `=`, thu gọn ô `Stdin` ở bài viết hàm, hiển thị chênh lệch `Nhận được != kỳ vọng` trên test hiển thị và chẩn đoán lỗi thói quen C++ (`?:`, `else if`, `&&`).
-   - Mở khóa toàn bộ **542 bài tham khảo** trên `/resources` (xóa giới hạn cắt ngầm `.slice(0, 8)` từng làm cụt 532 bài), thêm tìm kiếm toàn cục, thêm công tắc chia $\sqrt{d_k}$ trực quan trên `lab-13-attention`, bổ sung 6 bài báo `arXiv` gốc vào `SOURCE_CATALOG.json` (`45/45` HTTP 200), nâng cấp `projects/research-extension` lên thực nghiệm Shortcut-Learning RGB + lượng tử hóa `INT8` (`4.0x`) đa seed có Bootstrap 95% CI, và cân đối lại lịch `22` tuần giữ mọi tuần (kể cả `readings.json`) **`<= 420` phút/tuần**.
+## B. Thực thi Đa Cơ chế Antigravity (`Multi-engine Execution` — 4/4 `EXECUTED` Tuần Tự)
+Không chạy đồng thời nhiều orchestrator sửa cùng working tree; cả 4 cơ chế được kích hoạt tuần tự qua bàn giao checkpoint:
+1. **`/teamwork` — `EXECUTED`** (`6f79e726-7e00-4ea6-93db-e1e56f23d610`): Quản trị Milestones 1–10 (`RECOVERY_MANIFEST.md`, `GATE_RESULT.md`), huy động `Professor`, `Builder`, `Tester`, `User Learner` cùng `Critic`, `Challenger`, `Auditor`, `Success Auditor`; đóng `USR-P5-01..04` & `M2-SYS-01..04`, lập sổ `MINOR_FIXES_71_TRACKING.md`, bổ sung `L5 COLD_START` cho `p05-05`/`p05-10`, tách $2\times 2$ `run_ablation.py`, xuất `PROFESSOR_FINAL_EXAM.md` & `FINAL_INDEPENDENT_AUDIT.md`.
+2. **`/swarm` — `EXECUTED`** (`professor`: `2a944d66-d0c6-4e38-b50f-84610011afaf`, `builder`: `ed2e9659-0261-4ced-8a0e-9c175b27e5ad`, `tester`: `3653c10c-4e53-44e1-87e5-9d46c8b9db14`, `user-learner`: `994f480c-1382-4256-9026-2ce17a6a702e`, `monitor`: `d47143b7-ca24-4b88-831d-d12f56ac0612`): Phản biện chéo trên Swarm Board, đóng toàn bộ 6 điểm ma sát UX/sư phạm còn lại và nâng 5 bài tập biên lên `3` test cases + `negativeMutant` (`docs/v3/reviews/SWARM_CROSS_REVIEW.md`, `SWARM_LEARNER_VERIFICATION.md`, `tests/unit/swarm-ux-grader.test.ts`, `tests/e2e/swarm-retest.spec.ts`).
+3. **`/boost` — `EXECUTED`** (`DeepInvestigator`: `56538c72-4855-4f42-b688-02ff9ff29881` + `DeepCoder`: `987b6471-17c1-4b7a-806c-3b42d0bafc07`, Coordinator: `4007777e-3f1c-44a2-9275-0143e8b69d0a`): Điều tra suy luận sâu 7 bước & tìm phản chứng thực nghiệm, đóng 6 cụm lỗi gốc (`BOOST-NEW-01..04`, `BOOST-STRUCT-01a..e`, `BOOST-MINOR-01`) tại `docs/v3/reviews/BOOST_DEEP_INVESTIGATION.md`, `tests/unit/adversarial-integrity.test.ts`, `tests/e2e/boost-regressions.spec.ts`.
+4. **`/run-workflow` — `EXECUTED`** (`a0a71880-8f21-44e4-9c89-62e5e32858dc/task-114`, shards `3387cdf7-8bd5-4edc-9df5-039acbbb4f35`, `5bb469a6-8af8-4c70-9e52-9912e7240c8f`, `9279b289-a88a-47fd-9905-aad95c1dc4c5`, synthesizer `2abc6eb4-d727-4fd5-a89f-70e6f17743e7`): Thực thi pipeline kiểm định có checkpoint/resume/quota-handling `scripts/workflows/v3_quality_pipeline.py` + `audit-71-minor-fixes.mjs` -> `docs/v3/reviews/WORKFLOW_EXECUTION_REPORT.json` (`READY_FOR_FINAL_GATE_AND_SYNC`), tiếp nối bởi `Step 5 Final Audit` (`ef452d72-acd2-4198-ab02-14de22158a87` & `0979e929-c08a-4154-a1ca-cd28531af132`).
+
+## C. Báo cáo Professor (`Academic & Pedagogical`)
+- **Ma trận 125 bài & Sổ 71 Minor Fixes**: Sau kiểm tra thực chất và nâng cấp tổng cộng **`29` bài tập lên `3+` test cases** (`18` ở M3 + `5` ở Swarm + `6` ở Boost) cùng `2` bài `L5 COLD_START` mới (`p05-05`, `p05-10`), đã nâng **`10` bài** từ tập 71 bài lên `APPROVED` (`p01-02`, `p01-03`, `p02-04`, `p02-09`, `p03-01`, `p03-05`, `p03-08`, `p05-02`, `p07-07`, `eng-11`), đưa tổng kết lên **`64 APPROVED` (`51.2%`) / `61 APPROVED_WITH_MINOR_FIXES` (`48.8%`, `LOW`)**, điểm TB **`96.36 / 100`** (`min 94.0`, `max 99.0`).
+- **Kỳ sát hạch `Professor Final`**: Tái chấm độc lập Rubric V2 (Mục 6.2) đạt **`87.5 / 100`** (`8/8` nhóm `>= 80%`); trả lời đủ `30/30` câu hỏi phản biện; công bố trung thực `BLOCKED` cho nguyên văn V3 Mục 6.2/6.3/6.5 và `0 HUMAN_REVIEWED`.
+
+## D. Báo cáo Builder (`Implemented Fixes & Architecture`)
+- **Giao diện, Markdown & Sơ đồ SVG (`Teamwork` + `Swarm`)**: Chuẩn hóa pipe bảng LaTeX/code (`normalizeTables.ts`) và mở rộng cột 3 bảng `p07-08` trên Mobile từ `62px` lên `152px`; tách thẻ đậm khỏi code span trên `eng-05`; dựng SVG Mermaid tự thân (`mermaidFlowchart.ts`, `vietnameseDiagramLabels.ts`, `MermaidDiagram.tsx`) có dấu tiếng Việt đầy đủ cho `42` sơ đồ Core & không đè nhãn cạnh; render inline Markdown sạch backtick ở tiêu đề bài tập/gợi ý L1–L6 (giữ nguyên băm `EVIDENCE_INDEX.json`); Việt hóa 13 nhãn đề cương + bảng giai thừa $2\times 2$ + làm sạch `\x0c` trên `/projects/proj-research-ext`; tách bộ đếm biến thể `summarizeLessonExerciseCounts` & cảnh báo bài ẩn Chế độ 2/3.
+- **Runtime, Chống Gian lận & Nghiên cứu (`Boost` + `Final Audit`)**: Khắc phục lỗi thiếu `sqlite3` ở `assess-p02-mastery#p02-q6` và tự suy diễn `numpy`/`sqlite3` an toàn cho Pyodide (`pyodideHarness.ts`, `pyodide.worker.ts`, `AssessmentRunnerClient.tsx`, `playground/page.tsx`); chặn `unittest.mock.ANY`, `_SmartChameleon`/`_StatefulChameleon`, giả mạo `__module__`, `compile('fake.py')` và nhiễm bẩn Worker (`0/219` vượt rào); chặn sao chép nguyên văn `rubricChecklistVi` và token rác trong `mastery.ts`; bổ sung chế độ chịu tải `boundary_noise_stress_2x2` (Nagel et al., ICCV 2019) trong `run_ablation.py`; ưu tiên `.venv\Scripts\python.exe` xóa skip ngầm PyTorch; sửa `modality` trong `scripts/workflows/v3_quality_pipeline.py`.
+
+## E. Báo cáo Tester (`Frozen-Code Gate 1 Verification`)
+- **Kết quả chạy thực tế trên cây đóng băng cuối (`final_audit_verify_all.log`, `2026-12-06T21:41:09+07:00` -> `21:46:11+07:00`)**:
+  - `npm.cmd run sync:assets:check` -> **`exit 0` (`0.6s`)**
+  - `$env:CI="1"; npm.cmd run verify:all` -> **`exit 0` (`292.6s`)**: `typecheck` `0` (`2.1s`), `lint` `0` (`7.0s`), `validate:content` `0` (`0.5s`: `125` bài học, `317` bài tập, `0 HUMAN_REVIEWED`), `verify:examples` `0` (`13.1s`: `94+28=122` bài học + `3` `LOCAL_WSL2_DOCKER` AST, **`219/219` bài code = `160` bài `3+` TC + `59` bài `2` TC trên `40` bài học**, **`348/348` `negativeMutants`**, `15/15` `CODE_DEBUG`), `verify:projects` `0` (`17.8s`: **`57/57` test `reference` PASS, `0` skip**, `9/9` `starter` FAIL), `test:unit` `0` (`17.9s`: **`85/85` Vitest trên `14/14` tệp**), `build` `0` (`7.9s`: max static JS chunk **`454.8 KB < 500 KB`**), `test:e2e` `0` (`226.0s`: **`38/38` Chromium E2E trên toàn bộ `13` tệp `.spec.ts`**, `workers=1`, `retries=0`, gồm `177/177` bài Pyodide trình duyệt với `0` request ngoài).
+  - `npm.cmd run verify:sources` -> **`exit 0` (`8.46s`, `45/45` HTTP `200`, `failures=0`)**.
+  - `audit-71-minor-fixes.mjs` -> **`exit 0`** (`auditedCount=61`, `twoTestCaseCount=40`, `discrepancyCount=0`, `allWithin420=true`).
+
+## F. Báo cáo User Learner (`Real-Browser Retests`)
+- Qua Scenarios A–F (`USER_LEARNING_REPORT.md`), M6 retest (`USER_V3_RETEST_REPORT.md`) và Swarm retest (`SWARM_LEARNER_VERIFICATION.md` trên Desktop `1440x900`, Mobile `390x844` & `320x780`), toàn bộ `USR-P5-01..04`, `M2-SYS-01..04` và 6 điểm ma sát UX phụ đã được xác minh đóng (`0` lỗi console, `0px` tràn ngang). Người học mô phỏng tự giải bài trên Pyodide thật không đọc đáp án ẩn, xác nhận `tc-3` bắt chính xác lỗi quên `+ b1` và lỗi trả hằng số. Công bố rõ: đây là **phiên mô phỏng AI (`AI-simulated learner session`, `0 HUMAN_REVIEWED`)**.
+
+## G. Đánh giá Kiểm định Độc lập (`Independent Audit`)
+- Chi tiết tại [FINAL_INDEPENDENT_AUDIT.md](FINAL_INDEPENDENT_AUDIT.md) và [WORKFLOW_EXECUTION_REPORT.json](reviews/WORKFLOW_EXECUTION_REPORT.json). Xác nhận `0` fake PASS, `0` test bị làm yếu assertion, phát hiện và sửa chuẩn lỗi tổng hợp `modality` + logic đọc checkpoint/quota/resume trong `v3_quality_pipeline.py`, chuẩn hóa `125/125` tổng điểm thành phần trong `LESSON_AUDIT_MATRIX.json`, bổ sung retry mạng tạm thời cho `verify-sources.mjs`, và đồng bộ khớp 100% số liệu xuyên suốt toàn bộ hồ sơ bàn giao V3.
+
+## H. Ma trận Nghiệm thu (`Protocol §17 — Gates A–F`)
+- **Gate A — Academic Correctness**: **`PARTIAL`** *(0 lỗi CRITICAL/HIGH mở, `64 APPROVED / 61 MINOR` TB `96.36/100`, V2 Section 6.2 tái chấm `87.5/100`; `BLOCKED` nguyên văn V3 Mục 6.2/6.3/6.5, còn `113/125` thiếu biến thể, `59` bài 2-TC trên `40` bài học, dữ liệu tổng hợp `3x8x8`, 6 tuần cao điểm >420p thực tế, `0 HUMAN_REVIEWED`)*.
+- **Gate B — Technical Correctness**: **`VERIFIED`** *(trên `.venv` CPU + localhost Chromium; công bố rõ `torch 2.15.0+cpu` vs RTX 4060 CUDA & 3 bài WSL2 Docker `syntax_only`)*.
+- **Gate C — Learning Quality**: **`APPROVED_WITH_MINOR_FIXES`**.
+- **Gate D — Product Experience**: **`APPROVED_WITH_MINOR_FIXES`**.
+- **Gate E — Handoff Integrity**: **`VERIFIED`**.
+- **Gate F — Human Acceptance**: **`PENDING_HUMAN_ACCEPTANCE`**.
+
+## I. Git & Bàn giao
+- **Parent HEAD trước checkpoint**: `185ee89a8b08ab7ff90cf210303f3a865172f3df` (`codex/ai-forge-workspace-ux`), remote `origin https://github.com/Vdbinh05/AI_Forge.git`.
+- **Evidence lưu trữ trong repo**: Toàn bộ log kiểm thử (`final_audit_verify_all.log`, `gate1_final_verify_all.log`, `m2_m3_verify.log`), hồ sơ quản trị Teamwork, kết quả checkpoint workflow và 20 ảnh chụp đối chứng trình duyệt đã được lưu tại [docs/v3/evidence/campaign-final/README.md](evidence/campaign-final/README.md).
+- **Trạng thái nhánh**: Đã tạo checkpoint commit `feat(ai-forge-v3): complete multi-agent quality hardening campaign` và backup lên `origin/codex/ai-forge-workspace-ux` theo phép duyệt của chủ dự án (`0` tệp tạm, chưa merge `main`, chưa deploy production, Gate F giữ nguyên `PENDING_HUMAN_ACCEPTANCE`).
+
+## J. Nghiệm thu của Chủ dự án (`Owner Acceptance`)
+1. Server cục bộ đang chạy sẵn tại **[http://127.0.0.1:3000/dashboard](http://127.0.0.1:3000/dashboard)** (hoặc chạy `npm.cmd run start` tại `e:\AI_Forge`).
+2. Đề xuất chủ dự án và sinh viên CNTT năm 3 thật kiểm tra trực tiếp Tuần 1–6, câu `assess-p02-mastery#p02-q6`, `/playground`, `lesson-p07-08` trên điện thoại, `/projects/proj-research-ext`, và cài wheel CUDA `cu124` nếu muốn đo VRAM thực tế trên RTX 4060 trước khi quyết định `git commit` / `merge`.
 
 ---
 
-## 2. Bảng Đối Sánh Định Lượng Thực Tế: V2 / V2.1 Baseline vs V3 Hiện Hành
-
-*(Mọi con số dưới đây đều trích xuất trực tiếp từ bộ kiểm thử tự động và sổ kiểm toán trong `docs/v3/` — tuyệt đối không ước lượng hay làm tròn giả).*
-
-| Hạng mục đối sánh | V2 / V2.1 Baseline (Khảo sát GĐ 1) | AI Forge V3 (Hiện trạng đã xác minh) | Nguồn bằng chứng |
-|---|---:|---:|---|
-| **Số bài học Core đã kiểm toán từng dòng** | `0 / 125` (V2 chỉ lấy mẫu đại diện) | **`125 / 125` (`0 UNREVIEWED`)** | [LESSON_AUDIT_MATRIX.json](LESSON_AUDIT_MATRIX.json) |
-| **Phán quyết học thuật `125` bài của Professor** | `0 APPROVED`, `21 MINOR`, `102 MAJOR_REV`, `2 REJECTED` | **`54 APPROVED`, `71 MINOR (LOW)`, `0 MAJOR_REV`, `0 REJECTED`** | [WAVE_3BC_PROFESSOR_REVIEW.md](reviews/WAVE_3BC_PROFESSOR_REVIEW.md) |
-| **Điểm Rubric 100 điểm từng bài (AI-evaluated)** | Chưa chấm từng bài ở V2 | **TB `96.26 / 100` (Thấp nhất `94.0`, Cao nhất `99.0`)** | [LESSON_AUDIT_MATRIX.json](LESSON_AUDIT_MATRIX.json) |
-| **Số bài được chuyên gia con người duyệt (`HUMAN_REVIEWED`)** | `0` | **`0` (Công bố trung thực 100%)** | `validate.mjs` & UI Badges |
-| **Vấn đề học thuật hệ thống (`ACADEMIC_ISSUES.json`)** | `27` phát hiện (`6 CRITICAL`, `17 HIGH`, `4 MEDIUM`) | **`27 / 27 RESOLVED_VERIFIED` (`0 OPEN`)** | [ACADEMIC_ISSUES.json](ACADEMIC_ISSUES.json) |
-| **Số mục lỗi cấp bài học đã phát hiện & xử lý** | `538` mục lỗi (`96` KH, `224` SP, `218` ĐG) | **Đã xử lý toàn bộ lỗi `CRITICAL`/`HIGH`/`MEDIUM` trên `125/125` bài** | [CURRICULUM_CHANGES.md](CURRICULUM_CHANGES.md) |
-| **Độ dài giải thích từng bước (`stepByStepExplanationMarkdownVi`)** | `61–310` từ (`72/125` bài `< 140` từ) | **`286–640` từ (trung vị `406` từ, `0` bài `< 200` từ)** | [WAVE_3BC_PROFESSOR_REVIEW.md](reviews/WAVE_3BC_PROFESSOR_REVIEW.md) |
-| **Tổng số bài tập / Bài tập lập trình** | `258` bài / `164` bài code | **`315` bài (`+57`) / `217` bài code (`+53`)** | [TECHNICAL_TEST_REPORT.md](TECHNICAL_TEST_REPORT.md) |
-| **Số `negativeMutants` bị tiêu diệt (kiểm tra AST)** | `180` (có `14` mutant lỗi `NameError` giả) | **`320 / 320` (`0` mutant giả `NameError`)** | [TECHNICAL_TEST_REPORT.md](TECHNICAL_TEST_REPORT.md) |
-| **Kết quả chạy ví dụ bài học trên `scikit-learn 1.9.1`** | **FAIL (`exit 1`, 4 bài Phase 4 lỗi)** | **PASS (`exit 0`, `122/122` bài khả thi chạy thật)** | [TECHNICAL_TEST_REPORT.md](TECHNICAL_TEST_REPORT.md) |
-| **Bài tập code chạy thực tế trên Pyodide trình duyệt** | `138/138` (`42` bài dùng wheel cục bộ) | **`177/177` PASS (`56` bài dùng wheel NumPy/SQLite, `0` request ngoài)** | `localhost-only.spec.ts` |
-| **Unit & Integration Tests (`Vitest`)** | `53 / 53` PASS (`10` file) | **`60 / 60` PASS (`11` file, `0` fail)** | [TECHNICAL_TEST_REPORT.md](TECHNICAL_TEST_REPORT.md) |
-| **Playwright Chromium E2E (`retries: 0`, `CI=1`)** | `17 / 17` PASS (`9` file) | **`19 / 19` PASS (`10` file) + `5/5` lượt lặp ổn định** | [TECHNICAL_TEST_REPORT.md](TECHNICAL_TEST_REPORT.md) |
-| **Kiểm thử 9 Dự án Python (`verify:projects`)** | `57 / 57` PASS (chỉ khi trỏ tay env phụ) | **`57 / 57` PASS mặc định (`0` skip) + khóa biên lai giả** | [TECHNICAL_TEST_REPORT.md](TECHNICAL_TEST_REPORT.md) |
-| **Nguồn tài liệu chuẩn (`SOURCE_CATALOG.json`)** | `36 / 36` HTTP `200` | **`45 / 45` HTTP `200` (+6 paper arXiv gốc, Matplotlib, FastAPI, OWASP)** | [TECHNICAL_TEST_REPORT.md](TECHNICAL_TEST_REPORT.md) |
-| **Ngân sách học 12 tuần đầu (tính cả `readings.json`)** | `4.680p` danh nghĩa (bỏ sót `readings.json`, tràn ở Tuần 6/8/11) | **`4.600p` + `readings.json` = `4.789p <= 5.040p` (`0/22` tuần `> 420p`)** | `WEEKLY_PLAN.json` & `validate.mjs` |
-| **Luồng học thử trình duyệt của `USER` (`user-learner`)** | Chưa chạy ở V3 | **Đã xác minh Baseline + Scenario A (`8/8` lỗi UX đã sửa); Scenarios B–F tạm dừng do lỗi Quota `429`** | [USER_LEARNING_REPORT.md](USER_LEARNING_REPORT.md) |
-| **Vòng sát hạch cuối của `professor-final` (Giai đoạn 6)** | Điểm tự chấm V2 `90,5/100` (đã bác bỏ làm căn cứ V3) | **`professor` đã duyệt lại `125/125` bài (`96.26/100`); `professor-final` mới (30 câu hỏi) chờ reset Quota `429`** | [FINAL_ACADEMIC_VERDICT.md](FINAL_ACADEMIC_VERDICT.md) |
-
----
-
-## 3. Blocker Hiện Tại & Hướng Dẫn Tiếp Tục Hoàn Tất Giai Đoạn 5.1 & 6 Khi Có Lại Quota
-
-- **Blocker thực tế của nền tảng**: Vào `2026-12-06T00:48:54+07:00`, hệ thống trả về `RESOURCE_EXHAUSTED (code 429): Individual quota reached` trên `gemini-4-carbon-high` (toàn bộ nhóm model Gemini báo `0% remaining`, reset `2026-12-11T07:59:54Z`; nhóm model Claude bên thứ ba cũng báo `429`).
-- **Cách tiếp tục chính xác 2 bước cuối cùng không mất ngữ cảnh**:
-  1. Toàn bộ các worker trong Swarm (`builder`, `tester`, `user-learner`, `professor`) vẫn được giữ nguyên trạng thái `waiting` (không bị `kill`) và server production vẫn đang chạy sạch tại `http://127.0.0.1:3000`.
-  2. Ngay khi quota được làm mới hoặc bật thêm AI credits, chỉ cần nhắn **"Tiếp tục hoàn tất Scenarios B–F và Giai đoạn 6"**:
-     - `coordinator` gọi lại `@user-learner` hoàn thành **Scenarios B–F** trên `http://127.0.0.1:3000` và cập nhật `docs/v3/USER_LEARNING_REPORT.md`.
-     - `coordinator` khởi tạo worker độc lập mới `professor-final` thực hiện sát hạch cuối (Rubric tổng thể Mục 6.2 + trả lời đầy đủ **30 câu hỏi phản biện Mục 6.3**) vào `docs/v3/FINAL_ACADEMIC_VERDICT.md`, xử lý chỉnh sửa nếu có, và nâng trạng thái `COMPLETION_MATRIX.json` từ `PARTIAL` lên `VERIFIED`.
+## K. Trả lời Trực tiếp 15 Câu hỏi Cuối cùng (`Protocol §23`)
+1. **Đủ chính xác học thuật để tự học chưa?** Đủ cho tự học có kiểm soát (`0` lỗi khoa học CRITICAL/HIGH mở, `122/125` ví dụ chạy thật khớp 100%, `64 APPROVED / 61 MINOR`), nhưng chưa có kiểm duyệt giảng viên con người (`0 HUMAN_REVIEWED`).
+2. **Hiểu bản chất hay chỉ thao tác?** Hiểu bản chất ở các phần lõi nhờ cầu nối C++ -> Python, ví dụ tính tay, 15 Labs tương tác, Chế độ 3 khóa gợi ý và bài `L5 COLD_START` viết từ trang trắng trên mọi bài học.
+3. **Hỗ trợ hình thành khả năng tự viết code không?** Có: `138` bài `COLD_START` + `47` `DEBUG_REPAIR` + `34` `FILL_BLANK` (`219` bài code) kèm `9` dự án khung `NotImplementedError`.
+4. **Bộ chấm bài có đo được năng lực thực tế không?** Đo tốt với người tự học nghiêm túc (`160/219` bài `3+` TC, `348/348` mutants, đã chặn `ANY`/`_SmartChameleon` & chép `rubricChecklistVi`), nhưng vẫn còn `59` bài 2-TC và giới hạn chấm tự luận từ khóa ngoại tuyến.
+5. **Quỹ thời gian 154 giờ có phù hợp không?** Đạt danh nghĩa (`8.520p = 142h <= 154h`), nhưng 6 tuần cao điểm vượt nhẹ `420p` (`~426–451p`) khi cộng `realisticMinutesEstimate` + bài đọc tiếng Anh và sẽ cần thêm giờ nếu mở rộng dự án sang dữ liệu thật.
+6. **Kiến thức nào chỉ ở mức nhập môn?** `Phase 10` (Object Detection, Panoptic/SAM, NVIDIA TAO container), `Track A` (10 bài DSA nền tảng), fine-tune VLM lớn (QLoRA lý thuyết/CPU) và C++ deployment (`TensorRT`/LibTorch).
+7. **Kiến thức nào đạt mức ứng dụng độc lập?** Python Recovery cho ML, NumPy/Pandas/SQLite an toàn, Classical ML chống Data Leakage, vòng lặp huấn luyện PyTorch/CNN căn bản, Visual Search với FAISS, Hybrid RAG cục bộ và thiết kế thực nghiệm ablation $2\times 2$.
+8. **Các project có phù hợp phần cứng RTX 4060 8GB / 16GB RAM không?** Phù hợp tốt (`mini-01..05` & `proj-3` chạy nhẹ trên CPU; `proj-1` ResNet18/AMP & `proj-2` `faiss-cpu` vừa khung 8GB VRAM / 16GB RAM), nhưng `.venv` hiện cài `torch 2.15.0+cpu` nên chưa đo VRAM thực địa trên GPU.
+9. **Điểm yếu lớn nhất còn tồn tại là gì?** `0 HUMAN_REVIEWED` (chưa có người học/giảng viên thật kiểm chứng), thiếu `variantOfExerciseId` trên `113/125` bài học, và dữ liệu mặc định của các dự án/ablation là dữ liệu nhỏ tổng hợp.
+10. **Professor sẽ từ chối nghiệm thu tuyệt đối vì điều gì nếu có?** Thiếu nguyên văn đặc tả V3 Mục 6.2/6.3/6.5 trong repo (`BLOCKED`), điểm tái chấm V2 Section 6.2 đạt `87.5/100` (`< 90`), `113/125` bài thiếu biến thể khôi phục `MASTERED`, và `0 HUMAN_REVIEWED`.
+11. **Tester còn nghi ngờ những khu vực nào?** Nhánh thực thi CUDA/AMP `fp16` thật trên RTX 4060 (`torch+cu124`), 3 bài `LOCAL_WSL2_DOCKER` (`syntax_only`), `59` bài code còn 2 test cases, và khả năng lách sâu qua `sys._getframe` trong cùng tiến trình Python.
+12. **User Learner vẫn cảm thấy hơi bất tiện ở đâu?** Lỡ chọn sai MCQ 1 lần trên `113/125` bài chưa có biến thể sẽ khóa nhãn `MASTERED` ở `ASSESSMENT_PASSED` (dù không chặn học tiếp), nhãn slug kỹ thuật trên bảng liên kết `/career`, và tốc độ học thực tế ở Tuần 6/Tuần 19–20 khá căng.
+13. **Có evidence nào chưa đủ đáng tin?** Chưa có bằng chứng học thử từ sinh viên con người thật, chưa có log benchmark `nvidia-smi` trên CUDA thật, và `HTTP 200` của 45 nguồn chỉ chứng minh liên kết sống chứ chưa thay thế đối chiếu học thuật thủ công từng câu.
+14. **Bốn cơ chế Antigravity có thực sự được sử dụng không?** **Có — cả 4 cơ chế (`/teamwork`, `/swarm`, `/boost`, `/run-workflow`) đều đã được kích hoạt và thực thi thực tế tuần tự (`EXECUTED`)** với đầy đủ mã phiên/task và artifact kiểm chứng trên đĩa.
+15. **Điều gì cần người thật kiểm chứng?** Chủ dự án mở `http://127.0.0.1:3000/dashboard` trải nghiệm trực tiếp, cho sinh viên CNTT năm 3 học thử thực tế nhiều tuần, nhờ giảng viên/chuyên gia duyệt nội dung chuyên sâu, và chạy thử `torch+cu124` trên RTX 4060 trước khi phát hành.

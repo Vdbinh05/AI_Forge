@@ -710,6 +710,12 @@
           "nameVi": "Chuẩn L2 bằng 1.0 (và giữ an toàn vector 0)",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np\narr = np.array([[3.0, 4.0], [0.0, 0.0]], dtype=np.float64)\nout = prepare_faiss_vectors(arr)\nassert np.allclose(out[0], [0.6, 0.8], atol=1e-5) and np.allclose(out[1], [0.0, 0.0])"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Chuẩn hóa chính xác lát cắt không liên tiếp trên nhiều vector và giữ nguyên mảng gốc",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\norig = np.array([[0.0, 6.0, 8.0], [4.0, 3.0, 0.0]], dtype=np.float64)\narr = orig[:, ::-1]\nout = prepare_faiss_vectors(arr)\nassert out.dtype == np.float32 and out.flags['C_CONTIGUOUS']\nassert np.allclose(out, [[0.8, 0.6, 0.0], [0.0, 0.6, 0.8]], atol=1e-5)\nassert orig[0, 1] == 6.0"
         }
       ],
       "hints": [
@@ -750,7 +756,8 @@
         "skill-cv-retrieval-faiss"
       ],
       "negativeMutants": [
-        "import numpy as np\ndef prepare_faiss_vectors(x):\n    return np.ascontiguousarray(x, dtype=np.float32)\n"
+        "import numpy as np\ndef prepare_faiss_vectors(x):\n    return np.ascontiguousarray(x, dtype=np.float32)\n",
+        "import numpy as np\ndef prepare_faiss_vectors(x):\n    norms = np.linalg.norm(x, axis=1, keepdims=True)\n    return np.ascontiguousarray(x / norms, dtype=np.float32)\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -1044,6 +1051,12 @@
           "nameVi": "Xử lý an toàn khi k > N",
           "visibility": "HIDDEN",
           "testCode": "import torch\nt = torch.tensor([[0.0, 1.0]])\nb = torch.tensor([[0.0, 3.0], [1.0, 0.0]])\nassert cross_modal_topk(t, b, 5) == [0, 1]"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Top-1 bất biến theo độ lớn vector trên hướng âm/chéo",
+          "visibility": "HIDDEN",
+          "testCode": "import torch\nt = torch.tensor([[1.0, 1.0]])\nb = torch.tensor([[-5.0, -5.0], [0.2, 0.2], [10.0, 0.0]])\nassert cross_modal_topk(t, b, 1) == [1]"
         }
       ],
       "hints": [
@@ -1084,7 +1097,8 @@
         "skill-cv-clip-milvus"
       ],
       "negativeMutants": [
-        "import torch\nimport torch.nn.functional as F\ndef cross_modal_topk(text_emb, image_bank, k):\n    sims = (text_emb @ image_bank.T).squeeze(0)\n    _, idx = torch.topk(sims, k=min(k, image_bank.size(0)))\n    return idx.tolist()\n"
+        "import torch\nimport torch.nn.functional as F\ndef cross_modal_topk(text_emb, image_bank, k):\n    sims = (text_emb @ image_bank.T).squeeze(0)\n    _, idx = torch.topk(sims, k=min(k, image_bank.size(0)))\n    return idx.tolist()\n",
+        "import torch\nimport torch.nn.functional as F\ndef cross_modal_topk(text_emb, image_bank, k):\n    t_u = F.normalize(text_emb, p=2, dim=-1)\n    i_u = F.normalize(image_bank, p=2, dim=-1)\n    sims = (t_u @ i_u.T).squeeze(0)\n    _, idx = torch.topk(sims, k=min(k, i_u.size(0)), largest=False)\n    return idx.tolist()\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -1377,6 +1391,12 @@
           "nameVi": "Câu toàn mask 0 không chia 0",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np\nh = np.array([[[1., 2.], [3., 4.], [5., 6.]], [[99., 99.], [-3., 0.], [0., 4.]]], dtype=np.float32)\nm = np.array([[0, 0, 0], [0, 1, 1]])\nout = mean_pool_l2(h, m)\nnp.testing.assert_allclose(out, [[0., 0.], [-0.6, 0.8]], rtol=1e-6, atol=1e-6)"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Kiểm tra dtype float32, chuẩn L2=1 khi mask rải rác [1, 0, 1]",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nh = np.array([[[2.0, 0.0], [99.0, 99.0], [4.0, 8.0]]], dtype=np.float32)\nm = np.array([[1, 0, 1]])\nout = mean_pool_l2(h, m)\nassert out.dtype == np.float32 and np.allclose(out[0], [0.6, 0.8], atol=1e-5)"
         }
       ],
       "hints": [
@@ -4667,6 +4687,12 @@
           "nameVi": "Chặn predict khi chưa set_image và tăng encode khi đổi ảnh",
           "visibility": "HIDDEN",
           "testCode": "r = CachedSAMRunner()\nerr = False\ntry:\n    r.predict((0, 0))\nexcept RuntimeError:\n    err = True\nr.set_image('a'); r.set_image('b')\nassert err and r.encode_count == 2"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Đầu ra predict khớp ảnh mới nhất và không tăng encode khi lặp lại ảnh đó",
+          "visibility": "HIDDEN",
+          "testCode": "r = CachedSAMRunner()\nr.set_image('a')\nr.set_image('b')\nr.set_image('b')\nassert r.predict((12, 34)) == 'emb:b@(12,34)' and r.encode_count == 2"
         }
       ],
       "hints": [
@@ -4708,7 +4734,8 @@
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED",
       "negativeMutants": [
-        "class CachedSAMRunner:\n    def __init__(self):\n        self.current_img_id = None\n        self.cached_embed = None\n        self.encode_count = 0\n    def set_image(self, img_id):\n        self.current_img_id = img_id\n        self.cached_embed = img_id\n        self.encode_count += 1\n    def predict(self, prompt_xy):\n        return str(prompt_xy)\n"
+        "class CachedSAMRunner:\n    def __init__(self):\n        self.current_img_id = None\n        self.cached_embed = None\n        self.encode_count = 0\n    def set_image(self, img_id):\n        self.current_img_id = img_id\n        self.cached_embed = img_id\n        self.encode_count += 1\n    def predict(self, prompt_xy):\n        return str(prompt_xy)\n",
+        "class CachedSAMRunner:\n    def __init__(self):\n        self.current_img_id = None\n        self.cached_embed = None\n        self.encode_count = 0\n    def set_image(self, img_id):\n        if img_id == self.current_img_id:\n            return\n        self.current_img_id = img_id\n        self.cached_embed = f'emb:{img_id}'\n        self.encode_count += 1\n    def predict(self, prompt_xy):\n        return f'{self.cached_embed}@({prompt_xy[0]},{prompt_xy[1]})'\n"
       ]
     },
     {
@@ -9166,6 +9193,12 @@
           "nameVi": "Trích mệnh đề 'unless otherwise specified' và ưu tiên GAP khi câu ghép",
           "visibility": "HIDDEN",
           "testCode": "s2 = ['Unless otherwise specified, we use batch size 32.', 'While NLP succeeds, vision models remain limited.']\nassert classify_abstract_moves(s2) == [('CONTEXT', 'unless otherwise specified'), ('GAP', '')]"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Xử lý danh sách rỗng và câu phương pháp kèm điều kiện under",
+          "visibility": "HIDDEN",
+          "testCode": "assert classify_abstract_moves([]) == []\nassert classify_abstract_moves(['We introduce a sparse adapter under strict latency.']) == [('METHOD', 'under strict latency')]"
         }
       ],
       "hints": [

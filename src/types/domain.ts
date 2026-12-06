@@ -214,6 +214,7 @@ export const AssessmentQuestionSchema = z.object({
   numericAnswer: z.number().optional(),
   numericTolerance: z.number().nonnegative().optional(),
   rubricChecklistVi: z.array(z.string()).optional(),
+  requiredPackages: z.array(z.string()).optional(),
   starterCode: z.string().optional(),
   referenceSolution: z.string().optional(),
   testCases: z.array(TestCaseSchema).optional(),

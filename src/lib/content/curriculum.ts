@@ -99,6 +99,7 @@ export interface AssessmentQuestionSpec {
   numericAnswer?: number;
   numericTolerance?: number;
   rubricChecklistVi?: string[];
+  requiredPackages?: string[];
   starterCode?: string;
   referenceSolution?: string;
   testCases?: Array<{
@@ -188,8 +189,8 @@ export interface ReferenceIndexData {
 
 export const COURSE_SPEC: Course = {
   id: 'course-ai-forge-v2',
-  titleVi: 'AI Forge V2 — Lộ trình Kỹ sư AI / Thị giác máy tính cá nhân hóa',
-  titleEn: 'AI Forge V2 — Personalized AI / Computer Vision Engineering IDE',
+  titleVi: 'AI Forge V3 — Lộ trình Kỹ sư AI / Thị giác máy tính cá nhân hóa',
+  titleEn: 'AI Forge V3 — Personalized AI / Computer Vision Engineering IDE',
   descriptionVi:
     'Hệ thống học tập local-first cho sinh viên CNTT năm 3 nền C++ quay lại Python và hướng tới AI/CV Engineering trong 420 phút/tuần.',
   version: curriculumGraphJson.version,

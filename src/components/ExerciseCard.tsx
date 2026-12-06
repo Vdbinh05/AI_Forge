@@ -19,6 +19,7 @@ export interface ExerciseCardProps {
   exercise: Exercise;
   examMode?: boolean;
   independentMode?: boolean;
+  hasVariantExercise?: boolean;
   lessonExerciseIds?: string[];
 }
 
@@ -78,8 +79,11 @@ export function ExerciseCard({
   exercise,
   examMode = false,
   independentMode = false,
+  hasVariantExercise,
   lessonExerciseIds,
 }: ExerciseCardProps) {
+  const resolvedHasVariantExercise =
+    hasVariantExercise ?? Object.keys(getLessonVariantsMap(exercise.lessonId)).length > 0;
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [hasRevealedExplanation, setHasRevealedExplanation] = useState(false);
   const [wrongChoiceCount, setWrongChoiceCount] = useState(0);
@@ -181,7 +185,12 @@ export function ExerciseCard({
 
       {isMcqOrPredict && exercise.optionsVi ? (
         <div className="space-y-3">
-          <div role="radiogroup" aria-label={exercise.titleVi} aria-busy={saving} className="space-y-2">
+          <div
+            role="radiogroup"
+            aria-label={exercise.titleVi.replace(/`/g, '')}
+            aria-busy={saving}
+            className="space-y-2"
+          >
             {exercise.optionsVi.map((opt, idx) => (
               <label
                 key={idx}
@@ -241,9 +250,13 @@ export function ExerciseCard({
                 <div className="font-semibold">
                   {mcqFeedback.passed
                     ? hasRevealedExplanation
-                      ? 'Đúng rồi (đã mở giải thích trước khi chọn lại — không tính tự giải độc lập).'
+                      ? resolvedHasVariantExercise
+                        ? 'Đúng rồi (đã mở giải thích trước khi chọn lại — không tính tự giải độc lập; hãy tự giải bài biến thể bên dưới nếu muốn khôi phục điểm tự lực cho MASTERED).'
+                        : 'Đúng rồi (đã mở giải thích trước khi chọn lại — không tính tự giải độc lập; bài tập vẫn đạt để mở khóa bài tiếp theo, nhưng bài học này chưa có bài biến thể khôi phục nên trạng thái MASTERED sẽ bị khóa tới khi có biến thể hoặc đặt lại tiến độ).'
                       : wrongChoiceCount > 0
-                        ? 'Đúng rồi (đã chọn sai ở lần thử trước — hoàn thành câu hỏi nhưng cần tự giải bài biến thể nếu muốn khôi phục điểm tự lực cho MASTERED).'
+                        ? resolvedHasVariantExercise
+                          ? 'Đúng rồi (đã chọn sai ở lần thử trước — hoàn thành câu hỏi nhưng cần tự giải bài biến thể nếu muốn khôi phục điểm tự lực cho MASTERED).'
+                          : 'Đúng rồi (đã chọn sai ở lần thử trước — bài tập vẫn đạt để mở khóa bài tiếp theo, nhưng bài học này chưa có bài biến thể khôi phục nên trạng thái MASTERED sẽ bị khóa tới khi có biến thể hoặc đặt lại tiến độ).'
                         : 'Chính xác! Đã ghi nhận thực hành độc lập.'
                     : 'Chưa đúng — hãy trace lại từng dòng code trước khi thử lại hoặc mở giải thích.'}
                 </div>
@@ -258,7 +271,9 @@ export function ExerciseCard({
                       className="btn-secondary text-xs"
                       onClick={handleRevealMcqExplanation}
                     >
-                      Xem giải thích &amp; đáp án (sẽ khóa điểm tự giải độc lập)
+                      {resolvedHasVariantExercise
+                        ? 'Xem giải thích & đáp án (sẽ khóa điểm tự giải độc lập)'
+                        : 'Xem giải thích & đáp án (sẽ khóa điểm tự giải độc lập & MASTERED vì bài chưa có biến thể)'}
                     </button>
                   )
                 )}
@@ -277,6 +292,7 @@ export function ExerciseCard({
           exercise={exercise}
           examMode={examMode}
           independentMode={independentMode}
+          hasVariantExercise={resolvedHasVariantExercise}
           onAttemptRecorded={(attempt) => recordCodingAttemptToDb(attempt, lessonExerciseIds)}
         />
       )}

@@ -18,7 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'AI Forge — Nền tảng học AI & Thị giác máy tính cá nhân hóa',
+  title: 'AI Forge V3 — Nền tảng học AI & Thị giác máy tính cá nhân hóa',
   description:
     'IDE học tập local-first cho sinh viên CNTT nền C++: phục hồi Python, toán AI, PyTorch 8GB VRAM và lộ trình 420 phút/tuần.',
 };

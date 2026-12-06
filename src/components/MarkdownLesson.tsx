@@ -1,11 +1,13 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { isValidElement, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { safeMarkdownHref } from '@/lib/security/urls';
+import { normalizeMarkdownTablesWithMath } from '@/lib/markdown/normalizeTables';
+import { MermaidDiagram } from '@/components/MermaidDiagram';
 
 function renderMarkdownLink({
   href,
@@ -71,9 +73,11 @@ export function MarkdownLesson({
   content: string;
   inline?: boolean;
 }) {
+  const normalizedContent = normalizeMarkdownTablesWithMath(content);
+
   if (inline) {
     return (
-      <span className="prose-inline">
+      <span className="prose-inline break-words [overflow-wrap:anywhere]">
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkMath]}
           rehypePlugins={[rehypeKatex]}
@@ -86,7 +90,7 @@ export function MarkdownLesson({
             img: renderMarkdownImage,
           }}
         >
-          {content}
+          {normalizedContent}
         </ReactMarkdown>
       </span>
     );
@@ -101,46 +105,77 @@ export function MarkdownLesson({
         components={{
           table({ children }) {
             return (
-              <div className="table-scroll-container my-3">
+              <div
+                className="table-scroll-container my-3 w-full max-w-full overflow-x-auto"
+                tabIndex={0}
+                role="region"
+                aria-label="Bảng dữ liệu"
+              >
                 <table>{children}</table>
               </div>
             );
           },
+          th({ children, ...props }) {
+            return (
+              <th
+                scope="col"
+                className="min-w-[9.5rem] first:min-w-[7rem]"
+                {...props}
+              >
+                {children}
+              </th>
+            );
+          },
+          td({ children, ...props }) {
+            return (
+              <td
+                className="min-w-[9.5rem] first:min-w-[7rem]"
+                {...props}
+              >
+                {children}
+              </td>
+            );
+          },
           a: renderMarkdownLink,
           img: renderMarkdownImage,
+          pre({ node, children, ...props }) {
+            const firstChild = node?.children?.[0];
+            const hastClasses =
+              firstChild && firstChild.type === 'element'
+                ? firstChild.properties?.className
+                : undefined;
+            const hasMermaidClass =
+              Array.isArray(hastClasses) &&
+              hastClasses.some((c) => typeof c === 'string' && c.includes('language-mermaid'));
+            const isMermaidChild =
+              hasMermaidClass ||
+              (isValidElement(children) && children.type === MermaidDiagram);
+            if (isMermaidChild) {
+              return <>{children}</>;
+            }
+            return (
+              <pre tabIndex={0} {...props}>
+                {children}
+              </pre>
+            );
+          },
           code({ className, children, ...props }) {
             const isMermaid = typeof className === 'string' && className.includes('language-mermaid');
             if (isMermaid) {
-              return (
-                <figure
-                  aria-label="Sơ đồ luồng Mermaid"
-                  className="rounded-md border p-3 my-2 space-y-1.5"
-                  style={{
-                    backgroundColor: 'var(--bg-subtle)',
-                    borderColor: 'var(--border-strong)',
-                  }}
-                >
-                  <figcaption
-                    className="text-[11px] font-semibold"
-                    style={{ color: 'var(--accent)' }}
-                  >
-                    Sơ đồ luồng kiến trúc (Mermaid Flow Specification)
-                  </figcaption>
-                  <code className="block font-mono text-xs whitespace-pre overflow-x-auto" {...props}>
-                    {children}
-                  </code>
-                </figure>
-              );
+              return <MermaidDiagram code={String(children).replace(/\n$/, '')} />;
             }
             return (
-              <code className={className} {...props}>
+              <code
+                className={['break-words', className].filter(Boolean).join(' ')}
+                {...props}
+              >
                 {children}
               </code>
             );
           },
         }}
       >
-        {content}
+        {normalizedContent}
       </ReactMarkdown>
     </div>
   );

@@ -334,7 +334,7 @@ describe('PyodideRunnerClient Stop, Reset, Stdin & Error Translation', () => {
     expect(translatePythonErrorToVi('EOFError: Hết dòng dữ liệu')?.errorType).toBe('EOFError');
     expect(translatePythonErrorToVi('AssertionError')?.errorType).toBe('AssertionError');
     expect(
-      translatePythonErrorToVi("ImportError: Module 'js' bị chặn trong sandbox trình duyệt của AI Forge V2.")
+      translatePythonErrorToVi("ImportError: Module 'js' bị chặn trong sandbox trình duyệt của AI Forge V3.")
         ?.errorType,
     ).toBe('SandboxImportError');
     expect(translatePythonErrorToVi("ModuleNotFoundError: No module named 'torch'")?.errorType).toBe(

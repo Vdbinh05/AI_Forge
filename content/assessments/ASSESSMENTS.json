@@ -533,6 +533,9 @@
           "domain": "P02_SQLITE",
           "type": "CODE_DEBUG",
           "promptMarkdownVi": "Viết hàm `query_above(conn, min_score)` trả về danh sách `id` trong bảng `items(id INT, score REAL)` thỏa `score >= min_score` (tăng dần theo `id`) dùng `sqlite3` tham số `?`.",
+          "requiredPackages": [
+            "sqlite3"
+          ],
           "starterCode": "def query_above(conn, min_score: float) -> list[int]:\n    rows = conn.execute(f\"SELECT id FROM items WHERE score > {min_score}\").fetchall()\n    return [r[0] for r in rows]\n",
           "testCases": [
             {

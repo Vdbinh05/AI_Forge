@@ -121,7 +121,8 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
         }
       }
     }
-    expect(totalExercises).toBe(315);
+    // 315 baseline exercises + 2 L5 COLD_START exercises added to lesson-p05-05 & lesson-p05-10 = 317
+    expect(totalExercises).toBe(317);
 
     const glossaryFiles = fs.readdirSync(path.join(ROOT, 'content/glossary')).filter((f) => f.endsWith('.json'));
     let glossaryCount = 0;
@@ -182,7 +183,8 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
         totalMutants += ex.negativeMutants?.length ?? 0;
       }
     }
-    expect(totalCoding).toBe(217);
+    // 217 baseline coding exercises + 2 L5 COLD_START exercises added to lesson-p05-05 & lesson-p05-10 = 219
+    expect(totalCoding).toBe(219);
     expect(totalMutants).toBeGreaterThanOrEqual(170);
 
     const assessFiles = fs.readdirSync(path.join(ROOT, 'content/assessments')).filter((f) => f.endsWith('.json'));

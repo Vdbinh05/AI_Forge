@@ -38,6 +38,7 @@ export interface CodePlaygroundPanelProps {
   exercise?: Exercise;
   examMode?: boolean;
   independentMode?: boolean;
+  hasVariantExercise?: boolean;
   onAttemptRecorded?: (attempt: CodingAttempt, result: PythonRunResult) => void | Promise<void>;
 }
 
@@ -50,6 +51,7 @@ export function CodePlaygroundPanel({
   exercise,
   examMode = false,
   independentMode = false,
+  hasVariantExercise = true,
   onAttemptRecorded,
 }: CodePlaygroundPanelProps) {
   const [code, setCode] = useState(initialCode);
@@ -284,10 +286,14 @@ export function CodePlaygroundPanel({
     </div>
   );
 
+  const cleanAriaTitle = titleVi.replace(/`/g, '');
+
   return (
-    <section className="surface-card p-4 space-y-4" aria-label={titleVi}>
+    <section className="surface-card p-4 space-y-4" aria-label={cleanAriaTitle}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold m-0">{titleVi}</h2>
+        <h2 className="text-base font-semibold m-0">
+          <MarkdownLesson inline content={titleVi} />
+        </h2>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -583,7 +589,9 @@ export function CodePlaygroundPanel({
               Thang gợi ý 6 cấp độ ({hintState.highestLevelRevealed}/6 đã mở)
               {hintState.usedSolutionReveal && (
                 <span className="ml-2 font-semibold" style={{ color: 'var(--warning)' }}>
-                  (Đã mở L6 — lưu vết lâu dài; hãy tự giải bài biến thể để khôi phục tính tự lực cho Mastery)
+                  {hasVariantExercise
+                    ? '(Đã mở L6 — lưu vết lâu dài; hãy tự giải bài biến thể để khôi phục tính tự lực cho Mastery)'
+                    : '(Đã mở L6 — lưu vết lâu dài; bài vẫn đạt để mở khóa bài tiếp theo nhưng bài học này chưa có biến thể khôi phục nên MASTERED tạm khóa)'}
                 </span>
               )}
             </div>
@@ -635,7 +643,7 @@ export function CodePlaygroundPanel({
               {visibleHints.map((hint) => (
                 <div key={hint.level} className="surface-subtle p-3 text-xs space-y-1">
                   <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    {hint.labelVi}
+                    <MarkdownLesson inline content={hint.labelVi} />
                   </div>
                   <MarkdownLesson content={hint.contentVi} />
                 </div>
@@ -659,9 +667,20 @@ export function CodePlaygroundPanel({
               <p className="text-sm m-0" style={{ color: 'var(--text-secondary)' }}>
                 Khi mở lời giải L6, hệ thống lưu vết cố định{' '}
                 <code>usedSolutionReveal = true</code> cho bài tập này (kể cả sau khi tải lại
-                trang): bạn vẫn hoàn thành được bài để đạt <code>PRACTICED</code>, nhưng để đạt{' '}
-                <code>MASTERED</code> bạn cần tự giải độc lập (chỉ dùng tối đa gợi ý L4) trên{' '}
-                <strong>bài tập biến thể</strong> của kỹ năng này.
+                trang): bạn vẫn hoàn thành được bài để đạt{' '}
+                <code>{hasVariantExercise ? 'PRACTICED' : 'PRACTICED / ASSESSMENT_PASSED'}</code>{' '}
+                {hasVariantExercise ? (
+                  <>
+                    nhưng để đạt <code>MASTERED</code> bạn cần tự giải độc lập (chỉ dùng tối đa gợi
+                    ý L4) trên <strong>bài tập biến thể</strong> của kỹ năng này.
+                  </>
+                ) : (
+                  <>
+                    và mở khóa bài tiếp theo, nhưng bài học này hiện chưa có bài tập biến thể khôi
+                    phục nên trạng thái <code>MASTERED</code> sẽ bị khóa cho tới khi có biến thể hoặc
+                    đặt lại tiến độ.
+                  </>
+                )}
               </p>
               <div className="flex justify-end gap-2">
                 <button

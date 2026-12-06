@@ -596,7 +596,8 @@ function solveLinearSystem(A: number[][], b: number[]): number[] {
       sum -= (M[r]?.[c] ?? 0) * (w[c] ?? 0);
     }
     const diag = M[r]?.[r] ?? 1;
-    w[r] = sum / (Math.abs(diag) < 1e-12 ? 1e-12 : diag);
+    const safeDiag = Math.abs(diag) < 1e-12 ? (diag < 0 ? -1e-12 : 1e-12) : diag;
+    w[r] = sum / safeDiag;
   }
   return w;
 }
@@ -800,9 +801,10 @@ export function computeScaledDotProductAttention(
   V: number[][],
   useSqrtDkScaling = true,
 ) {
-  const dk = K[0]?.length ?? 1;
+  const dk = Math.max(1, K[0]?.length || Q[0]?.length || 1);
   const scale = useSqrtDkScaling ? Math.sqrt(dk) : 1;
-  const weights: number[][] = Q.map((qRow) => {
+  const rawWeights: number[][] = Q.map((qRow) => {
+    if (K.length === 0) return [];
     const rawLogits = K.map((kRow) => {
       let dot = 0;
       for (let i = 0; i < dk; i++) dot += (qRow[i] ?? 0) * (kRow[i] ?? 0);
@@ -810,12 +812,16 @@ export function computeScaledDotProductAttention(
     });
     const maxLogit = Math.max(...rawLogits);
     const exps = rawLogits.map((l) => Math.exp(l - maxLogit));
-    const sumExp = exps.reduce((a, b) => a + b, 0);
-    return exps.map((e) => Number((e / sumExp).toFixed(4)));
+    const sumExp = exps.reduce((a, b) => a + b, 0) || 1;
+    return exps.map((e) => e / sumExp);
   });
 
+  const weights: number[][] = rawWeights.map((wRow) =>
+    wRow.map((w) => Number(w.toFixed(4))),
+  );
+
   const dVal = V[0]?.length ?? 0;
-  const output: number[][] = weights.map((wRow) =>
+  const output: number[][] = rawWeights.map((wRow) =>
     Array.from({ length: dVal }, (_, col) => {
       let acc = 0;
       for (let j = 0; j < wRow.length; j++) {

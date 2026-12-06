@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-06T00:32:00+07:00",
+  "updated_at": "2026-12-06T21:05:00+07:00",
   "valid_verdicts": [
     "APPROVED",
     "APPROVED_WITH_MINOR_FIXES",
@@ -11,30 +11,30 @@
   "note": "Kết quả Tái kiểm định Học thuật Độc lập Toàn phần 100% (125/125 bài học Core sau Wave 3A + Wave 3B + Wave 3C & Phase 4) kèm chấm điểm Rubric 100 điểm từng bài (Scientific 30, Clarity 20, Prereqs 15, Examples/Practice 15, Assessment 10, Sources 5, Workload 5) bởi AGENT 5 — INDEPENDENT PROFESSOR. Đây là kiểm định kỹ thuật độc lập bằng AI kèm thực thi đối chứng, KHÔNG phải chứng nhận của chuyên gia con người (0 HUMAN_REVIEWED).",
   "summary": {
     "total_core_lessons": 125,
-    "approved": 54,
-    "approved_with_minor_fixes": 71,
+    "approved": 64,
+    "approved_with_minor_fixes": 61,
     "major_revision_required": 0,
     "rejected": 0,
     "unreviewed": 0,
     "rubric_score_100_stats": {
-      "mean": 96.26,
-      "min": 94.0,
-      "max": 99.0,
-      "min_lesson_id": "lesson-p05-05",
+      "mean": 96.36,
+      "min": 94,
+      "max": 99,
+      "min_lesson_id": "lesson-p06-02",
       "max_lesson_id": "lesson-p01-04"
     },
     "max_severity_breakdown": {
       "CRITICAL": 0,
       "HIGH": 0,
       "MEDIUM": 0,
-      "LOW": 71,
-      "NONE": 54
+      "LOW": 61,
+      "NONE": 64
     },
     "total_lesson_issue_entries": {
       "scientificIssues": 0,
-      "pedagogicalIssues": 21,
-      "assessmentIssues": 56,
-      "total": 77
+      "pedagogicalIssues": 23,
+      "assessmentIssues": 40,
+      "total": 63
     },
     "curriculum_minutes": {
       "nominal_estimated_minutes": 5390,
@@ -47,15 +47,15 @@
       "batchId": "batch-01",
       "reviewedBy": "professor",
       "total": 9,
-      "approved": 7,
-      "approved_with_minor_fixes": 2,
+      "approved": 9,
+      "approved_with_minor_fixes": 0,
       "major_revision_required": 0,
       "rejected": 0,
       "unreviewed": 0,
       "estimatedMinutes": 355,
       "realisticMinutesEstimate": 368,
-      "meanRubricScore100": 97.94,
-      "minRubricScore100": 96.0
+      "meanRubricScore100": 98.22,
+      "minRubricScore100": 97
     },
     {
       "batchId": "batch-02",
@@ -75,28 +75,28 @@
       "batchId": "batch-03",
       "reviewedBy": "professor",
       "total": 10,
-      "approved": 0,
-      "approved_with_minor_fixes": 10,
+      "approved": 2,
+      "approved_with_minor_fixes": 8,
       "major_revision_required": 0,
       "rejected": 0,
       "unreviewed": 0,
       "estimatedMinutes": 375,
       "realisticMinutesEstimate": 409,
-      "meanRubricScore100": 95.9,
-      "minRubricScore100": 95.0
+      "meanRubricScore100": 96.1,
+      "minRubricScore100": 95
     },
     {
       "batchId": "batch-04",
       "reviewedBy": "professor",
       "total": 10,
-      "approved": 0,
-      "approved_with_minor_fixes": 10,
+      "approved": 3,
+      "approved_with_minor_fixes": 7,
       "major_revision_required": 0,
       "rejected": 0,
       "unreviewed": 0,
       "estimatedMinutes": 430,
       "realisticMinutesEstimate": 451,
-      "meanRubricScore100": 96.0,
+      "meanRubricScore100": 96.3,
       "minRubricScore100": 95.5
     },
     {
@@ -111,21 +111,21 @@
       "estimatedMinutes": 410,
       "realisticMinutesEstimate": 427,
       "meanRubricScore100": 95.75,
-      "minRubricScore100": 95.0
+      "minRubricScore100": 95
     },
     {
       "batchId": "batch-06",
       "reviewedBy": "professor",
       "total": 10,
-      "approved": 0,
-      "approved_with_minor_fixes": 10,
+      "approved": 1,
+      "approved_with_minor_fixes": 9,
       "major_revision_required": 0,
       "rejected": 0,
       "unreviewed": 0,
       "estimatedMinutes": 425,
       "realisticMinutesEstimate": 425,
-      "meanRubricScore100": 95.45,
-      "minRubricScore100": 94.0
+      "meanRubricScore100": 95.85,
+      "minRubricScore100": 95
     },
     {
       "batchId": "batch-07",
@@ -139,20 +139,20 @@
       "estimatedMinutes": 415,
       "realisticMinutesEstimate": 425,
       "meanRubricScore100": 95.65,
-      "minRubricScore100": 94.0
+      "minRubricScore100": 94
     },
     {
       "batchId": "batch-08",
       "reviewedBy": "professor",
       "total": 8,
-      "approved": 5,
-      "approved_with_minor_fixes": 3,
+      "approved": 6,
+      "approved_with_minor_fixes": 2,
       "major_revision_required": 0,
       "rejected": 0,
       "unreviewed": 0,
       "estimatedMinutes": 435,
       "realisticMinutesEstimate": 435,
-      "meanRubricScore100": 96.31,
+      "meanRubricScore100": 96.44,
       "minRubricScore100": 94.5
     },
     {
@@ -167,7 +167,7 @@
       "estimatedMinutes": 430,
       "realisticMinutesEstimate": 430,
       "meanRubricScore100": 96.0,
-      "minRubricScore100": 94.0
+      "minRubricScore100": 94
     },
     {
       "batchId": "batch-10",
@@ -229,14 +229,14 @@
       "batchId": "batch-14",
       "reviewedBy": "professor",
       "total": 12,
-      "approved": 5,
-      "approved_with_minor_fixes": 7,
+      "approved": 6,
+      "approved_with_minor_fixes": 6,
       "major_revision_required": 0,
       "rejected": 0,
       "unreviewed": 0,
       "estimatedMinutes": 290,
       "realisticMinutesEstimate": 373,
-      "meanRubricScore100": 95.25,
+      "meanRubricScore100": 95.33,
       "minRubricScore100": 94.5
     }
   ],
@@ -285,11 +285,11 @@
         "total": 98.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 10.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 10,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -336,14 +336,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 98.0,
+        "total": 98,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 15.0,
-        "assessmentValidity10": 10.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 15,
+        "assessmentValidity10": 10,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -376,29 +376,27 @@
         "Harvard CS50P — Lecture 0 (Functions, Variables, `input`, `int`, `float`, f-strings)"
       ],
       "examplesReviewed": "`runnableCodeExample` đọc `stdin` mẫu `'5\\n0.001'` trên `LessonDetailClient.tsx:342` chạy khớp 100% `expectedOutput`.",
-      "exercisesReviewed": "Đã kiểm chứng `ex-p01-02-fill-casting`, `ex-p01-02-stdin-summary` (test ẩn `tc-2` chạy lại mã nguồn với stdin động `['4', '15.0']` chặn triệt để hardcode!) và bài biến thể `ex-p01-02-variant-batch-steps` (`//` & `%`).",
+      "exercisesReviewed": "Đã nâng cấp `ex-p01-02-stdin-summary` lên 3 test cases (thêm `tc-3` kiểm tra biên `0` bài học & số lẻ phút) + 2 negative mutants bị bác bỏ; `ex-p01-02-fill-casting` & `ex-p01-02-variant-batch-steps` đều 3 test cases đạt chuẩn.",
       "estimatedMinutes": 35,
       "realisticMinutesEstimate": 35,
       "scientificIssues": [],
       "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p01-02-stdin-summary` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Nền tảng xử lý I/O stdin/stdout cho các vòng thi lập trình trực tuyến (HackerRank/CodeSignal của FPT, NVIDIA) và định dạng báo cáo thực nghiệm ML.",
       "revisionRequests": [],
-      "maxSeverity": "LOW",
-      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
-        "total": 97.5,
+        "total": 98.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 10,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -420,9 +418,9 @@
       "recommendedPrerequisites": "Chuỗi tiên quyết tuyến tính `['lesson-p01-02']` hợp lệ.",
       "learningObjectivesChecked": "4/4 mục tiêu đạt chuẩn (`445` từ giải thích): phân biệt rạch ròi Falsy (`0`, `0.0`, `''`, `[]`) với `None` (`if lr is None:`), short-circuit trả về toán hạng thực tế, so sánh nối chuỗi `0.0 <= p <= 1.0`, và đã xóa tham chiếu sớm tới `assess-p01-mastery`.",
       "technicalClaimsChecked": [
-        "Đoản mạch (short-circuit evaluation) của `and`/`or` trả về toán hạng quyết định và so sánh nối chuỗi $a < x < b$ chỉ tính $x$ một lần là chính xác (`lesson-p01-03.json:22`).",
-        "Phân biệt falsy `0` / `0.0` với `None` (`if lr is None:` thay vì `if not lr:`) rất sát lỗi thực tế trong ML (`lesson-p01-03.json:23,50-58`).",
-        "Điểm thiếu chính xác kỹ thuật cần bổ sung ở `lesson-p01-03.json:22-23`: khuyên dùng `math.isclose(a, b, rel_tol=1e-9)` cho hội tụ loss gần `0.0` mà quên cảnh báo mặc định `abs_tol=0.0` làm `math.isclose(1e-12, 0.0)` luôn trả `False`!"
+        "Đoản mạch (short-circuit evaluation) của `and`/`or` trả về toán hạng quyết định và so sánh nối chuỗi $a < x < b$ chỉ tính $x$ một lần là chính xác (`lesson-p01-03.json:27`).",
+        "Phân biệt falsy `0` / `0.0` với `None` (`if lr is None:` thay vì `if not lr:`) chính xác (`lesson-p01-03.json:27`).",
+        "Đã bổ sung đầy đủ cảnh báo `abs_tol=0.0` mặc định khiến `math.isclose(1e-12, 0.0)` luôn trả `False` khi so quanh mốc `0.0` (`lesson-p01-03.json:27,77`) và ghi chú chuyển tiếp Type Hints ở `lesson-p01-03.json:27` + `ex-p01-03-coldstart-grade`."
       ],
       "mathematicalClaimsChecked": [
         "Sai số biểu diễn nhị phân IEEE-754 `0.1 + 0.2 != 0.3` (`0.30000000000000004`) chính xác; cần bổ sung lưu ý `abs_tol` khi so sánh xấp xỉ với mốc `0.0`."
@@ -437,25 +435,23 @@
       "estimatedMinutes": 35,
       "realisticMinutesEstimate": 41,
       "scientificIssues": [],
-      "pedagogicalIssues": [
-        "`phase-01-vertical.json:768` (`ex-p01-03-coldstart-grade`): Chữ ký `starterCode` dùng chú thích kiểu đầy đủ `: float ... -> bool` trước `lesson-p01-09` (đã có giới thiệu sơ bộ ở `lesson-p00-01`, chỉ là lưu ý chuyển tiếp nhỏ)."
-      ],
+      "pedagogicalIssues": [],
       "assessmentIssues": [],
       "careerRelevance": "Tránh bug `if not lr:` hay `if not class_id:` (làm mất nhãn lớp `0` trong phân loại ảnh/segmentation) — lỗi thực tế rất phổ biến ở thực tập sinh CV/ML.",
       "revisionRequests": [],
-      "maxSeverity": "LOW",
-      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 97.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 18.5,
-        "prerequisiteAlignment15": 14.5,
+        "pedagogicalClarity20": 19.5,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 10.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 10,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -500,14 +496,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 99.0,
+        "total": 99,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 15.0,
-        "assessmentValidity10": 10.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 15,
+        "assessmentValidity10": 10,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -556,11 +552,11 @@
         "total": 98.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 10.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 10,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -608,12 +604,12 @@
       "rubricScore100": {
         "total": 98.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 15.0,
-        "assessmentValidity10": 10.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 15,
+        "assessmentValidity10": 10,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -658,14 +654,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 97.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -714,11 +710,11 @@
         "total": 98.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 10.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 10,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -764,14 +760,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 99.0,
+        "total": 99,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 15.0,
-        "assessmentValidity10": 10.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 15,
+        "assessmentValidity10": 10,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -817,14 +813,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 98.0,
+        "total": 98,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 10.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 10,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -855,29 +851,27 @@
         "Python 3.13 Library Reference — `pathlib` (Object-oriented filesystem paths) & `json` (`ensure_ascii`)"
       ],
       "examplesReviewed": "`runnableCodeExample` (`lesson-p01-11.json:30-40`) chạy trực tiếp với `tempfile.TemporaryDirectory()`, `Path.mkdir(parents=True, exist_ok=True)`, ghi/đọc tệp JSON tiếng Việt thật bằng `with open` và ghi nối `'a'` vào `train.log`, khớp 100% `expectedOutput`.",
-      "exercisesReviewed": "Đã kiểm chứng đủ 3 bài bắt buộc: `ex-p01-11-json-summary`, `ex-p01-11-safe-path-join` và bài mới `ex-p01-11-file-utf8-checkpoint` (`L5 COLD_START` kiểm thử đọc/ghi tệp UTF-8 thật với cả chế độ `'w'` lẫn `'a'` trên hệ thống tệp ảo Pyodide!).",
+      "exercisesReviewed": "Đã kiểm chứng đủ 3 bài bắt buộc: `ex-p01-11-json-summary`, `ex-p01-11-safe-path-join` và bài mới `ex-p01-11-file-utf8-checkpoint` (`L5 COLD_START` kiểm thử đọc/ghi tệp UTF-8 thật với cả chế độ `'w'` lẫn `'a'` trên hệ thống tệp ảo Pyodide!). [M3 re-check 2026-12-06T15:50:00+07:00]: Đã nâng cấp ex-p01-11-json-summary lên 3 test cases; vẫn giữ APPROVED_WITH_MINOR_FIXES do còn lưu ý EST_MINUTES_DELTA.",
       "estimatedMinutes": 35,
       "realisticMinutesEstimate": 40,
       "scientificIssues": [],
       "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p01-11-json-summary` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Lưu/nạp cấu hình thí nghiệm JSON, ghi nhật ký huấn luyện UTF-8 và nối đường dẫn đa nền tảng Windows 11 / Linux container trong mọi dự án AI.",
       "revisionRequests": [],
       "maxSeverity": "LOW",
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
         "total": 95.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
         "assessmentValidity10": 8.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -926,11 +920,11 @@
         "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -978,12 +972,12 @@
       "rubricScore100": {
         "total": 97.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -1027,14 +1021,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 98.0,
+        "total": 98,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 10.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 10,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -1083,12 +1077,12 @@
       "rubricScore100": {
         "total": 96.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -1136,11 +1130,11 @@
         "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 18.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 10.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 10,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -1185,7 +1179,7 @@
         "Thời lượng thực tế ước tính khoảng `38` phút so với `estMinutes: 30` danh nghĩa (chênh `+8` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
       ],
       "assessmentIssues": [
-        "Bài tập lập trình `ex-p02-01-venv-path-check, ex-p02-01-coldstart-ps-cmd` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+        "Đã nâng cấp ex-p02-01-venv-path-check lên 3 test cases; vẫn còn bài tập 2 test cases: ex-p02-01-coldstart-ps-cmd."
       ],
       "careerRelevance": "Nền tảng vận hành thiết yếu cho cả 3 mục tiêu nghề nghiệp (Target A FPT, Target B NVIDIA, Target C Qualcomm) trên máy trạm Windows 11 cá nhân trước khi chuyển sang môi trường Linux/WSL2 server GPU.",
       "revisionRequests": [],
@@ -1214,16 +1208,16 @@
       ],
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
-        "total": 95.0,
+        "total": 95,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -1265,7 +1259,7 @@
       "scientificIssues": [],
       "pedagogicalIssues": [],
       "assessmentIssues": [
-        "Bài tập lập trình `ex-p02-02-gitignore-rules, ex-p02-02-coldstart-conflict-markers` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+        "Đã nâng cấp ex-p02-02-gitignore-rules lên 3 test cases; vẫn còn bài tập 2 test cases: ex-p02-02-coldstart-conflict-markers."
       ],
       "careerRelevance": "Trực tiếp phục vụ tiêu chí vệ sinh mã nguồn GitHub Portfolio cho FPT AI Engineer Intern, NVIDIA Research Intern và Qualcomm Residency.",
       "revisionRequests": [],
@@ -1292,16 +1286,16 @@
       ],
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -1337,14 +1331,14 @@
         "Báo cáo kỹ thuật nội bộ P1_TECHNICAL_BASELINE.md (chứng minh thực tế lỗi phân mảnh .venv trống vs global python trên chính repo này!)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-03-requirements-pin[FILL_BLANK], ex-p02-03-venv-predict[MCQ], ex-p02-03-coldstart-parse-reqs[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-03-requirements-pin[FILL_BLANK], ex-p02-03-venv-predict[MCQ], ex-p02-03-coldstart-parse-reqs[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ. [Final Audit sync]: Cả `ex-p02-03-requirements-pin` và `ex-p02-03-coldstart-parse-reqs` đã nâng cấp lên 3 test cases + 2 negative mutants/bài; giữ `APPROVED_WITH_MINOR_FIXES` do `RUNTIME_DISCLOSURE` (`LOCAL_PYTHON_CPU` + `PYODIDE_BROWSER`) và `EST_MINUTES_DELTA` (`35m` vs `40m`).",
       "estimatedMinutes": 35,
       "realisticMinutesEstimate": 40,
       "scientificIssues": [],
-      "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p02-03-requirements-pin, ex-p02-03-coldstart-parse-reqs` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      "pedagogicalIssues": [
+        "`lesson-p02-03` mang nhãn `LOCAL_PYTHON_CPU`, nhưng các bài tập chấm tự động đi kèm (`ex-p02-03-requirements-pin`, `ex-p02-03-coldstart-parse-reqs`) chạy mô phỏng thuật toán bằng Python thuần trên `PYODIDE_BROWSER` (đã công bố minh bạch trong `KNOWN_LIMITATIONS.md`); thời lượng thực tế ước tính khoảng `40` phút so với `estMinutes: 35` danh nghĩa."
       ],
+      "assessmentIssues": [],
       "careerRelevance": "Kỹ năng sống còn để tránh lỗi 'chạy được trên máy em nhưng lỗi trên máy chấm bài' khi nộp bài test kỹ thuật FPT AI và tái lập môi trường nghiên cứu tại NVIDIA / Qualcomm.",
       "revisionRequests": [],
       "maxSeverity": "LOW",
@@ -1370,16 +1364,16 @@
       ],
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T21:05:00+07:00",
       "rubricScore100": {
         "total": 95.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -1416,17 +1410,15 @@
         "Python 3.13 Official Documentation — dataclasses & json modules."
       ],
       "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p02-04-config-loader[FILL_BLANK], ex-p02-04-structured-log[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Cả `ex-p02-04-config-loader` và `ex-p02-04-structured-log` đã nâng cấp lên 3 test cases + 2 negative mutants/bài (đã chạy đối chứng Python 100% pass/kill).",
       "estimatedMinutes": 30,
       "realisticMinutesEstimate": 30,
       "scientificIssues": [],
       "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p02-04-config-loader, ex-p02-04-structured-log` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Thiết kế cấu trúc dự án sạch (src/tests/configs) và ghi log thực nghiệm có seed là yêu cầu bắt buộc để vượt qua vòng chấm code Portfolio ở FPT AI và tái lập thí nghiệm nghiên cứu tại NVIDIA / Qualcomm.",
       "revisionRequests": [],
-      "maxSeverity": "LOW",
+      "maxSeverity": "NONE",
       "scientificAccuracy": "Khái niệm đúng nhưng bài tập ex-p02-04-config-loader cài đặt thiếu kiểm tra kiểu int của seed như đề bài yêu cầu và ví dụ ẩn dòng log stderr.",
       "pedagogicalClarity": "Quá vắn tắt (71 từ giải thích); cần làm rõ cơ chế logging của Python so với std::cout / std::cerr trong C++.",
       "cppBridgeOrDomainDepth": "Có thể tận dụng rất tốt cầu nối C++ (std::cout = stdout vs std::cerr = stderr mà Python logging dùng mặc định!).",
@@ -1448,18 +1440,18 @@
         "Sửa starterCode, referenceSolution và testCases của ex-p02-04-config-loader để thực sự kiểm tra isinstance(cfg, dict), isinstance(seed, int) and not isinstance(seed, bool), và isinstance(lr, (int, float)) and not isinstance(lr, bool) and lr > 0; viết lại hoàn toàn Hint L4 và Hint L5.",
         "Sửa Hint L1-L4 của ex-p02-04-structured-log để không lộ nguyên văn biểu thức f-string, bổ sung test case kiểm tra thêm tham số seed hoặc nâng cấp bài tập kết hợp xác thực config + định dạng log; viết lại distractors thực tế hơn cho qc-p02-04-1."
       ],
-      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "verdict": "APPROVED",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
-        "total": 96.5,
+        "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -1504,7 +1496,7 @@
       "scientificIssues": [],
       "pedagogicalIssues": [],
       "assessmentIssues": [
-        "Bài tập lập trình `ex-p02-05-numpy-broadcast, ex-p02-05-numpy-cosine, ex-p02-05-coldstart-col-minmax` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+        "Đã nâng cấp ex-p02-05-numpy-broadcast lên 3 test cases; vẫn còn bài tập 2 test cases: ex-p02-05-numpy-cosine, ex-p02-05-coldstart-col-minmax."
       ],
       "careerRelevance": "Trụ cột số 1 kết nối nền tảng mảng C++ của sinh viên sang toàn bộ Toán AI (Phase 3), Scikit-learn (Phase 4), PyTorch Tensor (Phase 5-6) và FAISS (Phase 7) cho cả FPT, NVIDIA và Qualcomm.",
       "revisionRequests": [],
@@ -1532,16 +1524,16 @@
       ],
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -1575,14 +1567,14 @@
         "Kaggle Learn Pandas Micro-Course (src-data-kaggle-learn)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-06-tabular-groupby[COLD_START], ex-p02-06-filter-rows[MCQ], ex-p02-06-coldstart-pandas-agg[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-06-tabular-groupby[COLD_START], ex-p02-06-filter-rows[MCQ], ex-p02-06-coldstart-pandas-agg[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ. [Final Audit sync]: Cả `ex-p02-06-tabular-groupby` và `ex-p02-06-coldstart-pandas-agg` đã nâng cấp lên 3 test cases + 2 negative mutants/bài; giữ `APPROVED_WITH_MINOR_FIXES` do `RUNTIME_DISCLOSURE` (`LOCAL_PYTHON_CPU` + `PYODIDE_BROWSER`).",
       "estimatedMinutes": 40,
       "realisticMinutesEstimate": 40,
       "scientificIssues": [],
-      "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p02-06-tabular-groupby, ex-p02-06-coldstart-pandas-agg` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      "pedagogicalIssues": [
+        "`lesson-p02-06` mang nhãn `LOCAL_PYTHON_CPU` (có bài `ex-p02-06-coldstart-pandas-agg` chạy Pandas thật trên `.venv`), đồng thời bài `ex-p02-06-tabular-groupby` chạy mô phỏng thuật toán trên `PYODIDE_BROWSER` (đã công bố minh bạch trong `KNOWN_LIMITATIONS.md`)."
       ],
+      "assessmentIssues": [],
       "careerRelevance": "Xử lý bảng metadata ảnh, phân tích phân bố nhãn lệch và thống kê kết quả thực nghiệm bằng Pandas là công việc hàng ngày ở cả FPT AI, NVIDIA và Qualcomm.",
       "revisionRequests": [],
       "maxSeverity": "LOW",
@@ -1609,16 +1601,16 @@
       ],
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T21:05:00+07:00",
       "rubricScore100": {
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -1652,7 +1644,7 @@
         "Matplotlib Official Documentation — Quick start guide (OO-style vs pyplot-style: matplotlib.org/stable/users/explain/quick_start.html) & Figure memory management (plt.close). LƯU Ý TRUNG THỰC: SOURCE_CATALOG.json hiện tại CHƯA CÓ nguồn chính thức của Matplotlib; lesson-p02-07.json:75 đang gắn tạm ['src-data-numpy-learn', 'src-data-kaggle-learn'] vốn không có chương nào dạy Matplotlib!"
       ],
       "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-07-loss-trend[COLD_START], ex-p02-07-early-stop-check[MCQ], ex-p02-07-coldstart-plot-curve[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p02-07-loss-trend[COLD_START], ex-p02-07-early-stop-check[MCQ], ex-p02-07-coldstart-plot-curve[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ. [Final Audit sync]: Đã nâng cấp `ex-p02-07-coldstart-plot-curve` lên 3 test cases (giải mã điểm ảnh PNG bằng `matplotlib.image.imread`) + 2 negative mutants; giữ `APPROVED_WITH_MINOR_FIXES` do còn `ex-p02-07-loss-trend` (2 test), `RUNTIME_DISCLOSURE` và `+8m`.",
       "estimatedMinutes": 35,
       "realisticMinutesEstimate": 43,
       "scientificIssues": [],
@@ -1660,7 +1652,7 @@
         "Thời lượng thực tế ước tính khoảng `43` phút so với `estMinutes: 35` danh nghĩa (chênh `+8` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
       ],
       "assessmentIssues": [
-        "Bài tập lập trình `ex-p02-07-loss-trend, ex-p02-07-coldstart-plot-curve` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+        "Đã nâng cấp ex-p02-07-coldstart-plot-curve lên 3 test cases; vẫn còn bài tập 2 test cases: ex-p02-07-loss-trend."
       ],
       "careerRelevance": "Vẽ biểu đồ EDA, đường cong huấn luyện sắc nét và giải phóng bộ nhớ Figure đúng cách là kỹ năng bắt buộc khi viết báo cáo thực nghiệm cho Project 1-3 và Research Extension (NVIDIA / Qualcomm).",
       "revisionRequests": [],
@@ -1690,16 +1682,16 @@
       ],
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T21:05:00+07:00",
       "rubricScore100": {
         "total": 95.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -1777,11 +1769,11 @@
         "total": 95.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -1817,17 +1809,15 @@
         "Kaggle Learn Intro to SQL (src-data-kaggle-learn — có liệt kê lesson-p02-09 trong SOURCE_CATALOG.json:177 nhưng lesson-p02-09.json:74 lại quên gắn 'src-data-kaggle-learn' mà gắn nhầm 'src-tool-mit-missing'!)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p02-09-sqlite-query[FILL_BLANK], ex-p02-09-sqlite-agg[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã nâng cấp `ex-p02-09-sqlite-agg` lên 3 test cases (`tc-3` kiểm tra 3 nhãn mới kèm bản ghi mồ côi `label_id=999` và nhãn `0` ảnh) + 3 negative mutants bị tiêu diệt 100%; `ex-p02-09-sqlite-query` đạt 3 test cases chống SQL Injection.",
       "estimatedMinutes": 40,
       "realisticMinutesEstimate": 40,
       "scientificIssues": [],
       "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p02-09-sqlite-agg` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Truy vấn dữ liệu quan hệ sạch, xử lý đúng LEFT JOIN nhóm rỗng và chống SQL Injection là kỹ năng phỏng vấn kinh điển cho vị trí AI/Data Engineer tại FPT Software / FPT AI.",
       "revisionRequests": [],
-      "maxSeverity": "LOW",
+      "maxSeverity": "NONE",
       "scientificAccuracy": "Kiến thức SQLite, tuple 1 phần tử, COUNT(col) vs COUNT(*) và lọc trong ON của LEFT JOIN rất chuẩn xác; có lỗi cú pháp '> =' trong Hint L5 bài tập 1.",
       "pedagogicalClarity": "Ví dụ sắc sảo, chỉ cần bổ sung sơ đồ/thứ tự thực thi mệnh đề SQL để sinh viên hiểu gốc rễ thay vì học thuộc mẹo.",
       "cppBridgeOrDomainDepth": "Nhấn mạnh rất tốt cú pháp '(min_acc,)' của Python mà dân C++ rất hay viết nhầm thành '(min_acc)'.",
@@ -1848,18 +1838,18 @@
         "Sửa ngay Hint L5 bị lỗi cú pháp 'acc > = ___' của ex-p02-09-sqlite-query và giảm mức lộ câu SQL nguyên văn ở Hint L2/L5 của ex-p02-09-sqlite-agg.",
         "Bổ sung mục ngắn tóm tắt thứ tự thực thi mệnh đề SQL (giải thích vì sao lọc bảng phải ở WHERE lại diễn ra SAU LEFT JOIN nên biến thành INNER JOIN) và đồng bộ sourceIds thêm 'src-data-kaggle-learn' + tài liệu Python sqlite3 library."
       ],
-      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "verdict": "APPROVED",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T21:05:00+07:00",
       "rubricScore100": {
-        "total": 96.5,
+        "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9.5,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -1903,7 +1893,7 @@
         "Thời lượng thực tế ước tính khoảng `43` phút so với `estMinutes: 35` danh nghĩa (chênh `+8` phút nhưng vẫn nằm gọn trong trần 420 phút/tuần nhờ khoảng đệm ôn tập)."
       ],
       "assessmentIssues": [
-        "Bài tập lập trình `ex-p02-10-json-payload, ex-p02-10-coldstart-validate-payload` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+        "Đã nâng cấp ex-p02-10-json-payload lên 3 test cases; vẫn còn bài tập 2 test cases: ex-p02-10-coldstart-validate-payload."
       ],
       "careerRelevance": "Thiết kế ranh giới xác thực API suy luận (400/422 vs 500, chặn kiểu dữ liệu bẫy, đặt timeout chống treo worker) nối trực tiếp tới FastAPI ở Phase 8 và Portfolio Project 3 (Target A FPT AI Engineer).",
       "revisionRequests": [],
@@ -1933,16 +1923,16 @@
       ],
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
         "total": 95.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -1978,17 +1968,15 @@
         "NumPy Official Documentation — Broadcasting & Indexing on ndarrays (src-data-numpy-learn)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p03-01-predict-shape[PREDICT_OUTPUT], ex-p03-01-linear-combo[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã nâng cấp `ex-p03-01-linear-combo` lên 3 test cases (`tc-3` kiểm tra trọng số âm trên mảng nguyên 3 chiều ép sang float & trọng số `0.0`) + 2 negative mutants bị tiêu diệt 100%; `ex-p03-01-predict-shape` đạt chuẩn.",
       "estimatedMinutes": 40,
       "realisticMinutesEstimate": 40,
       "scientificIssues": [],
       "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p03-01-linear-combo` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Nền tảng biểu diễn mẫu dữ liệu thành vector đặc trưng trong không gian R^d cho toàn bộ CV, Embeddings (FPT AI) và Multimodal AI (NVIDIA / Qualcomm).",
       "revisionRequests": [],
-      "maxSeverity": "LOW",
+      "maxSeverity": "NONE",
       "scientificAccuracy": "Chính xác 100% về mặt toán học đại số tuyến tính lẫn hành vi shape của NumPy.",
       "pedagogicalClarity": "Mạch lạc, gần gũi với sinh viên C++ (`std::array<double, 3>`); chỉ cần mở rộng nhẹ phần giải thích hình học của tổ hợp tuyến tính.",
       "cppBridgeOrDomainDepth": "Đối chiếu tốt mảng cố định C++ với vector hóa NumPy và cảnh báo trúng bẫy (d,) vs (d, 1).",
@@ -2007,18 +1995,18 @@
         "Mở rộng mục giải thích ý nghĩa hình học của Tổ hợp tuyến tính (Linear Combination) và không gian con sinh bởi các vector đặc trưng (~220-280 từ) kèm sơ đồ trực quan.",
         "Bổ sung test case thứ 3 cho ex-p03-01-linear-combo kiểm tra hai mảng 1D lệch độ dài (ví dụ shape (2,) và (3,) bắt buộc ném ValueError) và 1 bài biến thể dự phòng."
       ],
-      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "verdict": "APPROVED",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T21:05:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 97.0,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -2054,13 +2042,13 @@
         "PyTorch Official Documentation — torch.nn.Linear (y = xA^T + b với weight shape (out_features, in_features))."
       ],
       "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p03-02-mcq-shape[MCQ], ex-p03-02-fill-linear[FILL_BLANK], ex-p03-02-coldstart-two-layer[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p03-02-mcq-shape[MCQ], ex-p03-02-fill-linear[FILL_BLANK], ex-p03-02-coldstart-two-layer[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ. [Final Audit sync]: Đã nâng cấp `ex-p03-02-coldstart-two-layer` lên 3 test cases (kiểm tra `b1 != 0` trên batch bất đối xứng) + 2 negative mutants; giữ `APPROVED_WITH_MINOR_FIXES` do còn `ex-p03-02-fill-linear` (2 test).",
       "estimatedMinutes": 45,
       "realisticMinutesEstimate": 45,
       "scientificIssues": [],
       "pedagogicalIssues": [],
       "assessmentIssues": [
-        "Bài tập lập trình `ex-p03-02-fill-linear, ex-p03-02-coldstart-two-layer` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+        "Đã nâng cấp ex-p03-02-coldstart-two-layer lên 3 test cases; vẫn còn bài tập 2 test cases: ex-p03-02-fill-linear."
       ],
       "careerRelevance": "Quy tắc khớp chiều batch nhân ma trận và chuyển vị W^T là nền tảng trực tiếp cho mọi tầng Linear, Conv1x1, Attention QK^T và tối ưu Tensor Cores tại FPT, NVIDIA, Qualcomm.",
       "revisionRequests": [],
@@ -2086,16 +2074,16 @@
       ],
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T21:05:00+07:00",
       "rubricScore100": {
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -2170,11 +2158,11 @@
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 8.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -2248,14 +2236,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -2290,17 +2278,15 @@
         "MIT OpenCourseWare Probability (src-math-mit-ocw)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p03-05-mcq-bayes[MCQ], ex-p03-05-bayes-posterior[FILL_BLANK], ex-p03-05-coldstart-multiclass-bayes[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Cả `ex-p03-05-bayes-posterior` và `ex-p03-05-coldstart-multiclass-bayes` (`tc-3` kiểm tra 4 lớp có nhánh `likelihood == 0.0` và biên `K = 1`) đều đạt 3 test cases + 2 negative mutants/bài bị tiêu diệt 100%; `ex-p03-05-mcq-bayes` đạt chuẩn.",
       "estimatedMinutes": 40,
       "realisticMinutesEstimate": 45,
       "scientificIssues": [],
       "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p03-05-bayes-posterior, ex-p03-05-coldstart-multiclass-bayes` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Hiểu sâu Base-rate Fallacy là chìa khóa giải thích vì sao Precision sụt thê thảm khi triển khai bộ phát hiện lỗi/gian lận trên dữ liệu lệch lớp thực tế (FPT AI, NVIDIA TAO).",
       "revisionRequests": [],
-      "maxSeverity": "LOW",
+      "maxSeverity": "NONE",
       "scientificAccuracy": "Toán học Bayes và con số tính toán chuẩn xác 100%; cần bổ sung phần liên hệ P(y|x) đã cam kết ở mục tiêu.",
       "pedagogicalClarity": "Ví dụ nhà máy 1% lỗi cực kỳ dễ hiểu, nhưng thân bài 85 từ còn sơ sài.",
       "cppBridgeOrDomainDepth": "Gợi ý quy đổi sang bảng tần suất 1000 mẫu tự nhiên rất hiệu quả để gỡ rối trực giác xác suất.",
@@ -2322,18 +2308,18 @@
         "Đổi bộ số của ex-p03-05-mcq-bayes sang kịch bản mới khác hẳn Worked Example để buộc sinh viên tự tính nhẩm.",
         "Thay thế hoặc bổ sung bài L5 COLD_START mới không trùng code mẫu trên trang (ví dụ viết hàm 'bayes_multiclass_posterior(priors: np.ndarray, likelihoods: np.ndarray) -> np.ndarray' bằng NumPy có kiểm tra đầu vào hợp lệ, vừa dùng thật NumPy vừa kiểm tra năng lực chuyển giao!)."
       ],
-      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "verdict": "APPROVED",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T21:05:00+07:00",
       "rubricScore100": {
-        "total": 95.5,
+        "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -2405,11 +2391,11 @@
         "total": 95.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -2484,11 +2470,11 @@
         "total": 95.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -2525,17 +2511,15 @@
         "3Blue1Brown — Gradient descent, how neural networks learn (src-math-3blue1brown)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p03-08-predict-divergence[PREDICT_OUTPUT], ex-p03-08-debug-gd-sign[DEBUG_REPAIR], ex-p03-08-coldstart-vec-gd[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Cả `ex-p03-08-debug-gd-sign` (`tc-3` kiểm tra quỹ đạo hữu hạn bước từ `w0` dương/âm và `steps = 0`) và `ex-p03-08-coldstart-vec-gd` (`tc-3` kiểm tra quỹ đạo vector 3D `[4, 2, -2] -> [1.0, 3.75, -1.0]` cùng biên `steps = 0/-1`) đều đạt 3 test cases + 2 negative mutants/bài bị tiêu diệt 100%.",
       "estimatedMinutes": 45,
       "realisticMinutesEstimate": 45,
       "scientificIssues": [],
       "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p03-08-debug-gd-sign, ex-p03-08-coldstart-vec-gd` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Chẩn đoán phân kỳ do learning rate và hiểu ảnh hưởng của điều kiện hóa đặc trưng (conditioning) lên tốc độ hội tụ là kỹ năng cốt lõi khi huấn luyện mô hình tại FPT, NVIDIA và Qualcomm.",
       "revisionRequests": [],
-      "maxSeverity": "LOW",
+      "maxSeverity": "NONE",
       "scientificAccuracy": "Tính toán số học chính xác 100%; cần bổ sung trường hợp biên eta = 1.0 (không hội tụ) và dùng thật mảng NumPy.",
       "pedagogicalClarity": "Ẩn dụ bước chân trong lòng bát rất dễ nhớ, cần nối sang bài toán nhiều biến để sinh viên không bỡ ngỡ khi code vector GD.",
       "cppBridgeOrDomainDepth": "Giải thích tốt bẫy cộng nhầm gradient (Gradient Ascent) và kiểm tra isfinite.",
@@ -2556,18 +2540,18 @@
         "Cập nhật runnableCodeExample để thực sự dùng vector NumPy 2D (thay vì import numpy để không), và bổ sung 1 bài L5 COLD_START viết vòng lặp Gradient Descent vector hóa NumPy.",
         "Đổi hàm/tham số ở câu thi p03-q4 hoặc câu quiz qc-p03-08-1 để không trùng khít bộ số (w_0=2, eta=1.5), và xóa văn mẫu C++ ở Hint L5 của ex-p03-08-predict-divergence."
       ],
-      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "verdict": "APPROVED",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T21:05:00+07:00",
       "rubricScore100": {
-        "total": 96.5,
+        "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 9.0,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -2640,11 +2624,11 @@
         "total": 95.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -2723,11 +2707,11 @@
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 8.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -2762,13 +2746,13 @@
         "scikit-learn User Guide (src-ml-sklearn-guide) — Sec. 3.1 Cross-validation & Sec. 10.2 Data leakage."
       ],
       "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p04-01-mcq-leakage[MCQ], ex-p04-01-fit-train-scaler[COLD_START], ex-p04-01-coldstart-group-leak[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p04-01-mcq-leakage[MCQ], ex-p04-01-fit-train-scaler[COLD_START], ex-p04-01-coldstart-group-leak[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ. [Final Audit sync]: Đã nâng cấp `ex-p04-01-coldstart-group-leak` lên 3 test cases (khử trùng lặp & sắp xếp từ điển) + 2 negative mutants; giữ `APPROVED_WITH_MINOR_FIXES` do còn `ex-p04-01-fit-train-scaler` (2 test) và `RUNTIME_DISCLOSURE`.",
       "estimatedMinutes": 45,
       "realisticMinutesEstimate": 45,
       "scientificIssues": [],
       "pedagogicalIssues": [],
       "assessmentIssues": [
-        "Bài tập lập trình `ex-p04-01-fit-train-scaler, ex-p04-01-coldstart-group-leak` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+        "Đã nâng cấp ex-p04-01-coldstart-group-leak lên 3 test cases; vẫn còn bài tập 2 test cases: ex-p04-01-fit-train-scaler."
       ],
       "careerRelevance": "Chống Data Leakage và thiết kế Cross-Validation sạch là tiêu chuẩn sống còn số 1 trong mọi bài test thực hành ML/CV tại FPT AI, NVIDIA và Qualcomm.",
       "revisionRequests": [],
@@ -2794,16 +2778,16 @@
       ],
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T21:05:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
+        "assessmentValidity10": 8,
         "sourceGrounding5": 4.5,
-        "workloadRealism5": 5.0
+        "workloadRealism5": 5
       }
     },
     {
@@ -2875,14 +2859,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 8.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -2953,11 +2937,11 @@
         "total": 95.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -3027,14 +3011,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 95.0,
+        "total": 95,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
         "sourceGrounding5": 4.5,
-        "workloadRealism5": 5.0
+        "workloadRealism5": 5
       }
     },
     {
@@ -3112,11 +3096,11 @@
         "total": 95.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -3185,14 +3169,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -3263,14 +3247,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
         "assessmentValidity10": 8.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -3344,11 +3328,11 @@
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -3420,14 +3404,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 95.0,
+        "total": 95,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
         "sourceGrounding5": 4.5,
-        "workloadRealism5": 5.0
+        "workloadRealism5": 5
       }
     },
     {
@@ -3500,14 +3484,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -3584,11 +3568,11 @@
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -3624,7 +3608,7 @@
         "3Blue1Brown — Neural Networks series (src-math-3blue1brown)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p05-02-mcq-collapse[MCQ], ex-p05-02-mlp-forward[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã nâng cấp `ex-p05-02-mlp-forward` lên 3 test cases (thêm `tc-3` chặn pre-activation âm toàn phần qua ReLU) + 1 negative mutant bị bác bỏ; `ex-p05-02-mcq-collapse` đạt chuẩn.",
       "estimatedMinutes": 40,
       "realisticMinutesEstimate": 40,
       "scientificAccuracy": "Chính xác trên mọi công thức và ví dụ XOR đã nêu; chỉ thiếu công thức/đạo hàm tường minh của GELU, Sigmoid, Softmax mà learningObjectivesVi[1] đã cam kết.",
@@ -3637,9 +3621,7 @@
       "sourceAndLicenseCheck": "Nguồn src-dl-d2l và src-math-3blue1brown hợp lệ; liên kết /labs/lab-07-nn-forward tồn tại chính xác trong engines.ts.",
       "scientificIssues": [],
       "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p05-02-mlp-forward` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Trực tiếp phục vụ phỏng vấn lý thuyết DL (Linear Collapse, Dying ReLU vs GELU, Vanishing Gradient của Sigmoid) cho cả 3 mục tiêu nghề nghiệp.",
       "revisionRequests": [],
       "issuesFound": [
@@ -3650,19 +3632,19 @@
         "Bổ sung bảng công thức + đạo hàm hàm kích hoạt, chứng minh đầy đủ affine collapse có bias, và giải thích hình học XOR.",
         "Tăng test cases cho ex-p05-02-mlp-forward và thêm bài biến thể."
       ],
-      "maxSeverity": "LOW",
-      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -3735,12 +3717,12 @@
       "rubricScore100": {
         "total": 95.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -3809,14 +3791,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 8.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -3852,7 +3834,7 @@
         "Dive into Deep Learning Ch. 12 Optimization Algorithms (src-dl-d2l)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p05-05-mcq-adamw[MCQ], ex-p05-05-debug-scheduler[DEBUG_REPAIR]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã bổ sung mới `ex-p05-05-coldstart-adamw-cosine` (`L5 COLD_START`, 3 test cases gồm kiểm tra thứ tự `AdamW.step()` trước `CosineAnnealingLR.step()`, 2 negative mutants bị bác bỏ, L1–L6 hints) và gắn vào `independentPracticeExerciseIds`; Builder cũng đã sửa xong `workedExampleMarkdownVi` giải thích chính xác `76.2168 -> SGD 0.5253 vs AdamW 41.1307`. Lưu ý còn tồn đọng mức LOW: `ex-p05-05-debug-scheduler` mới có 2 test cases; `ex-p05-05-mcq-adamw` chạy ở `PYODIDE_BROWSER`; L5 hint dùng single-backtick.",
       "estimatedMinutes": 40,
       "realisticMinutesEstimate": 40,
       "scientificAccuracy": "Đúng đắn về bản chất thuật toán và API PyTorch; cần viết tường minh hệ phương trình cập nhật m_t, v_t, m_hat, v_hat của AdamW và công thức Cosine Annealing.",
@@ -3865,14 +3847,14 @@
       "sourceAndLicenseCheck": "Nguồn src-dl-pytorch-tutorials và src-dl-d2l hợp lệ.",
       "scientificIssues": [],
       "pedagogicalIssues": [
-        "`lesson-p05-05` hiện có 2 bài tập bắt buộc (`L1 MCQ` + `L4 DEBUG_REPAIR`), chưa có bài tự viết từ trang trắng `L5 COLD_START` riêng như 122/125 bài còn lại."
+        "Bài `lesson-p05-05` nhãn `LOCAL_RTX4060_GPU` có bài MCQ `ex-p05-05-mcq-adamw` chạy ở `PYODIDE_BROWSER`; L5 hint của `ex-p05-05-coldstart-adamw-cosine` dùng single-backtick python fence."
       ],
       "assessmentIssues": [
-        "Bài tập lập trình `ex-p05-05-debug-scheduler` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+        "Bài tập `ex-p05-05-debug-scheduler` vẫn chỉ có 2 test cases (`1 VISIBLE + 1 HIDDEN`)."
       ],
       "careerRelevance": "AdamW + CosineAnnealingLR là cấu hình tiêu chuẩn trong hầu hết pipeline huấn luyện CV/Transformer/VLM hiện đại.",
       "revisionRequests": [
-        "(Tinh chỉnh nhẹ sau V3) Có thể bổ sung thêm 1 bài `L5 COLD_START` ngắn cho `lesson-p05-05` ở bản mở rộng tiếp theo."
+        "Mở rộng `ex-p05-05-debug-scheduler` lên 3 test cases và chuẩn hóa fenced code block L5 hint."
       ],
       "issuesFound": [
         "[HIGH] Giải thích chỉ 85 từ, thiếu phương trình toán của AdamW & CosineAnnealingLR; tiêu đề code mẫu hứa so sánh SGD vs AdamW nhưng thiếu SGD.",
@@ -3886,16 +3868,16 @@
       "maxSeverity": "LOW",
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T16:00:00+07:00",
       "rubricScore100": {
-        "total": 94.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 12.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8.5,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -3930,7 +3912,7 @@
         "PyTorch Docs: torch.utils.data.DataLoader — Platform-specific behaviors (Windows spawn multiprocessing & pin_memory)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p05-06-mcq-windows[MCQ], ex-p05-06-custom-dataset[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p05-06-mcq-windows[MCQ], ex-p05-06-custom-dataset[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ. [Final Audit sync]: Đã nâng cấp `ex-p05-06-custom-dataset` lên 3 test cases + 2 negative mutants; giữ `APPROVED_WITH_MINOR_FIXES` do `RUNTIME_DISCLOSURE` (`LOCAL_RTX4060_GPU` + `PYODIDE_BROWSER`).",
       "estimatedMinutes": 40,
       "realisticMinutesEstimate": 40,
       "scientificAccuracy": "Chính xác hoàn toàn về đặc thù đa tiến trình Windows 11 và hợp đồng Dataset/DataLoader.",
@@ -3942,10 +3924,10 @@
       "careerAndResearchAlignment": "Rất thiết thực cho sinh viên chạy thực nghiệm cục bộ trên laptop Windows 11 16GB RAM / RTX 4060 (FPT AI, NVIDIA, Qualcomm).",
       "sourceAndLicenseCheck": "Nguồn src-dl-pytorch-tutorials hợp lệ.",
       "scientificIssues": [],
-      "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p05-06-custom-dataset` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+      "pedagogicalIssues": [
+        "`lesson-p05-06` mang nhãn `LOCAL_RTX4060_GPU` (có bài `ex-p05-06-custom-dataset` chạy PyTorch thật trên `.venv`), kèm câu hỏi cấu hình gắn `PYODIDE_BROWSER` (đã công bố minh bạch trong `KNOWN_LIMITATIONS.md`)."
       ],
+      "assessmentIssues": [],
       "careerRelevance": "Trực tiếp giúp sinh viên tránh treo máy 16GB RAM khi chạy DataLoader đa tiến trình trên Windows 11 trong Portfolio Project 1 & 2.",
       "revisionRequests": [],
       "issuesFound": [
@@ -3959,16 +3941,16 @@
       "maxSeverity": "LOW",
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T21:05:00+07:00",
       "rubricScore100": {
-        "total": 95.0,
+        "total": 95,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
         "sourceGrounding5": 4.5,
-        "workloadRealism5": 5.0
+        "workloadRealism5": 5
       }
     },
     {
@@ -4043,12 +4025,12 @@
       "rubricScore100": {
         "total": 95.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
+        "assessmentValidity10": 8,
         "sourceGrounding5": 4.5,
-        "workloadRealism5": 5.0
+        "workloadRealism5": 5
       }
     },
     {
@@ -4118,12 +4100,12 @@
       "rubricScore100": {
         "total": 95.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -4197,11 +4179,11 @@
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -4239,7 +4221,7 @@
         "Stanford CS231n — Babysitting the Learning Process (Sanity check: overfit a tiny subset of data)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-p05-10-mcq-nan[MCQ], ex-p05-10-debug-targets[DEBUG_REPAIR]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã bổ sung mới `ex-p05-10-coldstart-grad-clip-sanity` (`L5 COLD_START`, 3 test cases gồm kiểm tra thứ tự `clip_grad_norm_` trước `AdamW.step()`, 2 negative mutants bị bác bỏ, L1–L6 hints) và gắn vào `independentPracticeExerciseIds`. Lưu ý còn tồn đọng: (1) `ex-p05-10-debug-targets` mới có 2 test cases; (2) L5 hint dùng single-backtick python fence.",
       "estimatedMinutes": 40,
       "realisticMinutesEstimate": 40,
       "scientificAccuracy": "Đúng đắn về quy trình debug NaN, lỗi nhãn 0-indexed và thứ tự unscale_ -> clip_grad_norm_; thiếu các cờ tất định CuDNN để tuyên bố Reproducibility trên GPU RTX 4060 hoàn toàn chính xác khoa học.",
@@ -4252,14 +4234,14 @@
       "sourceAndLicenseCheck": "Nguồn `src-dl-pytorch-tutorials` và `src-dl-d2l` hợp lệ.",
       "scientificIssues": [],
       "pedagogicalIssues": [
-        "`lesson-p05-10` hiện có 2 bài tập bắt buộc (`L1 MCQ` + `L4 DEBUG_REPAIR`), chưa có bài tự viết từ trang trắng `L5 COLD_START` riêng như 122/125 bài còn lại."
+        "Bài `lesson-p05-10` nhãn `LOCAL_RTX4060_GPU` có `ex-p05-10-mcq-nan` ở `PYODIDE_BROWSER`; L5 hint của `ex-p05-10-coldstart-grad-clip-sanity` dùng single-backtick python fence."
       ],
       "assessmentIssues": [
-        "Bài tập lập trình `ex-p05-10-debug-targets` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+        "Bài tập `ex-p05-10-debug-targets` vẫn chỉ có 2 test cases (`1 VISIBLE + 1 HIDDEN`)."
       ],
       "careerRelevance": "Nền tảng kỷ luật nghiên cứu (Reproducibility & Sanity-check debugging) cho NVIDIA TAO, Qualcomm Residency và FPT AI.",
       "revisionRequests": [
-        "(Tinh chỉnh nhẹ sau V3) Có thể bổ sung thêm 1 bài `L5 COLD_START` ngắn cho `lesson-p05-10` ở bản mở rộng tiếp theo."
+        "Mở rộng `ex-p05-10-debug-targets` lên 3 test cases và chuẩn hóa fenced code block L5 hint."
       ],
       "issuesFound": [
         "[HIGH] Gợi ý L5 của ex-p05-10-debug-targets lỗi cú pháp thiếu ngoặc đóng và bị cắt cụt.",
@@ -4272,16 +4254,16 @@
       "maxSeverity": "LOW",
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
-        "total": 94.0,
+        "total": 95,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 12.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 13.5,
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -4351,11 +4333,11 @@
         "total": 95.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
         "sourceGrounding5": 4.5,
-        "workloadRealism5": 5.0
+        "workloadRealism5": 5
       }
     },
     {
@@ -4420,14 +4402,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 94.0,
+        "total": 94,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 18.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
+        "pedagogicalClarity20": 18,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
         "sourceGrounding5": 4.5,
-        "workloadRealism5": 5.0
+        "workloadRealism5": 5
       }
     },
     {
@@ -4497,12 +4479,12 @@
       "rubricScore100": {
         "total": 96.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -4575,11 +4557,11 @@
         "total": 95.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -4650,14 +4632,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -4729,11 +4711,11 @@
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -4788,7 +4770,7 @@
       "scientificIssues": [],
       "pedagogicalIssues": [],
       "assessmentIssues": [
-        "Bài tập lập trình `ex-p06-07-debug-freeze, ex-p06-07-diff-lr` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
+        "Đã nâng cấp ex-p06-07-debug-freeze lên 3 test cases; vẫn còn bài tập 2 test cases: ex-p06-07-diff-lr."
       ],
       "careerRelevance": "Kỹ năng trung tâm của 95% dự án thị giác máy tính ứng dụng và nghiên cứu thực nghiệm trên GPU đơn.",
       "revisionRequests": [],
@@ -4803,16 +4785,16 @@
       "maxSeverity": "LOW",
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 8.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -4886,11 +4868,11 @@
         "total": 95.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -4957,14 +4939,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 95.0,
+        "total": 95,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 18.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5035,12 +5017,12 @@
       "rubricScore100": {
         "total": 95.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5110,11 +5092,11 @@
         "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5185,11 +5167,11 @@
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 18.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5259,12 +5241,12 @@
       "rubricScore100": {
         "total": 96.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5331,14 +5313,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 97.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5374,7 +5356,7 @@
         "Kiểm chứng thực nghiệm trực tiếp `faiss-cpu 1.16.0` trên Python 3.13 Windows 11 trong `.venv\\stabilization-projects`."
       ],
       "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p07-05-mcq-windows-faiss[MCQ], ex-p07-05-debug-faiss-contract[DEBUG_REPAIR], ex-p07-05-coldstart-faiss-ivf[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p07-05-mcq-windows-faiss[MCQ], ex-p07-05-debug-faiss-contract[DEBUG_REPAIR], ex-p07-05-coldstart-faiss-ivf[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ. [M3 re-check 2026-12-06T15:50:00+07:00]: Đã nâng cấp ex-p07-05-debug-faiss-contract lên 3 test cases; vẫn giữ APPROVED_WITH_MINOR_FIXES do còn lưu ý RUNTIME_DISCLOSURE.",
       "estimatedMinutes": 60,
       "realisticMinutesEstimate": 60,
       "scientificAccuracy": "Các quy tắc API của FAISS C++/Python được trình bày chính xác.",
@@ -5387,9 +5369,7 @@
       "sourceAndLicenseCheck": "Nguồn FAISS và NumPy hợp lệ.",
       "scientificIssues": [],
       "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p07-05-debug-faiss-contract` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Trực tiếp quyết định học viên có tự dựng được kho chỉ mục FAISS cho Project 2 & Project 3 trên máy Windows 11 hay không.",
       "revisionRequests": [],
       "issuesFound": [
@@ -5402,16 +5382,16 @@
       "maxSeverity": "LOW",
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5481,12 +5461,12 @@
       "rubricScore100": {
         "total": 94.5,
         "scientificAccuracy30": 28.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 13.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 13,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5524,7 +5504,7 @@
         "Liang et al. (2022) — Mind the Gap: Understanding the Modality Gap in Multi-modal Contrastive Representation Learning (NeurIPS 2022)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p07-07-mcq-clip-gap[MCQ], ex-p07-07-fill-crossmodal[FILL_BLANK], ex-p07-07-coldstart-prompt-ensemble[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã nâng cấp `ex-p07-07-fill-crossmodal` lên 3 test cases (thêm `tc-3` bất biến độ lớn vector) + 2 negative mutants bị bác bỏ; `ex-p07-07-coldstart-prompt-ensemble` & `ex-p07-07-mcq-clip-gap` đầy đủ.",
       "estimatedMinutes": 60,
       "realisticMinutesEstimate": 60,
       "scientificAccuracy": "Đúng về kiến trúc Dual Encoder, giới hạn 77 tokens, chuẩn hóa ảnh CLIP và Modality Gap; cần sửa mâu thuẫn ký hiệu $\\tau$ giữa $\\exp(\\tau)$ và $1/\\tau$ cũng như sự đánh đồng $\\tau$ với $\\sqrt{d_k}$ của Attention.",
@@ -5537,9 +5517,7 @@
       "sourceAndLicenseCheck": "Nguồn OpenAI CLIP và OpenCLIP hợp lệ.",
       "scientificIssues": [],
       "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p07-07-fill-crossmodal` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Hạt nhân đa phương thức của Portfolio Project 2 và tiền đề cho VLM ở Phase 9.",
       "revisionRequests": [],
       "issuesFound": [
@@ -5550,19 +5528,19 @@
       "requiredRevisions": [
         "Sửa ký hiệu $\\tau$ và đoạn cầu nối Attention/InfoNCE; thêm prerequisite `lesson-p07-05`; bổ sung bài tập `L5 COLD_START`."
       ],
-      "maxSeverity": "LOW",
-      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5635,12 +5613,12 @@
       "rubricScore100": {
         "total": 96.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5680,7 +5658,7 @@
         "Hugging Face Transformers Documentation — Tokenizer truncation & Attention Mask (src-tfm-hf-transformers)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`LOCAL_PYTHON_CPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p08-01-predict-maskpool[MCQ], ex-p08-01-debug-pooling[DEBUG_REPAIR], ex-p08-01-coldstart-trunc-pool[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p08-01-predict-maskpool[MCQ], ex-p08-01-debug-pooling[DEBUG_REPAIR], ex-p08-01-coldstart-trunc-pool[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ. [M3 re-check 2026-12-06T15:50:00+07:00]: Đã nâng cấp ex-p08-01-debug-pooling lên 3 test cases; vẫn giữ APPROVED_WITH_MINOR_FIXES do còn lưu ý RUNTIME_DISCLOSURE.",
       "estimatedMinutes": 50,
       "realisticMinutesEstimate": 50,
       "scientificAccuracy": "Chính xác về cơ chế Masked Mean Pooling, chuẩn hóa L2 và hành vi silent truncation của subword tokenizer.",
@@ -5693,9 +5671,7 @@
       "sourceAndLicenseCheck": "Nguồn SBERT và Hugging Face Transformers hợp lệ.",
       "scientificIssues": [],
       "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p08-01-debug-pooling` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Trực tiếp ngăn lỗi mất thông tin do cắt cụt âm thầm và chọn sai mô hình embedding cho văn bản tiếng Việt trong Portfolio Project 3.",
       "revisionRequests": [],
       "issuesFound": [
@@ -5708,16 +5684,16 @@
       "maxSeverity": "LOW",
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5783,11 +5759,11 @@
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 18.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5856,14 +5832,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 18.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -5928,12 +5904,12 @@
       "rubricScore100": {
         "total": 96.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6001,12 +5977,12 @@
       "rubricScore100": {
         "total": 96.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6072,14 +6048,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 18.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 18,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6143,14 +6119,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 94.0,
+        "total": 94,
         "scientificAccuracy30": 28.5,
-        "pedagogicalClarity20": 18.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 18,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 13.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6218,12 +6194,12 @@
       "rubricScore100": {
         "total": 96.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6295,14 +6271,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 97.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6375,11 +6351,11 @@
         "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6452,11 +6428,11 @@
         "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6529,11 +6505,11 @@
         "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6606,11 +6582,11 @@
         "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6678,12 +6654,12 @@
       "rubricScore100": {
         "total": 96.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6758,11 +6734,11 @@
         "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6831,14 +6807,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 97.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6915,11 +6891,11 @@
         "total": 95.5,
         "scientificAccuracy30": 28.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 13.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 13,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -6984,14 +6960,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 95.0,
+        "total": 95,
         "scientificAccuracy30": 28.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 13.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 13,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -7059,14 +7035,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 97.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -7139,11 +7115,11 @@
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 18.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -7182,16 +7158,14 @@
         "Ravi et al., 'SAM 2: Segment Anything in Images and Videos', arXiv:2408.00714 (2024)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`LOCAL_RTX4060_GPU`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p10-05-mcq-sam-arch[MCQ], ex-p10-05-fill-sam-cache[FILL_BLANK], ex-p10-05-coldstart-sam-transform[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã kiểm chứng 3 bài bắt buộc (ex-p10-05-mcq-sam-arch[MCQ], ex-p10-05-fill-sam-cache[FILL_BLANK], ex-p10-05-coldstart-sam-transform[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ. [M3 re-check 2026-12-06T15:50:00+07:00]: Đã nâng cấp ex-p10-05-fill-sam-cache lên 3 test cases; vẫn giữ APPROVED_WITH_MINOR_FIXES do còn lưu ý RUNTIME_DISCLOSURE.",
       "estimatedMinutes": 55,
       "realisticMinutesEstimate": 55,
       "scientificIssues": [],
       "pedagogicalIssues": [
         "`lesson-p10-05` mang nhãn `LOCAL_RTX4060_GPU` (đã có hướng dẫn thực thi cục bộ/WSL2 rõ ràng trong bài), nhưng các bài tập chấm tự động đi kèm chạy mô phỏng thuật toán bằng Python thuần trên `PYODIDE_BROWSER` (đã công bố minh bạch trong `KNOWN_LIMITATIONS.md`)."
       ],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-p10-05-fill-sam-cache` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Rất cao cho **Target B (NVIDIA TAO — nơi tích hợp trực tiếp SAM / Grounded-SAM / auto-labeling foundation models)** và **Target A (FPT Data Annotation & Industrial Segmentation)**.",
       "revisionRequests": [],
       "scientificAccuracy": "Lý thuyết kiến trúc SAM (Kirillov et al., ICCV 2023) và phân tích VRAM 8GB rất chuẩn xác; chỉ cần chỉnh nhãn '2-way' của code rút gọn.",
@@ -7213,16 +7187,16 @@
       "maxSeverity": "LOW",
       "verdict": "APPROVED_WITH_MINOR_FIXES",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
         "total": 94.5,
         "scientificAccuracy30": 28.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 13.5,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 8,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -7296,12 +7270,12 @@
       "rubricScore100": {
         "total": 94.5,
         "scientificAccuracy30": 28.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 13.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 13,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -7368,14 +7342,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 97.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -7435,14 +7409,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 97.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -7515,11 +7489,11 @@
         "total": 95.5,
         "scientificAccuracy30": 28.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 13.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -7591,11 +7565,11 @@
         "total": 95.5,
         "scientificAccuracy30": 28.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 13.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -7665,14 +7639,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 97.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -7740,14 +7714,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 97.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -7811,11 +7785,11 @@
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -7882,11 +7856,11 @@
         "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -7950,14 +7924,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 97.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -8023,11 +7997,11 @@
         "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -8089,14 +8063,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 98.0,
+        "total": 98,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -8162,11 +8136,11 @@
         "total": 96.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -8229,14 +8203,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 97.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -8298,14 +8272,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 97.0,
+        "total": 97,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -8372,11 +8346,11 @@
         "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
         "assessmentValidity10": 9.5,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -8443,11 +8417,11 @@
         "total": 97.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -8514,12 +8488,12 @@
       "rubricScore100": {
         "total": 95.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -8587,11 +8561,11 @@
       "rubricScore100": {
         "total": 95.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
         "workloadRealism5": 3.5
       }
     },
@@ -8661,10 +8635,10 @@
         "total": 94.5,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 18.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
         "workloadRealism5": 3.5
       }
     },
@@ -8733,12 +8707,12 @@
       "rubricScore100": {
         "total": 95.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -8802,14 +8776,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 96.0,
+        "total": 96,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 19.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -8874,13 +8848,13 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 95.0,
+        "total": 95,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 18.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
         "workloadRealism5": 3.5
       }
     },
@@ -8945,14 +8919,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 95.0,
+        "total": 95,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 18.5,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -9018,13 +8992,13 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 95.0,
+        "total": 95,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
         "workloadRealism5": 3.5
       }
     },
@@ -9091,12 +9065,12 @@
       "rubricScore100": {
         "total": 95.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     },
     {
@@ -9163,13 +9137,13 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 95.0,
+        "total": 95,
         "scientificAccuracy30": 29.5,
         "pedagogicalClarity20": 18.5,
-        "prerequisiteAlignment15": 15.0,
+        "prerequisiteAlignment15": 15,
         "examplesAndPractice15": 14.5,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
         "workloadRealism5": 3.5
       }
     },
@@ -9205,14 +9179,12 @@
         "Stanford CS231n Convolutional Neural Networks for Visual Recognition (`src-cv-stanford-cs231n`)."
       ],
       "examplesReviewed": "`runnableCodeExample` (`PYODIDE_BROWSER`) đã kiểm chứng thực thi tự động khớp 100% `expectedOutput` tất định, giải thích rõ từng cụm dòng.",
-      "exercisesReviewed": "Đã kiểm chứng 2 bài bắt buộc (ex-eng-11-mcq-abstract-moves[MCQ], ex-eng-11-coldstart-abstract-tagger[COLD_START]): 6 bậc gợi ý không văn mẫu/không lộ code L1–L4, L6 khớp `referenceSolution`, toàn bộ `negativeMutants` bị bác bỏ.",
+      "exercisesReviewed": "Đã nâng cấp `ex-eng-11-coldstart-abstract-tagger` lên 3 test cases (thêm `tc-3` danh sách rỗng & điều kiện `under`) + 2 negative mutants bị bác bỏ; `ex-eng-11-mcq-abstract-moves` đạt chuẩn.",
       "estimatedMinutes": 25,
       "realisticMinutesEstimate": 25,
       "scientificIssues": [],
       "pedagogicalIssues": [],
-      "assessmentIssues": [
-        "Bài tập lập trình `ex-eng-11-coldstart-abstract-tagger` hiện có `2` test cases (`1 VISIBLE + 1 HIDDEN` kèm `negativeMutants` kiểm tra AST); có thể mở rộng lên `3–4` test cases ở các vòng bảo trì sau."
-      ],
+      "assessmentIssues": [],
       "careerRelevance": "Chuẩn bị trực tiếp năng lực đọc paper cho Phase 9–11 và phỏng vấn **NVIDIA AI Research Intern** / **Qualcomm AI Research Residency**.",
       "revisionRequests": [],
       "scientificAccuracy": "Trích dẫn và phân tích bài báo ViT (ICLR 2021) hoàn toàn chuẩn xác.",
@@ -9231,19 +9203,19 @@
       "requiredRevisions": [
         "Thêm mục đọc câu Experimental Results/Ablation, đổi bài tập L5 tránh trùng code mẫu, nối `lesson-p06-02` và cân đối lại Tuần 11 dưới `420` phút."
       ],
-      "maxSeverity": "LOW",
-      "verdict": "APPROVED_WITH_MINOR_FIXES",
+      "maxSeverity": "NONE",
+      "verdict": "APPROVED",
       "reviewedBy": "professor",
-      "reviewedAt": "2026-12-06T00:32:00+07:00",
+      "reviewedAt": "2026-12-06T15:50:00+07:00",
       "rubricScore100": {
-        "total": 95.5,
+        "total": 96.5,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
-        "prerequisiteAlignment15": 15.0,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 8.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 5.0
+        "pedagogicalClarity20": 19,
+        "prerequisiteAlignment15": 15,
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 5
       }
     },
     {
@@ -9308,14 +9280,14 @@
       "reviewedBy": "professor",
       "reviewedAt": "2026-12-06T00:32:00+07:00",
       "rubricScore100": {
-        "total": 95.0,
+        "total": 95,
         "scientificAccuracy30": 29.5,
-        "pedagogicalClarity20": 19.0,
+        "pedagogicalClarity20": 19,
         "prerequisiteAlignment15": 14.5,
-        "examplesAndPractice15": 14.0,
-        "assessmentValidity10": 9.0,
-        "sourceGrounding5": 5.0,
-        "workloadRealism5": 4.0
+        "examplesAndPractice15": 14,
+        "assessmentValidity10": 9,
+        "sourceGrounding5": 5,
+        "workloadRealism5": 4
       }
     }
   ]

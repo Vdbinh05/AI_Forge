@@ -1,0 +1,339 @@
+﻿=== GATE 1 FINAL VERIFICATION LOG (FROZEN TREE) ===
+Timestamp: 2026-12-06T16:38:48.9068010+07:00
+
+Stopping server PID=16996: "%LOCALAPPDATA%\Programs\nodejs\\node.exe"  "%LOCALAPPDATA%\Programs\nodejs\node_modules\npm\bin\npm-cli.js" run start
+Stopping server PID=10008: "node"   "e:\AI_Forge\node_modules\.bin\\..\next\dist\bin\next" start -H 127.0.0.1 -p 3000
+
+=== [env-and-git] ===
+HEAD=185ee89a8b08ab7ff90cf210303f3a865172f3df
+BRANCH=codex/ai-forge-workspace-ux
+NODE=v22.23.5
+PYTHON_BIN=e:\AI_Forge\.venv\Scripts\python.exe
+PY_VER=3.13.7 TORCH=2.15.0+cpu CUDA=False SKLEARN=1.9.1
+ M AGENTS.md
+ M HANDOFF.md
+ M START_HERE.md
+ M content/career/CAREER_SKILL_MATRIX.json
+ M content/curriculum/EVIDENCE_INDEX.json
+ M content/exercises/phase-00-02.json
+ M content/exercises/phase-01-vertical.json
+ M content/exercises/phase-03-06.json
+ M content/exercises/phase-07-11-tracks.json
+ M content/lessons/phase-00/lesson-p00-01.json
+ M content/lessons/phase-05/lesson-p05-05.json
+ M content/lessons/phase-05/lesson-p05-10.json
+ M content/lessons/phase-07/lesson-p07-08.json
+ M content/lessons/track-a/lesson-dsa-09.json
+ M content/lessons/track-b/lesson-eng-05.json
+ M content/projects/PROJECTS_STUDIO.json
+ M docs/v3/BUG_REGISTER.md
+ M docs/v3/COMPLETION_MATRIX.json
+ M docs/v3/CURRICULUM_CHANGES.md
+ M docs/v3/FINAL_ACADEMIC_VERDICT.md
+ M docs/v3/KNOWN_LIMITATIONS.md
+ M docs/v3/LESSON_AUDIT_MATRIX.json
+ M docs/v3/NEXT_TASKS.md
+ M docs/v3/STATUS.md
+ M docs/v3/TASKS.json
+ M docs/v3/TECHNICAL_TEST_REPORT.md
+ M docs/v3/USER_LEARNING_REPORT.md
+ M projects/research-extension/reference/run_ablation.py
+ M projects/research-extension/starter/run_ablation.py
+ M projects/research-extension/tests/test_research_tools.py
+ M scripts/validate-content/validate.mjs
+ M scripts/verify-exercise/verify.mjs
+ M src/app/layout.tsx
+ M src/components/CareerCenterClient.tsx
+ M src/components/CodePlaygroundPanel.tsx
+ M src/components/ExerciseCard.tsx
+ M src/components/LessonDetailClient.tsx
+ M src/components/MarkdownLesson.tsx
+ M src/lib/assessments/mastery.ts
+ M src/lib/code-runner/projectStarterHashes.json
+ M src/lib/code-runner/pyodideHarness.ts
+ M src/lib/content/careerTranslations.ts
+ M src/lib/content/curriculum.ts
+ M src/lib/mentor/adapter.ts
+ M tests/e2e/m3-integration.spec.ts
+ M tests/integration/m5-integration.test.ts
+ M tests/unit/domain-and-security.test.ts
+ M tests/unit/m3-veto-integrity.test.ts
+?? docs/v3/FINAL_INDEPENDENT_AUDIT.md
+?? docs/v3/reviews/MINOR_FIXES_71_TRACKING.md
+?? docs/v3/reviews/PROFESSOR_FINAL_EXAM.md
+?? docs/v3/reviews/USER_V3_RETEST_REPORT.md
+?? scripts/validate-content/audit-71-minor-fixes.mjs
+?? src/components/MermaidDiagram.tsx
+?? src/lib/diagrams/
+?? src/lib/markdown/
+?? tests/e2e/usr-p5-ui.spec.ts
+?? tests/unit/adversarial-integrity.test.ts
+?? tests/unit/usr-p5-regressions.test.ts
+
+EXIT_CODE=0 DURATION_S=3.32s
+
+=== [sync:assets:check] ===
+
+> ai-forge-v2@0.2.0 sync:assets:check
+> node scripts/sync-public-assets.mjs --check
+
+Đã xác minh Pyodide 0.29.5 (numpy, sqlite3), Monaco 0.58.0 và thư viện tham khảo cục bộ.
+
+EXIT_CODE=0 DURATION_S=0.47s
+
+=== [verify:all] ===
+
+> ai-forge-v2@0.2.0 verify:all
+> node scripts/verify-all.mjs
+
+
+=== Running typecheck ===
+
+> ai-forge-v2@0.2.0 typecheck
+> tsc --noEmit
+
+
+=== Running lint ===
+
+> ai-forge-v2@0.2.0 lint
+> eslint src
+
+
+=== Running validate:content ===
+
+> ai-forge-v2@0.2.0 validate:content
+> node scripts/validate-content/validate.mjs
+
+Content validation PASSED (full-M3): 125/125 lessons, 317 exercises, 14/14 assessments, 153 glossary terms, 14 English readings, 9/9 studio projects, 45 verified sources, 22 weeks.
+
+=== Running verify:examples ===
+
+> ai-forge-v2@0.2.0 verify:examples
+> node scripts/check-examples/run-verify.mjs
+
+npm.cmd : WARNING clustering 120 points to 4 centroids: please provide at least 156 training points
+At line:52 char:27
++ Run-Logged "verify:all" { npm.cmd run verify:all }
++                           ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING cluster...training points:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Python verification PASSED (full): lessons(native_regular_track=94, native_gpu_track=28, syntax_only=3, non_py=0), exercises(native_regular_track=181, native_gpu_track=38, syntax_only=0), negative_checks(empty=219, starter=219, mutants=337, assess_starter_fail=15, assess_ref_pass=15, assess_syntax=0).
+
+=== Running verify:projects (9 Python projects starter-fail / reference-pass) ===
+  [project] mini-01-cli-tracker: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-02-data-cleaner: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] mini-03-linalg-numpy-engine: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-04-sklearn-exp: reference=PASS (6 tests), starter=FAIL (expected)
+  [project] mini-05-pytorch-loop: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] project-1-image-classifier: reference=PASS (9 tests), starter=FAIL (expected)
+  [project] project-2-visual-search: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] project-3-rag-system: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] research-extension: reference=PASS (4 tests), starter=FAIL (expected)
+
+=== Running test:unit ===
+
+> ai-forge-v2@0.2.0 test:unit
+> vitest run
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become 
+the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` 
+in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mE:/AI_Forge[39m
+
+ [32m✓[39m tests/unit/labs-engines.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m tests/unit/usr-p5-regressions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m tests/unit/engines-adversarial.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m tests/integration/storage-backup.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 79[2mms[22m[39m
+ [32m✓[39m tests/integration/m5-integration.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 210[2mms[22m[39m
+ [32m✓[39m tests/unit/m3-veto-integrity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 606[2mms[22m[39m
+ [32m✓[39m src/__tests__/engines.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 359[2mms[22m[39m
+ [32m✓[39m tests/integration/curriculum-prerequisites.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 326[2mms[22m[39m
+ [32m✓[39m tests/unit/adversarial-integrity.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 104[2mms[22m[39m
+ [32m✓[39m tests/unit/domain-and-security.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 91[2mms[22m[39m
+ [32m✓[39m tests/unit/m6-aud-remediation.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 662[2mms[22m[39m
+   [32m✓[39m Milestone 6 Cycle 1 Audit Remediation (AUD-01..AUD-10 + Section 6.5) [2m(5)[22m
+     [33m[2m✓[22m[39m AUD-01: reclassifies ex-p11-04-fill-seed to Pyodide, validates torch requirement on GPU coding tasks, and runs real verify:exercise receipts[33m 601[2mms[22m[39m
+ [32m✓[39m tests/unit/exercise-grader.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1134[2mms[22m[39m
+   [32m✓[39m local Python exercise verifier [2m(5)[22m
+     [33m[2m✓[22m[39m grades alternative serializer with a function-…[33m 358[2mms[22m[39m
+ [32m✓[39m tests/unit/wave-3a-regressions.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 11153[2mms[22m[39m
+   [32m✓[39m Wave 3A Anti-Gaming, Rubric, Receipt, Planner & Example Parity Regressions [2m(7)[22m
+     [33m[2m✓[22m[39m V3-ACAD-009: binds exercise receipt to editor codeSha256Prefix, blocks spoofed project logs, and verifies CLI receipt by canonical projectId[33m 724[2mms[22m[39m
+     [33m[2m✓[22m[39m Phase 4: research-extension multi-seed shortcut-learning & symmetric INT8 ablation produces 4.0x compression and worst-group gain[33m 485[2mms[22m[39m
+     [33m[2m✓[22m[39m V3-ACAD-001 / TECH-BASE-01: verify:examples exits 0 with zero failures on .venv/stabilization-projects (including lesson-p04-01/04/09/10)[33m 9888[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m      Tests [22m [1m[32m72 passed[39m[22m[90m (72)[39m
+[2m   Start at [22m 16:39:30
+[2m   Duration [22m 13.38s[2m (environment 48%, tests 37%, setup 6%, import 5%, transform 3%)[22m
+
+
+=== Running build ===
+
+> ai-forge-v2@0.2.0 prebuild
+> node scripts/sync-public-assets.mjs
+
+Đã đồng bộ và xác minh Pyodide 0.29.5 (numpy, sqlite3), Monaco 0.58.0 và thư viện tham khảo cục bộ.
+
+> ai-forge-v2@0.2.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 31ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.5s
+  Running TypeScript ...
+  Finished TypeScript in 1931ms ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/11) ...
+  Generating static pages using 15 workers (2/11) 
+  Generating static pages using 15 workers (5/11) 
+  Generating static pages using 15 workers (8/11) 
+✓ Generating static pages using 15 workers (11/11) in 501ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /assessments
+├ ƒ /assessments/[assessmentId]
+├ ƒ /career
+├ ○ /dashboard
+├ ƒ /english
+├ ○ /labs
+├ ƒ /labs/[labId]
+├ ƒ /learn
+├ ƒ /learn/[lessonId]
+├ ○ /notes
+├ ○ /onboarding
+├ ○ /playground
+├ ƒ /practice
+├ ƒ /practice/[exerciseId]
+├ ƒ /projects
+├ ƒ /projects/[projectId]
+├ ○ /resources
+├ ○ /roadmap
+└ ○ /settings
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+=== Running test:e2e ===
+
+> ai-forge-v2@0.2.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts
+
+
+Running 26 tests using 1 worker
+··························
+  26 passed (2.8m)
+
+=== AI Forge V2 Consolidated Verification Summary ===
+- typecheck          : PASS (exit 0) — 1.6s
+- lint               : PASS (exit 0) — 5.1s
+- validate:content   : PASS (exit 0) — 0.5s
+- verify:examples    : PASS (exit 0) — 10.2s
+- verify:projects    : PASS (exit 0) — 9/9 reference pass (57 tests, 0 optional skips), 9/9 starter fail, 17.1s
+- test:unit          : PASS (exit 0) — 13.9s
+- build              : PASS (exit 0) — max static chunk 438.1 KB < 500 KB (1h5lb_fbwzycj.js), 7.4s
+- test:e2e           : PASS (exit 0) — 166.2s
+
+All verification checks passed!
+
+EXIT_CODE=0 DURATION_S=222.34s
+
+=== [static-chunk-check] ===
+1h5lb_fbwzycj.js: 438.13 KB
+0mo1qi8_6_kbq.js: 420.81 KB
+0hztniv_ldvvz.js: 223.91 KB
+25lhpc61fqa8g.js: 163.02 KB
+2pdavqnl1f8l_.js: 161.12 KB
+
+=== [verify:sources] ===
+
+> ai-forge-v2@0.2.0 verify:sources
+> node scripts/verify-sources/verify-sources.mjs
+
+OK [200] src-py-official-tutorial -> https://docs.python.org/3/tutorial/
+OK [200] src-py-cs50p -> https://cs50.harvard.edu/python/
+OK [200] src-tool-pro-git -> https://git-scm.com/book/en/v2
+OK [200] src-tool-mit-missing -> https://missing.csail.mit.edu/
+OK [200] src-py-exercism -> https://exercism.org/tracks/python
+OK [200] src-data-numpy-learn -> https://numpy.org/learn/
+OK [200] src-data-pandas-docs -> https://pandas.pydata.org/docs/
+OK [200] src-data-kaggle-learn -> https://www.kaggle.com/learn
+OK [200] src-math-mml-book -> https://mml-book.github.io/
+OK [200] src-math-3blue1brown -> https://www.3blue1brown.com/
+OK [200] src-math-mit-ocw -> https://ocw.mit.edu/
+OK [200] src-ml-google-crash-course -> https://developers.google.com/machine-learning/crash-course
+OK [200] src-ml-sklearn-guide -> https://scikit-learn.org/stable/user_guide.html
+OK [200] src-ml-stanford-cs229 -> https://cs229.stanford.edu/
+OK [200] src-dl-d2l -> https://d2l.ai/
+OK [200] src-dl-pytorch-tutorials -> https://pytorch.org/tutorials/ (redirect: https://docs.pytorch.org/tutorials/)
+OK [200] src-cv-stanford-cs231n -> https://cs231n.stanford.edu/
+OK [200] src-cv-fastai -> https://course.fast.ai/
+OK [200] src-cv-torchvision-docs -> https://docs.pytorch.org/vision/
+OK [200] src-vs-faiss -> https://github.com/facebookresearch/faiss
+OK [200] src-vs-milvus -> https://milvus.io/docs
+OK [200] src-vs-openai-clip -> https://github.com/openai/CLIP
+OK [200] src-vs-open-clip -> https://github.com/mlfoundations/open_clip
+OK [200] src-vs-sbert -> https://www.sbert.net/
+OK [200] src-tfm-hf-learn -> https://huggingface.co/learn
+OK [200] src-tfm-hf-transformers -> https://huggingface.co/docs/transformers/ (redirect: https://huggingface.co/docs/transformers/index)
+OK [200] src-tfm-illustrated-transformer -> https://jalammar.github.io/illustrated-transformer/
+OK [200] src-tfm-attention-paper -> https://arxiv.org/abs/1706.03762
+OK [200] src-tfm-vit-paper -> https://arxiv.org/abs/2010.11929
+OK [200] src-tfm-hf-peft -> https://huggingface.co/docs/peft/ (redirect: https://huggingface.co/docs/peft/index)
+OK [200] src-seg-sam -> https://github.com/facebookresearch/segment-anything
+OK [200] src-seg-nvidia-tao -> https://developer.nvidia.com/tao-toolkit
+OK [200] src-seg-nvidia-dev -> https://developer.nvidia.com/
+OK [200] src-dsa-visualgo -> https://visualgo.net/en
+OK [200] src-dsa-opendatastructures -> https://opendatastructures.org/
+OK [200] src-eng-google-tech-writing -> https://developers.google.com/tech-writing
+OK [200] src-viz-matplotlib-docs -> https://matplotlib.org/stable/users/index.html
+OK [200] src-api-fastapi-docs -> https://fastapi.tiangolo.com/
+OK [200] src-sec-owasp-llm -> https://owasp.org/www-project-top-10-for-large-language-model-applications/ (redirect: https://owasp.org/projects/top-10-for-large-language-model-applications)
+OK [200] src-cv-resnet-paper -> https://arxiv.org/abs/1512.03385
+OK [200] src-cv-unet-paper -> https://arxiv.org/abs/1505.04597
+OK [200] src-vs-clip-paper -> https://arxiv.org/abs/2103.00020
+OK [200] src-rag-lewis-paper -> https://arxiv.org/abs/2005.11401
+OK [200] src-tfm-lora-paper -> https://arxiv.org/abs/2106.09685
+OK [200] src-seg-sam-paper -> https://arxiv.org/abs/2304.02643
+Verified 45 sources, failures=0
+
+EXIT_CODE=0 DURATION_S=7.36s
+
+=== [audit-71-minor-fixes] ===
+{
+  "auditedCount": 65,
+  "totalMatrixMinorFixes": 65,
+  "categoryCounts": {
+    "MISSING_L5_COLD_START": 0,
+    "TWO_TEST_CASE_CODING": 47,
+    "RUNTIME_DISCLOSURE": 35,
+    "EARLY_TYPE_ANNOTATION_TRANSITION": 0,
+    "EST_MINUTES_DELTA": 22
+  },
+  "lessonsMissingColdStart": [],
+  "twoTestCaseCount": 47,
+  "discrepancyCount": 0,
+  "allWithin420": true,
+  "outPath": "%USERPROFILE%\\.gemini\\antigravity\\brain\\6f79e726-7e00-4ea6-93db-e1e56f23d610\\scratch\\.agents\\teamwork\\orchestrator_campaign\\AUDIT_71_WORKFLOW_OUTPUT.json"
+}
+
+EXIT_CODE=0 DURATION_S=0.11s
+
+=== [e2e-repeat-3] ===
+
+Running 9 tests using 1 worker
+·········
+  9 passed (1.0m)
+
+EXIT_CODE=0 DURATION_S=61.69s

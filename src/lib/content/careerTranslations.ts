@@ -1,5 +1,5 @@
 export const CAREER_EPISTEMIC_NOTE_VI =
-  'Mức độ sẵn sàng nghề nghiệp phản ánh bằng chứng học tập và dự án đã xác minh bên trong AI Forge V2 — KHÔNG phải xác suất trúng tuyển hay bảo đảm nhận việc. Mỗi yêu cầu tách rõ nguồn xác minh bắt buộc/ưu tiên, tin lịch sử, suy luận chuẩn bị hợp lý và điểm chưa thể kiểm chứng trước.';
+  'Mức độ sẵn sàng nghề nghiệp phản ánh bằng chứng học tập và dự án đã xác minh bên trong AI Forge V3 — KHÔNG phải xác suất trúng tuyển hay bảo đảm nhận việc. Mỗi yêu cầu tách rõ nguồn xác minh bắt buộc/ưu tiên, tin lịch sử, suy luận chuẩn bị hợp lý và điểm chưa thể kiểm chứng trước.';
 
 export const CAREER_TARGET_VI: Record<
   string,

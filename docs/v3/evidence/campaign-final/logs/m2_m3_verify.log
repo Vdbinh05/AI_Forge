@@ -1,0 +1,337 @@
+﻿=== M2 & M3 TECHNICAL VERIFICATION LOG ===
+
+
+--- [test:unit] ---
+
+> ai-forge-v2@0.2.0 test:unit
+> vitest run
+
+npm.cmd : [33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned 
+to become the default in a future major version of Vite:
+At line:21 char:24
++ Run-Step "test:unit" { npm.cmd run test:unit }
++                        ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33m(!) Your V...ersion of Vite::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` 
+in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mE:/AI_Forge[39m
+
+ [32m✓[39m tests/unit/labs-engines.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/unit/usr-p5-regressions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/engines-adversarial.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/integration/storage-backup.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 67[2mms[22m[39m
+ [32m✓[39m tests/integration/m5-integration.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 167[2mms[22m[39m
+ [32m✓[39m tests/unit/m3-veto-integrity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 404[2mms[22m[39m
+ [32m✓[39m tests/integration/curriculum-prerequisites.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 237[2mms[22m[39m
+ [32m✓[39m src/__tests__/engines.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 306[2mms[22m[39m
+ [32m✓[39m tests/unit/domain-and-security.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m tests/unit/m6-aud-remediation.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 485[2mms[22m[39m
+   [32m✓[39m Milestone 6 Cycle 1 Audit Remediation (AUD-01..AUD-10 + Section 6.5) [2m(5)[22m
+     [33m[2m✓[22m[39m AUD-01: reclassifies ex-p11-04-fill-seed to Pyodide, validates torch requirement on GPU coding tasks, and runs real verify:exercise receipts[33m 441[2mms[22m[39m
+ [32m✓[39m tests/unit/exercise-grader.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 842[2mms[22m[39m
+ [32m✓[39m tests/unit/wave-3a-regressions.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 10559[2mms[22m[39m
+   [32m✓[39m Wave 3A Anti-Gaming, Rubric, Receipt, Planner & Example Parity Regressions [2m(7)[22m
+     [33m[2m✓[22m[39m V3-ACAD-009: binds exercise receipt to editor codeSha256Prefix, blocks spoofed project logs, and verifies CLI receipt by canonical projectId[33m 579[2mms[22m[39m
+     [33m[2m✓[22m[39m Phase 4: research-extension multi-seed shortcut-learning & symmetric INT8 ablation produces 4.0x compression and worst-group gain[33m 447[2mms[22m[39m
+     [33m[2m✓[22m[39m V3-ACAD-001 / TECH-BASE-01: verify:examples exits 0 with zero failures on .venv/stabilization-projects (including lesson-p04-01/04/09/10)[33m 9501[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m66 passed[39m[22m[90m (66)[39m
+[2m   Start at [22m 15:46:08
+[2m   Duration [22m 12.45s[2m (environment 44%, tests 40%, import 6%, setup 5%, transform 4%)[22m
+
+
+EXIT_CODE=0
+
+--- [verify:examples] ---
+
+> ai-forge-v2@0.2.0 verify:examples
+> node scripts/check-examples/run-verify.mjs
+
+npm.cmd : WARNING clustering 120 points to 4 centroids: please provide at least 156 training points
+At line:22 char:30
++ Run-Step "verify:examples" { npm.cmd run verify:examples }
++                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING cluster...training points:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Python verification PASSED (full): lessons(native_regular_track=94, native_gpu_track=28, syntax_only=3, non_py=0), exercises(native_regular_track=181, native_gpu_track=38, syntax_only=0), negative_checks(empty=219, starter=219, mutants=337, assess_starter_fail=15, assess_ref_pass=15, assess_syntax=0).
+
+EXIT_CODE=0
+
+--- [verify:projects] ---
+
+> ai-forge-v2@0.2.0 verify:projects
+> node scripts/verify-projects/verify.mjs
+
+=== Running verify:projects (9 Python projects starter-fail / reference-pass) ===
+  [project] mini-01-cli-tracker: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-02-data-cleaner: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] mini-03-linalg-numpy-engine: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-04-sklearn-exp: reference=PASS (6 tests), starter=FAIL (expected)
+  [project] mini-05-pytorch-loop: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] project-1-image-classifier: reference=PASS (9 tests), starter=FAIL (expected)
+  [project] project-2-visual-search: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] project-3-rag-system: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] research-extension: reference=PASS (4 tests), starter=FAIL (expected)
+Summary: 9/9 reference pass (57 tests, 0 optional skips), 9/9 starter fail (16.4s)
+
+EXIT_CODE=0
+
+--- [typecheck] ---
+
+> ai-forge-v2@0.2.0 typecheck
+> tsc --noEmit
+
+
+EXIT_CODE=0
+
+--- [lint] ---
+
+> ai-forge-v2@0.2.0 lint
+> eslint src
+
+
+EXIT_CODE=0
+
+--- [validate:content] ---
+
+> ai-forge-v2@0.2.0 validate:content
+> node scripts/validate-content/validate.mjs
+
+Content validation PASSED (full-M3): 125/125 lessons, 317 exercises, 14/14 assessments, 153 glossary terms, 14 English readings, 9/9 studio projects, 45 verified sources, 22 weeks.
+
+EXIT_CODE=0
+
+--- [research-extension starter check] ---
+STARTER_EXIT_CODE=0
+
+--- [research-extension reference check] ---
+REFERENCE_EXIT_CODE=0
+
+--- [research-extension starter check (explicit)] ---
+python.exe : test_bootstrap_ci_and_slice_bias_gap 
+(test_research_tools.TestResearchExtensionTools.test_bootstrap_ci_and_slice_bias_gap) ... ERROR
+At line:10 char:15
++ ... tarterOut = & $py -m unittest discover -s "e:\AI_Forge\projects\resea ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_bootstrap_..._gap) ... ERROR:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_four_research_blueprints_json_present 
+(test_research_tools.TestResearchExtensionTools.test_four_research_blueprints_json_present) ... ok
+test_multi_seed_ablation_runner_emits_results 
+(test_research_tools.TestResearchExtensionTools.test_multi_seed_ablation_runner_emits_results) ... ERROR
+test_seed_summary_and_paired_delta (test_research_tools.TestResearchExtensionTools.test_seed_summary_and_paired_delta) 
+... ERROR
+
+======================================================================
+ERROR: test_bootstrap_ci_and_slice_bias_gap 
+(test_research_tools.TestResearchExtensionTools.test_bootstrap_ci_and_slice_bias_gap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "e:\AI_Forge\projects\research-extension\tests\test_research_tools.py", line 47, in 
+test_bootstrap_ci_and_slice_bias_gap
+    mean, lo, hi = bootstrap_confidence_interval([0.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0], n_resamples=300, seed=7)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI_Forge\projects\research-extension\starter\research_eval.py", line 31, in bootstrap_confidence_interval
+    raise NotImplementedError("TODO(3): Hoàn thiện bootstrap_confidence_interval()")
+NotImplementedError: TODO(3): Hoàn thiện bootstrap_confidence_interval()
+
+======================================================================
+ERROR: test_multi_seed_ablation_runner_emits_results 
+(test_research_tools.TestResearchExtensionTools.test_multi_seed_ablation_runner_emits_results)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "e:\AI_Forge\projects\research-extension\tests\test_research_tools.py", line 67, in 
+test_multi_seed_ablation_runner_emits_results
+    q_int8, scale, dequant = quantize_symmetric_int8([-1.27, 0.0, 0.635, 1.27])
+                             ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI_Forge\projects\research-extension\starter\run_ablation.py", line 25, in quantize_symmetric_int8
+    raise NotImplementedError("TODO(4a): Hoàn thiện quantize_symmetric_int8()")
+NotImplementedError: TODO(4a): Hoàn thiện quantize_symmetric_int8()
+
+======================================================================
+ERROR: test_seed_summary_and_paired_delta 
+(test_research_tools.TestResearchExtensionTools.test_seed_summary_and_paired_delta)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "e:\AI_Forge\projects\research-extension\tests\test_research_tools.py", line 38, in 
+test_seed_summary_and_paired_delta
+    s = summarize_seed_runs([0.80, 0.82, 0.84])
+  File "E:\AI_Forge\projects\research-extension\starter\research_eval.py", line 13, in summarize_seed_runs
+    raise NotImplementedError("TODO(1): Hoàn thiện summarize_seed_runs()")
+NotImplementedError: TODO(1): Hoàn thiện summarize_seed_runs()
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+FAILED (errors=3)
+
+STARTER_EXIT_CODE=1
+
+--- [research-extension reference check (explicit)] ---
+python.exe : test_bootstrap_ci_and_slice_bias_gap 
+(test_research_tools.TestResearchExtensionTools.test_bootstrap_ci_and_slice_bias_gap) ... ok
+At line:20 char:11
++ $refOut = & $py -m unittest discover -s "e:\AI_Forge\projects\researc ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_bootstrap_...ias_gap) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_four_research_blueprints_json_present 
+(test_research_tools.TestResearchExtensionTools.test_four_research_blueprints_json_present) ... ok
+test_multi_seed_ablation_runner_emits_results 
+(test_research_tools.TestResearchExtensionTools.test_multi_seed_ablation_runner_emits_results) ... ok
+test_seed_summary_and_paired_delta (test_research_tools.TestResearchExtensionTools.test_seed_summary_and_paired_delta) 
+... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.254s
+
+OK
+
+REFERENCE_EXIT_CODE=0
+
+--- [CI=1 build] ---
+
+> ai-forge-v2@0.2.0 prebuild
+> node scripts/sync-public-assets.mjs
+
+Đã đồng bộ và xác minh Pyodide 0.29.5 (numpy, sqlite3), Monaco 0.58.0 và thư viện tham khảo cục bộ.
+
+> ai-forge-v2@0.2.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 28ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.1s
+  Running TypeScript ...
+  Finished TypeScript in 4.5s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/11) ...
+  Generating static pages using 15 workers (2/11) 
+  Generating static pages using 15 workers (5/11) 
+  Generating static pages using 15 workers (8/11) 
+✓ Generating static pages using 15 workers (11/11) in 480ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /assessments
+├ ƒ /assessments/[assessmentId]
+├ ƒ /career
+├ ○ /dashboard
+├ ƒ /english
+├ ○ /labs
+├ ƒ /labs/[labId]
+├ ƒ /learn
+├ ƒ /learn/[lessonId]
+├ ○ /notes
+├ ○ /onboarding
+├ ○ /playground
+├ ƒ /practice
+├ ƒ /practice/[exerciseId]
+├ ƒ /projects
+├ ƒ /projects/[projectId]
+├ ○ /resources
+├ ○ /roadmap
+└ ○ /settings
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+BUILD_EXIT_CODE=0
+TOP_CHUNKS=1h5lb_fbwzycj.js: 438.13 KB; 0mo1qi8_6_kbq.js: 420.81 KB; 0hztniv_ldvvz.js: 223.91 KB
+
+--- [CI=1 test:e2e] ---
+
+> ai-forge-v2@0.2.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts
+
+
+Running 26 tests using 1 worker
+·······F··················
+
+  1) [chromium] › tests\e2e\m3-integration.spec.ts:85:3 › Milestone 3 Integration & UX-M2-01..06 Browser Verification › M3 125 lessons, 14 assessments, /practice, and 14 Track B English readings work cleanly 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('1/2 test case đạt')
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('1/2 test case đạt') with timeout 30000ms
+      - waiting for getByText('1/2 test case đạt')
+
+
+      127 |       .fill('print("Total: 355.0 min (5.9h)")\n');
+      128 |     await page.getByRole('button', { name: /Chạy code/i }).click();
+    > 129 |     await expect(page.getByText('1/2 test case đạt')).toBeVisible({ timeout: 30_000 });
+          |                                                       ^
+      130 |
+      131 |     await page
+      132 |       .locator('#code-editor-ex-p01-02-stdin-summary')
+        at E:\AI_Forge\tests\e2e\m3-integration.spec.ts:129:55
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\m3-integration-Milestone-3-292e8-glish-readings-work-cleanly-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\m3-integration-Milestone-3-292e8-glish-readings-work-cleanly-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\m3-integration-Milestone-3-292e8-glish-readings-work-cleanly-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\m3-integration-Milestone-3-292e8-glish-readings-work-cleanly-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests\e2e\m3-integration.spec.ts:85:3 › Milestone 3 Integration & UX-M2-01..06 Browser Verification › M3 125 lessons, 14 assessments, /practice, and 14 Track B English readings work cleanly 
+  25 passed (3.2m)
+
+E2E_EXIT_CODE=1
+
+--- [typecheck re-verify] ---
+
+> ai-forge-v2@0.2.0 typecheck
+> tsc --noEmit
+
+
+EXIT_CODE=0
+
+--- [lint re-verify] ---
+
+> ai-forge-v2@0.2.0 lint
+> eslint src
+
+
+EXIT_CODE=0
+
+--- [CI=1 test:e2e rerun] ---
+
+> ai-forge-v2@0.2.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts
+
+
+Running 26 tests using 1 worker
+··························
+  26 passed (2.7m)
+
+E2E_EXIT_CODE=0
+
+--- [detached server] ---
+PID=13728 DASHBOARD_200=True

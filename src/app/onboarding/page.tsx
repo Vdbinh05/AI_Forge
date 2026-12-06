@@ -84,6 +84,7 @@ export default function OnboardingPage() {
     const code = codeInputs[questionId] ?? q.starterCode ?? '';
     const runResult = await getSharedPyodideClient().run({
       code,
+      requiredPackages: q.requiredPackages ?? [],
       testCases: q.testCases ?? [],
       timeoutMs: 5000,
     });

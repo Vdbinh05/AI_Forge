@@ -12,6 +12,7 @@
   - Giai đoạn 1 (Baseline V2.1 + Codex UX): [P1_USER_BASELINE_SESSION.md](reviews/P1_USER_BASELINE_SESSION.md)
   - Giai đoạn 3 (Kiểm chứng Phục hồi Python Wave 3A): [USER_BATCH_WAVE_3A.md](reviews/USER_BATCH_WAVE_3A.md)
   - Giai đoạn 5 (Chi tiết 6 Kịch bản `Scenarios A–F` + Mobile `390x844`): [USER_SCENARIOS_B_TO_F.md](reviews/USER_SCENARIOS_B_TO_F.md)
+  - Milestone 6 & Vòng `/swarm` (Tái kiểm chứng trình duyệt thật đóng `USR-P5-01..04` & `6/6` điểm ma sát UX phụ): [USER_V3_RETEST_REPORT.md](reviews/USER_V3_RETEST_REPORT.md), [SWARM_LEARNER_VERIFICATION.md](reviews/SWARM_LEARNER_VERIFICATION.md)
 
 ---
 
@@ -76,3 +77,37 @@
 - [p5_03_resources_542_reference_search.png](file:///C:/Users/Admin/.gemini/antigravity/brain/657f0347-99fb-45d0-95e4-f3b405c1f46e/p5_03_resources_542_reference_search.png) — Tìm kiếm xuyên suốt `542` bài đọc gốc tiếng Anh trên `/resources` kèm nhãn `ORIGINAL_ENGLISH · 0 HUMAN_REVIEWED`.
 - [p5_04_p07_08_table_pipe_bug.png](file:///C:/Users/Admin/.gemini/antigravity/brain/657f0347-99fb-45d0-95e4-f3b405c1f46e/p5_04_p07_08_table_pipe_bug.png) — Bằng chứng lỗi `USR-P5-01`: bảng Markdown ở `lesson-p07-08` bị vỡ cột do dấu `|` trong công thức LaTeX.
 - [p5_05_mobile_390x844_lesson_p06_03.png](file:///C:/Users/Admin/.gemini/antigravity/brain/657f0347-99fb-45d0-95e4-f3b405c1f46e/p5_05_mobile_390x844_lesson_p06_03.png) — Giao diện di động `390x844` trên `lesson-p06-03` gọn gàng, `0px` tràn ngang.
+
+---
+
+## 6. Kết quả Tái kiểm chứng Giai đoạn Hoàn thiện (Milestone 6 — Real-Browser Retest)
+
+> **Lưu ý mô phỏng (`AI-simulated learner retest`)**: Phiên tái kiểm chứng Milestone 6 được thực hiện bằng Chromium thật (Playwright `1440x900` Desktop & `390x844` Mobile) trên máy chủ chạy tại `http://127.0.0.1:3000`, giữ nguyên kỷ luật không đọc mã nguồn nội bộ (`src/**`, `tests/**`, `scripts/**`, `content/exercises/**`, `content/assessments/**`, `projects/*/reference/**`). Báo cáo chi tiết xem tại [USER_V3_RETEST_REPORT.md](reviews/USER_V3_RETEST_REPORT.md).
+
+### 6.1. Trạng thái Đóng 4 Vấn đề Giai đoạn 5 (`USR-P5-01..04`)
+
+| Mã vấn đề | Trạng thái sau Milestone 6 | Tóm tắt bằng chứng tái kiểm chứng |
+|---|---|---|
+| **`USR-P5-01`** (`M2-SYS-01`) | **ĐÃ ĐÓNG (VERIFIED FIXED)** | Bảng Mục 1 của `/learn/lesson-p07-08` và `/learn/lesson-eng-05` hiển thị đầy đủ cột và công thức KaTeX chuẩn, không còn vỡ cột hay lộ LaTeX sống; `0px` tràn ngang toàn trang trên Desktop & Mobile (`390x844`). |
+| **`USR-P5-02`** (`M2-SYS-02`) | **ĐÃ ĐÓNG (VERIFIED FIXED)** | Trên `/learn/lesson-p01-04`, Chế độ 2 & Chế độ 3 hiện banner báo bài bắt buộc đang ẩn cùng nút 1-click `Hiện thêm 1 bài bắt buộc đang ẩn`. Lá chắn gợi ý Chế độ 3 khóa chặt trước lần chạy đầu, mở `L1` sau lỗi `0-based` C++ (`Nhận được 3 != kỳ vọng 4`), đạt `PRACTICED · Bài bắt buộc đạt: 3/3 · Độc lập: 3/3` và cộng biến thể thành `Biến thể tự luyện: +1` (không bao giờ hiện `4/3`). |
+| **`USR-P5-03`** (`M2-SYS-03`) | **ĐÃ ĐÓNG (VERIFIED FIXED)** | Tất cả 7 điểm kiểm tra (`p09-01`, `p09-03`, `p10-03`, `p11-02`, `dsa-01`, `eng-01`, `/resources` `Vision Transformers (ViT)`) đã dựng sơ đồ luồng SVG trực quan độ tương phản tốt kèm `<details>` `Xem mã nguồn Mermaid DSL` mặc định đóng, `0px` tràn ngang trang. |
+| **`USR-P5-04`** (`M2-SYS-04`) | **ĐÃ ĐÓNG (VERIFIED FIXED)** | `<title>` thống nhất `AI Forge V3`, `0` lần xuất hiện `AI Forge V2` trên `/`, `/career`, `/learn/lesson-p00-01`, `/learn/lesson-dsa-09`. Các pill `Còn thiếu:` trên `/career` có khoảng cách `6px` và xuống dòng gọn gàng. |
+
+### 6.2. Kiểm tra Các Khu vực Nhạy cảm Mới Bổ sung
+- **`/learn/lesson-p05-05` & `/learn/lesson-p05-10`**: Ví dụ đối chứng `SGD (0.5253)` vs `AdamW (41.1307)` giải thích rõ nguyên nhân overshoot; đề `L5 COLD_START` mới và khung gợi ý `Mức 5` hiển thị sạch trong `<pre><code>` (`0` lỗi `<p>`/`<em>`); chọn sai MCQ trên bài chưa có biến thể (`lesson-p05-05`) hiện thông báo trung thực khóa `MASTERED` khi quay lại chọn đúng trực tiếp (`Độc lập: 0/3`).
+- **`/projects/proj-research-ext`**: `0px` tràn ngang trên cả Desktop & Mobile; thiết kế giai thừa $2\times 2$ (`global_pool` vs `spatial_focus_l2norm` $\times$ `fp32` vs `int8_quant`) được mô tả rõ trong `run_ablation.py`.
+- **Các điểm nhỏ ghi nhận tại thời điểm Milestone 6 (đã đóng 100% ở Mục 7 bên dưới)**: Cột 3 bảng `lesson-p07-08` trên Mobile hơi hẹp (`62px`), dấu `**...**` trong thẻ code ở bảng `lesson-eng-05`, sơ đồ SVG `LR` rộng cần gợi ý kéo ngang và nhãn mũi tên chạm nhẹ viền hộp ở `p09-01`, dấu backtick nguyên văn ở tiêu đề bài code `lesson-p05-05`/`p05-10`, và tên khóa JSON thô (`titleEn:`, `researchQuestionVi:`, `\factorial_2x2`) trên `/projects/proj-research-ext`.
+
+---
+
+## 7. Tái kiểm chứng Trình duyệt Thật ở Vòng `/swarm` & `/boost` (`SWARM_LEARNER_VERIFICATION.md`)
+
+> **Lưu ý mô phỏng (`AI-simulated learner session — 0 HUMAN_REVIEWED`)**: Phiên học thử độc lập vòng `/swarm` (`@user-learner: 994f480c-1382-4256-9026-2ce17a6a702e`, báo cáo chi tiết tại [SWARM_LEARNER_VERIFICATION.md](reviews/SWARM_LEARNER_VERIFICATION.md)) và kiểm thử trình duyệt vòng `/boost` (`tests/e2e/boost-regressions.spec.ts`) xác nhận trên Chromium thật (`1440x900`, `390x844`, `320x780`) toàn bộ **6/6 điểm ma sát trình bày ghi nhận ở cuối Mục 6.2 cùng lỗi `p02-q6`/`/playground` đã được đóng hoàn toàn**:
+
+1. **`/learn/lesson-p07-08` (Mobile `390x844`)**: Cột 3 (*Ý nghĩa thực tế*) mở rộng từ `62px` lên **`152px`**, đọc rõ theo cụm từ, cuộn ngang nội bộ trong `.table-scroll-container` (`0px` tràn ngang toàn trang).
+2. **`/learn/lesson-eng-05`**: Toàn bộ 5 dòng cột 1 tách sạch thẻ `**...**` ra ngoài `<code>` (`0` dấu `**` thô), giữ nguyên cột 3 `nằm bên phải (|)` và sơ đồ SVG tiếng Việt có dấu.
+3. **42 Sơ đồ SVG Bài học Core (`p09-01`, `p10-03`, `dsa-01`, `dsa-05`, `eng-05`, ...)**: Hiển thị đầy đủ dấu tiếng Việt tự nhiên, `0` va chạm nhãn cạnh – viền hộp, kèm dòng gợi ý `↔ Kéo ngang để xem trọn sơ đồ →` (vẫn bảo toàn 100% định danh Python & sơ đồ tiếng Anh trên `/resources`).
+4. **Tiêu đề Bài tập & Gợi ý `Mức 1..6` (`lesson-p05-05`, `p05-10`, `p01-04`)**: Render inline `<code>` sạch sẽ (`0` dấu backtick `` ` `` thô trên `h2`/`h3`/banner Chế độ 2–3), không làm thay đổi băm `EVIDENCE_INDEX.json`.
+5. **`/projects/proj-research-ext` (Tab 1 & Tab 3)**: Việt hóa trọn vẹn 13 trường đề cương nghiên cứu, bổ sung bảng **Khung Thực nghiệm Giai thừa 2×2 Mẫu** (cùng chế độ chịu tải nhiễu biên `boundary_noise_stress_2x2` ở vòng `/boost`) và sửa sạch `\x0cactorial_2x2` thành `` `factorial_2x2` ``.
+6. **Cảnh báo Khóa `MASTERED` Minh bạch & Thực thi Pyodide `sqlite3` / `numpy`**: `ExerciseCard` cảnh báo rõ trước & sau khi mở giải thích trên `113/125` bài chưa có biến thể; câu bắt buộc `assess-p02-mastery#p02-q6` chạy `sqlite3` đạt `3/3` và `/playground` nạp mượt preset `NumPy Vector & Cosine` (`0` lỗi console, `0` request mạng ngoài).
+

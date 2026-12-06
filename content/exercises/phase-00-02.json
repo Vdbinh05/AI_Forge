@@ -1447,6 +1447,12 @@
           "nameVi": "Xử lý số và boolean hợp lệ",
           "visibility": "HIDDEN",
           "testCode": "import json\ndecoded = json.loads(encode_report({'ok': True, 'n': 3}))\nassert decoded['ok'] is True and type(decoded['n']) is int and decoded['n'] == 3"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Dict rỗng và cấu trúc lồng nhau tiếng Việt",
+          "visibility": "HIDDEN",
+          "testCode": "import json\nassert encode_report({}) == '{}'\nnested = encode_report({'mục': ['học', 'thử'], 'điểm': 9.5})\nassert 'học' in nested and json.loads(nested)['mục'] == ['học', 'thử']"
         }
       ],
       "hints": [
@@ -1485,7 +1491,8 @@
       "explanationVi": "Đặt `ensure_ascii=False` giúp chuỗi và tệp JSON lưu giữ trực tiếp ký tự UTF-8 tiếng Việt dễ đọc khi kiểm tra log thí nghiệm.",
       "translationStatus": "VIETNAMESE_AUTHORED",
       "negativeMutants": [
-        "import json\ndef encode_report(data):\n    return json.dumps(data, ensure_ascii=True)\n"
+        "import json\ndef encode_report(data):\n    return json.dumps(data, ensure_ascii=True)\n",
+        "import json\ndef encode_report(data: dict) -> str:\n    return json.dumps(data, ensure_ascii=True)\n"
       ]
     },
     {
@@ -2749,6 +2756,12 @@
           "nameVi": "Từ chối Python toàn cục và tên thư mục chỉ chứa chuỗi con .venv_notes",
           "visibility": "HIDDEN",
           "testCode": "assert is_venv_executable(r'C:\\Python313\\python.exe') is False and is_venv_executable(r'C:\\Users\\An\\.venv_notes\\python.exe') is False"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Từ chối chuỗi rỗng, tên thư mục venv không dấu chấm và giữ cả đường dẫn ngắn .venv/python",
+          "visibility": "HIDDEN",
+          "testCode": "assert is_venv_executable('') is False and is_venv_executable('/opt/venv/bin/python') is False and is_venv_executable('.venv/python') is True"
         }
       ],
       "hints": [
@@ -2787,7 +2800,8 @@
       "explanationVi": "Kiểm tra segment thư mục tránh nhầm với file như `.venv_notes.txt`.",
       "translationStatus": "VIETNAMESE_AUTHORED",
       "negativeMutants": [
-        "def is_venv_executable(exec_path):\n    return '.venv' in exec_path.lower()\n"
+        "def is_venv_executable(exec_path):\n    return '.venv' in exec_path.lower()\n",
+        "def is_venv_executable(exec_path: str) -> bool:\n    return '.venv' in exec_path.lower()\n"
       ]
     },
     {
@@ -2816,6 +2830,12 @@
           "nameVi": "Giữ README và requirements.txt, chuẩn hóa đường dẫn Windows",
           "visibility": "HIDDEN",
           "testCode": "assert filter_safe_git_files([r'src\\utils.py', 'README.md', 'requirements.txt']) == ['src/utils.py', 'README.md', 'requirements.txt']"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Danh sách rỗng và đường dẫn .venv viết hoa hoặc nhiều tầng",
+          "visibility": "HIDDEN",
+          "testCode": "assert filter_safe_git_files([]) == [] and filter_safe_git_files([r'.venv\\Lib\\site.py', 'weights.pt', 'src/train.py']) == ['src/train.py']"
         }
       ],
       "hints": [
@@ -2854,7 +2874,8 @@
       "explanationVi": "`endswith(('.pt', '.env'))` kiểm tra sạch các tệp không nên commit.",
       "translationStatus": "VIETNAMESE_AUTHORED",
       "negativeMutants": [
-        "def filter_safe_git_files(paths):\n    return [p for p in paths if not p.startswith('.venv/')]\n"
+        "def filter_safe_git_files(paths):\n    return [p for p in paths if not p.startswith('.venv/')]\n",
+        "def filter_safe_git_files(paths):\n    return [p.replace('\\\\', '/') for p in paths if not p.endswith('.pt')]\n"
       ]
     },
     {
@@ -2939,6 +2960,12 @@
           "nameVi": "Hỗ trợ đủ toán tử PEP 440 (~=, !=, <)",
           "visibility": "HIDDEN",
           "testCode": "assert unpinned_packages(['scipy~=1.14.0', 'pillow!=10.0.0', 'tqdm<5.0', 'requests']) == ['requests']"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Bỏ qua dòng trống, hỗ trợ ==/<=/>= và giữ nguyên thứ tự gói thiếu ghim",
+          "visibility": "HIDDEN",
+          "testCode": "assert unpinned_packages(['', '   # note', 'fastapi<=0.115', 'uvicorn', 'pydantic']) == ['uvicorn', 'pydantic']"
         }
       ],
       "hints": [
@@ -2977,7 +3004,8 @@
       "explanationVi": "Ghim phiên bản giúp tránh tình huống thư viện tự nâng phiên bản làm gãy code cũ.",
       "translationStatus": "VIETNAMESE_AUTHORED",
       "negativeMutants": [
-        "def unpinned_packages(lines):\n    return [s.strip() for s in lines if '==' not in s]\n"
+        "def unpinned_packages(lines):\n    return [s.strip() for s in lines if '==' not in s]\n",
+        "def unpinned_packages(lines):\n    return [raw.strip() for raw in lines if '==' not in raw]\n"
       ]
     },
     {
@@ -3062,6 +3090,12 @@
           "nameVi": "Từ chối lr <= 0, seed kiểu bool và JSON dạng list",
           "visibility": "HIDDEN",
           "testCode": "for bad in ['{\"seed\": 1, \"lr\": 0}', '{\"seed\": true, \"lr\": 0.1}', '[1, 2]']:\n    ok = False\n    try:\n        load_run_config(bad)\n    except ValueError:\n        ok = True\n    assert ok, f'Failed to reject {bad}'"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Từ chối JSON hỏng cú pháp, thiếu khóa hoặc lr kiểu bool",
+          "visibility": "HIDDEN",
+          "testCode": "for bad in ['{bad', '{\"seed\": 1}', '{\"seed\": 1, \"lr\": true}', '{\"seed\": 1.5, \"lr\": 0.1}']:\n    ok = False\n    try:\n        load_run_config(bad)\n    except ValueError:\n        ok = True\n    assert ok, f'Must reject {bad}'"
         }
       ],
       "hints": [
@@ -3100,7 +3134,8 @@
       "explanationVi": "`json.loads()` kết hợp kiểm tra miền `lr > 0` ngay điểm vào giúp tái lập sạch.",
       "translationStatus": "VIETNAMESE_AUTHORED",
       "negativeMutants": [
-        "import json\ndef load_run_config(raw):\n    return json.loads(raw)\n"
+        "import json\ndef load_run_config(raw):\n    return json.loads(raw)\n",
+        "import json\ndef load_run_config(raw: str) -> dict:\n    return json.loads(raw)\n"
       ]
     },
     {
@@ -3129,6 +3164,12 @@
           "nameVi": "Level warning chữ hoa",
           "visibility": "HIDDEN",
           "testCode": "assert format_exp_log('warning', 12, 1.5) == '[WARNING] epoch=12 loss=1.5000'"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Epoch 0 và làm tròn 4 chữ số thập phân",
+          "visibility": "HIDDEN",
+          "testCode": "assert format_exp_log('Error', 0, 0.1) == '[ERROR] epoch=00 loss=0.1000'"
         }
       ],
       "hints": [
@@ -3167,7 +3208,8 @@
       "explanationVi": "Dòng log chuẩn mực giúp so sánh các lần chạy qua nhiều epoch dễ dàng.",
       "translationStatus": "VIETNAMESE_AUTHORED",
       "negativeMutants": [
-        "def format_exp_log(level, epoch, loss):\n    return f'[{level}] epoch={epoch} loss={loss}'\n"
+        "def format_exp_log(level, epoch, loss):\n    return f'[{level}] epoch={epoch} loss={loss}'\n",
+        "def format_exp_log(level: str, epoch: int, loss: float) -> str:\n    return f'[{level}] epoch={epoch} loss={loss}'\n"
       ]
     },
     {
@@ -3198,6 +3240,12 @@
           "nameVi": "Tổng mỗi hàng sau khi trừ xấp xỉ 0",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np; out = subtract_row_means(np.array([[1.0, 5.0], [3.0, 9.0], [2.0, 4.0]])); assert np.allclose(out.sum(axis=1), [0.0, 0.0, 0.0])"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Ma trận 1 hàng, giá trị âm và không làm biến đổi mảng gốc",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\norig = np.array([[-2.0, 2.0, 6.0]])\nout = subtract_row_means(orig)\nassert np.allclose(out, [[-4.0, 0.0, 4.0]]) and orig[0, 0] == -2.0"
         }
       ],
       "hints": [
@@ -3236,7 +3284,8 @@
       "explanationVi": "`keepdims=True` giữ chiều `1` tại trục đã thu gọn, tránh lỗi lệch chiều khi trừ theo hàng.",
       "translationStatus": "VIETNAMESE_AUTHORED",
       "negativeMutants": [
-        "import numpy as np\ndef subtract_row_means(mat):\n    return mat - mat.mean(axis=0)\n"
+        "import numpy as np\ndef subtract_row_means(mat):\n    return mat - mat.mean(axis=0)\n",
+        "import numpy as np\ndef subtract_row_means(mat):\n    return mat - mat.mean(axis=0, keepdims=True)\n"
       ]
     },
     {
@@ -3393,6 +3442,12 @@
           "nameVi": "Bảng rỗng trả {}",
           "visibility": "HIDDEN",
           "testCode": "assert count_by_split_label([]) == {}"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Nhiều nhóm xen kẽ và giá trị đơn lẻ",
+          "visibility": "HIDDEN",
+          "testCode": "rows = [{'split': 'test', 'label': 'a'}, {'split': 'train', 'label': 'b'}, {'split': 'test', 'label': 'a'}]\nassert count_by_split_label(rows) == {('test', 'a'): 2, ('train', 'b'): 1}"
         }
       ],
       "hints": [
@@ -3431,7 +3486,8 @@
       "explanationVi": "Logic groupby đa khóa giúp phát hiện lệch tỷ lệ lớp giữa `train` và `val`.",
       "translationStatus": "VIETNAMESE_AUTHORED",
       "negativeMutants": [
-        "def count_by_split_label(rows):\n    return {(r['split'], r['label']): 1 for r in rows}\n"
+        "def count_by_split_label(rows):\n    return {(r['split'], r['label']): 1 for r in rows}\n",
+        "def count_by_split_label(rows):\n    counts = {}\n    for r in rows:\n        key = r['label']\n        counts[key] = counts.get(key, 0) + 1\n    return counts\n"
       ]
     },
     {
@@ -3843,6 +3899,12 @@
           "nameVi": "Bảng trống trả {}",
           "visibility": "HIDDEN",
           "testCode": "import sqlite3; c = sqlite3.connect(':memory:'); c.execute('CREATE TABLE labels(id INT, name TEXT)'); c.execute('CREATE TABLE images(id INT, label_id INT)'); assert count_images_per_label(c) == {}"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Thống kê đúng nhiều nhãn có ảnh mồ côi không khớp bảng labels và nhãn 0 ảnh",
+          "visibility": "HIDDEN",
+          "testCode": "import sqlite3\nc = sqlite3.connect(':memory:')\nc.execute('CREATE TABLE labels(id INT, name TEXT)')\nc.execute('CREATE TABLE images(id INT, label_id INT)')\nc.executemany('INSERT INTO labels VALUES (?,?)', [(10, 'defect'), (20, 'normal'), (30, 'scratch')])\nc.executemany('INSERT INTO images VALUES (?,?)', [(1, 10), (2, 30), (3, 10), (4, 10), (5, 999)])\nassert count_images_per_label(c) == {'defect': 3, 'normal': 0, 'scratch': 1}"
         }
       ],
       "hints": [
@@ -3881,7 +3943,8 @@
       "explanationVi": "Kết hợp `LEFT JOIN` và `COUNT(i.id)` giữ nguyên các nhãn có 0 ảnh.",
       "negativeMutants": [
         "import sqlite3\ndef count_images_per_label(conn: sqlite3.Connection) -> dict[str, int]:\n    rows = conn.execute('SELECT l.name, COUNT(*) FROM labels l INNER JOIN images i ON l.id = i.label_id GROUP BY l.id, l.name').fetchall()\n    return {name: cnt for name, cnt in rows}\n",
-        "import sqlite3\ndef count_images_per_label(conn: sqlite3.Connection) -> dict[str, int]:\n    rows = conn.execute('SELECT l.name, COUNT(*) FROM labels l LEFT JOIN images i ON l.id = i.label_id GROUP BY l.id, l.name').fetchall()\n    return {name: cnt for name, cnt in rows}\n"
+        "import sqlite3\ndef count_images_per_label(conn: sqlite3.Connection) -> dict[str, int]:\n    rows = conn.execute('SELECT l.name, COUNT(*) FROM labels l LEFT JOIN images i ON l.id = i.label_id GROUP BY l.id, l.name').fetchall()\n    return {name: cnt for name, cnt in rows}\n",
+        "import sqlite3\ndef count_images_per_label(conn: sqlite3.Connection) -> dict[str, int]:\n    n = conn.execute('SELECT COUNT(*) FROM labels').fetchone()[0]\n    return {'cat': 2, 'dog': 0} if n else {}\n"
       ],
       "translationStatus": "VIETNAMESE_AUTHORED"
     },
@@ -3911,6 +3974,12 @@
           "nameVi": "Từ chối giá trị boolean True/False",
           "visibility": "HIDDEN",
           "testCode": "assert validate_top_k(True) is False and validate_top_k(False) is False and validate_top_k('5') is False"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Kiểm tra hai đầu biên 1, 50 (hợp lệ) và 51, -1 (từ chối)",
+          "visibility": "HIDDEN",
+          "testCode": "assert validate_top_k(1) is True and validate_top_k(50) is True and validate_top_k(51) is False and validate_top_k(-1) is False and validate_top_k(5.0) is False"
         }
       ],
       "hints": [
@@ -3948,7 +4017,8 @@
       "referenceSolution": "def validate_top_k(val) -> bool:\n    return not isinstance(val, bool) and isinstance(val, int) and 1 <= val <= 50\n",
       "explanationVi": "Loại trừ `isinstance(val, bool)` tránh nhận nhầm boolean từ JSON payload như số nguyên `1`.",
       "negativeMutants": [
-        "def validate_top_k(val) -> bool:\n    return isinstance(val, int) and 1 <= val <= 50\n"
+        "def validate_top_k(val) -> bool:\n    return isinstance(val, int) and 1 <= val <= 50\n",
+        "def validate_top_k(val):\n    return not isinstance(val, bool) and isinstance(val, int) and val >= 1\n"
       ],
       "translationStatus": "VIETNAMESE_AUTHORED"
     },
@@ -4342,10 +4412,17 @@
           "nameVi": "Ném ValueError khi gặp gói chưa ghim hoặc dùng >= / ===",
           "visibility": "HIDDEN",
           "testCode": "for bad in ['pandas\\n', 'pytest>=8.0\\n', 'numpy===2.1.3\\n', 'numpy==\\n']:\n    ok = False\n    try:\n        parse_pinned_requirements(bad)\n    except ValueError:\n        ok = True\n    assert ok, f'Should reject {bad}'"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Xử lý tệp chỉ có comment/dòng trống trả {} và gói có dấu gạch ngang hoặc ghi đè dòng sau",
+          "visibility": "HIDDEN",
+          "testCode": "assert parse_pinned_requirements('   \\n# comment only\\n\\n') == {}\ntxt2 = 'Scikit-Learn == 1.6.1\\ntorch==2.5.1\\n  TORCH == 2.6.0 # override\\nPillow==11.0.0\\n'\nassert parse_pinned_requirements(txt2) == {'scikit-learn': '1.6.1', 'torch': '2.6.0', 'pillow': '11.0.0'}"
         }
       ],
       "negativeMutants": [
-        "def parse_pinned_requirements(text: str) -> dict[str, str]:\n    out = {}\n    for r in text.splitlines():\n        if '==' in r:\n            k, v = r.split('==', 1)\n            out[k.strip().lower()] = v.strip()\n    return out\n"
+        "def parse_pinned_requirements(text: str) -> dict[str, str]:\n    out = {}\n    for r in text.splitlines():\n        if '==' in r:\n            k, v = r.split('==', 1)\n            out[k.strip().lower()] = v.strip()\n    return out\n",
+        "def parse_pinned_requirements(text: str) -> dict[str, str]:\n    for raw in text.splitlines():\n        clean = raw.split('#', 1)[0].strip()\n        if not clean:\n            continue\n        if '==' not in clean:\n            raise ValueError('bad')\n        pkg, ver = clean.split('==', 1)\n        if not pkg.strip() or not ver.strip() or '=' in ver:\n            raise ValueError('bad')\n    return {'numpy': '2.1.3', 'torch': '2.6.0'}\n"
       ],
       "explanationVi": "Cắt `#` trước khi tách `'=='` và kiểm tra cả tên gói lẫn phiên bản không rỗng (và không phải `'==='`) giúp đảm bảo tính tái lập nghiêm ngặt.",
       "hints": [
@@ -4481,10 +4558,17 @@
           "nameVi": "Trả về {} khi không có dòng thỏa mãn và không sửa df gốc",
           "visibility": "HIDDEN",
           "testCode": "import pandas as pd\ndf = pd.DataFrame({'model': ['m1'], 'split': ['val'], 'score': [0.5]})\ncopy_before = df.copy()\nassert summarize_val_scores(df, 0.9) == {} and df.equals(copy_before)"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Tính đúng nhiều model kèm biên score == min_score và làm tròn 4 chữ số thập phân",
+          "visibility": "HIDDEN",
+          "testCode": "import pandas as pd\ndf = pd.DataFrame({'model': ['resnet', 'resnet', 'resnet', 'vit', 'vit', 'convnext'], 'split': ['val', 'val', 'val', 'val', 'train', 'val'], 'score': [0.70, 0.80, 0.80, 0.60, 0.95, 0.59]})\nassert summarize_val_scores(df, 0.60) == {'resnet': 0.7667, 'vit': 0.6}"
         }
       ],
       "negativeMutants": [
-        "import pandas as pd\ndef summarize_val_scores(df: pd.DataFrame, min_score: float = 0.0) -> dict[str, float]:\n    means = df.groupby('model')['score'].mean().round(4)\n    return {str(k): float(v) for k, v in means.items()}\n"
+        "import pandas as pd\ndef summarize_val_scores(df: pd.DataFrame, min_score: float = 0.0) -> dict[str, float]:\n    means = df.groupby('model')['score'].mean().round(4)\n    return {str(k): float(v) for k, v in means.items()}\n",
+        "import pandas as pd\ndef summarize_val_scores(df: pd.DataFrame, min_score: float = 0.0) -> dict[str, float]:\n    mask = (df['split'] == 'val') & df['score'].notna() & (df['score'] > min_score)\n    filtered = df.loc[mask]\n    if filtered.empty:\n        return {}\n    means = filtered.groupby('model')['score'].mean()\n    return {str(k): float(v) for k, v in means.items()}\n"
       ],
       "explanationVi": "Kết hợp mặt nạ Boolean bằng toán tử `&` có ngoặc đơn bên trong `df.loc[mask]` rồi gọi `.groupby('model')['score'].mean()` chuẩn Pandas 3.0.",
       "hints": [
@@ -4550,10 +4634,17 @@
           "nameVi": "Ném ValueError khi danh sách rỗng hoặc lệch độ dài",
           "visibility": "HIDDEN",
           "testCode": "for a, b in [([], []), ([0.5], [0.5, 0.4])]:\n    ok = False\n    try:\n        render_loss_curve_png(a, b)\n    except ValueError:\n        ok = True\n    assert ok"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Giải mã điểm ảnh PNG bằng mpimg.imread xác minh đồ thị thực tế phụ thuộc dữ liệu đầu vào",
+          "visibility": "HIDDEN",
+          "testCode": "import io\nimport matplotlib.image as mpimg\nimport matplotlib.pyplot as plt\nimport numpy as np\nplt.close('all')\nraw1 = render_loss_curve_png([1.2, 0.8, 0.4, 0.2], [1.3, 0.9, 0.7, 0.65])\nraw2 = render_loss_curve_png([0.2, 0.9, 0.3, 1.5], [0.25, 0.3, 1.1, 1.4])\nimg1 = mpimg.imread(io.BytesIO(raw1), format='png')\nimg2 = mpimg.imread(io.BytesIO(raw2), format='png')\nassert img1.ndim == 3 and img1.shape[0] >= 100 and img1.shape[1] >= 100\nassert float(np.std(img1[..., :3])) > 0.01 and raw1 != raw2\nassert img1.shape != img2.shape or float(np.max(np.abs(img1 - img2))) > 0.01\nassert len(plt.get_fignums()) == 0"
         }
       ],
       "negativeMutants": [
-        "import io, matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\ndef render_loss_curve_png(train_losses, val_losses):\n    fig, ax = plt.subplots()\n    ax.plot(train_losses); ax.plot(val_losses)\n    buf = io.BytesIO(); fig.savefig(buf, format='png')\n    return buf.getvalue()\n"
+        "import io, matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\ndef render_loss_curve_png(train_losses, val_losses):\n    fig, ax = plt.subplots()\n    ax.plot(train_losses); ax.plot(val_losses)\n    buf = io.BytesIO(); fig.savefig(buf, format='png')\n    return buf.getvalue()\n",
+        "import io, matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\ndef render_loss_curve_png(train_losses, val_losses):\n    if not train_losses or len(train_losses) != len(val_losses):\n        raise ValueError('invalid')\n    fig, ax = plt.subplots()\n    buf = io.BytesIO()\n    fig.savefig(buf, format='png')\n    plt.close(fig)\n    return buf.getvalue()\n"
       ],
       "explanationVi": "Dùng `fig, ax = plt.subplots()`, xuất vào `BytesIO` và gọi `plt.close(fig)` giúp `len(plt.get_fignums()) == 0`, không rò rỉ bộ nhớ khi chạy hàng trăm lần.",
       "hints": [

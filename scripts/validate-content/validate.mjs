@@ -171,6 +171,158 @@ function checkKatexAsciiText(text, contextPath) {
   }
 }
 
+function hasOddPrecedingBackslashes(text, index) {
+  let count = 0;
+  for (let i = index - 1; i >= 0 && text[i] === '\\'; i -= 1) {
+    count += 1;
+  }
+  return count % 2 === 1;
+}
+
+function checkMarkdownTablePipes(text, contextPath) {
+  if (typeof text !== 'string' || !text.includes('|')) return;
+  const lines = text.split(/\r?\n/);
+  let fenceChar = null;
+  let fenceLen = 0;
+
+  for (let lineIdx = 0; lineIdx < lines.length; lineIdx += 1) {
+    const line = lines[lineIdx];
+    const fenceMatch = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+    if (fenceMatch) {
+      const marker = fenceMatch[1];
+      const rest = fenceMatch[2] ?? '';
+      const markerChar = marker[0];
+      if (fenceChar === null) {
+        if (!(markerChar === '`' && rest.includes('`'))) {
+          fenceChar = markerChar;
+          fenceLen = marker.length;
+        }
+        continue;
+      }
+      if (markerChar === fenceChar && marker.length >= fenceLen && /^\s*$/.test(rest)) {
+        fenceChar = null;
+        fenceLen = 0;
+      }
+      continue;
+    }
+    if (fenceChar !== null) continue;
+    if (!/^\s*\|.*\|\s*$/.test(line) || (!line.includes('$') && !line.includes('`'))) continue;
+
+    let i = 0;
+    while (i < line.length) {
+      const ch = line[i];
+      if (ch === '\\') {
+        i += 2;
+        continue;
+      }
+      if (ch === '`') {
+        let tickLen = 0;
+        while (i + tickLen < line.length && line[i + tickLen] === '`') tickLen += 1;
+        let j = i + tickLen;
+        let closeIdx = -1;
+        while (j < line.length) {
+          if (line[j] === '`') {
+            let runLen = 0;
+            while (j + runLen < line.length && line[j + runLen] === '`') runLen += 1;
+            if (runLen === tickLen) {
+              closeIdx = j;
+              break;
+            }
+            j += runLen;
+          } else {
+            j += 1;
+          }
+        }
+        if (closeIdx !== -1) {
+          const inner = line.slice(i + tickLen, closeIdx);
+          for (let k = 0; k < inner.length; k += 1) {
+            if (inner[k] === '|' && !hasOddPrecedingBackslashes(inner, k)) {
+              err(
+                `Unescaped pipe '|' inside inline code in Markdown table row (line ${lineIdx + 1}) in ${contextPath}; use '\\|' instead.`,
+              );
+              break;
+            }
+          }
+          i = closeIdx + tickLen;
+          continue;
+        }
+        i += tickLen;
+        continue;
+      }
+      if (ch === '$') {
+        if (line[i + 1] === '$') {
+          let j = i + 2;
+          let closeIdx = -1;
+          while (j < line.length - 1) {
+            if (line[j] === '\\') {
+              j += 2;
+              continue;
+            }
+            if (line[j] === '$' && line[j + 1] === '$') {
+              closeIdx = j;
+              break;
+            }
+            j += 1;
+          }
+          if (closeIdx !== -1) {
+            const inner = line.slice(i + 2, closeIdx);
+            for (let k = 0; k < inner.length; k += 1) {
+              if (inner[k] === '|' && !hasOddPrecedingBackslashes(inner, k)) {
+                err(
+                  `Unescaped pipe '|' inside $$...$$ math in Markdown table row (line ${lineIdx + 1}) in ${contextPath}; use '\\lvert ... \\rvert' or '\\vert' instead.`,
+                );
+                break;
+              }
+            }
+            i = closeIdx + 2;
+            continue;
+          }
+        } else {
+          const nextChar = line[i + 1];
+          if (nextChar !== undefined && !/\s/.test(nextChar)) {
+            let j = i + 1;
+            let closeIdx = -1;
+            while (j < line.length) {
+              if (line[j] === '\\') {
+                j += 2;
+                continue;
+              }
+              if (line[j] === '$') {
+                const prevChar = line[j - 1];
+                const afterChar = line[j + 1];
+                const validClose =
+                  afterChar !== '$' &&
+                  prevChar !== undefined &&
+                  !/\s/.test(prevChar) &&
+                  (afterChar === undefined || !/[0-9]/.test(afterChar));
+                if (validClose) {
+                  closeIdx = j;
+                }
+                break;
+              }
+              j += 1;
+            }
+            if (closeIdx !== -1) {
+              const inner = line.slice(i + 1, closeIdx);
+              for (let k = 0; k < inner.length; k += 1) {
+                if (inner[k] === '|' && !hasOddPrecedingBackslashes(inner, k)) {
+                  err(
+                    `Unescaped pipe '|' inside $...$ math in Markdown table row (line ${lineIdx + 1}) in ${contextPath}; use '\\lvert ... \\rvert' or '\\vert' instead.`,
+                  );
+                  break;
+                }
+              }
+              i = closeIdx + 1;
+              continue;
+            }
+          }
+        }
+      }
+      i += 1;
+    }
+  }
+}
+
 function err(msg) {
   errors.push(msg);
 }
@@ -604,6 +756,11 @@ if (!fs.existsSync(exercisesDir)) {
           } else if (!PHASE02_ONLY || isPhase02Ex) {
             const normHint = String(h.contentVi).trim();
             uniqueHints.add(normHint);
+            if (/(?:^|\r?\n)`(?!``)python\b/.test(normHint)) {
+              err(
+                `Exercise ${ex.id} hint L${idx + 1} uses single-backtick \`python instead of fenced \`\`\`python block`,
+              );
+            }
             const maxSpoilerIdx = CHOICE_MODALITIES.has(ex.modality) ? 4 : 3;
             if (idx <= maxSpoilerIdx && CHOICE_SPOILER_RE.test(normHint)) {
               err(`Exercise ${ex.id} hint L${idx + 1} leaks option index (${normHint})`);
@@ -724,6 +881,14 @@ if (!fs.existsSync(exercisesDir)) {
           recordChoiceIndex(singleChoiceBanks.exercisesAll, ex.correctOptionIndex);
         }
       }
+      checkMarkdownTablePipes(ex.promptMarkdownVi, `${rel}#${ex.id}.promptMarkdownVi`);
+      checkMarkdownTablePipes(ex.explanationVi, `${rel}#${ex.id}.explanationVi`);
+      (ex.optionsVi ?? []).forEach((opt, optIdx) =>
+        checkMarkdownTablePipes(opt, `${rel}#${ex.id}.optionsVi[${optIdx}]`),
+      );
+      (ex.hints ?? []).forEach((h, hIdx) =>
+        checkMarkdownTablePipes(h?.contentVi, `${rel}#${ex.id}.hints[${hIdx}].contentVi`),
+      );
       scanPlaceholders(ex, `${rel}#${ex.id}`);
     }
   }
@@ -958,6 +1123,32 @@ for (const [id, { rel, lesson }] of authoredLessons.entries()) {
     checkKatexAsciiText(lesson.stepByStepExplanationMarkdownVi, `${rel}.stepByStep`);
     checkKatexAsciiText(lesson.workedExampleMarkdownVi, `${rel}.workedExample`);
   }
+  for (const mdField of [
+    'technicalDefinitionVi',
+    'stepByStepExplanationMarkdownVi',
+    'workedExampleMarkdownVi',
+    'whyItMattersVi',
+    'careerRelevanceVi',
+    'quickRecallVi',
+    'everydayAnalogyVi',
+    'debuggingInstructionsVi',
+    'recommendedReviewActivityVi',
+    'diagramMermaidOrSvgNote',
+  ]) {
+    checkMarkdownTablePipes(lesson[mdField], `${rel}.${mdField}`);
+  }
+  for (const arrField of ['learningObjectivesVi', 'commonMisconceptionsVi', 'commonErrorsVi']) {
+    (lesson[arrField] ?? []).forEach((item, idx) =>
+      checkMarkdownTablePipes(item, `${rel}.${arrField}[${idx}]`),
+    );
+  }
+  (lesson.quizChecks ?? []).forEach((qc, qcIdx) => {
+    checkMarkdownTablePipes(qc?.questionVi, `${rel}.quizChecks[${qcIdx}].questionVi`);
+    (qc?.optionsVi ?? []).forEach((opt, optIdx) =>
+      checkMarkdownTablePipes(opt, `${rel}.quizChecks[${qcIdx}].optionsVi[${optIdx}]`),
+    );
+    checkMarkdownTablePipes(qc?.explanationVi, `${rel}.quizChecks[${qcIdx}].explanationVi`);
+  });
   scanPlaceholders(lesson, rel);
 }
 
@@ -1035,6 +1226,13 @@ if (!fs.existsSync(assessDir)) {
             err(`Assessment ${a.id} CODE_DEBUG ${q.id} missing referenceSolution`);
           }
         }
+      }
+      for (const q of a.questions ?? []) {
+        checkMarkdownTablePipes(q?.promptMarkdownVi, `${rel}#${a.id}.${q?.id}.promptMarkdownVi`);
+        (q?.optionsVi ?? []).forEach((opt, optIdx) =>
+          checkMarkdownTablePipes(opt, `${rel}#${a.id}.${q?.id}.optionsVi[${optIdx}]`),
+        );
+        checkMarkdownTablePipes(q?.explanationVi, `${rel}#${a.id}.${q?.id}.explanationVi`);
       }
       scanPlaceholders(a, `${rel}#${a.id}`);
     }

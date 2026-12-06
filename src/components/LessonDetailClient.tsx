@@ -12,7 +12,7 @@ import {
   getPhaseById,
   getSourcesForLesson,
 } from '@/lib/content/curriculum';
-import { applyReadingProgress } from '@/lib/assessments/mastery';
+import { applyReadingProgress, summarizeLessonExerciseCounts } from '@/lib/assessments/mastery';
 import {
   getCurriculumActivityHref,
   getLessonMasteryGateId,
@@ -58,6 +58,11 @@ export function LessonDetailClient({
   const [noteSavedMsg, setNoteSavedMsg] = useState('');
   const [progressError, setProgressError] = useState('');
   const [learningMode, setLearningMode] = useState<'all' | 'learn' | 'guided' | 'independent'>('all');
+  const [showHiddenRequiredInMode, setShowHiddenRequiredInMode] = useState(false);
+  const handleSelectLearningMode = (mode: 'all' | 'learn' | 'guided' | 'independent') => {
+    setLearningMode(mode);
+    setShowHiddenRequiredInMode(false);
+  };
   const progress = snapshot?.officialLessonProgress.find((item) => item.lessonId === lessonId);
   const missingPrerequisites = snapshot ? getMissingPrerequisites(lessonId, snapshot.completedRefIds) : [];
 
@@ -129,6 +134,7 @@ export function LessonDetailClient({
 
   const coreExercises = exercises.filter((ex) => !ex.variantOfExerciseId);
   const variantExercises = exercises.filter((ex) => Boolean(ex.variantOfExerciseId));
+  const hasVariantExercise = variantExercises.length > 0;
   const guidedFiltered = coreExercises.filter(
     (ex) =>
       ex.id === lesson?.guidedPracticeExerciseId ||
@@ -143,19 +149,35 @@ export function LessonDetailClient({
   );
   const independentCoreExercises =
     independentFiltered.length > 0 ? independentFiltered : coreExercises;
-  const visibleCoreExercises =
+  const activeModeCoreExercises =
     learningMode === 'guided'
       ? guidedExercises
       : learningMode === 'independent'
         ? independentCoreExercises
         : coreExercises;
+  const activeModeCoreIds = new Set(activeModeCoreExercises.map((ex) => ex.id));
+  const hiddenRequiredExercises = showHiddenRequiredInMode
+    ? []
+    : coreExercises.filter((ex) => !activeModeCoreIds.has(ex.id));
+  const hiddenUnpassedRequired = hiddenRequiredExercises.filter(
+    (ex) => !progress?.passedExerciseIds.includes(ex.id),
+  );
+  const visibleCoreExercises = showHiddenRequiredInMode
+    ? coreExercises
+    : activeModeCoreExercises;
   const showTheorySections = learningMode === 'all' || learningMode === 'learn';
   const showPracticeSection =
     learningMode === 'all' || learningMode === 'guided' || learningMode === 'independent';
   const coreExerciseIds = coreExercises.map((ex) => ex.id);
-  const corePassedCount = coreExerciseIds.filter((id) =>
-    progress?.passedExerciseIds.includes(id),
-  ).length;
+  const variantExerciseIds = variantExercises.map((ex) => ex.id);
+  const exerciseCounts = summarizeLessonExerciseCounts(
+    coreExerciseIds,
+    variantExerciseIds,
+    progress,
+  );
+  const corePassedCount = exerciseCounts.corePassedCount;
+  const coreIndependentCount = exerciseCounts.coreIndependentCount;
+  const variantIndependentCount = exerciseCounts.variantIndependentCount;
   const gateId = getLessonMasteryGateId(lessonId);
   const nextGateHref = gateId ? `/assessments/${gateId}` : '/onboarding';
 
@@ -241,7 +263,7 @@ export function LessonDetailClient({
           <a
             href="#lesson-section-overview"
             onClick={() => {
-              if (!showTheorySections) setLearningMode('all');
+              if (!showTheorySections) handleSelectLearningMode('all');
             }}
           >
             Mục tiêu
@@ -249,7 +271,7 @@ export function LessonDetailClient({
           <a
             href="#lesson-section-explanation"
             onClick={() => {
-              if (!showTheorySections) setLearningMode('all');
+              if (!showTheorySections) handleSelectLearningMode('all');
             }}
           >
             Lý thuyết &amp; ví dụ
@@ -258,7 +280,7 @@ export function LessonDetailClient({
             <a
               href="#lesson-section-practice"
               onClick={() => {
-                if (!showPracticeSection) setLearningMode('all');
+                if (!showPracticeSection) handleSelectLearningMode('all');
               }}
             >
               Thực hành
@@ -304,7 +326,7 @@ export function LessonDetailClient({
                   key={mode.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setLearningMode(mode.id)}
+                  onClick={() => handleSelectLearningMode(mode.id)}
                   className={active ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
                   style={{
                     borderBottomWidth: active ? '3px' : undefined,
@@ -319,10 +341,20 @@ export function LessonDetailClient({
             <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
               {learningMode === 'learn' &&
                 'Đang tập trung đọc sâu lý thuyết, sơ đồ tư duy, trace từng bước và câu hỏi kiểm tra nhanh.'}
-              {learningMode === 'guided' &&
-                `Đang lọc ${guidedExercises.length} bài thực hành có khung dẫn dắt (mở dần gợi ý L1–L4 khi bí, tránh bấm L6).`}
-              {learningMode === 'independent' &&
-                `Đang bật Chế độ Tự luyện độc lập (${independentCoreExercises.length} bài cốt lõi + ${variantExercises.length} biến thể): gợi ý bị khóa cho tới sau lần chạy thử đầu tiên.`}
+              {learningMode === 'guided' && (
+                <>
+                  {`Đang lọc ${guidedExercises.length} bài thực hành có khung dẫn dắt (mở dần gợi ý L1–L4 khi bí, tránh bấm L6).`}
+                  {hiddenRequiredExercises.length > 0 &&
+                    ` Đang ẩn ${hiddenRequiredExercises.length} bài bắt buộc khác của bài học.`}
+                </>
+              )}
+              {learningMode === 'independent' && (
+                <>
+                  {`Đang bật Chế độ Tự luyện độc lập (${independentCoreExercises.length} bài cốt lõi + ${variantExercises.length} biến thể): gợi ý bị khóa cho tới sau lần chạy thử đầu tiên.`}
+                  {hiddenRequiredExercises.length > 0 &&
+                    ` Đang ẩn ${hiddenRequiredExercises.length} bài bắt buộc khác của bài học.`}
+                </>
+              )}
             </div>
           )}
         </section>
@@ -510,14 +542,14 @@ export function LessonDetailClient({
                     <button
                       type="button"
                       className="btn-primary text-xs"
-                      onClick={() => setLearningMode('guided')}
+                      onClick={() => handleSelectLearningMode('guided')}
                     >
                       Sang 2. Thực hành có hướng dẫn →
                     </button>
                     <button
                       type="button"
                       className="btn-secondary text-xs"
-                      onClick={() => setLearningMode('independent')}
+                      onClick={() => handleSelectLearningMode('independent')}
                     >
                       Sang 3. Tự luyện độc lập →
                     </button>
@@ -540,11 +572,57 @@ export function LessonDetailClient({
                     <code>LEARNING</code>).
                   </p>
                 </div>
+                {hiddenRequiredExercises.length > 0 && (
+                  <div
+                    role="status"
+                    className="rounded-md border p-3.5 space-y-2.5 text-xs"
+                    style={{
+                      backgroundColor:
+                        hiddenUnpassedRequired.length > 0 ? 'var(--warning-soft)' : 'var(--bg-subtle)',
+                      borderColor:
+                        hiddenUnpassedRequired.length > 0 ? 'var(--warning)' : 'var(--border-strong)',
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    <p className="m-0 leading-relaxed">
+                      Chế độ này đang ẩn <strong>{hiddenRequiredExercises.length}</strong> bài bắt buộc:{' '}
+                      {hiddenRequiredExercises.map((ex, idx) => (
+                        <span key={ex.id}>
+                          {idx > 0 ? ', ' : ''}
+                          <MarkdownLesson inline content={ex.titleVi} />
+                        </span>
+                      ))}
+                      ; còn <strong>{hiddenUnpassedRequired.length}</strong> bài chưa đạt. Bài học giữ trạng thái{' '}
+                      <code>{progress?.masteryState ?? 'LEARNING'}</code> (
+                      <span className="tabular-nums">
+                        {corePassedCount}/{coreExercises.length}
+                      </span>
+                      ) cho tới khi hoàn thành toàn bộ bài bắt buộc.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        className="btn-primary text-xs"
+                        onClick={() => setShowHiddenRequiredInMode(true)}
+                      >
+                        Hiện thêm {hiddenRequiredExercises.length} bài bắt buộc đang ẩn
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-secondary text-xs"
+                        onClick={() => handleSelectLearningMode('all')}
+                      >
+                        Về Chế độ Đầy đủ
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {visibleCoreExercises.map((ex) => (
                   <ExerciseCard
                     key={ex.id}
                     exercise={ex}
                     independentMode={learningMode === 'independent'}
+                    hasVariantExercise={hasVariantExercise}
                     lessonExerciseIds={coreExerciseIds}
                   />
                 ))}
@@ -554,7 +632,7 @@ export function LessonDetailClient({
                     <button
                       type="button"
                       className="btn-primary text-xs"
-                      onClick={() => setLearningMode('independent')}
+                      onClick={() => handleSelectLearningMode('independent')}
                     >
                       Chuyển sang 3. Tự luyện độc lập →
                     </button>
@@ -580,6 +658,7 @@ export function LessonDetailClient({
                         key={ex.id}
                         exercise={ex}
                         independentMode={learningMode === 'independent'}
+                        hasVariantExercise={hasVariantExercise}
                         lessonExerciseIds={coreExerciseIds}
                       />
                     ))}
@@ -777,9 +856,23 @@ export function LessonDetailClient({
               </span>{' '}
               · Độc lập:{' '}
               <span className="tabular-nums">
-                {progress?.independentSolveExerciseIds.length ?? 0}/{coreExercises.length}
+                {coreIndependentCount}/{coreExercises.length}
               </span>
+              {variantIndependentCount > 0 && (
+                <>
+                  {' '}
+                  · Biến thể tự luyện:{' '}
+                  <span className="tabular-nums">+{variantIndependentCount}</span>
+                </>
+              )}
             </p>
+            {(learningMode === 'guided' || learningMode === 'independent') &&
+              hiddenRequiredExercises.length > 0 && (
+                <p className="text-[11px] mt-1.5 m-0" style={{ color: 'var(--text-muted)' }}>
+                  Bộ lọc chế độ đang ẩn {hiddenRequiredExercises.length} bài bắt buộc (
+                  {hiddenUnpassedRequired.length} bài chưa đạt).
+                </p>
+              )}
           </div>
 
           {glossaryMatches.length > 0 && (

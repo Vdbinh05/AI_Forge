@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import { capOutputText, translatePythonErrorToVi } from '../lib/code-runner/errorHints';
-import { HARNESS_PYTHON } from '../lib/code-runner/pyodideHarness';
+import { HARNESS_PYTHON, inferPyodidePackages } from '../lib/code-runner/pyodideHarness';
 import pyodidePackages from '../lib/code-runner/pyodidePackages.json';
 
 const pyodidePath = '/pyodide/';
@@ -121,6 +121,65 @@ async function loadLearnerPackages(pyodide: PyodideInstance, requested: string[]
   }
 }
 
+const AST_IMPORT_DETECTOR_PYTHON = `
+import ast as _af_ast, json as _af_json
+def _aiforge_detect_ast_packages(code_src, tests_json, allowed_json):
+    allowed = set(_af_json.loads(allowed_json))
+    found = []
+    snippets = [code_src or ""]
+    for tc in _af_json.loads(tests_json or "[]"):
+        snippets.append(tc.get("testCode") or "")
+    for src in snippets:
+        try:
+            tree = _af_ast.parse(src)
+        except Exception:
+            continue
+        for node in _af_ast.walk(tree):
+            if isinstance(node, _af_ast.Import):
+                for alias in node.names:
+                    root = (alias.name or "").split(".", 1)[0]
+                    if root in allowed and root not in found:
+                        found.append(root)
+            elif isinstance(node, _af_ast.ImportFrom) and (node.level or 0) == 0 and node.module:
+                root = node.module.split(".", 1)[0]
+                if root in allowed and root not in found:
+                    found.append(root)
+    return _af_json.dumps(found)
+`;
+
+async function detectRequiredPackages(
+  pyodide: PyodideInstance,
+  msg: WorkerRunPayload,
+): Promise<string[]> {
+  const merged = new Set<string>([
+    ...(msg.requiredPackages ?? []),
+    ...inferPyodidePackages(msg.code, msg.testCases),
+  ]);
+  try {
+    await pyodide.runPythonAsync(AST_IMPORT_DETECTOR_PYTHON);
+    pyodide.globals.set('_af_detect_code', msg.code);
+    pyodide.globals.set('_af_detect_tests', JSON.stringify(msg.testCases ?? []));
+    pyodide.globals.set('_af_detect_allowed', JSON.stringify(pyodidePackages));
+    try {
+      const raw = String(
+        await pyodide.runPythonAsync(
+          '_aiforge_detect_ast_packages(_af_detect_code, _af_detect_tests, _af_detect_allowed)',
+        ),
+      );
+      for (const pkg of JSON.parse(raw) as string[]) {
+        merged.add(pkg);
+      }
+    } finally {
+      pyodide.globals.delete?.('_af_detect_code');
+      pyodide.globals.delete?.('_af_detect_tests');
+      pyodide.globals.delete?.('_af_detect_allowed');
+    }
+  } catch {
+    // Fallback to string/comment-aware inferPyodidePackages already in `merged`
+  }
+  return Array.from(merged);
+}
+
 self.addEventListener('message', async (event: MessageEvent<WorkerIncoming>) => {
   const msg = event.data;
   if (!msg) return;
@@ -146,7 +205,8 @@ self.addEventListener('message', async (event: MessageEvent<WorkerIncoming>) => 
       const pyodide = await getPyodideRuntime();
       lockDownLearnerEnvironment();
 
-      await loadLearnerPackages(pyodide, msg.requiredPackages ?? []);
+      const mergedPackages = await detectRequiredPackages(pyodide, msg);
+      await loadLearnerPackages(pyodide, mergedPackages);
 
       await pyodide.runPythonAsync(HARNESS_PYTHON);
       pyodide.globals.set('_af_user_code', msg.code);

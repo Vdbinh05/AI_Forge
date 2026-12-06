@@ -66,7 +66,27 @@ const STUDIO_FIELD_LABELS_VI: Record<string, string> = {
   colabOptionVi: 'Tùy chọn Google Colab',
   notebookOptionVi: 'Tùy chọn Notebook GPU',
   zeroExternalDepsVi: 'Thuần thư viện chuẩn',
+  titleEn: 'Tên đề tài tiếng Anh',
+  researchQuestionVi: 'Câu hỏi nghiên cứu (RQ)',
+  literatureBackgroundVi: 'Cơ sở tài liệu & Bài báo nền tảng',
+  hypothesisVi: 'Giả thuyết khoa học (có thể bác bỏ)',
+  datasetVi: 'Tập dữ liệu & Phân chia chống rò rỉ',
+  baselinesVi: 'Các mô hình đối chứng (Baselines)',
+  experimentalDesignVi: 'Thiết kế thực nghiệm & Ablation',
+  metricsVi: 'Thước đo đánh giá & Độ bất định',
+  resourceEstimateVi: 'Ước tính tài nguyên (RTX 4060 8GB / RAM)',
+  confoundersVi: 'Biến nhiễu cần kiểm soát (Confounders)',
+  reproducibilityVi: 'Quy trình tái lập kết quả',
+  limitationsVi: 'Giới hạn phạm vi nghiên cứu',
+  realResearchVsRunningLoraVi: 'Điểm khác biệt của nghiên cứu thật',
 };
+
+function sanitizeStudioTodoText(text: string): string {
+  return text
+    .replace(/\f(actorial_2x2)/g, '`f$1`')
+    .replace(/\\factorial_2x2/g, '`factorial_2x2`')
+    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+}
 
 function formatStudioValue(v: unknown): string {
   if (typeof v === 'boolean') return v ? 'Có' : 'Không';
@@ -428,6 +448,133 @@ export function ProjectStudioClient({
             </section>
           )}
 
+          {projectId === 'proj-research-ext' && (
+            <section className="surface-card p-5 space-y-3 text-xs">
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold m-0">
+                  Khung Thực nghiệm Giai thừa 2×2 Mẫu (<code>run_ablation.py</code> &amp;{' '}
+                  <code>research_eval.py</code>)
+                </h2>
+                <p className="m-0" style={{ color: 'var(--text-secondary)' }}>
+                  Bộ mã nguồn thực hành đi kèm thiết kế giai thừa <strong>2×2</strong> (
+                  <code>Feature Extraction × Precision</code>) trên tối thiểu{' '}
+                  <strong>3 random seeds độc lập</strong> để tách bạch tác động kháng đường tắt nền (
+                  <em>Spurious Background Shortcut</em>) khỏi tác động lượng tử hóa đối xứng INT8:
+                </p>
+              </div>
+
+              <div
+                className="table-scroll-container w-full max-w-full overflow-x-auto"
+                tabIndex={0}
+                role="region"
+                aria-label="Ma trận thực nghiệm giai thừa 2x2"
+              >
+                <table className="w-full border-collapse text-xs">
+                  <thead>
+                    <tr style={{ backgroundColor: 'var(--bg-subtle)' }}>
+                      <th
+                        scope="col"
+                        className="border p-2.5 text-left font-semibold min-w-[9.5rem]"
+                        style={{ borderColor: 'var(--border-hairline)' }}
+                      >
+                        Trục biểu diễn \ Độ chính xác
+                      </th>
+                      <th
+                        scope="col"
+                        className="border p-2.5 text-left font-semibold min-w-[13rem]"
+                        style={{ borderColor: 'var(--border-hairline)' }}
+                      >
+                        FP32 (32-bit float, 4 byte/trọng số)
+                      </th>
+                      <th
+                        scope="col"
+                        className="border p-2.5 text-left font-semibold min-w-[13rem]"
+                        style={{ borderColor: 'var(--border-hairline)' }}
+                      >
+                        Symmetric INT8 [-127, 127] (1 byte/trọng số)
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th
+                        scope="row"
+                        className="border p-2.5 text-left font-semibold align-top"
+                        style={{
+                          borderColor: 'var(--border-hairline)',
+                          backgroundColor: 'var(--bg-subtle)',
+                        }}
+                      >
+                        Gộp toàn ảnh 8×8 (<code>global_pool</code>)
+                      </th>
+                      <td
+                        className="border p-2.5 align-top"
+                        style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
+                      >
+                        <code>global_pool_fp32_shortcut_prone</code> — <strong>Baseline</strong>: bị viền
+                        màu nền (48/64 pixel, tương quan giả 88%) chi phối nên sụp đổ trên lát nghịch{' '}
+                        <code>counter_bg</code>.
+                      </td>
+                      <td
+                        className="border p-2.5 align-top"
+                        style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
+                      >
+                        <code>global_pool_int8_quant</code> — Kiểm chứng riêng hiệu ứng lượng tử hóa INT8
+                        khi vẫn giữ đặc trưng gộp toàn cục.
+                      </td>
+                    </tr>
+                    <tr>
+                      <th
+                        scope="row"
+                        className="border p-2.5 text-left font-semibold align-top"
+                        style={{
+                          borderColor: 'var(--border-hairline)',
+                          backgroundColor: 'var(--bg-subtle)',
+                        }}
+                      >
+                        Tập trung tâm 4×4 + Chuẩn hóa L2 (<code>spatial_focus_l2norm</code>)
+                      </th>
+                      <td
+                        className="border p-2.5 align-top"
+                        style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
+                      >
+                        <code>spatial_focus_l2norm_fp32</code> — <strong>Intermediate FP32</strong>: cô lập
+                        thuần túy đóng góp của biểu diễn kháng đường tắt trước khi nén.
+                      </td>
+                      <td
+                        className="border p-2.5 align-top"
+                        style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
+                      >
+                        <code>spatial_focus_l2norm_int8_quant</code> — <strong>Full Ablation</strong>: kết
+                        hợp kháng đường tắt với lượng tử hóa đối xứng INT8.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <ul className="m-0 pl-4 space-y-1" style={{ color: 'var(--text-secondary)' }}>
+                <li>
+                  <strong>Thước đo kiểm định bắt buộc:</strong> <code>Mean ± Std</code> (Bessel{' '}
+                  <code>n - 1</code>), độ lệch ghép cặp theo seed <code>Paired Delta</code>,{' '}
+                  <code>Bootstrap 95% CI</code>, <code>Worst-Group Accuracy</code> và{' '}
+                  <code>Bias Gap</code> giữa hai lát <code>aligned_bg</code> và <code>counter_bg</code>.
+                </li>
+                <li>
+                  <strong>Báo cáo nén bộ nhớ minh bạch:</strong> <code>4.0x</code> khi chỉ tính mảng trọng
+                  số (<code>24B → 6B</code>), <code>2.4x</code> khi tính kèm hệ số <code>scale</code>{' '}
+                  FP32, và <code>2.0x</code> khi tính cả <code>scale + bias</code> FP32.
+                </li>
+                <li>
+                  <strong>Giới hạn thực nghiệm công bố rõ:</strong> Patch tổng hợp <code>3×8×8</code> có
+                  biên phân tách lớn (<code>~14σ</code>) để kiểm thử quy trình tất định (nên{' '}
+                  <code>std = 0.0</code>, <code>quantization_effect = 0.0</code>); khi làm đề tài thật cần
+                  chạy lại khung 2×2 này trên tập ảnh thực (như 4 đề án bên dưới).
+                </li>
+              </ul>
+            </section>
+          )}
+
           {studio?.researchBlueprints && studio.researchBlueprints.length > 0 && (
             <section className="surface-card p-5 space-y-3">
               <h2 className="text-base font-semibold m-0">
@@ -435,16 +582,30 @@ export function ProjectStudioClient({
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {studio.researchBlueprints.map((bp, idx) => (
-                  <div key={idx} className="surface-subtle p-4 space-y-1.5 text-xs">
-                    <div className="font-semibold text-sm">
-                      {String(bp.titleVi ?? bp.title ?? `Đề án ${idx + 1}`)}
+                  <div key={idx} className="surface-subtle p-4 space-y-2 text-xs">
+                    <div className="space-y-0.5">
+                      <div className="font-semibold text-sm">
+                        {String(bp.titleVi ?? bp.title ?? `Đề án ${idx + 1}`)}
+                      </div>
+                      {Boolean(bp.titleEn) && (
+                        <div
+                          lang="en"
+                          className="text-[11px] italic"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          {String(bp.titleEn)}
+                        </div>
+                      )}
                     </div>
                     <ul className="m-0 pl-4 space-y-1" style={{ color: 'var(--text-secondary)' }}>
                       {Object.entries(bp)
-                        .filter(([k]) => k !== 'id' && k !== 'titleVi' && k !== 'title')
+                        .filter(
+                          ([k]) =>
+                            k !== 'id' && k !== 'titleVi' && k !== 'title' && k !== 'titleEn',
+                        )
                         .map(([k, v]) => (
                           <li key={k}>
-                            <strong>{k}:</strong>{' '}
+                            <strong>{humanizeStudioKey(k)}:</strong>{' '}
                             <MarkdownLesson
                               inline
                               content={Array.isArray(v) ? v.join(' · ') : String(v)}
@@ -541,7 +702,7 @@ export function ProjectStudioClient({
                       <ul className="m-0 pl-4 text-xs space-y-0.5" style={{ color: 'var(--text-secondary)' }}>
                         {file.todosVi.map((t, i) => (
                           <li key={i}>
-                            <MarkdownLesson inline content={t} />
+                            <MarkdownLesson inline content={sanitizeStudioTodoText(t)} />
                           </li>
                         ))}
                       </ul>

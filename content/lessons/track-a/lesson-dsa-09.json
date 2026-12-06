@@ -20,7 +20,7 @@
     "Phát hiện chu trình phụ thuộc trong đồ thị có hướng bằng điều kiện `len(topo_order) != num_nodes`.",
     "Cài đặt thuật toán **Dijkstra** với `heapq` tìm đường đi ngắn nhất có trọng số không âm trong $O((V + E) \\log V)$, kèm xử lý **stale heap entries** (`if d > dist[u]: continue`)."
   ],
-  "whyItMattersVi": "Topological Sort không chỉ là bài phỏng vấn kinh điển (`Course Schedule I & II`) mà còn chính là động cơ kiểm tra tính hợp lệ DAG của `CURRICULUM_GRAPH.json` trong hệ thống AI Forge V2! Còn Dijkstra là thuật toán nền tảng định tuyến có trọng số.",
+  "whyItMattersVi": "Topological Sort không chỉ là bài phỏng vấn kinh điển (`Course Schedule I & II`) mà còn chính là động cơ kiểm tra tính hợp lệ DAG của `CURRICULUM_GRAPH.json` trong hệ thống AI Forge V3! Còn Dijkstra là thuật toán nền tảng định tuyến có trọng số.",
   "careerRelevanceVi": "Phỏng vấn FPT AI Engineer và nền tảng xây dựng Pipeline DAG / Dependency Scheduler.",
   "quickRecallVi": "Ở `lesson-dsa-08`, BFS tìm đường ngắn nhất khi mọi cạnh đều có trọng số bằng `1`. Khi cạnh có trọng số dương khác nhau (`w >= 0`), ta thay `deque` bằng Min-Heap (`Dijkstra`).",
   "everydayAnalogyVi": "**Topological Sort (Kahn)** giống như đăng ký tín chỉ đại học: môn nào không có môn tiên quyết (`in_degree == 0`) thì được học ngay; học xong môn đó thì gạch bớt 1 điều kiện tiên quyết của các môn mở sau nó (`in_degree[v] -= 1`) — nếu cuối kỳ vẫn còn môn chưa mở được thì chắc chắn môn học bị kẹt vòng tròn phụ thuộc (`cycle`)!",

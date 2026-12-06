@@ -11,7 +11,7 @@ export interface AiMentorResponse {
 
 /**
  * Disabled-by-default AI Mentor adapter (Anti-AI-Dependency policy).
- * AI Forge V2 never calls external LLMs silently or during Exam Mode.
+ * AI Forge V3 never calls external LLMs silently or during Exam Mode.
  */
 export const DEFAULT_AI_MENTOR_CONFIG: AiMentorConfig = {
   enabled: false,

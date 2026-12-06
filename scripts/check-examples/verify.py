@@ -25,13 +25,13 @@ def _maybe_reexec_in_project_venv() -> None:
         return
     candidates = (
         [
-            ROOT / ".venv" / "stabilization-projects" / "Scripts" / "python.exe",
             ROOT / ".venv" / "Scripts" / "python.exe",
+            ROOT / ".venv" / "stabilization-projects" / "Scripts" / "python.exe",
         ]
         if os.name == "nt"
         else [
-            ROOT / ".venv" / "stabilization-projects" / "bin" / "python",
             ROOT / ".venv" / "bin" / "python",
+            ROOT / ".venv" / "stabilization-projects" / "bin" / "python",
         ]
     )
     current = Path(sys.executable).resolve()

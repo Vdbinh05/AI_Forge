@@ -116,17 +116,18 @@ test.describe('Milestone 3 Integration & UX-M2-01..06 Browser Verification', () 
       expect(bodyText).not.toMatch(/\b(TODO|TBD|FIXME)\b/);
     }
 
-    // /practice renders M3 exercise catalog + HIDDEN dynamic stdin anti-hardcode check (M3-VETO-03)
+    // /practice renders M3 exercise catalog (315 -> 317 after L5 COLD_START added to lesson-p05-05 & lesson-p05-10) + HIDDEN dynamic stdin check
     const practiceRes = await page.goto('/practice', { waitUntil: 'networkidle' });
     expect(practiceRes?.status()).toBe(200);
-    await expect(page.locator('main')).toContainText('315');
+    await expect(page.locator('main')).toContainText('317');
 
     await page.goto('/practice/ex-p01-02-stdin-summary', { waitUntil: 'networkidle' });
     await page
       .locator('#code-editor-ex-p01-02-stdin-summary')
       .fill('print("Total: 355.0 min (5.9h)")\n');
     await page.getByRole('button', { name: /Chạy code/i }).click();
-    await expect(page.getByText('1/2 test case đạt')).toBeVisible({ timeout: 30_000 });
+    // ex-p01-02-stdin-summary has 1 visible + 2 hidden test cases (dynamic stdin + 0-lesson edge case) = 3 total
+    await expect(page.getByText('1/3 test case đạt')).toBeVisible({ timeout: 30_000 });
 
     await page
       .locator('#code-editor-ex-p01-02-stdin-summary')
@@ -134,7 +135,7 @@ test.describe('Milestone 3 Integration & UX-M2-01..06 Browser Verification', () 
         'lessons = int(input().strip())\nmins_per_lesson = float(input().strip())\ntotal = lessons * mins_per_lesson\nhours = total / 60\nprint(f"Total: {total:.1f} min ({hours:.1f}h)")\n',
       );
     await page.getByRole('button', { name: /Chạy code/i }).click();
-    await expect(page.getByText('2/2 test case đạt')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('3/3 test case đạt')).toBeVisible({ timeout: 30_000 });
 
     // /assessments renders 14 gates and spot-check M3 assessments render Exam Mode questions
     const assessHubRes = await page.goto('/assessments', { waitUntil: 'networkidle' });

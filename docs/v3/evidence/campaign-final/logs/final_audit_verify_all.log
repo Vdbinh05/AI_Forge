@@ -1,0 +1,231 @@
+=== FINAL AUDIT FROZEN-CODE GATE START: 2026-12-06T21:41:09+07:00 ===
+
+> ai-forge-v2@0.2.0 sync:assets:check
+> node scripts/sync-public-assets.mjs --check
+
+Đã xác minh Pyodide 0.29.5 (numpy, sqlite3), Monaco 0.58.0 và thư viện tham khảo cục bộ.
+sync:assets:check EXIT=0 TIME=0.6s
+
+> ai-forge-v2@0.2.0 verify:all
+> node scripts/verify-all.mjs
+
+
+=== Running typecheck ===
+
+> ai-forge-v2@0.2.0 typecheck
+> tsc --noEmit
+
+
+=== Running lint ===
+
+> ai-forge-v2@0.2.0 lint
+> eslint src
+
+
+=== Running validate:content ===
+
+> ai-forge-v2@0.2.0 validate:content
+> node scripts/validate-content/validate.mjs
+
+Content validation PASSED (full-M3): 125/125 lessons, 317 exercises, 14/14 assessments, 153 glossary terms, 14 English readings, 9/9 studio projects, 45 verified sources, 22 weeks.
+
+=== Running verify:examples ===
+
+> ai-forge-v2@0.2.0 verify:examples
+> node scripts/check-examples/run-verify.mjs
+
+WARNING clustering 120 points to 4 centroids: please provide at least 156 training points
+Python verification PASSED (full): lessons(native_regular_track=94, native_gpu_track=28, syntax_only=3, non_py=0), exercises(native_regular_track=181, native_gpu_track=38, syntax_only=0), negative_checks(empty=219, starter=219, mutants=348, assess_starter_fail=15, assess_ref_pass=15, assess_syntax=0).
+
+=== Running verify:projects (9 Python projects starter-fail / reference-pass) ===
+  [project] mini-01-cli-tracker: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-02-data-cleaner: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] mini-03-linalg-numpy-engine: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-04-sklearn-exp: reference=PASS (6 tests), starter=FAIL (expected)
+  [project] mini-05-pytorch-loop: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] project-1-image-classifier: reference=PASS (9 tests), starter=FAIL (expected)
+  [project] project-2-visual-search: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] project-3-rag-system: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] research-extension: reference=PASS (4 tests), starter=FAIL (expected)
+
+=== Running test:unit ===
+
+> ai-forge-v2@0.2.0 test:unit
+> vitest run
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mE:/AI_Forge[39m
+
+ [32m✓[39m tests/unit/usr-p5-regressions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m tests/unit/engines-adversarial.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m tests/unit/labs-engines.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m tests/integration/storage-backup.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m tests/integration/m5-integration.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 179[2mms[22m[39m
+ [32m✓[39m tests/integration/curriculum-prerequisites.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 339[2mms[22m[39m
+ [32m✓[39m tests/unit/m3-veto-integrity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 601[2mms[22m[39m
+   [32m✓[39m Milestone 3 Professor VETO Remediation Invariants [2m(3)[22m
+     [33m[2m✓[22m[39m enforces 6 unique hints per exercise with zero L1-L5 spoilers/code leaks and honest translationStatus across all banks[33m 303[2mms[22m[39m
+ [32m✓[39m src/__tests__/engines.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 519[2mms[22m[39m
+   [32m✓[39m 7. M5 Security Hardening: Safe URL Allowlist & Pyodide Import Sandbox [2m(2)[22m
+     [33m[2m✓[22m[39m blocks js/pyodide/network modules in HARNESS_PYTHON while preserving stdlib and restoring sys.modules[33m 316[2mms[22m[39m
+ [32m✓[39m tests/unit/domain-and-security.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 98[2mms[22m[39m
+ [32m✓[39m tests/unit/exercise-grader.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1169[2mms[22m[39m
+   [32m✓[39m local Python exercise verifier [2m(5)[22m
+     [33m[2m✓[22m[39m grades alternative serializer with a function-…[33m 428[2mms[22m[39m
+ [32m✓[39m tests/unit/swarm-ux-grader.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 3635[2mms[22m[39m
+   [32m✓[39m Swarm UX & Grader Adversarial Regression Suite [2m(8)[22m
+     [32m✓[39m 3. L4/L5 Hint Headers Without Raw Backticks & Variant-less hasRevealedExplanation UX [2m(2)[22m
+       [33m[2m✓[22m[39m strips raw backticks from CodePlaygroundPanel h2, aria-labels, and L1-L5 hint headers while keeping JSON titleVi intact[33m 2237[2mms[22m[39m
+       [33m[2m✓[22m[39m clearly explains permanent MASTERED lock when hasRevealedExplanation is true and hasVariantExercise === false, vs recovery path when true[33m 568[2mms[22m[39m
+     [32m✓[39m 5. Strengthened tc-3 Coding Exercises — Reference Pass & Adversarial Boundary/Formula-Bug Rejection [2m(1)[22m
+       [33m[2m✓[22m[39m passes 3/3 on reference solutions and catches hardcoded boundary returns plus subtle formula bugs specifically via tc-3[33m 315[2mms[22m[39m
+ [32m✓[39m tests/unit/adversarial-integrity.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 6361[2mms[22m[39m
+   [32m✓[39m Adversarial Integrity & Boundary Regressions (Boost M4/M5) [2m(11)[22m
+     [33m[2m✓[22m[39m BOOST-NEW-02 & BOOST-STRUCT-01a/b: blocks unittest.mock.ANY, _SmartChameleon, _StatefulChameleon, and cross-turn Worker contamination in both harnesses[33m 690[2mms[22m[39m
+     [33m[2m✓[22m[39m BOOST-STRUCT-01c: all 6 strengthened coding exercises have HIDDEN tc-3, >= 2 negativeMutants, and reject former tc-1/tc-2 bypasses[33m 4440[2mms[22m[39m
+     [33m[2m✓[22m[39m BOOST-STRUCT-01e & BOOST-MINOR-01: verifies boundary_noise_stress_2x2 ablation and edge-case attention/polynomial precision[33m 1072[2mms[22m[39m
+ [32m✓[39m tests/unit/m6-aud-remediation.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 6762[2mms[22m[39m
+   [32m✓[39m Milestone 6 Cycle 1 Audit Remediation (AUD-01..AUD-10 + Section 6.5) [2m(5)[22m
+     [33m[2m✓[22m[39m AUD-01: reclassifies ex-p11-04-fill-seed to Pyodide, validates torch requirement on GPU coding tasks, and runs real verify:exercise receipts[33m 6665[2mms[22m[39m
+ [32m✓[39m tests/unit/wave-3a-regressions.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 15224[2mms[22m[39m
+   [32m✓[39m Wave 3A Anti-Gaming, Rubric, Receipt, Planner & Example Parity Regressions [2m(7)[22m
+     [33m[2m✓[22m[39m V3-ACAD-009: binds exercise receipt to editor codeSha256Prefix, blocks spoofed project logs, and verifies CLI receipt by canonical projectId[33m 765[2mms[22m[39m
+     [33m[2m✓[22m[39m Phase 4: research-extension multi-seed shortcut-learning & symmetric INT8 ablation produces 4.0x compression and worst-group gain[33m 1241[2mms[22m[39m
+     [33m[2m✓[22m[39m V3-ACAD-001 / TECH-BASE-01: verify:examples exits 0 with zero failures on .venv/stabilization-projects (including lesson-p04-01/04/09/10)[33m 13150[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m      Tests [22m [1m[32m85 passed[39m[22m[90m (85)[39m
+[2m   Start at [22m 21:41:51
+[2m   Duration [22m 17.37s[2m (tests 57%, environment 33%, setup 4%, import 4%, transform 1%)[22m
+
+
+=== Running build ===
+
+> ai-forge-v2@0.2.0 prebuild
+> node scripts/sync-public-assets.mjs
+
+Đã đồng bộ và xác minh Pyodide 0.29.5 (numpy, sqlite3), Monaco 0.58.0 và thư viện tham khảo cục bộ.
+
+> ai-forge-v2@0.2.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 24ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.0s
+  Running TypeScript ...
+  Finished TypeScript in 2.0s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/11) ...
+  Generating static pages using 15 workers (2/11) 
+  Generating static pages using 15 workers (5/11) 
+  Generating static pages using 15 workers (8/11) 
+✓ Generating static pages using 15 workers (11/11) in 510ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /assessments
+├ ƒ /assessments/[assessmentId]
+├ ƒ /career
+├ ○ /dashboard
+├ ƒ /english
+├ ○ /labs
+├ ƒ /labs/[labId]
+├ ƒ /learn
+├ ƒ /learn/[lessonId]
+├ ○ /notes
+├ ○ /onboarding
+├ ○ /playground
+├ ƒ /practice
+├ ƒ /practice/[exerciseId]
+├ ƒ /projects
+├ ƒ /projects/[projectId]
+├ ○ /resources
+├ ○ /roadmap
+└ ○ /settings
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+=== Running test:e2e ===
+
+> ai-forge-v2@0.2.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts
+
+
+Running 38 tests using 1 worker
+······································
+  38 passed (3.8m)
+
+=== AI Forge V2 Consolidated Verification Summary ===
+- typecheck          : PASS (exit 0) — 2.1s
+- lint               : PASS (exit 0) — 7.0s
+- validate:content   : PASS (exit 0) — 0.5s
+- verify:examples    : PASS (exit 0) — 13.1s
+- verify:projects    : PASS (exit 0) — 9/9 reference pass (57 tests, 0 optional skips), 9/9 starter fail, 17.8s
+- test:unit          : PASS (exit 0) — 17.9s
+- build              : PASS (exit 0) — max static chunk 454.8 KB < 500 KB (44ccg6n4b56d-.js), 7.9s
+- test:e2e           : PASS (exit 0) — 226.0s
+
+All verification checks passed!
+verify:all EXIT=0 TIME=292.6s
+
+> ai-forge-v2@0.2.0 verify:sources
+> node scripts/verify-sources/verify-sources.mjs
+
+OK [200] src-py-official-tutorial -> https://docs.python.org/3/tutorial/
+OK [200] src-py-cs50p -> https://cs50.harvard.edu/python/
+OK [200] src-tool-pro-git -> https://git-scm.com/book/en/v2
+OK [200] src-tool-mit-missing -> https://missing.csail.mit.edu/
+OK [200] src-py-exercism -> https://exercism.org/tracks/python
+OK [200] src-data-numpy-learn -> https://numpy.org/learn/
+OK [200] src-data-pandas-docs -> https://pandas.pydata.org/docs/
+OK [200] src-data-kaggle-learn -> https://www.kaggle.com/learn
+OK [200] src-math-mml-book -> https://mml-book.github.io/
+OK [200] src-math-3blue1brown -> https://www.3blue1brown.com/
+OK [200] src-math-mit-ocw -> https://ocw.mit.edu/
+OK [200] src-ml-google-crash-course -> https://developers.google.com/machine-learning/crash-course
+OK [200] src-ml-sklearn-guide -> https://scikit-learn.org/stable/user_guide.html
+OK [200] src-ml-stanford-cs229 -> https://cs229.stanford.edu/
+OK [200] src-dl-d2l -> https://d2l.ai/
+OK [200] src-dl-pytorch-tutorials -> https://pytorch.org/tutorials/ (redirect: https://docs.pytorch.org/tutorials/)
+OK [200] src-cv-stanford-cs231n -> https://cs231n.stanford.edu/
+OK [200] src-cv-fastai -> https://course.fast.ai/
+OK [200] src-cv-torchvision-docs -> https://docs.pytorch.org/vision/
+OK [200] src-vs-faiss -> https://github.com/facebookresearch/faiss
+OK [200] src-vs-milvus -> https://milvus.io/docs
+OK [200] src-vs-openai-clip -> https://github.com/openai/CLIP
+OK [200] src-vs-open-clip -> https://github.com/mlfoundations/open_clip
+OK [200] src-vs-sbert -> https://www.sbert.net/
+OK [200] src-tfm-hf-learn -> https://huggingface.co/learn
+OK [200] src-tfm-hf-transformers -> https://huggingface.co/docs/transformers/ (redirect: https://huggingface.co/docs/transformers/index)
+OK [200] src-tfm-illustrated-transformer -> https://jalammar.github.io/illustrated-transformer/
+OK [200] src-tfm-attention-paper -> https://arxiv.org/abs/1706.03762
+OK [200] src-tfm-vit-paper -> https://arxiv.org/abs/2010.11929
+OK [200] src-tfm-hf-peft -> https://huggingface.co/docs/peft/ (redirect: https://huggingface.co/docs/peft/index)
+OK [200] src-seg-sam -> https://github.com/facebookresearch/segment-anything
+OK [200] src-seg-nvidia-tao -> https://developer.nvidia.com/tao-toolkit
+OK [200] src-seg-nvidia-dev -> https://developer.nvidia.com/
+OK [200] src-dsa-visualgo -> https://visualgo.net/en
+OK [200] src-dsa-opendatastructures -> https://opendatastructures.org/
+OK [200] src-eng-google-tech-writing -> https://developers.google.com/tech-writing
+OK [200] src-viz-matplotlib-docs -> https://matplotlib.org/stable/users/index.html
+OK [200] src-api-fastapi-docs -> https://fastapi.tiangolo.com/
+OK [200] src-sec-owasp-llm -> https://owasp.org/www-project-top-10-for-large-language-model-applications/ (redirect: https://owasp.org/projects/top-10-for-large-language-model-applications)
+OK [200] src-cv-resnet-paper -> https://arxiv.org/abs/1512.03385
+OK [200] src-cv-unet-paper -> https://arxiv.org/abs/1505.04597
+OK [200] src-vs-clip-paper -> https://arxiv.org/abs/2103.00020
+OK [200] src-rag-lewis-paper -> https://arxiv.org/abs/2005.11401
+OK [200] src-tfm-lora-paper -> https://arxiv.org/abs/2106.09685
+OK [200] src-seg-sam-paper -> https://arxiv.org/abs/2304.02643
+Verified 45 sources, failures=0
+verify:sources EXIT=0 TIME=8.46s
+=== FINAL AUDIT FROZEN-CODE GATE END: 2026-12-06T21:46:11+07:00 ===

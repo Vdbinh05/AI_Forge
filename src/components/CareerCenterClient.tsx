@@ -253,20 +253,39 @@ export function CareerCenterClient({ prep }: { prep: CareerPrepSpec | null }) {
                                 Dự án nghiệm thu: {matchedProj}/{req.projectIds.length}
                               </div>
                               {(missingAssess.length > 0 || missingProj.length > 0) && (
-                                <div className="text-[11px]" style={{ color: 'var(--warning)' }}>
-                                  Còn thiếu:{' '}
-                                  {[
-                                    ...missingAssess.map((id) => (
-                                      <Link key={id} href={`/assessments/${id}`} className="underline mr-1.5">
-                                        {id}
-                                      </Link>
-                                    )),
-                                    ...missingProj.map((id) => (
-                                      <Link key={id} href={`/projects/${id}`} className="underline mr-1.5">
-                                        {id}
-                                      </Link>
-                                    )),
-                                  ]}
+                                <div
+                                  className="flex flex-wrap items-center gap-1.5 text-[11px]"
+                                  style={{ color: 'var(--warning)' }}
+                                >
+                                  <span className="font-medium">Còn thiếu:</span>
+                                  {missingAssess.map((id) => (
+                                    <Link
+                                      key={id}
+                                      href={`/assessments/${id}`}
+                                      className="inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[11px] underline decoration-dotted"
+                                      style={{
+                                        backgroundColor: 'var(--warning-soft)',
+                                        borderColor: 'var(--warning)',
+                                        color: 'var(--warning)',
+                                      }}
+                                    >
+                                      {id}
+                                    </Link>
+                                  ))}
+                                  {missingProj.map((id) => (
+                                    <Link
+                                      key={id}
+                                      href={`/projects/${id}`}
+                                      className="inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[11px] underline decoration-dotted"
+                                      style={{
+                                        backgroundColor: 'var(--warning-soft)',
+                                        borderColor: 'var(--warning)',
+                                        color: 'var(--warning)',
+                                      }}
+                                    >
+                                      {id}
+                                    </Link>
+                                  ))}
                                 </div>
                               )}
                             </td>

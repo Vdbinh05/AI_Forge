@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "verified_at": "2026-11-28",
-  "epistemic_note": "Career readiness represents verified learning and portfolio evidence inside AI Forge V2, NOT an offer probability or guaranteed hiring eligibility. Every requirement separates VERIFIED_MANDATORY, VERIFIED_PREFERRED, HISTORICAL, INFERRED_PREPARATION, and UNKNOWN_UNVERIFIED based strictly on observed sources.",
+  "epistemic_note": "Career readiness represents verified learning and portfolio evidence inside AI Forge V3, NOT an offer probability or guaranteed hiring eligibility. Every requirement separates VERIFIED_MANDATORY, VERIFIED_PREFERRED, HISTORICAL, INFERRED_PREPARATION, and UNKNOWN_UNVERIFIED based strictly on observed sources.",
   "canonical_id_convention": {
     "skills": "skill-<domain>-<topic>",
     "lessons": "lesson-p<phase>-<num> | lesson-dsa-<num> | lesson-eng-<num>",

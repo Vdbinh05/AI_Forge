@@ -87,6 +87,12 @@
           "nameVi": "Chặn mảng 2D và chặn hai vector 1D lệch số phần tử",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np\nfor v1, v2 in [(np.array([1.0, 2.0]), np.array([[1.0], [2.0]])), (np.array([1.0, 2.0]), np.array([1.0, 2.0, 3.0]))]:\n    ok = False\n    try:\n        combine_features(1.0, v1, 1.0, v2)\n    except ValueError:\n        ok = True\n    assert ok"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Tổ hợp chính xác trọng số âm trên mảng số nguyên 3 phần tử và trả về kiểu float",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nout = combine_features(-1.5, np.array([4, -2, 6]), 0.25, np.array([-8, 12, 4]))\nassert isinstance(out, np.ndarray) and out.shape == (3,) and np.issubdtype(out.dtype, np.floating)\nassert np.allclose(out, [-8.0, 6.0, -8.0])\nassert np.allclose(combine_features(0.0, np.array([3, -5, 7]), 0.0, np.array([1, 2, 3])), [0.0, 0.0, 0.0])"
         }
       ],
       "hints": [
@@ -124,7 +130,8 @@
       "referenceSolution": "import numpy as np\n\ndef combine_features(w1: float, v1: np.ndarray, w2: float, v2: np.ndarray) -> np.ndarray:\n    a = np.asarray(v1, dtype=float)\n    b = np.asarray(v2, dtype=float)\n    if a.ndim != 1 or b.ndim != 1 or a.shape != b.shape:\n        raise ValueError('Hai vector phải là mảng 1D cùng chiều.')\n    return w1 * a + w2 * b\n",
       "explanationVi": "Kiểm tra `ndim == 1` và `a.shape == b.shape` chặn đứng bẫy broadcasting âm thầm tạo ra ma trận 2D.",
       "negativeMutants": [
-        "import numpy as np\ndef combine_features(w1, v1, w2, v2):\n    return w1 * np.asarray(v1, dtype=float) + w2 * np.asarray(v2, dtype=float)\n"
+        "import numpy as np\ndef combine_features(w1, v1, w2, v2):\n    return w1 * np.asarray(v1, dtype=float) + w2 * np.asarray(v2, dtype=float)\n",
+        "import numpy as np\ndef combine_features(w1, v1, w2, v2):\n    a, b = np.asarray(v1, dtype=float), np.asarray(v2, dtype=float)\n    if a.ndim != 1 or b.ndim != 1 or a.shape != b.shape:\n        raise ValueError('shape mismatch')\n    return np.array([3.0, 0.0], dtype=float)\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -609,6 +616,12 @@
           "nameVi": "Evidence=0 trả về 0.0 và prior=0.5 cân bằng",
           "visibility": "HIDDEN",
           "testCode": "assert bayes_posterior(0.0, 0.9, 0.0) == 0.0 and abs(bayes_posterior(0.5, 0.8, 0.2) - 0.8) < 1e-9"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Biên xác suất tiên nghiệm prior=1.0 và prior=0.0",
+          "visibility": "HIDDEN",
+          "testCode": "assert abs(bayes_posterior(1.0, 0.7, 0.2) - 1.0) < 1e-9 and bayes_posterior(0.0, 0.8, 0.5) == 0.0"
         }
       ],
       "hints": [
@@ -985,6 +998,12 @@
           "nameVi": "Ném ValueError khi lr quá lớn gây phân kỳ",
           "visibility": "HIDDEN",
           "testCode": "try:\n    minimize_quadratic(0.0, 1.5, 30)\n    assert False, 'Expected ValueError on divergence'\nexcept ValueError:\n    pass"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Đúng quỹ đạo cập nhật hữu hạn bước từ w0 dương/âm bất kỳ và giữ nguyên w0 khi steps = 0",
+          "visibility": "HIDDEN",
+          "testCode": "assert abs(minimize_quadratic(10.0, 0.25, 2) - 4.75) < 1e-9\nassert abs(minimize_quadratic(-5.0, 0.125, 1) - (-3.0)) < 1e-9\nassert abs(minimize_quadratic(-2.0, 0.1, 0) - (-2.0)) < 1e-9"
         }
       ],
       "hints": [
@@ -1022,7 +1041,8 @@
       "referenceSolution": "import math\n\ndef minimize_quadratic(w0: float, lr: float, steps: int) -> float:\n    w = float(w0)\n    for _ in range(steps):\n        grad = 2.0 * (w - 3.0)\n        w = w - lr * grad\n        loss = (w - 3.0) ** 2\n        if not math.isfinite(loss) or loss > 1e6:\n            raise ValueError('Learning rate quá lớn gây phân kỳ.')\n    return w\n",
       "explanationVi": "Cần cập nhật `w - lr * grad` để đi xuống đáy parabol và dừng sớm với `ValueError` khi phát hiện phân kỳ.",
       "negativeMutants": [
-        "import math\ndef minimize_quadratic(w0, lr, steps):\n    w = float(w0)\n    for _ in range(steps):\n        w = w - lr * 2.0 * (w - 3.0)\n    return w\n"
+        "import math\ndef minimize_quadratic(w0, lr, steps):\n    w = float(w0)\n    for _ in range(steps):\n        w = w - lr * 2.0 * (w - 3.0)\n    return w\n",
+        "import math\ndef minimize_quadratic(w0, lr, steps):\n    if not math.isfinite(lr) or lr >= 1.0 or lr < 0.0:\n        raise ValueError('diverged')\n    return 3.0\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -2843,6 +2863,12 @@
           "nameVi": "Batch 2 mẫu shape (2, 2)",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np\nX = np.ones((2, 3)); W1 = np.ones((3, 4)); b1 = np.zeros(4); W2 = np.ones((4, 2)); b2 = np.array([1.0, -1.0])\n# H = 3 -> H@W2 = 12 -> + b2 = [13, 11]\nassert np.allclose(mlp_forward(X, W1, b1, W2, b2), [[13.0, 11.0], [13.0, 11.0]])"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Tầng ẩn bị chặn về 0 bởi ReLU khi pre-activation âm toàn phần",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nX = np.array([[-1.0, -1.0]])\nW1 = np.ones((2, 2))\nb1 = np.array([-1.0, -2.0])\nW2 = np.array([[5.0], [7.0]])\nb2 = np.array([-0.25])\nassert np.allclose(mlp_forward(X, W1, b1, W2, b2), [[-0.25]])"
         }
       ],
       "hints": [
@@ -3358,6 +3384,12 @@
           "nameVi": "Lệch chiều features và labels ném ValueError",
           "visibility": "HIDDEN",
           "testCode": "import torch\ntry:\n    PairDataset(torch.ones(5, 3), torch.tensor([0, 1]))\n    assert False\nexcept ValueError:\n    pass"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Trích xuất đúng giá trị mẫu và nhãn theo chỉ số idx bất kỳ",
+          "visibility": "HIDDEN",
+          "testCode": "import torch\nfeats = torch.tensor([[1.5, -2.0, 0.5, 4.0], [3.0, 0.0, -1.5, 2.0], [-4.0, 5.5, 6.0, -0.25]], dtype=torch.float64)\nlbls = torch.tensor([2, 0, 3], dtype=torch.int32)\nds = PairDataset(feats, lbls)\nx2, y2 = ds[2]\nx0, y0 = ds[0]\nassert len(ds) == 3 and x2.dtype == torch.float32 and y2.dtype == torch.long\nassert torch.allclose(x2, torch.tensor([-4.0, 5.5, 6.0, -0.25])) and int(y2.item()) == 3\nassert torch.allclose(x0, torch.tensor([1.5, -2.0, 0.5, 4.0])) and int(y0.item()) == 2"
         }
       ],
       "hints": [
@@ -3395,7 +3427,8 @@
       "referenceSolution": "import torch\nfrom torch.utils.data import Dataset\n\nclass PairDataset(Dataset):\n    def __init__(self, features: torch.Tensor, labels: torch.Tensor):\n        if len(features) != len(labels):\n            raise ValueError('Số lượng mẫu và nhãn phải bằng nhau.')\n        self.features = features\n        self.labels = labels\n\n    def __len__(self) -> int:\n        return len(self.features)\n\n    def __getitem__(self, idx: int):\n        return self.features[idx].float(), self.labels[idx].long()\n",
       "explanationVi": "Kiểm tra độ dài đồng bộ ngay trong `__init__` và chuẩn hóa `float32`/`long` giúp tránh lỗi `dtype` khi đưa vào mô hình.",
       "negativeMutants": [
-        "import torch\nfrom torch.utils.data import Dataset\nclass PairDataset(Dataset):\n    def __init__(self, features, labels):\n        self.features, self.labels = features, labels\n    def __len__(self):\n        return len(self.features)\n    def __getitem__(self, idx):\n        return self.features[idx], self.labels[idx]\n"
+        "import torch\nfrom torch.utils.data import Dataset\nclass PairDataset(Dataset):\n    def __init__(self, features, labels):\n        self.features, self.labels = features, labels\n    def __len__(self):\n        return len(self.features)\n    def __getitem__(self, idx):\n        return self.features[idx], self.labels[idx]\n",
+        "import torch\nfrom torch.utils.data import Dataset\nclass PairDataset(Dataset):\n    def __init__(self, features, labels):\n        if len(features) != len(labels):\n            raise ValueError('mismatch')\n        self.features, self.labels = features, labels\n    def __len__(self):\n        return len(self.features)\n    def __getitem__(self, idx):\n        return self.features[0].float(), self.labels[0].long()\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -4689,6 +4722,12 @@
           "nameVi": "Backbone conv1 vẫn đóng băng và forward ra shape (2, 5)",
           "visibility": "HIDDEN",
           "testCode": "import torch\nm = build_frozen_resnet18(5)\nassert (not m.conv1.weight.requires_grad) and m(torch.randn(2, 3, 64, 64)).shape == (2, 5)"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Đầu ra thích ứng đúng với num_classes khác nhau (chặn hardcode 5)",
+          "visibility": "HIDDEN",
+          "testCode": "import torch\nm3 = build_frozen_resnet18(3)\nassert sum(p.numel() for p in m3.parameters() if p.requires_grad) == 512 * 3 + 3\nassert m3(torch.randn(1, 3, 64, 64)).shape == (1, 3)"
         }
       ],
       "hints": [
@@ -4726,7 +4765,8 @@
       "referenceSolution": "import torch.nn as nn\nimport torchvision.models as models\n\ndef build_frozen_resnet18(num_classes: int) -> nn.Module:\n    m = models.resnet18(weights=None)\n    for p in m.parameters():\n        p.requires_grad = False\n    m.fc = nn.Linear(m.fc.in_features, num_classes)\n    return m\n",
       "explanationVi": "Đóng băng trước khi thay `m.fc` giữ nguyên toàn bộ backbone và mở riêng đầu ra mới để train an toàn ở Stage 1.",
       "negativeMutants": [
-        "import torch.nn as nn\nimport torchvision.models as models\ndef build_frozen_resnet18(num_classes):\n    m = models.resnet18(weights=None)\n    m.fc = nn.Linear(m.fc.in_features, num_classes)\n    return m\n"
+        "import torch.nn as nn\nimport torchvision.models as models\ndef build_frozen_resnet18(num_classes):\n    m = models.resnet18(weights=None)\n    m.fc = nn.Linear(m.fc.in_features, num_classes)\n    return m\n",
+        "import torch.nn as nn\nimport torchvision.models as models\ndef build_frozen_resnet18(num_classes: int):\n    m = models.resnet18(weights=None)\n    for p in m.parameters():\n        p.requires_grad = False\n    m.fc = nn.Linear(m.fc.in_features, 5)\n    return m\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },
@@ -5205,10 +5245,17 @@
           "nameVi": "Ném ValueError khi lệch chiều ẩn hoặc bias sai chiều",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np\nfor args in [\n    (np.ones((2, 3)), np.ones((4, 2)), np.zeros(4), np.ones((2, 4)), np.zeros(2)),\n    (np.ones((2, 3)), np.ones((4, 3)), np.zeros(4), np.ones((2, 5)), np.zeros(2)),\n    (np.ones((2, 3)), np.ones((4, 3)), np.zeros((4, 1)), np.ones((2, 4)), np.zeros(2)),\n]:\n    ok = False\n    try:\n        two_stage_affine(*args)\n    except ValueError:\n        ok = True\n    assert ok"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Tính đúng 2 tầng với b1 khác 0 và phân biệt từng mẫu bất đối xứng trong batch (3, 2) -> (3, 2)",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nX = np.array([[1.0, -2.0], [0.0, 3.0], [-1.0, 1.0]])\nW1 = np.array([[2.0, 1.0], [-1.0, 3.0], [0.5, -0.5]])\nb1 = np.array([1.0, -2.0, 0.5])\nW2 = np.array([[1.0, 2.0, -1.0], [-2.0, 0.5, 3.0]])\nb2 = np.array([-0.5, 1.5])\nY = two_stage_affine(X, W1, b1, W2, b2)\nassert Y.shape == (3, 2) and np.allclose(Y, [[-19.5, 1.0], [18.5, -6.0], [4.0, 1.0]])"
         }
       ],
       "negativeMutants": [
-        "import numpy as np\ndef two_stage_affine(X, W1, b1, W2, b2):\n    return (np.asarray(X) @ np.asarray(W1) + b1) @ np.asarray(W2) + b2\n"
+        "import numpy as np\ndef two_stage_affine(X, W1, b1, W2, b2):\n    return (np.asarray(X) @ np.asarray(W1) + b1) @ np.asarray(W2) + b2\n",
+        "import numpy as np\ndef two_stage_affine(X, W1, b1, W2, b2):\n    X, W1, b1 = np.asarray(X, dtype=float), np.asarray(W1, dtype=float), np.asarray(b1, dtype=float)\n    W2, b2 = np.asarray(W2, dtype=float), np.asarray(b2, dtype=float)\n    if X.ndim != 2 or W1.ndim != 2 or W2.ndim != 2 or b1.ndim != 1 or b2.ndim != 1:\n        raise ValueError('bad ndim')\n    if X.shape[1] != W1.shape[1] or W1.shape[0] != b1.shape[0] or W1.shape[0] != W2.shape[1] or W2.shape[0] != b2.shape[0]:\n        raise ValueError('bad shape')\n    return np.array([[7.0, 5.0], [7.0, 5.0]])\n"
       ],
       "explanationVi": "Kiểm tra tường minh các chiều trong trước khi nhân chuyển vị `W1.T` và `W2.T` giúp bắt sớm 100% lỗi broadcasting ngầm.",
       "hints": [
@@ -5274,10 +5321,17 @@
           "nameVi": "Ném ValueError khi tổng priors != 1, phần tử âm hoặc evidence == 0",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np\nfor pr, lk in [([0.5, 0.6], [0.5, 0.5]), ([-0.2, 1.2], [0.5, 0.5]), ([0.4, 0.6], [0.0, 0.0])]:\n    ok = False\n    try:\n        bayes_multiclass_posterior(pr, lk)\n    except ValueError:\n        ok = True\n    assert ok"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Tính đúng hậu nghiệm 4 lớp có nhánh likelihood bằng 0 và trường hợp biên K = 1",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nout4 = bayes_multiclass_posterior([0.1, 0.4, 0.3, 0.2], [0.5, 0.25, 0.0, 0.25])\nassert out4.shape == (4,) and np.allclose(out4, [0.25, 0.5, 0.0, 0.25])\nout1 = bayes_multiclass_posterior([1.0], [0.35])\nassert out1.shape == (1,) and np.allclose(out1, [1.0])"
         }
       ],
       "negativeMutants": [
-        "import numpy as np\ndef bayes_multiclass_posterior(priors, likelihoods):\n    u = np.asarray(priors, dtype=float) * np.asarray(likelihoods, dtype=float)\n    return u / np.sum(u)\n"
+        "import numpy as np\ndef bayes_multiclass_posterior(priors, likelihoods):\n    u = np.asarray(priors, dtype=float) * np.asarray(likelihoods, dtype=float)\n    return u / np.sum(u)\n",
+        "import numpy as np\ndef bayes_multiclass_posterior(priors, likelihoods):\n    p, lk = np.asarray(priors, dtype=float), np.asarray(likelihoods, dtype=float)\n    if p.ndim != 1 or lk.ndim != 1 or p.size == 0 or p.shape != lk.shape:\n        raise ValueError('bad shape')\n    if np.any(p < 0.0) or np.any(lk < 0.0) or not np.isclose(np.sum(p), 1.0, atol=1e-6):\n        raise ValueError('bad dist')\n    if float(np.sum(p * lk)) <= 0.0:\n        raise ValueError('zero evidence')\n    return np.array([0.5, 0.3, 0.2])\n"
       ],
       "explanationVi": "Kiểm tra phân phối tiên nghiệm tổng bằng 1, giá trị không âm và mẫu số `evidence > 0` bảo vệ toàn diện hàm suy diễn Bayes đa lớp.",
       "hints": [
@@ -5481,10 +5535,17 @@
           "nameVi": "Chặn lr <= 0 và chặn NaN/inf khi hàm mục tiêu nổ số",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np\nfor fn, lr, st in [(lambda w: w, 0.0, 5), (lambda w: np.array([np.inf]), 0.1, 1)]:\n    ok = False\n    try:\n        gradient_descent_nd(fn, np.array([1.0]), lr, st)\n    except ValueError:\n        ok = True\n    assert ok"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Đúng quỹ đạo hữu hạn bước trên vector nguyên 3D, xử lý steps = 0 và chặn steps < 0",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nw0_int = np.array([4, 2, -2])\nout = gradient_descent_nd(lambda w: np.array([2.0 * w[0], w[1] - 6.0, 4.0 * (w[2] + 1.0)]), w0_int, lr=0.25, steps=2)\nassert out.shape == (3,) and np.issubdtype(out.dtype, np.floating) and np.allclose(out, [1.0, 3.75, -1.0]) and np.array_equal(w0_int, [4, 2, -2])\nassert np.allclose(gradient_descent_nd(lambda w: np.full_like(w, 99.0), np.array([3.0, -1.0]), lr=0.1, steps=0), [3.0, -1.0])\ntry:\n    gradient_descent_nd(lambda w: w, np.array([1.0]), lr=0.1, steps=-1)\n    assert False\nexcept ValueError:\n    pass"
         }
       ],
       "negativeMutants": [
-        "import numpy as np\ndef gradient_descent_nd(grad_fn, w0, lr, steps):\n    w = w0\n    for _ in range(steps):\n        w -= lr * grad_fn(w)\n    return w\n"
+        "import numpy as np\ndef gradient_descent_nd(grad_fn, w0, lr, steps):\n    w = w0\n    for _ in range(steps):\n        w -= lr * grad_fn(w)\n    return w\n",
+        "import numpy as np\ndef gradient_descent_nd(grad_fn, w0, lr, steps):\n    if lr <= 0.0 or steps < 0:\n        raise ValueError('bad')\n    g = np.asarray(grad_fn(np.array(w0, dtype=float)), dtype=float)\n    if not np.all(np.isfinite(g)):\n        raise ValueError('nan')\n    return np.array([1.0, -2.0])\n"
       ],
       "explanationVi": "Tạo bản sao `np.array(w0, dtype=float, copy=True)`, trừ `lr * grad_fn(w)` và kiểm tra `np.all(np.isfinite(w))` đảm bảo an toàn bộ nhớ lẫn số học.",
       "hints": [
@@ -5617,10 +5678,17 @@
           "nameVi": "Ném ValueError khi tập train hoặc eval rỗng",
           "visibility": "HIDDEN",
           "testCode": "for a, b in [([], ['v1']), (['v1'], [])]:\n    ok = False\n    try:\n        find_leaked_groups(a, b)\n    except ValueError:\n        ok = True\n    assert ok"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Khử trùng lặp và sắp xếp tăng dần chính xác khi thứ tự đầu vào xáo trộn ở cả hai tập",
+          "visibility": "HIDDEN",
+          "testCode": "assert find_leaked_groups(['p09', 'p02', 'p05', 'p09', 'p01'], ['p05', 'p09', 'p02', 'p11', 'p05']) == ['p02', 'p05', 'p09']"
         }
       ],
       "negativeMutants": [
-        "def find_leaked_groups(train_groups, eval_groups):\n    return list(set(train_groups) | set(eval_groups))\n"
+        "def find_leaked_groups(train_groups, eval_groups):\n    return list(set(train_groups) | set(eval_groups))\n",
+        "def find_leaked_groups(train_groups, eval_groups):\n    if not train_groups or not eval_groups:\n        raise ValueError('empty')\n    seen = set(eval_groups)\n    return list(dict.fromkeys(g for g in train_groups if g in seen))\n"
       ],
       "explanationVi": "Phép giao tập hợp `set(train_groups) & set(eval_groups)` chạy trong $O(N + M)$ là bước kiểm tra tự động bắt buộc trong mọi pipeline CV có nhóm nguồn ảnh.",
       "hints": [
@@ -6274,6 +6342,158 @@
           "labelVi": "Mức 6 — Lời giải tham khảo",
           "contentVi": "```python\nimport torch\n\ndef expected_calibration_error(probs: torch.Tensor, targets: torch.Tensor, n_bins: int = 5) -> float:\n    if n_bins < 1 or len(probs) == 0:\n        raise ValueError('n_bins >= 1 và probs không được rỗng.')\n    confs, preds = probs.max(dim=1)\n    corrects = (preds == targets).float()\n    bounds = torch.linspace(0.0, 1.0, n_bins + 1, device=probs.device)\n    n = float(len(confs))\n    ece = 0.0\n    for b in range(n_bins):\n        lo, hi = bounds[b], bounds[b + 1]\n        mask = (confs >= lo) & (confs <= hi) if b == n_bins - 1 else (confs >= lo) & (confs < hi)\n        cnt = int(mask.sum().item())\n        if cnt > 0:\n            acc_b = float(corrects[mask].mean().item())\n            conf_b = float(confs[mask].mean().item())\n            ece += (cnt / n) * abs(acc_b - conf_b)\n    return float(ece)\n```"
         }
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p05-05-coldstart-adamw-cosine",
+      "lessonId": "lesson-p05-05",
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Tự viết vòng lặp `AdamW` + `CosineAnnealingLR` từ trang trắng",
+      "promptMarkdownVi": "Viết hàm `train_adamw_cosine(steps: int = 4) -> tuple[float, list[float]]` thực hiện đúng quy trình chuẩn PyTorch:\n1. Nếu `steps <= 0` thì ném `ValueError`.\n2. Đặt `torch.manual_seed(42)`, tạo `x = torch.randn(8, 2)`, `y = 2.0 * x[:, :1] - x[:, 1:2]`, mô hình `nn.Linear(2, 1)`, hàm mất mát `nn.MSELoss()`, bộ tối ưu `torch.optim.AdamW(model.parameters(), lr=0.05, weight_decay=0.01)` và lịch giảm `torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps)`.\n3. Qua `steps` bước: ghi lại `round(opt.param_groups[0]['lr'], 4)` **trước** khi gọi `sched.step()`, rồi thực thi đúng thứ tự `opt.zero_grad(set_to_none=True)` -> `loss.backward()` -> `opt.step()` -> `sched.step()`.\n4. Sau vòng lặp, tính `final_loss = float(crit(model(x), y).item())` và trả về `(round(final_loss, 4), lrs)`.",
+      "estMinutes": 9,
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "requiredPackages": [
+        "torch"
+      ],
+      "starterCode": "import torch\nimport torch.nn as nn\n\ndef train_adamw_cosine(steps: int = 4) -> tuple[float, list[float]]:\n    # Tự viết từ trang trắng: seed(42), Linear(2,1), AdamW(lr=0.05, weight_decay=0.01), CosineAnnealingLR\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "4 bước cho lịch Cosine LR chính xác và loss hữu hạn",
+          "visibility": "VISIBLE",
+          "testCode": "import math\nloss4, lrs4 = train_adamw_cosine(4)\nassert isinstance(loss4, float) and math.isfinite(loss4) and loss4 >= 0.0\nassert lrs4 == [0.05, 0.0427, 0.025, 0.0073]"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Chặn steps <= 0 bằng ValueError và 6 bước giảm loss sâu hơn 4 bước",
+          "visibility": "HIDDEN",
+          "testCode": "loss4, _ = train_adamw_cosine(4)\nloss6, lrs6 = train_adamw_cosine(6)\nassert loss6 < loss4 and lrs6 == [0.05, 0.0467, 0.0375, 0.025, 0.0125, 0.0033]\nraised = False\ntry:\n    train_adamw_cosine(0)\nexcept ValueError:\n    raised = True\nassert raised"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Kiểm tra thứ tự gọi AdamW.step() trước CosineAnnealingLR.step() và không phát sinh UserWarning",
+          "visibility": "HIDDEN",
+          "testCode": "import warnings\nimport torch\nfrom unittest.mock import patch\n\nevents = []\nopt_step = torch.optim.AdamW.step\nsched_step = torch.optim.lr_scheduler.CosineAnnealingLR.step\n\ndef record_opt(opt, *args, **kwargs):\n    events.append('optimizer')\n    return opt_step(opt, *args, **kwargs)\n\ndef record_sched(sched, *args, **kwargs):\n    if sched.last_epoch >= 0:\n        events.append('scheduler')\n    return sched_step(sched, *args, **kwargs)\n\nwith warnings.catch_warnings(), patch.object(torch.optim.AdamW, 'step', record_opt), patch.object(torch.optim.lr_scheduler.CosineAnnealingLR, 'step', record_sched):\n    warnings.simplefilter('error', UserWarning)\n    learner = {'__name__': '__main__'}\n    exec(compile(_aiforge_user_code, '<adamw_cosine>', 'exec'), learner)\n    observed_loss, observed_lrs = learner['train_adamw_cosine'](5)\nassert len(observed_lrs) == 5 and observed_lrs[0] == 0.05\nassert events == ['optimizer', 'scheduler'] * 5"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Hàm kiểm tra `steps` dương, dựng bài toán hồi quy tuyến tính tổng hợp với `seed=42`, huấn luyện bằng `AdamW` kèm lịch `CosineAnnealingLR`, rồi trả về cặp `(loss cuối làm tròn 4 chữ số, danh sách LR)`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Giá trị tốc độ học đang áp dụng nằm ở `opt.param_groups[0]['lr']`; bộ lịch cosin với `T_max=steps` giảm tốc độ học theo đường cong cosin từ `0.05` về gần `0` trong `steps` bước."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Ghi lại LR ở đầu mỗi bước trước khi cập nhật lịch, xóa đạo hàm cũ, tính loss và backward, gọi bước cập nhật của bộ tối ưu trước rồi mới gọi bước cập nhật của bộ lịch học."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Kiểm tra steps phải lớn hơn 0, ngược lại ném ValueError.\nBước 2: Đặt hạt giống 42, tạo dữ liệu đầu vào x và nhãn y, tầng tuyến tính, hàm mất mát MSE, bộ tối ưu AdamW và lịch cosin.\nBước 3: Trong mỗi vòng lặp, lưu lại tốc độ học hiện tại, xóa đạo hàm, tính loss và lan truyền ngược, cập nhật trọng số rồi mới bước lịch.\nBước 4: Đánh giá loss sau vòng lặp và trả về bộ đôi kết quả đã làm tròn."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung cấu trúc cần hoàn thiện:\n```python\nimport torch\nimport torch.nn as nn\n\ndef train_adamw_cosine(steps: int = 4) -> tuple[float, list[float]]:\n    if steps <= ___:\n        raise ___\n    torch.manual_seed(___)\n    x = ___\n    y = ___\n    model = nn.Linear(___, ___)\n    crit = ___\n    opt = torch.optim.AdamW(___, lr=___, weight_decay=___)\n    sched = torch.optim.lr_scheduler.CosineAnnealingLR(___, T_max=___)\n    lrs = []\n    for _ in range(___):\n        lrs.append(___)\n        # zero_grad -> loss -> backward -> opt.step() -> sched.step()\n    final_loss = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport torch\nimport torch.nn as nn\n\ndef train_adamw_cosine(steps: int = 4) -> tuple[float, list[float]]:\n    if steps <= 0:\n        raise ValueError(\"steps phải >= 1\")\n    torch.manual_seed(42)\n    x = torch.randn(8, 2)\n    y = 2.0 * x[:, :1] - x[:, 1:2]\n    model = nn.Linear(2, 1)\n    crit = nn.MSELoss()\n    opt = torch.optim.AdamW(model.parameters(), lr=0.05, weight_decay=0.01)\n    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps)\n    lrs: list[float] = []\n    for _ in range(steps):\n        lrs.append(round(opt.param_groups[0]['lr'], 4))\n        opt.zero_grad(set_to_none=True)\n        loss = crit(model(x), y)\n        loss.backward()\n        opt.step()\n        sched.step()\n    final_loss = float(crit(model(x), y).item())\n    return round(final_loss, 4), lrs\n```"
+        }
+      ],
+      "referenceSolution": "import torch\nimport torch.nn as nn\n\ndef train_adamw_cosine(steps: int = 4) -> tuple[float, list[float]]:\n    if steps <= 0:\n        raise ValueError(\"steps phải >= 1\")\n    torch.manual_seed(42)\n    x = torch.randn(8, 2)\n    y = 2.0 * x[:, :1] - x[:, 1:2]\n    model = nn.Linear(2, 1)\n    crit = nn.MSELoss()\n    opt = torch.optim.AdamW(model.parameters(), lr=0.05, weight_decay=0.01)\n    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps)\n    lrs: list[float] = []\n    for _ in range(steps):\n        lrs.append(round(opt.param_groups[0]['lr'], 4))\n        opt.zero_grad(set_to_none=True)\n        loss = crit(model(x), y)\n        loss.backward()\n        opt.step()\n        sched.step()\n    final_loss = float(crit(model(x), y).item())\n    return round(final_loss, 4), lrs\n",
+      "explanationVi": "Kết hợp `AdamW` (decoupled weight decay) với `CosineAnnealingLR(T_max=steps)` và tuân thủ đúng thứ tự `opt.step()` trước `sched.step()` giúp bảo toàn mức LR khởi tạo ở bước đầu tiên.",
+      "negativeMutants": [
+        "import torch\nimport torch.nn as nn\ndef train_adamw_cosine(steps=4):\n    if steps <= 0:\n        raise ValueError(\"steps phải >= 1\")\n    torch.manual_seed(42)\n    x = torch.randn(8, 2)\n    y = 2.0 * x[:, :1] - x[:, 1:2]\n    model = nn.Linear(2, 1)\n    crit = nn.MSELoss()\n    opt = torch.optim.AdamW(model.parameters(), lr=0.05, weight_decay=0.01)\n    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps)\n    lrs = []\n    for _ in range(steps):\n        sched.step()\n        lrs.append(round(opt.param_groups[0][\"lr\"], 4))\n        opt.zero_grad(set_to_none=True)\n        crit(model(x), y).backward()\n        opt.step()\n    return round(float(crit(model(x), y).item()), 4), lrs\n",
+        "import torch\nimport torch.nn as nn\ndef train_adamw_cosine(steps=4):\n    torch.manual_seed(42)\n    x = torch.randn(8, 2)\n    y = 2.0 * x[:, :1] - x[:, 1:2]\n    model = nn.Linear(2, 1)\n    crit = nn.MSELoss()\n    opt = torch.optim.AdamW(model.parameters(), lr=0.05, weight_decay=0.01)\n    lrs = [0.05 for _ in range(max(0, steps))]\n    for _ in range(max(0, steps)):\n        opt.zero_grad(set_to_none=True)\n        crit(model(x), y).backward()\n        opt.step()\n    return round(float(crit(model(x), y).item()), 4), lrs\n"
+      ],
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "ex-p05-10-coldstart-grad-clip-sanity",
+      "lessonId": "lesson-p05-10",
+      "skillIds": [
+        "skill-dl-pytorch"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Tự viết kiểm tra tái lập Overfit 1 Batch kèm Gradient Clipping",
+      "promptMarkdownVi": "Viết hàm `reproducible_clipped_step(seed: int = 42, max_norm: float = 1.0) -> dict[str, float]` từ trang trắng:\n1. Nếu `max_norm <= 0` thì ném `ValueError`.\n2. Khóa cả 3 bộ sinh số ngẫu nhiên `random.seed(seed)`, `np.random.seed(seed)` và `torch.manual_seed(seed)`.\n3. Khởi tạo mạng `nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 3))`, hàm mất mát `nn.CrossEntropyLoss()`, bộ tối ưu `torch.optim.AdamW(model.parameters(), lr=0.05)`, batch cố định `x = torch.randn(6, 4)` và nhãn 0-indexed `y = torch.tensor([0, 1, 2, 0, 1, 2], dtype=torch.long)`.\n4. Đo `start_loss` trước khi cập nhật, rồi chạy đúng `15` bước theo thứ tự `opt.zero_grad(set_to_none=True)` -> `loss = crit(model(x), y)` -> `loss.backward()` -> `last_norm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=max_norm))` -> `opt.step()`.\n5. Đo `end_loss` sau vòng lặp và trả về dict `{\"start_loss\": round(start_loss, 4), \"end_loss\": round(end_loss, 4), \"last_grad_norm\": round(last_norm, 4)}`.",
+      "estMinutes": 9,
+      "executionRuntime": "LOCAL_RTX4060_GPU",
+      "requiredPackages": [
+        "torch"
+      ],
+      "starterCode": "import random\nimport numpy as np\nimport torch\nimport torch.nn as nn\n\ndef reproducible_clipped_step(seed: int = 42, max_norm: float = 1.0) -> dict[str, float]:\n    # Tự viết: khóa seed (random, numpy, torch), chạy 15 bước có clip_grad_norm_ trước opt.step()\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Loss giảm rõ rệt sau 15 bước và trả về đủ 3 khóa float hữu hạn",
+          "visibility": "VISIBLE",
+          "testCode": "import math\nres = reproducible_clipped_step(42, 1.0)\nassert set(res.keys()) == {'start_loss', 'end_loss', 'last_grad_norm'}\nassert all(isinstance(v, float) and math.isfinite(v) for v in res.values())\nassert res['end_loss'] < res['start_loss'] and res['end_loss'] < 0.25"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Tái lập hoàn toàn theo seed và chặn max_norm <= 0 bằng ValueError",
+          "visibility": "HIDDEN",
+          "testCode": "r1 = reproducible_clipped_step(42, 1.0)\nr2 = reproducible_clipped_step(42, 1.0)\nr3 = reproducible_clipped_step(7, 1.0)\nassert r1 == r2 and r1['start_loss'] != r3['start_loss']\nraised = False\ntry:\n    reproducible_clipped_step(42, 0.0)\nexcept ValueError:\n    raised = True\nassert raised"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Kiểm tra clip_grad_norm_ chạy 15 lần với đúng max_norm trước AdamW.step()",
+          "visibility": "HIDDEN",
+          "testCode": "import torch\nfrom unittest.mock import patch\n\nevents = []\norig_clip = torch.nn.utils.clip_grad_norm_\norig_step = torch.optim.AdamW.step\n\ndef record_clip(parameters, max_norm, *args, **kwargs):\n    assert max_norm == 0.5\n    events.append('clip')\n    return orig_clip(parameters, max_norm, *args, **kwargs)\n\ndef record_step(opt, *args, **kwargs):\n    events.append('step')\n    return orig_step(opt, *args, **kwargs)\n\nwith patch.object(torch.nn.utils, 'clip_grad_norm_', record_clip), patch.object(torch.optim.AdamW, 'step', record_step):\n    learner = {'__name__': '__main__'}\n    exec(compile(_aiforge_user_code, '<clipped_sanity>', 'exec'), learner)\n    out = learner['reproducible_clipped_step'](seed=42, max_norm=0.5)\nassert events == ['clip', 'step'] * 15\nassert out['end_loss'] < out['start_loss']"
+        }
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Mức 1 — Hiểu đề bài & I/O",
+          "contentVi": "Hàm kiểm tra ngưỡng cắt gradient dương, khóa 3 bộ sinh số ngẫu nhiên theo `seed`, chạy 15 bước overfit 1 batch nhỏ có kẹp chuẩn gradient và trả về 3 giá trị thống kê đã làm tròn."
+        },
+        {
+          "level": 2,
+          "labelVi": "Mức 2 — Khái niệm & Toán học",
+          "contentVi": "Luôn đặt `clip_grad_norm_` ngay sau khi tính đạo hàm ngược và ngay trước bước cập nhật của bộ tối ưu; đồng thời khóa hạt giống `random`, `numpy` và `torch` trước khi tạo mô hình và dữ liệu."
+        },
+        {
+          "level": 3,
+          "labelVi": "Mức 3 — Hướng tiếp cận",
+          "contentVi": "Ghi nhận `start_loss` trước vòng lặp, chạy 15 bước gồm xóa đạo hàm, tính loss với nhãn `0..2`, lan truyền ngược, kẹp chuẩn gradient theo `max_norm` (lưu giá trị chuẩn trả về), rồi mới cập nhật `AdamW`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Mức 4 — Mã giả từng bước",
+          "contentVi": "Bước 1: Kiểm tra max_norm phải dương, nếu không ném ValueError.\nBước 2: Đặt hạt giống cho random, numpy và PyTorch, sau đó dựng mạng Sequential 3 lớp đầu ra cùng batch 6 mẫu.\nBước 3: Đọc start_loss trước vòng lặp 15 bước; trong mỗi bước xóa đạo hàm, tính loss và backward, kẹp chuẩn gradient rồi mới cập nhật optimizer.\nBước 4: Đọc end_loss sau vòng lặp và đóng gói từ điển 3 khóa làm tròn 4 chữ số thập phân."
+        },
+        {
+          "level": 5,
+          "labelVi": "Mức 5 — Khung code gợi ý",
+          "contentVi": "Khung cấu trúc cần hoàn thiện:\n```python\nimport random\nimport numpy as np\nimport torch\nimport torch.nn as nn\n\ndef reproducible_clipped_step(seed: int = 42, max_norm: float = 1.0) -> dict[str, float]:\n    if max_norm <= ___:\n        raise ___\n    random.seed(___)\n    np.random.seed(___)\n    torch.manual_seed(___)\n    model = nn.Sequential(___)\n    crit = ___\n    opt = torch.optim.AdamW(___, lr=___)\n    x = ___\n    y = ___\n    start_loss = ___\n    last_norm = ___\n    for _ in range(___):\n        # zero_grad -> loss -> backward -> clip_grad_norm_ -> opt.step()\n        ___\n    end_loss = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Mức 6 — Lời giải tham khảo",
+          "contentVi": "```python\nimport random\nimport numpy as np\nimport torch\nimport torch.nn as nn\n\ndef reproducible_clipped_step(seed: int = 42, max_norm: float = 1.0) -> dict[str, float]:\n    if max_norm <= 0:\n        raise ValueError(\"max_norm phải > 0\")\n    random.seed(seed)\n    np.random.seed(seed)\n    torch.manual_seed(seed)\n    model = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 3))\n    crit = nn.CrossEntropyLoss()\n    opt = torch.optim.AdamW(model.parameters(), lr=0.05)\n    x = torch.randn(6, 4)\n    y = torch.tensor([0, 1, 2, 0, 1, 2], dtype=torch.long)\n    with torch.no_grad():\n        start_loss = float(crit(model(x), y).item())\n    last_norm = 0.0\n    for _ in range(15):\n        opt.zero_grad(set_to_none=True)\n        loss = crit(model(x), y)\n        loss.backward()\n        last_norm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=max_norm))\n        opt.step()\n    with torch.no_grad():\n        end_loss = float(crit(model(x), y).item())\n    return {\n        \"start_loss\": round(start_loss, 4),\n        \"end_loss\": round(end_loss, 4),\n        \"last_grad_norm\": round(last_norm, 4),\n    }\n```"
+        }
+      ],
+      "referenceSolution": "import random\nimport numpy as np\nimport torch\nimport torch.nn as nn\n\ndef reproducible_clipped_step(seed: int = 42, max_norm: float = 1.0) -> dict[str, float]:\n    if max_norm <= 0:\n        raise ValueError(\"max_norm phải > 0\")\n    random.seed(seed)\n    np.random.seed(seed)\n    torch.manual_seed(seed)\n    model = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 3))\n    crit = nn.CrossEntropyLoss()\n    opt = torch.optim.AdamW(model.parameters(), lr=0.05)\n    x = torch.randn(6, 4)\n    y = torch.tensor([0, 1, 2, 0, 1, 2], dtype=torch.long)\n    with torch.no_grad():\n        start_loss = float(crit(model(x), y).item())\n    last_norm = 0.0\n    for _ in range(15):\n        opt.zero_grad(set_to_none=True)\n        loss = crit(model(x), y)\n        loss.backward()\n        last_norm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=max_norm))\n        opt.step()\n    with torch.no_grad():\n        end_loss = float(crit(model(x), y).item())\n    return {\n        \"start_loss\": round(start_loss, 4),\n        \"end_loss\": round(end_loss, 4),\n        \"last_grad_norm\": round(last_norm, 4),\n    }\n",
+      "explanationVi": "Khóa đủ 3 nguồn ngẫu nhiên và kẹp chuẩn gradient bằng `clip_grad_norm_` giữa `loss.backward()` và `opt.step()` đảm bảo bước kiểm tra overfit 1 batch ổn định và tái lập chính xác.",
+      "negativeMutants": [
+        "import random\nimport numpy as np\nimport torch\nimport torch.nn as nn\ndef reproducible_clipped_step(seed=42, max_norm=1.0):\n    if max_norm <= 0:\n        raise ValueError(\"max_norm phải > 0\")\n    random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)\n    model = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 3))\n    crit = nn.CrossEntropyLoss()\n    opt = torch.optim.AdamW(model.parameters(), lr=0.05)\n    x = torch.randn(6, 4); y = torch.tensor([0, 1, 2, 0, 1, 2], dtype=torch.long)\n    start_loss = float(crit(model(x), y).item())\n    for _ in range(15):\n        opt.zero_grad(set_to_none=True)\n        loss = crit(model(x), y)\n        loss.backward()\n        opt.step()\n    end_loss = float(crit(model(x), y).item())\n    return {\"start_loss\": round(start_loss, 4), \"end_loss\": round(end_loss, 4), \"last_grad_norm\": 0.0}\n",
+        "import random\nimport numpy as np\nimport torch\nimport torch.nn as nn\ndef reproducible_clipped_step(seed=42, max_norm=1.0):\n    if max_norm <= 0:\n        raise ValueError(\"max_norm phải > 0\")\n    model = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 3))\n    crit = nn.CrossEntropyLoss()\n    opt = torch.optim.AdamW(model.parameters(), lr=0.05)\n    x = torch.randn(6, 4); y = torch.tensor([0, 1, 2, 0, 1, 2], dtype=torch.long)\n    start_loss = float(crit(model(x), y).item())\n    last_norm = 0.0\n    for _ in range(15):\n        opt.zero_grad(set_to_none=True)\n        loss = crit(model(x), y)\n        loss.backward()\n        last_norm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=max_norm))\n        opt.step()\n    end_loss = float(crit(model(x), y).item())\n    return {\"start_loss\": round(start_loss, 4), \"end_loss\": round(end_loss, 4), \"last_grad_norm\": round(last_norm, 4)}\n"
       ],
       "translationStatus": "VIETNAMESE_AUTHORED"
     }

@@ -23,6 +23,7 @@ import {
 import { scoreDiagnosticAssessment } from '@/lib/diagnostic/scorer';
 import { buildAdaptiveSchedule } from '@/lib/scheduling/planner';
 import type { CodingAttempt, ExerciseInteractionState, LessonProgress } from '@/types/domain';
+import { resolvePythonExecutable } from '../../scripts/resolve-python.mjs';
 
 const NOW = '2026-12-05T22:00:00.000Z';
 
@@ -310,8 +311,8 @@ describe('Wave 3A Anti-Gaming, Rubric, Receipt, Planner & Example Parity Regress
     const tmpOutDir = mkdtempSync(path.join(tmpdir(), 'aiforge-ablation-'));
     try {
       const outJson = path.join(tmpOutDir, 'ablation_results.json');
-      const stabPy = path.join(process.cwd(), '.venv', 'stabilization-projects', 'Scripts', 'python.exe');
-      const pyExe = existsSync(stabPy) ? stabPy : 'python';
+      const venvPy = path.join(process.cwd(), '.venv', 'Scripts', 'python.exe');
+      const pyExe = existsSync(venvPy) ? venvPy : resolvePythonExecutable(process.cwd());
       const res = spawnSync(
         pyExe,
         ['run_ablation.py', '--out', outJson],

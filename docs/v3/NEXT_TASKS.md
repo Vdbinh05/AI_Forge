@@ -1,13 +1,12 @@
-# AI FORGE V3 — NHIỆM VỤ TIẾP THEO CHO CODEX (NEXT TASKS)
+# AI FORGE V3 — NHIỆM VỤ TIẾP THEO (NEXT TASKS)
 
-1. **Sửa 4 lỗi mới từ Scenarios B–F (`USR-P5-01..04`)**:
-   - `USR-P5-01`: Escape dấu `|` trong công thức LaTeX trong bảng Markdown của `content/lessons/phase-07/lesson-p07-08.json` (và kiểm tra toàn bộ bảng trong `content/lessons/**/*.json`).
-   - `USR-P5-02`: Sửa UX lọc bài tập Chế độ 2/3 trong `src/components/LessonDetailClient.tsx` (hiển thị rõ bài bắt buộc đang ẩn & kẹp `Độc lập: min/req`).
-   - `USR-P5-03`: Cải thiện hiển thị sơ đồ Mermaid/kiến trúc (`diagramMermaidOrSvgNote`) ở Phases 9–11 và `/resources`.
-   - `USR-P5-04`: Thêm khoảng tách badge `Còn thiếu:` trên `/career` và đồng bộ chuỗi `AI Forge V3`.
-2. **Rà soát 71 bài `APPROVED_WITH_MINOR_FIXES` & xử lý điểm ảnh hưởng chất lượng học tập**:
-   - Bổ sung `L5 COLD_START` cho `lesson-p05-05` & `lesson-p05-10`, tách nhánh trung gian `spatial_focus_l2norm_fp32` ($2\times 2$ factorial) trong `projects/research-extension/reference/run_ablation.py`, và xử lý mọi phát hiện học thuật thực chất khác.
-3. **Hoàn thành Giai đoạn 6 — `PROFESSOR-FINAL` Độc lập**:
-   - Chấm điểm Rubric Toàn Chương trình 100 điểm (Mục 6.2) và trả lời đầy đủ **30 câu hỏi phản biện Mục 6.3** có dẫn chứng tệp/dòng vào `docs/v3/reviews/PROFESSOR_FINAL_EXAM.md` & `docs/v3/FINAL_ACADEMIC_VERDICT.md`.
-4. **Chạy `npm.cmd run verify:all` & Chốt Bàn giao**:
-   - Xác minh `verify:all` `exit 0` + kiểm tra lại `USR-P5-01..04` trên trình duyệt, đồng bộ `COMPLETION_MATRIX.json`, `FINAL_REPORT.md`, `START_HERE.md`, `HANDOFF.md`, `STATUS.md`, `TASKS.json`.
+Chiến dịch hoàn thiện và kiểm định V3 theo `AI_FORGE_V3_ABSOLUTE_QUALITY_PROTOCOL.md` đã thực thi tuần tự đầy đủ cả **4 cơ chế Antigravity (`/teamwork` → `/swarm` → `/boost` → `/run-workflow` → `Final Audit`)** trên `e:\AI_Forge`. Toàn bộ phần việc tự động, kiểm thử đối kháng và đồng bộ bàn giao đã hoàn tất. Các hạng mục còn lại chỉ thuộc quyền quyết định của **Chủ dự án (Gate F)** hoặc mở rộng tùy chọn ngoài V3:
+
+1. **Nghiệm thu Con người — Gate F (`PENDING_HUMAN_ACCEPTANCE`)**:
+   - Mở `http://127.0.0.1:3000/dashboard` (server production đã chạy sẵn hoặc khởi động bằng `npm.cmd run start` tại `e:\AI_Forge`), tự kiểm tra các khu vực đã nâng cấp (`lesson-p07-08`, `lesson-eng-05`, `lesson-p01-04` Chế độ 2/3, `lesson-p09-01` & `lesson-dsa-01` & `/resources` sơ đồ SVG có dấu tiếng Việt, `/career`, `lesson-p05-05`/`p05-10`, `/assessments/assess-p02-mastery` câu `p02-q6`, `/playground` preset NumPy, `/projects/proj-research-ext` Tab 1 & Tab 3) và cho người học thật thử nghiệm.
+   - Đưa ra quyết định rõ ràng về việc `git commit` / `push` / `merge main` (hiện toàn bộ thay đổi được giữ sạch dưới dạng working changes chưa commit theo quy tắc Git Safety).
+2. **Đối chiếu Nguyên văn Đặc tả V3 Mục 6.2 / 6.3 / 6.5 (Nếu Chủ Dự Án Lưu Ở Ngoài Máy)**:
+   - Nếu chủ dự án còn giữ tệp gốc chứa nguyên văn V3 Mục 6.2, 6.3 (30 câu gốc) và 6.5 ở ngoài `e:\AI_Forge`, có thể bổ sung vào `docs/v3/` để khép nốt trạng thái `BLOCKED` của phần đối chiếu nguyên văn tại Gate A.
+3. **Nâng Cấp Môi Trường CUDA Thật & Hạng Mục Bảo Trì Hậu V3 (Tùy Chọn)**:
+   - Cài wheel PyTorch CUDA (`cu124`) vào `.venv` theo [README.md](../../README.md) / [WINDOWS_SETUP.md](../../WINDOWS_SETUP.md) để đo VRAM/AMP `fp16` thật trên `RTX 4060 8GB`.
+   - Xem các hạng mục cải tiến dài hạn đã công bố minh bạch tại [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) (`0 HUMAN_REVIEWED`, bổ sung biến thể `variantOfExerciseId` cho `113/125` bài học, nâng nốt `59` bài tập 2-test-case trên `40` bài học lên `3+` test cases, và chạy khung `research-extension` trên tập ảnh thật ngoài `3x8x8`).

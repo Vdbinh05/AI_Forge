@@ -43,6 +43,9 @@ ai-forge-backup-*.json
 
 # Logs & OS artifacts
 *.log
+!docs/v3/evidence/
+!docs/v3/evidence/**/
+!docs/v3/evidence/**/*.log
 *.tmp
 npm-debug.log*
 .DS_Store

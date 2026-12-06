@@ -80,6 +80,76 @@ class TestResearchExtensionTools(unittest.TestCase):
             self.assertGreaterEqual(float(report["ablation_summary"]["mean"]), float(report["baseline_summary"]["mean"]))
             self.assertGreater(float(report["paired_delta_worst_group"]["mean_delta"]), 0.0)
 
+            factorial = report["factorial_2x2"]
+            arms = factorial["arms"]
+            expected_arms = (
+                "global_pool_fp32_shortcut_prone",
+                "global_pool_int8_quant",
+                "spatial_focus_l2norm_fp32",
+                "spatial_focus_l2norm_int8_quant",
+            )
+            for arm_name in expected_arms:
+                self.assertIn(arm_name, arms)
+                arm = arms[arm_name]
+                self.assertEqual(len(arm["runs"]), 3)
+                self.assertIn("mean", arm["summary"])
+                self.assertIn("mean", arm["worst_group_summary"])
+
+            self.assertEqual(arms["global_pool_fp32_shortcut_prone"]["feature_extraction"], "global_pool")
+            self.assertEqual(arms["global_pool_fp32_shortcut_prone"]["precision"], "fp32")
+            self.assertEqual(arms["global_pool_int8_quant"]["feature_extraction"], "global_pool")
+            self.assertEqual(arms["global_pool_int8_quant"]["precision"], "int8_quant")
+            self.assertEqual(arms["spatial_focus_l2norm_fp32"]["feature_extraction"], "spatial_focus_l2norm")
+            self.assertEqual(arms["spatial_focus_l2norm_fp32"]["precision"], "fp32")
+            self.assertEqual(arms["spatial_focus_l2norm_int8_quant"]["feature_extraction"], "spatial_focus_l2norm")
+            self.assertEqual(arms["spatial_focus_l2norm_int8_quant"]["precision"], "int8_quant")
+
+            effects = factorial["effects"]
+            # Verify paired_seed_delta follows (variant - baseline) sign convention
+            expected_repr_acc = float(arms["spatial_focus_l2norm_fp32"]["summary"]["mean"]) - float(
+                arms["global_pool_fp32_shortcut_prone"]["summary"]["mean"]
+            )
+            self.assertAlmostEqual(
+                float(effects["representation_effect_fp32_acc"]["mean_delta"]),
+                expected_repr_acc,
+                places=4,
+            )
+            self.assertGreater(float(effects["representation_effect_fp32_worst_group"]["mean_delta"]), 0.0)
+
+            expected_quant_spatial_acc = float(arms["spatial_focus_l2norm_int8_quant"]["summary"]["mean"]) - float(
+                arms["spatial_focus_l2norm_fp32"]["summary"]["mean"]
+            )
+            self.assertAlmostEqual(
+                float(effects["quantization_effect_spatial_acc"]["mean_delta"]),
+                expected_quant_spatial_acc,
+                places=4,
+            )
+
+            expected_quant_global_acc = float(arms["global_pool_int8_quant"]["summary"]["mean"]) - float(
+                arms["global_pool_fp32_shortcut_prone"]["summary"]["mean"]
+            )
+            self.assertAlmostEqual(
+                float(effects["quantization_effect_global_acc"]["mean_delta"]),
+                expected_quant_global_acc,
+                places=4,
+            )
+
+            import run_ablation as ablation_mod
+
+            if TARGET_ENV == "reference":
+                self.assertTrue(hasattr(ablation_mod, "run_boundary_noise_stress_ablation"))
+                self.assertIn("boundary_noise_stress_2x2", report)
+            if hasattr(ablation_mod, "run_boundary_noise_stress_ablation"):
+                stress = ablation_mod.run_boundary_noise_stress_ablation(seeds=[7, 21, 42, 77, 99])
+                self.assertLess(float(stress["fp32_invariance_max_abs_diff"]), 1e-12)
+                s_arms = stress["arms"]
+                self.assertGreater(float(s_arms["spatial_focus_l2norm_fp32"]["summary"]["std"]), 0.0)
+                self.assertGreater(float(s_arms["spatial_focus_l2norm_int8_quant"]["summary"]["std"]), 0.0)
+                self.assertLess(float(stress["effects"]["quantization_effect_spatial_acc"]["mean_delta"]), 0.0)
+                self.assertGreater(
+                    float(stress["effects"]["representation_effect_fp32_worst_group"]["mean_delta"]), 0.0
+                )
+
     def test_four_research_blueprints_json_present(self) -> None:
         data = json.loads((PROJECT_ROOT / "research_blueprints.json").read_text(encoding="utf-8"))
         self.assertEqual(len(data["blueprints"]), 4)

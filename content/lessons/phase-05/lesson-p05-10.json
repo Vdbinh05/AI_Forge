@@ -50,7 +50,8 @@
   "debuggingInstructionsVi": "Mỗi khi mạng học không giảm loss hoặc nổ `NaN`: (1) chạy lại trên đúng 1 batch cố định, (2) kiểm tra `torch.isfinite(x).all()` và `y.min(), y.max()`, (3) theo dõi `grad_norm` trước khi cập nhật.",
   "guidedPracticeExerciseId": "ex-p05-10-mcq-nan",
   "independentPracticeExerciseIds": [
-    "ex-p05-10-debug-targets"
+    "ex-p05-10-debug-targets",
+    "ex-p05-10-coldstart-grad-clip-sanity"
   ],
   "quizChecks": [
     {
@@ -66,7 +67,7 @@
       "explanationVi": "Một mô hình hợp lệ phải dễ dàng học thuộc 1 batch nhỏ 4–8 mẫu; nếu loss không giảm, pipeline đang có lỗi bug."
     }
   ],
-  "masteryGateRuleVi": "Chẩn đoán đúng nguyên nhân `NaN` (`ex-p05-10-mcq-nan`) và sửa hàm huấn luyện + sanity check (`ex-p05-10-debug-targets`).",
+  "masteryGateRuleVi": "Chẩn đoán đúng nguyên nhân `NaN` (`ex-p05-10-mcq-nan`), sửa hàm huấn luyện (`ex-p05-10-debug-targets`) và tự viết kiểm tra tái lập kèm gradient clipping (`ex-p05-10-coldstart-grad-clip-sanity`).",
   "vocabularyKeys": [
     "term-p05-reproducibility",
     "term-p05-autograd"

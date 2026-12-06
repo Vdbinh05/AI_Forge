@@ -567,6 +567,12 @@
           "nameVi": "Kiểm tra độc lập với cặp stdin mới (chặn hardcode)",
           "visibility": "HIDDEN",
           "testCode": "import builtins, io, sys\nit = iter(['4', '15.0'])\nold_in, old_out = builtins.input, sys.stdout\nbuf = io.StringIO()\n_src = globals().get('_aiforge_user_code', '')\nassert _src, 'Thiếu mã nguồn kiểm tra stdin động'\ntry:\n    builtins.input = lambda _='': next(it)\n    sys.stdout = buf\n    exec(compile(_src, '<stdin_fresh>', 'exec'), {'__name__': '__main__', 'input': builtins.input})\nfinally:\n    builtins.input, sys.stdout = old_in, old_out\nfresh = buf.getvalue().strip()\nassert 'Total: 60.0 min (1.0h)' in fresh, f'Hardcode thất bại với stdin mới: {fresh!r}'"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Biên 0 bài học và giá trị số lẻ phút",
+          "visibility": "HIDDEN",
+          "testCode": "import builtins, io, sys\n_src = globals().get('_aiforge_user_code', '')\nassert _src, 'Thiếu mã nguồn kiểm tra stdin động'\nfor inp, expected in [(['0', '30.0'], 'Total: 0.0 min (0.0h)'), (['6', '25.0'], 'Total: 150.0 min (2.5h)')]:\n    it = iter(inp)\n    old_in, old_out = builtins.input, sys.stdout\n    buf = io.StringIO()\n    try:\n        builtins.input = lambda _='': next(it)\n        sys.stdout = buf\n        exec(compile(_src, '<stdin_edge>', 'exec'), {'__name__': '__main__', 'input': builtins.input})\n    finally:\n        builtins.input, sys.stdout = old_in, old_out\n    out = buf.getvalue().strip()\n    assert expected in out, f'Biên {inp} cho output sai: {out!r}'"
         }
       ],
       "hints": [
@@ -765,7 +771,7 @@
       "level": "L5",
       "modality": "COLD_START",
       "titleVi": "Tự viết hàm đánh giá cổng đạt chuẩn không dùng `&&`/`||`",
-      "promptMarkdownVi": "Viết hàm `can_unlock_mastery(exam_score: float, independent_solves: int, used_l6: bool) -> bool` trả về `True` khi và chỉ khi đồng thời thỏa cả 3 điều kiện:\n- Điểm kiểm tra nằm trong đoạn `0.8 <= exam_score <= 1.0`, VÀ\n- Số bài tự giải độc lập `independent_solves >= 1`, VÀ\n- Chưa mở lời giải mẫu (`used_l6` là `False`).",
+      "promptMarkdownVi": "Viết hàm `can_unlock_mastery(exam_score: float, independent_solves: int, used_l6: bool) -> bool` trả về `True` khi và chỉ khi đồng thời thỏa cả 3 điều kiện:\n- Điểm kiểm tra nằm trong đoạn `0.8 <= exam_score <= 1.0`, VÀ\n- Số bài tự giải độc lập `independent_solves >= 1`, VÀ\n- Chưa mở lời giải mẫu (`used_l6` là `False`).\n\n*(Ghi chú chuyển tiếp từ `lesson-p00-01`: phần `: float`, `: int`, `: bool` và `-> bool` là cú pháp chú thích kiểu tùy chọn giúp người quen C++ đọc rõ kiểu tham số/kết quả — Python không tự ép kiểu lúc chạy và sẽ học chi tiết ở `lesson-p01-09`.)*",
       "estMinutes": 8,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],

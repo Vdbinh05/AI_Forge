@@ -13,11 +13,12 @@ import {
 } from '@/lib/content/serverContent';
 import { GRAPH_LESSONS, WEEKLY_PLAN } from '@/lib/content/curriculum';
 import { buildAdaptiveSchedule } from '@/lib/scheduling/planner';
+import { resolvePythonExecutable } from '../../scripts/resolve-python.mjs';
 
 const ROOT = process.cwd();
 
-function detectPythonWithTorch(): boolean {
-  const res = spawnSync('python', ['-c', 'import torch'], { cwd: ROOT, encoding: 'utf8' });
+function detectPythonWithTorch(pyExe = resolvePythonExecutable(ROOT)): boolean {
+  const res = spawnSync(pyExe, ['-c', 'import torch'], { cwd: ROOT, encoding: 'utf8' });
   return res.status === 0;
 }
 
@@ -43,9 +44,7 @@ describe('Milestone 6 Cycle 1 Audit Remediation (AUD-01..AUD-10 + Section 6.5)',
 
     const tmpDir = mkdtempSync(path.join(tmpdir(), 'aiforge-aud01-'));
     try {
-      const pyExe = existsSync(path.join(ROOT, '.venv', 'Scripts', 'python.exe'))
-        ? path.join(ROOT, '.venv', 'Scripts', 'python.exe')
-        : 'python';
+      const pyExe = resolvePythonExecutable(ROOT);
       const stdlibEx = exercises.find((e) => e.id === 'ex-p01-01-debug-alias')!;
       const starterPath = path.join(tmpDir, 'starter.py');
       const refPath = path.join(tmpDir, 'ref.py');
@@ -86,7 +85,13 @@ describe('Milestone 6 Cycle 1 Audit Remediation (AUD-01..AUD-10 + Section 6.5)',
       });
       expect(verifyLocalExerciseReceipt(unverifiedMutants, stdlibEx.id).valid).toBe(false);
 
-      if (detectPythonWithTorch()) {
+      const hasVenv = existsSync(path.join(ROOT, '.venv', 'Scripts', 'python.exe')) ||
+        existsSync(path.join(ROOT, '.venv', 'bin', 'python'));
+      const torchAvailable = detectPythonWithTorch(pyExe);
+      if (hasVenv) {
+        expect(torchAvailable, `Expected torch in project virtualenv (${pyExe})`).toBe(true);
+      }
+      if (torchAvailable) {
         const gpuEx = exercises.find((e) => e.id === 'ex-p05-01-debug-zero-grad')!;
         const gpuStarter = path.join(tmpDir, 'gpu_starter.py');
         const gpuRef = path.join(tmpDir, 'gpu_ref.py');
@@ -96,14 +101,14 @@ describe('Milestone 6 Cycle 1 Audit Remediation (AUD-01..AUD-10 + Section 6.5)',
         const gpuFail = spawnSync(
           'node',
           ['scripts/verify-exercise/verify.mjs', gpuEx.id, gpuStarter],
-          { cwd: ROOT, env: { ...process.env, AIFORGE_PYTHON: 'python' }, encoding: 'utf8' },
+          { cwd: ROOT, env: { ...process.env, AIFORGE_PYTHON: pyExe }, encoding: 'utf8' },
         );
         expect(gpuFail.status).not.toBe(0);
 
         const gpuPass = spawnSync(
           'node',
           ['scripts/verify-exercise/verify.mjs', gpuEx.id, gpuRef],
-          { cwd: ROOT, env: { ...process.env, AIFORGE_PYTHON: 'python' }, encoding: 'utf8' },
+          { cwd: ROOT, env: { ...process.env, AIFORGE_PYTHON: pyExe }, encoding: 'utf8' },
         );
         expect(gpuPass.status).toBe(0);
         const gpuReceipt = (gpuPass.stdout ?? '')

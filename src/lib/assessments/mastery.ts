@@ -67,16 +67,113 @@ const ENGLISH_CONSTRAINT_TOKENS = new Set([
   'int8', 'drift', 'noise', 'skew', 'hallucination', 'context', 'throughput',
 ]);
 
-const NEGATED_MISCONCEPTION_PATTERNS: RegExp[] = [
-  /(?:nên|phải|cần)\s+(?:bật|dùng|áp\s+dụng|chạy)\s+(?:random\s+)?augmentation\s+(?:trên|cho)\s+(?:tập\s+)?(?:val|validation|test)/i,
-  /\b(?:should|must)\s+(?:enable|use|apply|run)\s+(?:random\s+)?augmentation\s+(?:on|to|for)\s+(?:the\s+)?(?:val|validation|test)\b/i,
-  /(?:nên|phải|cần)\s+gọi\s+`?model\.train\(\)`?\s+khi\s+(?:đánh\s+giá|suy\s+luận|kiểm\s+thử|test|eval)/i,
-  /\b(?:should|must|always)\s+call\s+`?model\.train\(\)`?\s+during\s+(?:eval|evaluation|inference|testing|test)\b/i,
-  /(?:nên|phải|cần)\s+fit\s+(?:scaler|standardscaler|minmaxscaler|imputer)[^.!?\n]{0,40}trước\s+khi\s+(?:split|chia)/i,
-  /(?:nên|phải|cần)\s+tính\s+`?(?:mean|std)`?\s+trên\s+(?:toàn\s+bộ|cả\s+tập)[^.!?\n]{0,40}trước\s+khi\s+(?:split|chia)/i,
-  /\b(?:should|must)\s+fit\s+(?:the\s+)?(?:scaler|standardscaler|imputer)\s+(?:on\s+all|before\s+split)/i,
-  /`?if\s+not\s+lr`?\s+(?:an\s+toàn\s+hơn|tốt\s+hơn)\s+`?(?:if\s+lr\s+)?is\s+none`?/i,
+// Academically safe nonsense/placeholder tokens (NEVER include alpha, beta, gamma, delta, epsilon, def)
+const FILLER_NONSENSE_TOKENS = new Set([
+  'xyz', 'abc', 'foo', 'bar', 'baz', 'qux', 'asdf', 'qwerty', 'zxcv', 'lorem', 'ipsum', 'blah',
+]);
+
+const ALWAYS_MISCONCEPTION_PATTERNS: RegExp[] = [
+  /không\s+cần\s+(?:dùng\s+|kiểm\s+tra\s+)?`?(?:lr\s+)?is\s+none`?/i,
 ];
+
+const POSITIVE_ENDORSEMENT_TAIL =
+  '(?:giúp|sẽ\\s+giúp|làm\\s+tăng|tốt\\s+hơn|ổn\\s+định(?:\\s+hơn)?|chính\\s+xác(?:\\s+hơn)?|hiệu\\s+quả(?:\\s+hơn)?|an\\s+toàn(?:\\s+hơn)?|tối\\s+ưu(?:\\s+hơn)?|hợp\\s+lý|là\\s+đúng|là\\s+chuẩn|là\\s+đủ|thay\\s+cho|thay\\s+vì\\s+(?:precision|recall|f1|iou|dice))';
+
+const NEGATED_MISCONCEPTION_PATTERNS: RegExp[] = [
+  /(?:nên|phải|cần)\s+(?:bật|dùng|áp\s+dụng|chạy)\s+(?:random\s+)?augmentation\s+(?:trên|cho)\s+(?:tập\s+)?(?:val|validation|test)/iu,
+  new RegExp(
+    `(?:bật|dùng|áp\\s+dụng|chạy)\\s+(?:random\\s+)?augmentation\\s+(?:trên|cho)\\s+(?:tập\\s+)?(?:val|validation|test)[^.!?\\n;,()]{0,50}${POSITIVE_ENDORSEMENT_TAIL}`,
+    'iu',
+  ),
+  /\b(?:should|must)\s+(?:enable|use|apply|run)\s+(?:random\s+)?augmentation\s+(?:on|to|for)\s+(?:the\s+)?(?:val|validation|test)\b/i,
+  /(?:nên|phải|cần)\s+gọi\s+`?model\.train\(\)`?\s+khi\s+(?:đánh\s+giá|suy\s+luận|kiểm\s+thử|test|eval)/iu,
+  new RegExp(
+    `(?:gọi|giữ|bật)\\s+\`?model\\.train\\(\\)\`?\\s+(?:khi|lúc|trong)\\s+(?:đánh\\s+giá|suy\\s+luận|kiểm\\s+thử|test|eval|val|validation)[^.!?\\n;,()]{0,50}${POSITIVE_ENDORSEMENT_TAIL}`,
+    'iu',
+  ),
+  /\b(?:should|must|always)\s+call\s+`?model\.train\(\)`?\s+during\s+(?:eval|evaluation|inference|testing|test)\b/i,
+  /(?:nên|phải|cần)\s+fit\s+(?:scaler|standardscaler|minmaxscaler|imputer)[^.!?\n]{0,40}trước\s+khi\s+(?:split|chia)/iu,
+  /(?:nên|phải|cần)\s+tính\s+`?(?:mean(?:\s+và\s+std|\/std)?|std)`?\s+trên\s+(?:toàn\s+bộ|cả\s+tập)[^.!?\n]{0,40}trước\s+khi\s+(?:split|chia)/iu,
+  /\b(?:should|must)\s+fit\s+(?:the\s+)?(?:scaler|standardscaler|imputer)\s+(?:on\s+all|before\s+split)/i,
+  /`?if\s+not\s+lr`?\s+(?:an\s+toàn\s+hơn|tốt\s+hơn)\s+`?(?:if\s+lr\s+)?is\s+none`?/iu,
+  /(?:fit\s+(?:scaler|standardscaler|minmaxscaler|imputer)|tính\s+`?(?:mean(?:\s+và\s+std|\/std)?|std)`?)[^.!?\n]{0,60}(?:rồi\s+mới|sau\s+đó\s+mới)\s+(?:split|chia)/iu,
+  /(?:nên|phải|cần)\s+(?:giữ|bật|dùng)\s+`?model\.train\(\)`?[^.!?\n]{0,50}(?:khi|lúc|trong|cho|ở|tại)\s+(?:đánh\s+giá|suy\s+luận|kiểm\s+thử|test|eval|val|validation)/iu,
+  /(?:khi|lúc|trong)\s+(?:đánh\s+giá|suy\s+luận|kiểm\s+thử|test|eval|val|validation)(?:(?!(?<![\p{L}\p{N}_])(?:không|tránh|đừng|cấm|chưa|chẳng)(?![\p{L}\p{N}_]))[^.!?\n]){0,30}(?:nên|phải|cần)\s+(?:giữ|bật|dùng)\s+`?model\.train\(\)`?/iu,
+  /(?:nên|phải|cần|chỉ\s+cần)\s+dùng\s+(?:chỉ\s+số\s+)?accuracy\s+(?:cho|trên|làm\s+thước\s+đo\s+chính\s+cho)\s+(?:tập\s+|bài\s+toán\s+)?(?:dữ\s+liệu\s+)?(?:lệch|mất\s+cân\s+bằng|99\s*:\s*1|lỗi\s+bề\s+mặt)/iu,
+  new RegExp(
+    `dùng\\s+(?:chỉ\\s+số\\s+)?accuracy\\s+(?:cho|trên|làm\\s+thước\\s+đo\\s+chính(?:\\s+cho)?)\\s+(?:tập\\s+|bài\\s+toán\\s+)?(?:dữ\\s+liệu\\s+)?(?:lệch|mất\\s+cân\\s+bằng|99\\s*:\\s*1|lỗi\\s+bề\\s+mặt)[^.!?\\n;,()]{0,45}${POSITIVE_ENDORSEMENT_TAIL}`,
+    'iu',
+  ),
+  /(?:nên|phải|cần)\s+(?:cộng(?:\s+thêm)?|nhân)\s+`?max\s*\(\s*logits\s*\)`?\s+trước\s+khi\s+(?:lấy\s+)?`?exp/iu,
+  new RegExp(
+    `(?:cộng(?:\\s+thêm)?|nhân)\\s+\`?max\\s*\\(\\s*logits\\s*\\)\`?\\s+trước\\s+khi\\s+(?:lấy\\s+)?\`?exp[^.!?\\n;,()]{0,45}${POSITIVE_ENDORSEMENT_TAIL}`,
+    'iu',
+  ),
+  /(?:nên|phải|cần)\s+bỏ\s+qua\s+`?(?:optimizer\.)?zero_grad\s*\(\s*\)`?/iu,
+  new RegExp(
+    `bỏ\\s+qua\\s+\`?(?:optimizer\\.)?zero_grad\\s*\\(\\s*\\)\`?[^.!?\\n;,()]{0,45}${POSITIVE_ENDORSEMENT_TAIL}`,
+    'iu',
+  ),
+  /autograd\s+tự\s+động\s+(?:xóa|reset|làm\s+sạch)\s+`?\.?grad`?\s+(?:sau\s+)?mỗi\s+(?:bước|vòng|lần)/iu,
+  /(?:nên|phải|cần)\s+đặt\s+ngưỡng\s+(?:cứng\s+)?`?cosine\s*>=\s*0\.8`?\s+cho\s+(?:tìm\s+kiếm\s+)?(?:clip|text-to-image)/iu,
+  new RegExp(
+    `đặt\\s+ngưỡng\\s+(?:cứng\\s+)?\`?cosine\\s*>=\\s*0\\.8\`?\\s+cho\\s+(?:tìm\\s+kiếm\\s+)?(?:clip|text-to-image)[^.!?\\n;,()]{0,45}${POSITIVE_ENDORSEMENT_TAIL}`,
+    'iu',
+  ),
+  /indirect\s+prompt\s+injection\s+là\s+(?:câu\s+lệnh\s+|chỉ\s+thị\s+)?do\s+người\s+dùng\s+(?:gõ|nhập)\s+trực\s+tiếp/iu,
+  /(?:qlora\s+(?:cập\s+nhật|tính\s+gradient\s+cho)\s+toàn\s+bộ\s+(?:trọng\s+số|tham\s+số)|full\s+fine-tuning\s+tốn\s+ít\s+vram\s+hơn\s+qlora)/iu,
+  /(?:nên|phải|cần|chỉ\s+cần)\s+dùng\s+pixel\s+accuracy\s+làm\s+thước\s+đo\s+chính/iu,
+  new RegExp(
+    `dùng\\s+pixel\\s+accuracy\\s+làm\\s+thước\\s+đo\\s+chính[^.!?\\n;,()]{0,55}${POSITIVE_ENDORSEMENT_TAIL}`,
+    'iu',
+  ),
+  /(?:chỉ(?:\s+cần)?|nên)\s+(?:chọn|khoe)\s+(?:2|hai|vài)\s+(?:bức\s+)?ảnh\s+dự\s+đoán\s+đẹp\s+là\s+đủ/iu,
+  /dijkstra\s+(?:luôn\s+tối\s+ưu|chạy\s+đúng|hoạt\s+động\s+đúng)\s+(?:với|trên|ngay\s+cả\s+khi\s+có)\s+(?:đồ\s+thị\s+có\s+)?(?:cạnh\s+)?trọng\s+số\s+âm/iu,
+];
+
+const WARNING_ADVICE_PREFIX_RE =
+  /(?:không\s+(?:nên|được(?:\s+phép)?|phải|bao\s+giờ|cần|thể|hề|đúng)|chẳng\s+(?:nên|được|cần|thể)|chứ\s+không(?:\s+(?:phải|nên|được))?|tránh(?:\s+(?:lỗi|việc))?|đừng|cấm|tuyệt\s+đối\s+không|ngộ\s+nhận|sai\s+khi|lỗi\s+khi|sai\s+lầm(?:\s+(?:là|khi|phổ\s+biến\s+là))?|thay\s+vì|never|avoid|don't|do\s+not|should\s+not|shouldn't|must\s+not|mustn't)[^.!?\n;,]{0,45}$/iu;
+
+function hasUnnegatedMisconception(normalizedAnswer: string): boolean {
+  for (const pat of ALWAYS_MISCONCEPTION_PATTERNS) {
+    if (pat.test(normalizedAnswer)) {
+      return true;
+    }
+  }
+
+  for (const pat of NEGATED_MISCONCEPTION_PATTERNS) {
+    const flags = pat.flags.includes('g') ? pat.flags : `${pat.flags}g`;
+    const globalRe = new RegExp(pat.source, flags);
+    let match: RegExpExecArray | null;
+    while ((match = globalRe.exec(normalizedAnswer)) !== null) {
+      const matchStart = match.index;
+      // Find start of the current clause using Unicode-safe Vietnamese boundaries (`\b` breaks on `à`, `đ`, etc.)
+      const beforeMatch = normalizedAnswer.slice(0, matchStart);
+      let clauseStart = 0;
+      const boundaryRe =
+        /[.!?\n;,]|(?<![\p{L}\p{N}_])(?:nhưng|mà|còn|ngược\s+lại|tuy\s+nhiên|đồng\s+thời)(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])(?:và|kèm)\s+(?=(?:nên|phải|cần|cứ|luôn|dùng|bật|gọi|giữ|tính|fit|cộng|nhân|đặt|bỏ\s+qua|chỉ)(?![\p{L}\p{N}_]))/giu;
+      let bMatch: RegExpExecArray | null;
+      while ((bMatch = boundaryRe.exec(normalizedAnswer)) !== null) {
+        const endIdx = bMatch.index + bMatch[0].length;
+        if (endIdx > matchStart) break;
+        clauseStart = endIdx;
+      }
+      const trimmedPrefix = beforeMatch.slice(clauseStart).trimEnd();
+      const isDirectModalNegation =
+        /(?<![\p{L}\p{N}_])(?:không|chưa|chẳng|đừng|cấm)$/iu.test(trimmedPrefix) &&
+        /^(?:nên|phải|cần|được|dùng|gọi|bật|giữ|tính|fit|cộng|nhân|đặt|bỏ\s+qua|chọn|khoe)(?![\p{L}\p{N}_])/iu.test(
+          match[0],
+        );
+      const isNegatedByWarning =
+        isDirectModalNegation || WARNING_ADVICE_PREFIX_RE.test(trimmedPrefix);
+      if (!isNegatedByWarning) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
 
 function extractTokens(text: string): string[] {
   return (
@@ -84,7 +181,9 @@ function extractTokens(text: string): string[] {
       .toLowerCase()
       .normalize('NFC')
       .match(/[\p{L}\p{N}_.-]+/gu) ?? []
-  );
+  )
+    .map((token) => token.replace(/^[._-]+|[._-]+$/g, ''))
+    .filter(Boolean);
 }
 
 function extractInlineSymbols(text: string): string[] {
@@ -142,11 +241,18 @@ export function validateRubricSelfReview(
   if (maxFreq > Math.ceil(words.length * 0.45)) return false;
 
   const normalizedAnswer = trimmed.toLowerCase().normalize('NFC');
-  for (const antiPattern of NEGATED_MISCONCEPTION_PATTERNS) {
-    if (antiPattern.test(normalizedAnswer)) {
-      return false;
-    }
+  if (hasUnnegatedMisconception(normalizedAnswer)) {
+    return false;
   }
+
+  const fillerHits = words.filter((w) => FILLER_NONSENSE_TOKENS.has(w)).length;
+  if (fillerHits >= 2) {
+    return false;
+  }
+
+  const compactText = (s: string) =>
+    s.toLowerCase().normalize('NFC').replace(/[`*_#>\s.,;:!?()[\]'"-]/g, '');
+  const compactAns = compactText(normalizedAnswer);
 
   // Anti-prompt-echo guard: copying/paraphrasing only words already in promptMarkdownVi never grants credit
   const rawPrompt = (question.promptMarkdownVi ?? '').trim();
@@ -154,18 +260,41 @@ export function validateRubricSelfReview(
   const promptTokens = new Set(extractTokens(rawPrompt));
   const promptSymbols = new Set(extractInlineSymbols(rawPrompt));
 
+  const isMeaningfulSynthesisToken = (w: string): boolean =>
+    w.length >= 2 &&
+    !/^\d+(?:\.\d+)?$/.test(w) &&
+    !/^(.)\1{2,}$/.test(w) &&
+    !RUBRIC_STOPWORDS.has(w) &&
+    !FILLER_NONSENSE_TOKENS.has(w);
+
   if (normalizedPrompt.length > 0) {
-    const compactAns = normalizedAnswer.replace(/[`*_#>\s.,;:!?()[\]'"-]/g, '');
-    const compactPrompt = normalizedPrompt.replace(/[`*_#>\s.,;:!?()[\]'"-]/g, '');
+    const compactPrompt = compactText(normalizedPrompt);
     if (compactAns === compactPrompt || compactPrompt.includes(compactAns)) {
       return false;
     }
-    const contentWords = words.filter((w) => w.length >= 2 && !RUBRIC_STOPWORDS.has(w));
+    const contentWords = words.filter(isMeaningfulSynthesisToken);
     const novelContentWords = Array.from(
       new Set(contentWords.filter((w) => !promptTokens.has(w))),
     );
     if (novelContentWords.length < 3) {
       return false;
+    }
+  }
+
+  const checklistItems = (question.rubricChecklistVi ?? []).filter((item) => item.trim().length > 0);
+  if (checklistItems.length > 0) {
+    const compactAllChecklist = compactText(checklistItems.join(' '));
+    if (
+      compactAllChecklist.length > 0 &&
+      (compactAns === compactAllChecklist || compactAllChecklist.includes(compactAns))
+    ) {
+      return false;
+    }
+    for (const item of checklistItems) {
+      const compactItem = compactText(item);
+      if (compactItem.length > 0 && (compactAns === compactItem || compactItem.includes(compactAns))) {
+        return false;
+      }
     }
   }
 
@@ -178,6 +307,8 @@ export function validateRubricSelfReview(
       words.filter(
         (w) =>
           /^[a-z]{4,}$/.test(w) &&
+          !/^(.)\1{2,}$/.test(w) &&
+          !FILLER_NONSENSE_TOKENS.has(w) &&
           w !== 'problem' &&
           w !== 'constraint' &&
           w !== 'action' &&
@@ -193,10 +324,10 @@ export function validateRubricSelfReview(
     );
     const hasConstraint = words.some((w) => ENGLISH_CONSTRAINT_TOKENS.has(w));
     const hasQuantifiedResult =
-      /\b\d+(?:\.\d+)?\s*(?:%|x|gb|mb|ms|s|fps|qps|f1|iou|map|acc|accuracy|recall|precision|epochs?|batches?|samples?)\b/i.test(
+      /(?:\b\d+(?:\.\d+)?\s*[%×]|\b\d+(?:\.\d+)?\s*(?:x|gb|mb|ms|s|fps|qps|f1|iou|map|acc|accuracy|recall|precision|epochs?|batches?|samples?)\b)/i.test(
         trimmed,
       ) ||
-      /\b(?:f1|iou|acc|accuracy|latency|vram|memory|loss|recall|precision)\s*(?:of|=|to|by|at|under|below)?\s*\d+(?:\.\d+)?/i.test(
+      /\b(?:f1|iou|acc|accuracy|latency|vram|memory|loss|recall|precision)\s*(?:of|=|:|to|by|at|under|below)?\s*\d+(?:\.\d+)?/i.test(
         trimmed,
       );
     return hasEnglishReasoningOrAction && hasConstraint && hasQuantifiedResult;
@@ -207,8 +338,22 @@ export function validateRubricSelfReview(
     EN_REASONING_AND_ACTION_MARKERS.some((marker) => answerSet.has(marker));
   if (!matchedReasoning) return false;
 
-  const checklistItems = (question.rubricChecklistVi ?? []).filter((item) => item.trim().length > 0);
   if (checklistItems.length > 0) {
+    const checklistTokens = new Set(checklistItems.flatMap((item) => extractTokens(item)));
+    const ownSynthesisWords = Array.from(
+      new Set(
+        words.filter(
+          (w) =>
+            isMeaningfulSynthesisToken(w) &&
+            !promptTokens.has(w) &&
+            !checklistTokens.has(w),
+        ),
+      ),
+    );
+    if (ownSynthesisWords.length < 2) {
+      return false;
+    }
+
     const clusters = checklistItems.map((item) =>
       extractConceptCluster(item, promptTokens, promptSymbols),
     );
@@ -222,12 +367,20 @@ export function validateRubricSelfReview(
         }
       }
       if (!clusterHit) {
+        let tokenHits = 0;
+        let hasTechnicalTokenHit = false;
         for (const tok of cluster.tokens) {
           if (answerSet.has(tok)) {
-            clusterHit = true;
-            break;
+            tokenHits += 1;
+            if (/^[a-z][a-z0-9_.-]{3,}$/.test(tok) || /[._0-9-]/.test(tok)) {
+              hasTechnicalTokenHit = true;
+            }
           }
         }
+        clusterHit =
+          cluster.tokens.size >= 4
+            ? hasTechnicalTokenHit || tokenHits >= 2
+            : tokenHits >= 1;
       }
       if (clusterHit) coveredClusters += 1;
     }
@@ -426,6 +579,38 @@ export function computeEffectiveLessonExerciseSets(options: {
   }
 
   return { passedIds, independentPassedIds };
+}
+
+export interface LessonExerciseCountSummary {
+  coreTotal: number;
+  corePassedCount: number;
+  coreIndependentCount: number;
+  variantTotal: number;
+  variantPassedCount: number;
+  variantIndependentCount: number;
+}
+
+/**
+ * Separates core required exercise counts from optional/redemption variant counts
+ * without mutating persisted LessonProgress arrays, ensuring UI denominators never
+ * get exceeded (e.g. prevents "Độc lập: 4/3").
+ */
+export function summarizeLessonExerciseCounts(
+  coreExerciseIds: readonly string[],
+  variantExerciseIds: readonly string[],
+  progress?: Pick<LessonProgress, 'passedExerciseIds' | 'independentSolveExerciseIds'> | null,
+): LessonExerciseCountSummary {
+  const passedSet = new Set(progress?.passedExerciseIds ?? []);
+  const independentSet = new Set(progress?.independentSolveExerciseIds ?? []);
+
+  return {
+    coreTotal: coreExerciseIds.length,
+    corePassedCount: coreExerciseIds.filter((id) => passedSet.has(id)).length,
+    coreIndependentCount: coreExerciseIds.filter((id) => independentSet.has(id)).length,
+    variantTotal: variantExerciseIds.length,
+    variantPassedCount: variantExerciseIds.filter((id) => passedSet.has(id)).length,
+    variantIndependentCount: variantExerciseIds.filter((id) => independentSet.has(id)).length,
+  };
 }
 
 /**

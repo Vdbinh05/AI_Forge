@@ -1,0 +1,173 @@
+{
+  "workflow": "scripts/workflows/v3_quality_pipeline.py",
+  "executed_at": "2026-12-06T13:54:46.978749+00:00",
+  "checkpoint_path": "docs/v3/evidence/campaign-final/workflow/run_workflow_pipeline_checkpoint.json",
+  "disk_metrics": {
+    "git_branch": "codex/ai-forge-workspace-ux",
+    "git_head": "185ee89a8b08ab7ff90cf210303f3a865172f3df",
+    "total_exercises": 317,
+    "coding_exercises": 219,
+    "three_plus_tc_coding": 160,
+    "two_tc_coding": 59,
+    "lessons_with_two_tc_coding": 40,
+    "total_negative_mutants": 348,
+    "approved_lessons_count": 64,
+    "minor_lessons_count": 61,
+    "minor_lessons_resolved_2tc_on_disk": [],
+    "pre_sync_minor_lessons_count": 65,
+    "pre_sync_minor_lessons_zero_2tc_with_stale_note": [
+      "lesson-p02-03",
+      "lesson-p02-06",
+      "lesson-p02-09",
+      "lesson-p03-01",
+      "lesson-p03-05",
+      "lesson-p03-08",
+      "lesson-p05-06"
+    ],
+    "human_reviewed_leaks_in_exercises": []
+  },
+  "shard_results": [
+    {
+      "checked_files": [
+        "docs/v3/LESSON_AUDIT_MATRIX.json",
+        "docs/v3/reviews/MINOR_FIXES_71_TRACKING.md",
+        "content/exercises/phase-00-02.json",
+        "content/exercises/phase-03-06.json",
+        "content/exercises/phase-07-11-tracks.json",
+        "docs/v3/KNOWN_LIMITATIONS.md"
+      ],
+      "open_discrepancies": [
+        "14 of the 20 lessons listed in the prompt STILL have coding exercises with 2 test cases on disk (not 0): lesson-p02-01 (ex-p02-01-coldstart-ps-cmd), lesson-p02-02 (ex-p02-02-coldstart-conflict-markers), lesson-p02-05 (ex-p02-05-numpy-cosine, ex-p02-05-coldstart-col-minmax), lesson-p02-10 (ex-p02-10-coldstart-validate-payload), lesson-p03-10 (ex-p03-10-debug-softmax-overflow, ex-p03-10-bce-loss), lesson-p04-04 (ex-p04-04-coldstart-ohe), lesson-p04-06 (ex-p04-06-poly-gap), lesson-p04-10 (ex-p04-10-slice-error), lesson-p05-01 (ex-p05-01-debug-zero-grad, ex-p05-01-coldstart-autograd-quad), lesson-p05-04 (ex-p05-04-fill-backprop, ex-p05-04-coldstart-relu-backward), lesson-p05-05 (ex-p05-05-debug-scheduler), lesson-p05-08 (ex-p05-08-checkpoint-io), lesson-p05-10 (ex-p05-10-debug-targets), and lesson-p06-07 (ex-p06-07-diff-lr).",
+        "10 lessons in BOTH docs/v3/LESSON_AUDIT_MATRIX.json and docs/v3/reviews/MINOR_FIXES_71_TRACKING.md contain stale text claiming the 11 upgraded exercises still have 2 test cases: lesson-p02-03 (line 32), lesson-p02-06 (line 35), lesson-p02-07 (line 36), lesson-p02-09 (line 38), lesson-p03-01 (line 40), lesson-p03-02 (line 41), lesson-p03-05 (line 44), lesson-p03-08 (line 47), lesson-p04-01 (line 50), and lesson-p05-06 (line 65).",
+        "Of the 6 lessons with 0 remaining <=2tc exercises that have stale docs (lesson-p02-03, lesson-p02-06, lesson-p02-09, lesson-p03-01, lesson-p03-05, lesson-p03-08, lesson-p05-06 — 7 total including p02-09 & p03-08 outside the 20-lesson list): lesson-p02-03, lesson-p02-06, and lesson-p05-06 CANNOT be promoted to APPROVED because MINOR_FIXES_71_TRACKING.md still records open localWithPyodide=true disclosure notes (LOCAL_* lessons containing PYODIDE_BROWSER exercises; p02-03 also has est=35m/real=40m). lesson-p02-07, lesson-p03-02, and lesson-p04-01 also CANNOT be promoted because each still retains a 2-tc exercise (plus +8m/localWithPyodide on p02-07 and localWithPyodide on p04-01). lesson-eng-03 is not stale and CANNOT be promoted due to open estMinutes 20 vs realisticMinutesEstimate 30 (+10m) in pedagogicalIssues.",
+        "Summary counts in docs/v3/LESSON_AUDIT_MATRIX.json (approved=60, approved_with_minor_fixes=65, total_lesson_issue_entries.assessmentIssues=47) and docs/v3/reviews/MINOR_FIXES_71_TRACKING.md lines 12-18 (6 APPROVED, 12 partial 3tc, 51 untouched) will become stale once the 10 lesson records and eligible promotions (lesson-p02-09, lesson-p03-01, lesson-p03-08, and optionally lesson-p03-05 if +5m est/real delta 40m vs 45m is treated like APPROVED lesson-p01-03 35m vs 41m) are updated."
+      ],
+      "shard_id": "verify-11-upgraded-exercises-and-minor-fixes-audit-sync",
+      "status": "ISSUES_FOUND",
+      "verified_facts": [
+        "All 11 recently upgraded exercises pass 3/3 testCases (1 VISIBLE + 2 HIDDEN) with referenceSolution in e:\\\\AI_Forge\\\\.venv\\\\Scripts\\\\python.exe and kill 100% of their negativeMutants (genuine semantic/validation mutants with matching function/class names): ex-p02-03-coldstart-parse-reqs (3 tc, 2 muts killed), ex-p02-06-coldstart-pandas-agg (3 tc, 2 muts killed), ex-p02-07-coldstart-plot-curve (3 tc, 2 muts killed), ex-p02-09-sqlite-agg (3 tc, 3 muts killed), ex-p03-01-linear-combo (3 tc, 2 muts killed), ex-p03-02-coldstart-two-layer (3 tc, 2 muts killed), ex-p03-05-coldstart-multiclass-bayes (3 tc, 2 muts killed), ex-p03-08-debug-gd-sign (3 tc, 2 muts killed), ex-p03-08-coldstart-vec-gd (3 tc, 2 muts killed), ex-p04-01-coldstart-group-leak (3 tc, 2 muts killed), ex-p05-06-custom-dataset (3 tc, 2 muts killed).",
+        "Across the 20 lessons named in the prompt, exactly 6 have 0 coding exercises with <=2 test cases on disk: lesson-p02-03, lesson-p02-06, lesson-p03-01, lesson-p03-05, lesson-p05-06, and lesson-eng-03. Outside that list, lesson-p02-09 and lesson-p03-08 also now have 0 coding exercises with <=2 test cases on disk.",
+        "3 lessons with stale docs — lesson-p02-09 (est=40/real=40, localWithPyodide=false), lesson-p03-01 (est=40/real=40, localWithPyodide=false), and lesson-p03-08 (est=45/real=45, localWithPyodide=false) — have 0 remaining <=2tc exercises, pedagogicalIssues=[], scientificIssues=[], revisionRequests=[], and their sole Required change in MINOR_FIXES_71_TRACKING.md was upgrading those exercises to 3-4 tests, so they can be truthfully updated and promoted to APPROVED.",
+        "lesson-p03-05 (est=40/real=45, localWithPyodide=false) has 0 remaining <=2tc exercises (both ex-p03-05-bayes-posterior and ex-p03-05-coldstart-multiclass-bayes pass 3/3 with mutants killed), pedagogicalIssues=[], scientificIssues=[], revisionRequests=[], and its sole Required change in MINOR_FIXES_71_TRACKING.md was upgrading ex-p03-05-coldstart-multiclass-bayes to 3 tests; however it retains a +5m estMinutes vs realisticMinutesEstimate delta (40m vs 45m, workloadRealism5=4), which matches the threshold already accepted for APPROVED lesson-p01-03 (35m vs 41m, workloadRealism5=4).",
+        "Exhaustive check of all 71 rows in docs/v3/reviews/MINOR_FIXES_71_TRACKING.md against content/exercises/*.json and docs/v3/LESSON_AUDIT_MATRIX.json confirmed zero other 2tc_remaining/verdict mismatches outside the 10 lessons owning the 11 upgraded exercises."
+      ]
+    },
+    {
+      "checked_files": [
+        "docs/v3/reviews/SWARM_CROSS_REVIEW.md",
+        "docs/v3/reviews/SWARM_LEARNER_VERIFICATION.md",
+        "src/components/AssessmentRunnerClient.tsx",
+        "src/app/playground/page.tsx",
+        "src/components/ProjectStudioClient.tsx",
+        "content/assessments/ASSESSMENTS.json",
+        "src/lib/content/curriculum.ts",
+        "src/types/domain.ts",
+        "src/components/CodePlaygroundPanel.tsx",
+        "src/lib/code-runner/pyodideClient.ts",
+        "src/lib/code-runner/pyodideHarness.ts",
+        "src/lib/code-runner/pyodidePackages.json",
+        "src/workers/pyodide.worker.ts",
+        "content/projects/PROJECTS_STUDIO.json"
+      ],
+      "open_discrepancies": [],
+      "shard_id": "swarm-read-only-verification",
+      "status": "VERIFIED",
+      "verified_facts": [
+        "(1) p02-q6 / requiredPackages wiring: content/assessments/ASSESSMENTS.json (lines 532-563) defines question id 'p02-q6' (type CODE_DEBUG) with requiredPackages: ['sqlite3']. AssessmentQuestionSpec in src/lib/content/curriculum.ts (line 102) and AssessmentQuestionSchema in src/types/domain.ts (line 217) support requiredPackages. In src/components/AssessmentRunnerClient.tsx (lines 87-96), handleRunCodeQuestion calls getSharedPyodideClient().run({ code, requiredPackages: q.requiredPackages ?? [], testCases: q.testCases ?? [], timeoutMs: 5000 }), which merges explicit requiredPackages with inferred imports in src/lib/code-runner/pyodideClient.ts (lines 261-266, 273) and loads validated packages from pyodidePackages.json (['numpy', 'sqlite3']) in src/workers/pyodide.worker.ts (lines 99-122, 150-181, 208-209).",
+        "(2) NumPy support in src/app/playground/page.tsx: SNIPPET_PRESETS (lines 29-34) defines preset id 'numpy-demo' ('NumPy Vector & Cosine') with packages: ['numpy'] and NumPy vector/dot/linalg.norm code. PlaygroundPage (lines 78-85) passes executionRuntime='PYODIDE_BROWSER' and requiredPackages={activePreset.packages} to CodePlaygroundPanel, which forwards requiredPackages to getSharedPyodideClient().run(...) in src/components/CodePlaygroundPanel.tsx (lines 131-137). src/lib/code-runner/pyodidePackages.json contains ['numpy', 'sqlite3'] and public/pyodide/numpy-2.2.5-cp313-cp313-pyemscripten_2025_0_wasm32.whl (2,823,762 bytes) is present on disk alongside sqlite3-1.0.0-cp313-cp313-pyemscripten_2025_0_wasm32.whl.",
+        "(3) Localized Vietnamese blueprint labels and 2x2 ablation summary in src/components/ProjectStudioClient.tsx: STUDIO_FIELD_LABELS_VI (lines 69-81) provides Vietnamese labels for all 13 researchBlueprints fields (titleEn, researchQuestionVi, literatureBackgroundVi, hypothesisVi, datasetVi, baselinesVi, experimentalDesignVi, metricsVi, resourceEstimateVi, confoundersVi, reproducibilityVi, limitationsVi, realResearchVsRunningLoraVi). In Tab 1 (lines 578-620), researchBlueprints renders titleVi, italicized lang='en' titleEn subtitle, and filters out id/titleVi/title/titleEn while mapping remaining keys through humanizeStudioKey(k). Tab 3 also sanitizes \\f/\\factorial_2x2 via sanitizeStudioTodoText (lines 84-89, 705). For projectId === 'proj-research-ext' on Tab 1 (lines 451-576), the component renders the 2x2 factorial summary ('Khung Thực nghiệm Giai thừa 2×2 Mẫu') comparing global_pool vs spatial_focus_l2norm across FP32 vs Symmetric INT8 [-127, 127] (all 4 arms), statistical metrics (Mean ± Std, Paired Delta, Bootstrap 95% CI, Worst-Group Accuracy, Bias Gap across aligned_bg and counter_bg), compression ratios (4.0x, 2.4x, 2.0x), and the synthetic 3x8x8 limitation note.",
+        "(4) Honest AI-simulation limitations and 0 HUMAN_REVIEWED preserved: docs/v3/reviews/SWARM_CROSS_REVIEW.md explicitly declares 'Simulated Academic & Pedagogical Examiner — AI simulation', no university affiliation, no replacement for real human instructor/learner review, Gate F remaining PENDING_HUMAN_ACCEPTANCE, and 0 human-review claims in content/tests/reports (lines 3, 201-203, 207). docs/v3/reviews/SWARM_LEARNER_VERIFICATION.md explicitly states 'AI-simulated learner session' and 'NOT empirical human-subject evidence' (lines 4, 47-48). A recursive search across all content/**/*.json files found 0 matches for 'HUMAN_REVIEWED', with translationStatus values strictly limited to AI_TECHNICALLY_REVIEWED, ORIGINAL_ENGLISH, and VIETNAMESE_AUTHORED."
+      ]
+    },
+    {
+      "checked_files": [
+        "docs/v3/reviews/BOOST_DEEP_INVESTIGATION.md",
+        "HANDOFF.md",
+        "docs/v3/KNOWN_LIMITATIONS.md",
+        "docs/v3/BUG_REGISTER.md",
+        "docs/v3/TECHNICAL_TEST_REPORT.md",
+        "docs/v3/reviews/SWARM_CROSS_REVIEW.md",
+        "docs/v3/reviews/SWARM_LEARNER_VERIFICATION.md",
+        "docs/v3/reviews/MINOR_FIXES_71_TRACKING.md",
+        "docs/v3/reviews/PROFESSOR_FINAL_EXAM.md",
+        "docs/v3/reviews/TECHNICAL_TEST_REPORT.md",
+        "docs/v3/STATUS.md",
+        "docs/v3/TASKS.json",
+        "docs/v3/NEXT_TASKS.md",
+        "docs/v3/COMPLETION_MATRIX.json",
+        "docs/v3/FINAL_ACADEMIC_VERDICT.md",
+        "docs/v3/FINAL_INDEPENDENT_AUDIT.md",
+        "docs/v3/FINAL_REPORT.md",
+        "docs/v3/CURRICULUM_CHANGES.md",
+        "docs/v3/ACADEMIC_ISSUES.json",
+        "docs/v3/LESSON_AUDIT_MATRIX.json",
+        "START_HERE.md",
+        "scripts/validate-content/audit-71-minor-fixes.mjs",
+        ".git/HEAD",
+        ".git/refs/heads/codex/ai-forge-workspace-ux",
+        "content/exercises/phase-00-02.json",
+        "content/exercises/phase-01-vertical.json",
+        "content/exercises/phase-03-06.json",
+        "content/exercises/phase-07-11-tracks.json"
+      ],
+      "open_discrepancies": [
+        "PROMPT_METRICS_AGGREGATION_ERROR: The live_disk_metrics JSON in the prompt reports coding_exercises=0, three_plus_tc_coding=0, two_tc_coding=0, lessons_with_two_tc_coding=0 (and lists 20 lessons in minor_lessons_resolved_2tc_on_disk). Direct disk inspection of content/exercises/*.json shows coding_exercises=219 (COLD_START=138, DEBUG_REPAIR=47, FILL_BLANK=34), three_plus_tc_coding=160, two_tc_coding=59, lessons_with_two_tc_coding=40 (with 9 of those 59 having except/ValueError in tc-2). Of the 20 lessons listed in minor_lessons_resolved_2tc_on_disk, 14 still have 2-TC coding exercises on disk (lesson-p02-01, p02-02, p02-05, p02-10, p03-10, p04-04, p04-06, p04-10, p05-01, p05-04, p05-05, p05-08, p05-10, p06-07); only 6 of those 20 (lesson-p02-03, p02-06, p03-01, p03-05, p05-06, eng-03) — plus 19 others (25 total out of 65 minor-fix lessons) — have zero 2-TC coding exercises on disk.",
+        "STALE_NEGATIVE_MUTANTS_COUNT: HANDOFF.md:19, START_HERE.md:10, docs/v3/STATUS.md:6, docs/v3/TECHNICAL_TEST_REPORT.md:25,61, docs/v3/COMPLETION_MATRIX.json:15, docs/v3/TASKS.json, docs/v3/FINAL_REPORT.md:39, docs/v3/FINAL_ACADEMIC_VERDICT.md:41, docs/v3/FINAL_INDEPENDENT_AUDIT.md:66,71,84, and docs/v3/reviews/PROFESSOR_FINAL_EXAM.md:68,145 still cite 337 negativeMutants (and docs/v3/reviews/SWARM_CROSS_REVIEW.md:190,197 cites 342/342); live disk and BOOST_DEEP_INVESTIGATION.md:16,68,106 have 348/348 (+5 from SWARM, +6 from BOOST).",
+        "STALE_2TC_AND_3TC_COUNTS: HANDOFF.md:49, docs/v3/KNOWN_LIMITATIONS.md:11,13, docs/v3/BUG_REGISTER.md:26 (V3-BUG-020), docs/v3/TECHNICAL_TEST_REPORT.md:32, docs/v3/FINAL_ACADEMIC_VERDICT.md:37, docs/v3/FINAL_INDEPENDENT_AUDIT.md:33,66,83, docs/v3/FINAL_REPORT.md:42, and docs/v3/reviews/PROFESSOR_FINAL_EXAM.md:145,150,314,446 still cite pre-SWARM 47 lessons / 70 2-TC exercises (149 3+TC) and 18/70 guard-only tc-2; SWARM_CROSS_REVIEW.md:190,206 cites pre-BOOST 65 2-TC / 154 3+TC. Live disk after SWARM (5 upgrades) + BOOST (6 upgrades) has 160/219 with 3+ TCs, 59/219 with 2 TCs across 40 lessons, and 9/59 with except/ValueError in tc-2.",
+        "STALE_MINOR_FIXES_TRACKING_ROWS: docs/v3/reviews/MINOR_FIXES_71_TRACKING.md still lists SWARM/BOOST-upgraded exercises in 2tc_remaining=[...] and pre-SWARM statuses for lesson-p02-03 (L32), lesson-p02-06 (L35), lesson-p02-07 (L36), lesson-p02-09 (L38), lesson-p03-01 (L40), lesson-p03-02 (L41), lesson-p03-05 (L44), lesson-p03-08 (L47), lesson-p04-01, and lesson-p05-06. Note: lesson-p02-03, p02-06, p02-09, p03-01, p03-05, p03-08, p05-06 now have 0 2-TC exercises left on disk (25/65 minor-fix lessons total have 0 2-TC exercises).",
+        "STALE_TEST_SUITE_COUNTS: HANDOFF.md:19,31, START_HERE.md:14,37, docs/v3/STATUS.md:6, docs/v3/TECHNICAL_TEST_REPORT.md:27,29,63,65,72-88, docs/v3/COMPLETION_MATRIX.json:5,13,14, docs/v3/TASKS.json, docs/v3/FINAL_REPORT.md:39, docs/v3/FINAL_INDEPENDENT_AUDIT.md:54,67,95 cite 13 files / 72/72 Vitest and 11 specs / 26/26 E2E (and FINAL_ACADEMIC_VERDICT.md:41,50 still cites 71/71 Vitest). Current tree has 14 Vitest files / 85/85 tests (+8 in tests/unit/swarm-ux-grader.test.ts from SWARM, +5 in tests/unit/adversarial-integrity.test.ts from BOOST) and 13 E2E .spec.ts files (+tests/e2e/swarm-retest.spec.ts from SWARM, +tests/e2e/boost-regressions.spec.ts from BOOST). A fresh full CI=1 npm.cmd run verify:all should be recorded in TECHNICAL_TEST_REPORT.md for final Gate 1 chunk/timing/E2E totals.",
+        "STALE_SWARM_RESOLVED_UX_ISSUES: docs/v3/KNOWN_LIMITATIONS.md:13, docs/v3/FINAL_INDEPENDENT_AUDIT.md:86, docs/v3/FINAL_REPORT.md:47,57, and docs/v3/reviews/PROFESSOR_FINAL_EXAM.md:303,402-403 still list the 6 SWARM-resolved UX/pedagogical items as open (p07-08 Mobile col 3 62px -> 152px; eng-05 raw **given** in <code> & SVG diacritics; 42 Core Mermaid SVG Vietnamese diacritics & edge label collision; raw backticks in L4/L5 titles/hints/banner; proj-research-ext Tab 1 13 localized blueprint keys, 2x2 table & Tab 3 \\x0cactorial_2x2 fix; ExerciseCard hasRevealedExplanation honest MASTERED lock messaging when !hasVariantExercise).",
+        "STALE_CHAMELEON_RUBRIC_ABLATION_LIMITATIONS: docs/v3/KNOWN_LIMITATIONS.md:9,11, docs/v3/BUG_REGISTER.md:26 (V3-BUG-020), docs/v3/FINAL_ACADEMIC_VERDICT.md:37-38,49, docs/v3/FINAL_INDEPENDENT_AUDIT.md:32-36,83, docs/v3/FINAL_REPORT.md:42,54, and docs/v3/reviews/PROFESSOR_FINAL_EXAM.md:145,150,324,446-447 still describe pre-BOOST limitations as unmitigated: __eq__=True/chameleon 71/219 (now 0/219 bypasses via BOOST-NEW-02/STRUCT-01a-b), validateRubricSelfReview verbatim checklist copying / filler tokens (hardened via BOOST-NEW-03/STRUCT-01d), and run_ablation.py std=0.0 / quantization_effect=0.0 (BOOST-STRUCT-01e added boundary_noise_stress_2x2 with std>0 and quantization_effect_spatial_acc=-0.2156 while keeping regime='clean' backward compatible).",
+        "NEWLY_RESOLVED_SWARM_AND_BOOST_BUGS_NOT_IN_BUG_REGISTER: docs/v3/BUG_REGISTER.md ends at V3-BUG-020 and lacks entries/closures for: (A) SWARM closures — 6 UX/pedagogical items (p07-08 table mobile width, eng-05 **given**, 42 Core Mermaid SVG diacritics/edge spacing, L4/L5 backticks in UI headers/hints, proj-research-ext Tab 1 localization + Tab 3 \\x0cactorial_2x2, ExerciseCard hasRevealedExplanation !hasVariantExercise messaging) + 5 upgraded tc-3 coding exercises; (B) BOOST closures — BOOST-NEW-01 (sqlite3 ModuleNotFoundError on assess-p02-mastery#p02-q6 blocking 101/148 downstream nodes + /playground numpy auto-detection), BOOST-NEW-02 & BOOST-STRUCT-01a/b (unittest.mock.ANY bypass on 57/177 browser / 5/15 CODE_DEBUG / 60/219 CLI, _SmartChameleon/_StatefulChameleon 62-71/219 bypass, __module__ spoofing, compile fake.py, Worker global state pollution), BOOST-STRUCT-01c (6 remaining guard-only/weak 2-TC exercises upgraded to tc-3 + 6 mutants -> 348/348), BOOST-NEW-03 & BOOST-STRUCT-01d (validateRubricSelfReview verbatim rubricChecklistVi copy, filler tokens, cluster size>=4 & Unicode negation), BOOST-STRUCT-01e (boundary_noise_stress_2x2 Nagel et al. ICCV 2019 INT8 stress regime), BOOST-NEW-04 & BOOST-MINOR-01 (removed silent PyTorch test skip via .venv resolve-python.mjs + Lab Attention/LinearSystem edge precision).",
+        "STALE_MANUAL_INVOCATION_CLAIMS: HANDOFF.md:43-60, docs/v3/KNOWN_LIMITATIONS.md:13, docs/v3/NEXT_TASKS.md:8-9, docs/v3/FINAL_INDEPENDENT_AUDIT.md:42,59, and docs/v3/FINAL_REPORT.md:17-21 still state /swarm and /boost were not executed (MANUAL_INVOCATION_REQUIRED); both have now been executed and documented in docs/v3/reviews/SWARM_CROSS_REVIEW.md, SWARM_LEARNER_VERIFICATION.md, and BOOST_DEEP_INVESTIGATION.md."
+      ],
+      "shard_id": "final-audit-verification",
+      "status": "ISSUES_FOUND",
+      "verified_facts": [
+        "Git branch on disk is codex/ai-forge-workspace-ux and HEAD is 185ee89a8b08ab7ff90cf210303f3a865172f3df (.git/HEAD and .git/refs/heads/codex/ai-forge-workspace-ux).",
+        "Live content/exercises/*.json on disk contains 317 total exercises (COLD_START=138, DEBUG_REPAIR=47, FILL_BLANK=34, MCQ=75, PREDICT_OUTPUT=23), 219 coding exercises (all 219 with testCases), 160 coding exercises with 3+ test cases, 59 coding exercises with 2 test cases across 40 distinct lessons, 9 2-TC exercises with except/ValueError in tc-2, and 348 negativeMutants.",
+        "Zero occurrences of the HUMAN_REVIEWED token exist across all content/**/*.json files on disk (human_reviewed_leaks_in_exercises=[]).",
+        "docs/v3/LESSON_AUDIT_MATRIX.json contains 125 core lessons: 60 APPROVED and 65 APPROVED_WITH_MINOR_FIXES (mean rubric score 96.33/100); 25 of those 65 minor-fix lessons currently have zero 2-TC coding exercises on disk, while 40 still have at least one 2-TC coding exercise.",
+        "SWARM_CROSS_REVIEW.md (2026-12-06T18:09:00+07:00) and SWARM_LEARNER_VERIFICATION.md document closure of 6 UX/pedagogical friction items plus tc-3 + mutant upgrades for 5 exercises (ex-p02-03-coldstart-parse-reqs, ex-p03-01-linear-combo, ex-p03-02-coldstart-two-layer, ex-p03-05-coldstart-multiclass-bayes, ex-p03-08-debug-gd-sign), verified on disk as having 3 testCases and 2 negativeMutants each, plus tests/unit/swarm-ux-grader.test.ts (8 tests) and tests/e2e/swarm-retest.spec.ts.",
+        "BOOST_DEEP_INVESTIGATION.md documents 6 root-cause clusters resolved (BOOST-NEW-01..04, BOOST-STRUCT-01a..e, BOOST-MINOR-01) plus tc-3 + mutant upgrades for 6 exercises (ex-p02-07-coldstart-plot-curve, ex-p05-06-custom-dataset, ex-p03-08-coldstart-vec-gd, ex-p04-01-coldstart-group-leak, ex-p02-06-coldstart-pandas-agg, ex-p02-09-sqlite-agg — all verified on disk with 3 testCases and 2-3 negativeMutants), bringing Vitest to 14/14 files / 85/85 tests and E2E to 13 .spec.ts files (+tests/e2e/boost-regressions.spec.ts).",
+        "Honest remaining limitations confirmed: 0 HUMAN_REVIEWED (Gate F PENDING_HUMAN_ACCEPTANCE), torch 2.15.0+cpu without live RTX 4060 CUDA benchmarks, 3 LOCAL_WSL2_DOCKER lessons syntax_only, missing verbatim V3 Mục 6.2/6.3/6.5 spec text in repo (BLOCKED), 113/125 lessons lacking variantOfExerciseId, 59 2-TC coding exercises across 40 lessons (9 with except/ValueError in tc-2), and clean regime std=0.0 in run_ablation.py alongside the new boundary_noise_stress_2x2 regime."
+      ]
+    }
+  ],
+  "synthesis": {
+    "lessons_eligible_for_promotion": [
+      "lesson-p03-01",
+      "lesson-p03-05",
+      "lesson-p02-09",
+      "lesson-p03-08"
+    ],
+    "lessons_needing_note_refresh_only": [
+      "lesson-p02-03",
+      "lesson-p02-06",
+      "lesson-p05-06",
+      "lesson-p02-07",
+      "lesson-p03-02",
+      "lesson-p04-01"
+    ],
+    "pipeline_verdict": "READY_FOR_FINAL_GATE_AND_SYNC",
+    "required_doc_sync_targets": [
+      "HANDOFF.md",
+      "docs/v3/LESSON_AUDIT_MATRIX.json",
+      "docs/v3/reviews/MINOR_FIXES_71_TRACKING.md",
+      "docs/v3/KNOWN_LIMITATIONS.md",
+      "docs/v3/BUG_REGISTER.md",
+      "docs/v3/STATUS.md",
+      "docs/v3/TASKS.json",
+      "docs/v3/NEXT_TASKS.md",
+      "docs/v3/COMPLETION_MATRIX.json",
+      "docs/v3/TECHNICAL_TEST_REPORT.md",
+      "docs/v3/FINAL_ACADEMIC_VERDICT.md",
+      "docs/v3/FINAL_INDEPENDENT_AUDIT.md",
+      "docs/v3/FINAL_REPORT.md",
+      "docs/v3/reviews/PROFESSOR_FINAL_EXAM.md",
+      "docs/v3/reviews/SWARM_CROSS_REVIEW.md"
+    ],
+    "summary_vi": "Tổng hợp đối chứng read-only (git branch `codex/ai-forge-workspace-ux`, HEAD `185ee89a8b08ab7ff90cf210303f3a865172f3df`): (0) Phát hiện lỗi tổng hợp số liệu ở JSON Disk metrics đầu vào (`coding_exercises=0`, `three_plus_tc_coding=0`, `two_tc_coding=0`): thực tế trên đĩa `content/exercises/*.json` có 317 bài tập, 219 bài coding (160 bài 3+ TC, 59 bài 2 TC trên 40 bài học — trong đó 9 bài có `except/ValueError` ở `tc-2`), 348 `negativeMutants` và 0 `HUMAN_REVIEWED` leak. (1) Phân loại 20 bài trong `minor_lessons_resolved_2tc_on_disk`: 14/20 bài thực chất VẪN CÒN bài coding 2 TC trên đĩa (`p02-01`, `p02-02`, `p02-05`, `p02-10`, `p03-10`, `p04-04`, `p04-06`, `p04-10`, `p05-01`, `p05-04`, `p05-05`, `p05-08`, `p05-10`, `p06-07`); chỉ 6/20 bài thực sự còn 0 bài `<=2tc`, gồm: `lesson-p03-01` (đủ điều kiện nâng lên `APPROVED`, chỉ có mỗi lỗi 2 TC nay đã qua 3/3 TC & diệt 2/2 mutant), `lesson-p03-05` (đủ điều kiện nâng lên `APPROVED` vì ghi nhận duy nhất trong matrix/tracking là nâng `ex-p03-05-coldstart-multiclass-bayes` lên 3 TC; mức chênh `+5m` `40m vs 45m` tương đương/nhỏ hơn 9 bài đã `APPROVED` như `p01-03` +6m hay `p01-01` +7m), 3 bài chỉ refresh ghi chú do vẫn còn lưu ý `localWithPyodide=true` (`lesson-p02-03` kèm `35m vs 40m`, `lesson-p02-06`, `lesson-p05-06`), và `lesson-eng-03` (vốn đã `2tc_remaining=[none]` không stale nhưng giữ `APPROVED_WITH_MINOR_FIXES` do chênh `+10m` `20m vs 30m`). Ngoài danh sách 20 bài của prompt, còn 2 bài khác thực sự đủ điều kiện nâng lên `APPROVED` (`lesson-p02-09`, `lesson-p03-08`) và 3 bài khác chỉ refresh ghi chú vì vẫn còn 1 bài 2 TC khác (`lesson-p02-07`, `lesson-p03-02`, `lesson-p04-01`). Cả 11 bài tập mới nâng cấp từ SWARM (5) + BOOST (6) đều chạy pass 3/3 TC và diệt 100% `negativeMutants` trong `.venv`; shard 2 xác nhận `VERIFIED` cho `p02-q6`/`sqlite3`, `/playground` `numpy`, `ProjectStudioClient` và trung thực AI-simulation (`0 HUMAN_REVIEWED`). (2) Trạng thái `READY_FOR_FINAL_GATE_AND_SYNC`: cần chạy lại đầy đủ `CI=1 npm.cmd run verify:all` (hiện có 14 Vitest files / 85 tests và 13 E2E specs) để ghi vào `docs/v3/TECHNICAL_TEST_REPORT.md` và đồng bộ 15 tài liệu trong `required_doc_sync_targets` (cộng `START_HERE.md` ở gốc repo: 10, 14, 37) trước Gate F (`PENDING_HUMAN_ACCEPTANCE`)."
+  },
+  "disk_metrics_synced_at": "2026-12-06T21:48:00+07:00"
+}
