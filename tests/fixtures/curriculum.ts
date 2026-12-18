@@ -3,6 +3,7 @@ import evidenceIndex from '../../content/curriculum/EVIDENCE_INDEX.json';
 import assessments from '../../content/assessments/ASSESSMENTS.json';
 import middleAssessments from '../../content/assessments/phase-03-06.json';
 import advancedAssessments from '../../content/assessments/phase-07-11-tracks.json';
+import trackDaAssessments from '../../content/assessments/track-da.json';
 import type {
   AssessmentResult,
   CodingAttempt,
@@ -15,10 +16,17 @@ const projectIds = new Set(graph.projects.map((project) => project.id));
 const nodes = new Map([...graph.nodes, ...graph.assessments, ...graph.projects]
   .map((node) => [node.id, node]));
 const timestamp = '2026-12-02T00:00:00.000Z';
-const specs = [...assessments.assessments, ...middleAssessments.assessments, ...advancedAssessments.assessments];
-const lessonExercises = (
-  evidenceIndex as { lessonExercises?: Record<string, { core: string[] }> }
-).lessonExercises ?? {};
+const specs = [...assessments.assessments, ...middleAssessments.assessments, ...advancedAssessments.assessments, ...trackDaAssessments.assessments];
+const lessonExercises: Record<string, { core: string[] }> = {};
+for (const [exId, meta] of Object.entries(
+  evidenceIndex.exercises as unknown as Record<string, [string, string[], string, string, string, string?]>,
+)) {
+  if (!meta[5]) {
+    const entry = lessonExercises[meta[0]] ?? { core: [] };
+    entry.core.push(exId);
+    lessonExercises[meta[0]] = entry;
+  }
+}
 
 export function priorCurriculumEvidence(targetId: string, omitMilestoneId?: string) {
   const prerequisites = new Set<string>();

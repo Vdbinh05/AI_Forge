@@ -30,6 +30,9 @@ export interface GradedAssessmentOutcome {
   details: EvaluatedQuestionDetail[];
 }
 
+export const MAX_SM2_INTERVAL_DAYS = 180;
+const VIETNAM_UTC_OFFSET_MS = 7 * 60 * 60 * 1000;
+
 const RUBRIC_STOPWORDS = new Set([
   'the', 'and', 'for', 'with', 'from', 'that', 'this', 'when', 'only', 'not',
   'is', 'in', 'on', 'to', 'of', 'by', 'as', 'at', 'or', 'an', 'be', 'it',
@@ -57,7 +60,8 @@ const EN_REASONING_AND_ACTION_MARKERS = [
   'enabled', 'enabling', 'achieved', 'achieving', 'maintaining', 'maintained',
   'switched', 'switching', 'applied', 'applying', 'added', 'adding', 'quantized',
   'quantizing', 'chunked', 'chunking', 'cached', 'caching', 'filtered', 'filtering',
-  'capped', 'capping', 'lowered', 'lowering', 'cut',
+  'capped', 'capping', 'lowered', 'lowering', 'cut', 'aggregated', 'aggregating',
+  'reconciled', 'reconciling', 'deduplicated', 'deduplicating',
 ];
 
 const ENGLISH_CONSTRAINT_TOKENS = new Set([
@@ -65,6 +69,7 @@ const ENGLISH_CONSTRAINT_TOKENS = new Set([
   'imbalanced', 'overfitting', 'overfit', 'underfitting', 'memory', 'batch',
   'constraint', 'bottleneck', 'gpu', 'cpu', 'precision', 'recall', 'fp16', 'amp',
   'int8', 'drift', 'noise', 'skew', 'hallucination', 'context', 'throughput',
+  'grain', 'refund', 'refunds', 'cohort', 'retention', 'kpi', 'dax', 'peeking',
 ]);
 
 // Academically safe nonsense/placeholder tokens (NEVER include alpha, beta, gamma, delta, epsilon, def)
@@ -129,6 +134,10 @@ const NEGATED_MISCONCEPTION_PATTERNS: RegExp[] = [
   ),
   /(?:chỉ(?:\s+cần)?|nên)\s+(?:chọn|khoe)\s+(?:2|hai|vài)\s+(?:bức\s+)?ảnh\s+dự\s+đoán\s+đẹp\s+là\s+đủ/iu,
   /dijkstra\s+(?:luôn\s+tối\s+ưu|chạy\s+đúng|hoạt\s+động\s+đúng)\s+(?:với|trên|ngay\s+cả\s+khi\s+có)\s+(?:đồ\s+thị\s+có\s+)?(?:cạnh\s+)?trọng\s+số\s+âm/iu,
+  // Data Analyst & Retrieval misconceptions (SQL 1-to-N JOIN fan-out, A/B peeking, inverted L2 distance)
+  /(?:nên|cứ|chỉ\s+cần)\s+join\s+(?:trực\s+tiếp\s+)?`?orders`?\s+(?:với|và)\s+`?order_items`?\s+rồi\s+(?:tính\s+|lấy\s+)?`?sum\s*\(\s*(?:orders\.)?total_amount\s*\)`?/iu,
+  /(?:nên|cứ|phải)\s+dừng\s+sớm\s+(?:thí\s+nghiệm\s+|thử\s+nghiệm\s+)?a\/b(?:\s+test(?:ing)?)?\s+ngay\s+khi\s+(?:thấy\s+)?`?p(?:-value)?\s*<\s*0\.05`?/iu,
+  /khoảng\s+cách\s+l2\s+(?:càng\s+lớn|lớn\s+nhất)\s+(?:thì\s+|là\s+)?(?:hai\s+vector\s+)?càng\s+(?:giống\s+nhau|gần\s+nhau|tương\s+đồng)/iu,
 ];
 
 const WARNING_ADVICE_PREFIX_RE =
@@ -147,11 +156,10 @@ function hasUnnegatedMisconception(normalizedAnswer: string): boolean {
     let match: RegExpExecArray | null;
     while ((match = globalRe.exec(normalizedAnswer)) !== null) {
       const matchStart = match.index;
-      // Find start of the current clause using Unicode-safe Vietnamese boundaries (`\b` breaks on `à`, `đ`, etc.)
       const beforeMatch = normalizedAnswer.slice(0, matchStart);
       let clauseStart = 0;
       const boundaryRe =
-        /[.!?\n;,]|(?<![\p{L}\p{N}_])(?:nhưng|mà|còn|ngược\s+lại|tuy\s+nhiên|đồng\s+thời)(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])(?:và|kèm)\s+(?=(?:nên|phải|cần|cứ|luôn|dùng|bật|gọi|giữ|tính|fit|cộng|nhân|đặt|bỏ\s+qua|chỉ)(?![\p{L}\p{N}_]))/giu;
+        /[.!?\n;,]|(?<![\p{L}\p{N}_])(?:nhưng|mà|còn|ngược\s+lại|tuy\s+nhiên|đồng\s+thời)(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])(?:và|kèm)\s+(?=(?:nên|phải|cần|cứ|luôn|dùng|bật|gọi|giữ|tính|fit|cộng|nhân|đặt|bỏ\s+qua|chỉ|join|dừng)(?![\p{L}\p{N}_]))/giu;
       let bMatch: RegExpExecArray | null;
       while ((bMatch = boundaryRe.exec(normalizedAnswer)) !== null) {
         const endIdx = bMatch.index + bMatch[0].length;
@@ -161,7 +169,7 @@ function hasUnnegatedMisconception(normalizedAnswer: string): boolean {
       const trimmedPrefix = beforeMatch.slice(clauseStart).trimEnd();
       const isDirectModalNegation =
         /(?<![\p{L}\p{N}_])(?:không|chưa|chẳng|đừng|cấm)$/iu.test(trimmedPrefix) &&
-        /^(?:nên|phải|cần|được|dùng|gọi|bật|giữ|tính|fit|cộng|nhân|đặt|bỏ\s+qua|chọn|khoe)(?![\p{L}\p{N}_])/iu.test(
+        /^(?:nên|phải|cần|cứ|được|dùng|gọi|bật|giữ|tính|fit|cộng|nhân|đặt|bỏ\s+qua|chọn|khoe|join|dừng)(?![\p{L}\p{N}_])/iu.test(
           match[0],
         );
       const isNegatedByWarning =
@@ -207,7 +215,6 @@ function extractConceptCluster(
   const allSymbols = extractInlineSymbols(itemText);
   const nonPromptSymbols = allSymbols.filter((sym) => !promptSymbols.has(sym));
 
-  // Prefer non-prompt diagnostic concepts so echoing terms already in the prompt cannot satisfy a cluster
   const useNonPromptOnly = nonPromptTokens.length > 0 || nonPromptSymbols.length > 0;
   return {
     tokens: new Set(useNonPromptOnly ? nonPromptTokens : allTokens),
@@ -216,9 +223,10 @@ function extractConceptCluster(
 }
 
 /**
- * Validates open-ended self-review explanations against length, lexical diversity,
- * anti-prompt-echo novelty, non-prompt concept-cluster coverage, reasoning markers,
- * language requirement (English for Track B eng-q5), and misconception guards.
+ * Deterministic keyword/cluster + causal-reasoning + negation-aware misconception validator
+ * for open-ended self-review questions. Note: As a zero-backend local validator, this checks
+ * structural synthesis, anti-echo novelty, and known domain misconceptions rather than full LLM semantics;
+ * learners should also self-verify against `rubricChecklistVi` after submission.
  */
 export function validateRubricSelfReview(
   answer: unknown,
@@ -254,7 +262,6 @@ export function validateRubricSelfReview(
     s.toLowerCase().normalize('NFC').replace(/[`*_#>\s.,;:!?()[\]'"-]/g, '');
   const compactAns = compactText(normalizedAnswer);
 
-  // Anti-prompt-echo guard: copying/paraphrasing only words already in promptMarkdownVi never grants credit
   const rawPrompt = (question.promptMarkdownVi ?? '').trim();
   const normalizedPrompt = rawPrompt.toLowerCase().normalize('NFC');
   const promptTokens = new Set(extractTokens(rawPrompt));
@@ -300,7 +307,6 @@ export function validateRubricSelfReview(
 
   const answerSet = new Set(words);
 
-  // Special handling when prompt explicitly requires an English technical writeup (e.g., Track B eng-q5)
   const expectsEnglishWriteup = /viết\s+bằng\s+tiếng\s+anh/i.test(rawPrompt);
   if (expectsEnglishWriteup) {
     const asciiEnglishWords = new Set(
@@ -431,10 +437,15 @@ export function gradeAssessmentSubmission(options: {
         : [];
       correct = expected.length === actual.length && expected.every((v, i) => v === actual[i]);
     } else if (q.type === 'NUMERIC') {
-      const parsed = typeof ans === 'number' ? ans : Number(ans);
+      const parsed =
+        ans === null || ans === undefined || ans === '' || typeof ans === 'boolean'
+          ? NaN
+          : typeof ans === 'number'
+            ? ans
+            : Number(String(ans).trim());
       const tol = q.numericTolerance ?? 0;
       correct =
-        !Number.isNaN(parsed) &&
+        Number.isFinite(parsed) &&
         q.numericAnswer !== undefined &&
         Math.abs(parsed - q.numericAnswer) <= tol;
     } else if (q.type === 'RUBRIC_SELF_REVIEW') {
@@ -590,11 +601,6 @@ export interface LessonExerciseCountSummary {
   variantIndependentCount: number;
 }
 
-/**
- * Separates core required exercise counts from optional/redemption variant counts
- * without mutating persisted LessonProgress arrays, ensuring UI denominators never
- * get exceeded (e.g. prevents "Độc lập: 4/3").
- */
 export function summarizeLessonExerciseCounts(
   coreExerciseIds: readonly string[],
   variantExerciseIds: readonly string[],
@@ -616,12 +622,6 @@ export function summarizeLessonExerciseCounts(
 /**
  * 6-state Mastery State Machine:
  * NOT_STARTED -> LEARNING -> PRACTICED -> ASSESSMENT_PASSED -> MASTERED <-> REVIEW_NEEDED
- * Anti-gaming invariants (V3):
- * - Reading alone or solving only 1/3 exercises keeps state at LEARNING (never PRACTICED).
- * - Passing ALL core required exercises elevates to PRACTICED.
- * - Revealing L6 (or brute-forcing MCQ wrong choices) permanently taints that exerciseId across F5 reloads;
- *   independent mastery on a tainted exercise can only be redeemed by solving a linked variant exercise cleanly (<= L4).
- * - Passed Mastery Gate + all required exercises independently solved reaches MASTERED.
  */
 export function computeLessonMasteryState(options: {
   viewedAt: string | null;
@@ -691,7 +691,6 @@ export function applyReadingProgress(
 ): LessonProgress {
   const now = new Date().toISOString();
   const baseState = existing?.masteryState ?? 'NOT_STARTED';
-  // Reading NEVER elevates past LEARNING
   const nextState: MasteryState = baseState === 'NOT_STARTED' ? 'LEARNING' : baseState;
 
   return {
@@ -716,6 +715,7 @@ export function applyCodingAttemptToProgress(options: {
   allAttemptsForLesson: CodingAttempt[];
   taintedExerciseIds?: ReadonlySet<string>;
   variantsByOriginal?: Record<string, string[]>;
+  hasOverdueReview?: boolean;
 }): LessonProgress {
   const {
     existing,
@@ -725,6 +725,7 @@ export function applyCodingAttemptToProgress(options: {
     allAttemptsForLesson,
     taintedExerciseIds,
     variantsByOriginal,
+    hasOverdueReview,
   } = options;
   const now = new Date().toISOString();
   const combined = [...allAttemptsForLesson, attempt];
@@ -742,6 +743,7 @@ export function applyCodingAttemptToProgress(options: {
     attemptsForLesson: combined,
     requiredExerciseIds,
     passedGateAssessment,
+    hasOverdueReview: hasOverdueReview ?? existing?.masteryState === 'REVIEW_NEEDED',
     taintedExerciseIds,
     variantsByOriginal,
   });
@@ -845,13 +847,47 @@ export function aggregateSkillEvidence(options: {
 }
 
 /**
- * SM-2 Spaced Repetition Scheduler (0-5 recall quality).
+ * Computes the calendar day key (`YYYY-MM-DD`) in Vietnam local time (`UTC+07:00`).
+ */
+export function getVietnamStudyDayKey(dateInput: Date | string): string {
+  const ms = typeof dateInput === 'string' ? Date.parse(dateInput) : dateInput.getTime();
+  if (!Number.isFinite(ms)) return '1970-01-01';
+  const vnDate = new Date(ms + VIETNAM_UTC_OFFSET_MS);
+  return vnDate.toISOString().slice(0, 10);
+}
+
+/**
+ * SM-2 Spaced Repetition Scheduler (0-5 recall quality) with:
+ * - Duplicate same-day positive-tap idempotency before `dueAt` (prevents double-counting rapid clicks)
+ * - `MAX_SM2_INTERVAL_DAYS` (180 days) ceiling so multi-month gaps remain reviewable
+ * - Lapse recovery (`quality < 3` resets `repetitions = 0`, `intervalDays = 1`, increments `lapses`).
  */
 export function updateSm2ReviewSchedule(
   current: ReviewSchedule,
   quality: 0 | 1 | 2 | 3 | 4 | 5,
   nowDate: Date = new Date(),
 ): ReviewSchedule {
+  const nowMs = nowDate.getTime();
+  const dueMs = Date.parse(current.dueAt);
+  const lastMs = current.lastReviewedAt ? Date.parse(current.lastReviewedAt) : NaN;
+
+  // Idempotent guard: if already positively reviewed (`repetitions >= 1`) on the exact same Vietnam study day
+  // and `dueAt` is still in the future, a duplicate `quality >= 3` tap does not inflate repetitions/intervals twice.
+  if (
+    quality >= 3 &&
+    current.repetitions >= 1 &&
+    Number.isFinite(lastMs) &&
+    Number.isFinite(dueMs) &&
+    nowMs >= lastMs &&
+    nowMs < dueMs &&
+    getVietnamStudyDayKey(nowDate) === getVietnamStudyDayKey(new Date(lastMs))
+  ) {
+    return {
+      ...current,
+      lastReviewedAt: nowDate.toISOString(),
+    };
+  }
+
   let repetitions = current.repetitions;
   let intervalDays = current.intervalDays;
   let easeFactor = current.easeFactor;
@@ -867,7 +903,7 @@ export function updateSm2ReviewSchedule(
     } else if (repetitions === 1) {
       intervalDays = 6;
     } else {
-      intervalDays = Math.round(intervalDays * easeFactor);
+      intervalDays = Math.min(MAX_SM2_INTERVAL_DAYS, Math.round(intervalDays * easeFactor));
     }
     repetitions += 1;
   }
@@ -875,15 +911,53 @@ export function updateSm2ReviewSchedule(
   const nextEase = easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * (0.02)));
   easeFactor = Number(Math.min(3.0, Math.max(1.3, nextEase)).toFixed(2));
 
-  const nextDue = new Date(nowDate.getTime() + intervalDays * 24 * 60 * 60 * 1000);
+  const boundedInterval = Math.min(MAX_SM2_INTERVAL_DAYS, Math.max(1, intervalDays));
+  const nextDue = new Date(nowMs + boundedInterval * 24 * 60 * 60 * 1000);
 
   return {
     ...current,
-    intervalDays: Math.max(1, intervalDays),
+    intervalDays: boundedInterval,
     easeFactor,
     repetitions,
     lapses,
     dueAt: nextDue.toISOString(),
     lastReviewedAt: nowDate.toISOString(),
+  };
+}
+
+export interface PrioritizedSm2Backlog {
+  dueTodayBatch: ReviewSchedule[];
+  deferredBacklog: ReviewSchedule[];
+  totalOverdueCount: number;
+}
+
+/**
+ * Caps daily overdue SM-2 review load after multi-week study breaks so a large backlog
+ * never deadlocks the learner's weekly budget. Orders overdue items by highest lapse risk
+ * and oldest `dueAt` first.
+ */
+export function prioritizeSm2Backlog(
+  schedules: readonly ReviewSchedule[],
+  nowDate: Date = new Date(),
+  maxDailyItems = 15,
+): PrioritizedSm2Backlog {
+  const nowIso = nowDate.toISOString();
+  const safeCap =
+    typeof maxDailyItems === 'number' && Number.isFinite(maxDailyItems)
+      ? Math.max(1, Math.floor(maxDailyItems))
+      : 15;
+  const overdue = schedules
+    .filter((item) => item.dueAt <= nowIso)
+    .sort((a, b) => {
+      if (b.lapses !== a.lapses) return b.lapses - a.lapses;
+      const dueCmp = a.dueAt.localeCompare(b.dueAt);
+      if (dueCmp !== 0) return dueCmp;
+      return a.id.localeCompare(b.id);
+    });
+
+  return {
+    dueTodayBatch: overdue.slice(0, safeCap),
+    deferredBacklog: overdue.slice(safeCap),
+    totalOverdueCount: overdue.length,
   };
 }

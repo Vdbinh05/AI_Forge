@@ -361,7 +361,7 @@ test.describe('Swarm Adversarial E2E Retest Suite (Desktop 1440x900 & Mobile 390
       expect(l5HintAudit.l5PreCode).toBeGreaterThanOrEqual(1);
       expect(l5HintAudit.emInCode).toBe(0);
 
-      // Verify hasRevealedExplanation UX on variant-less lesson-p05-05 MCQ
+      // Verify hasRevealedExplanation UX on lesson-p05-05 MCQ (now backed by 135/135 variant exercise ex-p05-05-variant-warmup-cosine-lr)
       const mcqCard = practiceSection.locator('article').filter({ hasText: 'MCQ' }).first();
       await mcqCard
         .locator('[role="radiogroup"] label')
@@ -372,9 +372,7 @@ test.describe('Swarm Adversarial E2E Retest Suite (Desktop 1440x900 & Mobile 390
 
       const revealBtn = mcqCard.getByRole('button', { name: /Xem giải thích & đáp án/i });
       await expect(revealBtn).toBeVisible();
-      await expect(revealBtn).toContainText(
-        'sẽ khóa điểm tự giải độc lập & MASTERED vì bài chưa có biến thể',
-      );
+      await expect(revealBtn).toContainText('sẽ khóa điểm tự giải độc lập');
       await revealBtn.click();
 
       await mcqCard
@@ -389,7 +387,7 @@ test.describe('Swarm Adversarial E2E Retest Suite (Desktop 1440x900 & Mobile 390
         'Đúng rồi (đã mở giải thích trước khi chọn lại — không tính tự giải độc lập',
       );
       await expect(mcqStatus).toContainText(
-        'bài học này chưa có bài biến thể khôi phục nên trạng thái MASTERED sẽ bị khóa tới khi có biến thể hoặc đặt lại tiến độ',
+        'hãy tự giải bài biến thể bên dưới nếu muốn khôi phục điểm tự lực cho MASTERED',
       );
 
       const overflowPx = await page.evaluate(

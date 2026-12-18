@@ -1,0 +1,77 @@
+{
+  "id": "lesson-da-02",
+  "phaseId": "track-da",
+  "moduleId": "mod-track-da-analytics",
+  "titleVi": "DA 02: SQL Phân tích — Bẫy Nhân bản dòng JOIN 1-N & Tiền tổng hợp bằng CTE",
+  "titleEn": "DA 02: Analytical SQL — 1-to-N JOIN Fan-out Traps & Pre-Aggregation CTEs",
+  "estMinutes": 55,
+  "skillIds": [
+    "skill-da-sql-analytics"
+  ],
+  "prerequisites": [
+    "lesson-da-01"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "VIETNAMESE_AUTHORED",
+  "learningObjectivesVi": [
+    "Giải thích và tái hiện bằng số cụ thể lỗi **1-to-N JOIN Fan-out** khi nối bảng `orders` với `order_items` và `refunds` trong cùng một câu `SELECT`.",
+    "Sử dụng **Common Table Expressions (`WITH ... AS`)** để tiền tổng hợp (pre-aggregate) từng bảng con về đúng grain `order_id` trước khi `LEFT JOIN`.",
+    "Xử lý an toàn `COALESCE(col, 0)` khi `LEFT JOIN` gặp đơn không có hoàn tiền (`NULL`)."
+  ],
+  "whyItMattersVi": "Lỗi `JOIN` bảng đơn hàng với bảng chi tiết món hàng rồi gọi `SUM(orders.shipping_fee)` hoặc nối tiếp bảng hoàn tiền gây tích Đề-các chéo (chasm trap) là lỗi kinh điển nhất làm báo cáo SQL bị đội doanh thu lên 200%–500%.",
+  "careerRelevanceVi": "Hầu hết bài phỏng vấn SQL live-coding cho vị trí Data Analyst Intern đều có ít nhất 1 câu kiểm tra bẫy `1-to-N` hoặc `N-to-1-to-M` fan-out.",
+  "quickRecallVi": "Ở `lesson-p02-09` và `lesson-da-01`, bạn đã biết khái niệm grain. Giờ ta giải quyết triệt để bài toán giữ nguyên grain khi kết nối nhiều bảng SQLite.",
+  "everydayAnalogyVi": "Nếu 1 đơn hàng có phí ship 30.000đ và gồm 3 món hàng, việc `JOIN` trực tiếp rồi cộng cột phí ship giống như bắt khách trả tiền ship 3 lần cho cùng một kiện hàng.",
+  "technicalDefinitionVi": "**Quy tắc Pre-Aggregate Before JOIN (Chống Fan-out & Chasm Trap)**:\n- Khi bảng cha $O$ (grain `order_id`) nối với bảng con $I$ (`1:N` items) và bảng con $R$ (`1:M` refunds), nối trực tiếp `O LEFT JOIN I LEFT JOIN R` sinh ra $N \\times M$ dòng cho mỗi đơn!\n- **Giải pháp chuẩn**: Gom nhóm $I \\to I_{\\text{agg}}(\\text{order\\_id})$ và $R \\to R_{\\text{agg}}(\\text{order\\_id})$ trong các CTE riêng, sau đó nối `1-1` với $O$ và bọc `COALESCE(..., 0)`.",
+  "stepByStepExplanationMarkdownVi": "### 1. Chẩn đoán bẫy Chasm Trap khi nối 2 bảng con\nGiả sử đơn `O1` có `shipping_fee = 30`, gồm **2 dòng** trong `order_items` (`100` và `50`, tổng `150`) và **2 lần** hoàn tiền nhỏ trong `refunds` (`10` và `20`, tổng `30`).\n- Nếu viết: `SELECT SUM(i.amount), SUM(r.refund), SUM(o.shipping_fee) FROM orders o LEFT JOIN order_items i USING(order_id) LEFT JOIN refunds r USING(order_id)`:\n  - SQL tạo $2 \\times 2 = 4$ dòng ghép chéo!\n  - `SUM(i.amount)` bị nhân đôi thành `300` (đúng là `150`).\n  - `SUM(r.refund)` bị nhân đôi thành `60` (đúng là `30`).\n  - `SUM(o.shipping_fee)` bị nhân bốn thành `120` (đúng là `30`)!\n\n### 2. Mẫu CTE Tiền tổng hợp chuẩn mực\n1. `item_totals`: `SELECT order_id, SUM(qty * unit_price) AS items_gross FROM order_items GROUP BY order_id`\n2. `refund_totals`: `SELECT order_id, SUM(refund_amount) AS refund_total FROM refunds GROUP BY order_id`\n3. Truy vấn chính ở đúng grain `orders`: nối `1-1` với hai CTE trên bằng `LEFT JOIN` + `COALESCE`.",
+  "workedExampleMarkdownVi": "Áp dụng mẫu 2 CTE cho đơn `O1` ở trên:\n- `item_totals` cho đúng 1 dòng `('O1', 150)`.\n- `refund_totals` cho đúng 1 dòng `('O1', 30)`.\n- Kết quả nối `1-1`: `net_total = 150 + 30 (ship) - 30 (refund) = 150` — chính xác tuyệt đối, không bị nhân bản một đồng nào.",
+  "runnableCodeExample": {
+    "titleVi": "So sánh SQL JOIN ngây thơ bị Fan-out vs CTE Tiền tổng hợp chuẩn trong SQLite",
+    "language": "python",
+    "code": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\nconn.executescript(\"\"\"\nCREATE TABLE orders (order_id TEXT PRIMARY KEY, status TEXT, shipping_fee REAL);\nCREATE TABLE order_items (order_id TEXT, sku TEXT, amount REAL);\nCREATE TABLE refunds (order_id TEXT, refund_amount REAL);\nINSERT INTO orders VALUES ('O1', 'PAID', 30.0), ('O2', 'PAID', 20.0);\nINSERT INTO order_items VALUES ('O1', 'A', 100.0), ('O1', 'B', 50.0), ('O2', 'A', 80.0);\nINSERT INTO refunds VALUES ('O1', 10.0), ('O1', 20.0);\n\"\"\")\n\nnaive = conn.execute(\"\"\"\nSELECT SUM(i.amount) + SUM(o.shipping_fee) - SUM(COALESCE(r.refund_amount, 0))\nFROM orders o LEFT JOIN order_items i USING(order_id) LEFT JOIN refunds r USING(order_id)\nWHERE o.status = 'PAID'\n\"\"\").fetchone()[0]\n\nsafe_cte = conn.execute(\"\"\"\nWITH item_agg AS (\n  SELECT order_id, SUM(amount) AS item_rev FROM order_items GROUP BY order_id\n),\nrefund_agg AS (\n  SELECT order_id, SUM(refund_amount) AS ref_rev FROM refunds GROUP BY order_id\n)\nSELECT SUM(COALESCE(i.item_rev, 0) + o.shipping_fee - COALESCE(r.ref_rev, 0))\nFROM orders o\nLEFT JOIN item_agg i USING(order_id)\nLEFT JOIN refund_agg r USING(order_id)\nWHERE o.status = 'PAID'\n\"\"\").fetchone()[0]\n\nprint(f\"Naive fan-out={naive:.1f} vs Safe CTE={safe_cte:.1f}\")",
+    "lineExplanationsVi": [
+      "Tạo ví dụ tối thiểu gồm đơn `O1` có 2 món hàng + 2 khoản hoàn tiền và đơn `O2` có 1 món hàng + 0 hoàn tiền.",
+      "Truy vấn `naive` bị nhân chéo `O1` thành 4 dòng (`300 + 120 - 60 = 360` cộng `O2 = 100`) khiến doanh thu phình sai thành `460.0`.",
+      "Truy vấn `safe_cte` gom từng bảng con về đúng khóa `order_id` trước khi `LEFT JOIN`, trả về đúng `250.0` (`150+30-30 + 80+20-0`)."
+    ],
+    "expectedOutput": "Naive fan-out=460.0 vs Safe CTE=250.0"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng chỉ cần thêm `DISTINCT` vào `SELECT` là sửa được lỗi `SUM()` bị nhân bản dòng sau `JOIN`.",
+    "Dùng `INNER JOIN` với bảng `refunds` khiến toàn bộ các đơn hàng tốt (không bị hoàn tiền) biến mất khỏi báo cáo doanh thu."
+  ],
+  "commonErrorsVi": [
+    "Viết `i.item_rev - r.ref_rev` mà không bọc `COALESCE(r.ref_rev, 0)`, khiến `100 - NULL` biến thành `NULL` trong SQL!",
+    "Đặt điều kiện lọc bảng phải ở mệnh đề `WHERE` sau `LEFT JOIN` (ví dụ `WHERE r.reason = 'DAMAGED'`), vô tình biến `LEFT JOIN` thành `INNER JOIN`."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra `SELECT COUNT(*) FROM (<câu JOIN của bạn>)`: nếu số dòng lớn hơn số dòng của bảng gốc bên trái mà bạn đang muốn tính tổng trên đó, bạn chắc chắn đang bị fan-out.",
+  "guidedPracticeExerciseId": "ex-da-02-mcq-chasm-trap",
+  "independentPracticeExerciseIds": [
+    "ex-da-02-debug-sql-fanout"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-da-02-1",
+      "questionVi": "Trong SQL, điều gì xảy ra nếu bạn tính `150.0 - r.ref_total` sau phép `LEFT JOIN` cho một đơn hàng chưa từng bị hoàn tiền (`r.ref_total` là `NULL`)?",
+      "optionsVi": [
+        "SQL tự động coi `NULL` là `0` nên kết quả bằng `150.0`",
+        "SQL ném ngoại lệ chia cho không và hủy toàn bộ truy vấn",
+        "SQL giữ nguyên giá trị cột bên trái nhưng chuyển kiểu dữ liệu sang chuỗi",
+        "Kết quả phép trừ biến thành `NULL`, làm mất doanh thu đơn đó nếu không bọc `COALESCE(r.ref_total, 0)`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Trong SQL chuẩn, mọi phép toán số học cộng/trừ/nhân/chia với `NULL` đều trả về `NULL`; bắt buộc dùng `COALESCE(r.ref_total, 0)`."
+    }
+  ],
+  "masteryGateRuleVi": "Sửa sạch lỗi JOIN fan-out và bẫy trừ `NULL` bằng CTE trong bài thực hành SQLite với ít nhất 3 test cases.",
+  "recommendedReviewActivityVi": "Tự vẽ sơ đồ số dòng trước và sau mỗi phép `LEFT JOIN` cho quan hệ `1:N` và `N:1:M`.",
+  "vocabularyKeys": [
+    "term-join-fanout",
+    "term-sql-cte"
+  ],
+  "sourceIds": [
+    "src-sql-sqlite-window",
+    "src-py-sqlite3-docs"
+  ]
+}

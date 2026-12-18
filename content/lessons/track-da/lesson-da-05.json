@@ -1,0 +1,78 @@
+{
+  "id": "lesson-da-05",
+  "phaseId": "track-da",
+  "moduleId": "mod-track-da-analytics",
+  "titleVi": "DA 05: Định nghĩa Hệ thống KPI Kinh doanh, Mô hình Star Schema (Fact/Dim) & Tư duy DAX",
+  "titleEn": "DA 05: Business KPI Definitions, Star Schema Modeling & DAX Filter Context",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-da-bi-modeling"
+  ],
+  "prerequisites": [
+    "lesson-da-02",
+    "lesson-da-04"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "VIETNAMESE_AUTHORED",
+  "learningObjectivesVi": [
+    "Định nghĩa chặt chẽ bộ công thức KPI thương mại điện tử (GMV, Net Revenue, AOV, Refund Rate, Repeat Purchase Rate) kèm mẫu số và tử số không mơ hồ.",
+    "Thiết kế **Star Schema** tách bảng `Fact` (giao dịch định lượng) khỏi các bảng `Dimension` (`dim_date`, `dim_product`, `dim_customer`) với chiều lọc `1-to-Many` rõ ràng.",
+    "Phân biệt **Calculated Column** (ngữ cảnh dòng, tốn RAM) với **Measure** (ngữ cảnh lọc động — Filter Context, như `DIVIDE` và `CALCULATE`) và kiểm chứng sai lầm 'trung bình của các trung bình'."
+  ],
+  "whyItMattersVi": "Hai phòng ban họp giao ban cãi nhau vì số AOV hay tỷ lệ hoàn tiền lệch nhau thường bắt nguồn từ việc chưa thống nhất tử số/mẫu số KPI hoặc tính cột tỷ lệ trên từng dòng rồi đem lấy `AVERAGE`.",
+  "careerRelevanceVi": "Thiết kế Star Schema và giải thích vì sao phải viết Measure `DIVIDE(SUM(Net), DISTINCTCOUNT(OrderId))` thay vì `AVERAGE` cột đơn lẻ là câu hỏi phỏng vấn cốt lõi của vị trí BI / Data Analyst Intern.",
+  "quickRecallVi": "Sau khi đã làm sạch và Unpivot dữ liệu ở `lesson-da-04`, bước tiếp theo trước khi lên Dashboard là tổ chức các bảng thành mô hình Star Schema và khóa công thức KPI.",
+  "everydayAnalogyVi": "Tính `AVERAGE` của tỷ lệ phần trăm từng cửa hàng giống như gộp cửa hàng A (bán 1000 đơn, hoàn 1%) với quầy nhỏ B (bán 2 đơn, hoàn 50%) rồi báo cáo công ty bị hoàn trung bình `25.5%` — trong khi thực tế toàn công ty chỉ hoàn `11/1002 = 1.1%`!",
+  "technicalDefinitionVi": "**Từ điển KPI Chuẩn & Ngữ cảnh lọc DAX**:\n- $\\text{AOV (Average Order Value)} = \\frac{\\sum \\text{Net Revenue}}{\\text{COUNT(DISTINCT paid\\_order\\_id)}}$ (tính trên tập đơn hợp lệ trong ngữ cảnh lọc hiện hành).\n- **Non-Additive Ratio Rule**: Mọi chỉ số tỷ lệ ($R = \\frac{\\sum X}{\\sum Y}$) là **không cộng tính** qua các chiều; bắt buộc cộng tử số và cộng mẫu số riêng trong Filter Context rồi mới chia (`DIVIDE(SUM(X), SUM(Y), 0)`).\n- *Lưu ý công cụ*: Tệp `.pbix` được dựng trên **Power BI Desktop (Windows 11)**; trong bài học browser này, ta kiểm chứng toán học của Star Schema và ngữ cảnh lọc Measure bằng mô hình đối chiếu Python/SQLite.",
+  "stepByStepExplanationMarkdownVi": "### 1. Thiết kế Star Schema chuẩn cho E-Commerce\n- **`fact_order_items`** (grain: `1 dòng = 1 món hàng trong đơn`): `order_item_id`, `order_id`, `date_key`, `customer_key`, `product_key`, `qty`, `gross_item_amount`, `discount_allocated`, `net_item_amount`.\n- **`dim_date`**: `date_key`, `date`, `year`, `quarter`, `month`, `is_weekend`.\n- **`dim_product`**: `product_key`, `sku`, `category`, `brand`.\n- **`dim_customer`**: `customer_key`, `segment`, `acquisition_channel`, `signup_month`.\n\n### 2. Ba quy tắc DAX / BI sống còn\n1. **Measure > Calculated Column cho tỷ lệ**: Cột tính sẵn tính cố định lúc nạp bảng, không co giãn đúng khi người dùng chọn Slicer tháng/danh mục.\n2. **Luôn dùng `DIVIDE(num, den, 0)`**: Tránh `Infinity` hoặc `NaN` làm vỡ thẻ KPI trên dashboard khi một danh mục mới chưa có đơn.\n3. **Chiều lọc `1 -> *` một hướng**: Từ `dim_*` lọc xuống `fact_*`; hạn chế quan hệ `Many-to-Many` hai chiều gây nhập nhằng ngữ cảnh lọc.",
+  "workedExampleMarkdownVi": "Cửa hàng Hà Nội có `Net = 900`, `Orders = 9` (`AOV = 100`). Cửa hàng Đà Nẵng có `Net = 200`, `Orders = 1` (`AOV = 200`).\n- Sai lầm lấy trung bình cộng 2 cửa hàng: `(100 + 200) / 2 = 150.0`.\n- Measure chuẩn theo Filter Context toàn quốc: `SUM(Net) / DISTINCTCOUNT(Orders) = (900 + 200) / (9 + 1) = 110.0`.",
+  "runnableCodeExample": {
+    "titleVi": "Mô phỏng Filter Context của Star Schema Measure và chứng minh sai số trung bình cộng tỷ lệ",
+    "language": "python",
+    "code": "def evaluate_kpi_measure(fact_rows: list[dict], dim_products: dict[str, str], category_filter: str | None = None) -> dict[str, float]:\n    filtered = [\n        r for r in fact_rows\n        if r[\"status\"] == \"PAID\" and (category_filter is None or dim_products.get(r[\"sku\"]) == category_filter)\n    ]\n    net_rev = sum(float(r[\"net_amount\"]) for r in filtered)\n    distinct_orders = len({r[\"order_id\"] for r in filtered})\n    aov = net_rev / distinct_orders if distinct_orders > 0 else 0.0\n    return {\"net_revenue\": round(net_rev, 2), \"orders\": distinct_orders, \"aov\": round(aov, 2)}\n\ndim_prod = {\"SKU1\": \"Electronics\", \"SKU2\": \"Books\"}\nfacts = [\n    {\"order_id\": \"O1\", \"sku\": \"SKU1\", \"status\": \"PAID\", \"net_amount\": 300.0},\n    {\"order_id\": \"O1\", \"sku\": \"SKU2\", \"status\": \"PAID\", \"net_amount\": 50.0},\n    {\"order_id\": \"O2\", \"sku\": \"SKU2\", \"status\": \"PAID\", \"net_amount\": 50.0},\n]\nprint(\"All:\", evaluate_kpi_measure(facts, dim_prod))\nprint(\"Books:\", evaluate_kpi_measure(facts, dim_prod, \"Books\"))",
+    "lineExplanationsVi": [
+      "Áp dụng ngữ cảnh lọc từ bảng chiều `dim_products` xuống bảng `fact_rows` trước khi tổng hợp.",
+      "Đếm `len({r['order_id'] ...})` tương đương `DISTINCTCOUNT(fact[order_id])` để đơn `O1` có 2 món không bị đếm thành 2 đơn hàng!",
+      "Trả về `0.0` an toàn khi tập lọc rỗng, tương đương hàm `DIVIDE(..., ..., 0)` trong DAX."
+    ],
+    "expectedOutput": "All: {'net_revenue': 400.0, 'orders': 2, 'aov': 200.0}\nBooks: {'net_revenue': 100.0, 'orders': 2, 'aov': 50.0}"
+  },
+  "commonMisconceptionsVi": [
+    "Tạo cột tính sẵn `margin_pct` trên từng dòng rồi kéo vào thẻ `Average of margin_pct` trên Power BI để báo cáo biên lợi nhuận toàn công ty.",
+    "Nhét mọi thuộc tính mô tả của khách hàng và sản phẩm vào chung một bảng phẳng khổng lồ (One Big Table) mà không kiểm soát trùng lặp chiều hoặc khuyết ngày trên trục thời gian."
+  ],
+  "commonErrorsVi": [
+    "Tính AOV bằng `SUM(net_item_amount) / COUNT(*)` trên bảng `fact_order_items` (đếm số dòng món hàng thay vì `COUNT(DISTINCT order_id)`).",
+    "Không có bảng chiều lịch `dim_date` liên tục khiến các biểu đồ so sánh cùng kỳ (`SAMEPERIODLASTYEAR` / MoM) bị sai khi có ngày nghỉ không phát sinh đơn."
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm chứng một Measure DAX mới bằng cách lọc thử 1 tháng và 2 đơn hàng nhỏ trên SQLite/Python xem tử số, mẫu số và thương số có khớp nhau đến từng chữ số thập phân không.",
+  "guidedPracticeExerciseId": "ex-da-05-mcq-dax-measure",
+  "independentPracticeExerciseIds": [
+    "ex-da-05-coldstart-star-kpi"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-da-05-1",
+      "questionVi": "Trên bảng `fact_order_items` (mỗi dòng là 1 món hàng trong đơn), công thức Measure nào tính đúng Giá trị đơn hàng trung bình (AOV)?",
+      "optionsVi": [
+        "`AVERAGE(fact_order_items[net_item_amount])`",
+        "`DIVIDE(SUM(fact_order_items[net_item_amount]), COUNTROWS(fact_order_items), 0)`",
+        "`SUM(fact_order_items[net_item_amount]) / COUNT(dim_product[product_key])`",
+        "`DIVIDE(SUM(fact_order_items[net_item_amount]), DISTINCTCOUNT(fact_order_items[order_id]), 0)`"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Vì bảng ở grain món hàng (`order_item`), một đơn có nhiều món; mẫu số AOV bắt buộc là số mã đơn duy nhất `DISTINCTCOUNT(order_id)` kèm `DIVIDE(..., 0)` chống chia 0."
+    }
+  ],
+  "masteryGateRuleVi": "Tự cài đặt bộ tính KPI trên mô hình Star Schema xử lý đúng ngữ cảnh lọc, `DISTINCTCOUNT(order_id)` và mẫu số bằng 0.",
+  "recommendedReviewActivityVi": "Vẽ sơ đồ Star Schema 1 bảng Fact + 3 bảng Dim cho bài toán bán lẻ và ghi rõ grain của bảng Fact ở góc trên cùng.",
+  "vocabularyKeys": [
+    "term-star-schema",
+    "term-dax-filter-context"
+  ],
+  "sourceIds": [
+    "src-bi-ms-star-schema",
+    "src-sql-sqlite-window"
+  ]
+}

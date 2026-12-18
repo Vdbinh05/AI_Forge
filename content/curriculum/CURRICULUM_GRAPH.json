@@ -115,6 +115,14 @@
       "scope": "parallel-track",
       "titleVi": "Track B: Tiếng Anh kỹ thuật cho AI",
       "titleEn": "Track B: Technical English for AI"
+    },
+    {
+      "id": "track-da",
+      "number": null,
+      "track": "Track DA",
+      "scope": "parallel-track",
+      "titleVi": "Track DA: Phân tích Dữ liệu Thực chiến (Data Analyst)",
+      "titleEn": "Track DA: Practical Data Analyst Path"
     }
   ],
   "modules": [
@@ -267,6 +275,12 @@
       "phaseId": "track-b",
       "titleVi": "Track B: Tiếng Anh kỹ thuật cho AI",
       "titleEn": "Track B: Technical English for AI"
+    },
+    {
+      "id": "mod-track-da-analytics",
+      "phaseId": "track-da",
+      "titleVi": "Track DA: SQL Phân tích, BI Modeling, Thống kê A/B & Decision Memo",
+      "titleEn": "Track DA: Analytical SQL, BI Modeling, A/B Stats & Decision Memos"
     }
   ],
   "skills": [
@@ -522,6 +536,42 @@
         "Target A",
         "Target B",
         "Target C"
+      ]
+    },
+    {
+      "id": "skill-agent-eval-llmops",
+      "phaseId": "phase-08",
+      "titleVi": "Kiểm chứng Code AI, Eval-Driven Development, Bounded Agents/MCP & LLMOps",
+      "titleEn": "AI Code Verification, Eval-Driven Dev, Bounded Agents/MCP & LLMOps",
+      "targetRoles": [
+        "Target A"
+      ]
+    },
+    {
+      "id": "skill-da-sql-analytics",
+      "phaseId": "track-da",
+      "titleVi": "SQL Phân tích Thực chiến: Grain, Bẫy JOIN 1-N, CTE & Window Functions",
+      "titleEn": "Analytical SQL: Data Grain, JOIN Fan-out, CTEs & Window Functions",
+      "targetRoles": [
+        "Target DA"
+      ]
+    },
+    {
+      "id": "skill-da-bi-modeling",
+      "phaseId": "track-da",
+      "titleVi": "Làm sạch Excel/Power Query -> Pandas, Hệ thống KPI, Star Schema & DAX",
+      "titleEn": "Excel/Power Query to Pandas, KPI Systems, Star Schema & Power BI/DAX",
+      "targetRoles": [
+        "Target DA"
+      ]
+    },
+    {
+      "id": "skill-da-product-ab-stats",
+      "phaseId": "track-da",
+      "titleVi": "Funnel, Cohort Retention, Thống kê Kiểm định A/B & Bản ghi nhớ Quyết định",
+      "titleEn": "Conversion Funnels, Cohort Retention, A/B Testing & Decision Memos",
+      "targetRoles": [
+        "Target DA"
       ]
     }
   ],
@@ -2860,6 +2910,196 @@
         "skill-eng-technical"
       ],
       "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p08-09",
+      "nodeType": "lesson",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-prod-security",
+      "phase": 8,
+      "title": "Kiểm chứng Code do Coding Agent sinh ra & Phát triển dựa trên Đánh giá (Eval-Driven Development)",
+      "titleVi": "Kiểm chứng Code do Coding Agent sinh ra & Phát triển dựa trên Đánh giá (Eval-Driven Development)",
+      "titleEn": "Verifying AI-Generated Code & Eval-Driven AI Development",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-p08-05",
+        "lesson-p01-15"
+      ],
+      "skillIds": [
+        "skill-agent-eval-llmops",
+        "skill-py-debug-test"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-p08-10",
+      "nodeType": "lesson",
+      "phaseId": "phase-08",
+      "moduleId": "mod-p08-prod-security",
+      "phase": 8,
+      "title": "Bounded AI Agents, Tool Calling/MCP, GraphRAG vs Vector RAG & Vận hành LLMOps",
+      "titleVi": "Bounded AI Agents, Tool Calling/MCP, GraphRAG vs Vector RAG & Vận hành LLMOps",
+      "titleEn": "Bounded AI Agents, MCP Tool Contracts, GraphRAG Tradeoffs & LLMOps",
+      "estMinutes": 55,
+      "prerequisites": [
+        "lesson-p08-08",
+        "lesson-p08-09"
+      ],
+      "skillIds": [
+        "skill-agent-eval-llmops",
+        "skill-rag-engineering"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-da-01",
+      "nodeType": "lesson",
+      "phaseId": "track-da",
+      "moduleId": "mod-track-da-analytics",
+      "phase": null,
+      "title": "DA 01: Tư duy Grain dữ liệu, Kiểm toán Chất lượng, NULL, Trùng lặp & Hoàn tiền",
+      "titleVi": "DA 01: Tư duy Grain dữ liệu, Kiểm toán Chất lượng, NULL, Trùng lặp & Hoàn tiền",
+      "titleEn": "DA 01: Data Grain, Quality Auditing, NULLs, Duplicates & Refunds",
+      "estMinutes": 45,
+      "prerequisites": [
+        "assess-p02-mastery"
+      ],
+      "skillIds": [
+        "skill-da-sql-analytics"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-da-02",
+      "nodeType": "lesson",
+      "phaseId": "track-da",
+      "moduleId": "mod-track-da-analytics",
+      "phase": null,
+      "title": "DA 02: SQL Phân tích — Bẫy Nhân bản dòng JOIN 1-N & Tiền tổng hợp bằng CTE",
+      "titleVi": "DA 02: SQL Phân tích — Bẫy Nhân bản dòng JOIN 1-N & Tiền tổng hợp bằng CTE",
+      "titleEn": "DA 02: Analytical SQL — 1-to-N JOIN Fan-out Traps & Pre-Aggregation CTEs",
+      "estMinutes": 55,
+      "prerequisites": [
+        "lesson-da-01"
+      ],
+      "skillIds": [
+        "skill-da-sql-analytics"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-da-03",
+      "nodeType": "lesson",
+      "phaseId": "track-da",
+      "moduleId": "mod-track-da-analytics",
+      "phase": null,
+      "title": "DA 03: SQL Window Functions — ROW_NUMBER, LAG/LEAD & Chỉ số Cuốn chiếu (Rolling KPIs)",
+      "titleVi": "DA 03: SQL Window Functions — ROW_NUMBER, LAG/LEAD & Chỉ số Cuốn chiếu (Rolling KPIs)",
+      "titleEn": "DA 03: SQL Window Functions — Deduplication, Top-N, LAG & Rolling Averages",
+      "estMinutes": 55,
+      "prerequisites": [
+        "lesson-da-02"
+      ],
+      "skillIds": [
+        "skill-da-sql-analytics"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-da-04",
+      "nodeType": "lesson",
+      "phaseId": "track-da",
+      "moduleId": "mod-track-da-analytics",
+      "phase": null,
+      "title": "DA 04: Quy trình Làm sạch & Đối soát Bảng từ Excel/Power Query sang Pandas",
+      "titleVi": "DA 04: Quy trình Làm sạch & Đối soát Bảng từ Excel/Power Query sang Pandas",
+      "titleEn": "DA 04: Reproducible Cleaning & Reconciliation from Excel/Power Query to Pandas",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-da-01",
+        "lesson-p02-06"
+      ],
+      "skillIds": [
+        "skill-da-bi-modeling",
+        "skill-data-numpy-pandas"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-da-05",
+      "nodeType": "lesson",
+      "phaseId": "track-da",
+      "moduleId": "mod-track-da-analytics",
+      "phase": null,
+      "title": "DA 05: Định nghĩa Hệ thống KPI Kinh doanh, Mô hình Star Schema (Fact/Dim) & Tư duy DAX",
+      "titleVi": "DA 05: Định nghĩa Hệ thống KPI Kinh doanh, Mô hình Star Schema (Fact/Dim) & Tư duy DAX",
+      "titleEn": "DA 05: Business KPI Definitions, Star Schema Modeling & DAX Filter Context",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-da-02",
+        "lesson-da-04"
+      ],
+      "skillIds": [
+        "skill-da-bi-modeling"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-da-06",
+      "nodeType": "lesson",
+      "phaseId": "track-da",
+      "moduleId": "mod-track-da-analytics",
+      "phase": null,
+      "title": "DA 06: Phân tích Phễu Chuyển đổi (Funnel), Giữ chân Đoàn hệ (Cohort Retention) & Phân khúc",
+      "titleVi": "DA 06: Phân tích Phễu Chuyển đổi (Funnel), Giữ chân Đoàn hệ (Cohort Retention) & Phân khúc",
+      "titleEn": "DA 06: Conversion Funnels, Cohort Retention Matrices & Customer Segmentation",
+      "estMinutes": 50,
+      "prerequisites": [
+        "lesson-da-03",
+        "lesson-da-05"
+      ],
+      "skillIds": [
+        "skill-da-product-ab-stats"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-da-07",
+      "nodeType": "lesson",
+      "phaseId": "track-da",
+      "moduleId": "mod-track-da-analytics",
+      "phase": null,
+      "title": "DA 07: Thống kê Ứng dụng & Kiểm định A/B — Cỡ mẫu, Khoảng tin cậy 95%, p-value & Bẫy Peeking",
+      "titleVi": "DA 07: Thống kê Ứng dụng & Kiểm định A/B — Cỡ mẫu, Khoảng tin cậy 95%, p-value & Bẫy Peeking",
+      "titleEn": "DA 07: Applied Statistics & A/B Testing — Sample Size, 95% CI, SRM & Peeking Traps",
+      "estMinutes": 55,
+      "prerequisites": [
+        "lesson-da-06"
+      ],
+      "skillIds": [
+        "skill-da-product-ab-stats"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
+    },
+    {
+      "id": "lesson-da-08",
+      "nodeType": "lesson",
+      "phaseId": "track-da",
+      "moduleId": "mod-track-da-analytics",
+      "phase": null,
+      "title": "DA 08: Thiết kế Dashboard Power BI Thực dụng, Diễn giải Giới hạn Dữ liệu & Bản ghi nhớ Quyết định",
+      "titleVi": "DA 08: Thiết kế Dashboard Power BI Thực dụng, Diễn giải Giới hạn Dữ liệu & Bản ghi nhớ Quyết định",
+      "titleEn": "DA 08: Actionable Power BI Dashboards, Data Limitations & Executive Decision Memos",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-da-05",
+        "lesson-da-07"
+      ],
+      "skillIds": [
+        "skill-da-bi-modeling",
+        "skill-da-product-ab-stats"
+      ],
+      "executionRuntime": "PYODIDE_BROWSER"
     }
   ],
   "assessments": [
@@ -3092,6 +3332,24 @@
         "skill-eng-technical"
       ],
       "examMode": true
+    },
+    {
+      "id": "assess-da-mastery",
+      "phaseId": "track-da",
+      "moduleId": "mod-track-da-analytics",
+      "titleVi": "Cổng Mastery Track DA: Phân tích Dữ liệu Thực chiến (Data Analyst)",
+      "titleEn": "Track DA Practical Data Analyst Mastery Gate",
+      "estMinutes": 45,
+      "prerequisites": [
+        "lesson-da-08",
+        "proj-4-da-ecommerce"
+      ],
+      "skillIds": [
+        "skill-da-sql-analytics",
+        "skill-da-bi-modeling",
+        "skill-da-product-ab-stats"
+      ],
+      "examMode": true
     }
   ],
   "projects": [
@@ -3238,6 +3496,26 @@
       "executionRuntime": "LOCAL_PYTHON_CPU"
     },
     {
+      "id": "proj-4-da-ecommerce",
+      "kind": "portfolio-project",
+      "phaseId": "track-da",
+      "moduleId": "mod-track-da-analytics",
+      "titleVi": "Portfolio Project 4: Case Phân tích E-Commerce Thực chiến (Data Analyst)",
+      "titleEn": "Portfolio Project 4: End-to-End E-Commerce Data Analytics Case",
+      "estMinutes": 240,
+      "prerequisites": [
+        "lesson-da-03",
+        "lesson-da-07",
+        "lesson-da-08"
+      ],
+      "skillIds": [
+        "skill-da-sql-analytics",
+        "skill-da-bi-modeling",
+        "skill-da-product-ab-stats"
+      ],
+      "executionRuntime": "LOCAL_PYTHON_CPU"
+    },
+    {
       "id": "proj-research-ext",
       "kind": "research-extension",
       "phaseId": "phase-11",
@@ -3258,5 +3536,9 @@
       ],
       "executionRuntime": "LOCAL_RTX4060_GPU"
     }
+  ],
+  "optionalExtensionNodeIds": [
+    "lesson-p08-09",
+    "lesson-p08-10"
   ]
 }

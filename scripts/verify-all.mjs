@@ -68,7 +68,7 @@ for (const step of preBuildNpmSteps) {
   summary.push({ name: step, status: res.status, detail: `${res.durationSec}s` });
 }
 
-console.log('\n=== Running verify:projects (9 Python projects starter-fail / reference-pass) ===');
+console.log('\n=== Running verify:projects (10 Python projects starter-fail / reference-pass) ===');
 const projectsRes = runPythonProjectsCheck();
 summary.push({
   name: 'verify:projects',

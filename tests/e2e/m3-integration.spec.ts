@@ -94,7 +94,7 @@ test.describe('Milestone 3 Integration & UX-M2-01..06 Browser Verification', () 
 
     // /learn catalog shows 125/125 authored lessons and phase filtering works
     await page.goto('/learn', { waitUntil: 'networkidle' });
-    await expect(page.locator('main')).toContainText('125/125');
+    await expect(page.locator('main')).toContainText('135/135');
     await page.selectOption('#phase-filter', 'phase-07');
     await expect(page.locator('main')).toContainText('lesson-p07-01');
 
@@ -119,7 +119,7 @@ test.describe('Milestone 3 Integration & UX-M2-01..06 Browser Verification', () 
     // /practice renders M3 exercise catalog (315 -> 317 after L5 COLD_START added to lesson-p05-05 & lesson-p05-10) + HIDDEN dynamic stdin check
     const practiceRes = await page.goto('/practice', { waitUntil: 'networkidle' });
     expect(practiceRes?.status()).toBe(200);
-    await expect(page.locator('main')).toContainText('317');
+    await expect(page.locator('main')).toContainText('460');
 
     await page.goto('/practice/ex-p01-02-stdin-summary', { waitUntil: 'networkidle' });
     await page
@@ -157,7 +157,7 @@ test.describe('Milestone 3 Integration & UX-M2-01..06 Browser Verification', () 
 
     // /english loads 14 weekly readings + 153 bilingual glossary entries + interactive comprehension check
     await page.goto('/english', { waitUntil: 'networkidle' });
-    await expect(page.locator('main')).toContainText('153 thuật ngữ');
+    await expect(page.locator('main')).toContainText('165 thuật ngữ');
     await expect(page.locator('main')).toContainText('14 bài Track B');
     await page.getByLabel('Chọn bài đọc tiếng Anh Track B').selectOption('13');
     const firstOption = page.locator('input[type="radio"][name^="eng-"]').first();

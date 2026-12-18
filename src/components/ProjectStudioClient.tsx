@@ -20,6 +20,7 @@ import type { ProjectStudioSpec } from '@/lib/content/serverContent';
 import { db, ensureInitializedStorage, recordProjectReferenceReveal } from '@/lib/storage/db';
 import { verifyLocalProjectReceipt } from '@/lib/code-runner/localReceipt';
 import { RuntimeNotice } from '@/components/RuntimeNotice';
+import { CopyablePre, SalamanderIllustration } from '@/components/ForgeMotifs';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 
 type StudioTab = 'overview' | 'milestones' | 'code' | 'docs';
@@ -164,9 +165,9 @@ export function ProjectStudioClient({
   if (!graphProject && !studio) {
     return (
       <div className="space-y-4">
-        <h1 className="text-xl font-bold">Không tìm thấy dự án: {projectId}</h1>
+        <h1 className="text-xl font-semibold">Không tìm thấy dự án: {projectId}</h1>
         <Link href="/projects" className="btn-secondary no-underline">
-          <ArrowLeft size={15} aria-hidden="true" />
+          <ArrowLeft size={15} strokeWidth={1.5} aria-hidden="true" />
           <span>Quay lại danh sách dự án</span>
         </Link>
       </div>
@@ -234,37 +235,83 @@ export function ProjectStudioClient({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <Link
-            href="/projects"
-            className="text-xs font-medium no-underline hover:underline"
-            style={{ color: 'var(--accent)' }}
-          >
-            ← Quay lại Project Studio
-          </Link>
-          <h1 className="text-2xl font-bold tracking-tight mt-1 m-0">{titleVi}</h1>
-          <div className="text-xs mt-1 font-mono" style={{ color: 'var(--text-muted)' }}>
-            {projectId} · {studio?.estMinutes ?? graphProject?.estMinutes ?? 75} phút · Tiến độ mốc:{' '}
-            <strong>{doneCount}/{milestones.length}</strong>
+    <div className="space-y-5">
+      {/* Upfront Project Brief: Goal, Expected Outputs, Runtime & Completion Stamp */}
+      <header className="surface-card p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1 max-w-3xl">
+            <Link
+              href="/projects"
+              className="text-xs font-medium no-underline hover:underline"
+              style={{ color: 'var(--accent)' }}
+            >
+              ← Quay lại Project Studio
+            </Link>
+            <h1 className="text-2xl font-semibold tracking-tight m-0">{titleVi}</h1>
+            <p className="text-sm m-0 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              <MarkdownLesson
+                inline
+                content={studio?.problemStatementVi ?? graphProject?.summaryVi ?? ''}
+              />
+            </p>
+            <div className="text-xs pt-1 font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
+              Mã dự án: {projectId} · Thời lượng ~{studio?.estMinutes ?? graphProject?.estMinutes ?? 75} phút · Tiến độ mốc:{' '}
+              <strong>{doneCount}/{milestones.length}</strong>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {completed && (
+              <SalamanderIllustration pose="stamp" widthPx={78} decorative />
+            )}
+            <button
+              type="button"
+              onClick={handleToggleComplete}
+              className={completed ? 'btn-secondary' : 'btn-primary'}
+            >
+              <CheckCircle2 size={15} strokeWidth={1.5} aria-hidden="true" />
+              <span>{completed ? 'Đã nghiệm thu (Bấm để hủy)' : 'Đánh dấu hoàn thành dự án'}</span>
+            </button>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleToggleComplete}
-          className={completed ? 'btn-secondary' : 'btn-primary'}
-        >
-          <CheckCircle2 size={15} aria-hidden="true" />
-          <span>{completed ? 'Đã nghiệm thu (Bấm để hủy)' : 'Đánh dấu hoàn thành dự án'}</span>
-        </button>
-      </div>
+        <RuntimeNotice runtime={runtime} />
 
-      <RuntimeNotice runtime={runtime} />
+        {/* Upfront 3-step execution map so student sees workflow before diving into code */}
+        <div
+          className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t text-xs"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <div className="surface-subtle p-3 space-y-1">
+            <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+              Bước 1 · Tự viết các hàm TODO
+            </div>
+            <div style={{ color: 'var(--text-secondary)' }}>
+              Hoàn thiện {studio?.starterFilesPreview.length ?? 1} tệp trong thư mục{' '}
+              <code>projects/{projectId}/starter/</code> mà không mở sớm <code>reference/</code>.
+            </div>
+          </div>
+          <div className="surface-subtle p-3 space-y-1">
+            <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+              Bước 2 · Kiểm thử từng mốc cục bộ
+            </div>
+            <div style={{ color: 'var(--text-secondary)' }}>
+              Chạy <code>unittest</code> theo {milestones.length} mốc trong tab <strong>Mốc &amp; Rubric</strong> và đánh dấu xác nhận.
+            </div>
+          </div>
+          <div className="surface-subtle p-3 space-y-1">
+            <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+              Bước 3 · Dán biên lai SHA-256
+            </div>
+            <div style={{ color: 'var(--text-secondary)' }}>
+              Chạy <code>{`npm run verify:project -- ${projectId}`}</code> rồi dán biên lai để đóng dấu nghiệm thu.
+            </div>
+          </div>
+        </div>
+      </header>
 
       {!completed && (
-        <section className="surface-subtle p-4 space-y-2 border" style={{ borderColor: 'var(--border-hairline)' }}>
+        <section className="surface-card p-4 space-y-2">
           <label htmlFor={`proj-verify-${projectId}`} className="block text-xs font-semibold">
             Biên lai kiểm thử <code>unittest</code> cục bộ của dự án (chạy{' '}
             <code>{`npm run verify:project -- ${projectId}`}</code> trên PowerShell rồi dán dòng{' '}
@@ -279,7 +326,7 @@ export function ProjectStudioClient({
               setCompletionError('');
             }}
             placeholder={`AIFORGE-PROJECT-RECEIPT-V1:${projectId}:...`}
-            className="w-full rounded-md border p-2 font-mono text-xs"
+            className="w-full rounded-md border p-2.5 font-mono text-xs"
             style={{
               backgroundColor: 'var(--bg-code)',
               borderColor: 'var(--border-strong)',
@@ -313,7 +360,7 @@ export function ProjectStudioClient({
           onClick={() => setTab('overview')}
           className={tab === 'overview' ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
         >
-          <Layers size={14} aria-hidden="true" />
+          <Layers size={14} strokeWidth={1.5} aria-hidden="true" />
           <span>Kiến trúc, Dữ liệu &amp; Phần cứng</span>
         </button>
         <button
@@ -323,7 +370,7 @@ export function ProjectStudioClient({
           onClick={() => setTab('milestones')}
           className={tab === 'milestones' ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
         >
-          <CheckCircle2 size={14} aria-hidden="true" />
+          <CheckCircle2 size={14} strokeWidth={1.5} aria-hidden="true" />
           <span>Mốc &amp; Rubric ({doneCount}/{milestones.length})</span>
         </button>
         <button
@@ -333,7 +380,7 @@ export function ProjectStudioClient({
           onClick={() => setTab('code')}
           className={tab === 'code' ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
         >
-          <Code2 size={14} aria-hidden="true" />
+          <Code2 size={14} strokeWidth={1.5} aria-hidden="true" />
           <span>Starter vs Reference ({studio?.starterFilesPreview.length ?? 0} file)</span>
         </button>
         <button
@@ -343,7 +390,7 @@ export function ProjectStudioClient({
           onClick={() => setTab('docs')}
           className={tab === 'docs' ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
         >
-          <FileText size={14} aria-hidden="true" />
+          <FileText size={14} strokeWidth={1.5} aria-hidden="true" />
           <span>Benchmark, README, Git &amp; Phỏng vấn</span>
         </button>
       </div>
@@ -353,35 +400,32 @@ export function ProjectStudioClient({
         <div className="space-y-5">
           <section className="surface-card p-5 space-y-3 text-sm">
             <h2 className="text-base font-semibold m-0">Bài toán &amp; Động lực</h2>
-            <p className="m-0" style={{ color: 'var(--text-secondary)' }}>
+            <p className="m-0 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               <MarkdownLesson
                 inline
                 content={studio?.problemStatementVi ?? graphProject?.summaryVi ?? ''}
               />
             </p>
-            {studio?.motivationVi && (
-              <p className="text-xs m-0" style={{ color: 'var(--text-muted)' }}>
-                <strong>Ý nghĩa nghề nghiệp:</strong>{' '}
-                <MarkdownLesson inline content={studio.motivationVi} />
-              </p>
-            )}
-            {studio?.learningObjectivesVi && studio.learningObjectivesVi.length > 0 && (
-              <div>
-                <h3 className="text-xs font-semibold m-0 mb-1">Mục tiêu đầu ra:</h3>
-                <ul className="m-0 pl-5 space-y-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+              {studio?.motivationVi && (
+                <p className="text-xs m-0 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  <strong>Ý nghĩa nghề nghiệp:</strong>{' '}
+                  <MarkdownLesson inline content={studio.motivationVi} />
+                </p>
+              )}
+              {studio?.learningObjectivesVi && studio.learningObjectivesVi.length > 0 && (
+                <ul className="m-0 pl-5 space-y-1 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                   {studio.learningObjectivesVi.map((obj, idx) => (
                     <li key={idx}>
                       <MarkdownLesson inline content={obj} />
                     </li>
                   ))}
                 </ul>
-              </div>
-            )}
+              )}
           </section>
 
           <section className="surface-card p-5 space-y-3">
             <h2 className="text-base font-semibold m-0 flex items-center gap-2">
-              <Cpu size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+              <Cpu size={16} strokeWidth={1.5} style={{ color: 'var(--accent)' }} aria-hidden="true" />
               <span>Hồ sơ Phần cứng Windows 11 / RTX 4060 8GB &amp; Dữ liệu</span>
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -420,7 +464,7 @@ export function ProjectStudioClient({
           {studio && (
             <section className="surface-card p-5 space-y-4">
               <h2 className="text-base font-semibold m-0 flex items-center gap-2">
-                <FolderTree size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+                <FolderTree size={16} strokeWidth={1.5} style={{ color: 'var(--accent)' }} aria-hidden="true" />
                 <span>Kiến trúc Hệ thống &amp; Cây thư mục</span>
               </h2>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -640,7 +684,7 @@ export function ProjectStudioClient({
                         onChange={(e) => handleToggleMilestone(m.id, e.target.checked)}
                         className="mt-1"
                       />
-                      <div className="space-y-1 min-w-0 flex-1">
+                      <div className="space-y-1.5 min-w-0 flex-1">
                         <div className="font-semibold flex flex-wrap items-center gap-2">
                           <span>{m.titleVi}</span>
                           {checked && (
@@ -652,17 +696,20 @@ export function ProjectStudioClient({
                         <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                           Sản phẩm cần có: <MarkdownLesson inline content={m.deliverableVi} />
                         </div>
-                        <pre
-                          className="rounded border p-2 font-mono text-xs overflow-x-auto m-0"
-                          style={{
-                            backgroundColor: 'var(--bg-code)',
-                            borderColor: 'var(--border-hairline)',
-                          }}
-                        >
-                          {m.verificationCommand}
-                        </pre>
                       </div>
                     </label>
+                    <div className="pl-6">
+                      <CopyablePre
+                        rawText={m.verificationCommand}
+                        className="rounded border p-2 font-mono text-xs overflow-x-auto m-0"
+                        style={{
+                          backgroundColor: 'var(--bg-code)',
+                          borderColor: 'var(--border-hairline)',
+                        }}
+                      >
+                        <code>{m.verificationCommand}</code>
+                      </CopyablePre>
+                    </div>
                   </div>
                 );
               })}
@@ -707,15 +754,16 @@ export function ProjectStudioClient({
                         ))}
                       </ul>
                     )}
-                    <pre
+                    <CopyablePre
+                      rawText={file.code}
                       className="rounded border p-3 text-xs font-mono overflow-x-auto m-0"
                       style={{
                         backgroundColor: 'var(--bg-code)',
                         borderColor: 'var(--border-hairline)',
                       }}
                     >
-                      {file.code}
-                    </pre>
+                      <code>{file.code}</code>
+                    </CopyablePre>
                   </div>
                 ))}
               </div>
@@ -726,9 +774,9 @@ export function ProjectStudioClient({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-semibold m-0 flex items-center gap-2">
                 {refUnlocked ? (
-                  <Unlock size={16} style={{ color: 'var(--warning)' }} aria-hidden="true" />
+                  <Unlock size={16} strokeWidth={1.5} style={{ color: 'var(--warning)' }} aria-hidden="true" />
                 ) : (
-                  <Lock size={16} style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
+                  <Lock size={16} strokeWidth={1.5} style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
                 )}
                 <span>2. Mã đối chiếu Reference (Khóa chống lệ thuộc AI)</span>
               </h2>
@@ -753,15 +801,16 @@ export function ProjectStudioClient({
                 {(studio?.referenceFilesPreview ?? []).map((file) => (
                   <div key={file.path} className="surface-subtle p-4 space-y-2">
                     <div className="text-xs font-mono font-semibold">{file.path}</div>
-                    <pre
+                    <CopyablePre
+                      rawText={file.code}
                       className="rounded border p-3 text-xs font-mono overflow-x-auto m-0"
                       style={{
                         backgroundColor: 'var(--bg-code)',
                         borderColor: 'var(--border-hairline)',
                       }}
                     >
-                      {file.code}
-                    </pre>
+                      <code>{file.code}</code>
+                    </CopyablePre>
                   </div>
                 ))}
               </div>
@@ -800,30 +849,38 @@ export function ProjectStudioClient({
             <h2 className="text-base font-semibold m-0">
               Mẫu Benchmark JSON (Chỉ điền số đo thật sau khi tự chạy trên máy)
             </h2>
-            <pre
+            <CopyablePre
+              rawText={
+                typeof studio.benchmarkTemplateJson === 'string'
+                  ? studio.benchmarkTemplateJson
+                  : JSON.stringify(studio.benchmarkTemplateJson, null, 2)
+              }
               className="rounded border p-3 text-xs font-mono overflow-x-auto m-0"
               style={{ backgroundColor: 'var(--bg-code)', borderColor: 'var(--border-hairline)' }}
             >
-              {typeof studio.benchmarkTemplateJson === 'string'
-                ? studio.benchmarkTemplateJson
-                : JSON.stringify(studio.benchmarkTemplateJson, null, 2)}
-            </pre>
+              <code>
+                {typeof studio.benchmarkTemplateJson === 'string'
+                  ? studio.benchmarkTemplateJson
+                  : JSON.stringify(studio.benchmarkTemplateJson, null, 2)}
+              </code>
+            </CopyablePre>
           </section>
 
           <section className="surface-card p-5 space-y-2">
             <h2 className="text-base font-semibold m-0">Mẫu README Dự án</h2>
-            <pre
+            <CopyablePre
+              rawText={studio.readmeTemplateMd}
               className="rounded border p-3 text-xs font-mono overflow-x-auto m-0"
               style={{ backgroundColor: 'var(--bg-code)', borderColor: 'var(--border-hairline)' }}
             >
-              {studio.readmeTemplateMd}
-            </pre>
+              <code>{studio.readmeTemplateMd}</code>
+            </CopyablePre>
           </section>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <section className="surface-card p-5 space-y-2 text-xs">
               <h2 className="text-base font-semibold m-0 flex items-center gap-1.5">
-                <GitBranch size={15} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+                <GitBranch size={15} strokeWidth={1.5} style={{ color: 'var(--accent)' }} aria-hidden="true" />
                 <span>Quy trình Git &amp; Thử thách Mở rộng</span>
               </h2>
               <ul className="m-0 pl-4 space-y-1" style={{ color: 'var(--text-secondary)' }}>
@@ -863,20 +920,19 @@ export function ProjectStudioClient({
         </div>
       )}
 
-      {/* Confirmation dialog gating Reference code reveal */}
+      {/* Confirmation dialog gating Reference code reveal (autofocus on safe Cancel) */}
       <dialog
         ref={confirmRefDialog}
         aria-labelledby={`ref-dialog-title-${projectId}`}
-        className="rounded-lg border p-5 max-w-md shadow-xl"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          color: 'var(--text-primary)',
-          borderColor: 'var(--border-strong)',
+        onClick={(e) => {
+          if (e.target === confirmRefDialog.current) {
+            confirmRefDialog.current?.close();
+          }
         }}
       >
-        <div className="space-y-3">
+        <div className="p-5 space-y-3">
           <div className="flex items-center gap-2 font-semibold text-base" style={{ color: 'var(--warning)' }}>
-            <AlertTriangle size={18} aria-hidden="true" />
+            <AlertTriangle size={18} strokeWidth={1.5} aria-hidden="true" />
             <h3 id={`ref-dialog-title-${projectId}`} className="m-0 text-base">
               Xác nhận trước khi xem Reference Code
             </h3>
@@ -889,6 +945,7 @@ export function ProjectStudioClient({
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
+              autoFocus
               className="btn-secondary text-xs"
               onClick={() => confirmRefDialog.current?.close()}
             >

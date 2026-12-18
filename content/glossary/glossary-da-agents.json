@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "term-data-grain",
+      "termEn": "Data Grain",
+      "termVi": "Độ mịn bản ghi dữ liệu",
+      "category": "Data Analytics",
+      "definitionVi": "Đơn vị thực thể chính xác mà đúng 1 dòng trong bảng biểu diễn (ví dụ: 1 dòng = 1 đơn hàng `order_id`, hay 1 dòng = 1 mặt hàng trong đơn `order_item_id`). Mọi phép `SUM`/`COUNT` đều sai nếu chưa xác định rõ grain.",
+      "cppAnalogyVi": "Giống như xác định mỗi phần tử trong `std::vector<Row>` là `OrderHeader` hay `OrderLineItem` trước khi cộng dồn trường `shipping_fee`.",
+      "exampleCode": "# Kiểm tra grain: khóa (order_id, product_id) có duy nhất không?\nassert len(rows) == len({(r['order_id'], r['product_id']) for r in rows})",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "term-join-fanout",
+      "termEn": "1-to-N JOIN Fan-out",
+      "termVi": "Nhân bản dòng khi kết nối 1-nhiều",
+      "category": "Data Analytics",
+      "definitionVi": "Hiện tượng một dòng ở bảng cha (`orders`) bị lặp lại `N` lần khi `JOIN` trực tiếp với bảng con (`order_items`), khiến phép `SUM(orders.shipping_fee)` hoặc `SUM(orders.order_total)` bị phóng đại sai sự thật.",
+      "cppAnalogyVi": "Tương tự hai vòng lặp lồng nhau mà bạn cộng `order.shipping_fee` ở bên trong vòng lặp `items` thay vì cộng một lần ở vòng ngoài.",
+      "exampleCode": "WITH item_agg AS (SELECT order_id, SUM(qty * price) AS item_rev FROM order_items GROUP BY order_id)\nSELECT o.order_id, item_agg.item_rev + o.shipping_fee FROM orders o JOIN item_agg USING (order_id);",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "term-sql-cte",
+      "termEn": "Common Table Expression (CTE)",
+      "termVi": "Biểu thức bảng chung (Mệnh đề WITH)",
+      "category": "SQL",
+      "definitionVi": "Tập kết quả trung gian có đặt tên bằng từ khóa `WITH ten_cte AS (...)`, giúp chia nhỏ truy vấn phức tạp thành các bước tiền tổng hợp rõ grain và dễ kiểm chứng từng chặng.",
+      "cppAnalogyVi": "Giống như tách một biểu thức lồng nhau dài 20 dòng thành các biến trung gian có kiểu rõ ràng để kiểm tra từng bước.",
+      "exampleCode": "WITH paid_orders AS (\n  SELECT order_id, customer_id, net_amount FROM orders WHERE status = 'PAID'\n)\nSELECT customer_id, SUM(net_amount) FROM paid_orders GROUP BY customer_id;",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "term-sql-window-function",
+      "termEn": "SQL Window Function",
+      "termVi": "Hàm cửa sổ SQL",
+      "category": "SQL",
+      "definitionVi": "Hàm tính toán trên một khung dòng liên quan (`OVER (PARTITION BY ... ORDER BY ...)`) như `ROW_NUMBER()`, `LAG()`, `SUM() OVER (...)` mà vẫn giữ nguyên số dòng chi tiết, không gộp mất dòng như `GROUP BY`.",
+      "cppAnalogyVi": "Giống việc tính mảng cộng dồn (prefix sum) hoặc trượt cửa sổ trên mảng đã sắp xếp mà vẫn giữ nguyên mảng ban đầu kích thước `N`.",
+      "exampleCode": "SELECT day, rev, AVG(rev) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS ma7\nFROM daily_sales;",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "term-star-schema",
+      "termEn": "Star Schema (Fact & Dimension)",
+      "termVi": "Lược đồ hình sao (Bảng Sự kiện & Bảng Chiều)",
+      "category": "BI & Data Modeling",
+      "definitionVi": "Mô hình dữ liệu chuẩn cho BI gồm bảng trung tâm `Fact` (chứa sự kiện giao dịch và số đo định lượng ở một grain cố định) nối 1-nhiều với các bảng `Dimension` xung quanh (`dim_date`, `dim_product`, `dim_customer`) chứa thuộc tính lọc và phân nhóm.",
+      "cppAnalogyVi": "Tách mảng giao dịch gọn nhẹ chỉ lưu khóa nguyên (`customer_key`, `date_key`) khỏi các bảng tra cứu thông tin mô tả để lọc nhanh và không nhân bản chuỗi.",
+      "exampleCode": "# Fact: fact_sales(order_item_id, date_key, product_key, net_sales)\n# Dim:  dim_product(product_key, category, brand)",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "term-dax-filter-context",
+      "termEn": "DAX Filter Context",
+      "termVi": "Ngữ cảnh lọc trong DAX (Power BI)",
+      "category": "BI & Data Modeling",
+      "definitionVi": "Tập hợp các bộ lọc đang áp dụng lên mô hình dữ liệu (từ slicer, dòng/cột của visual hoặc hàm `CALCULATE`) trước khi biểu thức measure như tỷ trọng doanh thu hay tăng trưởng cùng kỳ được tính.",
+      "cppAnalogyVi": "Giống như truyền một predicate lọc `where_clause` động vào hàm tính tổng thay vì cộng cố định trên toàn mảng.",
+      "exampleCode": "-- Measure tỷ lệ hoàn tiền an toàn chia 0 trong DAX:\nRefund Rate = DIVIDE(SUM(fact_orders[refund_amount]), SUM(fact_orders[gross_amount]), 0)",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "term-cohort-retention",
+      "termEn": "Cohort Retention Analysis",
+      "termVi": "Phân tích giữ chân theo đoàn hệ",
+      "category": "Product Analytics",
+      "definitionVi": "Nhóm người dùng theo thời điểm bắt đầu chung (ví dụ tháng mua hàng đầu tiên `cohort_month`), sau đó đo tỷ lệ phần trăm quay lại ở các kỳ tiếp theo (`month_offset = 0, 1, 2...`) để tránh bị số người dùng mới che lấp tỷ lệ rời bỏ.",
+      "cppAnalogyVi": "Ma trận 2 chiều `retention[cohort_id][offset]` chuẩn hóa theo quy mô ban đầu `retention[cohort_id][0]`.",
+      "exampleCode": "retention_pct = round(active_users_at_m / cohort_size_m0 * 100.0, 2)",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "term-conversion-funnel",
+      "termEn": "Conversion Funnel",
+      "termVi": "Phễu chuyển đổi người dùng",
+      "category": "Product Analytics",
+      "definitionVi": "Chuỗi bước tuần tự hướng tới mục tiêu kinh doanh (ví dụ `View -> AddToCart -> Checkout -> Paid`), được đếm theo **số thực thể duy nhất** (`COUNT(DISTINCT user_id)`) tuân thủ đúng thứ tự thời gian.",
+      "cppAnalogyVi": "Giao các tập hợp `std::unordered_set<UserId>` qua từng chặng hợp lệ theo timestamp.",
+      "exampleCode": "step_rate = len(paid_users & checkout_users) / max(1, len(checkout_users))",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "term-ab-peeking",
+      "termEn": "A/B Test Peeking Problem",
+      "termVi": "Lỗi nhìn trộm và dừng sớm kiểm định A/B",
+      "category": "Applied Statistics",
+      "definitionVi": "Sai lầm kiểm tra `p-value` liên tục hằng ngày và dừng thí nghiệm ngay khi thấy `p < 0.05` trước khi đủ cỡ mẫu thiết kế, làm tỷ lệ dương tính giả (Type I Error) phình to vượt xa ngưỡng 5%.",
+      "cppAnalogyVi": "Giống việc tung đồng xu nhiều lần rồi dừng vòng lặp ngay khoảnh khắc tỷ lệ ngửa tình cờ vượt 60% và kết luận đồng xu bị lệch.",
+      "exampleCode": "# Chỉ đọc kết luận chính thức khi n_control >= target_n và n_treatment >= target_n (hoặc dùng sequential boundary)",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "term-eval-driven-dev",
+      "termEn": "Eval-Driven Development (EDD)",
+      "termVi": "Phát triển AI dựa trên bộ đánh giá định lượng",
+      "category": "AI Engineering",
+      "definitionVi": "Quy trình thiết kế tập ca kiểm thử vàng (golden dataset), ca biên phản ví dụ và hàm chấm tự động **trước** khi sửa prompt, đổi mô hình hay chấp nhận code do Coding Agent sinh ra.",
+      "cppAnalogyVi": "Mở rộng Test-Driven Development (TDD) từ kiểm tra đúng/sai nhị phân sang kiểm định ngưỡng metric + không suy giảm trên các lát dữ liệu khó.",
+      "exampleCode": "assert eval_report['pass_rate'] >= 0.95 and eval_report['regression_failures'] == 0",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "term-bounded-agent",
+      "termEn": "Bounded AI Agent",
+      "termVi": "Tác tử AI có giới hạn quyền và vòng lặp",
+      "category": "AI Engineering",
+      "definitionVi": "Hệ thống gọi công cụ có trần số bước (`max_steps`), ngân sách token/thời gian, danh sách công cụ cho phép (allowlist) và cổng phê duyệt con người (Human-in-the-Loop) trước mọi hành động ghi/xóa có tác dụng phụ.",
+      "cppAnalogyVi": "Vòng lặp máy trạng thái hữu hạn (FSM) có bộ đếm watchdog và kiểm tra quyền trước khi gọi syscall ghi đĩa.",
+      "exampleCode": "if tool_spec.has_side_effects and not human_approved:\n    return {'status': 'PENDING_APPROVAL'}",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    },
+    {
+      "id": "term-mcp-tool-calling",
+      "termEn": "Model Context Protocol (MCP) & Tool Schema",
+      "termVi": "Giao thức Ngữ cảnh Mô hình & Hợp đồng Công cụ",
+      "category": "AI Engineering",
+      "definitionVi": "Chuẩn giao tiếp tách bạch ứng dụng Host với các máy chủ cung cấp ngữ cảnh và công cụ qua lược đồ JSON Schema chặt chẽ, giúp kiểm tra kiểu tham số và quyền truy cập trước khi thực thi.",
+      "cppAnalogyVi": "Giống file header `.h` định nghĩa chữ ký hàm và kiểu tham số nghiêm ngặt giữa client và thư viện plugin.",
+      "exampleCode": "def validate_tool_args(args: dict, required: set[str]) -> bool:\n    return required.issubset(args.keys())",
+      "translationStatus": "VIETNAMESE_AUTHORED"
+    }
+  ]
+}

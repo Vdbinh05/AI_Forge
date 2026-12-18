@@ -1,0 +1,29 @@
+﻿[E2E SPECS DISCOVERED] count=9: localhost-only.spec.ts, m2-vertical-slice.spec.ts, m3-integration.spec.ts, m4-studio-labs-career.spec.ts, m5-28-flows.spec.ts, m6-aud-remediation.spec.ts, v21-next-progress.spec.ts, v21-prerequisites.spec.ts, workspace-navigation.spec.ts
+[STEP] npm.cmd run test:e2e | exit=0 | duration=130.27s
+
+> ai-forge-v2@0.2.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts --reporter=list
+
+
+Running 17 tests using 1 worker
+
+  ok  1 [chromium] › tests\e2e\localhost-only.spec.ts:58:1 › core routes, editor and browser Python stay on localhost, including restart and timeout (16.7s)
+  ok  2 [chromium] › tests\e2e\localhost-only.spec.ts:124:1 › all browser coding exercises including 42 NumPy and SQLite exercises pass in the production Chromium worker (4.0s)
+  ok  3 [chromium] › tests\e2e\localhost-only.spec.ts:215:1 › missing package is a local setup error and the worker can retry (4.3s)
+  ok  4 [chromium] › tests\e2e\m2-vertical-slice.spec.ts:23:3 › Milestone 2 Browser Verification (14 Routes, Lazy Loading, Security & 19-Step Vertical Slice) › 14 routes render HTTP 200 without errors, lazy assets stay unrequested on /dashboard, and mobile/theme work (5.1s)
+  ok  5 [chromium] › tests\e2e\m2-vertical-slice.spec.ts:86:3 › Milestone 2 Browser Verification (14 Routes, Lazy Loading, Security & 19-Step Vertical Slice) › Onboarding Diagnostic renders CODE_DEBUG editor and Pyodide runner for diag-d3-2 (3.0s)
+  ok  6 [chromium] › tests\e2e\m2-vertical-slice.spec.ts:112:3 › Milestone 2 Browser Verification (14 Routes, Lazy Loading, Security & 19-Step Vertical Slice) › Full 19-Step End-to-End Vertical Slice + Infinite Loop Stop + JSON Backup Guards + XSS (19.0s)
+  ok  7 [chromium] › tests\e2e\m3-integration.spec.ts:22:3 › Milestone 3 Integration & UX-M2-01..06 Browser Verification › UX-M2-01..06 fixes verified on desktop & mobile Chromium (4.5s)
+  ok  8 [chromium] › tests\e2e\m3-integration.spec.ts:85:3 › Milestone 3 Integration & UX-M2-01..06 Browser Verification › M3 125 lessons, 14 assessments, /practice, and 14 Track B English readings work cleanly (11.2s)
+  ok  9 [chromium] › tests\e2e\m4-studio-labs-career.spec.ts:4:3 › Milestone 4 Verification: Project Studio, 15 Interactive AI Labs, and Career Center › Project Studio displays all 9 projects, 23 fields, milestone persistence across F5, and gated reference reveal (5.0s)
+  ok 10 [chromium] › tests\e2e\m4-studio-labs-career.spec.ts:92:3 › Milestone 4 Verification: Project Studio, 15 Interactive AI Labs, and Career Center › All 15 Interactive AI Labs render SVGs, explanations, guides, and live math updates (5.5s)
+  ok 11 [chromium] › tests\e2e\m4-studio-labs-career.spec.ts:164:3 › Milestone 4 Verification: Project Studio, 15 Interactive AI Labs, and Career Center › Career Center shows live evidence gaps, target persistence, CV/GitHub templates, and 8 interview rubrics (2.0s)
+  ok 12 [chromium] › tests\e2e\m5-28-flows.spec.ts:5:3 › Milestone 5 — Additional Required Browser Flows (Flows 20–28) › Flows 20-23, 25-28: Failed gate -> retake, SM-2 queue, keyboard nav, search, settings clamp, flashcard SM-2, project->career evidence & safe links (16.8s)
+  ok 13 [chromium] › tests\e2e\m6-aud-remediation.spec.ts:31:3 › Milestone 6 Cycle 1 Browser Regressions (AUD-01, AUD-02, AUD-04, AUD-08) › AUD-04, AUD-01, AUD-02 & AUD-08 end-to-end negative & positive flows (18.3s)
+  ok 14 [chromium] › tests\e2e\v21-next-progress.spec.ts:15:1 › Học tiếp persists an attempt atomically after IndexedDB abort and retry (737ms)
+  ok 15 [chromium] › tests\e2e\v21-next-progress.spec.ts:59:1 › Học tiếp survives diagnostic, sequential lessons, reload, reopen and JSON restore (7.1s)
+  ok 16 [chromium] › tests\e2e\v21-prerequisites.spec.ts:4:1 › CV mastery supports preview and unlocks only after the Image Classifier milestones (935ms)
+  ok 17 [chromium] › tests\e2e\workspace-navigation.spec.ts:3:1 › mobile workspace prioritizes the next lesson and supports keyboard search and lesson navigation (1.2s)
+
+  17 passed (2.2m)
+

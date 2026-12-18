@@ -1,0 +1,78 @@
+{
+  "id": "lesson-da-06",
+  "phaseId": "track-da",
+  "moduleId": "mod-track-da-analytics",
+  "titleVi": "DA 06: Phân tích Phễu Chuyển đổi (Funnel), Giữ chân Đoàn hệ (Cohort Retention) & Phân khúc",
+  "titleEn": "DA 06: Conversion Funnels, Cohort Retention Matrices & Customer Segmentation",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-da-product-ab-stats"
+  ],
+  "prerequisites": [
+    "lesson-da-03",
+    "lesson-da-05"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "VIETNAMESE_AUTHORED",
+  "learningObjectivesVi": [
+    "Xây dựng **Phễu chuyển đổi (Conversion Funnel)** đếm theo người dùng duy nhất (`distinct user_id`) và đảm bảo thứ tự bước hợp lệ thay vì đếm tổng lượt click thô.",
+    "Lập bảng ma trận **Cohort Retention** theo tháng gia nhập (`cohort_month`) và độ lệch kỳ (`month_offset = 0, 1, 2...`) để phát hiện sớm suy giảm chất lượng giữ chân.",
+    "Phân khúc khách hàng thực dụng theo tần suất và giá trị chi tiêu để gợi ý hành động chăm sóc cụ thể."
+  ],
+  "whyItMattersVi": "Khi công ty chạy quảng cáo mạnh, tổng người dùng hoạt động hàng tháng (MAU) vẫn tăng đều dù sản phẩm giữ chân rất tệ ('xô thủng đáy'). Chỉ có bảng Cohort Retention mới bóc tách được người mới bù vào hay người cũ thực sự ở lại.",
+  "careerRelevanceVi": "Xây bảng Cohort Retention và tìm bước rơi rụng lớn nhất trên Funnel là hai bài tập case study phổ biến nhất cho Product / Business Data Analyst.",
+  "quickRecallVi": "Kết hợp tư duy tập hợp Python, `GROUP BY` và hàm cửa sổ từ `lesson-da-03`, ta giải quyết nhóm bài toán hành vi người dùng theo trục thời gian.",
+  "everydayAnalogyVi": "Nhìn tổng MAU giống như nhìn mực nước trong bể đang có vòi bơm mạnh; còn Cohort Retention là nhuộm màu riêng từng mẻ nước bơm vào tháng 1, tháng 2 để xem sau 30 ngày mẻ tháng 1 còn lại bao nhiêu phần trăm.",
+  "technicalDefinitionVi": "**Toán học của Funnel & Cohort Retention**:\n- **Strict User Funnel** qua chuỗi bước $S_1 \\to S_2 \\to S_3$: tập người dùng ở bước $k$ là $U_k \\subseteq U_{k-1}$ (chỉ tính người đã đi qua các bước trước đó theo thứ tự thời gian), giúp tỷ lệ chuyển đổi chặng $\\frac{|U_k|}{|U_{k-1}|} \\in [0, 1]$.\n- **Cohort Retention**: Với mỗi người dùng $u$, xác định kỳ đầu tiên $c(u) = \\min_{t} \\text{month}(t_u)$. Với mỗi giao dịch ở tháng $m$, độ lệch tháng là $\\Delta m = (y_m - y_c) \\times 12 + (\\text{mon}_m - \\text{mon}_c)$. Tỷ lệ giữ chân đoàn hệ $C$ ở kỳ $k$: $$\\text{Retention}(C, k) = \\frac{|\\{u \\in C : u \\text{ active at } \\Delta m = k\\}|}{|C|} \\times 100\\%$$",
+  "stepByStepExplanationMarkdownVi": "### 1. Hai lỗi chí mạng khi tính Funnel\n1. **Đếm số sự kiện thay vì số người dùng duy nhất**: 1 người bấm nút `AddToCart` 15 lần nhưng chỉ `View` 1 lần sẽ làm tỷ lệ `AddToCart / View = 1500%` vô nghĩa!\n2. **Không ràng buộc tập con (`U_k <= U_{k-1}`)**: Người vào thẳng link trang thanh toán từ bookmark không đi qua trang chủ sẽ làm bước sau lớn hơn bước trước nếu không giao tập hợp `checkout_users & cart_users & view_users`.\n\n### 2. Ba bước dựng ma trận Cohort Retention sạch\n1. Lọc các sự kiện hợp lệ (ví dụ đơn `PAID`).\n2. Tìm tháng đầu tiên `first_month` cho từng `user_id`.\n3. Tính `offset = (year - first_year) * 12 + (month - first_month)`, đếm tập `distinct user_id` cho từng ô `(first_month, offset)` và chia cho quy mô gốc ở `offset = 0`.",
+  "workedExampleMarkdownVi": "Tháng `2026-01` có 4 khách mua lần đầu: `U1, U2, U3, U4` (`M0 = 4`, tức `100%`).\n- Sang `2026-02`: `U1` mua lại 2 lần, `U2` mua 1 lần, và có khách mới `U5` mua lần đầu.\n- Đoàn hệ `2026-01` tại `M1` chỉ đếm người thuộc `{U1, U2, U3, U4}` có mặt ở tháng 2 (khử trùng `U1` mua 2 lần) $\\to$ `{U1, U2}` = `2/4 = 50.0%`. Khách `U5` mở ra đoàn hệ mới `2026-02` với `M0 = 1 (100%)`.",
+  "runnableCodeExample": {
+    "titleVi": "Tính ma trận Cohort Retention theo tháng từ nhật ký đơn hàng",
+    "language": "python",
+    "code": "def ym_to_index(ym: str) -> int:\n    y, m = ym.split(\"-\")\n    return int(y) * 12 + int(m)\n\ndef compute_cohort_retention(paid_events: list[tuple[str, str]]) -> dict[str, dict[int, float]]:\n    first_ym: dict[str, str] = {}\n    for uid, ym in paid_events:\n        if uid not in first_ym or ym < first_ym[uid]:\n            first_ym[uid] = ym\n    cells: dict[str, dict[int, set[str]]] = {}\n    for uid, ym in paid_events:\n        c_ym = first_ym[uid]\n        offset = ym_to_index(ym) - ym_to_index(c_ym)\n        cells.setdefault(c_ym, {}).setdefault(offset, set()).add(uid)\n    report: dict[str, dict[int, float]] = {}\n    for c_ym, offsets in sorted(cells.items()):\n        base = len(offsets.get(0, set()))\n        report[c_ym] = {k: round(len(users) * 100.0 / base, 1) for k, users in sorted(offsets.items())}\n    return report\n\nevents = [(\"U1\", \"2026-01\"), (\"U2\", \"2026-01\"), (\"U3\", \"2026-01\"), (\"U4\", \"2026-01\"), (\"U1\", \"2026-02\"), (\"U1\", \"2026-02\"), (\"U2\", \"2026-02\"), (\"U5\", \"2026-02\")]\nprint(compute_cohort_retention(events))",
+    "lineExplanationsVi": [
+      "Hàm `ym_to_index` đổi `'YYYY-MM'` sang tổng số tháng tuyệt đối để tính khoảng cách tháng qua ranh giới năm (`2025-12` -> `2026-01` = `1`) không bị sai.",
+      "Dùng `set()` cho mỗi ô `(cohort, offset)` để một người mua nhiều lần trong cùng tháng chỉ được tính 1 người giữ chân.",
+      "Chuẩn hóa mọi `offset` theo quy mô đoàn hệ tại `offset = 0`."
+    ],
+    "expectedOutput": "{'2026-01': {0: 100.0, 1: 50.0}, '2026-02': {0: 100.0}}"
+  },
+  "commonMisconceptionsVi": [
+    "Lấy hiệu `month2 - month1` mà quên nhân `12 * (year2 - year1)`, khiến khoảng cách từ tháng `2025-12` sang `2026-01` biến thành `-11` thay vì `+1`!",
+    "Đánh giá tỷ lệ giữ chân sản phẩm chỉ bằng chỉ số tổng `Active Users tháng này / Active Users tháng trước` khi ngân sách marketing đang tăng đột biến."
+  ],
+  "commonErrorsVi": [
+    "Không khử trùng `user_id` trong cùng một tháng hoạt động khiến tỷ lệ Retention kỳ `M1` vượt quá `100%`.",
+    "Gộp cả đơn `CANCELLED` vào sự kiện tính Cohort mua hàng."
+  ],
+  "debuggingInstructionsVi": "Kiểm tra nhanh 2 bất biến của mọi bảng Cohort Retention: cột `offset = 0` luôn phải bằng đúng `100.0%`, và không có ô nào trong toàn ma trận vượt quá `100.0%` hay có `offset < 0`.",
+  "guidedPracticeExerciseId": "ex-da-06-mcq-cohort-vs-mau",
+  "independentPracticeExerciseIds": [
+    "ex-da-06-coldstart-strict-funnel"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-da-06-1",
+      "questionVi": "Khi tính khoảng cách tháng `month_offset` giữa tháng gia nhập `2025-11` và tháng mua lại `2026-02`, công thức nào luôn cho kết quả đúng qua ranh giới năm?",
+      "optionsVi": [
+        "`(2026 - 2025) * 12 + (2 - 11) = 3`",
+        "`abs(2 - 11) = 9`",
+        "`(2 - 11) % 10 = 1`",
+        "`(2026 - 2025) + (2 - 11) = -8`"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Đổi mỗi mốc `(year, month)` sang chỉ số tháng tuyến tính `year * 12 + month` giúp phép trừ qua giao thừa luôn chính xác (`3` tháng)."
+    }
+  ],
+  "masteryGateRuleVi": "Cài đặt độc lập thuật toán Strict Conversion Funnel và Cohort Matrix vượt qua các ca biên trùng sự kiện và vắt qua năm mới.",
+  "recommendedReviewActivityVi": "Thử giải thích trong 3 câu cho quản lý sản phẩm vì sao MAU tăng 20% nhưng Cohort M1 giảm từ 45% xuống 25% là tín hiệu báo động.",
+  "vocabularyKeys": [
+    "term-cohort-retention",
+    "term-conversion-funnel"
+  ],
+  "sourceIds": [
+    "src-sql-sqlite-window",
+    "src-data-pandas-docs"
+  ]
+}

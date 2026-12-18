@@ -1,0 +1,80 @@
+{
+  "id": "lesson-da-08",
+  "phaseId": "track-da",
+  "moduleId": "mod-track-da-analytics",
+  "titleVi": "DA 08: Thiết kế Dashboard Power BI Thực dụng, Diễn giải Giới hạn Dữ liệu & Bản ghi nhớ Quyết định",
+  "titleEn": "DA 08: Actionable Power BI Dashboards, Data Limitations & Executive Decision Memos",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-da-bi-modeling",
+    "skill-da-product-ab-stats"
+  ],
+  "prerequisites": [
+    "lesson-da-05",
+    "lesson-da-07"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "VIETNAMESE_AUTHORED",
+  "learningObjectivesVi": [
+    "Tổ chức bố cục Dashboard 3 tầng chuẩn Power BI (Tầng 1: 3–5 thẻ KPI kèm so sánh kỳ trước/mục tiêu; Tầng 2: Xu hướng & phân rã nguyên nhân; Tầng 3: Bảng chi tiết hành động) không lạm dụng biểu đồ tròn rối mắt.",
+    "Phân biệt tương quan (correlation) với nhân quả (causation), nhận diện hiệu ứng mùa vụ / biến nhiễu (confounders / Simpson's Paradox) và ghi rõ giới hạn dữ liệu.",
+    "Viết **Bản ghi nhớ Quyết định (1-Page Decision Memo)** có cấu trúc 4 phần: Bối cảnh & Câu hỏi -> Bằng chứng Số liệu đã đối soát -> Rủi ro & Giới hạn -> Đề xuất Hành động kèm chỉ số canh gác (Guardrail)."
+  ],
+  "whyItMattersVi": "Một Dashboard đẹp nhưng không trả lời được 'Tuần này cần hành động gì?' hoặc kết luận vội vàng 'giảm giá làm giảm doanh thu' mà quên mất tuần đó kho hàng hết size phổ biến sẽ dẫn doanh nghiệp đi sai hướng.",
+  "careerRelevanceVi": "Ở vòng cuối tuyển Data Analyst Intern, bài trình bày Case Study được chấm điểm cao nhất ở phần **diễn giải giới hạn dữ liệu trung thực** và **đề xuất kinh doanh gắn với số liệu cụ thể**.",
+  "quickRecallVi": "Đây là chặng kết tinh toàn bộ nhánh `track-da` (từ Grain, SQL CTE/Window, làm sạch Excel/Pandas, Star Schema/KPI đến Cohort & A/B Test) trước khi bạn bước vào **Portfolio Project 4 (`proj-4-da-ecommerce`)**.",
+  "everydayAnalogyVi": "Dashboard giống bảng đồng hồ buồng lái ô tô (nhìn 3 giây phải thấy ngay tốc độ, mức xăng và đèn báo lỗi), còn Decision Memo là biên bản chẩn đoán của kỹ sư chỉ rõ bộ phận nào hỏng, bằng chứng đo ở đâu và phương án sửa tốn bao nhiêu chi phí.",
+  "technicalDefinitionVi": "**Nguyên tắc Truyền thông Phân tích Trung thực**:\n- **Simpson's Paradox Check**: Xu hướng gộp toàn cục có thể **đảo chiều** khi phân tầng theo biến nhiễu $Z$ (ví dụ kênh Mobile vs Desktop có tỷ trọng lưu lượng thay đổi mạnh giữa hai tháng).\n- **Cấu trúc Decision Memo**: `Headline Answer-First` $\\to$ `Reconciled Metrics (kèm grain & kỳ so sánh)` $\\to$ `Limitations / Confounders` $\\to$ `Action + Target Metric + Guardrail Metric`.\n- *Ranh giới kiểm chứng*: Việc thiết kế visual tương tác thực hiện trên **Power BI Desktop**; code Python kiểm chứng tính nhất quán logic giữa bảng số liệu và nội dung bản ghi nhớ quyết định.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bố cục Dashboard 1 màn hình chuẩn thực tập sinh BI\n1. **Góc trên cùng**: Ghi rõ *Nguồn dữ liệu, Độ mịn thời gian, Lần cập nhật cuối và Định nghĩa Net Revenue (đã trừ hoàn tiền)*.\n2. **Hàng KPI tổng quan (tối đa 4–5 thẻ)**: Mỗi thẻ luôn có ngữ cảnh (`Actual vs MoM% / Target`), không bao giờ đặt con số trơ trọi.\n3. **Chọn đúng loại biểu đồ**: Chuỗi thời gian $\\to$ Line chart (trục tung đúng ngữ cảnh); So sánh hạng mục $\\to$ Horizontal Bar chart sắp giảm dần (tránh Pie chart quá 3 lát!); Phân phối $\\to$ Histogram/Boxplot.\n\n### 2. Cảnh giác với Nghịch lý Simpson (Simpson's Paradox) trước khi viết Memo\nGiả sử cả kênh Web (chuyển đổi tăng `8% -> 9%`) và kênh App (chuyển đổi tăng `3% -> 4%`) đều tốt lên, nhưng tháng này chiến dịch quảng cáo đổ 90% traffic vào App (vốn có tỷ lệ thấp hơn Web), khiến tỷ lệ chuyển đổi gộp toàn công ty **giảm** từ `6.5%` xuống `4.5%`! Nếu không phân rã theo kênh (mix-shift analysis), bạn sẽ kết luận ngược 180 độ.",
+  "workedExampleMarkdownVi": "Ví dụ Mix-Shift / Simpson's Paradox:\n- Tháng 1: Web `80/1000 (8.0%)`, App `12/400 (3.0%)` $\\to$ Tổng `92/1400 = 6.57%`.\n- Tháng 2: Web `36/400 (9.0% - tăng!)`, App `64/1600 (4.0% - tăng!)` $\\to$ Tổng `100/2000 = 5.00% (giảm!)`.\n- Kết luận đúng trong Decision Memo: Sản phẩm trên cả hai nền tảng đều chuyển đổi tốt hơn (`+1.0 điểm %`), tỷ lệ chung giảm là do **dịch chuyển cơ cấu lưu lượng (traffic mix-shift)** sang kênh App tăng gấp 4 lần.",
+  "runnableCodeExample": {
+    "titleVi": "Phát hiện nghịch lý Simpson (Mix-Shift Reversal) trước khi viết bản ghi nhớ quyết định",
+    "language": "python",
+    "code": "def detect_simpson_reversal(segments_prev: dict[str, tuple[int, int]], segments_curr: dict[str, tuple[int, int]]) -> dict[str, object]:\n    prev_conv = sum(c for c, _ in segments_prev.values())\n    prev_tot = sum(n for _, n in segments_prev.values())\n    curr_conv = sum(c for c, _ in segments_curr.values())\n    curr_tot = sum(n for _, n in segments_curr.values())\n    overall_delta = (curr_conv / curr_tot) - (prev_conv / prev_tot)\n    seg_deltas = {\n        k: round((segments_curr[k][0] / segments_curr[k][1] - segments_prev[k][0] / segments_prev[k][1]) * 100.0, 2)\n        for k in sorted(segments_prev)\n    }\n    all_up = all(d > 0 for d in seg_deltas.values())\n    all_down = all(d < 0 for d in seg_deltas.values())\n    paradox = (overall_delta < 0 and all_up) or (overall_delta > 0 and all_down)\n    return {\"overall_delta_pts\": round(overall_delta * 100.0, 2), \"segment_deltas_pts\": seg_deltas, \"simpson_paradox\": paradox}\n\nm1 = {\"web\": (80, 1000), \"app\": (12, 400)}\nm2 = {\"web\": (36, 400), \"app\": (64, 1600)}\nprint(detect_simpson_reversal(m1, m2))",
+    "lineExplanationsVi": [
+      "Tính chênh lệch chuyển đổi gộp toàn cục `overall_delta` từ tổng tử số chia tổng mẫu số mỗi kỳ.",
+      "Tính chênh lệch riêng từng phân khúc `seg_deltas` để kiểm tra chiều biến động thực bên trong từng kênh.",
+      "Bật cờ `simpson_paradox = True` khi mọi phân khúc đều tăng nhưng số gộp lại giảm (hoặc ngược lại) do dịch chuyển cơ cấu mẫu."
+    ],
+    "expectedOutput": "{'overall_delta_pts': -1.57, 'segment_deltas_pts': {'app': 1.0, 'web': 1.0}, 'simpson_paradox': True}"
+  },
+  "commonMisconceptionsVi": [
+    "Nghĩ rằng nhiệm vụ của Data Analyst kết thúc khi xuất xong biểu đồ mà không cần nêu đề xuất hành động và giới hạn dữ liệu.",
+    "Kết luận nhân quả trực tiếp từ biểu đồ tương quan hai đường đi lên cùng nhau mà không kiểm tra yếu tố mùa vụ hoặc dịch chuyển cơ cấu kênh."
+  ],
+  "commonErrorsVi": [
+    "Nhồi 15 biểu đồ tròn và 8 bộ lọc chéo lên cùng một trang báo cáo khiến người đọc không biết chỉ số nào là KPI Bắc Đẩu (North Star).",
+    "Đề xuất tối ưu hóa một chỉ số duy nhất (ví dụ tăng chiết khấu để kích GMV) mà quên đặt Guardrail Metric (biên lợi nhuận ròng và tỷ lệ hoàn hàng)."
+  ],
+  "debuggingInstructionsVi": "Trước khi gửi bất kỳ kết luận KPI tổng nào bị giảm đột ngột, hãy tách nhỏ theo 2 chiều cơ bản nhất (Kênh lưu lượng và Nhóm khách cũ/mới) để kiểm tra xem đó là suy giảm thật hay hiệu ứng dịch chuyển cơ cấu (mix-shift).",
+  "guidedPracticeExerciseId": "ex-da-08-mcq-chart-and-memo",
+  "independentPracticeExerciseIds": [
+    "ex-da-08-coldstart-simpson-memo"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-da-08-1",
+      "questionVi": "Khi trình bày đề xuất kinh doanh trong Bản ghi nhớ Quyết định (Decision Memo) của Data Analyst, thành phần nào BẮT BUỘC phải đi kèm với chỉ số mục tiêu (Target Metric)?",
+      "optionsVi": [
+        "Ít nhất 3 biểu đồ tròn 3D thể hiện tỷ trọng từng danh mục sản phẩm",
+        "Cam kết chắc chắn 100% doanh thu sẽ tăng đúng bằng con số ước tính trung bình",
+        "Chỉ số canh gác (Guardrail Metric) và phần nêu rõ giới hạn dữ liệu / biến nhiễu chưa loại trừ hết",
+        "Toàn bộ mã nguồn SQL thô dài hàng trăm dòng dán trực tiếp vào trang đầu tiên cho giám đốc đọc"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Một đề xuất chuyên nghiệp luôn đi kèm Guardrail Metric (để ngăn tối ưu cực đoan gây hại biên lợi nhuận/trải nghiệm) và nêu trung thực giới hạn dữ liệu."
+    }
+  ],
+  "masteryGateRuleVi": "Hoàn thành độc lập bộ phân tích Mix-Shift / Decision Memo Validator vượt qua đủ 3 test cases trước khi làm Portfolio Project 4.",
+  "recommendedReviewActivityVi": "Viết thử một Decision Memo dài đúng 12 dòng cho kết quả phân tích ở ví dụ Simpson's Paradox bên trên.",
+  "vocabularyKeys": [
+    "term-star-schema",
+    "term-ab-peeking"
+  ],
+  "sourceIds": [
+    "src-bi-ms-star-schema",
+    "src-eng-google-tech-writing",
+    "src-stats-scipy-docs"
+  ]
+}

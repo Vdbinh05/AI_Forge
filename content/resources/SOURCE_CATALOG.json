@@ -1189,6 +1189,129 @@
         "lesson-p10-05"
       ],
       "verifiedAt": "2026-12-05T16:04:42.000Z"
+    },
+    {
+      "id": "src-sql-sqlite-window",
+      "category": "Data & Analytics",
+      "title": "SQLite Official Documentation — Window Functions & CTEs",
+      "url": "https://www.sqlite.org/windowfunctions.html",
+      "finalUrl": "https://www.sqlite.org/windowfunctions.html",
+      "redirected": false,
+      "httpStatus": 200,
+      "org": "SQLite Consortium",
+      "credibility": "OFFICIAL_DOCUMENTATION",
+      "chapters": [
+        "1. Introduction to Window Functions (OVER, PARTITION BY, ORDER BY)",
+        "2. Frame Specifications (ROWS vs RANGE, UNBOUNDED PRECEDING)",
+        "3. Built-in Window Functions (ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD)"
+      ],
+      "difficulty": "intermediate",
+      "estMinutes": 75,
+      "license": "Public Domain (SQLite Documentation)",
+      "linkedLessonIds": [
+        "lesson-p02-09",
+        "lesson-da-02",
+        "lesson-da-03",
+        "lesson-da-06"
+      ],
+      "verifiedAt": "2026-12-17T17:28:40.000Z"
+    },
+    {
+      "id": "src-py-sqlite3-docs",
+      "category": "Data & Analytics",
+      "title": "Python Standard Library — sqlite3 DB-API 2.0 Interface",
+      "url": "https://docs.python.org/3/library/sqlite3.html",
+      "finalUrl": "https://docs.python.org/3/library/sqlite3.html",
+      "redirected": false,
+      "httpStatus": 200,
+      "org": "Python Software Foundation",
+      "credibility": "OFFICIAL_DOCUMENTATION",
+      "chapters": [
+        "sqlite3.Connection & parameterized placeholders (?)",
+        "Transaction control, NULL mapping & Row factories"
+      ],
+      "difficulty": "beginner",
+      "estMinutes": 60,
+      "license": "PSF License / Zero-Clause BSD",
+      "linkedLessonIds": [
+        "lesson-p02-09",
+        "lesson-da-01",
+        "lesson-da-02",
+        "lesson-da-04"
+      ],
+      "verifiedAt": "2026-12-17T17:28:40.000Z"
+    },
+    {
+      "id": "src-bi-ms-star-schema",
+      "category": "Data & Analytics",
+      "title": "Understand Star Schema and the Importance for Power BI",
+      "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
+      "finalUrl": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
+      "redirected": false,
+      "httpStatus": 200,
+      "org": "Microsoft Learn (Power BI Guidance)",
+      "credibility": "OFFICIAL_DOCUMENTATION",
+      "chapters": [
+        "Star schema overview: Fact tables vs Dimension tables",
+        "Grain declaration, surrogate keys & filter propagation in DAX",
+        "Avoiding wide single-table traps and ambiguous many-to-many joins"
+      ],
+      "difficulty": "intermediate",
+      "estMinutes": 65,
+      "license": "Microsoft Learn Documentation Terms / CC-BY 4.0 code samples",
+      "linkedLessonIds": [
+        "lesson-da-04",
+        "lesson-da-05",
+        "lesson-da-08"
+      ],
+      "verifiedAt": "2026-12-17T17:28:40.000Z"
+    },
+    {
+      "id": "src-stats-scipy-docs",
+      "category": "Data & Analytics",
+      "title": "SciPy Statistical Functions (scipy.stats) Reference Guide",
+      "url": "https://docs.scipy.org/doc/scipy/reference/stats.html",
+      "finalUrl": "https://docs.scipy.org/doc/scipy/reference/stats.html",
+      "redirected": false,
+      "httpStatus": 200,
+      "org": "SciPy Community",
+      "credibility": "OFFICIAL_DOCUMENTATION",
+      "chapters": [
+        "Hypothesis tests, confidence intervals & proportion tests",
+        "Chi-square goodness-of-fit (Sample Ratio Mismatch checks)"
+      ],
+      "difficulty": "intermediate",
+      "estMinutes": 70,
+      "license": "BSD-3-Clause",
+      "linkedLessonIds": [
+        "lesson-p03-09",
+        "lesson-da-07",
+        "lesson-da-08"
+      ],
+      "verifiedAt": "2026-12-17T17:28:40.000Z"
+    },
+    {
+      "id": "src-ai-mcp-spec",
+      "category": "RAG, Agents & Production",
+      "title": "Model Context Protocol (MCP) — Architecture & Tool Calling Introduction",
+      "url": "https://modelcontextprotocol.io/introduction",
+      "finalUrl": "https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro",
+      "redirected": true,
+      "httpStatus": 200,
+      "org": "Model Context Protocol Specification",
+      "credibility": "OFFICIAL_DOCUMENTATION",
+      "chapters": [
+        "Host, Client & Server boundaries in local-first and enterprise tool calling",
+        "Typed JSON Schema tool contracts, read-only resources & human approval gates"
+      ],
+      "difficulty": "intermediate",
+      "estMinutes": 55,
+      "license": "MIT / Open Specification",
+      "linkedLessonIds": [
+        "lesson-p08-09",
+        "lesson-p08-10"
+      ],
+      "verifiedAt": "2026-12-17T17:28:40.000Z"
     }
   ]
 }

@@ -1,0 +1,80 @@
+{
+  "id": "lesson-p08-10",
+  "phaseId": "phase-08",
+  "moduleId": "mod-p08-prod-security",
+  "titleVi": "Bounded AI Agents, Tool Calling/MCP, GraphRAG vs Vector RAG & Vận hành LLMOps",
+  "titleEn": "Bounded AI Agents, MCP Tool Contracts, GraphRAG Tradeoffs & LLMOps",
+  "estMinutes": 55,
+  "skillIds": [
+    "skill-agent-eval-llmops",
+    "skill-rag-engineering"
+  ],
+  "prerequisites": [
+    "lesson-p08-08",
+    "lesson-p08-09"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "VIETNAMESE_AUTHORED",
+  "learningObjectivesVi": [
+    "So sánh khi nào chỉ cần hàm Python/SQL tất định, khi nào dùng Vector RAG, khi nào cần GraphRAG (truy vấn bắc cầu đa thực thể) và khi nào mới cần Bounded Agent.",
+    "Cài đặt bộ điều phối **Bounded Agent & MCP Tool Validator** có kiểm tra lược đồ tham số, trần số bước (`max_steps`), ngân sách chi phí và cổng phê duyệt con người (`PENDING_APPROVAL`) cho công cụ có tác dụng phụ.",
+    "Hiểu nguyên tắc không bắt buộc Fine-tuning trước khi làm Agent và kiểm soát rủi ro vòng lặp vô hạn hoặc Prompt Injection qua kết quả công cụ."
+  ],
+  "whyItMattersVi": "Nhiều người mới nhồi LangGraph/Agent hay GraphRAG vào cả bài toán tra cứu 1 bảng SQL đơn giản, vừa làm độ trễ tăng gấp 10 lần vừa tạo rủi ro vòng lặp tốn chi phí hoặc tự ý xóa dữ liệu.",
+  "careerRelevanceVi": "Phỏng vấn AI Engineer Intern hiện nay thường hỏi: 'Khi nào em KHÔNG dùng Agent hay GraphRAG?' và 'Làm sao chặn Agent tự gọi API xóa/gửi email khi gặp prompt độc hại?'.",
+  "quickRecallVi": "Từ `lesson-p08-05` (Grounded RAG) và `lesson-p08-08` (chống Prompt Injection), bài này mở rộng sang trường hợp mô hình được phép chọn và gọi công cụ bên ngoài theo chuẩn Tool Schema / MCP.",
+  "everydayAnalogyVi": "Bounded Agent giống thực tập sinh mới vào công ty: được cấp quyền tự tra cứu tài liệu nội bộ (read-only tools) tối đa 5 bước, nhưng trước khi bấm nút chuyển tiền hay gửi email cho khách hàng (write tools) thì bắt buộc phải dừng lại trình quản lý ký duyệt.",
+  "technicalDefinitionVi": "**Thang độ phức tạp Kiến trúc & Bounded Agent**:\n1. **Deterministic Pipeline / SQL**: Quy trình cố định, dữ liệu có cấu trúc $\\rightarrow$ nhanh nhất, rẻ nhất, dễ kiểm chứng 100%.\n2. **Vector / Hybrid RAG**: Câu hỏi tra cứu đoạn văn bản theo ngữ nghĩa + từ khóa.\n3. **GraphRAG**: Chỉ đáng đầu tư chi phí trích xuất đồ thị thực thể–quan hệ khi bài toán cần **suy luận bắc cầu nhiều bước** (`A -> B -> C`) hoặc tổng hợp cấu trúc liên kết toàn cục mà chia chunk độc lập bỏ sót.\n4. **Bounded Agent + MCP Tool Contract**: Vòng lặp gọi công cụ có ràng buộc cứng: `steps <= max_steps`, kiểm tra kiểu JSON Schema, tách công cụ `read_only` với `side_effect` (bắt buộc `human_approved == True`). **Không cần fine-tune mô hình** mới xây được Agent an toàn.",
+  "stepByStepExplanationMarkdownVi": "### 1. Chọn giải pháp đơn giản nhất giải quyết được bài toán\n| Bài toán thực tế | Giải pháp khuyến nghị | Lý do kỹ thuật |\n|---|---|---|\n| Tính tổng doanh thu tháng theo mã cửa hàng | Truy vấn SQL / hàm Python tất định | Chính xác tuyệt đối, độ trễ vài mili-giây |\n| Hỏi đáp sổ tay quy định nhân sự có trích dẫn | Hybrid RAG (BM25 + Vector) | Đủ ngữ cảnh trong 3–5 đoạn văn, dễ kiểm nguồn |\n| Tìm chuỗi phụ thuộc chéo `Nhà cung cấp A -> Linh kiện B -> Dây chuyền C` | GraphRAG / Đồ thị tri thức | Cần bắc cầu qua nhiều tài liệu rời nhau |\n| Tự tra cứu log, đối chiếu trạng thái đơn và soạn nháp hoàn tiền chờ duyệt | Bounded Agent + MCP Tools | Thứ tự gọi công cụ phụ thuộc kết quả bước trước |\n\n### 2. Bốn chốt chặn bắt buộc của Bounded Agent trong LLMOps\n1. **Allowlist & Schema Validation**: Chỉ cho gọi công cụ nằm trong danh mục đăng ký và đủ tham số bắt buộc đúng kiểu.\n2. **Approval Gate cho Side-Effect**: Mọi công cụ ghi DB, sửa vé, gửi tin nhắn đều phải trả trạng thái `PENDING_APPROVAL` nếu chưa có cờ xác nhận của người thật.\n3. **Step & Token Budget**: Chặn cứng `max_steps` (ví dụ `<= 5`) và phát hiện gọi lặp cùng `(tool_name, args)` để diệt vòng lặp vô hạn.\n4. **Untrusted Tool Output**: Dữ liệu đọc từ web/email qua công cụ vẫn là dữ liệu không tin cậy, không được tự động kích hoạt công cụ ghi.",
+  "workedExampleMarkdownVi": "Xét Agent hỗ trợ khách hàng có 2 công cụ MCP: `get_order(order_id)` (`side_effect=False`) và `issue_refund(order_id, amount)` (`side_effect=True`).\n- Bước 1: Gọi `get_order({'order_id': 'ORD-9'})` $\\rightarrow$ hợp lệ, thực thi ngay.\n- Bước 2: Gọi `issue_refund({'order_id': 'ORD-9', 'amount': 150000})` khi `human_approved=False` $\\rightarrow$ bộ điều phối **dừng thực thi**, trả về `PENDING_APPROVAL` thay vì tự hoàn tiền.",
+  "runnableCodeExample": {
+    "titleVi": "Bộ kiểm soát Bounded Agent: kiểm tra schema, chống lặp và cổng duyệt Side-Effect",
+    "language": "python",
+    "code": "TOOLS = {\n    \"get_order\": {\"required\": {\"order_id\"}, \"side_effect\": False},\n    \"issue_refund\": {\"required\": {\"order_id\", \"amount\"}, \"side_effect\": True},\n}\n\ndef guard_tool_call(tool_name: str, args: dict, step: int, max_steps: int, seen_calls: set[str], human_approved: bool = False) -> str:\n    if step > max_steps:\n        return \"BLOCKED_MAX_STEPS\"\n    spec = TOOLS.get(tool_name)\n    if spec is None:\n        return \"BLOCKED_UNKNOWN_TOOL\"\n    if not spec[\"required\"].issubset(args.keys()):\n        return \"BLOCKED_INVALID_ARGS\"\n    sig = f\"{tool_name}:{sorted(args.items())}\"\n    if sig in seen_calls:\n        return \"BLOCKED_DUPLICATE_LOOP\"\n    if spec[\"side_effect\"] and not human_approved:\n        return \"PENDING_APPROVAL\"\n    seen_calls.add(sig)\n    return \"ALLOWED\"\n\nseen = set()\nprint(guard_tool_call(\"get_order\", {\"order_id\": \"O1\"}, 1, 4, seen))\nprint(guard_tool_call(\"get_order\", {\"order_id\": \"O1\"}, 2, 4, seen))\nprint(guard_tool_call(\"issue_refund\", {\"order_id\": \"O1\", \"amount\": 50}, 2, 4, seen, False))",
+    "lineExplanationsVi": [
+      "Khai báo bảng đặc tả công cụ tách rõ tập tham số bắt buộc `required` và cờ tác dụng phụ `side_effect`.",
+      "Tạo chữ ký chuẩn hóa `sorted(args.items())` để bắt ngay hành vi Agent gọi lặp y hệt một công cụ ở các bước liên tiếp.",
+      "Chặn mọi công cụ `side_effect=True` ở trạng thái `PENDING_APPROVAL` cho tới khi người dùng phê duyệt tường minh."
+    ],
+    "expectedOutput": "ALLOWED\nBLOCKED_DUPLICATE_LOOP\nPENDING_APPROVAL"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng rằng phải fine-tune LLM trước rồi mới xây dựng được hệ thống RAG hoặc Tool-Calling Agent.",
+    "Nghĩ rằng GraphRAG luôn tốt hơn Vector RAG cho mọi bài toán, bỏ qua chi phí trích xuất đồ thị và độ trễ truy vấn."
+  ],
+  "commonErrorsVi": [
+    "Không đặt `max_steps` và không bắt gọi trùng tham số khiến Agent kẹt vòng lặp gọi lại một truy vấn rỗng hàng chục lần.",
+    "Cho phép Agent thực thi trực tiếp công cụ xóa/ghi dữ liệu từ nội dung email bên ngoài chưa qua bước duyệt của người dùng."
+  ],
+  "debuggingInstructionsVi": "In nhật ký từng bước của Agent dưới dạng `(step, tool_name, normalized_args, status, latency_ms)` để phát hiện ngay bước nào truyền thiếu khóa JSON hoặc bị lặp.",
+  "guidedPracticeExerciseId": "ex-p08-10-mcq-arch-choice",
+  "independentPracticeExerciseIds": [
+    "ex-p08-10-coldstart-agent-guard"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p08-10-1",
+      "questionVi": "Trong kiến trúc Bounded AI Agent kết nối công cụ theo chuẩn MCP, hành vi nào là ĐÚNG khi mô hình yêu cầu gọi công cụ có tác dụng phụ (như hoàn tiền hoặc xóa bản ghi)?",
+      "optionsVi": [
+        "Cho phép chạy ngay rồi mới ghi log kiểm toán vào cuối ngày để giảm độ trễ phản hồi",
+        "Kiểm tra schema tham số và dừng ở trạng thái chờ người dùng phê duyệt tường minh trước khi thực thi",
+        "Bắt buộc fine-tune mô hình bằng LoRA trên lịch sử giao dịch trước khi mở quyền gọi công cụ",
+        "Tự động thử gọi lại công cụ đó không giới hạn số lần nếu lần đầu trả về mã lỗi"
+      ],
+      "correctIndex": 1,
+      "explanationVi": "Mọi hành động có tác dụng phụ (write/delete/external side-effect) phải qua kiểm tra schema và cổng Human-in-the-Loop approval."
+    }
+  ],
+  "masteryGateRuleVi": "Hoàn thành độc lập bộ điều phối Bounded Agent Guard vượt qua toàn bộ kiểm thử trần bước, chống lặp và phê duyệt side-effect.",
+  "recommendedReviewActivityVi": "Vẽ bảng so sánh 4 dòng: SQL tất định vs Vector RAG vs GraphRAG vs Bounded Agent cho dự án thực tập của bạn.",
+  "vocabularyKeys": [
+    "term-bounded-agent",
+    "term-mcp-tool-calling"
+  ],
+  "sourceIds": [
+    "src-ai-mcp-spec",
+    "src-sec-owasp-llm",
+    "src-rag-lewis-paper"
+  ]
+}

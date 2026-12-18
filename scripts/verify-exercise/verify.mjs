@@ -797,7 +797,7 @@ if (res.status !== 0) {
 }
 
 const parsed = JSON.parse((res.stdout ?? '').trim());
-const normalizedCode = learnerCode.replace(/\r\n/g, '\n').trim();
+const normalizedCode = learnerCode.replace(/\r\n?/g, '\n').trim();
 const codeSha256Prefix = createHash('sha256').update(normalizedCode, 'utf8').digest('hex').slice(0, 16);
 const mutantsVerified = (exercise.negativeMutants ?? []).length > 0 ? 1 : 0;
 if (!mutantsVerified) {

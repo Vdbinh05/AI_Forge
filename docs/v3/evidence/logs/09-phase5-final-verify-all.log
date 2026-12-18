@@ -1,0 +1,178 @@
+﻿[P5-FINAL] npm.cmd run verify:all | exit=0 | duration=227.2s
+
+> ai-forge-v2@0.2.0 verify:all
+> node scripts/verify-all.mjs
+
+
+=== Running typecheck ===
+
+> ai-forge-v2@0.2.0 typecheck
+> tsc --noEmit
+
+
+=== Running lint ===
+
+> ai-forge-v2@0.2.0 lint
+> eslint src
+
+
+=== Running validate:content ===
+
+> ai-forge-v2@0.2.0 validate:content
+> node scripts/validate-content/validate.mjs
+
+Content validation PASSED (full-M3): 125/125 lessons, 315 exercises, 14/14 assessments, 153 glossary terms, 14 English readings, 9/9 studio projects, 45 verified sources, 22 weeks.
+
+=== Running verify:examples ===
+
+> ai-forge-v2@0.2.0 verify:examples
+> node scripts/check-examples/run-verify.mjs
+
+npm.cmd : WARNING clustering 120 points to 4 centroids: please provide at least 156 training points
+At line:5 char:12
++ $vAllOut = & npm.cmd run verify:all 2>&1 | Out-String;
++            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING cluster...training points:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Python verification PASSED (full): lessons(native_regular_track=94, native_gpu_track=28, syntax_only=3, non_py=0), exercises(native_regular_track=181, native_gpu_track=36, syntax_only=0), negative_checks(empty=217, starter=217, mutants=320, assess_starter_fail=15, assess_ref_pass=15, assess_syntax=0).
+
+=== Running verify:projects (9 Python projects starter-fail / reference-pass) ===
+  [project] mini-01-cli-tracker: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-02-data-cleaner: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] mini-03-linalg-numpy-engine: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-04-sklearn-exp: reference=PASS (6 tests), starter=FAIL (expected)
+  [project] mini-05-pytorch-loop: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] project-1-image-classifier: reference=PASS (9 tests), starter=FAIL (expected)
+  [project] project-2-visual-search: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] project-3-rag-system: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] research-extension: reference=PASS (4 tests), starter=FAIL (expected)
+
+=== Running test:unit ===
+
+> ai-forge-v2@0.2.0 test:unit
+> vitest run
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become 
+the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` 
+in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Code Web/StudyAI[39m
+
+ [32m✓[39m tests/unit/labs-engines.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/engines-adversarial.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/integration/storage-backup.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m tests/integration/m5-integration.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 166[2mms[22m[39m
+ [32m✓[39m tests/integration/curriculum-prerequisites.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 181[2mms[22m[39m
+ [32m✓[39m tests/unit/m3-veto-integrity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 500[2mms[22m[39m
+ [32m✓[39m src/__tests__/engines.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 268[2mms[22m[39m
+ [32m✓[39m tests/unit/exercise-grader.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 928[2mms[22m[39m
+ [32m✓[39m tests/unit/domain-and-security.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m tests/unit/m6-aud-remediation.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 7763[2mms[22m[39m
+   [32m✓[39m Milestone 6 Cycle 1 Audit Remediation (AUD-01..AUD-10 + Section 6.5) [2m(5)[22m
+     [33m[2m✓[22m[39m AUD-01: reclassifies ex-p11-04-fill-seed to Pyodide, validates torch requirement on GPU coding tasks, and runs real verify:exercise receipts[33m 7704[2mms[22m[39m
+ [32m✓[39m tests/unit/wave-3a-regressions.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 13611[2mms[22m[39m
+   [32m✓[39m Wave 3A Anti-Gaming, Rubric, Receipt, Planner & Example Parity Regressions [2m(7)[22m
+     [33m[2m✓[22m[39m V3-ACAD-009: binds exercise receipt to editor codeSha256Prefix, blocks spoofed project logs, and verifies CLI receipt by canonical projectId[33m 665[2mms[22m[39m
+     [33m[2m✓[22m[39m Phase 4: research-extension multi-seed shortcut-learning & symmetric INT8 ablation produces 4.0x compression and worst-group gain[33m 354[2mms[22m[39m
+     [33m[2m✓[22m[39m V3-ACAD-001 / TECH-BASE-01: verify:examples exits 0 with zero failures on .venv/stabilization-projects (including lesson-p04-01/04/09/10)[33m 12562[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m11 passed[39m[22m[90m (11)[39m
+[2m      Tests [22m [1m[32m60 passed[39m[22m[90m (60)[39m
+[2m   Start at [22m 00:39:39
+[2m   Duration [22m 16.31s[2m (tests 45%, environment 42%, setup 9%, import 3%, transform 1%)[22m
+
+
+=== Running build ===
+
+> ai-forge-v2@0.2.0 prebuild
+> node scripts/sync-public-assets.mjs
+
+Đã đồng bộ và xác minh Pyodide 0.29.5 (numpy, sqlite3), Monaco 0.58.0 và thư viện tham khảo cục bộ.
+
+> ai-forge-v2@0.2.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 42ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1481ms
+  Running TypeScript ...
+  Finished TypeScript in 2.1s ...
+  Collecting page data using 23 workers ...
+  Generating static pages using 23 workers (0/11) ...
+  Generating static pages using 23 workers (2/11) 
+  Generating static pages using 23 workers (5/11) 
+  Generating static pages using 23 workers (8/11) 
+✓ Generating static pages using 23 workers (11/11) in 1206ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /assessments
+├ ƒ /assessments/[assessmentId]
+├ ƒ /career
+├ ○ /dashboard
+├ ƒ /english
+├ ○ /labs
+├ ƒ /labs/[labId]
+├ ƒ /learn
+├ ƒ /learn/[lessonId]
+├ ○ /notes
+├ ○ /onboarding
+├ ○ /playground
+├ ƒ /practice
+├ ƒ /practice/[exerciseId]
+├ ƒ /projects
+├ ƒ /projects/[projectId]
+├ ○ /resources
+├ ○ /roadmap
+└ ○ /settings
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+=== Running test:e2e ===
+
+> ai-forge-v2@0.2.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts
+
+
+Running 19 tests using 1 worker
+···················
+  19 passed (2.6m)
+
+=== AI Forge V2 Consolidated Verification Summary ===
+- typecheck          : PASS (exit 0) — 2.3s
+- lint               : PASS (exit 0) — 7.3s
+- validate:content   : PASS (exit 0) — 0.6s
+- verify:examples    : PASS (exit 0) — 12.1s
+- verify:projects    : PASS (exit 0) — 9/9 reference pass (57 tests, 0 optional skips), 9/9 starter fail, 21.9s
+- test:unit          : PASS (exit 0) — 17.4s
+- build              : PASS (exit 0) — max static chunk 422.1 KB < 500 KB (21t6eboxlwiu-.js), 9.1s
+- test:e2e           : PASS (exit 0) — 156.0s
+
+All verification checks passed!
+
+[P5-FINAL] Stability repeat 5x | exit=0 | duration=18.49s
+
+> ai-forge-v2@0.2.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts v21-next-progress.spec.ts -g persists an attempt atomically --repeat-each=5 --reporter=list
+
+
+Running 5 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\v21-next-progress.spec.ts:8:1 › Học tiếp persists an attempt atomically after IndexedDB abort and retry (2.4s)
+  ok 2 [chromium] › tests\e2e\v21-next-progress.spec.ts:8:1 › Học tiếp persists an attempt atomically after IndexedDB abort and retry (2.8s)
+  ok 3 [chromium] › tests\e2e\v21-next-progress.spec.ts:8:1 › Học tiếp persists an attempt atomically after IndexedDB abort and retry (2.3s)
+  ok 4 [chromium] › tests\e2e\v21-next-progress.spec.ts:8:1 › Học tiếp persists an attempt atomically after IndexedDB abort and retry (2.8s)
+  ok 5 [chromium] › tests\e2e\v21-next-progress.spec.ts:8:1 › Học tiếp persists an attempt atomically after IndexedDB abort and retry (2.5s)
+
+  5 passed (17.7s)
+

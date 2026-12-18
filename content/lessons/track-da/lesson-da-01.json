@@ -1,0 +1,76 @@
+{
+  "id": "lesson-da-01",
+  "phaseId": "track-da",
+  "moduleId": "mod-track-da-analytics",
+  "titleVi": "DA 01: Tư duy Grain dữ liệu, Kiểm toán Chất lượng, NULL, Trùng lặp & Hoàn tiền",
+  "titleEn": "DA 01: Data Grain, Quality Auditing, NULLs, Duplicates & Refunds",
+  "estMinutes": 45,
+  "skillIds": [
+    "skill-da-sql-analytics"
+  ],
+  "prerequisites": [
+    "assess-p02-mastery"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "VIETNAMESE_AUTHORED",
+  "learningObjectivesVi": [
+    "Phát biểu chính xác **Data Grain** (1 dòng biểu diễn thực thể gì và khóa chính kỳ vọng là gì) trước khi viết bất kỳ công thức tổng hợp nào.",
+    "Kiểm toán 4 nguồn gây sai lệch báo cáo thương mại điện tử: bản ghi nhân đôi do retry webhook, giá trị `NULL`/`''`, đơn `CANCELLED` và khoản hoàn tiền `REFUNDED` một phần hoặc toàn phần.",
+    "Viết hàm kiểm toán chất lượng bảng giao dịch trả về báo cáo đối soát minh bạch giữa Gross và Net."
+  ],
+  "whyItMattersVi": "Trong công việc Data Analyst thực tế, 80% lỗi sai số liệu trước ban giám đốc không nằm ở thuật toán phức tạp mà do cộng nhầm đơn đã hủy, bỏ sót dòng hoàn tiền hoặc không phát hiện webhook bắn trùng 2 dòng cùng `order_id`.",
+  "careerRelevanceVi": "Bài test đầu vào Data Analyst Intern luôn gài dữ liệu bẩn (trùng khóa, `NULL` mã giảm giá, đơn hủy/hoàn tiền) để xem ứng viên có kiểm tra grain trước khi tính doanh thu không.",
+  "quickRecallVi": "Bạn đã nắm vững Python, Pandas và SQLite cơ bản ở Phase 1–2. Từ bài này, ta rẽ sang nhánh **Data Analyst thực chiến** mà không cần đi qua Deep Learning hay GPU.",
+  "everydayAnalogyVi": "Xác định Data Grain giống như kiểm tra mỗi tờ hóa đơn trong xấp giấy là 'tổng cả giỏ hàng' hay 'từng món lẻ trong giỏ' và tờ nào đã đóng dấu 'HỦY' trước khi bấm máy tính cộng tiền cuối ngày.",
+  "technicalDefinitionVi": "**Data Grain & Quy tắc Đối soát Doanh thu**:\n- **Grain Check**: Bảng ở grain khóa $K$ hợp lệ khi $|\\text{rows}| = |\\text{distinct}(K)|$ và không có khóa $K$ nào mang giá trị `NULL`.\n- **Gross vs Net Revenue**:\n  - $\\text{Gross Paid} = \\sum_{i \\in \\text{PAID/REFUNDED}} \\text{gross\\_amount}_i$ (loại bỏ đơn `CANCELLED`/`PENDING` chưa thu tiền).\n  - $\\text{Net Revenue} = \\text{Gross Paid} - \\sum \\text{discount}_i - \\sum \\text{refund\\_amount}_i$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bốn câu hỏi bắt buộc trước khi đụng vào bảng dữ liệu mới\n1. **Grain là gì?** Mỗi dòng là 1 khách hàng, 1 đơn hàng (`order_id`), 1 món hàng (`order_item_id`) hay 1 sự kiện click?\n2. **Có dòng trùng khóa không?** Nếu `len(rows) > len(distinct_keys)`, phải khử trùng theo quy tắc rõ ràng (ví dụ giữ bản cập nhật hợp lệ đầu tiên/mới nhất theo timestamp).\n3. **Trạng thái nào được tính doanh thu?** Đơn `CANCELLED` hoặc `FAILED` không bao giờ được cộng vào doanh thu thực thu.\n4. **NULL nghĩa là 0 hay thiếu dữ liệu?** `discount = None` thường nghĩa là `0`, nhưng `gross_amount = None` là lỗi thiếu dữ liệu nghiêm trọng cần tách riêng để cảnh báo!\n\n### 2. Góc nhìn từ C++ sang Python Data Auditing\nTrong C++, kiểu `double` không có `NULL` nên dễ mặc định là `0.0`. Trong dữ liệu thực tế (CSV/SQL/Python `None`), đánh đồng `amount is None` với `0.0` sẽ làm tụt giá trị trung bình đơn hàng (AOV) giả tạo.",
+  "workedExampleMarkdownVi": "Cho 4 dòng dữ liệu đơn hàng thô:\n- `O1`: `PAID`, `gross=200`, `discount=20`, `refund=0`\n- `O1` (bản ghi retry trùng): `PAID`, `gross=200`, `discount=20`, `refund=0`\n- `O2`: `CANCELLED`, `gross=500`, `discount=0`, `refund=0`\n- `O3`: `PARTIAL_REFUND`, `gross=300`, `discount=None`, `refund=100`\n\nNếu cộng mù toàn cột `gross`: ra `1200` (sai gấp gần 3 lần!).\nSau khi khử trùng `O1`, loại `O2` (`CANCELLED`), coi `discount=None` là `0` và trừ `refund=100`: `Gross Paid = 200 + 300 = 500`, `Net Revenue = (200 - 20) + (300 - 0 - 100) = 380`.",
+  "runnableCodeExample": {
+    "titleVi": "Kiểm toán Grain, khử trùng đơn hàng và đối soát Gross vs Net Revenue",
+    "language": "python",
+    "code": "def audit_orders(rows: list[dict]) -> dict[str, object]:\n    seen_ids = set()\n    duplicate_count = 0\n    missing_amount_ids = []\n    gross_paid = 0.0\n    net_revenue = 0.0\n    for r in rows:\n        oid = r[\"order_id\"]\n        if oid in seen_ids:\n            duplicate_count += 1\n            continue\n        seen_ids.add(oid)\n        if r.get(\"gross_amount\") is None:\n            missing_amount_ids.append(oid)\n            continue\n        if r.get(\"status\") in (\"PAID\", \"PARTIAL_REFUND\", \"REFUNDED\"):\n            gross = float(r[\"gross_amount\"])\n            disc = float(r.get(\"discount\") or 0.0)\n            ref = float(r.get(\"refund_amount\") or 0.0)\n            gross_paid += gross\n            net_revenue += (gross - disc - ref)\n    return {\n        \"unique_orders\": len(seen_ids),\n        \"duplicates_removed\": duplicate_count,\n        \"missing_amount_ids\": missing_amount_ids,\n        \"gross_paid\": round(gross_paid, 2),\n        \"net_revenue\": round(net_revenue, 2),\n    }\n\nsample = [\n    {\"order_id\": \"O1\", \"status\": \"PAID\", \"gross_amount\": 200, \"discount\": 20, \"refund_amount\": 0},\n    {\"order_id\": \"O1\", \"status\": \"PAID\", \"gross_amount\": 200, \"discount\": 20, \"refund_amount\": 0},\n    {\"order_id\": \"O2\", \"status\": \"CANCELLED\", \"gross_amount\": 500, \"discount\": 0, \"refund_amount\": 0},\n    {\"order_id\": \"O3\", \"status\": \"PARTIAL_REFUND\", \"gross_amount\": 300, \"discount\": None, \"refund_amount\": 100},\n]\nprint(audit_orders(sample))",
+    "lineExplanationsVi": [
+      "Theo dõi `seen_ids` để kiểm tra bất biến grain `1 dòng = 1 order_id` và đếm chính xác số dòng trùng bị loại.",
+      "Tách riêng các đơn bị `gross_amount is None` vào danh sách cảnh báo thay vì ép thành `0.0` làm lệch trung bình.",
+      "Chỉ ghi nhận doanh thu trên các đơn đã phát sinh thanh toán, sau đó trừ chiết khấu và hoàn tiền để ra `net_revenue`."
+    ],
+    "expectedOutput": "{'unique_orders': 3, 'duplicates_removed': 1, 'missing_amount_ids': [], 'gross_paid': 500.0, 'net_revenue': 380.0}"
+  },
+  "commonMisconceptionsVi": [
+    "Tưởng rằng `COUNT(*)` luôn bằng số lượng đơn hàng thực tế mà không kiểm tra `COUNT(DISTINCT order_id)`.",
+    "Thay thế toàn bộ `NULL` trong mọi cột số bằng `0` kể cả cột giá bán bị lỗi thu thập dữ liệu."
+  ],
+  "commonErrorsVi": [
+    "Quên loại trừ đơn `CANCELLED` hoặc đơn kiểm thử nội bộ (`TEST`) trước khi tính tổng doanh thu.",
+    "Viết `float(r.get('discount', 0.0))` bị lỗi `TypeError` khi khóa `'discount'` tồn tại trong dict nhưng mang giá trị `None`."
+  ],
+  "debuggingInstructionsVi": "Luôn in cặp số `(len(rows), len(distinct_primary_key))` ở dòng đầu tiên của mọi script phân tích; nếu hai số khác nhau, dừng lại tìm nguyên nhân nhân bản trước khi vẽ biểu đồ.",
+  "guidedPracticeExerciseId": "ex-da-01-mcq-grain-audit",
+  "independentPracticeExerciseIds": [
+    "ex-da-01-coldstart-order-audit"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-da-01-1",
+      "questionVi": "Trong Python dict `row = {'order_id': 'O9', 'discount': None}`, vì sao biểu thức `float(row.get('discount', 0.0))` ném lỗi `TypeError`?",
+      "optionsVi": [
+        "Vì phương thức `.get()` không hỗ trợ giá trị mặc định kiểu số thực `0.0`",
+        "Vì Python không cho phép ép kiểu `float` bên trong cùng một biểu thức gọi hàm",
+        "Vì khóa `'discount'` có tồn tại trong dict nên `.get()` trả về `None` thay vì giá trị mặc định `0.0`",
+        "Vì khóa `'order_id'` đang mang kiểu chuỗi nên toàn bộ dict bị khóa ở kiểu chuỗi"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Khi khóa tồn tại với giá trị `None`, `row.get('discount', 0.0)` trả về `None`; cần viết `row.get('discount') or 0.0` hoặc kiểm tra `is None` tường minh."
+    }
+  ],
+  "masteryGateRuleVi": "Tự viết hàm kiểm toán chất lượng đơn hàng xử lý đúng trùng khóa, `None`, đơn hủy và hoàn tiền qua đủ 3 test cases.",
+  "recommendedReviewActivityVi": "Ghi thuộc lòng quy tắc 3 bước trước mọi báo cáo: Kiểm Grain -> Lọc Status hợp lệ -> Đối soát Gross trừ Discount và Refund.",
+  "vocabularyKeys": [
+    "term-data-grain"
+  ],
+  "sourceIds": [
+    "src-py-sqlite3-docs",
+    "src-data-pandas-docs"
+  ]
+}

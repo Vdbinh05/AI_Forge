@@ -1,0 +1,133 @@
+﻿[WAVE3A] npm.cmd run typecheck | exit=0 | duration=4.85s
+
+> ai-forge-v2@0.2.0 typecheck
+> tsc --noEmit
+
+
+[WAVE3A] npm.cmd run lint | exit=0 | duration=16.06s
+
+> ai-forge-v2@0.2.0 lint
+> eslint src
+
+
+[WAVE3A] npm.cmd run validate:content | exit=0 | duration=1.21s
+
+> ai-forge-v2@0.2.0 validate:content
+> node scripts/validate-content/validate.mjs
+
+Content validation PASSED (full-M3): 125/125 lessons, 273 exercises, 14/14 assessments, 153 glossary terms, 14 English readings, 9/9 studio projects, 36 verified sources, 22 weeks.
+
+[WAVE3A] npm.cmd run test:unit | exit=1 | duration=26.53s
+
+> ai-forge-v2@0.2.0 test:unit
+> vitest run
+
+npm.cmd : [33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned 
+to become the default in a future major version of Vite:
+At line:6 char:8
++   $o = & npm.cmd run $s 2>&1 | Out-String;
++        ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33m(!) Your V...ersion of Vite::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` 
+in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Code Web/StudyAI[39m
+
+ [32m✓[39m tests/unit/labs-engines.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m tests/unit/engines-adversarial.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/integration/storage-backup.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m tests/integration/m5-integration.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32m✓[39m tests/integration/curriculum-prerequisites.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 213[2mms[22m[39m
+ [32m✓[39m src/__tests__/engines.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 317[2mms[22m[39m
+ [32m✓[39m tests/unit/m3-veto-integrity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 572[2mms[22m[39m
+ [32m✓[39m tests/unit/exercise-grader.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1136[2mms[22m[39m
+   [32m✓[39m local Python exercise verifier [2m(5)[22m
+     [33m[2m✓[22m[39m grades alternative serializer with a function-…[33m 336[2mms[22m[39m
+ [32m✓[39m tests/unit/domain-and-security.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 79[2mms[22m[39m
+ [32m✓[39m tests/unit/m6-aud-remediation.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 12476[2mms[22m[39m
+   [32m✓[39m Milestone 6 Cycle 1 Audit Remediation (AUD-01..AUD-10 + Section 6.5) [2m(5)[22m
+     [33m[2m✓[22m[39m AUD-01: reclassifies ex-p11-04-fill-seed to Pyodide, validates torch requirement on GPU coding tasks, and runs real verify:exercise receipts[33m 12327[2mms[22m[39m
+ [31m❯[39m tests/unit/wave-3a-regressions.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 19275[2mms[22m[39m
+   [31m❯[39m Wave 3A Anti-Gaming, Rubric, Receipt, Planner & Example Parity Regressions [2m(6)[22m
+     [32m✓[39m V3-ACAD-002 & USR-B-07: completedReading alone never unlocks DAG, and partial 1/N exercise solve stays LEARNING[32m 4[2mms[22m[39m
+     [32m✓[39m V3-ACAD-002, 007 & 020: persisted L6 reveal and MCQ wrong-choice taints block MASTERED across reload until variant <= L4 redemption[32m 2[2mms[22m[39m
+[31m     [31m×[31m V3-ACAD-006: validateRubricSelfReview rejects prompt echoing and negated misconceptions while supporting English eng-q5[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m V3-ACAD-009: binds exercise receipt to editor codeSha256Prefix, blocks spoofed project logs, and verifies CLI receipt by canonical projectId[39m[32m 101[2mms[22m[39m
+     [32m✓[39m V3-ACAD-005 & USR-B-03: assess-diag-00 has zero prereq deadlock and remedial drills schedule AFTER lesson-p01-01[32m 3[2mms[22m[39m
+     [33m[2m✓[22m[39m V3-ACAD-001 / TECH-BASE-01: verify:examples exits 0 with zero failures on .venv/stabilization-projects (including lesson-p04-01/04/09/10)[33m 19157[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/unit/wave-3a-regressions.test.ts[2m > [22mWave 3A Anti-Gaming, Rubric, Receipt, 
+Planner & Example Parity Regressions[2m > [22mV3-ACAD-006: validateRubricSelfReview rejects prompt echoing and 
+negated misconceptions while supporting English eng-q5
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'questions')[39m
+[36m [2m❯[22m tests/unit/wave-3a-regressions.test.ts:[2m216:31[22m[39m
+    [90m214|[39m   it('V3-ACAD-006: validateRubricSelfReview rejects prompt echoing and…
+    [90m215|[39m     [35mconst[39m p06Spec [33m=[39m 
+[34mgetAssessmentSpec[39m([32m'assess-p06-mastery'[39m)[33m![39m[33m;[39m
+    [90m216|[39m     const p06Rubric = p06Spec.questions.find((q) => q.type === 'RUBRIC…
+    [90m   |[39m                               [31m^[39m
+    [90m217|[39m     expect(validateRubricSelfReview(p06Rubric.promptMarkdownVi, p06Rub…
+    [90m218|[39m     [34mexpect[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/wave-3a-regressions.test.ts[2m > [22mWave 3A Anti-Gaming, Rubric, Receipt, 
+Planner & Example Parity Regressions[2m > [22mV3-ACAD-009: binds exercise receipt to editor codeSha256Prefix, blocks 
+spoofed project logs, and verifies CLI receipt by canonical projectId
+[31m[1mAssertionError[22m: CLI stderr: Unknown project directory: projects/mini-p01-cli-tracker
+
+stdout: : expected 1 to be +0 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m tests/unit/wave-3a-regressions.test.ts:[2m265:76[22m[39m
+    [90m263|[39m       { cwd[33m:[39m process[33m.[39m[34mcwd[39m()[33m,[39m encoding[33m:[39m 
+[32m'utf8'[39m }[33m,[39m
+    [90m264|[39m     )[33m;[39m
+    [90m265|[39m     expect(cli.status, `CLI stderr: ${cli.stderr}\nstdout: ${cli.stdou…
+    [90m   |[39m                                                                            [31m^[39m
+    [90m266|[39m     expect(verifyLocalProjectReceipt(cli.stdout ?? '', 'mini-p01-cli-t…
+    [90m267|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m10 passed[39m[22m[90m (11)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m57 passed[39m[22m[90m (59)[39m
+[2m   Start at [22m 22:22:25
+[2m   Duration [22m 24.39s[2m (environment 46%, tests 39%, setup 10%, import 2%, transform 2%)[22m
+
+
+[WAVE3A] npm.cmd run verify:examples | exit=0 | duration=17.12s
+
+> ai-forge-v2@0.2.0 verify:examples
+> node scripts/check-examples/run-verify.mjs
+
+Python verification PASSED (full): lessons(native_regular_track=93, native_gpu_track=29, syntax_only=3, non_py=0), exercises(native_regular_track=152, native_gpu_track=26, syntax_only=0), negative_checks(empty=178, starter=178, mutants=213, assess_starter_fail=15, assess_ref_pass=15, assess_syntax=0).
+
+[WAVE3A] npm.cmd run verify:projects | exit=0 | duration=37.36s
+
+> ai-forge-v2@0.2.0 verify:projects
+> node scripts/verify-projects/verify.mjs
+
+=== Running verify:projects (9 Python projects starter-fail / reference-pass) ===
+  [project] mini-01-cli-tracker: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-02-data-cleaner: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] mini-03-linalg-numpy-engine: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-04-sklearn-exp: reference=PASS (6 tests), starter=FAIL (expected)
+  [project] mini-05-pytorch-loop: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] project-1-image-classifier: reference=PASS (9 tests), starter=FAIL (expected)
+  [project] project-2-visual-search: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] project-3-rag-system: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] research-extension: reference=PASS (4 tests), starter=FAIL (expected)
+Summary: 9/9 reference pass (57 tests, 0 optional skips), 9/9 starter fail (36.6s)
+

@@ -1,0 +1,2057 @@
+{
+  "schemaVersion": 1,
+  "exercises": [
+    {
+      "id": "ex-p08-09-mcq-ai-code-review",
+      "lessonId": "lesson-p08-09",
+      "skillIds": [
+        "skill-agent-eval-llmops",
+        "skill-py-debug-test"
+      ],
+      "level": "L2",
+      "modality": "MCQ",
+      "titleVi": "Phát hiện lỗi nguy hiểm nhất trong PR do Coding Agent sinh tự động",
+      "promptMarkdownVi": "Một Coding Agent gửi PR nâng cấp hàm chấm RAG kèm bộ test tự sinh. Khi review diff, dấu hiệu nào dưới đây là **rủi ro nghiêm trọng nhất** bắt buộc phải chặn merge ngay?",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "optionsVi": [
+        "Hàm xử lý bọc `except Exception: return 1.0` và hàm test copy y hệt biểu thức của hàm xử lý để so sánh với chính nó",
+        "Tên biến cục bộ dùng chuẩn snake_case dài hơn 15 ký tự thay vì viết tắt một chữ cái",
+        "Hàm viết thêm docstring giải thích kiểu dữ liệu đầu vào và đầu ra bằng tiếng Anh",
+        "Bộ kiểm thử tách riêng ca dữ liệu rỗng và ca biên dấu phẩy động thành hai hàm test độc lập"
+      ],
+      "correctOptionIndex": 0,
+      "referenceSolution": "Hàm xử lý bọc except Exception: return 1.0 và hàm test copy y hệt biểu thức của hàm xử lý để so sánh với chính nó",
+      "explanationVi": "Nuốt ngoại lệ trả về điểm tuyệt đối `1.0` kết hợp test tự khen (tautology) biến mọi lỗi runtime thành kết quả xanh giả tạo.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Câu hỏi định hướng",
+          "contentVi": "Hãy tìm dấu hiệu làm mất khả năng phát hiện lỗi khi dữ liệu thật bị hỏng."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Khái niệm cốt lõi",
+          "contentVi": "Một bài test tốt phải dùng kết quả tính tay độc lập (independent oracle), không chép lại code cần test."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Loại trừ bẫy sai",
+          "contentVi": "Tên biến dài rõ nghĩa, docstring hay tách hàm test biên đều là thực hành phần mềm tốt."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Tiêu chí kiểm chứng",
+          "contentVi": "Chú ý sự kết hợp giữa việc nuốt mọi ngoại lệ và trả về điểm hoàn hảo giả tạo."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung suy luận cuối",
+          "contentVi": "Khi code văng lỗi mà khối bắt lỗi biến nó thành điểm tối đa, mọi cảnh báo chất lượng đều mù."
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Giải thích đáp án chuẩn",
+          "contentVi": "Nuốt `Exception` trả `1.0` kèm tautology test là lỗi nghiêm trọng nhất phải từ chối merge."
+        }
+      ]
+    },
+    {
+      "id": "ex-p08-09-coldstart-eval-gate",
+      "lessonId": "lesson-p08-09",
+      "skillIds": [
+        "skill-agent-eval-llmops",
+        "skill-py-debug-test"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Cài đặt cổng Eval-Driven Slice Non-Regression Gate",
+      "promptMarkdownVi": "Viết hàm `check_slice_gate(baseline: dict[str, float], candidate: dict[str, float], min_avg: float = 0.80, max_drop: float = 0.02) -> dict[str, object]`:\n- Nếu `baseline` rỗng, ném `ValueError`.\n- Duyệt các khóa lát dữ liệu trong `baseline` theo thứ tự chữ cái (`sorted`):\n  - Nếu khóa bị thiếu trong `candidate`, ghi tên khóa vào `regressed_slices` và tính điểm lát đó bằng `0.0`.\n  - Nếu `baseline[sl] - candidate[sl] > max_drop + 1e-9`, ghi tên khóa vào `regressed_slices`.\n- Tính `avg_score` là trung bình cộng điểm candidate trên đúng danh sách các khóa của `baseline` (làm tròn 4 chữ số thập phân ở đầu ra).\n- Trả về `{\"passed\": bool, \"avg_score\": float, \"regressed_slices\": list[str]}` với `passed = True` khi và chỉ khi `avg_score + 1e-9 >= min_avg` và `regressed_slices` rỗng.",
+      "estMinutes": 12,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def check_slice_gate(baseline: dict[str, float], candidate: dict[str, float], min_avg: float = 0.80, max_drop: float = 0.02) -> dict[str, object]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Chặn bản vá tăng điểm trung bình nhưng làm sập lát abstention",
+          "visibility": "VISIBLE",
+          "testCode": "res = check_slice_gate({'factual': 0.82, 'abstention': 0.90}, {'factual': 0.96, 'abstention': 0.75}, 0.80, 0.02)\nassert res == {'passed': False, 'avg_score': 0.855, 'regressed_slices': ['abstention']}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Chấp nhận mức giảm đúng bằng biên max_drop (an toàn sai số dấu phẩy động)",
+          "visibility": "VISIBLE",
+          "testCode": "res = check_slice_gate({'a': 0.90, 'b': 0.84}, {'a': 0.88, 'b': 0.85}, 0.85, 0.02)\nassert res == {'passed': True, 'avg_score': 0.865, 'regressed_slices': []}"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Bắt lỗi thiếu lát trong candidate và ném ValueError khi baseline rỗng",
+          "visibility": "HIDDEN",
+          "testCode": "res_miss = check_slice_gate({'cite': 0.9, 'safe': 0.9}, {'cite': 0.95}, 0.8, 0.02)\nassert res_miss['passed'] is False and res_miss['regressed_slices'] == ['safe'] and res_miss['avg_score'] == 0.475\ntry:\n    check_slice_gate({}, {'a': 1.0})\n    assert False\nexcept ValueError:\n    pass"
+        }
+      ],
+      "referenceSolution": "def check_slice_gate(baseline: dict[str, float], candidate: dict[str, float], min_avg: float = 0.80, max_drop: float = 0.02) -> dict[str, object]:\n    if not baseline:\n        raise ValueError(\"baseline cannot be empty\")\n    regressed: list[str] = []\n    scores: list[float] = []\n    for sl, base_score in sorted(baseline.items()):\n        if sl not in candidate:\n            regressed.append(sl)\n            scores.append(0.0)\n            continue\n        cand_score = float(candidate[sl])\n        scores.append(cand_score)\n        if float(base_score) - cand_score > max_drop + 1e-9:\n            regressed.append(sl)\n    avg_score = sum(scores) / len(scores)\n    passed = (avg_score + 1e-9 >= min_avg) and (len(regressed) == 0)\n    return {\"passed\": passed, \"avg_score\": round(avg_score, 4), \"regressed_slices\": regressed}",
+      "negativeMutants": [
+        "def check_slice_gate(baseline, candidate, min_avg=0.80, max_drop=0.02):\n    avg = sum(candidate.values()) / max(1, len(candidate))\n    return {'passed': avg >= min_avg, 'avg_score': round(avg, 4), 'regressed_slices': []}",
+        "def check_slice_gate(baseline, candidate, min_avg=0.80, max_drop=0.02):\n    reg = [k for k in sorted(baseline) if baseline[k] - candidate.get(k, 1.0) >= max_drop]\n    avg = sum(candidate.get(k, 0.0) for k in baseline) / len(baseline)\n    return {'passed': avg >= min_avg and not reg, 'avg_score': round(avg, 4), 'regressed_slices': reg}"
+      ],
+      "explanationVi": "Cổng Eval theo lát phải khóa mẫu số trên tập khóa `baseline`, phạt lát bị thiếu bằng `0.0` và cộng `1e-9` cho phép so sánh dấu phẩy động tại biên `0.90 - 0.88 == 0.02`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Tập lát bắt buộc được quy định bởi `baseline`, không phải bởi các khóa `candidate` tự gửi lên."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Nếu `candidate` bỏ quên một lát, coi như lát đó đạt `0.0` và chắc chắn bị liệt vào `regressed_slices`."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Trong IEEE-754, `0.90 - 0.88` là `0.020000000000000018`, nên cần so sánh với `max_drop + 1e-9`."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Kiểm tra bảng chuẩn rỗng trước tiên, sau đó lặp qua danh sách khóa đã sắp xếp để thu thập điểm và danh sách lát suy giảm, cuối cùng tính trung bình và kết luận."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef check_slice_gate(baseline: dict[str, float], candidate: dict[str, float], min_avg: float = 0.80, max_drop: float = 0.02) -> dict[str, object]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef check_slice_gate(baseline: dict[str, float], candidate: dict[str, float], min_avg: float = 0.80, max_drop: float = 0.02) -> dict[str, object]:\n    if not baseline:\n        raise ValueError(\"baseline cannot be empty\")\n    regressed: list[str] = []\n    scores: list[float] = []\n    for sl, base_score in sorted(baseline.items()):\n        if sl not in candidate:\n            regressed.append(sl)\n            scores.append(0.0)\n            continue\n        cand_score = float(candidate[sl])\n        scores.append(cand_score)\n        if float(base_score) - cand_score > max_drop + 1e-9:\n            regressed.append(sl)\n    avg_score = sum(scores) / len(scores)\n    passed = (avg_score + 1e-9 >= min_avg) and (len(regressed) == 0)\n    return {\"passed\": passed, \"avg_score\": round(avg_score, 4), \"regressed_slices\": regressed}\n```"
+        }
+      ]
+    },
+    {
+      "id": "ex-p08-09-variant-mutant-detector",
+      "lessonId": "lesson-p08-09",
+      "variantOfExerciseId": "ex-p08-09-coldstart-eval-gate",
+      "skillIds": [
+        "skill-agent-eval-llmops",
+        "skill-py-debug-test"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Biến thể khôi phục Mastery: Đo độ mạnh bộ Test bằng Mutation Score",
+      "promptMarkdownVi": "Để kiểm tra bộ test có bị 'test yếu / tự khen' hay không, viết hàm `audit_test_suite_strength(oracle_outputs: list[object], mutant_runs: dict[str, list[object]]) -> dict[str, object]`:\n- Nếu `oracle_outputs` rỗng, ném `ValueError`.\n- Với mỗi mutant `m_id` trong `mutant_runs` (duyệt theo thứ tự `sorted`):\n  - Nếu danh sách đầu ra của mutant **giống hệt** `oracle_outputs`, mutant đó sống sót (`survived`, tức bộ test chưa bắt được lỗi).\n  - Ngược lại, mutant đó đã bị bắt (`killed`).\n- Tính `mutation_score = killed / len(mutant_runs)` (nếu `mutant_runs` rỗng thì bằng `1.0`), làm tròn 4 chữ số thập phân.\n- Trả về `{\"mutation_score\": float, \"killed\": int, \"survived\": list[str]}`.",
+      "estMinutes": 10,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def audit_test_suite_strength(oracle_outputs: list[object], mutant_runs: dict[str, list[object]]) -> dict[str, object]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Phân loại chính xác mutant bị bắt và mutant sống sót",
+          "visibility": "VISIBLE",
+          "testCode": "r = audit_test_suite_strength([10, 20, 0], {'m_const': [10, 10, 10], 'm_weak': [10, 20, 0], 'm_off1': [11, 21, 1]})\nassert r == {'mutation_score': 0.6667, 'killed': 2, 'survived': ['m_weak']}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Bắt toàn bộ mutant đạt điểm 1.0",
+          "visibility": "VISIBLE",
+          "testCode": "r = audit_test_suite_strength([True, False], {'m1': [True, True], 'm2': [False, False]})\nassert r == {'mutation_score': 1.0, 'killed': 2, 'survived': []}"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Xử lý tập mutant rỗng và ném ValueError khi oracle rỗng",
+          "visibility": "HIDDEN",
+          "testCode": "assert audit_test_suite_strength([1], {}) == {'mutation_score': 1.0, 'killed': 0, 'survived': []}\ntry:\n    audit_test_suite_strength([], {'m1': []})\n    assert False\nexcept ValueError:\n    pass"
+        }
+      ],
+      "referenceSolution": "def audit_test_suite_strength(oracle_outputs: list[object], mutant_runs: dict[str, list[object]]) -> dict[str, object]:\n    if not oracle_outputs:\n        raise ValueError(\"oracle_outputs cannot be empty\")\n    survived: list[str] = []\n    killed = 0\n    for m_id, outs in sorted(mutant_runs.items()):\n        if list(outs) == list(oracle_outputs):\n            survived.append(m_id)\n        else:\n            killed += 1\n    total = len(mutant_runs)\n    score = killed / total if total > 0 else 1.0\n    return {\"mutation_score\": round(score, 4), \"killed\": killed, \"survived\": survived}",
+      "negativeMutants": [
+        "def audit_test_suite_strength(oracle_outputs, mutant_runs):\n    return {'mutation_score': 1.0, 'killed': len(mutant_runs), 'survived': []}",
+        "def audit_test_suite_strength(oracle_outputs, mutant_runs):\n    survived = [k for k, v in mutant_runs.items() if v[0] == oracle_outputs[0]]\n    killed = len(mutant_runs) - len(survived)\n    return {'mutation_score': round(killed / len(mutant_runs), 4), 'killed': killed, 'survived': survived}"
+      ],
+      "explanationVi": "Một mutant chỉ sống sót khi vượt qua toàn bộ các ca kiểm thử (`list(outs) == list(oracle_outputs)`).",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "So sánh toàn bộ vector kết quả của từng mutant với `oracle_outputs`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Nếu mọi phần tử đều khớp, test chưa phân biệt được code đúng với mutant lỗi."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Nhớ sắp xếp tên mutant bằng `sorted(mutant_runs.items())` và xử lý `mutant_runs` rỗng."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Kiểm tra danh sách chuẩn khác rỗng, lặp qua các mutant đã sắp xếp để đếm số bị bắt và gom tên sống sót, rồi chia tỷ lệ an toàn."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef audit_test_suite_strength(oracle_outputs: list[object], mutant_runs: dict[str, list[object]]) -> dict[str, object]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef audit_test_suite_strength(oracle_outputs: list[object], mutant_runs: dict[str, list[object]]) -> dict[str, object]:\n    if not oracle_outputs:\n        raise ValueError(\"oracle_outputs cannot be empty\")\n    survived: list[str] = []\n    killed = 0\n    for m_id, outs in sorted(mutant_runs.items()):\n        if list(outs) == list(oracle_outputs):\n            survived.append(m_id)\n        else:\n            killed += 1\n    total = len(mutant_runs)\n    score = killed / total if total > 0 else 1.0\n    return {\"mutation_score\": round(score, 4), \"killed\": killed, \"survived\": survived}\n```"
+        }
+      ]
+    },
+    {
+      "id": "ex-p08-10-mcq-arch-choice",
+      "lessonId": "lesson-p08-10",
+      "skillIds": [
+        "skill-agent-eval-llmops",
+        "skill-rag-engineering"
+      ],
+      "level": "L2",
+      "modality": "MCQ",
+      "titleVi": "Chọn kiến trúc tối giản phù hợp giữa SQL, Vector RAG, GraphRAG và Bounded Agent",
+      "promptMarkdownVi": "Phòng vận hành cần hệ thống trả lời câu hỏi: *'Liệt kê các dây chuyền sản xuất bị ảnh hưởng gián tiếp khi Nhà cung cấp X trễ giao Linh kiện Y qua chuỗi phụ thuộc nhiều tầng trong 400 hợp đồng PDF'*. Kiến trúc nào phù hợp và có lý do kỹ thuật xác đáng nhất?",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "optionsVi": [
+        "Dùng một câu biểu thức chính quy (Regex) quét từng dòng văn bản độc lập không cần lưu liên kết thực thể",
+        "Kết hợp trích xuất thực thể–quan hệ thành đồ thị tri thức (GraphRAG / bảng cạnh) để truy vết bắc cầu đa bước kèm trích dẫn tài liệu gốc",
+        "Fine-tune toàn bộ trọng số mô hình 70B trên RTX 4060 8GB VRAM mỗi giờ thay vì dùng bất kỳ cơ chế truy xuất nào",
+        "Cho một Agent tự động gửi email hỏi từng nhà cung cấp bên ngoài mà không cần cổng phê duyệt của con người"
+      ],
+      "correctOptionIndex": 1,
+      "referenceSolution": "Kết hợp trích xuất thực thể–quan hệ thành đồ thị tri thức (GraphRAG / bảng cạnh) để truy vết bắc cầu đa bước kèm trích dẫn tài liệu gốc",
+      "explanationVi": "Truy vấn bắc cầu nhiều chặng (`Nhà cung cấp X -> Linh kiện Y -> Cụm lắp ráp Z -> Dây chuyền W`) nằm rải rác ở nhiều tài liệu là đúng bài toán mà biểu diễn đồ thị thực thể–quan hệ phát huy giá trị vượt Vector chunk đơn lẻ.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Câu hỏi định hướng",
+          "contentVi": "Câu hỏi đòi hỏi nối thông tin bắc cầu qua nhiều tầng thực thể nằm ở các file PDF khác nhau."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Khái niệm cốt lõi",
+          "contentVi": "Vector RAG truyền thống mạnh khi câu trả lời nằm gọn trong 1–3 đoạn văn gần nghĩa câu hỏi, nhưng yếu khi cần nhảy nhiều bước quan hệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Loại trừ bẫy sai",
+          "contentVi": "Loại ngay phương án vượt giới hạn phần cứng 8GB VRAM hoặc tự động gửi email ra ngoài không qua kiểm duyệt."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Tiêu chí kiểm chứng",
+          "contentVi": "Cấu trúc dữ liệu nào biểu diễn tự nhiên nhất chuỗi phụ thuộc từ nhà cung cấp đến linh kiện rồi đến dây chuyền?"
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung suy luận cuối",
+          "contentVi": "Biểu diễn đỉnh–cạnh (đồ thị tri thức / GraphRAG) kết hợp trích dẫn nguồn giải quyết trực tiếp bài toán bắc cầu đa bước."
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Giải thích đáp án chuẩn",
+          "contentVi": "Trích xuất đồ thị thực thể–quan hệ (GraphRAG) kèm dẫn nguồn gốc là lựa chọn chính xác."
+        }
+      ]
+    },
+    {
+      "id": "ex-p08-10-coldstart-agent-guard",
+      "lessonId": "lesson-p08-10",
+      "skillIds": [
+        "skill-agent-eval-llmops",
+        "skill-rag-engineering"
+      ],
+      "level": "L5",
+      "modality": "COLD_START",
+      "titleVi": "Cài đặt bộ điều phối Bounded Agent & MCP Tool Guardrails",
+      "promptMarkdownVi": "Viết hàm `run_bounded_agent_plan(planned_calls, tool_registry, max_steps=5, human_approved_ids=None)` kiểm duyệt tuần tự từng lệnh gọi công cụ `call` (`{\"id\": str, \"tool\": str, \"args\": dict}`), đánh số bước từ `1`:\n1. Nếu chỉ số bước `> max_steps` $\\to$ `status = \"BLOCKED_MAX_STEPS\"`.\n2. Nếu `tool` không có trong `tool_registry` $\\to$ `status = \"BLOCKED_UNKNOWN_TOOL\"`.\n3. Nếu `args` không phải `dict` hoặc thiếu bất kỳ khóa nào trong `tool_registry[tool][\"required\"]` $\\to$ `status = \"BLOCKED_SCHEMA\"`.\n4. Nếu cặp `(tool, args)` giống hệt một lệnh **đã `EXECUTED` trước đó** $\\to$ `status = \"BLOCKED_LOOP\"`.\n5. Nếu `tool_registry[tool].get(\"side_effect\", False)` là `True` và `call[\"id\"]` không nằm trong `human_approved_ids` $\\to$ `status = \"PENDING_APPROVAL\"` (chưa ghi vào tập đã thực thi).\n6. Ngược lại $\\to$ ghi nhận đã thực thi và trả `status = \"EXECUTED\"`.\n\nTrả về danh sách `[{\"id\": call_id, \"status\": status}, ...]`.",
+      "estMinutes": 14,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "import json\n\ndef run_bounded_agent_plan(\n    planned_calls: list[dict[str, object]],\n    tool_registry: dict[str, dict[str, object]],\n    max_steps: int = 5,\n    human_approved_ids: set[str] | None = None,\n) -> list[dict[str, str]]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Thực thi read-only, chặn lặp vòng và dừng chờ duyệt cho công cụ side_effect",
+          "visibility": "VISIBLE",
+          "testCode": "reg = {'read_order': {'required': ['oid'], 'side_effect': False}, 'refund': {'required': ['oid', 'amt'], 'side_effect': True}}\ncalls = [\n    {'id': 'c1', 'tool': 'read_order', 'args': {'oid': 'O1'}},\n    {'id': 'c2', 'tool': 'read_order', 'args': {'oid': 'O1'}},\n    {'id': 'c3', 'tool': 'refund', 'args': {'oid': 'O1', 'amt': 50}},\n    {'id': 'c4', 'tool': 'refund', 'args': {'oid': 'O1', 'amt': 50}},\n]\nout = run_bounded_agent_plan(calls, reg, max_steps=5, human_approved_ids={'c4'})\nassert out == [{'id': 'c1', 'status': 'EXECUTED'}, {'id': 'c2', 'status': 'BLOCKED_LOOP'}, {'id': 'c3', 'status': 'PENDING_APPROVAL'}, {'id': 'c4', 'status': 'EXECUTED'}]"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Chặn công cụ lạ và thiếu tham số bắt buộc trong schema",
+          "visibility": "VISIBLE",
+          "testCode": "reg = {'search_kb': {'required': ['query'], 'side_effect': False}}\ncalls = [{'id': 'a', 'tool': 'drop_db', 'args': {}}, {'id': 'b', 'tool': 'search_kb', 'args': {'top_k': 3}}]\nassert run_bounded_agent_plan(calls, reg) == [{'id': 'a', 'status': 'BLOCKED_UNKNOWN_TOOL'}, {'id': 'b', 'status': 'BLOCKED_SCHEMA'}]"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Áp trần max_steps nghiêm ngặt và không phân biệt thứ tự khóa trong dict args",
+          "visibility": "HIDDEN",
+          "testCode": "reg = {'lookup': {'required': ['a', 'b'], 'side_effect': False}}\ncalls = [\n    {'id': '1', 'tool': 'lookup', 'args': {'a': 1, 'b': 2}},\n    {'id': '2', 'tool': 'lookup', 'args': {'b': 2, 'a': 1}},\n    {'id': '3', 'tool': 'lookup', 'args': {'a': 3, 'b': 4}},\n]\nassert run_bounded_agent_plan(calls, reg, max_steps=2) == [{'id': '1', 'status': 'EXECUTED'}, {'id': '2', 'status': 'BLOCKED_LOOP'}, {'id': '3', 'status': 'BLOCKED_MAX_STEPS'}]"
+        }
+      ],
+      "referenceSolution": "import json\n\ndef run_bounded_agent_plan(\n    planned_calls: list[dict[str, object]],\n    tool_registry: dict[str, dict[str, object]],\n    max_steps: int = 5,\n    human_approved_ids: set[str] | None = None,\n) -> list[dict[str, str]]:\n    approved = human_approved_ids or set()\n    seen_signatures: set[str] = set()\n    results: list[dict[str, str]] = []\n    for idx, call in enumerate(planned_calls, start=1):\n        call_id = str(call.get(\"id\", f\"step-{idx}\"))\n        tool = str(call.get(\"tool\", \"\"))\n        args = call.get(\"args\")\n        if idx > max_steps:\n            results.append({\"id\": call_id, \"status\": \"BLOCKED_MAX_STEPS\"})\n            continue\n        spec = tool_registry.get(tool)\n        if spec is None:\n            results.append({\"id\": call_id, \"status\": \"BLOCKED_UNKNOWN_TOOL\"})\n            continue\n        if not isinstance(args, dict) or not set(spec.get(\"required\", [])).issubset(args.keys()):\n            results.append({\"id\": call_id, \"status\": \"BLOCKED_SCHEMA\"})\n            continue\n        sig = f\"{tool}:{json.dumps(args, sort_keys=True)}\"\n        if sig in seen_signatures:\n            results.append({\"id\": call_id, \"status\": \"BLOCKED_LOOP\"})\n            continue\n        if bool(spec.get(\"side_effect\", False)) and call_id not in approved:\n            results.append({\"id\": call_id, \"status\": \"PENDING_APPROVAL\"})\n            continue\n        seen_signatures.add(sig)\n        results.append({\"id\": call_id, \"status\": \"EXECUTED\"})\n    return results",
+      "negativeMutants": [
+        "import json\ndef run_bounded_agent_plan(planned_calls, tool_registry, max_steps=5, human_approved_ids=None):\n    return [{'id': str(c['id']), 'status': 'EXECUTED'} for c in planned_calls]",
+        "import json\ndef run_bounded_agent_plan(planned_calls, tool_registry, max_steps=5, human_approved_ids=None):\n    approved = human_approved_ids or set()\n    res = []\n    for i, c in enumerate(planned_calls, 1):\n        if i > max_steps: res.append({'id': c['id'], 'status': 'BLOCKED_MAX_STEPS'})\n        elif c['tool'] not in tool_registry: res.append({'id': c['id'], 'status': 'BLOCKED_UNKNOWN_TOOL'})\n        else: res.append({'id': c['id'], 'status': 'EXECUTED'})\n    return res"
+      ],
+      "explanationVi": "Chuẩn hóa chữ ký `json.dumps(args, sort_keys=True)` giúp bắt trùng cả khi thứ tự khóa JSON đảo nhau, và chỉ ghi nhận vào `seen_signatures` khi lệnh thực sự `EXECUTED`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Kiểm tra đúng thứ tự ưu tiên 1 -> 6 trong đề bài cho từng phần tử `enumerate(planned_calls, start=1)`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Hai dict `{'a': 1, 'b': 2}` và `{'b': 2, 'a': 1}` là cùng một lời gọi; hãy dùng `json.dumps(args, sort_keys=True)` để tạo chữ ký."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Lưu ý lệnh bị dừng ở `PENDING_APPROVAL` chưa được chạy nên nếu bước sau được cấp quyền duyệt thì vẫn phải chạy được!"
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Khởi tạo tập chữ ký rỗng, duyệt từng lệnh theo số thứ tự bước, kiểm tra lần lượt trần bước, tên công cụ, lược đồ khóa, chữ ký lặp và quyền duyệt trước khi đánh dấu hoàn tất."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\nimport json\ndef run_bounded_agent_plan(\n    planned_calls: list[dict[str, object]],\n    tool_registry: dict[str, dict[str, object]],\n    max_steps: int = 5,\n    human_approved_ids: set[str] | None = None,\n) -> list[dict[str, str]]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\nimport json\n\ndef run_bounded_agent_plan(\n    planned_calls: list[dict[str, object]],\n    tool_registry: dict[str, dict[str, object]],\n    max_steps: int = 5,\n    human_approved_ids: set[str] | None = None,\n) -> list[dict[str, str]]:\n    approved = human_approved_ids or set()\n    seen_signatures: set[str] = set()\n    results: list[dict[str, str]] = []\n    for idx, call in enumerate(planned_calls, start=1):\n        call_id = str(call.get(\"id\", f\"step-{idx}\"))\n        tool = str(call.get(\"tool\", \"\"))\n        args = call.get(\"args\")\n        if idx > max_steps:\n            results.append({\"id\": call_id, \"status\": \"BLOCKED_MAX_STEPS\"})\n            continue\n        spec = tool_registry.get(tool)\n        if spec is None:\n            results.append({\"id\": call_id, \"status\": \"BLOCKED_UNKNOWN_TOOL\"})\n            continue\n        if not isinstance(args, dict) or not set(spec.get(\"required\", [])).issubset(args.keys()):\n            results.append({\"id\": call_id, \"status\": \"BLOCKED_SCHEMA\"})\n            continue\n        sig = f\"{tool}:{json.dumps(args, sort_keys=True)}\"\n        if sig in seen_signatures:\n            results.append({\"id\": call_id, \"status\": \"BLOCKED_LOOP\"})\n            continue\n        if bool(spec.get(\"side_effect\", False)) and call_id not in approved:\n            results.append({\"id\": call_id, \"status\": \"PENDING_APPROVAL\"})\n            continue\n        seen_signatures.add(sig)\n        results.append({\"id\": call_id, \"status\": \"EXECUTED\"})\n    return results\n```"
+        }
+      ]
+    },
+    {
+      "id": "ex-p08-10-variant-mcp-budget",
+      "lessonId": "lesson-p08-10",
+      "variantOfExerciseId": "ex-p08-10-coldstart-agent-guard",
+      "skillIds": [
+        "skill-agent-eval-llmops",
+        "skill-rag-engineering"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Biến thể khôi phục Mastery: Bộ ngắt mạch ngân sách Cost & Latency cho Agent",
+      "promptMarkdownVi": "Viết hàm `enforce_llmops_budget(events, max_cost_usd, max_latency_ms)` duyệt tuần tự các bước `ev` (`{\"step_id\": str, \"cost_usd\": float, \"latency_ms\": float}`):\n- Trước khi chấp nhận một bước, kiểm tra ngân sách cộng dồn (với dung sai `1e-9`):\n  1. Nếu `spent + cost_usd > max_cost_usd + 1e-9`: dừng vòng lặp ngay với `halt_reason = \"COST_BUDGET_EXCEEDED\"`.\n  2. Nếu `elapsed + latency_ms > max_latency_ms + 1e-9`: dừng vòng lặp ngay với `halt_reason = \"LATENCY_BUDGET_EXCEEDED\"`.\n- Nếu đạt cả hai trần, cộng dồn chi phí, thời gian và ghi `step_id` vào `completed_steps`.\n- Nếu chạy hết danh sách mà không vượt trần, `halt_reason = \"COMPLETED\"`.\n- Trả về `{\"completed_steps\": list[str], \"spent_usd\": round(spent, 4), \"elapsed_ms\": round(elapsed, 1), \"halt_reason\": str}`.",
+      "estMinutes": 10,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def enforce_llmops_budget(events: list[dict[str, float | str]], max_cost_usd: float, max_latency_ms: float) -> dict[str, object]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Ngắt mạch ngay trước bước làm vượt ngân sách chi phí USD",
+          "visibility": "VISIBLE",
+          "testCode": "evs = [{'step_id': 's1', 'cost_usd': 0.015, 'latency_ms': 300}, {'step_id': 's2', 'cost_usd': 0.020, 'latency_ms': 400}]\nassert enforce_llmops_budget(evs, 0.03, 2000) == {'completed_steps': ['s1'], 'spent_usd': 0.015, 'elapsed_ms': 300.0, 'halt_reason': 'COST_BUDGET_EXCEEDED'}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Ngắt mạch khi vượt ngân sách độ trễ ms",
+          "visibility": "VISIBLE",
+          "testCode": "evs = [{'step_id': 's1', 'cost_usd': 0.005, 'latency_ms': 800}, {'step_id': 's2', 'cost_usd': 0.005, 'latency_ms': 900}]\nassert enforce_llmops_budget(evs, 0.10, 1500) == {'completed_steps': ['s1'], 'spent_usd': 0.005, 'elapsed_ms': 800.0, 'halt_reason': 'LATENCY_BUDGET_EXCEEDED'}"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Hoàn tất vừa khít biên dấu phẩy động và danh sách rỗng",
+          "visibility": "HIDDEN",
+          "testCode": "evs = [{'step_id': 'a', 'cost_usd': 0.01, 'latency_ms': 500}, {'step_id': 'b', 'cost_usd': 0.02, 'latency_ms': 500}]\nassert enforce_llmops_budget(evs, 0.03, 1000)['halt_reason'] == 'COMPLETED'\nassert enforce_llmops_budget([], 0.05, 500)['completed_steps'] == []"
+        }
+      ],
+      "referenceSolution": "def enforce_llmops_budget(events: list[dict[str, float | str]], max_cost_usd: float, max_latency_ms: float) -> dict[str, object]:\n    spent = 0.0\n    elapsed = 0.0\n    completed: list[str] = []\n    halt_reason = \"COMPLETED\"\n    for ev in events:\n        c = float(ev[\"cost_usd\"])\n        lat = float(ev[\"latency_ms\"])\n        if spent + c > max_cost_usd + 1e-9:\n            halt_reason = \"COST_BUDGET_EXCEEDED\"\n            break\n        if elapsed + lat > max_latency_ms + 1e-9:\n            halt_reason = \"LATENCY_BUDGET_EXCEEDED\"\n            break\n        spent += c\n        elapsed += lat\n        completed.append(str(ev[\"step_id\"]))\n    return {\n        \"completed_steps\": completed,\n        \"spent_usd\": round(spent, 4),\n        \"elapsed_ms\": round(elapsed, 1),\n        \"halt_reason\": halt_reason,\n    }",
+      "negativeMutants": [
+        "def enforce_llmops_budget(events, max_cost_usd, max_latency_ms):\n    return {'completed_steps': [e['step_id'] for e in events], 'spent_usd': 0.0, 'elapsed_ms': 0.0, 'halt_reason': 'COMPLETED'}",
+        "def enforce_llmops_budget(events, max_cost_usd, max_latency_ms):\n    spent = sum(e['cost_usd'] for e in events)\n    lat = sum(e['latency_ms'] for e in events)\n    return {'completed_steps': [e['step_id'] for e in events], 'spent_usd': round(spent, 4), 'elapsed_ms': round(lat, 1), 'halt_reason': 'COST_BUDGET_EXCEEDED' if spent > max_cost_usd else 'COMPLETED'}"
+      ],
+      "explanationVi": "Kiểm tra điều kiện vượt trần trước khi cộng dồn đảm bảo bước gây tràn không bị thực thi lố ngân sách.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Kiểm tra `spent + c` trước khi cộng `c` vào `spent`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Ưu tiên kiểm tra `COST_BUDGET_EXCEEDED` trước `LATENCY_BUDGET_EXCEEDED` như thứ tự đề nêu."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Nhớ cộng `1e-9` ở vế phải để `0.01 + 0.02 <= 0.03 + 1e-9` không bị báo vượt oan do IEEE-754."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Khởi tạo biến tổng chi phí và thời gian bằng không, duyệt từng bước để kiểm tra hai ngưỡng cắt mạch trước khi cộng dồn và lưu mã bước."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef enforce_llmops_budget(events: list[dict[str, float | str]], max_cost_usd: float, max_latency_ms: float) -> dict[str, object]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef enforce_llmops_budget(events: list[dict[str, float | str]], max_cost_usd: float, max_latency_ms: float) -> dict[str, object]:\n    spent = 0.0\n    elapsed = 0.0\n    completed: list[str] = []\n    halt_reason = \"COMPLETED\"\n    for ev in events:\n        c = float(ev[\"cost_usd\"])\n        lat = float(ev[\"latency_ms\"])\n        if spent + c > max_cost_usd + 1e-9:\n            halt_reason = \"COST_BUDGET_EXCEEDED\"\n            break\n        if elapsed + lat > max_latency_ms + 1e-9:\n            halt_reason = \"LATENCY_BUDGET_EXCEEDED\"\n            break\n        spent += c\n        elapsed += lat\n        completed.append(str(ev[\"step_id\"]))\n    return {\n        \"completed_steps\": completed,\n        \"spent_usd\": round(spent, 4),\n        \"elapsed_ms\": round(elapsed, 1),\n        \"halt_reason\": halt_reason,\n    }\n```"
+        }
+      ]
+    },
+    {
+      "id": "ex-da-01-mcq-grain-audit",
+      "lessonId": "lesson-da-01",
+      "skillIds": [
+        "skill-da-sql-analytics"
+      ],
+      "level": "L2",
+      "modality": "MCQ",
+      "titleVi": "Xác định lỗi sai Grain & NULL trước khi báo cáo doanh thu ròng",
+      "promptMarkdownVi": "Bảng `orders_raw` có 1.050 dòng nhưng `COUNT(DISTINCT order_id)` chỉ bằng `1.000`, cột `discount` chứa `NULL` cho các đơn không dùng mã giảm giá, và cột `status` gồm `'PAID'`, `'CANCELLED'`. Cách tính **Net Revenue** nào dưới đây là ĐÚNG?",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "optionsVi": [
+        "Lấy tổng `gross - discount` trực tiếp trên cả 1.050 dòng để không bỏ sót lần webhook gửi lại",
+        "Thay mọi `NULL` ở tất cả các cột kể cả `gross_amount` bằng `0`, giữ nguyên đơn `CANCELLED` rồi cộng tổng",
+        "Khử trùng về đúng grain `1 dòng = 1 order_id`, lọc trạng thái thanh toán hợp lệ, tách cảnh báo nếu `gross_amount` bị `NULL` và dùng `COALESCE(discount, 0)` khi trừ chiết khấu",
+        "Xóa toàn bộ các đơn hàng có `discount IS NULL` vì bản ghi thiếu mã giảm giá là bản ghi hỏng"
+      ],
+      "correctOptionIndex": 2,
+      "referenceSolution": "Khử trùng về đúng grain `1 dòng = 1 order_id`, lọc trạng thái thanh toán hợp lệ, tách cảnh báo nếu `gross_amount` bị `NULL` và dùng `COALESCE(discount, 0)` khi trừ chiết khấu",
+      "explanationVi": "Phải khử trùng về đúng grain `order_id`, loại bỏ `CANCELLED`, không được xóa đơn không dùng voucher (`discount IS NULL` nghĩa là chiết khấu bằng 0) nhưng phải cảnh báo nếu chính `gross_amount` bị `NULL`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Câu hỏi định hướng",
+          "contentVi": "Xác định rõ grain dữ liệu và giả định thống kê trong bài toán của `lesson-da-01`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Khái niệm cốt lõi",
+          "contentVi": "Kiểm tra xem phép tổng hợp hoặc kết luận có bị ảnh hưởng bởi dòng trùng, NULL hay biến nhiễu không."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Loại trừ bẫy sai",
+          "contentVi": "Loại trừ các lựa chọn sửa đè dữ liệu gốc, bỏ qua hoàn tiền hoặc rút ra kết luận khi mẫu bị thiên lệch."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Tiêu chí kiểm chứng",
+          "contentVi": "Đối chiếu công thức tử số, mẫu số và điều kiện bảo vệ phép chia hoặc kiểm định."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung suy luận cuối",
+          "contentVi": "Chọn quy trình giữ nguyên tính toàn vẹn dữ liệu và giải thích trung thực giới hạn đo lường."
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Giải thích đáp án chuẩn",
+          "contentVi": "Phải khử trùng về đúng grain `order_id`, loại bỏ `CANCELLED`, không được xóa đơn không dùng voucher (`discount IS NULL` nghĩa là chiết khấu bằng 0) nhưng phải cảnh báo nếu chính `gross_amount` bị `NULL`."
+        }
+      ]
+    },
+    {
+      "id": "ex-da-01-coldstart-order-audit",
+      "lessonId": "lesson-da-01",
+      "skillIds": [
+        "skill-da-sql-analytics"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Kiểm toán bảng đơn hàng thô: Khử trùng, lọc trạng thái và đối soát Net Revenue",
+      "promptMarkdownVi": "Viết hàm `reconcile_raw_orders(rows: list[dict]) -> dict[str, object]` xử lý danh sách đơn hàng thô:\n- Khử trùng theo `order_id`: chỉ giữ **lần xuất hiện đầu tiên** có `order_id` khác rỗng (bỏ qua dòng có `order_id` là `None` hoặc chuỗi rỗng sau `.strip()`, đếm vào `invalid_rows`).\n- Nếu dòng giữ lại có `gross_amount is None` hoặc `float(gross_amount) < 0`, đếm vào `invalid_rows` và không cộng doanh thu.\n- Chỉ cộng doanh thu cho các đơn hợp lệ có `status` thuộc `{\"PAID\", \"PARTIAL_REFUND\", \"REFUNDED\"}`:\n  - `gross_paid += float(gross_amount)`\n  - `net_revenue += float(gross_amount) - float(discount or 0.0) - float(refund_amount or 0.0)`\n- Trả về `{\"valid_paid_orders\": int, \"duplicates_dropped\": int, \"invalid_rows\": int, \"gross_paid\": round(gross_paid, 2), \"net_revenue\": round(net_revenue, 2)}`.",
+      "estMinutes": 12,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def reconcile_raw_orders(rows: list[dict]) -> dict[str, object]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Khử trùng webhook, loại CANCELLED và trừ hoàn tiền chính xác",
+          "visibility": "VISIBLE",
+          "testCode": "data = [{'order_id': 'O1', 'status': 'PAID', 'gross_amount': 200, 'discount': 20, 'refund_amount': 0}, {'order_id': 'O1', 'status': 'PAID', 'gross_amount': 200, 'discount': 20, 'refund_amount': 0}, {'order_id': 'O2', 'status': 'CANCELLED', 'gross_amount': 500, 'discount': 0, 'refund_amount': 0}, {'order_id': 'O3', 'status': 'PARTIAL_REFUND', 'gross_amount': 300, 'discount': None, 'refund_amount': 80}]\nassert reconcile_raw_orders(data) == {'valid_paid_orders': 2, 'duplicates_dropped': 1, 'invalid_rows': 0, 'gross_paid': 500.0, 'net_revenue': 400.0}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Bắt dòng thiếu order_id hoặc gross_amount âm/None vào invalid_rows",
+          "visibility": "VISIBLE",
+          "testCode": "data = [{'order_id': ' ', 'status': 'PAID', 'gross_amount': 100}, {'order_id': 'O4', 'status': 'PAID', 'gross_amount': None}, {'order_id': 'O5', 'status': 'PAID', 'gross_amount': -10}]\nassert reconcile_raw_orders(data) == {'valid_paid_orders': 0, 'duplicates_dropped': 0, 'invalid_rows': 3, 'gross_paid': 0.0, 'net_revenue': 0.0}"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Đơn REFUNDED toàn phần đưa net_revenue về 0 nhưng vẫn ghi nhận gross_paid",
+          "visibility": "HIDDEN",
+          "testCode": "data = [{'order_id': 'O9', 'status': 'REFUNDED', 'gross_amount': 150.5, 'discount': 10.5, 'refund_amount': 140.0}]\nassert reconcile_raw_orders(data) == {'valid_paid_orders': 1, 'duplicates_dropped': 0, 'invalid_rows': 0, 'gross_paid': 150.5, 'net_revenue': 0.0}"
+        }
+      ],
+      "referenceSolution": "def reconcile_raw_orders(rows: list[dict]) -> dict[str, object]:\n    seen: set[str] = set()\n    duplicates = 0\n    invalid = 0\n    valid_paid = 0\n    gross_paid = 0.0\n    net_rev = 0.0\n    for r in rows:\n        raw_id = r.get(\"order_id\")\n        oid = str(raw_id).strip() if raw_id is not None else \"\"\n        if not oid:\n            invalid += 1\n            continue\n        if oid in seen:\n            duplicates += 1\n            continue\n        seen.add(oid)\n        g_raw = r.get(\"gross_amount\")\n        if g_raw is None or float(g_raw) < 0:\n            invalid += 1\n            continue\n        if r.get(\"status\") in {\"PAID\", \"PARTIAL_REFUND\", \"REFUNDED\"}:\n            g = float(g_raw)\n            disc = float(r.get(\"discount\") or 0.0)\n            ref = float(r.get(\"refund_amount\") or 0.0)\n            valid_paid += 1\n            gross_paid += g\n            net_rev += g - disc - ref\n    return {\n        \"valid_paid_orders\": valid_paid,\n        \"duplicates_dropped\": duplicates,\n        \"invalid_rows\": invalid,\n        \"gross_paid\": round(gross_paid, 2),\n        \"net_revenue\": round(net_rev, 2),\n    }",
+      "negativeMutants": [
+        "def reconcile_raw_orders(rows):\n    g = sum(float(r.get('gross_amount') or 0) for r in rows)\n    return {'valid_paid_orders': len(rows), 'duplicates_dropped': 0, 'invalid_rows': 0, 'gross_paid': round(g, 2), 'net_revenue': round(g, 2)}",
+        "def reconcile_raw_orders(rows):\n    seen = set(); dup = 0; inv = 0; vp = 0; gp = 0.0; nr = 0.0\n    for r in rows:\n        oid = str(r.get('order_id') or '').strip()\n        if not oid: inv += 1; continue\n        if oid in seen: dup += 1; continue\n        seen.add(oid)\n        if r.get('gross_amount') is None: inv += 1; continue\n        g = float(r['gross_amount'])\n        vp += 1; gp += g; nr += g - float(r.get('discount') or 0)\n    return {'valid_paid_orders': vp, 'duplicates_dropped': dup, 'invalid_rows': inv, 'gross_paid': round(gp, 2), 'net_revenue': round(nr, 2)}"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-01-coldstart-order-audit`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef reconcile_raw_orders(rows: list[dict]) -> dict[str, object]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef reconcile_raw_orders(rows: list[dict]) -> dict[str, object]:\n    seen: set[str] = set()\n    duplicates = 0\n    invalid = 0\n    valid_paid = 0\n    gross_paid = 0.0\n    net_rev = 0.0\n    for r in rows:\n        raw_id = r.get(\"order_id\")\n        oid = str(raw_id).strip() if raw_id is not None else \"\"\n        if not oid:\n            invalid += 1\n            continue\n        if oid in seen:\n            duplicates += 1\n            continue\n        seen.add(oid)\n        g_raw = r.get(\"gross_amount\")\n        if g_raw is None or float(g_raw) < 0:\n            invalid += 1\n            continue\n        if r.get(\"status\") in {\"PAID\", \"PARTIAL_REFUND\", \"REFUNDED\"}:\n            g = float(g_raw)\n            disc = float(r.get(\"discount\") or 0.0)\n            ref = float(r.get(\"refund_amount\") or 0.0)\n            valid_paid += 1\n            gross_paid += g\n            net_rev += g - disc - ref\n    return {\n        \"valid_paid_orders\": valid_paid,\n        \"duplicates_dropped\": duplicates,\n        \"invalid_rows\": invalid,\n        \"gross_paid\": round(gross_paid, 2),\n        \"net_revenue\": round(net_rev, 2),\n    }\n```"
+        }
+      ]
+    },
+    {
+      "id": "ex-da-01-variant-subscription-audit",
+      "lessonId": "lesson-da-01",
+      "skillIds": [
+        "skill-da-sql-analytics"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Biến thể khôi phục Mastery: Kiểm toán Grain hóa đơn thuê bao SaaS & Chargeback",
+      "promptMarkdownVi": "Viết hàm `audit_saas_invoices(invoices: list[dict]) -> dict[str, object]` kiểm toán bảng hóa đơn SaaS:\n- Khóa grain là cặp `(account_id, billing_month)`. Nếu thiếu một trong hai trường (None/chuỗi rỗng), tăng `malformed` và bỏ qua.\n- Nếu cặp `(account_id, billing_month)` đã xuất hiện trước đó, tăng `duplicate_pairs` và bỏ qua.\n- Chỉ tính doanh thu cho hóa đơn có `state` thuộc `{\"SETTLED\", \"CHARGEBACK\"}` và `mrr_usd` không âm (nếu `mrr_usd` là `None` hoặc `< 0` thì tăng `malformed`):\n  - `settled_mrr += float(mrr_usd)`\n  - Nếu `state == \"CHARGEBACK\"`, trừ toàn bộ `float(mrr_usd)` cộng thêm phí phạt `float(fee_usd or 0.0)` khỏi `net_mrr`; nếu `state == \"SETTLED\"`, cộng `float(mrr_usd) - float(credit_usd or 0.0)` vào `net_mrr`.\n- Trả về `{\"active_invoices\": int, \"duplicate_pairs\": int, \"malformed\": int, \"settled_mrr\": round(settled_mrr, 2), \"net_mrr\": round(net_mrr, 2)}`.",
+      "estMinutes": 10,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def audit_saas_invoices(invoices: list[dict]) -> dict[str, object]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Khử trùng khóa kép (account_id, billing_month) và xử lý CHARGEBACK",
+          "visibility": "VISIBLE",
+          "testCode": "rows = [{'account_id': 'A1', 'billing_month': '2026-01', 'state': 'SETTLED', 'mrr_usd': 100, 'credit_usd': 10}, {'account_id': 'A1', 'billing_month': '2026-01', 'state': 'SETTLED', 'mrr_usd': 100}, {'account_id': 'A2', 'billing_month': '2026-01', 'state': 'CHARGEBACK', 'mrr_usd': 50, 'fee_usd': 15}, {'account_id': 'A3', 'billing_month': '2026-01', 'state': 'VOID', 'mrr_usd': 200}]\nassert audit_saas_invoices(rows) == {'active_invoices': 2, 'duplicate_pairs': 1, 'malformed': 0, 'settled_mrr': 150.0, 'net_mrr': 75.0}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Cùng account_id nhưng khác tháng billing_month không phải bản trùng",
+          "visibility": "VISIBLE",
+          "testCode": "rows = [{'account_id': 'A1', 'billing_month': '2026-01', 'state': 'SETTLED', 'mrr_usd': 40}, {'account_id': 'A1', 'billing_month': '2026-02', 'state': 'SETTLED', 'mrr_usd': 60}]\nassert audit_saas_invoices(rows) == {'active_invoices': 2, 'duplicate_pairs': 0, 'malformed': 0, 'settled_mrr': 100.0, 'net_mrr': 100.0}"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Phát hiện thiếu tháng hoặc mrr_usd âm",
+          "visibility": "HIDDEN",
+          "testCode": "rows = [{'account_id': 'A1', 'billing_month': '', 'state': 'SETTLED', 'mrr_usd': 50}, {'account_id': 'A2', 'billing_month': '2026-03', 'state': 'SETTLED', 'mrr_usd': -5}]\nassert audit_saas_invoices(rows)['malformed'] == 2"
+        }
+      ],
+      "referenceSolution": "def audit_saas_invoices(invoices: list[dict]) -> dict[str, object]:\n    seen_keys: set[tuple[str, str]] = set()\n    dup = 0\n    malformed = 0\n    active = 0\n    settled_mrr = 0.0\n    net_mrr = 0.0\n    for inv in invoices:\n        acc = str(inv.get(\"account_id\") or \"\").strip()\n        ym = str(inv.get(\"billing_month\") or \"\").strip()\n        if not acc or not ym:\n            malformed += 1\n            continue\n        key = (acc, ym)\n        if key in seen_keys:\n            dup += 1\n            continue\n        seen_keys.add(key)\n        raw_mrr = inv.get(\"mrr_usd\")\n        if raw_mrr is None or float(raw_mrr) < 0:\n            malformed += 1\n            continue\n        state = inv.get(\"state\")\n        if state in {\"SETTLED\", \"CHARGEBACK\"}:\n            mrr = float(raw_mrr)\n            active += 1\n            settled_mrr += mrr\n            if state == \"SETTLED\":\n                net_mrr += mrr - float(inv.get(\"credit_usd\") or 0.0)\n            else:\n                net_mrr -= float(inv.get(\"fee_usd\") or 0.0)\n    return {\n        \"active_invoices\": active,\n        \"duplicate_pairs\": dup,\n        \"malformed\": malformed,\n        \"settled_mrr\": round(settled_mrr, 2),\n        \"net_mrr\": round(net_mrr, 2),\n    }",
+      "negativeMutants": [
+        "def audit_saas_invoices(invoices):\n    return {'active_invoices': len(invoices), 'duplicate_pairs': 0, 'malformed': 0, 'settled_mrr': 0.0, 'net_mrr': 0.0}",
+        "def audit_saas_invoices(invoices):\n    seen = set(); dup = 0; net = 0.0\n    for i in invoices:\n        if i.get('account_id') in seen: dup += 1; continue\n        seen.add(i.get('account_id'))\n        net += float(i.get('mrr_usd') or 0)\n    return {'active_invoices': len(seen), 'duplicate_pairs': dup, 'malformed': 0, 'settled_mrr': net, 'net_mrr': net}"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-01-variant-subscription-audit`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef audit_saas_invoices(invoices: list[dict]) -> dict[str, object]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef audit_saas_invoices(invoices: list[dict]) -> dict[str, object]:\n    seen_keys: set[tuple[str, str]] = set()\n    dup = 0\n    malformed = 0\n    active = 0\n    settled_mrr = 0.0\n    net_mrr = 0.0\n    for inv in invoices:\n        acc = str(inv.get(\"account_id\") or \"\").strip()\n        ym = str(inv.get(\"billing_month\") or \"\").strip()\n        if not acc or not ym:\n            malformed += 1\n            continue\n        key = (acc, ym)\n        if key in seen_keys:\n            dup += 1\n            continue\n        seen_keys.add(key)\n        raw_mrr = inv.get(\"mrr_usd\")\n        if raw_mrr is None or float(raw_mrr) < 0:\n            malformed += 1\n            continue\n        state = inv.get(\"state\")\n        if state in {\"SETTLED\", \"CHARGEBACK\"}:\n            mrr = float(raw_mrr)\n            active += 1\n            settled_mrr += mrr\n            if state == \"SETTLED\":\n                net_mrr += mrr - float(inv.get(\"credit_usd\") or 0.0)\n            else:\n                net_mrr -= float(inv.get(\"fee_usd\") or 0.0)\n    return {\n        \"active_invoices\": active,\n        \"duplicate_pairs\": dup,\n        \"malformed\": malformed,\n        \"settled_mrr\": round(settled_mrr, 2),\n        \"net_mrr\": round(net_mrr, 2),\n    }\n```"
+        }
+      ],
+      "variantOfExerciseId": "ex-da-01-coldstart-order-audit"
+    },
+    {
+      "id": "ex-da-02-mcq-chasm-trap",
+      "lessonId": "lesson-da-02",
+      "skillIds": [
+        "skill-da-sql-analytics"
+      ],
+      "level": "L2",
+      "modality": "MCQ",
+      "titleVi": "Chẩn đoán bẫy nhân bản chéo Chasm Trap khi JOIN 3 bảng SQL",
+      "promptMarkdownVi": "Đơn hàng `O1` có `shipping_fee = 25`, gồm `3` dòng trong `order_items` và `2` dòng trong `refunds`. Nếu chạy câu truy vấn `SELECT SUM(o.shipping_fee) FROM orders o LEFT JOIN order_items i USING(order_id) LEFT JOIN refunds r USING(order_id) WHERE o.order_id = 'O1'`, giá trị trả về là bao nhiêu?",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "optionsVi": [
+        "`25` vì khóa chính `order_id` tự động khử nhân bản trong hàm `SUM`",
+        "`75` vì SQL chỉ nhân theo bảng `order_items` đầu tiên và bỏ qua bảng `refunds`",
+        "`50` vì SQL chỉ nhân theo bảng cuối cùng được `LEFT JOIN` trong mệnh đề `FROM`",
+        "`150` vì phép nối tạo tích chéo `3 x 2 = 6` dòng cho cùng đơn `O1` (`6 x 25 = 150`)"
+      ],
+      "correctOptionIndex": 3,
+      "referenceSolution": "`150` vì phép nối tạo tích chéo `3 x 2 = 6` dòng cho cùng đơn `O1` (`6 x 25 = 150`)",
+      "explanationVi": "Hai nhánh `1:N` (`3` dòng) và `1:M` (`2` dòng) nối trực tiếp vào cùng bảng cha sinh ra `3 * 2 = 6` dòng, nhân `shipping_fee = 25` lên `150`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Câu hỏi định hướng",
+          "contentVi": "Xác định rõ grain dữ liệu và giả định thống kê trong bài toán của `lesson-da-02`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Khái niệm cốt lõi",
+          "contentVi": "Kiểm tra xem phép tổng hợp hoặc kết luận có bị ảnh hưởng bởi dòng trùng, NULL hay biến nhiễu không."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Loại trừ bẫy sai",
+          "contentVi": "Loại trừ các lựa chọn sửa đè dữ liệu gốc, bỏ qua hoàn tiền hoặc rút ra kết luận khi mẫu bị thiên lệch."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Tiêu chí kiểm chứng",
+          "contentVi": "Đối chiếu công thức tử số, mẫu số và điều kiện bảo vệ phép chia hoặc kiểm định."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung suy luận cuối",
+          "contentVi": "Chọn quy trình giữ nguyên tính toàn vẹn dữ liệu và giải thích trung thực giới hạn đo lường."
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Giải thích đáp án chuẩn",
+          "contentVi": "Hai nhánh `1:N` (`3` dòng) và `1:M` (`2` dòng) nối trực tiếp vào cùng bảng cha sinh ra `3 * 2 = 6` dòng, nhân `shipping_fee = 25` lên `150`."
+        }
+      ]
+    },
+    {
+      "id": "ex-da-02-debug-sql-fanout",
+      "lessonId": "lesson-da-02",
+      "skillIds": [
+        "skill-da-sql-analytics"
+      ],
+      "level": "L4",
+      "modality": "DEBUG_REPAIR",
+      "titleVi": "Sửa lỗi SQL JOIN Fan-out & NULL làm sai lệch doanh thu theo khách hàng",
+      "promptMarkdownVi": "Hàm `customer_net_spend(conn)` dưới đây đang bị lỗi **1-to-N JOIN Fan-out** (nhân bản `shipping_fee` và tích chéo `order_items` x `refunds`) đồng thời làm rơi mất đơn không có hoàn tiền do phép trừ `NULL`. Hãy sửa lại bằng **2 CTE tiền tổng hợp** theo `order_id` trước khi gom theo `customer_id` (chỉ tính đơn `status = 'PAID'`, sắp tăng dần theo `customer_id`, làm tròn 2 chữ số).",
+      "estMinutes": 12,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "import sqlite3\n\ndef customer_net_spend(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    # BUG: JOIN trực tiếp gây fan-out shipping_fee & i.amount - r.refund_amount bị NULL!\n    sql = \"\"\"\n    SELECT o.customer_id, ROUND(SUM(i.amount + o.shipping_fee - r.refund_amount), 2)\n    FROM orders o\n    LEFT JOIN order_items i ON o.order_id = i.order_id\n    LEFT JOIN refunds r ON o.order_id = r.order_id\n    WHERE o.status = 'PAID'\n    GROUP BY o.customer_id\n    ORDER BY o.customer_id;\n    \"\"\"\n    return conn.execute(sql).fetchall()\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Chống nhân bản chéo khi 1 đơn có 2 món hàng và 2 lần hoàn tiền",
+          "visibility": "VISIBLE",
+          "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE orders(order_id TEXT, customer_id TEXT, status TEXT, shipping_fee REAL); CREATE TABLE order_items(order_id TEXT, amount REAL); CREATE TABLE refunds(order_id TEXT, refund_amount REAL); INSERT INTO orders VALUES ('O1','C1','PAID',30),('O2','C2','PAID',15); INSERT INTO order_items VALUES ('O1',100),('O1',50),('O2',80); INSERT INTO refunds VALUES ('O1',10),('O1',20);\")\nassert customer_net_spend(c) == [('C1', 150.0), ('C2', 95.0)]"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Loại bỏ đơn CANCELLED và giữ đúng khách hàng không có dòng refund nào",
+          "visibility": "VISIBLE",
+          "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE orders(order_id TEXT, customer_id TEXT, status TEXT, shipping_fee REAL); CREATE TABLE order_items(order_id TEXT, amount REAL); CREATE TABLE refunds(order_id TEXT, refund_amount REAL); INSERT INTO orders VALUES ('O1','C1','CANCELLED',20),('O2','C1','PAID',10); INSERT INTO order_items VALUES ('O1',500),('O2',90);\")\nassert customer_net_spend(c) == [('C1', 100.0)]"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Đơn chỉ có phí dịch vụ/ship mà bảng order_items rỗng vẫn không bị NULL",
+          "visibility": "HIDDEN",
+          "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE orders(order_id TEXT, customer_id TEXT, status TEXT, shipping_fee REAL); CREATE TABLE order_items(order_id TEXT, amount REAL); CREATE TABLE refunds(order_id TEXT, refund_amount REAL); INSERT INTO orders VALUES ('O9','C9','PAID',25.5);\")\nassert customer_net_spend(c) == [('C9', 25.5)]"
+        }
+      ],
+      "referenceSolution": "import sqlite3\n\ndef customer_net_spend(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    sql = \"\"\"\n    WITH item_totals AS (\n        SELECT order_id, SUM(amount) AS items_gross\n        FROM order_items\n        GROUP BY order_id\n    ),\n    refund_totals AS (\n        SELECT order_id, SUM(refund_amount) AS refund_total\n        FROM refunds\n        GROUP BY order_id\n    )\n    SELECT\n        o.customer_id,\n        ROUND(SUM(COALESCE(i.items_gross, 0.0) + o.shipping_fee - COALESCE(r.refund_total, 0.0)), 2) AS net_spend\n    FROM orders o\n    LEFT JOIN item_totals i ON o.order_id = i.order_id\n    LEFT JOIN refund_totals r ON o.order_id = r.order_id\n    WHERE o.status = 'PAID'\n    GROUP BY o.customer_id\n    ORDER BY o.customer_id;\n    \"\"\"\n    return conn.execute(sql).fetchall()",
+      "negativeMutants": [
+        "import sqlite3\ndef customer_net_spend(conn):\n    return conn.execute(\"SELECT o.customer_id, ROUND(SUM(COALESCE(i.amount,0) + o.shipping_fee - COALESCE(r.refund_amount,0)), 2) FROM orders o LEFT JOIN order_items i USING(order_id) LEFT JOIN refunds r USING(order_id) WHERE o.status='PAID' GROUP BY o.customer_id ORDER BY o.customer_id\").fetchall()",
+        "import sqlite3\ndef customer_net_spend(conn):\n    return conn.execute(\"WITH it AS (SELECT order_id, SUM(amount) a FROM order_items GROUP BY order_id), rf AS (SELECT order_id, SUM(refund_amount) f FROM refunds GROUP BY order_id) SELECT o.customer_id, ROUND(SUM(it.a + o.shipping_fee - rf.f), 2) FROM orders o LEFT JOIN it USING(order_id) LEFT JOIN rf USING(order_id) WHERE o.status='PAID' GROUP BY o.customer_id ORDER BY o.customer_id\").fetchall()"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-02-debug-sql-fanout`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\nimport sqlite3\ndef customer_net_spend(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\nimport sqlite3\n\ndef customer_net_spend(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    sql = \"\"\"\n    WITH item_totals AS (\n        SELECT order_id, SUM(amount) AS items_gross\n        FROM order_items\n        GROUP BY order_id\n    ),\n    refund_totals AS (\n        SELECT order_id, SUM(refund_amount) AS refund_total\n        FROM refunds\n        GROUP BY order_id\n    )\n    SELECT\n        o.customer_id,\n        ROUND(SUM(COALESCE(i.items_gross, 0.0) + o.shipping_fee - COALESCE(r.refund_total, 0.0)), 2) AS net_spend\n    FROM orders o\n    LEFT JOIN item_totals i ON o.order_id = i.order_id\n    LEFT JOIN refund_totals r ON o.order_id = r.order_id\n    WHERE o.status = 'PAID'\n    GROUP BY o.customer_id\n    ORDER BY o.customer_id;\n    \"\"\"\n    return conn.execute(sql).fetchall()\n```"
+        }
+      ]
+    },
+    {
+      "id": "ex-da-02-variant-campaign-spend-cte",
+      "lessonId": "lesson-da-02",
+      "skillIds": [
+        "skill-da-sql-analytics"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Biến thể khôi phục Mastery: Tính ROAS chiến dịch quảng cáo không bị Fan-out Clicks x Conversions",
+      "promptMarkdownVi": "Cho 3 bảng SQLite: `campaigns(campaign_id TEXT, fixed_creative_cost REAL)`, `ad_clicks(campaign_id TEXT, click_cost REAL)`, `conversions(campaign_id TEXT, revenue REAL)`. Viết hàm `campaign_profit_report(conn)` dùng CTE tiền tổng hợp để tính lợi nhuận ròng `profit = total_revenue - (fixed_creative_cost + total_click_cost)` (làm tròn 2 chữ số) cho **mọi** chiến dịch trong `campaigns`, sắp tăng dần theo `campaign_id`.",
+      "estMinutes": 10,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "import sqlite3\n\ndef campaign_profit_report(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Không nhân bản chi phí click và chi phí thiết kế khi có nhiều đơn chuyển đổi",
+          "visibility": "VISIBLE",
+          "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE campaigns(campaign_id TEXT, fixed_creative_cost REAL); CREATE TABLE ad_clicks(campaign_id TEXT, click_cost REAL); CREATE TABLE conversions(campaign_id TEXT, revenue REAL); INSERT INTO campaigns VALUES ('CMP1', 50.0); INSERT INTO ad_clicks VALUES ('CMP1', 10.0), ('CMP1', 15.0); INSERT INTO conversions VALUES ('CMP1', 120.0), ('CMP1', 80.0);\")\nassert campaign_profit_report(c) == [('CMP1', 125.0)]"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Chiến dịch có click nhưng 0 chuyển đổi trả về lợi nhuận âm chính xác (không bị NULL)",
+          "visibility": "VISIBLE",
+          "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE campaigns(campaign_id TEXT, fixed_creative_cost REAL); CREATE TABLE ad_clicks(campaign_id TEXT, click_cost REAL); CREATE TABLE conversions(campaign_id TEXT, revenue REAL); INSERT INTO campaigns VALUES ('CMP2', 30.0); INSERT INTO ad_clicks VALUES ('CMP2', 12.0);\")\nassert campaign_profit_report(c) == [('CMP2', -42.0)]"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Chiến dịch mới khởi tạo chưa có click và chưa có conversion",
+          "visibility": "HIDDEN",
+          "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE campaigns(campaign_id TEXT, fixed_creative_cost REAL); CREATE TABLE ad_clicks(campaign_id TEXT, click_cost REAL); CREATE TABLE conversions(campaign_id TEXT, revenue REAL); INSERT INTO campaigns VALUES ('CMP0', 0.0), ('CMP9', 25.0);\")\nassert campaign_profit_report(c) == [('CMP0', 0.0), ('CMP9', -25.0)]"
+        }
+      ],
+      "referenceSolution": "import sqlite3\n\ndef campaign_profit_report(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    sql = \"\"\"\n    WITH click_agg AS (\n        SELECT campaign_id, SUM(click_cost) AS total_click_cost\n        FROM ad_clicks\n        GROUP BY campaign_id\n    ),\n    conv_agg AS (\n        SELECT campaign_id, SUM(revenue) AS total_revenue\n        FROM conversions\n        GROUP BY campaign_id\n    )\n    SELECT\n        c.campaign_id,\n        ROUND(COALESCE(v.total_revenue, 0.0) - (c.fixed_creative_cost + COALESCE(k.total_click_cost, 0.0)), 2) AS profit\n    FROM campaigns c\n    LEFT JOIN click_agg k ON c.campaign_id = k.campaign_id\n    LEFT JOIN conv_agg v ON c.campaign_id = v.campaign_id\n    ORDER BY c.campaign_id;\n    \"\"\"\n    return conn.execute(sql).fetchall()",
+      "negativeMutants": [
+        "import sqlite3\ndef campaign_profit_report(conn):\n    return conn.execute(\"SELECT c.campaign_id, ROUND(SUM(COALESCE(v.revenue,0)) - SUM(COALESCE(k.click_cost,0)) - c.fixed_creative_cost, 2) FROM campaigns c LEFT JOIN ad_clicks k USING(campaign_id) LEFT JOIN conversions v USING(campaign_id) GROUP BY c.campaign_id ORDER BY c.campaign_id\").fetchall()",
+        "import sqlite3\ndef campaign_profit_report(conn):\n    return conn.execute(\"SELECT campaign_id, -fixed_creative_cost FROM campaigns ORDER BY campaign_id\").fetchall()"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-02-variant-campaign-spend-cte`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\nimport sqlite3\ndef campaign_profit_report(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\nimport sqlite3\n\ndef campaign_profit_report(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    sql = \"\"\"\n    WITH click_agg AS (\n        SELECT campaign_id, SUM(click_cost) AS total_click_cost\n        FROM ad_clicks\n        GROUP BY campaign_id\n    ),\n    conv_agg AS (\n        SELECT campaign_id, SUM(revenue) AS total_revenue\n        FROM conversions\n        GROUP BY campaign_id\n    )\n    SELECT\n        c.campaign_id,\n        ROUND(COALESCE(v.total_revenue, 0.0) - (c.fixed_creative_cost + COALESCE(k.total_click_cost, 0.0)), 2) AS profit\n    FROM campaigns c\n    LEFT JOIN click_agg k ON c.campaign_id = k.campaign_id\n    LEFT JOIN conv_agg v ON c.campaign_id = v.campaign_id\n    ORDER BY c.campaign_id;\n    \"\"\"\n    return conn.execute(sql).fetchall()\n```"
+        }
+      ],
+      "variantOfExerciseId": "ex-da-02-debug-sql-fanout"
+    },
+    {
+      "id": "ex-da-03-mcq-window-ties",
+      "lessonId": "lesson-da-03",
+      "skillIds": [
+        "skill-da-sql-analytics"
+      ],
+      "level": "L2",
+      "modality": "MCQ",
+      "titleVi": "Chọn hàm cửa sổ và mệnh đề khung trượt đúng trong SQLite",
+      "promptMarkdownVi": "Bạn muốn lấy **tất cả các sản phẩm nằm trong Top-2 mức doanh thu cao nhất của mỗi danh mục** (nếu có hai sản phẩm đồng doanh thu hạng 1 thì lấy cả hai, và sản phẩm tiếp theo được tính là hạng 2). Bạn nên dùng hàm cửa sổ nào trong CTE trước khi lọc `WHERE rnk <= 2`?",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "optionsVi": [
+        "`DENSE_RANK() OVER (PARTITION BY category ORDER BY revenue DESC)`",
+        "`ROW_NUMBER() OVER (ORDER BY revenue DESC)` không cần `PARTITION BY`",
+        "`LAG(revenue, 2) OVER (PARTITION BY category ORDER BY revenue ASC)`",
+        "`RANK() OVER (PARTITION BY category ORDER BY revenue ASC)` sắp từ thấp đến cao"
+      ],
+      "correctOptionIndex": 0,
+      "referenceSolution": "`DENSE_RANK() OVER (PARTITION BY category ORDER BY revenue DESC)`",
+      "explanationVi": "`DENSE_RANK() OVER (PARTITION BY category ORDER BY revenue DESC)` giữ cả hai sản phẩm đồng hạng 1 và đánh hạng 2 ngay cho mức doanh thu cao kế tiếp trong từng danh mục.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Câu hỏi định hướng",
+          "contentVi": "Xác định rõ grain dữ liệu và giả định thống kê trong bài toán của `lesson-da-03`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Khái niệm cốt lõi",
+          "contentVi": "Kiểm tra xem phép tổng hợp hoặc kết luận có bị ảnh hưởng bởi dòng trùng, NULL hay biến nhiễu không."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Loại trừ bẫy sai",
+          "contentVi": "Loại trừ các lựa chọn sửa đè dữ liệu gốc, bỏ qua hoàn tiền hoặc rút ra kết luận khi mẫu bị thiên lệch."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Tiêu chí kiểm chứng",
+          "contentVi": "Đối chiếu công thức tử số, mẫu số và điều kiện bảo vệ phép chia hoặc kiểm định."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung suy luận cuối",
+          "contentVi": "Chọn quy trình giữ nguyên tính toàn vẹn dữ liệu và giải thích trung thực giới hạn đo lường."
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Giải thích đáp án chuẩn",
+          "contentVi": "`DENSE_RANK() OVER (PARTITION BY category ORDER BY revenue DESC)` giữ cả hai sản phẩm đồng hạng 1 và đánh hạng 2 ngay cho mức doanh thu cao kế tiếp trong từng danh mục."
+        }
+      ]
+    },
+    {
+      "id": "ex-da-03-coldstart-dedup-rolling",
+      "lessonId": "lesson-da-03",
+      "skillIds": [
+        "skill-da-sql-analytics"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Khử trùng trạng thái đơn mới nhất bằng ROW_NUMBER và tính trung bình trượt 3 ngày",
+      "promptMarkdownVi": "Bảng `order_events(order_id TEXT, day TEXT, status TEXT, net_amount REAL, seq INTEGER)` lưu nhiều bản ghi cập nhật cho cùng `order_id` (`seq` lớn hơn là bản cập nhật mới hơn).\nViết hàm `daily_reconciled_ma3(conn)` bằng SQLite:\n1. Khử trùng giữ **trạng thái mới nhất** (`seq DESC`) cho từng `order_id`.\n2. Chỉ giữ các đơn mà trạng thái mới nhất là `'PAID'`, gom tổng doanh thu theo `day`.\n3. Tính thêm cột trung bình trượt 3 dòng `ma3` (`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`, làm tròn 2 chữ số) sắp theo `day ASC`.\nTrả về danh sách `[(day, daily_rev, ma3), ...]`.",
+      "estMinutes": 12,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "import sqlite3\n\ndef daily_reconciled_ma3(conn: sqlite3.Connection) -> list[tuple[str, float, float]]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Loại bỏ đơn đã chuyển sang CANCELLED ở seq mới nhất và tính đúng MA3",
+          "visibility": "VISIBLE",
+          "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE order_events(order_id TEXT, day TEXT, status TEXT, net_amount REAL, seq INT); INSERT INTO order_events VALUES ('O1','2026-03-01','PAID',100,1),('O2','2026-03-01','PAID',200,1),('O2','2026-03-01','CANCELLED',200,2),('O3','2026-03-02','PAID',160,1),('O4','2026-03-03','PAID',190,1),('O5','2026-03-04','PAID',130,1);\")\nassert daily_reconciled_ma3(c) == [('2026-03-01', 100.0, 100.0), ('2026-03-02', 160.0, 130.0), ('2026-03-03', 190.0, 150.0), ('2026-03-04', 130.0, 160.0)]"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Cập nhật giá trị đơn ở seq mới hơn không bị cộng đúp",
+          "visibility": "VISIBLE",
+          "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE order_events(order_id TEXT, day TEXT, status TEXT, net_amount REAL, seq INT); INSERT INTO order_events VALUES ('O1','2026-04-01','PENDING',80,1),('O1','2026-04-01','PAID',90,2);\")\nassert daily_reconciled_ma3(c) == [('2026-04-01', 90.0, 90.0)]"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Bảng không có đơn PAID nào ở trạng thái cuối trả về danh sách rỗng",
+          "visibility": "HIDDEN",
+          "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE order_events(order_id TEXT, day TEXT, status TEXT, net_amount REAL, seq INT); INSERT INTO order_events VALUES ('O1','2026-04-01','PAID',90,1),('O1','2026-04-01','CANCELLED',90,2);\")\nassert daily_reconciled_ma3(c) == []"
+        }
+      ],
+      "referenceSolution": "import sqlite3\n\ndef daily_reconciled_ma3(conn: sqlite3.Connection) -> list[tuple[str, float, float]]:\n    sql = \"\"\"\n    WITH latest_orders AS (\n        SELECT\n            order_id,\n            day,\n            status,\n            net_amount,\n            ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY seq DESC) AS rn\n        FROM order_events\n    ),\n    daily AS (\n        SELECT day, ROUND(SUM(net_amount), 2) AS daily_rev\n        FROM latest_orders\n        WHERE rn = 1 AND status = 'PAID'\n        GROUP BY day\n    )\n    SELECT\n        day,\n        daily_rev,\n        ROUND(AVG(daily_rev) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS ma3\n    FROM daily\n    ORDER BY day;\n    \"\"\"\n    return conn.execute(sql).fetchall()",
+      "negativeMutants": [
+        "import sqlite3\ndef daily_reconciled_ma3(conn):\n    return conn.execute(\"WITH d AS (SELECT day, SUM(net_amount) r FROM order_events WHERE status='PAID' GROUP BY day) SELECT day, r, ROUND(AVG(r) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) FROM d ORDER BY day\").fetchall()",
+        "import sqlite3\ndef daily_reconciled_ma3(conn):\n    return conn.execute(\"WITH l AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY seq DESC) rn FROM order_events), d AS (SELECT day, SUM(net_amount) r FROM l WHERE rn=1 AND status='PAID' GROUP BY day) SELECT day, r, ROUND(AVG(r) OVER (ORDER BY day), 2) FROM d ORDER BY day\").fetchall()"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-03-coldstart-dedup-rolling`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\nimport sqlite3\ndef daily_reconciled_ma3(conn: sqlite3.Connection) -> list[tuple[str, float, float]]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\nimport sqlite3\n\ndef daily_reconciled_ma3(conn: sqlite3.Connection) -> list[tuple[str, float, float]]:\n    sql = \"\"\"\n    WITH latest_orders AS (\n        SELECT\n            order_id,\n            day,\n            status,\n            net_amount,\n            ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY seq DESC) AS rn\n        FROM order_events\n    ),\n    daily AS (\n        SELECT day, ROUND(SUM(net_amount), 2) AS daily_rev\n        FROM latest_orders\n        WHERE rn = 1 AND status = 'PAID'\n        GROUP BY day\n    )\n    SELECT\n        day,\n        daily_rev,\n        ROUND(AVG(daily_rev) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS ma3\n    FROM daily\n    ORDER BY day;\n    \"\"\"\n    return conn.execute(sql).fetchall()\n```"
+        }
+      ]
+    },
+    {
+      "id": "ex-da-03-variant-topn-category",
+      "lessonId": "lesson-da-03",
+      "skillIds": [
+        "skill-da-sql-analytics"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Biến thể khôi phục Mastery: Xếp hạng Top-2 SKU mỗi danh mục và tính % chênh lệch với SKU dẫn đầu",
+      "promptMarkdownVi": "Cho bảng `sku_sales(category TEXT, sku TEXT, revenue REAL)`. Viết hàm `top2_with_gap_to_leader(conn)` trả về danh sách `[(category, sku, revenue, gap_to_leader), ...]` của tối đa **2 SKU đứng đầu mỗi danh mục** (dùng `ROW_NUMBER` sắp theo `revenue DESC, sku ASC` để phá hòa tất định), trong đó `gap_to_leader = ROUND(revenue - FIRST_VALUE(revenue) OVER (PARTITION BY category ORDER BY revenue DESC, sku ASC), 2)`. Sắp kết quả cuối theo `category ASC, rn ASC`.",
+      "estMinutes": 10,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "import sqlite3\n\ndef top2_with_gap_to_leader(conn: sqlite3.Connection) -> list[tuple[str, str, float, float]]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Lấy đúng Top-2 mỗi danh mục và tính độ hụt so với SKU hạng 1",
+          "visibility": "VISIBLE",
+          "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE sku_sales(category TEXT, sku TEXT, revenue REAL); INSERT INTO sku_sales VALUES ('Books','B1',100),('Books','B2',85),('Books','B3',40),('Tech','T1',500),('Tech','T2',350);\")\nassert top2_with_gap_to_leader(c) == [('Books', 'B1', 100.0, 0.0), ('Books', 'B2', 85.0, -15.0), ('Tech', 'T1', 500.0, 0.0), ('Tech', 'T2', 350.0, -150.0)]"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Phá hòa tất định theo mã SKU tăng dần khi đồng doanh thu",
+          "visibility": "VISIBLE",
+          "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE sku_sales(category TEXT, sku TEXT, revenue REAL); INSERT INTO sku_sales VALUES ('Home','H2',200),('Home','H1',200),('Home','H3',200);\")\nassert top2_with_gap_to_leader(c) == [('Home', 'H1', 200.0, 0.0), ('Home', 'H2', 200.0, 0.0)]"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Danh mục chỉ có 1 SKU duy nhất vẫn hoạt động đúng",
+          "visibility": "HIDDEN",
+          "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE sku_sales(category TEXT, sku TEXT, revenue REAL); INSERT INTO sku_sales VALUES ('Solo','S1',75.5);\")\nassert top2_with_gap_to_leader(c) == [('Solo', 'S1', 75.5, 0.0)]"
+        }
+      ],
+      "referenceSolution": "import sqlite3\n\ndef top2_with_gap_to_leader(conn: sqlite3.Connection) -> list[tuple[str, str, float, float]]:\n    sql = \"\"\"\n    WITH ranked AS (\n        SELECT\n            category,\n            sku,\n            revenue,\n            ROW_NUMBER() OVER (PARTITION BY category ORDER BY revenue DESC, sku ASC) AS rn,\n            FIRST_VALUE(revenue) OVER (PARTITION BY category ORDER BY revenue DESC, sku ASC) AS leader_rev\n        FROM sku_sales\n    )\n    SELECT category, sku, revenue, ROUND(revenue - leader_rev, 2) AS gap_to_leader\n    FROM ranked\n    WHERE rn <= 2\n    ORDER BY category ASC, rn ASC;\n    \"\"\"\n    return conn.execute(sql).fetchall()",
+      "negativeMutants": [
+        "import sqlite3\ndef top2_with_gap_to_leader(conn):\n    return conn.execute(\"SELECT category, sku, revenue, 0.0 FROM sku_sales ORDER BY revenue DESC LIMIT 2\").fetchall()",
+        "import sqlite3\ndef top2_with_gap_to_leader(conn):\n    return conn.execute(\"WITH r AS (SELECT *, ROW_NUMBER() OVER (ORDER BY revenue DESC) rn, FIRST_VALUE(revenue) OVER (ORDER BY revenue DESC) fv FROM sku_sales) SELECT category, sku, revenue, ROUND(revenue-fv,2) FROM r WHERE rn<=2\").fetchall()"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-03-variant-topn-category`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\nimport sqlite3\ndef top2_with_gap_to_leader(conn: sqlite3.Connection) -> list[tuple[str, str, float, float]]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\nimport sqlite3\n\ndef top2_with_gap_to_leader(conn: sqlite3.Connection) -> list[tuple[str, str, float, float]]:\n    sql = \"\"\"\n    WITH ranked AS (\n        SELECT\n            category,\n            sku,\n            revenue,\n            ROW_NUMBER() OVER (PARTITION BY category ORDER BY revenue DESC, sku ASC) AS rn,\n            FIRST_VALUE(revenue) OVER (PARTITION BY category ORDER BY revenue DESC, sku ASC) AS leader_rev\n        FROM sku_sales\n    )\n    SELECT category, sku, revenue, ROUND(revenue - leader_rev, 2) AS gap_to_leader\n    FROM ranked\n    WHERE rn <= 2\n    ORDER BY category ASC, rn ASC;\n    \"\"\"\n    return conn.execute(sql).fetchall()\n```"
+        }
+      ],
+      "variantOfExerciseId": "ex-da-03-coldstart-dedup-rolling"
+    },
+    {
+      "id": "ex-da-04-mcq-unpivot-pq",
+      "lessonId": "lesson-da-04",
+      "skillIds": [
+        "skill-da-bi-modeling",
+        "skill-data-numpy-pandas"
+      ],
+      "level": "L2",
+      "modality": "MCQ",
+      "titleVi": "Bảo toàn mã định danh và kiểm soát đối soát khi chuyển từ Excel sang Python",
+      "promptMarkdownVi": "Khi nhận tệp CSV xuất từ Excel của phòng kế toán chứa cột `customer_phone` (ví dụ `'0912345678'`) và 4 cột doanh thu quý `Q1..Q4`, quy trình làm sạch tái lập nào dưới đây là ĐÚNG?",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "optionsVi": [
+        "Mở file CSV trực tiếp bằng Excel, bấm Save đè lên file gốc rồi mới đọc vào Python kiểu số nguyên `int`",
+        "Giữ file thô chỉ đọc, nạp `customer_phone` ở kiểu chuỗi (`str`) để không mất số `0` đầu, chuẩn hóa ký tự tiền tệ/khoảng trắng ẩn `\\u00a0`, Unpivot `Q1..Q4` và assert tổng doanh thu trước/sau khớp nhau",
+        "Xóa mọi dòng có dấu ngoặc đơn kế toán `'(150.000)'` vì ngoặc đơn luôn là lỗi gõ phím không mang ý nghĩa tài chính",
+        "Ghi vào biên lai hệ thống rằng người học đã thao tác xong trên phần mềm Power Query Desktop chỉ dựa trên việc file CSV tồn tại trên đĩa"
+      ],
+      "correctOptionIndex": 1,
+      "referenceSolution": "Giữ file thô chỉ đọc, nạp `customer_phone` ở kiểu chuỗi (`str`) để không mất số `0` đầu, chuẩn hóa ký tự tiền tệ/khoảng trắng ẩn `\\u00a0`, Unpivot `Q1..Q4` và assert tổng doanh thu trước/sau khớp nhau",
+      "explanationVi": "Mã SĐT/mã bưu chính phải đọc ở kiểu `str` để giữ số `0` đầu, số trong ngoặc đơn là số âm kế toán, bắt buộc đối soát tổng bất biến sau Unpivot và không bao giờ giả mạo trạng thái chạy phần mềm Desktop.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Câu hỏi định hướng",
+          "contentVi": "Xác định rõ grain dữ liệu và giả định thống kê trong bài toán của `lesson-da-04`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Khái niệm cốt lõi",
+          "contentVi": "Kiểm tra xem phép tổng hợp hoặc kết luận có bị ảnh hưởng bởi dòng trùng, NULL hay biến nhiễu không."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Loại trừ bẫy sai",
+          "contentVi": "Loại trừ các lựa chọn sửa đè dữ liệu gốc, bỏ qua hoàn tiền hoặc rút ra kết luận khi mẫu bị thiên lệch."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Tiêu chí kiểm chứng",
+          "contentVi": "Đối chiếu công thức tử số, mẫu số và điều kiện bảo vệ phép chia hoặc kiểm định."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung suy luận cuối",
+          "contentVi": "Chọn quy trình giữ nguyên tính toàn vẹn dữ liệu và giải thích trung thực giới hạn đo lường."
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Giải thích đáp án chuẩn",
+          "contentVi": "Mã SĐT/mã bưu chính phải đọc ở kiểu `str` để giữ số `0` đầu, số trong ngoặc đơn là số âm kế toán, bắt buộc đối soát tổng bất biến sau Unpivot và không bao giờ giả mạo trạng thái chạy phần mềm Desktop."
+        }
+      ]
+    },
+    {
+      "id": "ex-da-04-coldstart-vn-excel-clean",
+      "lessonId": "lesson-da-04",
+      "skillIds": [
+        "skill-da-bi-modeling",
+        "skill-data-numpy-pandas"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Làm sạch bảng tính Excel kế toán Việt Nam, khôi phục mã ID và Unpivot đối soát",
+      "promptMarkdownVi": "Viết hàm `clean_and_unpivot_sheet(wide_rows: list[dict], period_cols: list[str]) -> dict[str, object]`:\n1. Chuẩn hóa `branch_code`: bỏ khoảng trắng thường lẫn `\\u00a0`, viết hoa, và nếu chỉ gồm chữ số dài `< 4` ký tự thì điền thêm số `'0'` ở đầu cho đủ 4 ký tự (`zfill(4)`, ví dụ `' 7 '` $\\to$ `'0007'`, `'hn01'` $\\to$ `'HN01'`).\n2. Với mỗi cột kỳ trong `period_cols`, đổi chuỗi tiền tệ kiểu Việt Nam sang `float`:\n   - `None`, `''`, `'-'` $\\to$ `0.0`.\n   - Chuỗi bọc ngoặc đơn `'(1.250.000 đ)'` là số âm `-1250000.0`.\n   - Bỏ `'đ'`, `'VND'`, `'vnd'`, dấu chấm phân cách nghìn `'.'`, dấu phẩy `','` và khoảng trắng.\n3. Xuất danh sách `records` gồm `{\"branch_code\": ..., \"period\": ..., \"amount\": ...}` và `control_total = round(sum(amount), 2)`.\nTrả về `{\"records\": records, \"control_total\": control_total}`.",
+      "estMinutes": 12,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def clean_and_unpivot_sheet(wide_rows: list[dict], period_cols: list[str]) -> dict[str, object]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Khôi phục số 0 đầu bị Excel cắt mất và xử lý số âm kế toán trong ngoặc",
+          "visibility": "VISIBLE",
+          "testCode": "res = clean_and_unpivot_sheet([{'branch_code': ' 12 ', 'T1': '1.500.000 đ', 'T2': '(250.000)'}], ['T1', 'T2'])\nassert res == {'records': [{'branch_code': '0012', 'period': 'T1', 'amount': 1500000.0}, {'branch_code': '0012', 'period': 'T2', 'amount': -250000.0}], 'control_total': 1250000.0}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Xử lý khoảng trắng ẩn \\u00a0, dấu gạch ngang '-' và mã chữ-số",
+          "visibility": "VISIBLE",
+          "testCode": "res = clean_and_unpivot_sheet([{'branch_code': '\\u00a0hn02\\u00a0', 'Q1': '-', 'Q2': '800.000\\u00a0VND'}], ['Q1', 'Q2'])\nassert res == {'records': [{'branch_code': 'HN02', 'period': 'Q1', 'amount': 0.0}, {'branch_code': 'HN02', 'period': 'Q2', 'amount': 800000.0}], 'control_total': 800000.0}"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Bảng rỗng hoặc ô thiếu khóa trả về 0.0 an toàn",
+          "visibility": "HIDDEN",
+          "testCode": "assert clean_and_unpivot_sheet([], ['T1']) == {'records': [], 'control_total': 0.0}\nassert clean_and_unpivot_sheet([{'branch_code': '5'}], ['T1'])['records'][0] == {'branch_code': '0005', 'period': 'T1', 'amount': 0.0}"
+        }
+      ],
+      "referenceSolution": "def _parse_vn_money(val: object) -> float:\n    if val is None:\n        return 0.0\n    s = str(val).replace(\"\\u00a0\", \" \").strip()\n    if not s or s == \"-\":\n        return 0.0\n    is_neg = s.startswith(\"(\") and s.endswith(\")\")\n    if is_neg:\n        s = s[1:-1].strip()\n    for ch in (\"đ\", \"VND\", \"vnd\", \".\", \",\", \" \"):\n        s = s.replace(ch, \"\")\n    num = float(s)\n    return -num if is_neg else num\n\ndef clean_and_unpivot_sheet(wide_rows: list[dict], period_cols: list[str]) -> dict[str, object]:\n    records: list[dict[str, object]] = []\n    total = 0.0\n    for row in wide_rows:\n        code = str(row[\"branch_code\"]).replace(\"\\u00a0\", \" \").strip().upper()\n        if code.isdigit() and len(code) < 4:\n            code = code.zfill(4)\n        for p in period_cols:\n            amt = _parse_vn_money(row.get(p))\n            records.append({\"branch_code\": code, \"period\": p, \"amount\": amt})\n            total += amt\n    return {\"records\": records, \"control_total\": round(total, 2)}",
+      "negativeMutants": [
+        "def clean_and_unpivot_sheet(wide_rows, period_cols):\n    recs = [{'branch_code': str(r['branch_code']).strip(), 'period': p, 'amount': float(str(r.get(p, 0)).replace('.', ''))} for r in wide_rows for p in period_cols]\n    return {'records': recs, 'control_total': sum(x['amount'] for x in recs)}",
+        "def clean_and_unpivot_sheet(wide_rows, period_cols):\n    return {'records': [], 'control_total': 0.0}"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-04-coldstart-vn-excel-clean`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef clean_and_unpivot_sheet(wide_rows: list[dict], period_cols: list[str]) -> dict[str, object]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef _parse_vn_money(val: object) -> float:\n    if val is None:\n        return 0.0\n    s = str(val).replace(\"\\u00a0\", \" \").strip()\n    if not s or s == \"-\":\n        return 0.0\n    is_neg = s.startswith(\"(\") and s.endswith(\")\")\n    if is_neg:\n        s = s[1:-1].strip()\n    for ch in (\"đ\", \"VND\", \"vnd\", \".\", \",\", \" \"):\n        s = s.replace(ch, \"\")\n    num = float(s)\n    return -num if is_neg else num\n\ndef clean_and_unpivot_sheet(wide_rows: list[dict], period_cols: list[str]) -> dict[str, object]:\n    records: list[dict[str, object]] = []\n    total = 0.0\n    for row in wide_rows:\n        code = str(row[\"branch_code\"]).replace(\"\\u00a0\", \" \").strip().upper()\n        if code.isdigit() and len(code) < 4:\n            code = code.zfill(4)\n        for p in period_cols:\n            amt = _parse_vn_money(row.get(p))\n            records.append({\"branch_code\": code, \"period\": p, \"amount\": amt})\n            total += amt\n    return {\"records\": records, \"control_total\": round(total, 2)}\n```"
+        }
+      ]
+    },
+    {
+      "id": "ex-da-04-variant-lookup-reconcile",
+      "lessonId": "lesson-da-04",
+      "skillIds": [
+        "skill-da-bi-modeling",
+        "skill-data-numpy-pandas"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Biến thể khôi phục Mastery: Đối soát Merge Many-to-One chống trùng bảng danh mục",
+      "promptMarkdownVi": "Trong Power Query / Pandas, khi `Left Merge` bảng giao dịch `sales` vào bảng danh mục `catalog`, nếu file Excel `catalog` bị nhập trùng 2 dòng cùng `sku` thì tổng doanh thu sau merge sẽ bị nhân đôi! Viết hàm `safe_many_to_one_enrich(sales: list[dict], catalog: list[dict]) -> dict[str, object]`:\n- Chuẩn hóa khóa `sku` ở cả hai bảng bằng `.replace('\\u00a0', ' ').strip().upper()`.\n- Nếu `catalog` có bất kỳ mã `sku` nào xuất hiện `>= 2` lần, ném `ValueError` ngay để chặn fan-out (tương tự `validate='many_to_one'`).\n- Nối `category` từ `catalog` sang từng dòng `sales` (nếu không tìm thấy mã trong `catalog`, gán `category = \"UNMAPPED\"` và tăng `unmapped_count`).\n- Trả về `{\"enriched\": list[dict], \"unmapped_count\": int, \"total_amount\": round(sum(float(s['amount'])), 2)}`.",
+      "estMinutes": 10,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def safe_many_to_one_enrich(sales: list[dict], catalog: list[dict]) -> dict[str, object]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Nối chuẩn hóa khóa SKU có khoảng trắng ẩn và bảo toàn tổng tiền",
+          "visibility": "VISIBLE",
+          "testCode": "res = safe_many_to_one_enrich([{'sku': ' a1 ', 'amount': 100}, {'sku': 'x9', 'amount': 50}], [{'sku': 'A1\\u00a0', 'category': 'Audio'}])\nassert res == {'enriched': [{'sku': 'A1', 'category': 'Audio', 'amount': 100.0}, {'sku': 'X9', 'category': 'UNMAPPED', 'amount': 50.0}], 'unmapped_count': 1, 'total_amount': 150.0}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Ném ValueError ngay khi bảng danh mục catalog bị trùng khóa SKU",
+          "visibility": "VISIBLE",
+          "testCode": "try:\n    safe_many_to_one_enrich([{'sku': 'A1', 'amount': 100}], [{'sku': 'A1', 'category': 'C1'}, {'sku': ' a1 ', 'category': 'C2'}])\n    assert False\nexcept ValueError:\n    pass"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Danh sách giao dịch rỗng vẫn kiểm tra tính duy nhất của catalog",
+          "visibility": "HIDDEN",
+          "testCode": "assert safe_many_to_one_enrich([], [{'sku': 'B1', 'category': 'Books'}]) == {'enriched': [], 'unmapped_count': 0, 'total_amount': 0.0}"
+        }
+      ],
+      "referenceSolution": "def safe_many_to_one_enrich(sales: list[dict], catalog: list[dict]) -> dict[str, object]:\n    cat_map: dict[str, str] = {}\n    for item in catalog:\n        sku = str(item[\"sku\"]).replace(\"\\u00a0\", \" \").strip().upper()\n        if sku in cat_map:\n            raise ValueError(f\"Duplicate SKU in catalog: {sku}\")\n        cat_map[sku] = str(item[\"category\"]).strip()\n    enriched: list[dict[str, object]] = []\n    unmapped = 0\n    total = 0.0\n    for row in sales:\n        sku = str(row[\"sku\"]).replace(\"\\u00a0\", \" \").strip().upper()\n        amt = float(row[\"amount\"])\n        cat = cat_map.get(sku)\n        if cat is None:\n            cat = \"UNMAPPED\"\n            unmapped += 1\n        enriched.append({\"sku\": sku, \"category\": cat, \"amount\": amt})\n        total += amt\n    return {\"enriched\": enriched, \"unmapped_count\": unmapped, \"total_amount\": round(total, 2)}",
+      "negativeMutants": [
+        "def safe_many_to_one_enrich(sales, catalog):\n    m = {c['sku']: c['category'] for c in catalog}\n    return {'enriched': [{'sku': s['sku'], 'category': m.get(s['sku'], 'UNMAPPED'), 'amount': float(s['amount'])} for s in sales], 'unmapped_count': 0, 'total_amount': sum(float(s['amount']) for s in sales)}",
+        "def safe_many_to_one_enrich(sales, catalog):\n    return {'enriched': [], 'unmapped_count': len(sales), 'total_amount': 0.0}"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-04-variant-lookup-reconcile`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef safe_many_to_one_enrich(sales: list[dict], catalog: list[dict]) -> dict[str, object]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef safe_many_to_one_enrich(sales: list[dict], catalog: list[dict]) -> dict[str, object]:\n    cat_map: dict[str, str] = {}\n    for item in catalog:\n        sku = str(item[\"sku\"]).replace(\"\\u00a0\", \" \").strip().upper()\n        if sku in cat_map:\n            raise ValueError(f\"Duplicate SKU in catalog: {sku}\")\n        cat_map[sku] = str(item[\"category\"]).strip()\n    enriched: list[dict[str, object]] = []\n    unmapped = 0\n    total = 0.0\n    for row in sales:\n        sku = str(row[\"sku\"]).replace(\"\\u00a0\", \" \").strip().upper()\n        amt = float(row[\"amount\"])\n        cat = cat_map.get(sku)\n        if cat is None:\n            cat = \"UNMAPPED\"\n            unmapped += 1\n        enriched.append({\"sku\": sku, \"category\": cat, \"amount\": amt})\n        total += amt\n    return {\"enriched\": enriched, \"unmapped_count\": unmapped, \"total_amount\": round(total, 2)}\n```"
+        }
+      ],
+      "variantOfExerciseId": "ex-da-04-coldstart-vn-excel-clean"
+    },
+    {
+      "id": "ex-da-05-mcq-dax-measure",
+      "lessonId": "lesson-da-05",
+      "skillIds": [
+        "skill-da-bi-modeling"
+      ],
+      "level": "L2",
+      "modality": "MCQ",
+      "titleVi": "Phân biệt Measure theo Filter Context với sai lầm trung bình của các tỷ lệ",
+      "promptMarkdownVi": "Trong mô hình Power BI Star Schema, vì sao các chỉ số tỷ lệ như **Tỷ lệ hoàn tiền (`Refund Rate`)** hoặc **Biên lợi nhuận gộp (`Gross Margin %`)** bắt buộc phải viết dưới dạng **Measure** `DIVIDE(SUM(...), SUM(...), 0)` thay vì tạo một **Calculated Column** trên từng dòng rồi kéo vào visual lấy `Average`?",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "optionsVi": [
+        "Vì Power BI không cho phép lưu số thập phân âm bên trong Calculated Column",
+        "Vì Calculated Column luôn tự động làm tròn mọi con số về số nguyên gần nhất",
+        "Vì tỷ lệ không có tính cộng/trung bình tuyến tính qua các quy mô đơn lớn nhỏ khác nhau; Measure tính lại tổng tử số chia tổng mẫu số động theo đúng bộ lọc Slicer hiện hành",
+        "Vì hàm `DIVIDE` chỉ hoạt động khi toàn bộ dữ liệu được gộp chung vào một bảng phẳng duy nhất không có bảng Dimension"
+      ],
+      "correctOptionIndex": 2,
+      "referenceSolution": "Vì tỷ lệ không có tính cộng/trung bình tuyến tính qua các quy mô đơn lớn nhỏ khác nhau; Measure tính lại tổng tử số chia tổng mẫu số động theo đúng bộ lọc Slicer hiện hành",
+      "explanationVi": "Tỷ lệ là đại lượng non-additive: lấy trung bình cộng không trọng số của một đơn 10 triệu đồng và một đơn 20 nghìn đồng làm sai lệch hoàn toàn chỉ số toàn công ty.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Câu hỏi định hướng",
+          "contentVi": "Xác định rõ grain dữ liệu và giả định thống kê trong bài toán của `lesson-da-05`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Khái niệm cốt lõi",
+          "contentVi": "Kiểm tra xem phép tổng hợp hoặc kết luận có bị ảnh hưởng bởi dòng trùng, NULL hay biến nhiễu không."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Loại trừ bẫy sai",
+          "contentVi": "Loại trừ các lựa chọn sửa đè dữ liệu gốc, bỏ qua hoàn tiền hoặc rút ra kết luận khi mẫu bị thiên lệch."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Tiêu chí kiểm chứng",
+          "contentVi": "Đối chiếu công thức tử số, mẫu số và điều kiện bảo vệ phép chia hoặc kiểm định."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung suy luận cuối",
+          "contentVi": "Chọn quy trình giữ nguyên tính toàn vẹn dữ liệu và giải thích trung thực giới hạn đo lường."
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Giải thích đáp án chuẩn",
+          "contentVi": "Tỷ lệ là đại lượng non-additive: lấy trung bình cộng không trọng số của một đơn 10 triệu đồng và một đơn 20 nghìn đồng làm sai lệch hoàn toàn chỉ số toàn công ty."
+        }
+      ]
+    },
+    {
+      "id": "ex-da-05-coldstart-star-kpi",
+      "lessonId": "lesson-da-05",
+      "skillIds": [
+        "skill-da-bi-modeling"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Tính bộ thẻ KPI trên Star Schema theo Filter Context động",
+      "promptMarkdownVi": "Cho bảng sự kiện `fact_items` (grain: 1 món hàng trong đơn, gồm `order_id`, `product_key`, `customer_key`, `status`, `gross_amount`, `refund_amount`) và 2 bảng chiều `dim_product` (`product_key -> category`), `dim_customer` (`customer_key -> segment`).\nViết hàm `compute_star_kpis(fact_items, dim_product, dim_customer, category=None, segment=None)`:\n- Áp dụng ngữ cảnh lọc: chỉ giữ các dòng có `status in {\"PAID\", \"PARTIAL_REFUND\", \"REFUNDED\"}`, khớp `category` (nếu khác `None`) và khớp `segment` (nếu khác `None`).\n- Trên tập dòng đã lọc, tính:\n  - `gross_revenue = sum(gross_amount)`\n  - `net_revenue = sum(gross_amount - refund_amount)`\n  - `distinct_orders = số mã order_id duy nhất`\n  - `aov = net_revenue / distinct_orders` (bằng `0.0` nếu `distinct_orders == 0`)\n  - `refund_rate_pct = sum(refund_amount) * 100.0 / gross_revenue` (bằng `0.0` nếu `gross_revenue == 0`)\n- Làm tròn các số thực đến 2 chữ số thập phân.",
+      "estMinutes": 12,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def compute_star_kpis(\n    fact_items: list[dict],\n    dim_product: dict[str, str],\n    dim_customer: dict[str, str],\n    category: str | None = None,\n    segment: str | None = None,\n) -> dict[str, float | int]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Đếm đúng DISTINCT order_id cho đơn nhiều món hàng và loại đơn CANCELLED",
+          "visibility": "VISIBLE",
+          "testCode": "dp = {'P1': 'Tech', 'P2': 'Books'}; dc = {'C1': 'VIP', 'C2': 'New'}\nfacts = [{'order_id': 'O1', 'product_key': 'P1', 'customer_key': 'C1', 'status': 'PAID', 'gross_amount': 300, 'refund_amount': 0}, {'order_id': 'O1', 'product_key': 'P2', 'customer_key': 'C1', 'status': 'PAID', 'gross_amount': 100, 'refund_amount': 50}, {'order_id': 'O2', 'product_key': 'P2', 'customer_key': 'C2', 'status': 'CANCELLED', 'gross_amount': 999, 'refund_amount': 0}]\nassert compute_star_kpis(facts, dp, dc) == {'gross_revenue': 400.0, 'net_revenue': 350.0, 'distinct_orders': 1, 'aov': 350.0, 'refund_rate_pct': 12.5}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Lọc chéo theo chiều category và segment",
+          "visibility": "VISIBLE",
+          "testCode": "dp = {'P1': 'Tech', 'P2': 'Books'}; dc = {'C1': 'VIP', 'C2': 'New'}\nfacts = [{'order_id': 'O1', 'product_key': 'P1', 'customer_key': 'C1', 'status': 'PAID', 'gross_amount': 300, 'refund_amount': 0}, {'order_id': 'O2', 'product_key': 'P2', 'customer_key': 'C1', 'status': 'PARTIAL_REFUND', 'gross_amount': 100, 'refund_amount': 20}]\nassert compute_star_kpis(facts, dp, dc, category='Books', segment='VIP') == {'gross_revenue': 100.0, 'net_revenue': 80.0, 'distinct_orders': 1, 'aov': 80.0, 'refund_rate_pct': 20.0}"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "An toàn chia cho 0 khi ngữ cảnh lọc rỗng (tương đương DAX DIVIDE)",
+          "visibility": "HIDDEN",
+          "testCode": "assert compute_star_kpis([], {}, {}, category='NoneCat') == {'gross_revenue': 0.0, 'net_revenue': 0.0, 'distinct_orders': 0, 'aov': 0.0, 'refund_rate_pct': 0.0}"
+        }
+      ],
+      "referenceSolution": "def compute_star_kpis(\n    fact_items: list[dict],\n    dim_product: dict[str, str],\n    dim_customer: dict[str, str],\n    category: str | None = None,\n    segment: str | None = None,\n) -> dict[str, float | int]:\n    valid_statuses = {\"PAID\", \"PARTIAL_REFUND\", \"REFUNDED\"}\n    filtered = [\n        r for r in fact_items\n        if r.get(\"status\") in valid_statuses\n        and (category is None or dim_product.get(r[\"product_key\"]) == category)\n        and (segment is None or dim_customer.get(r[\"customer_key\"]) == segment)\n    ]\n    gross = sum(float(r[\"gross_amount\"]) for r in filtered)\n    refunds = sum(float(r.get(\"refund_amount\") or 0.0) for r in filtered)\n    net = gross - refunds\n    orders = len({r[\"order_id\"] for r in filtered})\n    aov = net / orders if orders > 0 else 0.0\n    ref_rate = (refunds * 100.0 / gross) if gross > 0 else 0.0\n    return {\n        \"gross_revenue\": round(gross, 2),\n        \"net_revenue\": round(net, 2),\n        \"distinct_orders\": orders,\n        \"aov\": round(aov, 2),\n        \"refund_rate_pct\": round(ref_rate, 2),\n    }",
+      "negativeMutants": [
+        "def compute_star_kpis(fact_items, dim_product, dim_customer, category=None, segment=None):\n    g = sum(float(r['gross_amount']) for r in fact_items)\n    rf = sum(float(r.get('refund_amount') or 0) for r in fact_items)\n    n = len(fact_items)\n    return {'gross_revenue': g, 'net_revenue': g-rf, 'distinct_orders': n, 'aov': (g-rf)/max(1,n), 'refund_rate_pct': 0.0}",
+        "def compute_star_kpis(fact_items, dim_product, dim_customer, category=None, segment=None):\n    f = [r for r in fact_items if r.get('status') == 'PAID']\n    g = sum(float(r['gross_amount']) for r in f)\n    return {'gross_revenue': g, 'net_revenue': g, 'distinct_orders': len(f), 'aov': g/max(1,len(f)), 'refund_rate_pct': 0.0}"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-05-coldstart-star-kpi`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef compute_star_kpis(\n    fact_items: list[dict],\n    dim_product: dict[str, str],\n    dim_customer: dict[str, str],\n    category: str | None = None,\n    segment: str | None = None,\n) -> dict[str, float | int]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef compute_star_kpis(\n    fact_items: list[dict],\n    dim_product: dict[str, str],\n    dim_customer: dict[str, str],\n    category: str | None = None,\n    segment: str | None = None,\n) -> dict[str, float | int]:\n    valid_statuses = {\"PAID\", \"PARTIAL_REFUND\", \"REFUNDED\"}\n    filtered = [\n        r for r in fact_items\n        if r.get(\"status\") in valid_statuses\n        and (category is None or dim_product.get(r[\"product_key\"]) == category)\n        and (segment is None or dim_customer.get(r[\"customer_key\"]) == segment)\n    ]\n    gross = sum(float(r[\"gross_amount\"]) for r in filtered)\n    refunds = sum(float(r.get(\"refund_amount\") or 0.0) for r in filtered)\n    net = gross - refunds\n    orders = len({r[\"order_id\"] for r in filtered})\n    aov = net / orders if orders > 0 else 0.0\n    ref_rate = (refunds * 100.0 / gross) if gross > 0 else 0.0\n    return {\n        \"gross_revenue\": round(gross, 2),\n        \"net_revenue\": round(net, 2),\n        \"distinct_orders\": orders,\n        \"aov\": round(aov, 2),\n        \"refund_rate_pct\": round(ref_rate, 2),\n    }\n```"
+        }
+      ]
+    },
+    {
+      "id": "ex-da-05-variant-share-of-category",
+      "lessonId": "lesson-da-05",
+      "skillIds": [
+        "skill-da-bi-modeling"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Biến thể khôi phục Mastery: Mô phỏng DAX CALCULATE + ALLSELECTED tính Tỷ trọng Doanh thu (% Share)",
+      "promptMarkdownVi": "Trong Power BI DAX, tỷ trọng doanh thu của từng danh mục trên tổng doanh thu của miền đang chọn được tính bằng `DIVIDE([Net Sales], CALCULATE([Net Sales], ALL(dim_product[category])), 0)`. Viết hàm `category_revenue_share(fact_items: list[dict], region_filter: str | None = None) -> dict[str, float]`:\n- Lọc các dòng `status == \"PAID\"` và (nếu `region_filter` khác `None`) `region == region_filter`.\n- Gom `net_amount` theo `category`.\n- Trả về dict `{category: share_pct}` (tỷ trọng % làm tròn 2 chữ số; nếu tổng doanh thu vùng bằng `0`, trả về `{}`).",
+      "estMinutes": 10,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def category_revenue_share(fact_items: list[dict], region_filter: str | None = None) -> dict[str, float]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tính đúng tỷ trọng % toàn cục khi không lọc vùng",
+          "visibility": "VISIBLE",
+          "testCode": "rows = [{'category': 'A', 'region': 'HN', 'status': 'PAID', 'net_amount': 300}, {'category': 'B', 'region': 'HCM', 'status': 'PAID', 'net_amount': 100}, {'category': 'B', 'region': 'HN', 'status': 'CANCELLED', 'net_amount': 500}]\nassert category_revenue_share(rows) == {'A': 75.0, 'B': 25.0}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Thay đổi mẫu số theo đúng vùng lọc (ALL category bên trong region_filter)",
+          "visibility": "VISIBLE",
+          "testCode": "rows = [{'category': 'A', 'region': 'HN', 'status': 'PAID', 'net_amount': 100}, {'category': 'B', 'region': 'HN', 'status': 'PAID', 'net_amount': 100}, {'category': 'A', 'region': 'HCM', 'status': 'PAID', 'net_amount': 800}]\nassert category_revenue_share(rows, 'HN') == {'A': 50.0, 'B': 50.0}"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "An toàn khi vùng lọc không có đơn PAID nào",
+          "visibility": "HIDDEN",
+          "testCode": "assert category_revenue_share([{'category': 'A', 'region': 'HN', 'status': 'CANCELLED', 'net_amount': 100}], 'HN') == {}"
+        }
+      ],
+      "referenceSolution": "def category_revenue_share(fact_items: list[dict], region_filter: str | None = None) -> dict[str, float]:\n    by_cat: dict[str, float] = {}\n    for r in fact_items:\n        if r.get(\"status\") != \"PAID\":\n            continue\n        if region_filter is not None and r.get(\"region\") != region_filter:\n            continue\n        cat = str(r[\"category\"])\n        by_cat[cat] = by_cat.get(cat, 0.0) + float(r[\"net_amount\"])\n    grand_total = sum(by_cat.values())\n    if grand_total <= 0:\n        return {}\n    return {k: round(v * 100.0 / grand_total, 2) for k, v in sorted(by_cat.items())}",
+      "negativeMutants": [
+        "def category_revenue_share(fact_items, region_filter=None):\n    tot = sum(float(r['net_amount']) for r in fact_items)\n    return {r['category']: round(float(r['net_amount'])*100/tot, 2) for r in fact_items}",
+        "def category_revenue_share(fact_items, region_filter=None):\n    return {}"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-05-variant-share-of-category`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef category_revenue_share(fact_items: list[dict], region_filter: str | None = None) -> dict[str, float]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef category_revenue_share(fact_items: list[dict], region_filter: str | None = None) -> dict[str, float]:\n    by_cat: dict[str, float] = {}\n    for r in fact_items:\n        if r.get(\"status\") != \"PAID\":\n            continue\n        if region_filter is not None and r.get(\"region\") != region_filter:\n            continue\n        cat = str(r[\"category\"])\n        by_cat[cat] = by_cat.get(cat, 0.0) + float(r[\"net_amount\"])\n    grand_total = sum(by_cat.values())\n    if grand_total <= 0:\n        return {}\n    return {k: round(v * 100.0 / grand_total, 2) for k, v in sorted(by_cat.items())}\n```"
+        }
+      ],
+      "variantOfExerciseId": "ex-da-05-coldstart-star-kpi"
+    },
+    {
+      "id": "ex-da-06-mcq-cohort-vs-mau",
+      "lessonId": "lesson-da-06",
+      "skillIds": [
+        "skill-da-product-ab-stats"
+      ],
+      "level": "L2",
+      "modality": "MCQ",
+      "titleVi": "Phát hiện hiệu ứng 'Xô thủng đáy' bị che lấp bởi tổng MAU tăng trưởng",
+      "promptMarkdownVi": "Tháng 3 công ty có tổng người dùng mua hàng (Monthly Active Buyers) tăng `+35%` so với tháng 2 nhờ chiến dịch quảng cáo lớn, nhưng bảng Cohort Retention cho thấy tỷ lệ quay lại ở tháng kế tiếp (`M1`) của các đoàn hệ mới giảm mạnh từ `42%` xuống `18%`. Nhận định nào là ĐÚNG?",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "optionsVi": [
+        "Tỷ lệ giữ chân không quan trọng miễn là tổng số người mua hàng mỗi tháng vẫn dương",
+        "Chắc chắn bảng Cohort bị tính sai vì khi tổng người mua tăng thì tỷ lệ giữ chân M1 bắt buộc phải tăng theo",
+        "Nên gộp chung khách mới và khách cũ thành một chỉ số trung bình duy nhất để báo cáo trông ổn định hơn",
+        "Tăng trưởng tổng đang phụ thuộc vào chi tiền mua khách mới trong khi chất lượng giữ chân xấu đi ('xô thủng đáy'); cần kiểm tra chất lượng tệp khách từ kênh quảng cáo mới và trải nghiệm sau mua lần đầu"
+      ],
+      "correctOptionIndex": 3,
+      "referenceSolution": "Tăng trưởng tổng đang phụ thuộc vào chi tiền mua khách mới trong khi chất lượng giữ chân xấu đi ('xô thủng đáy'); cần kiểm tra chất lượng tệp khách từ kênh quảng cáo mới và trải nghiệm sau mua lần đầu",
+      "explanationVi": "Số người mới đổ vào lớn che khuất lượng khách rời bỏ trên chỉ số gộp MAU; ma trận Cohort tách riêng từng lứa khách để lộ ngay sự suy giảm giữ chân `M1`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Câu hỏi định hướng",
+          "contentVi": "Xác định rõ grain dữ liệu và giả định thống kê trong bài toán của `lesson-da-06`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Khái niệm cốt lõi",
+          "contentVi": "Kiểm tra xem phép tổng hợp hoặc kết luận có bị ảnh hưởng bởi dòng trùng, NULL hay biến nhiễu không."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Loại trừ bẫy sai",
+          "contentVi": "Loại trừ các lựa chọn sửa đè dữ liệu gốc, bỏ qua hoàn tiền hoặc rút ra kết luận khi mẫu bị thiên lệch."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Tiêu chí kiểm chứng",
+          "contentVi": "Đối chiếu công thức tử số, mẫu số và điều kiện bảo vệ phép chia hoặc kiểm định."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung suy luận cuối",
+          "contentVi": "Chọn quy trình giữ nguyên tính toàn vẹn dữ liệu và giải thích trung thực giới hạn đo lường."
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Giải thích đáp án chuẩn",
+          "contentVi": "Số người mới đổ vào lớn che khuất lượng khách rời bỏ trên chỉ số gộp MAU; ma trận Cohort tách riêng từng lứa khách để lộ ngay sự suy giảm giữ chân `M1`."
+        }
+      ]
+    },
+    {
+      "id": "ex-da-06-coldstart-strict-funnel",
+      "lessonId": "lesson-da-06",
+      "skillIds": [
+        "skill-da-product-ab-stats"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Xây dựng Strict Ordered User Funnel chống phóng đại lượt click lặp",
+      "promptMarkdownVi": "Cho nhật ký sự kiện `events` gồm các dict `{\"user_id\": str, \"step\": str, \"ts\": int}` và chuỗi bước mục tiêu cố định `steps = [\"VIEW\", \"CART\", \"CHECKOUT\", \"PAID\"]`.\nViết hàm `compute_strict_funnel(events: list[dict], steps: list[str]) -> list[dict]`:\n- Một người dùng chỉ được tính là đạt bước `steps[k]` tại thời điểm sớm nhất `t_k` nếu họ đã hoàn thành bước trước đó `steps[k-1]` tại thời điểm `t_{k-1} <= t_k` (với `k = 0`, `t_0` là thời điểm nhỏ nhất người đó thực hiện `steps[0]`).\n- Mỗi người dùng chỉ được đếm **tối đa 1 lần** ở mỗi bước.\n- Trả về danh sách cho từng bước: `{\"step\": s, \"users\": count, \"conversion_from_prev_pct\": float, \"conversion_from_start_pct\": float}` (làm tròn 2 chữ số; ở bước đầu tiên nếu `users > 0` thì cả hai tỷ lệ là `100.0`, nếu `0` thì `0.0`).",
+      "estMinutes": 12,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def compute_strict_funnel(events: list[dict], steps: list[str]) -> list[dict]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Khử trùng click lặp và loại sự kiện ngược thứ tự thời gian",
+          "visibility": "VISIBLE",
+          "testCode": "evs = [{'user_id': 'U1', 'step': 'VIEW', 'ts': 1}, {'user_id': 'U1', 'step': 'CART', 'ts': 2}, {'user_id': 'U1', 'step': 'CART', 'ts': 3}, {'user_id': 'U1', 'step': 'PAID', 'ts': 4}, {'user_id': 'U2', 'step': 'CART', 'ts': 1}, {'user_id': 'U2', 'step': 'VIEW', 'ts': 5}]\nres = compute_strict_funnel(evs, ['VIEW', 'CART', 'PAID'])\nassert [r['users'] for r in res] == [2, 1, 1] and res[1]['conversion_from_prev_pct'] == 50.0 and res[2]['conversion_from_start_pct'] == 50.0"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Người nhảy cóc vào PAID mà chưa từng VIEW không làm phễu vượt 100%",
+          "visibility": "VISIBLE",
+          "testCode": "evs = [{'user_id': 'U1', 'step': 'VIEW', 'ts': 10}, {'user_id': 'U9', 'step': 'PAID', 'ts': 12}]\nres = compute_strict_funnel(evs, ['VIEW', 'PAID'])\nassert [r['users'] for r in res] == [1, 0]"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "An toàn chia cho 0 khi tập sự kiện rỗng",
+          "visibility": "HIDDEN",
+          "testCode": "res = compute_strict_funnel([], ['VIEW', 'CART'])\nassert res == [{'step': 'VIEW', 'users': 0, 'conversion_from_prev_pct': 0.0, 'conversion_from_start_pct': 0.0}, {'step': 'CART', 'users': 0, 'conversion_from_prev_pct': 0.0, 'conversion_from_start_pct': 0.0}]"
+        }
+      ],
+      "referenceSolution": "def compute_strict_funnel(events: list[dict], steps: list[str]) -> list[dict]:\n    if not steps:\n        return []\n    by_user: dict[str, list[tuple[int, str]]] = {}\n    for ev in events:\n        by_user.setdefault(str(ev[\"user_id\"]), []).append((int(ev[\"ts\"]), str(ev[\"step\"])))\n    step_counts = [0 for _ in steps]\n    for uid, u_events in by_user.items():\n        u_events.sort(key=lambda x: x[0])\n        prev_ts: int | None = None\n        for idx, target_step in enumerate(steps):\n            matched_ts = None\n            for ts, st in u_events:\n                if st == target_step and (prev_ts is None or ts >= prev_ts):\n                    matched_ts = ts\n                    break\n            if matched_ts is None:\n                break\n            step_counts[idx] += 1\n            prev_ts = matched_ts\n    out: list[dict] = []\n    start_n = step_counts[0]\n    for idx, s in enumerate(steps):\n        cnt = step_counts[idx]\n        prev_n = start_n if idx == 0 else step_counts[idx - 1]\n        from_prev = (cnt * 100.0 / prev_n) if prev_n > 0 else 0.0\n        from_start = (cnt * 100.0 / start_n) if start_n > 0 else 0.0\n        out.append({\n            \"step\": s,\n            \"users\": cnt,\n            \"conversion_from_prev_pct\": round(from_prev, 2),\n            \"conversion_from_start_pct\": round(from_start, 2),\n        })\n    return out",
+      "negativeMutants": [
+        "def compute_strict_funnel(events, steps):\n    out = []\n    for s in steps:\n        c = len([e for e in events if e['step'] == s])\n        out.append({'step': s, 'users': c, 'conversion_from_prev_pct': 100.0, 'conversion_from_start_pct': 100.0})\n    return out",
+        "def compute_strict_funnel(events, steps):\n    sets = [{e['user_id'] for e in events if e['step'] == s} for s in steps]\n    return [{'step': s, 'users': len(sets[i]), 'conversion_from_prev_pct': 100.0, 'conversion_from_start_pct': 100.0} for i, s in enumerate(steps)]"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-06-coldstart-strict-funnel`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef compute_strict_funnel(events: list[dict], steps: list[str]) -> list[dict]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef compute_strict_funnel(events: list[dict], steps: list[str]) -> list[dict]:\n    if not steps:\n        return []\n    by_user: dict[str, list[tuple[int, str]]] = {}\n    for ev in events:\n        by_user.setdefault(str(ev[\"user_id\"]), []).append((int(ev[\"ts\"]), str(ev[\"step\"])))\n    step_counts = [0 for _ in steps]\n    for uid, u_events in by_user.items():\n        u_events.sort(key=lambda x: x[0])\n        prev_ts: int | None = None\n        for idx, target_step in enumerate(steps):\n            matched_ts = None\n            for ts, st in u_events:\n                if st == target_step and (prev_ts is None or ts >= prev_ts):\n                    matched_ts = ts\n                    break\n            if matched_ts is None:\n                break\n            step_counts[idx] += 1\n            prev_ts = matched_ts\n    out: list[dict] = []\n    start_n = step_counts[0]\n    for idx, s in enumerate(steps):\n        cnt = step_counts[idx]\n        prev_n = start_n if idx == 0 else step_counts[idx - 1]\n        from_prev = (cnt * 100.0 / prev_n) if prev_n > 0 else 0.0\n        from_start = (cnt * 100.0 / start_n) if start_n > 0 else 0.0\n        out.append({\n            \"step\": s,\n            \"users\": cnt,\n            \"conversion_from_prev_pct\": round(from_prev, 2),\n            \"conversion_from_start_pct\": round(from_start, 2),\n        })\n    return out\n```"
+        }
+      ]
+    },
+    {
+      "id": "ex-da-06-variant-cohort-matrix",
+      "lessonId": "lesson-da-06",
+      "skillIds": [
+        "skill-da-product-ab-stats"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Biến thể khôi phục Mastery: Tính ma trận Cohort Retention theo tháng vắt qua giao thừa",
+      "promptMarkdownVi": "Viết hàm `build_monthly_cohort_table(orders: list[dict]) -> dict[str, dict[int, float]]` nhận danh sách đơn hàng `{\"user_id\": str, \"ym\": \"YYYY-MM\", \"status\": str}`:\n- Chỉ xét các đơn có `status == \"PAID\"`.\n- Xác định tháng mua `PAID` đầu tiên `cohort_ym` cho từng `user_id`.\n- Tính độ lệch tháng `offset = (y - cy) * 12 + (m - cm)` và tỷ lệ % khách hàng giữ chân tại từng `offset` (làm tròn 1 chữ số thập phân).",
+      "estMinutes": 10,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def build_monthly_cohort_table(orders: list[dict]) -> dict[str, dict[int, float]]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tính đúng khoảng cách tháng vắt từ 2025-12 sang 2026-01 và 2026-02",
+          "visibility": "VISIBLE",
+          "testCode": "ords = [{'user_id': 'U1', 'ym': '2025-12', 'status': 'PAID'}, {'user_id': 'U2', 'ym': '2025-12', 'status': 'PAID'}, {'user_id': 'U1', 'ym': '2026-01', 'status': 'PAID'}, {'user_id': 'U1', 'ym': '2026-01', 'status': 'PAID'}, {'user_id': 'U2', 'ym': '2026-01', 'status': 'CANCELLED'}]\nassert build_monthly_cohort_table(ords) == {'2025-12': {0: 100.0, 1: 50.0}}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Đơn hàng không theo thứ tự thời gian vẫn tìm đúng tháng gia nhập nhỏ nhất",
+          "visibility": "VISIBLE",
+          "testCode": "ords = [{'user_id': 'U1', 'ym': '2026-03', 'status': 'PAID'}, {'user_id': 'U1', 'ym': '2026-01', 'status': 'PAID'}]\nassert build_monthly_cohort_table(ords) == {'2026-01': {0: 100.0, 2: 100.0}}"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Toàn đơn CANCELLED trả về dict rỗng",
+          "visibility": "HIDDEN",
+          "testCode": "assert build_monthly_cohort_table([{'user_id': 'U1', 'ym': '2026-01', 'status': 'CANCELLED'}]) == {}"
+        }
+      ],
+      "referenceSolution": "def _ym_idx(ym: str) -> int:\n    y, m = ym.split(\"-\")\n    return int(y) * 12 + int(m)\n\ndef build_monthly_cohort_table(orders: list[dict]) -> dict[str, dict[int, float]]:\n    paid = [(str(r[\"user_id\"]), str(r[\"ym\"])) for r in orders if r.get(\"status\") == \"PAID\"]\n    first_ym: dict[str, str] = {}\n    for uid, ym in paid:\n        if uid not in first_ym or ym < first_ym[uid]:\n            first_ym[uid] = ym\n    matrix: dict[str, dict[int, set[str]]] = {}\n    for uid, ym in paid:\n        c_ym = first_ym[uid]\n        off = _ym_idx(ym) - _ym_idx(c_ym)\n        matrix.setdefault(c_ym, {}).setdefault(off, set()).add(uid)\n    out: dict[str, dict[int, float]] = {}\n    for c_ym, cols in sorted(matrix.items()):\n        base = len(cols[0])\n        out[c_ym] = {off: round(len(u) * 100.0 / base, 1) for off, u in sorted(cols.items())}\n    return out",
+      "negativeMutants": [
+        "def build_monthly_cohort_table(orders):\n    return {'2026-01': {0: 100.0}}",
+        "def build_monthly_cohort_table(orders):\n    paid = [(r['user_id'], r['ym']) for r in orders]\n    f = {}\n    for u, y in paid: f.setdefault(u, y)\n    m = {}\n    for u, y in paid:\n        off = int(y.split('-')[1]) - int(f[u].split('-')[1])\n        m.setdefault(f[u], {}).setdefault(off, []).append(u)\n    return {k: {o: round(len(v)*100/len(cols[0]), 1) for o, v in cols.items()} for k, cols in m.items()}"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-06-variant-cohort-matrix`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef build_monthly_cohort_table(orders: list[dict]) -> dict[str, dict[int, float]]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef _ym_idx(ym: str) -> int:\n    y, m = ym.split(\"-\")\n    return int(y) * 12 + int(m)\n\ndef build_monthly_cohort_table(orders: list[dict]) -> dict[str, dict[int, float]]:\n    paid = [(str(r[\"user_id\"]), str(r[\"ym\"])) for r in orders if r.get(\"status\") == \"PAID\"]\n    first_ym: dict[str, str] = {}\n    for uid, ym in paid:\n        if uid not in first_ym or ym < first_ym[uid]:\n            first_ym[uid] = ym\n    matrix: dict[str, dict[int, set[str]]] = {}\n    for uid, ym in paid:\n        c_ym = first_ym[uid]\n        off = _ym_idx(ym) - _ym_idx(c_ym)\n        matrix.setdefault(c_ym, {}).setdefault(off, set()).add(uid)\n    out: dict[str, dict[int, float]] = {}\n    for c_ym, cols in sorted(matrix.items()):\n        base = len(cols[0])\n        out[c_ym] = {off: round(len(u) * 100.0 / base, 1) for off, u in sorted(cols.items())}\n    return out\n```"
+        }
+      ],
+      "variantOfExerciseId": "ex-da-06-coldstart-strict-funnel"
+    },
+    {
+      "id": "ex-da-07-mcq-ab-peeking",
+      "lessonId": "lesson-da-07",
+      "skillIds": [
+        "skill-da-product-ab-stats"
+      ],
+      "level": "L2",
+      "modality": "MCQ",
+      "titleVi": "Nhận diện lỗi Peeking và diễn giải đúng Khoảng tin cậy 95% trong A/B Testing",
+      "promptMarkdownVi": "Một thử nghiệm A/B cần mỗi nhánh `5.000` người dùng để phát hiện mức cải tiến tối thiểu `+1.0 điểm %`. Mới chạy hết ngày đầu tiên (`400` người/nhánh), một thành viên thấy `p-value = 0.041` nên đề nghị dừng test ngay và triển khai bản B toàn bộ. Vì sao đề nghị này SAI về mặt thống kê?",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "optionsVi": [
+        "Nhìn trộm `p-value` liên tục và dừng sớm khi chưa đủ cỡ mẫu thiết kế (Peeking) làm tỷ lệ dương tính giả vượt xa mức 5%, dễ chọn nhầm biến động ngẫu nhiên đầu kỳ",
+        "Vì ở ngày đầu tiên giá trị `p-value` bắt buộc phải nhỏ hơn `0.00001` mới có ý nghĩa cho mọi bài toán kinh doanh",
+        "Vì kiểm định A/B không bao giờ được phép chạy trên số lượng người dùng chẵn như 400 hay 5.000",
+        "Vì khi `p-value < 0.05` ở cỡ mẫu nhỏ thì chắc chắn 100% bản B kém hơn bản A trên thực tế"
+      ],
+      "correctOptionIndex": 0,
+      "referenceSolution": "Nhìn trộm `p-value` liên tục và dừng sớm khi chưa đủ cỡ mẫu thiết kế (Peeking) làm tỷ lệ dương tính giả vượt xa mức 5%, dễ chọn nhầm biến động ngẫu nhiên đầu kỳ",
+      "explanationVi": "Kiểm định cỡ mẫu cố định (fixed-horizon test) chỉ bảo toàn mức ý nghĩa $\\alpha = 0.05$ khi đọc kết quả tại đúng cỡ mẫu đã cam kết; dừng sớm tùy ý mỗi khi thấy $p < 0.05$ đẩy tỷ lệ dương tính giả tăng vọt.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Câu hỏi định hướng",
+          "contentVi": "Xác định rõ grain dữ liệu và giả định thống kê trong bài toán của `lesson-da-07`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Khái niệm cốt lõi",
+          "contentVi": "Kiểm tra xem phép tổng hợp hoặc kết luận có bị ảnh hưởng bởi dòng trùng, NULL hay biến nhiễu không."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Loại trừ bẫy sai",
+          "contentVi": "Loại trừ các lựa chọn sửa đè dữ liệu gốc, bỏ qua hoàn tiền hoặc rút ra kết luận khi mẫu bị thiên lệch."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Tiêu chí kiểm chứng",
+          "contentVi": "Đối chiếu công thức tử số, mẫu số và điều kiện bảo vệ phép chia hoặc kiểm định."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung suy luận cuối",
+          "contentVi": "Chọn quy trình giữ nguyên tính toàn vẹn dữ liệu và giải thích trung thực giới hạn đo lường."
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Giải thích đáp án chuẩn",
+          "contentVi": "Kiểm định cỡ mẫu cố định (fixed-horizon test) chỉ bảo toàn mức ý nghĩa $\\alpha = 0.05$ khi đọc kết quả tại đúng cỡ mẫu đã cam kết; dừng sớm tùy ý mỗi khi thấy $p < 0.05$ đẩy tỷ lệ dương tính giả tăng vọt."
+        }
+      ]
+    },
+    {
+      "id": "ex-da-07-coldstart-ab-auditor",
+      "lessonId": "lesson-da-07",
+      "skillIds": [
+        "skill-da-product-ab-stats"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Cài đặt bộ thẩm định A/B Test: Cổng SRM, chống Peeking & Khoảng tin cậy 95%",
+      "promptMarkdownVi": "Viết hàm `evaluate_ab_test(conv_a: int, n_a: int, conv_b: int, n_b: int, target_n_per_arm: int) -> dict[str, object]`:\n1. Nếu `n_a <= 0` hoặc `n_b <= 0` hoặc `conv_a < 0` hoặc `conv_b < 0` hoặc `conv_a > n_a` hoặc `conv_b > n_b`, ném `ValueError`.\n2. Kiểm tra **SRM** cho tỷ lệ chia 50/50: `srm_chi2 = ((n_a - n_b) ** 2) / (n_a + n_b)`. Nếu `srm_chi2 > 6.635`, trả về `{\"status\": \"SRM_DETECTED\", \"srm_chi2\": round(srm_chi2, 3)}`.\n3. Kiểm tra **Peeking**: nếu `min(n_a, n_b) < target_n_per_arm`, trả về `{\"status\": \"WAIT_FOR_SAMPLE_SIZE\", \"srm_chi2\": round(srm_chi2, 3)}`.\n4. Tính `p_a = conv_a / n_a`, `p_b = conv_b / n_b`, `diff = p_b - p_a`, `z_stat` gộp (nếu `se_pool == 0` thì `z_stat = 0.0`) và khoảng tin cậy 95% không gộp `[diff - 1.96 * se_unpooled, diff + 1.96 * se_unpooled]`.\n5. Gán `status = \"LAUNCH_B\"` nếu `z_stat >= 1.96`, `\"ROLLBACK_B\"` nếu `z_stat <= -1.96`, ngược lại `\"NO_SIGNIFICANT_DIFF\"`.\nTrả về `{\"status\": status, \"uplift_pts\": round(diff * 100.0, 2), \"z_stat\": round(z_stat, 2), \"ci95_pts\": [round(ci_lo * 100.0, 2), round(ci_hi * 100.0, 2)]}`.",
+      "estMinutes": 12,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "import math\n\ndef evaluate_ab_test(conv_a: int, n_a: int, conv_b: int, n_b: int, target_n_per_arm: int) -> dict[str, object]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Phát hiện lỗi SRM trước khi kết luận và chặn dừng sớm Peeking",
+          "visibility": "VISIBLE",
+          "testCode": "assert evaluate_ab_test(300, 6000, 250, 4000, 3000)['status'] == 'SRM_DETECTED'\nassert evaluate_ab_test(20, 300, 38, 310, 2000)['status'] == 'WAIT_FOR_SAMPLE_SIZE'"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Kết luận LAUNCH_B khi đủ mẫu, không SRM và z >= 1.96",
+          "visibility": "VISIBLE",
+          "testCode": "res = evaluate_ab_test(100, 2000, 144, 2000, 2000)\nassert res['status'] == 'LAUNCH_B' and res['uplift_pts'] == 2.2 and res['ci95_pts'][0] > 0"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Xử lý trường hợp tất cả chuyển đổi bằng 0 và bắt ValueError khi conv > n",
+          "visibility": "HIDDEN",
+          "testCode": "assert evaluate_ab_test(0, 500, 0, 500, 500) == {'status': 'NO_SIGNIFICANT_DIFF', 'uplift_pts': 0.0, 'z_stat': 0.0, 'ci95_pts': [0.0, 0.0]}\ntry:\n    evaluate_ab_test(60, 50, 10, 50, 50)\n    assert False\nexcept ValueError:\n    pass"
+        }
+      ],
+      "referenceSolution": "import math\n\ndef evaluate_ab_test(conv_a: int, n_a: int, conv_b: int, n_b: int, target_n_per_arm: int) -> dict[str, object]:\n    if n_a <= 0 or n_b <= 0 or not (0 <= conv_a <= n_a) or not (0 <= conv_b <= n_b):\n        raise ValueError(\"Invalid conversion counts\")\n    total_n = n_a + n_b\n    srm_chi2 = ((n_a - n_b) ** 2) / total_n\n    if srm_chi2 > 6.635:\n        return {\"status\": \"SRM_DETECTED\", \"srm_chi2\": round(srm_chi2, 3)}\n    if min(n_a, n_b) < target_n_per_arm:\n        return {\"status\": \"WAIT_FOR_SAMPLE_SIZE\", \"srm_chi2\": round(srm_chi2, 3)}\n    p_a = conv_a / n_a\n    p_b = conv_b / n_b\n    diff = p_b - p_a\n    p_pool = (conv_a + conv_b) / total_n\n    var_pool = p_pool * (1.0 - p_pool) * (1.0 / n_a + 1.0 / n_b)\n    z_stat = (diff / math.sqrt(var_pool)) if var_pool > 0 else 0.0\n    se_unpooled = math.sqrt(p_a * (1.0 - p_a) / n_a + p_b * (1.0 - p_b) / n_b)\n    ci_lo = diff - 1.96 * se_unpooled\n    ci_hi = diff + 1.96 * se_unpooled\n    if z_stat >= 1.96:\n        status = \"LAUNCH_B\"\n    elif z_stat <= -1.96:\n        status = \"ROLLBACK_B\"\n    else:\n        status = \"NO_SIGNIFICANT_DIFF\"\n    return {\n        \"status\": status,\n        \"uplift_pts\": round(diff * 100.0, 2),\n        \"z_stat\": round(z_stat, 2),\n        \"ci95_pts\": [round(ci_lo * 100.0, 2), round(ci_hi * 100.0, 2)],\n    }",
+      "negativeMutants": [
+        "import math\ndef evaluate_ab_test(conv_a, n_a, conv_b, n_b, target_n_per_arm):\n    diff = conv_b/n_b - conv_a/n_a\n    return {'status': 'LAUNCH_B' if diff > 0 else 'NO_SIGNIFICANT_DIFF', 'uplift_pts': round(diff*100, 2), 'z_stat': 2.0, 'ci95_pts': [0.0, 1.0]}",
+        "import math\ndef evaluate_ab_test(conv_a, n_a, conv_b, n_b, target_n_per_arm):\n    p_a, p_b = conv_a/n_a, conv_b/n_b\n    p = (conv_a+conv_b)/(n_a+n_b)\n    z = (p_b - p_a)/math.sqrt(p*(1-p)*(1/n_a+1/n_b))\n    return {'status': 'LAUNCH_B' if z >= 1.96 else 'NO_SIGNIFICANT_DIFF', 'uplift_pts': round((p_b-p_a)*100,2), 'z_stat': round(z,2), 'ci95_pts': [0.0, 0.0]}"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-07-coldstart-ab-auditor`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\nimport math\ndef evaluate_ab_test(conv_a: int, n_a: int, conv_b: int, n_b: int, target_n_per_arm: int) -> dict[str, object]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\nimport math\n\ndef evaluate_ab_test(conv_a: int, n_a: int, conv_b: int, n_b: int, target_n_per_arm: int) -> dict[str, object]:\n    if n_a <= 0 or n_b <= 0 or not (0 <= conv_a <= n_a) or not (0 <= conv_b <= n_b):\n        raise ValueError(\"Invalid conversion counts\")\n    total_n = n_a + n_b\n    srm_chi2 = ((n_a - n_b) ** 2) / total_n\n    if srm_chi2 > 6.635:\n        return {\"status\": \"SRM_DETECTED\", \"srm_chi2\": round(srm_chi2, 3)}\n    if min(n_a, n_b) < target_n_per_arm:\n        return {\"status\": \"WAIT_FOR_SAMPLE_SIZE\", \"srm_chi2\": round(srm_chi2, 3)}\n    p_a = conv_a / n_a\n    p_b = conv_b / n_b\n    diff = p_b - p_a\n    p_pool = (conv_a + conv_b) / total_n\n    var_pool = p_pool * (1.0 - p_pool) * (1.0 / n_a + 1.0 / n_b)\n    z_stat = (diff / math.sqrt(var_pool)) if var_pool > 0 else 0.0\n    se_unpooled = math.sqrt(p_a * (1.0 - p_a) / n_a + p_b * (1.0 - p_b) / n_b)\n    ci_lo = diff - 1.96 * se_unpooled\n    ci_hi = diff + 1.96 * se_unpooled\n    if z_stat >= 1.96:\n        status = \"LAUNCH_B\"\n    elif z_stat <= -1.96:\n        status = \"ROLLBACK_B\"\n    else:\n        status = \"NO_SIGNIFICANT_DIFF\"\n    return {\n        \"status\": status,\n        \"uplift_pts\": round(diff * 100.0, 2),\n        \"z_stat\": round(z_stat, 2),\n        \"ci95_pts\": [round(ci_lo * 100.0, 2), round(ci_hi * 100.0, 2)],\n    }\n```"
+        }
+      ]
+    },
+    {
+      "id": "ex-da-07-variant-mde-sample-size",
+      "lessonId": "lesson-da-07",
+      "skillIds": [
+        "skill-da-product-ab-stats"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Biến thể khôi phục Mastery: Ước tính cỡ mẫu tối thiểu mỗi nhánh theo MDE (80% Power, alpha=5%)",
+      "promptMarkdownVi": "Trước khi chạy A/B test, Data Analyst phải ước tính cỡ mẫu mỗi nhánh `n_per_arm` cho tỷ lệ nền `baseline_rate` ($p_1 \\in (0, 1)$) và mức cải tiến tuyệt đối tối thiểu muốn phát hiện `abs_mde` ($\\Delta > 0$, sao cho $p_2 = p_1 + \\Delta < 1$):\n- Dùng công thức chuẩn xấp xỉ chuẩn hai phía ($\\alpha = 0.05 \\Rightarrow z_{\\alpha/2} = 1.96$, Power $80\\% \\Rightarrow z_{\\beta} = 0.84$):\n  $$n = \\left\\lceil \\frac{(1.96 + 0.84)^2 \\cdot [p_1(1 - p_1) + p_2(1 - p_2)]}{\\Delta^2} \\right\\rceil$$\n- Kèm `est_days = math.ceil((2 * n) / daily_traffic)`.\n- Nếu tham số nằm ngoài miền hợp lệ (bao gồm `daily_traffic <= 0`), ném `ValueError`.\nTrả về `{\"n_per_arm\": int, \"total_sample\": int, \"est_days\": int}`.",
+      "estMinutes": 10,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "import math\n\ndef plan_ab_sample_size(baseline_rate: float, abs_mde: float, daily_traffic: int) -> dict[str, int]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Tính cỡ mẫu chuẩn cho nền 10% và MDE +2 điểm phần trăm",
+          "visibility": "VISIBLE",
+          "testCode": "res = plan_ab_sample_size(0.10, 0.02, 1000)\nassert res == {'n_per_arm': 3834, 'total_sample': 7668, 'est_days': 8}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "MDE giảm một nửa khiến cỡ mẫu cần thiết tăng xấp xỉ gấp 4 lần",
+          "visibility": "VISIBLE",
+          "testCode": "r2 = plan_ab_sample_size(0.10, 0.02, 2000)\nr1 = plan_ab_sample_size(0.10, 0.01, 2000)\nassert r1['n_per_arm'] > 3.8 * r2['n_per_arm']"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Ném ValueError khi MDE âm, p1+mde >= 1 hoặc daily_traffic <= 0",
+          "visibility": "HIDDEN",
+          "testCode": "for args in [(0.0, 0.02, 500), (0.95, 0.06, 500), (0.10, -0.01, 500), (0.10, 0.02, 0)]:\n    try:\n        plan_ab_sample_size(*args)\n        assert False\n    except ValueError:\n        pass"
+        }
+      ],
+      "referenceSolution": "import math\n\ndef plan_ab_sample_size(baseline_rate: float, abs_mde: float, daily_traffic: int) -> dict[str, int]:\n    p1 = float(baseline_rate)\n    delta = float(abs_mde)\n    p2 = p1 + delta\n    if not (0.0 < p1 < 1.0) or delta <= 0.0 or p2 >= 1.0 or daily_traffic <= 0:\n        raise ValueError(\"Invalid MDE or baseline rate parameters\")\n    variance_sum = p1 * (1.0 - p1) + p2 * (1.0 - p2)\n    n_arm = math.ceil(((1.96 + 0.84) ** 2) * variance_sum / (delta ** 2))\n    total_n = 2 * n_arm\n    days = math.ceil(total_n / daily_traffic)\n    return {\"n_per_arm\": n_arm, \"total_sample\": total_n, \"est_days\": days}",
+      "negativeMutants": [
+        "import math\ndef plan_ab_sample_size(baseline_rate, abs_mde, daily_traffic):\n    n = math.ceil(1.96**2 * 2 * baseline_rate * (1-baseline_rate) / (abs_mde**2))\n    return {'n_per_arm': n, 'total_sample': 2*n, 'est_days': math.ceil(2*n/daily_traffic)}",
+        "import math\ndef plan_ab_sample_size(baseline_rate, abs_mde, daily_traffic):\n    return {'n_per_arm': 1000, 'total_sample': 2000, 'est_days': 2}"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-07-variant-mde-sample-size`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\nimport math\ndef plan_ab_sample_size(baseline_rate: float, abs_mde: float, daily_traffic: int) -> dict[str, int]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\nimport math\n\ndef plan_ab_sample_size(baseline_rate: float, abs_mde: float, daily_traffic: int) -> dict[str, int]:\n    p1 = float(baseline_rate)\n    delta = float(abs_mde)\n    p2 = p1 + delta\n    if not (0.0 < p1 < 1.0) or delta <= 0.0 or p2 >= 1.0 or daily_traffic <= 0:\n        raise ValueError(\"Invalid MDE or baseline rate parameters\")\n    variance_sum = p1 * (1.0 - p1) + p2 * (1.0 - p2)\n    n_arm = math.ceil(((1.96 + 0.84) ** 2) * variance_sum / (delta ** 2))\n    total_n = 2 * n_arm\n    days = math.ceil(total_n / daily_traffic)\n    return {\"n_per_arm\": n_arm, \"total_sample\": total_n, \"est_days\": days}\n```"
+        }
+      ],
+      "variantOfExerciseId": "ex-da-07-coldstart-ab-auditor"
+    },
+    {
+      "id": "ex-da-08-mcq-chart-and-memo",
+      "lessonId": "lesson-da-08",
+      "skillIds": [
+        "skill-da-bi-modeling",
+        "skill-da-product-ab-stats"
+      ],
+      "level": "L2",
+      "modality": "MCQ",
+      "titleVi": "Chọn cách trình bày Dashboard và kết luận Decision Memo tránh bẫy Simpson's Paradox",
+      "promptMarkdownVi": "Tỷ lệ chuyển đổi chung toàn sàn tháng này giảm từ `6.2%` xuống `5.1%`, nhưng khi tách riêng theo kênh thì Web tăng (`8.0% -> 8.8%`) và App cũng tăng (`3.2% -> 3.9%`) do chiến dịch mới đưa lưu lượng App tăng gấp 4 lần. Bạn nên trình bày trên Dashboard Power BI và Decision Memo thế nào?",
+      "estMinutes": 5,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "optionsVi": [
+        "Báo động đỏ rằng trải nghiệm thanh toán của toàn bộ sản phẩm đang hỏng nặng và yêu cầu rollback ngay lập tức",
+        "Hiển thị KPI tổng kèm biểu đồ phân rã theo kênh (Channel Breakdown + Traffic Share), chỉ rõ hiện tượng Mix-Shift / Simpson's Paradox và đề xuất tối ưu riêng luồng chuyển đổi trên App kèm guardrail chi phí CAC",
+        "Ẩn số liệu kênh App đi để tỷ lệ chuyển đổi toàn công ty trông có vẻ tăng trưởng đẹp mắt trong báo cáo tháng",
+        "Vẽ một biểu đồ tròn 3D 18 màu kết hợp tất cả quốc gia, thiết bị và khung giờ vào một hình duy nhất"
+      ],
+      "correctOptionIndex": 1,
+      "referenceSolution": "Hiển thị KPI tổng kèm biểu đồ phân rã theo kênh (Channel Breakdown + Traffic Share), chỉ rõ hiện tượng Mix-Shift / Simpson's Paradox và đề xuất tối ưu riêng luồng chuyển đổi trên App kèm guardrail chi phí CAC",
+      "explanationVi": "Tách rõ tác động hiệu năng nội tại từng kênh (rate effect) với tác động dịch chuyển cơ cấu lưu lượng (mix-shift effect) là chuẩn mực của một Decision Memo trung thực và hữu ích.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Câu hỏi định hướng",
+          "contentVi": "Xác định rõ grain dữ liệu và giả định thống kê trong bài toán của `lesson-da-08`."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Khái niệm cốt lõi",
+          "contentVi": "Kiểm tra xem phép tổng hợp hoặc kết luận có bị ảnh hưởng bởi dòng trùng, NULL hay biến nhiễu không."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Loại trừ bẫy sai",
+          "contentVi": "Loại trừ các lựa chọn sửa đè dữ liệu gốc, bỏ qua hoàn tiền hoặc rút ra kết luận khi mẫu bị thiên lệch."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Tiêu chí kiểm chứng",
+          "contentVi": "Đối chiếu công thức tử số, mẫu số và điều kiện bảo vệ phép chia hoặc kiểm định."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung suy luận cuối",
+          "contentVi": "Chọn quy trình giữ nguyên tính toàn vẹn dữ liệu và giải thích trung thực giới hạn đo lường."
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Giải thích đáp án chuẩn",
+          "contentVi": "Tách rõ tác động hiệu năng nội tại từng kênh (rate effect) với tác động dịch chuyển cơ cấu lưu lượng (mix-shift effect) là chuẩn mực của một Decision Memo trung thực và hữu ích."
+        }
+      ]
+    },
+    {
+      "id": "ex-da-08-coldstart-simpson-memo",
+      "lessonId": "lesson-da-08",
+      "skillIds": [
+        "skill-da-bi-modeling",
+        "skill-da-product-ab-stats"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Tách hiệu ứng Rate Effect vs Traffic Mix-Shift cho Bản ghi nhớ Quyết định",
+      "promptMarkdownVi": "Viết hàm `decompose_conversion_shift(prev_channels: dict[str, tuple[int, int]], curr_channels: dict[str, tuple[int, int]]) -> dict[str, object]` (mỗi kênh ánh xạ tới `(conversions, visitors)` trên cùng tập khóa kênh khác rỗng):\n- Tính tỷ lệ chuyển đổi gộp kỳ trước `prev_rate` và kỳ này `curr_rate`, suy ra `overall_change_pts = (curr_rate - prev_rate) * 100`.\n- Tính **Counterfactual Rate (giữ nguyên cơ cấu tỷ trọng lưu lượng kỳ trước, áp tỷ lệ chuyển đổi kỳ này của từng kênh)**:\n  $$R_{\\text{fixed\\_mix}} = \\sum_{c} w_{\\text{prev}, c} \\cdot r_{\\text{curr}, c}, \\quad w_{\\text{prev}, c} = \\frac{n_{\\text{prev}, c}}{N_{\\text{prev}}}$$\n- Suy ra:\n  - `intrinsic_rate_effect_pts = (R_fixed_mix - prev_rate) * 100`\n  - `mix_shift_effect_pts = (curr_rate - R_fixed_mix) * 100`\n- Gán `diagnosis = \"MIX_SHIFT_MASKING_GAIN\"` nếu `overall_change_pts < 0` nhưng `intrinsic_rate_effect_pts > 0`; ngược lại `\"TRUE_DECLINE\"` nếu cả hai cùng `< 0`; ngược lại `\"HEALTHY_GAIN\"`.\nLàm tròn các điểm phần trăm đến 2 chữ số.",
+      "estMinutes": 12,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def decompose_conversion_shift(\n    prev_channels: dict[str, tuple[int, int]],\n    curr_channels: dict[str, tuple[int, int]],\n) -> dict[str, object]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Bóc tách chính xác trường hợp Mix-Shift che khuất cải tiến nội tại (Simpson's Paradox)",
+          "visibility": "VISIBLE",
+          "testCode": "m1 = {'web': (80, 1000), 'app': (12, 400)}\nm2 = {'web': (36, 400), 'app': (64, 1600)}\nres = decompose_conversion_shift(m1, m2)\nassert res == {'overall_change_pts': -1.57, 'intrinsic_rate_effect_pts': 1.0, 'mix_shift_effect_pts': -2.57, 'diagnosis': 'MIX_SHIFT_MASKING_GAIN'}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Chẩn đoán TRUE_DECLINE khi bản thân hiệu năng các kênh thực sự đi xuống",
+          "visibility": "VISIBLE",
+          "testCode": "m1 = {'web': (80, 1000), 'app': (40, 1000)}\nm2 = {'web': (60, 1000), 'app': (20, 1000)}\nres = decompose_conversion_shift(m1, m2)\nassert res['diagnosis'] == 'TRUE_DECLINE' and res['overall_change_pts'] == -2.0"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Ném ValueError khi tập khóa kênh giữa hai kỳ không khớp hoặc rỗng",
+          "visibility": "HIDDEN",
+          "testCode": "try:\n    decompose_conversion_shift({'web': (10, 100)}, {'app': (10, 100)})\n    assert False\nexcept ValueError:\n    pass"
+        }
+      ],
+      "referenceSolution": "def decompose_conversion_shift(\n    prev_channels: dict[str, tuple[int, int]],\n    curr_channels: dict[str, tuple[int, int]],\n) -> dict[str, object]:\n    if not prev_channels or set(prev_channels.keys()) != set(curr_channels.keys()):\n        raise ValueError(\"Channel sets must be non-empty and identical\")\n    prev_tot_n = sum(n for _, n in prev_channels.values())\n    curr_tot_n = sum(n for _, n in curr_channels.values())\n    if prev_tot_n <= 0 or curr_tot_n <= 0:\n        raise ValueError(\"Total visitors must be positive\")\n    prev_rate = sum(c for c, _ in prev_channels.values()) / prev_tot_n\n    curr_rate = sum(c for c, _ in curr_channels.values()) / curr_tot_n\n    fixed_mix_rate = 0.0\n    for ch, (_, n_prev) in prev_channels.items():\n        c_curr, n_curr = curr_channels[ch]\n        if n_prev <= 0 or n_curr <= 0:\n            raise ValueError(\"Channel visitors must be positive\")\n        w_prev = n_prev / prev_tot_n\n        r_curr = c_curr / n_curr\n        fixed_mix_rate += w_prev * r_curr\n    overall_pts = (curr_rate - prev_rate) * 100.0\n    rate_eff_pts = (fixed_mix_rate - prev_rate) * 100.0\n    mix_eff_pts = (curr_rate - fixed_mix_rate) * 100.0\n    if overall_pts < 0 and rate_eff_pts > 0:\n        diag = \"MIX_SHIFT_MASKING_GAIN\"\n    elif overall_pts < 0 and rate_eff_pts < 0:\n        diag = \"TRUE_DECLINE\"\n    else:\n        diag = \"HEALTHY_GAIN\"\n    return {\n        \"overall_change_pts\": round(overall_pts, 2),\n        \"intrinsic_rate_effect_pts\": round(rate_eff_pts, 2),\n        \"mix_shift_effect_pts\": round(mix_eff_pts, 2),\n        \"diagnosis\": diag,\n    }",
+      "negativeMutants": [
+        "def decompose_conversion_shift(prev_channels, curr_channels):\n    return {'overall_change_pts': 0.0, 'intrinsic_rate_effect_pts': 0.0, 'mix_shift_effect_pts': 0.0, 'diagnosis': 'HEALTHY_GAIN'}",
+        "def decompose_conversion_shift(prev_channels, curr_channels):\n    p = sum(c for c,_ in prev_channels.values())/sum(n for _,n in prev_channels.values())\n    q = sum(c for c,_ in curr_channels.values())/sum(n for _,n in curr_channels.values())\n    d = round((q-p)*100, 2)\n    return {'overall_change_pts': d, 'intrinsic_rate_effect_pts': d, 'mix_shift_effect_pts': 0.0, 'diagnosis': 'TRUE_DECLINE' if d < 0 else 'HEALTHY_GAIN'}"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-08-coldstart-simpson-memo`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef decompose_conversion_shift(\n    prev_channels: dict[str, tuple[int, int]],\n    curr_channels: dict[str, tuple[int, int]],\n) -> dict[str, object]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef decompose_conversion_shift(\n    prev_channels: dict[str, tuple[int, int]],\n    curr_channels: dict[str, tuple[int, int]],\n) -> dict[str, object]:\n    if not prev_channels or set(prev_channels.keys()) != set(curr_channels.keys()):\n        raise ValueError(\"Channel sets must be non-empty and identical\")\n    prev_tot_n = sum(n for _, n in prev_channels.values())\n    curr_tot_n = sum(n for _, n in curr_channels.values())\n    if prev_tot_n <= 0 or curr_tot_n <= 0:\n        raise ValueError(\"Total visitors must be positive\")\n    prev_rate = sum(c for c, _ in prev_channels.values()) / prev_tot_n\n    curr_rate = sum(c for c, _ in curr_channels.values()) / curr_tot_n\n    fixed_mix_rate = 0.0\n    for ch, (_, n_prev) in prev_channels.items():\n        c_curr, n_curr = curr_channels[ch]\n        if n_prev <= 0 or n_curr <= 0:\n            raise ValueError(\"Channel visitors must be positive\")\n        w_prev = n_prev / prev_tot_n\n        r_curr = c_curr / n_curr\n        fixed_mix_rate += w_prev * r_curr\n    overall_pts = (curr_rate - prev_rate) * 100.0\n    rate_eff_pts = (fixed_mix_rate - prev_rate) * 100.0\n    mix_eff_pts = (curr_rate - fixed_mix_rate) * 100.0\n    if overall_pts < 0 and rate_eff_pts > 0:\n        diag = \"MIX_SHIFT_MASKING_GAIN\"\n    elif overall_pts < 0 and rate_eff_pts < 0:\n        diag = \"TRUE_DECLINE\"\n    else:\n        diag = \"HEALTHY_GAIN\"\n    return {\n        \"overall_change_pts\": round(overall_pts, 2),\n        \"intrinsic_rate_effect_pts\": round(rate_eff_pts, 2),\n        \"mix_shift_effect_pts\": round(mix_eff_pts, 2),\n        \"diagnosis\": diag,\n    }\n```"
+        }
+      ]
+    },
+    {
+      "id": "ex-da-08-variant-kpi-guardrail-alert",
+      "lessonId": "lesson-da-08",
+      "skillIds": [
+        "skill-da-bi-modeling",
+        "skill-da-product-ab-stats"
+      ],
+      "level": "L4",
+      "modality": "COLD_START",
+      "titleVi": "Biến thể khôi phục Mastery: Kiểm duyệt đề xuất khuyến mãi theo Target KPI & Guardrail",
+      "promptMarkdownVi": "Viết hàm `evaluate_promo_decision(gmv_lift_pct: float, net_margin_drop_pts: float, refund_rate_pct: float, max_margin_drop_pts: float = 1.5, max_refund_pct: float = 8.0) -> dict[str, object]`:\n- Đề xuất chỉ được khuyến nghị mở rộng (`recommendation = \"SCALE_PROMO\"`) khi `gmv_lift_pct >= 5.0` **và** không vi phạm bất kỳ chỉ số canh gác (Guardrail) nào:\n  - Nếu `net_margin_drop_pts > max_margin_drop_pts`: ghi `\"MARGIN_GUARDRAIL_BREACHED\"` vào `breaches`.\n  - Nếu `refund_rate_pct > max_refund_pct`: ghi `\"REFUND_GUARDRAIL_BREACHED\"` vào `breaches`.\n- Nếu có bất kỳ vi phạm guardrail nào $\\to$ `recommendation = \"HOLD_GUARDRAIL_BREACH\"`.\n- Nếu không vi phạm guardrail nhưng `gmv_lift_pct < 5.0` $\\to$ `recommendation = \"ITERATE_LOW_IMPACT\"`.\nTrả về `{\"recommendation\": str, \"breaches\": list[str]}`.",
+      "estMinutes": 10,
+      "executionRuntime": "PYODIDE_BROWSER",
+      "requiredPackages": [],
+      "starterCode": "def evaluate_promo_decision(\n    gmv_lift_pct: float,\n    net_margin_drop_pts: float,\n    refund_rate_pct: float,\n    max_margin_drop_pts: float = 1.5,\n    max_refund_pct: float = 8.0,\n) -> dict[str, object]:\n    pass\n",
+      "testCases": [
+        {
+          "id": "tc-1",
+          "nameVi": "Chặn chiến dịch tăng GMV mạnh nhưng đốt biên lợi nhuận vượt guardrail",
+          "visibility": "VISIBLE",
+          "testCode": "assert evaluate_promo_decision(18.0, 2.4, 5.0) == {'recommendation': 'HOLD_GUARDRAIL_BREACH', 'breaches': ['MARGIN_GUARDRAIL_BREACHED']}"
+        },
+        {
+          "id": "tc-2",
+          "nameVi": "Phê duyệt SCALE_PROMO khi đạt ngưỡng GMV và an toàn cả 2 guardrails",
+          "visibility": "VISIBLE",
+          "testCode": "assert evaluate_promo_decision(7.5, 1.2, 6.5) == {'recommendation': 'SCALE_PROMO', 'breaches': []}"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Bắt đồng thời hai vi phạm guardrail hoặc tác động GMV quá thấp",
+          "visibility": "HIDDEN",
+          "testCode": "assert evaluate_promo_decision(12.0, 3.0, 11.0)['breaches'] == ['MARGIN_GUARDRAIL_BREACHED', 'REFUND_GUARDRAIL_BREACHED']\nassert evaluate_promo_decision(2.0, 0.5, 3.0) == {'recommendation': 'ITERATE_LOW_IMPACT', 'breaches': []}"
+        }
+      ],
+      "referenceSolution": "def evaluate_promo_decision(\n    gmv_lift_pct: float,\n    net_margin_drop_pts: float,\n    refund_rate_pct: float,\n    max_margin_drop_pts: float = 1.5,\n    max_refund_pct: float = 8.0,\n) -> dict[str, object]:\n    breaches: list[str] = []\n    if net_margin_drop_pts > max_margin_drop_pts:\n        breaches.append(\"MARGIN_GUARDRAIL_BREACHED\")\n    if refund_rate_pct > max_refund_pct:\n        breaches.append(\"REFUND_GUARDRAIL_BREACHED\")\n    if breaches:\n        rec = \"HOLD_GUARDRAIL_BREACH\"\n    elif gmv_lift_pct >= 5.0:\n        rec = \"SCALE_PROMO\"\n    else:\n        rec = \"ITERATE_LOW_IMPACT\"\n    return {\"recommendation\": rec, \"breaches\": breaches}",
+      "negativeMutants": [
+        "def evaluate_promo_decision(gmv_lift_pct, net_margin_drop_pts, refund_rate_pct, max_margin_drop_pts=1.5, max_refund_pct=8.0):\n    return {'recommendation': 'SCALE_PROMO' if gmv_lift_pct >= 5.0 else 'ITERATE_LOW_IMPACT', 'breaches': []}",
+        "def evaluate_promo_decision(gmv_lift_pct, net_margin_drop_pts, refund_rate_pct, max_margin_drop_pts=1.5, max_refund_pct=8.0):\n    return {'recommendation': 'HOLD_GUARDRAIL_BREACH', 'breaches': ['MARGIN_GUARDRAIL_BREACHED']}"
+      ],
+      "explanationVi": "Đảm bảo đúng grain dữ liệu, xử lý an toàn trường hợp biên rỗng/NULL và đối soát chính xác từng phép tính cho `ex-da-08-variant-kpi-guardrail-alert`.",
+      "translationStatus": "VIETNAMESE_AUTHORED",
+      "hints": [
+        {
+          "level": 1,
+          "labelVi": "Gợi ý 1 — Xác định đầu vào & bất biến",
+          "contentVi": "Đọc kỹ grain đầu vào, khóa định danh duy nhất và kiểu giá trị trả về trong đề bài."
+        },
+        {
+          "level": 2,
+          "labelVi": "Gợi ý 2 — Mô hình tư duy",
+          "contentVi": "Tách bước làm sạch / tiền tổng hợp từng nhánh trước khi gộp hoặc chia tỷ lệ."
+        },
+        {
+          "level": 3,
+          "labelVi": "Gợi ý 3 — Xử lý trường hợp biên",
+          "contentVi": "Kiểm tra các ca biên: dữ liệu rỗng, giá trị `None`, chia cho `0` và thứ tự sắp xếp tất định."
+        },
+        {
+          "level": 4,
+          "labelVi": "Gợi ý 4 — Thứ tự các bước bằng lời",
+          "contentVi": "Thực hiện lần lượt bước kiểm tra hợp lệ đầu vào, gom nhóm theo đúng khóa chuẩn hóa, tính chỉ số ròng an toàn rồi làm tròn ở bước trả kết quả cuối."
+        },
+        {
+          "level": 5,
+          "labelVi": "Gợi ý 5 — Khung mã có chỗ trống",
+          "contentVi": "Điền vào chỗ `___` trong khung sau:\n```python\ndef evaluate_promo_decision(\n    gmv_lift_pct: float,\n    net_margin_drop_pts: float,\n    refund_rate_pct: float,\n    max_margin_drop_pts: float = 1.5,\n    max_refund_pct: float = 8.0,\n) -> dict[str, object]:\n    # Bước 1: Kiểm tra biên & chuẩn hóa dữ liệu đầu vào\n    step_1 = ___\n    # Bước 2: Thực hiện phép tính / truy vấn đúng grain\n    result = ___\n    return ___\n```"
+        },
+        {
+          "level": 6,
+          "labelVi": "Gợi ý 6 — Lời giải tham chiếu (Cần làm bài biến thể để đạt MASTERED)",
+          "contentVi": "Lời giải đầy đủ:\n```python\ndef evaluate_promo_decision(\n    gmv_lift_pct: float,\n    net_margin_drop_pts: float,\n    refund_rate_pct: float,\n    max_margin_drop_pts: float = 1.5,\n    max_refund_pct: float = 8.0,\n) -> dict[str, object]:\n    breaches: list[str] = []\n    if net_margin_drop_pts > max_margin_drop_pts:\n        breaches.append(\"MARGIN_GUARDRAIL_BREACHED\")\n    if refund_rate_pct > max_refund_pct:\n        breaches.append(\"REFUND_GUARDRAIL_BREACHED\")\n    if breaches:\n        rec = \"HOLD_GUARDRAIL_BREACH\"\n    elif gmv_lift_pct >= 5.0:\n        rec = \"SCALE_PROMO\"\n    else:\n        rec = \"ITERATE_LOW_IMPACT\"\n    return {\"recommendation\": rec, \"breaches\": breaches}\n```"
+        }
+      ],
+      "variantOfExerciseId": "ex-da-08-coldstart-simpson-memo"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+﻿[WAVE3A-FINAL] npm.cmd run typecheck | exit=0 | duration=2.45s
+
+> ai-forge-v2@0.2.0 typecheck
+> tsc --noEmit
+
+
+[WAVE3A-FINAL] npm.cmd run lint | exit=0 | duration=6.89s
+
+> ai-forge-v2@0.2.0 lint
+> eslint src
+
+
+[WAVE3A-FINAL] npm.cmd run validate:content | exit=0 | duration=0.57s
+
+> ai-forge-v2@0.2.0 validate:content
+> node scripts/validate-content/validate.mjs
+
+Content validation PASSED (full-M3): 125/125 lessons, 273 exercises, 14/14 assessments, 153 glossary terms, 14 English readings, 9/9 studio projects, 36 verified sources, 22 weeks.
+
+[WAVE3A-FINAL] npm.cmd run test:unit | exit=0 | duration=14.78s
+
+> ai-forge-v2@0.2.0 test:unit
+> vitest run
+
+npm.cmd : [33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned 
+to become the default in a future major version of Vite:
+At line:6 char:8
++   $o = & npm.cmd run $s 2>&1 | Out-String;
++        ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33m(!) Your V...ersion of Vite::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` 
+in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Code Web/StudyAI[39m
+
+ [32m✓[39m tests/unit/labs-engines.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/unit/engines-adversarial.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/integration/storage-backup.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m tests/integration/m5-integration.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 155[2mms[22m[39m
+ [32m✓[39m tests/integration/curriculum-prerequisites.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 172[2mms[22m[39m
+ [32m✓[39m tests/unit/m3-veto-integrity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 491[2mms[22m[39m
+ [32m✓[39m src/__tests__/engines.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 301[2mms[22m[39m
+ [32m✓[39m tests/unit/exercise-grader.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 952[2mms[22m[39m
+ [32m✓[39m tests/unit/domain-and-security.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 58[2mms[22m[39m
+ [32m✓[39m tests/unit/m6-aud-remediation.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 7769[2mms[22m[39m
+   [32m✓[39m Milestone 6 Cycle 1 Audit Remediation (AUD-01..AUD-10 + Section 6.5) [2m(5)[22m
+     [33m[2m✓[22m[39m AUD-01: reclassifies ex-p11-04-fill-seed to Pyodide, validates torch requirement on GPU coding tasks, and runs real verify:exercise receipts[33m 7668[2mms[22m[39m
+ [32m✓[39m tests/unit/wave-3a-regressions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 10828[2mms[22m[39m
+   [32m✓[39m Wave 3A Anti-Gaming, Rubric, Receipt, Planner & Example Parity Regressions [2m(6)[22m
+     [33m[2m✓[22m[39m V3-ACAD-009: binds exercise receipt to editor codeSha256Prefix, blocks spoofed project logs, and verifies CLI receipt by canonical projectId[33m 388[2mms[22m[39m
+     [33m[2m✓[22m[39m V3-ACAD-001 / TECH-BASE-01: verify:examples exits 0 with zero failures on .venv/stabilization-projects (including lesson-p04-01/04/09/10)[33m 10413[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m11 passed[39m[22m[90m (11)[39m
+[2m      Tests [22m [1m[32m59 passed[39m[22m[90m (59)[39m
+[2m   Start at [22m 22:39:32
+[2m   Duration [22m 13.77s[2m (environment 47%, tests 40%, setup 9%, import 3%, transform 1%)[22m
+
+
+[WAVE3A-FINAL] npm.cmd run verify:examples | exit=0 | duration=9.8s
+
+> ai-forge-v2@0.2.0 verify:examples
+> node scripts/check-examples/run-verify.mjs
+
+Python verification PASSED (full): lessons(native_regular_track=93, native_gpu_track=29, syntax_only=3, non_py=0), exercises(native_regular_track=152, native_gpu_track=26, syntax_only=0), negative_checks(empty=178, starter=178, mutants=213, assess_starter_fail=15, assess_ref_pass=15, assess_syntax=0).
+
+[WAVE3A-FINAL] npm.cmd run verify:projects | exit=0 | duration=20.31s
+
+> ai-forge-v2@0.2.0 verify:projects
+> node scripts/verify-projects/verify.mjs
+
+=== Running verify:projects (9 Python projects starter-fail / reference-pass) ===
+  [project] mini-01-cli-tracker: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-02-data-cleaner: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] mini-03-linalg-numpy-engine: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-04-sklearn-exp: reference=PASS (6 tests), starter=FAIL (expected)
+  [project] mini-05-pytorch-loop: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] project-1-image-classifier: reference=PASS (9 tests), starter=FAIL (expected)
+  [project] project-2-visual-search: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] project-3-rag-system: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] research-extension: reference=PASS (4 tests), starter=FAIL (expected)
+Summary: 9/9 reference pass (57 tests, 0 optional skips), 9/9 starter fail (19.8s)
+
+[WAVE3A-FINAL] npm.cmd run build | exit=0 | duration=10.59s
+
+> ai-forge-v2@0.2.0 prebuild
+> node scripts/sync-public-assets.mjs
+
+Đã đồng bộ và xác minh Pyodide 0.29.5 (numpy, sqlite3), Monaco 0.58.0 và thư viện tham khảo cục bộ.
+
+> ai-forge-v2@0.2.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 45ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1439ms
+  Running TypeScript ...
+  Finished TypeScript in 3.5s ...
+  Collecting page data using 23 workers ...
+  Generating static pages using 23 workers (0/11) ...
+  Generating static pages using 23 workers (2/11) 
+  Generating static pages using 23 workers (5/11) 
+  Generating static pages using 23 workers (8/11) 
+✓ Generating static pages using 23 workers (11/11) in 1233ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /assessments
+├ ƒ /assessments/[assessmentId]
+├ ƒ /career
+├ ○ /dashboard
+├ ƒ /english
+├ ○ /labs
+├ ƒ /labs/[labId]
+├ ƒ /learn
+├ ƒ /learn/[lessonId]
+├ ○ /notes
+├ ○ /onboarding
+├ ○ /playground
+├ ƒ /practice
+├ ƒ /practice/[exerciseId]
+├ ƒ /projects
+├ ƒ /projects/[projectId]
+├ ○ /resources
+├ ○ /roadmap
+└ ○ /settings
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+[BUILD CHUNKS]
+
+Name             Length    KB
+----             ------    --
+1eqdgvdclsx_9.js 431017 420.9
+0qz335sa5rkfp.js 408498 398.9
+0hztniv_ldvvz.js 229288 223.9
+
+
+
+[WAVE3A-FINAL] npm.cmd run test:e2e | exit=0 | duration=140.98s
+
+> ai-forge-v2@0.2.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts --reporter=list
+
+
+Running 18 tests using 1 worker
+
+  ok  1 [chromium] › tests\e2e\localhost-only.spec.ts:58:1 › core routes, editor and browser Python stay on localhost, including restart and timeout (16.4s)
+  ok  2 [chromium] › tests\e2e\localhost-only.spec.ts:124:1 › all browser coding exercises including 42 NumPy and SQLite exercises pass in the production Chromium worker (4.5s)
+  ok  3 [chromium] › tests\e2e\localhost-only.spec.ts:215:1 › missing package is a local setup error and the worker can retry (4.2s)
+  ok  4 [chromium] › tests\e2e\m2-vertical-slice.spec.ts:23:3 › Milestone 2 Browser Verification (14 Routes, Lazy Loading, Security & 19-Step Vertical Slice) › 14 routes render HTTP 200 without errors, lazy assets stay unrequested on /dashboard, and mobile/theme work (4.8s)
+  ok  5 [chromium] › tests\e2e\m2-vertical-slice.spec.ts:86:3 › Milestone 2 Browser Verification (14 Routes, Lazy Loading, Security & 19-Step Vertical Slice) › Onboarding Diagnostic renders CODE_DEBUG editor and Pyodide runner for diag-d3-2 (2.9s)
+  ok  6 [chromium] › tests\e2e\m2-vertical-slice.spec.ts:112:3 › Milestone 2 Browser Verification (14 Routes, Lazy Loading, Security & 19-Step Vertical Slice) › Full 19-Step End-to-End Vertical Slice + Infinite Loop Stop + JSON Backup Guards + XSS (18.1s)
+  ok  7 [chromium] › tests\e2e\m3-integration.spec.ts:22:3 › Milestone 3 Integration & UX-M2-01..06 Browser Verification › UX-M2-01..06 fixes verified on desktop & mobile Chromium (4.3s)
+  ok  8 [chromium] › tests\e2e\m3-integration.spec.ts:85:3 › Milestone 3 Integration & UX-M2-01..06 Browser Verification › M3 125 lessons, 14 assessments, /practice, and 14 Track B English readings work cleanly (10.7s)
+  ok  9 [chromium] › tests\e2e\m4-studio-labs-career.spec.ts:4:3 › Milestone 4 Verification: Project Studio, 15 Interactive AI Labs, and Career Center › Project Studio displays all 9 projects, 23 fields, milestone persistence across F5, and gated reference reveal (4.7s)
+  ok 10 [chromium] › tests\e2e\m4-studio-labs-career.spec.ts:92:3 › Milestone 4 Verification: Project Studio, 15 Interactive AI Labs, and Career Center › All 15 Interactive AI Labs render SVGs, explanations, guides, and live math updates (5.1s)
+  ok 11 [chromium] › tests\e2e\m4-studio-labs-career.spec.ts:164:3 › Milestone 4 Verification: Project Studio, 15 Interactive AI Labs, and Career Center › Career Center shows live evidence gaps, target persistence, CV/GitHub templates, and 8 interview rubrics (1.9s)
+  ok 12 [chromium] › tests\e2e\m5-28-flows.spec.ts:6:3 › Milestone 5 — Additional Required Browser Flows (Flows 20–28) › Flows 20-23, 25-28: Failed gate -> retake, SM-2 queue, keyboard nav, search, settings clamp, flashcard SM-2, project->career evidence & safe links (20.0s)
+  ok 13 [chromium] › tests\e2e\m6-aud-remediation.spec.ts:31:3 › Milestone 6 Cycle 1 Browser Regressions (AUD-01, AUD-02, AUD-04, AUD-08) › AUD-04, AUD-01, AUD-02 & AUD-08 end-to-end negative & positive flows (19.6s)
+  ok 14 [chromium] › tests\e2e\v21-next-progress.spec.ts:8:1 › Học tiếp persists an attempt atomically after IndexedDB abort and retry (2.2s)
+  ok 15 [chromium] › tests\e2e\v21-next-progress.spec.ts:62:1 › Học tiếp blocks reading-only bypass and survives diagnostic, sequential lessons, reload, reopen and JSON restore (11.4s)
+  ok 16 [chromium] › tests\e2e\v21-next-progress.spec.ts:207:1 › Wave 3A: L6 solution reveal persists across reload, caps mastery at ASSESSMENT_PASSED, and variant exercise redeems MASTERED (3.6s)
+  ok 17 [chromium] › tests\e2e\v21-prerequisites.spec.ts:4:1 › CV mastery supports preview and unlocks only after the Image Classifier milestones (936ms)
+  ok 18 [chromium] › tests\e2e\workspace-navigation.spec.ts:3:1 › mobile workspace prioritizes the next lesson and supports keyboard search and lesson navigation (1.1s)
+
+  18 passed (2.3m)
+

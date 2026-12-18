@@ -46,7 +46,7 @@ describe('Adversarial Integrity & Boundary Regressions (Boost M4/M5)', () => {
     const rubrics = assessments.flatMap((a) =>
       a.questions.filter((q) => q.type === 'RUBRIC_SELF_REVIEW'),
     );
-    expect(rubrics.length).toBe(13);
+    expect(rubrics.length).toBe(14);
 
     for (const q of rubrics) {
       expect(validateRubricSelfReview(q.promptMarkdownVi, q)).toBe(false);
@@ -163,14 +163,15 @@ describe('Adversarial Integrity & Boundary Regressions (Boost M4/M5)', () => {
       allEx.filter((e) => Boolean(e.variantOfExerciseId)).map((e) => e.lessonId),
     );
     const variantLessLessons = GRAPH_LESSONS.filter((l) => !lessonsWithVariants.has(l.id));
-    expect(lessonsWithVariants.size).toBe(12);
-    expect(variantLessLessons.length).toBe(113);
+    // All 135/135 active lessons now provide independent variant recovery!
+    expect(lessonsWithVariants.size).toBe(135);
+    expect(variantLessLessons.length).toBe(0);
 
-    // 1. Permanent taint trap on variant-less lesson blocks MASTERED even after passing gate
-    const trapLesson = variantLessLessons[0]!;
+    // 1. Engine defensive check: if a lesson ever has an empty variantsByOriginal map, taint still blocks MASTERED
+    const trapLesson = GRAPH_LESSONS.find((l) => l.id === 'lesson-p02-01')!;
     const coreIds = getLessonCoreRequiredExerciseIds(trapLesson.id);
-    const variantsMap = getLessonVariantsMap(trapLesson.id);
-    expect(Object.keys(variantsMap).length).toBe(0);
+    const variantsMap: Record<string, string[]> = {};
+    expect(Object.keys(getLessonVariantsMap(trapLesson.id)).length).toBeGreaterThanOrEqual(1);
 
     const taintedState: ExerciseInteractionState[] = [
       {
@@ -326,7 +327,7 @@ describe('Adversarial Integrity & Boundary Regressions (Boost M4/M5)', () => {
     const allEx = loadAllExercises();
     const coding = allEx.filter((e) => e.modality !== 'MCQ' && e.modality !== 'PREDICT_OUTPUT');
     const fencedExercises = coding.filter((e) => (e.hints[4]?.contentVi ?? '').includes('```python'));
-    expect(coding.length).toBe(219);
+    expect(coding.length).toBe(352);
     expect(fencedExercises.length).toBe(coding.length);
 
     for (const exId of [
@@ -578,7 +579,7 @@ describe('Adversarial Integrity & Boundary Regressions (Boost M4/M5)', () => {
     const viRubrics = assessments
       .flatMap((a) => a.questions)
       .filter((q) => q.type === 'RUBRIC_SELF_REVIEW' && q.id !== 'eng-q5');
-    expect(viRubrics.length).toBe(12);
+    expect(viRubrics.length).toBe(13);
 
     for (const q of viRubrics) {
       const bullets = q.rubricChecklistVi ?? [];

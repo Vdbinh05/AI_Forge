@@ -1552,6 +1552,177 @@
       ]
     },
     {
+      "id": "proj-4-da-ecommerce",
+      "kind": "portfolio-project",
+      "phaseId": "track-da",
+      "moduleId": "mod-track-da-analytics",
+      "projectDir": "projects/project-4-da-ecommerce",
+      "titleVi": "Portfolio Project 4: Case Phân tích E-Commerce Thực chiến (Data Analyst)",
+      "titleEn": "Portfolio Project 4: End-to-End E-Commerce Data Analytics Case",
+      "summaryVi": "Case thực tập Data Analyst xuyên suốt từ bảng giao dịch thô có dòng trùng & hoàn tiền -> SQLite CTE chống Fan-out 1-N -> Cohort Retention -> Thẩm định A/B Test (SRM, Peeking, Guardrail) -> Bản ghi nhớ quyết định & đặc tả Star Schema.",
+      "estMinutes": 240,
+      "executionRuntime": "LOCAL_PYTHON_CPU",
+      "hardwareNotesVi": "Chạy mượt trên mọi máy Windows 11 / Linux CPU (thư viện chuẩn Python `sqlite3` + `math`, < 100MB RAM); tùy chọn nạp CSV sạch vào Power BI Desktop.",
+      "skillIds": [
+        "skill-da-sql-analytics",
+        "skill-da-bi-modeling",
+        "skill-da-product-ab-stats"
+      ],
+      "prerequisites": [
+        "lesson-da-03",
+        "lesson-da-07",
+        "lesson-da-08"
+      ],
+      "problemStatementVi": "Xây dựng pipeline đối soát dữ liệu thương mại điện tử có khả năng tự phát hiện dòng trùng webhook, định lượng mức sai lệch doanh thu nếu JOIN 1-N ngây thơ, tính đúng GMV/Net Revenue/AOV, lập ma trận giữ chân Cohort qua giao thừa, thẩm định A/B test có cổng chắn SRM + Guardrail và sinh Bản ghi nhớ quyết định 1 trang.",
+      "motivationVi": "Cung cấp cho sinh viên chọn hướng Data Analyst một sản phẩm Portfolio hoàn chỉnh, chứng minh tư duy số liệu chặt chẽ mà không cần đi vòng qua Deep Learning hay GPU.",
+      "learningObjectivesVi": [
+        "Khử trùng đúng grain dữ liệu trên 3 bảng quan hệ `orders`, `order_items`, `refunds`.",
+        "Chứng minh bằng số chênh lệch giữa JOIN trực tiếp bị fan-out và CTE tiền tổng hợp.",
+        "Lập bảng Cohort Retention và thẩm định A/B test có kiểm tra SRM, cỡ mẫu và guardrail hoàn tiền.",
+        "Trình bày kết luận hướng hành động kèm giới hạn dữ liệu trung thực trong Decision Memo."
+      ],
+      "architectureMermaidOrText": "[Raw Orders + Items + Refunds CSV/Records]\n   -> [build_clean_ecommerce_db: Grain Audit & Dedup]\n   -> [SQLite Order-Grain CTEs: GMV, Net Revenue, AOV & Fan-out Delta]\n   -> [Cohort Matrix + A/B SRM/Peeking/Guardrail Auditor]\n   -> [1-Page Markdown Decision Memo + Power BI Star Schema Spec]",
+      "repoStructure": [
+        "projects/project-4-da-ecommerce/README.md — Đề bài kinh doanh, ranh giới Power BI Desktop & hướng dẫn chạy",
+        "projects/project-4-da-ecommerce/starter/analytics_pipeline.py — Khung pipeline đối soát SQLite, Cohort & A/B",
+        "projects/project-4-da-ecommerce/starter/decision_memo.py — Khung sinh Bản ghi nhớ quyết định",
+        "projects/project-4-da-ecommerce/reference/analytics_pipeline.py — Lời giải tham chiếu chuẩn",
+        "projects/project-4-da-ecommerce/reference/decision_memo.py — Mẫu sinh Decision Memo hoàn chỉnh",
+        "projects/project-4-da-ecommerce/tests/test_project.py — 6 bài kiểm thử đối soát số liệu, Cohort & A/B"
+      ],
+      "datasetSourceAndLicense": {
+        "titleVi": "Bộ dữ liệu giao dịch E-Commerce đa bảng tự sinh tất định (Deterministic Multi-Table Fixture)",
+        "license": "MIT (Nội bộ dự án AI Forge — không chứa PII)",
+        "syntheticFallbackVi": "Toàn bộ kiểm thử chạy độc lập trên tập đơn hàng, chi tiết món, hoàn tiền và phân luồng A/B tự sinh trong bộ nhớ.",
+        "notesVi": "Thiết kế cố ý cài sẵn webhook trùng khóa, đơn CANCELLED, hoàn tiền nhiều đợt và ca lỗi SRM để rèn kỹ năng kiểm toán."
+      },
+      "hardwareProfile": {
+        "projectId": "proj-4-da-ecommerce",
+        "isEstimate": true,
+        "disclaimerVi": "Chạy tức thời (< 1 giây) bằng Python CPU tiêu chuẩn; không yêu cầu GPU hay Docker.",
+        "targetHardware": {
+          "os": "Windows 11 64-bit",
+          "gpu": "Không yêu cầu GPU (CPU Only)",
+          "systemRamGb": 16,
+          "wsl2DockerRequirement": "Không yêu cầu WSL2/Docker; tùy chọn cài Power BI Desktop miễn phí trên Windows 11 để dựng file .pbix từ bảng sạch."
+        },
+        "recommendedSettings": {
+          "vramSavingTechniques": [
+            "Tiền tổng hợp bằng SQLite CTE trước khi đưa sang Pandas hoặc BI Model"
+          ]
+        },
+        "fallbacks": {
+          "colabOptionVi": "Chạy trực tiếp trên `.venv` cục bộ hoặc bất kỳ môi trường Python 3.11+ nào."
+        }
+      },
+      "milestones": [
+        {
+          "id": "da-m1-grain-sql",
+          "titleVi": "M1: Khử trùng Grain 3 bảng & Đối soát Net Revenue chống Fan-out 1-N",
+          "deliverableVi": "Hoàn thiện `build_clean_ecommerce_db` và `query_reconciled_kpis` vượt qua test đối soát.",
+          "verificationCommand": ".\\.venv\\Scripts\\python.exe -m unittest projects/project-4-da-ecommerce/tests/test_project.py -k \"test_1 or test_2\" -v"
+        },
+        {
+          "id": "da-m2-cohort-ab",
+          "titleVi": "M2: Ma trận Cohort qua giao thừa & Thẩm định A/B Test (SRM + Guardrail)",
+          "deliverableVi": "Hoàn thiện `compute_monthly_cohort_retention` và `audit_checkout_ab_test`.",
+          "verificationCommand": ".\\.venv\\Scripts\\python.exe -m unittest projects/project-4-da-ecommerce/tests/test_project.py -k \"test_3 or test_4 or test_5\" -v"
+        },
+        {
+          "id": "da-m3-decision-memo",
+          "titleVi": "M3: Xuất Bản ghi nhớ Quyết định 1 trang & Xác minh toàn bộ dự án",
+          "deliverableVi": "Hoàn thiện `generate_decision_memo_markdown` và lấy biên lai `verify:project`.",
+          "verificationCommand": "npm.cmd run verify:project -- proj-4-da-ecommerce"
+        }
+      ],
+      "starterFilesPreview": [
+        {
+          "path": "projects/project-4-da-ecommerce/starter/analytics_pipeline.py",
+          "code": "\"\"\"Starter E-Commerce Data Analytics Pipeline (Grain Audit -> SQLite CTE/Window -> Cohort & A/B Audit).\"\"\"\n\nfrom __future__ import annotations\n\nimport math\nimport sqlite3\nfrom typing import Sequence\n\n\ndef build_clean_ecommerce_db(\n    raw_orders: Sequence[dict[str, object]],\n    raw_items: Sequence[dict[str, object]],\n    raw_refunds: Sequence[dict[str, object]],\n) -> tuple[sqlite3.Connection, dict[str, int]]:\n    \"\"\"Deduplicate raw tables by primary grain and load into an in-memory SQLite schema.\"\"\"\n    # TODO(1): Khử trùng raw_orders theo order_id (bỏ dòng thiếu order_id), raw_items theo item_id,\n    # raw_refunds theo refund_id; nạp vào bảng orders, order_items, refunds và trả về (conn, audit_counts).\n    raise NotImplementedError(\"TODO(1): Hoàn thiện build_clean_ecommerce_db()\")\n\n\ndef query_reconciled_kpis(conn: sqlite3.Connection) -> dict[str, float | int]:\n    \"\"\"Reconcile GMV, Net Revenue, AOV, and quantify the naive 1-to-N JOIN fan-out inflation.\"\"\"\n    # TODO(2): Dùng CTE tiền tổng hợp theo order_id để tính gmv, net_revenue, paid_orders, aov,\n    # đồng thời tính naive_fanout_gross để chứng minh mức sai lệch nếu JOIN trực tiếp không qua CTE.\n    raise NotImplementedError(\"TODO(2): Hoàn thiện query_reconciled_kpis()\")\n\n\ndef compute_monthly_cohort_retention(conn: sqlite3.Connection) -> dict[str, dict[int, float]]:\n    \"\"\"Compute monthly cohort retention matrix (%) across PAID/PARTIAL_REFUND orders.\"\"\"\n    # TODO(3): Tìm tháng mua hợp lệ đầu tiên (YYYY-MM) của mỗi customer_id và tính % giữ chân theo offset tháng.\n    raise NotImplementedError(\"TODO(3): Hoàn thiện compute_monthly_cohort_retention()\")\n\n\ndef audit_checkout_ab_test(\n    exposures: Sequence[dict[str, object]],\n    target_n_per_arm: int = 200,\n) -> dict[str, object]:\n    \"\"\"Audit 50/50 checkout A/B experiment for SRM, sample-size sufficiency (anti-peeking), and 95% CI.\"\"\"\n    # TODO(4): Khử trùng theo user_id, kiểm tra SRM chi2 > 6.635, kiểm tra target_n_per_arm,\n    # tính uplift_pts, z_stat, ci95_pts và guardrail refund_rate_diff_pts.\n    raise NotImplementedError(\"TODO(4): Hoàn thiện audit_checkout_ab_test()\")\n",
+          "todosVi": [
+            "Khử trùng 3 bảng giao dịch theo đúng khóa chính và nạp vào SQLite.",
+            "Đối soát GMV, Net Revenue, AOV bằng CTE và đo độ phóng đại của JOIN ngây thơ.",
+            "Tính ma trận giữ chân Cohort theo tháng mua đầu tiên.",
+            "Thẩm định A/B test có kiểm tra SRM, cỡ mẫu chống Peeking và guardrail hoàn hàng."
+          ]
+        },
+        {
+          "path": "projects/project-4-da-ecommerce/starter/decision_memo.py",
+          "code": "\"\"\"Starter Executive Decision Memo & Power BI Star-Schema Specification Generator.\"\"\"\n\nfrom __future__ import annotations\n\n\ndef generate_decision_memo_markdown(\n    kpi_summary: dict[str, object],\n    cohort_matrix: dict[str, dict[int, float]],\n    ab_report: dict[str, object],\n) -> str:\n    \"\"\"Render a 1-page Vietnamese Executive Decision Memo with reconciled numbers and honest caveats.\"\"\"\n    # TODO(5): Sinh bản ghi nhớ Markdown đủ 4 mục: Tóm tắt điều hành, Đối soát KPI & Lỗi Fan-out đã chặn,\n    # Giữ chân Cohort & Thẩm định A/B, Giới hạn dữ liệu & Đề xuất kèm Guardrail Metric.\n    raise NotImplementedError(\"TODO(5): Hoàn thiện generate_decision_memo_markdown()\")\n",
+          "todosVi": [
+            "Sinh Bản ghi nhớ quyết định Markdown đủ số liệu đối soát, Star Schema và giới hạn dữ liệu."
+          ]
+        }
+      ],
+      "referenceFilesPreview": [
+        {
+          "path": "projects/project-4-da-ecommerce/reference/analytics_pipeline.py",
+          "code": "\"\"\"Reference E-Commerce Data Analytics Pipeline (Grain Audit -> SQLite CTE/Window -> Cohort & A/B Audit).\"\"\"\n\nfrom __future__ import annotations\n\nimport math\nimport sqlite3\nfrom typing import Sequence\n\nVALID_REVENUE_STATUSES = (\"PAID\", \"PARTIAL_REFUND\", \"REFUNDED\")\n\n\ndef build_clean_ecommerce_db(\n    raw_orders: Sequence[dict[str, object]],\n    raw_items: Sequence[dict[str, object]],\n    raw_refunds: Sequence[dict[str, object]],\n) -> tuple[sqlite3.Connection, dict[str, int]]:\n    \"\"\"Deduplicate raw tables by primary grain and load into an in-memory SQLite schema.\"\"\"\n    conn = sqlite3.connect(\":memory:\")\n    conn.executescript(\n        \"\"\"\n        CREATE TABLE orders (\n            order_id TEXT PRIMARY KEY,\n            customer_id TEXT NOT NULL,\n            order_date TEXT NOT NULL,\n            channel TEXT NOT NULL,\n            status TEXT NOT NULL,\n            shipping_fee REAL NOT NULL,\n            discount_amount REAL NOT NULL\n        );\n        CREATE TABLE order_items (\n            item_id TEXT PRIMARY KEY,\n            order_id TEXT NOT NULL,\n            sku TEXT NOT NULL,\n            category TEXT NOT NULL,\n            qty INTEGER NOT NULL,\n            unit_price REAL NOT NULL\n        );\n        CREATE TABLE refunds (\n            refund_id TEXT PRIMARY KEY,\n            order_id TEXT NOT NULL,\n            refund_amount REAL NOT NULL,\n            reason TEXT NOT NULL\n        );\n        \"\"\"\n    )\n\n    seen_orders: set[str] = set()\n    seen_items: set[str] = set()\n    seen_refunds: set[str] = set()\n    dup_orders = 0\n    invalid_orders = 0\n\n    for row in raw_orders:\n        oid = str(row.get(\"order_id\") or \"\").strip()\n        cid = str(row.get(\"customer_id\") or \"\").strip()\n        odt = str(row.get(\"order_date\") or \"\").strip()\n        if not oid or not cid or len(odt) < 7:\n            invalid_orders += 1\n            continue\n        if oid in seen_orders:\n            dup_orders += 1\n            continue\n        seen_orders.add(oid)\n        conn.execute(\n            \"INSERT INTO orders VALUES (?, ?, ?, ?, ?, ?, ?)\",\n            (\n                oid,\n                cid,\n                odt,\n                str(row.get(\"channel\") or \"Unknown\").strip(),\n                str(row.get(\"status\") or \"UNKNOWN\").strip().upper(),\n                float(row.get(\"shipping_fee\") or 0.0),\n                float(row.get(\"discount_amount\") or 0.0),\n            ),\n        )\n\n    dup_items = 0\n    for item in raw_items:\n        iid = str(item.get(\"item_id\") or \"\").strip()\n        oid = str(item.get(\"order_id\") or \"\").strip()\n        if not iid or not oid:\n            continue\n        if iid in seen_items:\n            dup_items += 1\n            continue\n        seen_items.add(iid)\n        conn.execute(\n            \"INSERT INTO order_items VALUES (?, ?, ?, ?, ?, ?)\",\n            (\n                iid,\n                oid,\n                str(item.get(\"sku\") or \"SKU-UNK\").strip().upper(),\n                str(item.get(\"category\") or \"Uncategorized\").strip(),\n                int(item.get(\"qty\") or 0),\n                float(item.get(\"unit_price\") or 0.0),\n            ),\n        )\n\n    dup_refunds = 0\n    for ref in raw_refunds:\n        rid = str(ref.get(\"refund_id\") or \"\").strip()\n        oid = str(ref.get(\"order_id\") or \"\").strip()\n        if not rid or not oid:\n            continue\n        if rid in seen_refunds:\n            dup_refunds += 1\n            continue\n        seen_refunds.add(rid)\n        conn.execute(\n            \"INSERT INTO refunds VALUES (?, ?, ?, ?)\",\n            (\n                rid,\n                oid,\n                float(ref.get(\"refund_amount\") or 0.0),\n                str(ref.get(\"reason\") or \"unspecified\").strip(),\n            ),\n        )\n\n    conn.commit()\n    audit = {\n        \"clean_orders\": len(seen_orders),\n        \"duplicate_orders_dropped\": dup_orders,\n        \"invalid_orders_dropped\": invalid_orders,\n        \"clean_items\": len(seen_items),\n        \"duplicate_items_dropped\": dup_items,\n        \"clean_refunds\": len(seen_refunds),\n        \"duplicate_refunds_dropped\": dup_refunds,\n    }\n    return conn, audit\n\n\ndef query_reconciled_kpis(conn: sqlite3.Connection) -> dict[str, float | int]:\n    \"\"\"Reconcile GMV, Net Revenue, AOV via order-grain CTEs and quantify naive JOIN fan-out inflation.\"\"\"\n    naive_row = conn.execute(\n        \"\"\"\n        SELECT COALESCE(SUM(i.qty * i.unit_price + o.shipping_fee), 0.0)\n        FROM orders o\n        LEFT JOIN order_items i ON o.order_id = i.order_id\n        LEFT JOIN refunds r ON o.order_id = r.order_id\n        WHERE o.status IN ('PAID', 'PARTIAL_REFUND', 'REFUNDED');\n        \"\"\"\n    ).fetchone()\n    naive_gross = float(naive_row[0] if naive_row else 0.0)\n\n    reconciled_row = conn.execute(\n        \"\"\"\n        WITH item_agg AS (\n            SELECT order_id, SUM(qty * unit_price) AS items_gross\n            FROM order_items\n            GROUP BY order_id\n        ),\n        refund_agg AS (\n            SELECT order_id, SUM(refund_amount) AS refund_total\n            FROM refunds\n            GROUP BY order_id\n        )\n        SELECT\n            COUNT(o.order_id) AS paid_orders,\n            COALESCE(SUM(COALESCE(i.items_gross, 0.0) + o.shipping_fee), 0.0) AS gmv,\n            COALESCE(SUM(\n                COALESCE(i.items_gross, 0.0)\n                + o.shipping_fee\n                - o.discount_amount\n                - COALESCE(r.refund_total, 0.0)\n            ), 0.0) AS net_revenue,\n            COALESCE(SUM(COALESCE(r.refund_total, 0.0)), 0.0) AS total_refunds\n        FROM orders o\n        LEFT JOIN item_agg i ON o.order_id = i.order_id\n        LEFT JOIN refund_agg r ON o.order_id = r.order_id\n        WHERE o.status IN ('PAID', 'PARTIAL_REFUND', 'REFUNDED');\n        \"\"\"\n    ).fetchone()\n\n    paid_orders = int(reconciled_row[0])\n    gmv = float(reconciled_row[1])\n    net_rev = float(reconciled_row[2])\n    refunds = float(reconciled_row[3])\n    aov = (net_rev / paid_orders) if paid_orders > 0 else 0.0\n    refund_rate_pct = (refunds * 100.0 / gmv) if gmv > 0 else 0.0\n\n    return {\n        \"paid_orders\": paid_orders,\n        \"gmv\": round(gmv, 2),\n        \"net_revenue\": round(net_rev, 2),\n        \"total_refunds\": round(refunds, 2),\n        \"aov\": round(aov, 2),\n        \"refund_rate_pct\": round(refund_rate_pct, 2),\n        \"naive_fanout_gross\": round(naive_gross, 2),\n        \"fanout_overstatement\": round(naive_gross - gmv, 2),\n    }\n\n\ndef _ym_to_linear(ym: str) -> int:\n    year_s, month_s = ym.split(\"-\")\n    return int(year_s) * 12 + int(month_s)\n\n\ndef compute_monthly_cohort_retention(conn: sqlite3.Connection) -> dict[str, dict[int, float]]:\n    \"\"\"Compute monthly cohort retention matrix (%) across active revenue orders.\"\"\"\n    rows = conn.execute(\n        \"\"\"\n        SELECT customer_id, SUBSTR(order_date, 1, 7) AS ym\n        FROM orders\n        WHERE status IN ('PAID', 'PARTIAL_REFUND')\n        \"\"\"\n    ).fetchall()\n    first_ym: dict[str, str] = {}\n    for cid, ym in rows:\n        if cid not in first_ym or ym < first_ym[cid]:\n            first_ym[cid] = ym\n\n    cells: dict[str, dict[int, set[str]]] = {}\n    for cid, ym in rows:\n        c_ym = first_ym[cid]\n        offset = _ym_to_linear(ym) - _ym_to_linear(c_ym)\n        cells.setdefault(c_ym, {}).setdefault(offset, set()).add(cid)\n\n    matrix: dict[str, dict[int, float]] = {}\n    for c_ym, col_map in sorted(cells.items()):\n        base = len(col_map.get(0, set()))\n        if base > 0:\n            matrix[c_ym] = {\n                off: round(len(users) * 100.0 / base, 1)\n                for off, users in sorted(col_map.items())\n            }\n    return matrix\n\n\ndef audit_checkout_ab_test(\n    exposures: Sequence[dict[str, object]],\n    target_n_per_arm: int = 200,\n) -> dict[str, object]:\n    \"\"\"Audit 50/50 checkout A/B experiment for SRM, sample-size sufficiency (anti-peeking), and 95% CI.\"\"\"\n    by_user: dict[str, dict[str, object]] = {}\n    for rec in exposures:\n        uid = str(rec.get(\"user_id\") or \"\").strip()\n        arm = str(rec.get(\"variant\") or \"\").strip().upper()\n        if not uid or arm not in (\"A\", \"B\") or uid in by_user:\n            continue\n        by_user[uid] = rec\n\n    arm_a = [r for r in by_user.values() if str(r[\"variant\"]).strip().upper() == \"A\"]\n    arm_b = [r for r in by_user.values() if str(r[\"variant\"]).strip().upper() == \"B\"]\n    n_a, n_b = len(arm_a), len(arm_b)\n    if n_a == 0 or n_b == 0:\n        raise ValueError(\"Both A and B arms must contain at least one deduplicated user\")\n\n    total_n = n_a + n_b\n    srm_chi2 = ((n_a - n_b) ** 2) / total_n\n    if srm_chi2 > 6.635:\n        return {\"verdict\": \"INVALID_SRM\", \"n_a\": n_a, \"n_b\": n_b, \"srm_chi2\": round(srm_chi2, 3)}\n\n    if min(n_a, n_b) < target_n_per_arm:\n        return {\n            \"verdict\": \"UNDERPOWERED_DO_NOT_PEEK\",\n            \"n_a\": n_a,\n            \"n_b\": n_b,\n            \"srm_chi2\": round(srm_chi2, 3),\n        }\n\n    conv_a = sum(1 for r in arm_a if bool(r.get(\"converted\")))\n    conv_b = sum(1 for r in arm_b if bool(r.get(\"converted\")))\n    ref_a = sum(1 for r in arm_a if bool(r.get(\"refunded\")))\n    ref_b = sum(1 for r in arm_b if bool(r.get(\"refunded\")))\n\n    p_a, p_b = conv_a / n_a, conv_b / n_b\n    diff = p_b - p_a\n    p_pool = (conv_a + conv_b) / total_n\n    var_pool = p_pool * (1.0 - p_pool) * (1.0 / n_a + 1.0 / n_b)\n    z_stat = (diff / math.sqrt(var_pool)) if var_pool > 0 else 0.0\n    se_unpooled = math.sqrt(p_a * (1.0 - p_a) / n_a + p_b * (1.0 - p_b) / n_b)\n    ci_lo, ci_hi = diff - 1.96 * se_unpooled, diff + 1.96 * se_unpooled\n    refund_diff_pts = (ref_b / n_b - ref_a / n_a) * 100.0\n\n    if refund_diff_pts > 2.0:\n        verdict = \"HOLD_REFUND_GUARDRAIL\"\n    elif z_stat >= 1.96:\n        verdict = \"LAUNCH_VARIANT_B\"\n    elif z_stat <= -1.96:\n        verdict = \"KEEP_CONTROL_A\"\n    else:\n        verdict = \"INCONCLUSIVE\"\n\n    return {\n        \"verdict\": verdict,\n        \"n_a\": n_a,\n        \"n_b\": n_b,\n        \"srm_chi2\": round(srm_chi2, 3),\n        \"uplift_pts\": round(diff * 100.0, 2),\n        \"z_stat\": round(z_stat, 2),\n        \"ci95_pts\": [round(ci_lo * 100.0, 2), round(ci_hi * 100.0, 2)],\n        \"refund_guardrail_diff_pts\": round(refund_diff_pts, 2),\n    }\n"
+        },
+        {
+          "path": "projects/project-4-da-ecommerce/reference/decision_memo.py",
+          "code": "\"\"\"Reference Executive Decision Memo & Power BI Star-Schema Specification Generator.\"\"\"\n\nfrom __future__ import annotations\n\n\ndef generate_decision_memo_markdown(\n    kpi_summary: dict[str, object],\n    cohort_matrix: dict[str, dict[int, float]],\n    ab_report: dict[str, object],\n) -> str:\n    \"\"\"Render a 1-page Vietnamese Executive Decision Memo with reconciled numbers and honest caveats.\"\"\"\n    gmv = kpi_summary[\"gmv\"]\n    net_rev = kpi_summary[\"net_revenue\"]\n    aov = kpi_summary[\"aov\"]\n    overstate = kpi_summary[\"fanout_overstatement\"]\n    verdict = ab_report[\"verdict\"]\n    cohort_lines = [\n        f\"- Đoàn hệ `{ym}`: \" + \", \".join(f\"M+{off}={pct}%\" for off, pct in sorted(offs.items()))\n        for ym, offs in sorted(cohort_matrix.items())\n    ] or [\"- Chưa có đoàn hệ đủ điều kiện.\"]\n\n    return \"\\n\".join(\n        [\n            \"# Bản Ghi Nhớ Quyết Định (Executive Decision Memo) — E-Commerce Analytics\",\n            \"\",\n            \"## 1. Kết luận Điều hành (Answer-First)\",\n            f\"- **Doanh thu ròng (Net Revenue)** đạt `{net_rev}` trên **GMV** `{gmv}` (`AOV = {aov}`).\",\n            f\"- **Phán quyết thử nghiệm A/B Checkout**: `{verdict}`.\",\n            \"\",\n            \"## 2. Đối soát Chất lượng Dữ liệu & Chặn Lỗi JOIN 1-N\",\n            f\"- Đã tiền tổng hợp `order_items` và `refunds` về đúng grain `order_id`, chặn sai số phóng đại `{overstate}` do JOIN trực tiếp.\",\n            \"- Mô hình Power BI đề xuất: Star Schema gồm `fact_order_items` nối `1-N` từ `dim_date`, `dim_product`, `dim_customer`; mọi chỉ số tỷ lệ cài bằng DAX `DIVIDE`.\",\n            \"\",\n            \"## 3. Sức khỏe Giữ chân Đoàn hệ (Cohort Retention) & Thẩm định A/B\",\n            *cohort_lines,\n            f\"- Kiểm tra SRM (`chi2 = {ab_report.get('srm_chi2', 0.0)}`) và cỡ mẫu chống dừng sớm (Peeking) trước khi đọc Z-score.\",\n            \"\",\n            \"## 4. Giới hạn Dữ liệu & Chỉ số Canh gác (Limitations & Guardrails)\",\n            \"- **Giới hạn**: Dữ liệu kiểm thử chưa bao gồm chi phí vận hành kho bãi và phân bổ chi phí marketing đa điểm chạm.\",\n            \"- **Guardrail bắt buộc**: Theo dõi `Refund Rate (%)` và `Net Margin` hàng tuần sau mọi thay đổi giao diện thanh toán.\",\n        ]\n    )\n"
+        }
+      ],
+      "debuggingGuideVi": [
+        "Nếu `gmv` hoặc `net_revenue` cao bất thường: kiểm tra xem bạn đã `GROUP BY order_id` trong cả hai CTE `item_agg` và `refund_agg` trước khi nối vào `orders` chưa.",
+        "Nếu đơn không có hoàn tiền bị rơi khỏi tổng: kiểm tra `COALESCE(r.refund_total, 0.0)` sau phép `LEFT JOIN`.",
+        "Nếu khoảng cách tháng Cohort từ `2025-12` sang `2026-01` ra `-11`: đổi năm-tháng về `year * 12 + month` trước khi trừ."
+      ],
+      "evaluationMetricsVi": [
+        "Sai số đối soát `Net Revenue` và `GMV` bằng `0.00` so với sổ cái chuẩn.",
+        "Bắt chính xác 100% ca lỗi `INVALID_SRM`, `UNDERPOWERED_DO_NOT_PEEK` và `HOLD_REFUND_GUARDRAIL`.",
+        "Decision Memo nêu rõ cả đề xuất hành động, chỉ số canh gác và giới hạn dữ liệu."
+      ],
+      "benchmarkTemplateJson": {
+        "schemaVersion": 1,
+        "projectId": "proj-4-da-ecommerce",
+        "status": "UNMEASURED_TEMPLATE",
+        "noteVi": "Mẫu ghi kết quả đối soát trên bộ dữ liệu thực hành của bạn (khởi tạo null).",
+        "metrics": {
+          "reconciledGmv": null,
+          "reconciledNetRevenue": null,
+          "fanoutOverstatementBlocked": null,
+          "cohortM1RetentionPct": null,
+          "abExperimentVerdict": null
+        }
+      },
+      "readmeTemplateMd": "# E-Commerce Business & Product Analytics — Báo Cáo Portfolio Data Analyst\n\n## 1. Executive Summary\n- **Câu hỏi kinh doanh**: `<Tóm tắt bài toán doanh thu và thử nghiệm thanh toán>`\n- **Kết luận chính**: `<Phán quyết dựa trên số liệu đã đối soát>`\n\n## 2. Data Grain & SQL Reconciliation\n- **Các lỗi dữ liệu bẩn đã xử lý**: `<Số dòng trùng, đơn hủy, hoàn tiền nhiều đợt>`\n- **Chênh lệch Fan-out đã chặn**: `<Số tiền sai lệch nếu không dùng CTE>`\n\n## 3. Star Schema, Cohort & A/B Experiment\n- **Thiết kế bảng Fact & Dim**: `<Mô tả grain fact_order_items và các bảng chiều>`\n- **Kết quả Cohort & A/B**: `<Đính kèm khoảng tin cậy 95% và kiểm tra SRM>`\n\n## 4. Limitations & Business Recommendations\n- **Đề xuất & Guardrail Metric**: `<Hành động cụ thể + chỉ số canh gác>`\n- **Giới hạn dữ liệu**: `<Các biến nhiễu chưa đo được>`\n",
+      "gitWorkflowVi": [
+        "`git checkout -b feat/proj-4-da-ecommerce`",
+        "Commit tách riêng bước pipeline SQLite và bước viết Decision Memo.",
+        "Chạy `npm.cmd run verify:project -- proj-4-da-ecommerce` để xác minh toàn bộ test."
+      ],
+      "interviewQuestionsVi": [
+        {
+          "questionVi": "Trong dự án này, nếu một đơn hàng có 3 món hàng và 2 lần hoàn tiền một phần, tại sao JOIN trực tiếp 3 bảng lại làm sai cả tổng tiền món hàng lẫn phí vận chuyển?",
+          "keyPointsVi": [
+            "Phép JOIN 1:N nối tiếp 1:M tạo tích chéo 3 x 2 = 6 dòng cho cùng một order_id",
+            "Tiền mỗi món hàng bị lặp 2 lần, mỗi khoản hoàn tiền lặp 3 lần và phí vận chuyển ở bảng orders lặp 6 lần",
+            "Khắc phục bằng cách gom riêng từng bảng con về đúng grain order_id trong các CTE trước khi LEFT JOIN"
+          ],
+          "rubricVi": "Giải thích đúng cơ chế nhân chéo 3x2=6 dòng (chasm trap) và nêu giải pháp tiền tổng hợp CTE về grain order_id"
+        },
+        {
+          "questionVi": "Vì sao trong hàm thẩm định A/B của bạn, dù biến thể B có tỷ lệ chuyển đổi tăng +8 điểm % và z > 1.96, hệ thống vẫn trả về HOLD_REFUND_GUARDRAIL ở kịch bản thứ hai?",
+          "keyPointsVi": [
+            "Tối ưu cục bộ tỷ lệ bấm thanh toán có thể do giao diện gây hiểu nhầm khiến khách mua nhầm rồi yêu cầu hoàn tiền hàng loạt",
+            "Guardrail Metric (tỷ lệ hoàn hàng tăng > 2 điểm %) bảo vệ lợi nhuận ròng và uy tín vận hành"
+          ],
+          "rubricVi": "Liên kết được rủi ro tối ưu cực đoan một chỉ số duy nhất với vai trò bảo vệ lợi nhuận thực của Guardrail Metric"
+        }
+      ],
+      "extensionChallengesVi": [
+        "Xuất 4 bảng sạch (`fact_order_items.csv`, `dim_date.csv`, `dim_product.csv`, `dim_customer.csv`) và dựng Dashboard 1 trang trên Power BI Desktop kèm 4 DAX Measures (`GMV`, `Net Revenue`, `AOV`, `Refund Rate`).",
+        "Bổ sung bước phân tích Mix-Shift (Simpson's Paradox) giữa hai kênh `Web` và `App` vào Bản ghi nhớ quyết định."
+      ],
+      "rubricVi": [
+        "Pipeline vượt qua 100% kiểm thử đối soát số liệu, Cohort qua năm mới và cổng chắn SRM/Peeking.",
+        "Giải thích mạch lạc sự khác biệt giữa grain đơn hàng (`orders`) và grain chi tiết món (`order_items`).",
+        "Decision Memo trung thực, nêu rõ Guardrail Metric và không phóng đại nhân quả."
+      ]
+    },
+    {
       "id": "proj-research-ext",
       "kind": "research-extension",
       "phaseId": "phase-11",

@@ -1,0 +1,79 @@
+{
+  "id": "lesson-p08-09",
+  "phaseId": "phase-08",
+  "moduleId": "mod-p08-prod-security",
+  "titleVi": "Kiểm chứng Code do Coding Agent sinh ra & Phát triển dựa trên Đánh giá (Eval-Driven Development)",
+  "titleEn": "Verifying AI-Generated Code & Eval-Driven AI Development",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-agent-eval-llmops",
+    "skill-py-debug-test"
+  ],
+  "prerequisites": [
+    "lesson-p08-05",
+    "lesson-p01-15"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [],
+  "translationStatus": "VIETNAMESE_AUTHORED",
+  "learningObjectivesVi": [
+    "Nhận diện 5 lỗi nguy hiểm thường gặp trong code Python/ML do Coding Agent sinh ra: bịa tham số API, nuốt ngoại lệ `except Exception: pass`, rò rỉ tập test, sai grain khi gộp bảng và viết test tự khen (tautology test).",
+    "Thiết kế cổng **Eval-Driven Development (EDD)** gồm tập mẫu chuẩn (golden cases), ca biên phản ví dụ và kiểm tra hồi quy (non-regression gate) trước khi đổi prompt hoặc nhận PR từ AI.",
+    "Viết hàm kiểm định tự động phát hiện bản vá làm tụt chỉ số trên lát dữ liệu khó (slice regression) dù điểm trung bình tăng."
+  ],
+  "whyItMattersVi": "Khi đi thực tập, dùng Coding Agent để tăng tốc là kỹ năng thực tế, nhưng nộp đoạn code do AI sinh ra mà không hiểu dòng nào làm rò rỉ dữ liệu hay nuốt lỗi âm thầm là lý do phổ biến nhất khiến thực tập sinh bị đánh trượt review code.",
+  "careerRelevanceVi": "Các đội kỹ sư AI hiện đại yêu cầu ứng viên chứng minh khả năng đặt tiêu chí thành công (eval harness), viết test biên độc lập và review code AI có kiểm soát thay vì lập trình theo cảm tính ('vibe coding').",
+  "quickRecallVi": "Ở `lesson-p01-15` và `lesson-p08-05`, bạn đã biết viết `unittest` và đo chất lượng RAG. Bài này ghép hai kỹ năng đó thành quy trình kiểm soát chất lượng khi làm việc cùng công cụ sinh mã và hệ thống LLM.",
+  "everydayAnalogyVi": "Dùng Coding Agent mà không có bộ Eval độc lập giống như thuê người giải bài tập rồi nhờ chính người đó tự chấm điểm bài của mình — điểm lúc nào cũng 10/10 cho đến khi chạy dữ liệu thật.",
+  "technicalDefinitionVi": "**Eval-Driven Development (EDD) & AI Code Verification**:\n- **Oracle độc lập (Independent Test Oracle)**: Kịch bản kiểm thử được viết từ đặc tả nghiệp vụ và tính nhẩm trên mẫu nhỏ, hoàn toàn tách biệt với đoạn code do AI gợi ý.\n- **Non-Regression Slice Gate**: Bản nâng cấp $M_{\\text{new}}$ chỉ được chấp nhận khi điểm tổng thể đạt ngưỡng $\\ge \\tau$ **và** không có lát dữ liệu trọng yếu $s \\in S_{\\text{critical}}$ nào bị tụt quá biên độ cho phép $\\delta$: $\\text{score}(M_{\\text{new}}, s) \\ge \\text{score}(M_{\\text{base}}, s) - \\delta$.",
+  "stepByStepExplanationMarkdownVi": "### 1. Năm bẫy phổ biến khi nhận code từ Coding Agent\n1. **Silent Exception Swallowing**: AI hay bọc `try ... except Exception: return []` để code không báo lỗi đỏ, khiến lỗi sai tên cột biến thành danh sách rỗng âm thầm.\n2. **Test Tautology (Test tự khen)**: AI copy nguyên công thức sai từ hàm chính sang hàm test, nên test luôn xanh dù logic sai.\n3. **Subtle Data Leakage**: Gọi `scaler.fit_transform(df)` trước khi `train_test_split`, hoặc dùng cột tương lai.\n4. **Edge-Case Blindness**: Quên xử lý danh sách rỗng, `None`, vector không (`0.0`), hoặc chuỗi tiếng Việt Unicode.\n5. **Average Masking Slice Regression**: Điểm trung bình trên 100 câu tăng từ `0.82` lên `0.85`, nhưng nhóm câu hỏi cần từ chối trả lời (`unanswerable`) tụt từ `0.90` xuống `0.40`.\n\n### 2. Quy trình 4 bước kiểm soát Coding Agent cho sinh viên nền C++\n- **Bước 1 (Khoanh hợp đồng kiểu & bất biến)**: Viết rõ chữ ký hàm, kiểu vào/ra và điều kiện biên như cách bạn khai báo header C++.\n- **Bước 2 (Viết 3 test tay trước)**: 1 ca chuẩn tính nhẩm được, 1 ca rỗng/biên, 1 ca phản ví dụ bẫy lỗi tư duy.\n- **Bước 3 (Đọc diff từng dòng)**: Cấm mọi khối `except:` trần và kiểm tra độ phức tạp thuật toán.\n- **Bước 4 (Chạy cổng Eval theo lát — Slice Gate)**: So sánh bản mới với baseline trên từng lát dữ liệu trước khi gộp code.",
+  "workedExampleMarkdownVi": "Giả sử baseline RAG đạt `0.80` ở lát `factual` và `0.90` ở lát `abstention` (từ chối khi thiếu nguồn). Một prompt mới do AI đề xuất kéo `factual` lên `0.92` nhưng làm `abstention` rơi xuống `0.60` (bịa câu trả lời).\n- Trung bình cộng tăng từ `0.85` lên `0.76` (hoặc nếu `factual` chiếm 90% mẫu thì trung bình tăng từ `0.81` lên `0.888`!).\n- Nhờ cổng **Slice Regression Gate** với $\\delta = 0.02$, hệ thống lập tức chặn bản cập nhật vì lát `abstention` tụt `0.30 > 0.02`.",
+  "runnableCodeExample": {
+    "titleVi": "Cổng kiểm định Eval theo lát (Slice Non-Regression Gate) chặn bản vá ảo",
+    "language": "python",
+    "code": "def evaluate_release_gate(baseline_slices: dict[str, float], candidate_slices: dict[str, float], min_overall: float = 0.80, max_drop: float = 0.02) -> dict[str, object]:\n    regressed = []\n    for name, base_val in sorted(baseline_slices.items()):\n        cand_val = candidate_slices.get(name, 0.0)\n        if base_val - cand_val > max_drop + 1e-9:\n            regressed.append(f\"{name}:{cand_val:.2f}<{base_val:.2f}\")\n    overall = sum(candidate_slices.values()) / max(1, len(candidate_slices))\n    approved = (overall >= min_overall) and (len(regressed) == 0)\n    return {\"approved\": approved, \"overall\": round(overall, 3), \"regressed\": regressed}\n\nbase = {\"factual\": 0.82, \"citation\": 0.88, \"abstention\": 0.90}\ncand = {\"factual\": 0.94, \"citation\": 0.90, \"abstention\": 0.62}\nprint(evaluate_release_gate(base, cand))",
+    "lineExplanationsVi": [
+      "Duyệt từng lát dữ liệu trọng yếu đã đăng ký trong baseline để không bỏ sót lát thiếu trong candidate.",
+      "Cộng ngưỡng sai số dấu phẩy động `1e-9` để tránh bắt nhầm sai số làm tròn nhị phân IEEE-754.",
+      "Chỉ phê duyệt (`approved = True`) khi đạt đồng thời ngưỡng trung bình và 0 lát bị suy giảm quá `max_drop`."
+    ],
+    "expectedOutput": "{'approved': False, 'overall': 0.82, 'regressed': ['abstention:0.62<0.90']}"
+  },
+  "commonMisconceptionsVi": [
+    "Ngộ nhận code AI sinh ra chạy qua được test cũng do chính AI đó viết cùng một lượt là đã an toàn.",
+    "Chỉ nhìn một con số trung bình (overall accuracy) trên tập mẫu lệch mà không tách lát rủi ro cao (`abstention`, `injection`, `rare_class`)."
+  ],
+  "commonErrorsVi": [
+    "Để nguyên `except Exception: return 0.0` trong pipeline dữ liệu khiến lỗi sai schema biến thành số 0 hợp lệ giả tạo.",
+    "So sánh số thực dấu phẩy động tuyệt đối `base - cand > 0.02` không có dung sai `1e-9`, gây báo lỗi giả khi `0.90 - 0.88 = 0.020000000000000018`."
+  ],
+  "debuggingInstructionsVi": "Khi kiểm tra một hàm do AI gợi ý, hãy cố tình đổi tên cột đầu vào hoặc truyền danh sách rỗng `[]`: nếu hàm không ném lỗi rõ ràng mà âm thầm trả về `0` hoặc `None` sai hợp đồng, hãy xóa khối `try/except` nuốt lỗi ngay.",
+  "guidedPracticeExerciseId": "ex-p08-09-mcq-ai-code-review",
+  "independentPracticeExerciseIds": [
+    "ex-p08-09-coldstart-eval-gate"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-p08-09-1",
+      "questionVi": "Khi dùng Coding Agent để viết hàm tiền xử lý dữ liệu và kiểm thử, cách làm nào đảm bảo tính khách quan cao nhất?",
+      "optionsVi": [
+        "Tự viết trước tối thiểu 3 ca test độc lập (điển hình, biên, phản ví dụ tính tay) rồi mới đối chiếu code Agent sinh ra",
+        "Yêu cầu Agent viết cả hàm xử lý lẫn unit test trong cùng một prompt và chỉ cần thấy pytest báo xanh là merge",
+        "Bọc toàn bộ hàm Agent viết trong khối try-except trả về giá trị mặc định để hệ thống không bao giờ dừng",
+        "Chỉ kiểm tra điểm trung bình trên tập mẫu lớn mà không cần tách riêng nhóm ca hiếm hoặc ca từ chối"
+      ],
+      "correctIndex": 0,
+      "explanationVi": "Viết test oracle độc lập trước từ đặc tả giúp phát hiện trường hợp Agent hiểu sai bài toán và tự viết test khớp với lỗi sai đó."
+    }
+  ],
+  "masteryGateRuleVi": "Tự viết bộ kiểm định Slice Regression Gate vượt qua đủ 3 test cases (có kiểm tra biên dấu phẩy động và lát bị thiếu) mà không mở lời giải L6.",
+  "recommendedReviewActivityVi": "Lấy một hàm cũ bạn từng viết trong `/projects`, viết thêm 1 ca biên rỗng và 1 ca phản ví dụ để kiểm tra độ chặt của test.",
+  "vocabularyKeys": [
+    "term-eval-driven-dev"
+  ],
+  "sourceIds": [
+    "src-py-official-tutorial",
+    "src-sec-owasp-llm",
+    "src-ai-mcp-spec"
+  ]
+}

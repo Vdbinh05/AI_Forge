@@ -23,10 +23,33 @@
           "epistemic_status": "HISTORICAL",
           "priority": "mandatory",
           "why_it_matters": "FPT AI roles require writing clean Python pipelines (not copying AI snippets), debugging runtime errors, and using Git/venv/NumPy/Pandas.",
-          "skillIds": ["skill-py-syntax", "skill-py-structures", "skill-py-functions-oop", "skill-py-debug-test", "skill-git-cli", "skill-data-numpy-pandas"],
-          "lessonIds": ["lesson-p01-01", "lesson-p01-05", "lesson-p01-10", "lesson-p01-14", "lesson-p01-16", "lesson-p02-02", "lesson-p02-05", "lesson-p02-06"],
-          "assessmentIds": ["assess-diag-00", "assess-p01-mastery", "assess-p02-mastery"],
-          "projectIds": ["mini-p01-cli-tracker", "mini-p02-data-cleaner"],
+          "skillIds": [
+            "skill-py-syntax",
+            "skill-py-structures",
+            "skill-py-functions-oop",
+            "skill-py-debug-test",
+            "skill-git-cli",
+            "skill-data-numpy-pandas"
+          ],
+          "lessonIds": [
+            "lesson-p01-01",
+            "lesson-p01-05",
+            "lesson-p01-10",
+            "lesson-p01-14",
+            "lesson-p01-16",
+            "lesson-p02-02",
+            "lesson-p02-05",
+            "lesson-p02-06"
+          ],
+          "assessmentIds": [
+            "assess-diag-00",
+            "assess-p01-mastery",
+            "assess-p02-mastery"
+          ],
+          "projectIds": [
+            "mini-p01-cli-tracker",
+            "mini-p02-data-cleaner"
+          ],
           "portfolio_evidence": "Independent Phase 1 CLI checkpoint + Phase 2 reproducible data cleaning pipeline committed with clean Git history.",
           "source_url": "https://fptjobs.com/ai-engineer-computer-vision-25885",
           "source_note": "Historical FPT Jobs CV posting (HTTP 200, status: expired 'Hết hạn'); corroborated by active FPT AI Residency announcement (https://daihoc.fpt.edu.vn/hcm/fpt-software-fpt-ai-residency-opens-limited-research-positions-for-a-top-ranked-ai-project/, HTTP 200).",
@@ -38,10 +61,24 @@
           "epistemic_status": "INFERRED_PREPARATION",
           "priority": "mandatory",
           "why_it_matters": "Standard technical screening at FPT AI Intern interviews evaluates array/string/hash/tree/graph problem solving and Big-O reasoning.",
-          "skillIds": ["skill-dsa-complexity-linear", "skill-dsa-trees-graphs-dp"],
-          "lessonIds": ["lesson-dsa-01", "lesson-dsa-02", "lesson-dsa-03", "lesson-dsa-06", "lesson-dsa-08", "lesson-dsa-10"],
-          "assessmentIds": ["assess-dsa-mastery"],
-          "projectIds": ["mini-p01-cli-tracker"],
+          "skillIds": [
+            "skill-dsa-complexity-linear",
+            "skill-dsa-trees-graphs-dp"
+          ],
+          "lessonIds": [
+            "lesson-dsa-01",
+            "lesson-dsa-02",
+            "lesson-dsa-03",
+            "lesson-dsa-06",
+            "lesson-dsa-08",
+            "lesson-dsa-10"
+          ],
+          "assessmentIds": [
+            "assess-dsa-mastery"
+          ],
+          "projectIds": [
+            "mini-p01-cli-tracker"
+          ],
           "portfolio_evidence": "Passed Track A DSA coding challenges written independently without AI autocomplete.",
           "source_url": "https://fptjobs.com/ai-engineer-intern-ai-compiler-26550",
           "source_note": "FPT Jobs Hanoi AI Intern posting (HTTP 200, status: expired) emphasizes strong algorithmic/logic foundations; exact Landmark72 intern DSA bar is inferred.",
@@ -53,10 +90,36 @@
           "epistemic_status": "HISTORICAL",
           "priority": "mandatory",
           "why_it_matters": "Core vision pipelines require leak-free dataset splits, PyTorch training/eval loops, CNN transfer learning, and classification/detection metrics.",
-          "skillIds": ["skill-math-linalg", "skill-math-calculus-opt", "skill-math-prob-stats", "skill-ml-classical", "skill-ml-eval-leakage", "skill-dl-pytorch", "skill-cv-cnn-transfer"],
-          "lessonIds": ["lesson-p03-01", "lesson-p03-07", "lesson-p04-04", "lesson-p04-08", "lesson-p05-05", "lesson-p05-08", "lesson-p06-05", "lesson-p06-08"],
-          "assessmentIds": ["assess-p03-mastery", "assess-p04-mastery", "assess-p05-mastery", "assess-p06-mastery"],
-          "projectIds": ["mini-p04-sklearn-exp", "mini-p05-pytorch-loop", "proj-1-image-classifier"],
+          "skillIds": [
+            "skill-math-linalg",
+            "skill-math-calculus-opt",
+            "skill-math-prob-stats",
+            "skill-ml-classical",
+            "skill-ml-eval-leakage",
+            "skill-dl-pytorch",
+            "skill-cv-cnn-transfer"
+          ],
+          "lessonIds": [
+            "lesson-p03-01",
+            "lesson-p03-07",
+            "lesson-p04-04",
+            "lesson-p04-08",
+            "lesson-p05-05",
+            "lesson-p05-08",
+            "lesson-p06-05",
+            "lesson-p06-08"
+          ],
+          "assessmentIds": [
+            "assess-p03-mastery",
+            "assess-p04-mastery",
+            "assess-p05-mastery",
+            "assess-p06-mastery"
+          ],
+          "projectIds": [
+            "mini-p04-sklearn-exp",
+            "mini-p05-pytorch-loop",
+            "proj-1-image-classifier"
+          ],
           "portfolio_evidence": "Portfolio Project 1 (Image Classifier) with verified leak-free split tests, confusion matrix, F1, and measured latency.",
           "source_url": "https://fptjobs.com/ai-engineer-computer-vision-25885",
           "source_note": "Verified in historical FPT Jobs CV posting (HTTP 200) and FPT AI Residency announcement (PyTorch required).",
@@ -68,10 +131,25 @@
           "epistemic_status": "INFERRED_PREPARATION",
           "priority": "mandatory",
           "why_it_matters": "Visual search and enterprise search teams need cosine/L2 similarity spaces, exact kNN baselines, ANN indexing (FAISS), vector DB concepts (Milvus), and Recall@K/mAP evaluation.",
-          "skillIds": ["skill-cv-retrieval-faiss", "skill-cv-clip-milvus"],
-          "lessonIds": ["lesson-p07-01", "lesson-p07-02", "lesson-p07-04", "lesson-p07-05", "lesson-p07-06", "lesson-p07-07", "lesson-p07-08"],
-          "assessmentIds": ["assess-p07-mastery"],
-          "projectIds": ["proj-2-visual-search"],
+          "skillIds": [
+            "skill-cv-retrieval-faiss",
+            "skill-cv-clip-milvus"
+          ],
+          "lessonIds": [
+            "lesson-p07-01",
+            "lesson-p07-02",
+            "lesson-p07-04",
+            "lesson-p07-05",
+            "lesson-p07-06",
+            "lesson-p07-07",
+            "lesson-p07-08"
+          ],
+          "assessmentIds": [
+            "assess-p07-mastery"
+          ],
+          "projectIds": [
+            "proj-2-visual-search"
+          ],
           "portfolio_evidence": "Portfolio Project 2 (Visual Search Engine) comparing exact kNN vs FAISS IVF/HNSW with Recall@K, query latency, and Milvus extension plan.",
           "source_url": "https://fptjobs.com/ai-engineer-computer-vision-25885",
           "source_note": "CLIP/retrieval aligned with FPT CV GenAI plus-skill; FAISS/Milvus/Landmark72 intern specifics derived from learner's Section C2 target brief (career.fpt-software.com returned HTTP 403).",
@@ -83,10 +161,30 @@
           "epistemic_status": "HISTORICAL",
           "priority": "mandatory",
           "why_it_matters": "Applied AI engineers must ship testable inference APIs, chunked retrieval with citations, Dockerized services, logging, and prompt-injection/privacy safeguards.",
-          "skillIds": ["skill-rag-engineering", "skill-fastapi-docker", "skill-sql-api"],
-          "lessonIds": ["lesson-p02-09", "lesson-p02-10", "lesson-p08-01", "lesson-p08-03", "lesson-p08-05", "lesson-p08-06", "lesson-p08-07", "lesson-p08-08"],
-          "assessmentIds": ["assess-p08-mastery"],
-          "projectIds": ["proj-3-rag-system"],
+          "skillIds": [
+            "skill-rag-engineering",
+            "skill-fastapi-docker",
+            "skill-sql-api",
+            "skill-agent-eval-llmops"
+          ],
+          "lessonIds": [
+            "lesson-p02-09",
+            "lesson-p02-10",
+            "lesson-p08-01",
+            "lesson-p08-03",
+            "lesson-p08-05",
+            "lesson-p08-06",
+            "lesson-p08-07",
+            "lesson-p08-08",
+            "lesson-p08-09",
+            "lesson-p08-10"
+          ],
+          "assessmentIds": [
+            "assess-p08-mastery"
+          ],
+          "projectIds": [
+            "proj-3-rag-system"
+          ],
           "portfolio_evidence": "Portfolio Project 3 (Grounded RAG System) with retrieval-only baseline, citation mapping, FastAPI endpoint, pytest suite, and Dockerfile.",
           "source_url": "https://fptjobs.com/ai-engineer-computer-vision-25885",
           "source_note": "Docker, inference service API, and LLM/NLP pipeline verified in historical FPT posting; RAG details inferred from Landmark72 GenAI/RAG target scope.",
@@ -98,10 +196,25 @@
           "epistemic_status": "HISTORICAL",
           "priority": "mandatory",
           "why_it_matters": "Reading official library docs, error traces, READMEs, and papers directly eliminates dependency on faulty machine translations.",
-          "skillIds": ["skill-eng-technical"],
-          "lessonIds": ["lesson-eng-01", "lesson-eng-04", "lesson-eng-08", "lesson-eng-12"],
-          "assessmentIds": ["assess-diag-00", "assess-eng-mastery", "assess-p08-mastery"],
-          "projectIds": ["proj-1-image-classifier", "proj-2-visual-search", "proj-3-rag-system"],
+          "skillIds": [
+            "skill-eng-technical"
+          ],
+          "lessonIds": [
+            "lesson-eng-01",
+            "lesson-eng-04",
+            "lesson-eng-08",
+            "lesson-eng-12"
+          ],
+          "assessmentIds": [
+            "assess-diag-00",
+            "assess-eng-mastery",
+            "assess-p08-mastery"
+          ],
+          "projectIds": [
+            "proj-1-image-classifier",
+            "proj-2-visual-search",
+            "proj-3-rag-system"
+          ],
           "portfolio_evidence": "Completed 12+ weekly Technical English readings and authored bilingual READMEs for all 3 portfolio repos.",
           "source_url": "https://fptjobs.com/ai-engineer-computer-vision-25885",
           "source_note": "Explicitly listed in historical FPT Jobs CV posting (HTTP 200, expired) and active FPT AI Residency announcement (https://daihoc.fpt.edu.vn/hcm/fpt-software-fpt-ai-residency-opens-limited-research-positions-for-a-top-ranked-ai-project/, HTTP 200).",
@@ -123,10 +236,26 @@
           "epistemic_status": "VERIFIED_MANDATORY",
           "priority": "mandatory",
           "why_it_matters": "Baseline qualification for NVIDIA AI Research Internships; requires custom PyTorch training loops, tensor debugging, and reproducible experiments.",
-          "skillIds": ["skill-py-functions-oop", "skill-dl-pytorch", "skill-cv-cnn-transfer"],
-          "lessonIds": ["lesson-p05-01", "lesson-p05-06", "lesson-p05-08", "lesson-p05-10", "lesson-p06-07"],
-          "assessmentIds": ["assess-p05-mastery", "assess-p06-mastery"],
-          "projectIds": ["mini-p05-pytorch-loop", "proj-1-image-classifier"],
+          "skillIds": [
+            "skill-py-functions-oop",
+            "skill-dl-pytorch",
+            "skill-cv-cnn-transfer"
+          ],
+          "lessonIds": [
+            "lesson-p05-01",
+            "lesson-p05-06",
+            "lesson-p05-08",
+            "lesson-p05-10",
+            "lesson-p06-07"
+          ],
+          "assessmentIds": [
+            "assess-p05-mastery",
+            "assess-p06-mastery"
+          ],
+          "projectIds": [
+            "mini-p05-pytorch-loop",
+            "proj-1-image-classifier"
+          ],
           "portfolio_evidence": "Clean PyTorch codebase with deterministic seeds, checkpointing, and error analysis.",
           "source_url": "https://jobs.nvidia.com/careers/job/893396530651",
           "source_note": "Live posting verbatim: 'Strong Python programming skills and proficiency with PyTorch or similar frameworks.'",
@@ -138,10 +267,25 @@
           "epistemic_status": "VERIFIED_MANDATORY",
           "priority": "mandatory",
           "why_it_matters": "Core focus of NVIDIA TAO Multi-Modal role: designing, fine-tuning, and adapting VLMs and multimodal backbones efficiently.",
-          "skillIds": ["skill-transformers-vlm"],
-          "lessonIds": ["lesson-p09-01", "lesson-p09-02", "lesson-p09-04", "lesson-p09-05", "lesson-p09-06", "lesson-p09-07", "lesson-p09-08"],
-          "assessmentIds": ["assess-p09-mastery"],
-          "projectIds": ["proj-2-visual-search", "proj-research-ext"],
+          "skillIds": [
+            "skill-transformers-vlm"
+          ],
+          "lessonIds": [
+            "lesson-p09-01",
+            "lesson-p09-02",
+            "lesson-p09-04",
+            "lesson-p09-05",
+            "lesson-p09-06",
+            "lesson-p09-07",
+            "lesson-p09-08"
+          ],
+          "assessmentIds": [
+            "assess-p09-mastery"
+          ],
+          "projectIds": [
+            "proj-2-visual-search",
+            "proj-research-ext"
+          ],
           "portfolio_evidence": "Phase 9 Transformer/Attention mastery + CLIP/VLM fine-tuning experiment respecting 8GB VRAM via LoRA/mixed precision.",
           "source_url": "https://jobs.nvidia.com/careers/job/893396530651",
           "source_note": "Live posting verbatim: 'Solid understanding of neural network architectures, transformers, and multi-modal learning techniques. Familiarity with vision-language models...'",
@@ -153,10 +297,23 @@
           "epistemic_status": "VERIFIED_PREFERRED",
           "priority": "recommended",
           "why_it_matters": "Role contributes directly to universal segmentation systems and post-training/optimizing vision foundation models via TAO workflows.",
-          "skillIds": ["skill-cv-seg-tao"],
-          "lessonIds": ["lesson-p10-01", "lesson-p10-02", "lesson-p10-03", "lesson-p10-04", "lesson-p10-05", "lesson-p10-06"],
-          "assessmentIds": ["assess-p10-mastery"],
-          "projectIds": ["proj-research-ext"],
+          "skillIds": [
+            "skill-cv-seg-tao"
+          ],
+          "lessonIds": [
+            "lesson-p10-01",
+            "lesson-p10-02",
+            "lesson-p10-03",
+            "lesson-p10-04",
+            "lesson-p10-05",
+            "lesson-p10-06"
+          ],
+          "assessmentIds": [
+            "assess-p10-mastery"
+          ],
+          "projectIds": [
+            "proj-research-ext"
+          ],
           "portfolio_evidence": "Segmentation IoU/Dice evaluation report + Segment Anything / NVIDIA TAO adaptation guide (WSL2/Docker documented).",
           "source_url": "https://developer.nvidia.com/tao-toolkit",
           "source_note": "Verified on NVIDIA job 893396530651 ('universal segmentation systems', 'image segmentation') and official TAO Toolkit page.",
@@ -168,10 +325,24 @@
           "epistemic_status": "VERIFIED_MANDATORY",
           "priority": "mandatory",
           "why_it_matters": "Research interns run rigorous ablations, evaluate accuracy/robustness/scalability, and write clear technical docs and code reviews.",
-          "skillIds": ["skill-research-methods", "skill-eng-technical"],
-          "lessonIds": ["lesson-p11-01", "lesson-p11-03", "lesson-p11-04", "lesson-p11-05", "lesson-p11-06"],
-          "assessmentIds": ["assess-p11-mastery", "assess-eng-mastery"],
-          "projectIds": ["proj-research-ext"],
+          "skillIds": [
+            "skill-research-methods",
+            "skill-eng-technical"
+          ],
+          "lessonIds": [
+            "lesson-p11-01",
+            "lesson-p11-03",
+            "lesson-p11-04",
+            "lesson-p11-05",
+            "lesson-p11-06"
+          ],
+          "assessmentIds": [
+            "assess-p11-mastery",
+            "assess-eng-mastery"
+          ],
+          "projectIds": [
+            "proj-research-ext"
+          ],
           "portfolio_evidence": "University Research Extension proposal + ablation table + uncertainty/error analysis report.",
           "source_url": "https://jobs.nvidia.com/careers/job/893396530651",
           "source_note": "Live posting verbatim: 'Conduct experiments and benchmarking to evaluate model accuracy, robustness, and scalability... technical documentation'.",
@@ -193,10 +364,19 @@
           "epistemic_status": "VERIFIED_MANDATORY",
           "priority": "mandatory",
           "why_it_matters": "Learner's current GPA (3.36/4.0) clears the historical/official 3.2/4.0 threshold, provided academic standing is maintained through final year / graduation (within 2 years of degree).",
-          "skillIds": ["skill-research-methods"],
-          "lessonIds": ["lesson-p11-01", "lesson-p11-02"],
-          "assessmentIds": ["assess-p11-mastery"],
-          "projectIds": ["proj-research-ext"],
+          "skillIds": [
+            "skill-research-methods"
+          ],
+          "lessonIds": [
+            "lesson-p11-01",
+            "lesson-p11-02"
+          ],
+          "assessmentIds": [
+            "assess-p11-mastery"
+          ],
+          "projectIds": [
+            "proj-research-ext"
+          ],
           "portfolio_evidence": "Maintain university GPA >= 3.2/4.0 (currently 3.36/4.0) and prepare final-year CV/transcript.",
           "source_url": "https://www.qualcomm.com/research/artificial-intelligence/ai-residency-program",
           "source_note": "Grounded official Qualcomm program criteria: minimum GPA 3.2/4.0 (8.0/10), final-year student or recent grad within 2 years in CS/Math/Data Science/Engineering.",
@@ -208,10 +388,35 @@
           "epistemic_status": "VERIFIED_MANDATORY",
           "priority": "mandatory",
           "why_it_matters": "Residency selection tests mathematical maturity, independent DL implementation, paper reading, and written/verbal English interviews.",
-          "skillIds": ["skill-math-linalg", "skill-math-calculus-opt", "skill-math-prob-stats", "skill-dl-pytorch", "skill-research-methods", "skill-eng-technical"],
-          "lessonIds": ["lesson-p03-04", "lesson-p03-08", "lesson-p03-10", "lesson-p09-03", "lesson-p11-03", "lesson-p11-06", "lesson-eng-11", "lesson-eng-12"],
-          "assessmentIds": ["assess-p03-mastery", "assess-p09-mastery", "assess-p11-mastery", "assess-eng-mastery"],
-          "projectIds": ["proj-1-image-classifier", "proj-2-visual-search", "proj-research-ext"],
+          "skillIds": [
+            "skill-math-linalg",
+            "skill-math-calculus-opt",
+            "skill-math-prob-stats",
+            "skill-dl-pytorch",
+            "skill-research-methods",
+            "skill-eng-technical"
+          ],
+          "lessonIds": [
+            "lesson-p03-04",
+            "lesson-p03-08",
+            "lesson-p03-10",
+            "lesson-p09-03",
+            "lesson-p11-03",
+            "lesson-p11-06",
+            "lesson-eng-11",
+            "lesson-eng-12"
+          ],
+          "assessmentIds": [
+            "assess-p03-mastery",
+            "assess-p09-mastery",
+            "assess-p11-mastery",
+            "assess-eng-mastery"
+          ],
+          "projectIds": [
+            "proj-1-image-classifier",
+            "proj-2-visual-search",
+            "proj-research-ext"
+          ],
           "portfolio_evidence": "Original university ML/CV research project with controlled baselines, ablations, and English research summary.",
           "source_url": "https://www.qualcomm.com/research/artificial-intelligence/ai-residency-program",
           "source_note": "Grounded Qualcomm criteria: proficiency in programming (Python), mathematics, PyTorch/TensorFlow, and written & verbal English communication.",
@@ -223,14 +428,151 @@
           "epistemic_status": "UNKNOWN_UNVERIFIED",
           "priority": "recommended",
           "why_it_matters": "Residency intakes and specific edge/generative/vision tracks change annually; learner must re-verify active openings on careers.qualcomm.com in Year 4.",
-          "skillIds": ["skill-research-methods"],
-          "lessonIds": ["lesson-p11-06"],
-          "assessmentIds": ["assess-p11-mastery"],
-          "projectIds": ["proj-research-ext"],
+          "skillIds": [
+            "skill-research-methods"
+          ],
+          "lessonIds": [
+            "lesson-p11-06"
+          ],
+          "assessmentIds": [
+            "assess-p11-mastery"
+          ],
+          "projectIds": [
+            "proj-research-ext"
+          ],
           "portfolio_evidence": "Bookmark Qualcomm Careers candidate portal and check eligibility 6 months before graduation.",
           "source_url": "https://careers.qualcomm.com/events/candidate?plannedEventId=rel5G23Km",
           "source_note": "HTTP 200 portal verified; future cohort dates/headcount after 2026 cannot be predicted and are honestly marked UNKNOWN_UNVERIFIED.",
           "verified_at": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "id": "career-da-intern",
+      "target_code": "Target DA",
+      "company": "Vietnam Tech, E-Commerce & Product Teams (Data / BI Analytics Track)",
+      "role_title": "Data Analyst / BI Analyst Intern (SQL, Python/Pandas, Power BI & Product Experimentation)",
+      "horizon": "Fast-track Intern Ready (~Weeks 9-10 at 420m/wk reusing Phase 0-2 shared foundation, zero DL/GPU dependency)",
+      "readiness_disclaimer": "Không suy đoán yêu cầu từ tên công ty riêng lẻ khi chưa có JD trực tiếp. Bộ năng lực này tổng hợp chuẩn thực hành cốt lõi cho vị trí Data / BI Analyst Intern dựa trên tài liệu chính thức của Microsoft Power BI Star Schema, SQLite Window Functions, pandas và SciPy Statistics (đánh dấu INFERRED_PREPARATION minh bạch).",
+      "requirements": [
+        {
+          "id": "req-da-python-pandas-clean",
+          "title": "Python, Pandas, Excel/Power Query Cleaning & Reproducible Reconciliation",
+          "epistemic_status": "INFERRED_PREPARATION",
+          "priority": "mandatory",
+          "why_it_matters": "Data Analyst Intern phải làm sạch dữ liệu bảng tính thô (mất số 0 đầu, tiền tệ dính chữ, bảng ngang cần Unpivot) và đối soát tổng kiểm soát bằng script tái lập.",
+          "skillIds": [
+            "skill-py-syntax",
+            "skill-py-structures",
+            "skill-py-debug-test",
+            "skill-git-cli",
+            "skill-data-numpy-pandas",
+            "skill-da-bi-modeling"
+          ],
+          "lessonIds": [
+            "lesson-p01-05",
+            "lesson-p01-14",
+            "lesson-p02-05",
+            "lesson-p02-06",
+            "lesson-da-01",
+            "lesson-da-04"
+          ],
+          "assessmentIds": [
+            "assess-diag-00",
+            "assess-p01-mastery",
+            "assess-p02-mastery"
+          ],
+          "projectIds": [
+            "mini-p02-data-cleaner",
+            "proj-4-da-ecommerce"
+          ],
+          "portfolio_evidence": "Pipeline làm sạch dữ liệu bẩn, khử trùng webhook và đối soát tổng bất biến có unit test tự động.",
+          "source_url": "https://pandas.pydata.org/docs/",
+          "source_note": "Chuẩn hóa theo pandas User Guide (HTTP 200) và quy trình Power Query Unpivot/Merge.",
+          "verified_at": "2026-12-17"
+        },
+        {
+          "id": "req-da-sql-cte-window",
+          "title": "Analytical SQL: Data Grain, 1-to-N JOIN Fan-out Prevention, CTEs & Window Functions",
+          "epistemic_status": "INFERRED_PREPARATION",
+          "priority": "mandatory",
+          "why_it_matters": "Vòng test kỹ thuật DA luôn kiểm tra khả năng viết CTE tiền tổng hợp chống nhân bản doanh thu, dùng ROW_NUMBER khử trùng và LAG/Rolling tính tăng trưởng.",
+          "skillIds": [
+            "skill-sql-api",
+            "skill-da-sql-analytics"
+          ],
+          "lessonIds": [
+            "lesson-p02-09",
+            "lesson-da-01",
+            "lesson-da-02",
+            "lesson-da-03"
+          ],
+          "assessmentIds": [
+            "assess-p02-mastery",
+            "assess-da-mastery"
+          ],
+          "projectIds": [
+            "mini-p02-data-cleaner",
+            "proj-4-da-ecommerce"
+          ],
+          "portfolio_evidence": "Bộ truy vấn SQLite CTE & Window Functions lượng hóa và triệt tiêu sai số JOIN 1-N fan-out trong Project 4.",
+          "source_url": "https://www.sqlite.org/windowfunctions.html",
+          "source_note": "Đối chiếu theo tài liệu chính thức SQLite Window Functions & CTE (HTTP 200).",
+          "verified_at": "2026-12-17"
+        },
+        {
+          "id": "req-da-bi-star-kpi",
+          "title": "Business KPI Systems, Star Schema (Fact/Dimension) & Power BI / DAX Filter Context",
+          "epistemic_status": "INFERRED_PREPARATION",
+          "priority": "mandatory",
+          "why_it_matters": "Thiết kế Star Schema chuẩn và viết Measure theo ngữ cảnh lọc giúp dashboard nhất quán, tránh lỗi lấy trung bình cộng của các tỷ lệ.",
+          "skillIds": [
+            "skill-git-cli",
+            "skill-da-bi-modeling"
+          ],
+          "lessonIds": [
+            "lesson-p02-07",
+            "lesson-da-05",
+            "lesson-da-08"
+          ],
+          "assessmentIds": [
+            "assess-da-mastery"
+          ],
+          "projectIds": [
+            "proj-4-da-ecommerce"
+          ],
+          "portfolio_evidence": "Đặc tả Star Schema (`fact_order_items` + 3 bảng `dim_*`), từ điển KPI và bản thiết kế Dashboard 1 màn hình.",
+          "source_url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
+          "source_note": "Đối chiếu trực tiếp từ Microsoft Learn — Star Schema Guidance for Power BI (HTTP 200).",
+          "verified_at": "2026-12-17"
+        },
+        {
+          "id": "req-da-cohort-ab-memo",
+          "title": "Funnel, Cohort Retention, A/B Testing (SRM & Peeking) & Executive Decision Memos",
+          "epistemic_status": "INFERRED_PREPARATION",
+          "priority": "mandatory",
+          "why_it_matters": "Phân biệt sản phẩm giữ chân thật với tăng trưởng ảo nhờ quảng cáo, thẩm định A/B test có guardrail và viết đề xuất kinh doanh trung thực.",
+          "skillIds": [
+            "skill-da-product-ab-stats",
+            "skill-eng-technical"
+          ],
+          "lessonIds": [
+            "lesson-da-06",
+            "lesson-da-07",
+            "lesson-da-08",
+            "lesson-eng-04",
+            "lesson-eng-08"
+          ],
+          "assessmentIds": [
+            "assess-da-mastery"
+          ],
+          "projectIds": [
+            "proj-4-da-ecommerce"
+          ],
+          "portfolio_evidence": "Báo cáo Case E-Commerce hoàn chỉnh kèm ma trận Cohort, kiểm định SRM/95% CI và Decision Memo 1 trang.",
+          "source_url": "https://docs.scipy.org/doc/scipy/reference/stats.html",
+          "source_note": "Chuẩn hóa theo SciPy Statistical Reference (HTTP 200) và Google Technical Writing.",
+          "verified_at": "2026-12-17"
         }
       ]
     }

@@ -31,6 +31,9 @@ export type PlacementDecision = z.infer<typeof PlacementDecisionEnum>;
 export const AiDependencyRiskEnum = z.enum(['LOW', 'MEDIUM', 'HIGH']);
 export type AiDependencyRisk = z.infer<typeof AiDependencyRiskEnum>;
 
+export const LearningPathEnum = z.enum(['AI_ENGINEER', 'DATA_ANALYST']);
+export type LearningPath = z.infer<typeof LearningPathEnum>;
+
 export const TranslationStatusEnum = z.enum([
   'ORIGINAL_ENGLISH',
   'MACHINE_TRANSLATED',
@@ -55,7 +58,7 @@ export type Course = z.infer<typeof CourseSchema>;
 // 2. Track
 export const TrackSchema = z.object({
   id: z.string().min(1),
-  code: z.enum(['CORE', 'TRACK_A_DSA', 'TRACK_B_ENGLISH']),
+  code: z.enum(['CORE', 'TRACK_A_DSA', 'TRACK_B_ENGLISH', 'TRACK_DA']),
   titleVi: z.string().min(1),
   titleEn: z.string().min(1),
   descriptionVi: z.string().min(1),
@@ -324,11 +327,17 @@ export const DiagnosticResultSchema = z.object({
 });
 export type DiagnosticResult = z.infer<typeof DiagnosticResultSchema>;
 
+export const MathMicroCheckAnswerSchema = z.union([z.number(), z.string()]);
+export type MathMicroCheckAnswer = z.infer<typeof MathMicroCheckAnswerSchema>;
+
 export const UserProfileSchema = z.object({
   id: z.literal('learner-primary'),
   displayName: z.string().min(1),
   weeklyBudgetMinutes: z.number().int().min(60).max(420),
   activeCareerTargetId: z.string().min(1),
+  learningPath: LearningPathEnum.optional(),
+  mathMicroCheckAnswers: z.record(z.string(), MathMicroCheckAnswerSchema).optional(),
+  includeOptionalExtensions: z.boolean().optional(),
   themePreference: z.enum(['system', 'light', 'dark']),
   onboardingCompleted: z.boolean(),
   diagnosticResult: DiagnosticResultSchema.nullable(),
@@ -471,6 +480,7 @@ export const ExerciseInteractionStateSchema = z.object({
   maxHintLevelRevealed: z.number().int().min(0).max(6),
   usedSolutionReveal: z.boolean(),
   wrongChoiceAttempts: z.number().int().nonnegative().default(0),
+  draftCode: z.string().optional(),
   updatedAt: z.string().min(1),
 });
 export type ExerciseInteractionState = z.infer<typeof ExerciseInteractionStateSchema>;
@@ -482,6 +492,14 @@ export const ProjectReferenceRevealSchema = z.object({
   unlockedAt: z.string().min(1),
 });
 export type ProjectReferenceReveal = z.infer<typeof ProjectReferenceRevealSchema>;
+
+// 28. CompletedProjectRecord (full project completion timestamp & learner notes)
+export const CompletedProjectRecordSchema = z.object({
+  id: z.string().min(1),
+  completedAt: z.string().min(1),
+  notesVi: z.string(),
+});
+export type CompletedProjectRecordSpec = z.infer<typeof CompletedProjectRecordSchema>;
 
 // Backup Export / Import Bundle Schema (v1 backwards-compatible)
 export const BackupExportBundleSchema = z.object({
@@ -496,6 +514,7 @@ export const BackupExportBundleSchema = z.object({
   studySessions: z.array(StudySessionSchema),
   reviewSchedules: z.array(ReviewScheduleSchema),
   completedProjectIds: z.array(z.string()).default([]),
+  completedProjects: z.array(CompletedProjectRecordSchema).default([]),
   projectMilestones: z.array(ProjectMilestoneProgressSchema).default([]),
   exerciseStates: z.array(ExerciseInteractionStateSchema).default([]),
   projectReveals: z.array(ProjectReferenceRevealSchema).default([]),

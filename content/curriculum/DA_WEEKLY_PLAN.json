@@ -1,0 +1,468 @@
+{
+  "schemaVersion": 1,
+  "version": "3.1.0-da",
+  "learningPath": "DATA_ANALYST",
+  "weeklyCeilingMinutes": 420,
+  "totalWeeks": 6,
+  "totalPlannedMinutes": 2370,
+  "weeks": [
+    {
+      "week": 1,
+      "segment": "da-core",
+      "focusPhase": "phase-00 / phase-01",
+      "titleVi": "Tuần 1: Chẩn đoán Đầu vào & Phục hồi Python từ nền C++ (Biến, Luồng điều khiển, String/List/Tuple)",
+      "maxAllowedMinutes": 420,
+      "totalMinutes": 410,
+      "reviewMinutes": 45,
+      "lessonCount": 9,
+      "lessonIds": [
+        "lesson-p00-01",
+        "lesson-p01-01",
+        "lesson-p01-02",
+        "lesson-p01-03",
+        "lesson-p01-04",
+        "lesson-p01-05",
+        "lesson-eng-01",
+        "lesson-p01-06",
+        "lesson-p01-07"
+      ],
+      "gateIds": [
+        "assess-diag-00"
+      ],
+      "activities": [
+        {
+          "refId": "lesson-p00-01",
+          "kind": "lesson",
+          "titleVi": "Định hướng IDE, Đánh giá đầu vào & Thiết lập Windows 11",
+          "minutes": 45
+        },
+        {
+          "refId": "assess-diag-00",
+          "kind": "assessment",
+          "titleVi": "Bài chẩn đoán đầu vào (Diagnostic)",
+          "minutes": 30
+        },
+        {
+          "refId": "lesson-p01-01",
+          "kind": "lesson",
+          "titleVi": "Biến, kiểu động & tham chiếu đối tượng (C++ vs Python)",
+          "minutes": 40
+        },
+        {
+          "refId": "lesson-p01-02",
+          "kind": "lesson",
+          "titleVi": "Kiểu dữ liệu cơ bản, ép kiểu & Input/Output",
+          "minutes": 35
+        },
+        {
+          "refId": "lesson-p01-03",
+          "kind": "lesson",
+          "titleVi": "Toán tử, is vs == & Điều kiện rẽ nhánh",
+          "minutes": 35
+        },
+        {
+          "refId": "lesson-p01-04",
+          "kind": "lesson",
+          "titleVi": "Vòng lặp for/while, range, enumerate & zip",
+          "minutes": 40
+        },
+        {
+          "refId": "lesson-p01-05",
+          "kind": "lesson",
+          "titleVi": "Chuỗi (Strings), Slicing & Định dạng văn bản",
+          "minutes": 40
+        },
+        {
+          "refId": "lesson-eng-01",
+          "kind": "lesson",
+          "titleVi": "English 01: Đọc Python Docs & Thông báo lỗi cơ bản",
+          "minutes": 25
+        },
+        {
+          "refId": "lesson-p01-06",
+          "kind": "lesson",
+          "titleVi": "List vs C++ std::vector, Aliasing & Shallow/Deep Copy",
+          "minutes": 45
+        },
+        {
+          "refId": "lesson-p01-07",
+          "kind": "lesson",
+          "titleVi": "Tuple, Unpacking & Tính bất biến",
+          "minutes": 30
+        },
+        {
+          "refId": "review-da-w01",
+          "kind": "review",
+          "titleVi": "Ôn tập chủ động & Spaced Review DA Tuần 1",
+          "minutes": 45
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "segment": "da-core",
+      "focusPhase": "phase-01",
+      "titleVi": "Tuần 2: Cấu trúc dữ liệu Python, Hàm, Tham chiếu, Đọc/ghi tệp UTF-8 & Gỡ lỗi Traceback",
+      "maxAllowedMinutes": 420,
+      "totalMinutes": 405,
+      "reviewMinutes": 45,
+      "lessonCount": 9,
+      "lessonIds": [
+        "lesson-p01-08",
+        "lesson-p01-09",
+        "lesson-p01-10",
+        "lesson-eng-02",
+        "lesson-p01-11",
+        "lesson-p01-12",
+        "lesson-p01-13",
+        "lesson-p01-14",
+        "lesson-p01-15"
+      ],
+      "gateIds": [],
+      "activities": [
+        {
+          "refId": "lesson-p01-08",
+          "kind": "lesson",
+          "titleVi": "Dictionary & Set (từ std::unordered_map)",
+          "minutes": 45
+        },
+        {
+          "refId": "lesson-p01-09",
+          "kind": "lesson",
+          "titleVi": "Hàm, Tham số mặc định & Bẫy Mutable Default",
+          "minutes": 45
+        },
+        {
+          "refId": "lesson-p01-10",
+          "kind": "lesson",
+          "titleVi": "Phạm vi LEGB, Lambda & List/Dict Comprehensions",
+          "minutes": 50
+        },
+        {
+          "refId": "lesson-eng-02",
+          "kind": "lesson",
+          "titleVi": "English 02: Đọc Python Tracebacks & Stdlib Reference",
+          "minutes": 25
+        },
+        {
+          "refId": "lesson-p01-11",
+          "kind": "lesson",
+          "titleVi": "Đọc/ghi tệp với with open, pathlib & JSON",
+          "minutes": 35
+        },
+        {
+          "refId": "lesson-p01-12",
+          "kind": "lesson",
+          "titleVi": "Ngoại lệ (try/except/finally) & Xử lý lỗi an toàn",
+          "minutes": 35
+        },
+        {
+          "refId": "lesson-p01-13",
+          "kind": "lesson",
+          "titleVi": "Module, Package & Thư viện chuẩn Python",
+          "minutes": 35
+        },
+        {
+          "refId": "lesson-p01-14",
+          "kind": "lesson",
+          "titleVi": "OOP cơ bản: Class, self, __init__ & @dataclass",
+          "minutes": 50
+        },
+        {
+          "refId": "lesson-p01-15",
+          "kind": "lesson",
+          "titleVi": "Đọc Traceback & Tự gỡ lỗi không phụ thuộc AI",
+          "minutes": 40
+        },
+        {
+          "refId": "review-da-w02",
+          "kind": "review",
+          "titleVi": "Ôn tập chủ động & Spaced Review DA Tuần 2",
+          "minutes": 45
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "segment": "da-core",
+      "focusPhase": "phase-01 / phase-02",
+      "titleVi": "Tuần 3: Mini-Project 1, Cổng Phase 1, PowerShell/Git/.venv & NumPy Vector hóa",
+      "maxAllowedMinutes": 420,
+      "totalMinutes": 400,
+      "reviewMinutes": 45,
+      "lessonCount": 7,
+      "lessonIds": [
+        "lesson-p01-16",
+        "lesson-eng-03",
+        "lesson-p02-01",
+        "lesson-p02-02",
+        "lesson-p02-03",
+        "lesson-p02-04",
+        "lesson-p02-05"
+      ],
+      "gateIds": [
+        "mini-p01-cli-tracker",
+        "assess-p01-mastery"
+      ],
+      "activities": [
+        {
+          "refId": "lesson-p01-16",
+          "kind": "lesson",
+          "titleVi": "Kiểm thử với assert/pytest & Chuẩn bị CLI Checkpoint",
+          "minutes": 40
+        },
+        {
+          "refId": "mini-p01-cli-tracker",
+          "kind": "project",
+          "titleVi": "Mini-Project 1: CLI Quản lý học tập & Chi tiêu",
+          "minutes": 75
+        },
+        {
+          "refId": "assess-p01-mastery",
+          "kind": "assessment",
+          "titleVi": "Cổng Mastery Phase 1: Python Recovery",
+          "minutes": 35
+        },
+        {
+          "refId": "lesson-eng-03",
+          "kind": "lesson",
+          "titleVi": "English 03: Đọc GitHub README, Issues & Changelogs",
+          "minutes": 20
+        },
+        {
+          "refId": "lesson-p02-01",
+          "kind": "lesson",
+          "titleVi": "Terminal Windows 11 PowerShell & Hệ thống tệp",
+          "minutes": 30
+        },
+        {
+          "refId": "lesson-p02-02",
+          "kind": "lesson",
+          "titleVi": "Git & GitHub: Branch, Merge & .gitignore cho dự án AI",
+          "minutes": 40
+        },
+        {
+          "refId": "lesson-p02-03",
+          "kind": "lesson",
+          "titleVi": "Môi trường ảo .venv trên Python 3.13.2 & Quản lý gói",
+          "minutes": 35
+        },
+        {
+          "refId": "lesson-p02-04",
+          "kind": "lesson",
+          "titleVi": "Cấu trúc dự án sạch, Cấu hình & Logging chuẩn",
+          "minutes": 30
+        },
+        {
+          "refId": "lesson-p02-05",
+          "kind": "lesson",
+          "titleVi": "NumPy nền tảng: ndarray, Vector hóa & Broadcasting",
+          "minutes": 50
+        },
+        {
+          "refId": "review-da-w03",
+          "kind": "review",
+          "titleVi": "Ôn tập chủ động & Spaced Review DA Tuần 3",
+          "minutes": 45
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "segment": "da-core",
+      "focusPhase": "phase-02 / track-da",
+      "titleVi": "Tuần 4: Pandas, Làm sạch dữ liệu, SQLite, Mini-Project 2, Cổng Phase 2 & Khởi động Grain DA",
+      "maxAllowedMinutes": 420,
+      "totalMinutes": 420,
+      "reviewMinutes": 35,
+      "lessonCount": 8,
+      "lessonIds": [
+        "lesson-p02-06",
+        "lesson-p02-07",
+        "lesson-eng-04",
+        "lesson-p02-08",
+        "lesson-p02-09",
+        "lesson-p02-10",
+        "lesson-eng-08",
+        "lesson-da-01"
+      ],
+      "gateIds": [
+        "mini-p02-data-cleaner",
+        "assess-p02-mastery"
+      ],
+      "activities": [
+        {
+          "refId": "lesson-p02-06",
+          "kind": "lesson",
+          "titleVi": "Pandas: DataFrame, Lọc dữ liệu & GroupBy",
+          "minutes": 40
+        },
+        {
+          "refId": "lesson-p02-07",
+          "kind": "lesson",
+          "titleVi": "Trực quan hóa dữ liệu & Loss Curve với Matplotlib",
+          "minutes": 35
+        },
+        {
+          "refId": "lesson-eng-04",
+          "kind": "lesson",
+          "titleVi": "English 04: Đọc Tài liệu NumPy & Pandas API",
+          "minutes": 25
+        },
+        {
+          "refId": "lesson-p02-08",
+          "kind": "lesson",
+          "titleVi": "Làm sạch dữ liệu & Scaling (kèm ranh giới chống Data Leakage)",
+          "minutes": 40
+        },
+        {
+          "refId": "lesson-p02-09",
+          "kind": "lesson",
+          "titleVi": "SQL cơ bản cho Dữ liệu & AI (SQLite)",
+          "minutes": 40
+        },
+        {
+          "refId": "lesson-p02-10",
+          "kind": "lesson",
+          "titleVi": "HTTP, JSON Schema & REST API cơ bản",
+          "minutes": 35
+        },
+        {
+          "refId": "mini-p02-data-cleaner",
+          "kind": "project",
+          "titleVi": "Mini-Project 2: Pipeline Làm sạch dữ liệu & SQL",
+          "minutes": 75
+        },
+        {
+          "refId": "assess-p02-mastery",
+          "kind": "assessment",
+          "titleVi": "Cổng Mastery Phase 2: Engineering & Data",
+          "minutes": 30
+        },
+        {
+          "refId": "lesson-eng-08",
+          "kind": "lesson",
+          "titleVi": "English 08: Đọc Metrics, Model Cards & Evaluation Reports",
+          "minutes": 20
+        },
+        {
+          "refId": "lesson-da-01",
+          "kind": "lesson",
+          "titleVi": "DA 01: Tư duy Grain dữ liệu, Kiểm toán Chất lượng, NULL, Trùng lặp & Hoàn tiền",
+          "minutes": 45
+        },
+        {
+          "refId": "review-da-w04",
+          "kind": "review",
+          "titleVi": "Ôn tập chủ động & Spaced Review DA Tuần 4",
+          "minutes": 35
+        }
+      ]
+    },
+    {
+      "week": 5,
+      "segment": "da-core",
+      "focusPhase": "track-da",
+      "titleVi": "Tuần 5: Chuyên sâu Data Analyst — SQL JOIN Fan-out, CTE/Window, Star Schema/DAX, Cohort, A/B Test & Memo",
+      "maxAllowedMinutes": 420,
+      "totalMinutes": 405,
+      "reviewMinutes": 45,
+      "lessonCount": 7,
+      "lessonIds": [
+        "lesson-da-02",
+        "lesson-da-03",
+        "lesson-da-04",
+        "lesson-da-05",
+        "lesson-da-06",
+        "lesson-da-07",
+        "lesson-da-08"
+      ],
+      "gateIds": [],
+      "activities": [
+        {
+          "refId": "lesson-da-02",
+          "kind": "lesson",
+          "titleVi": "DA 02: SQL Phân tích — Bẫy Nhân bản dòng JOIN 1-N & Tiền tổng hợp bằng CTE",
+          "minutes": 55
+        },
+        {
+          "refId": "lesson-da-03",
+          "kind": "lesson",
+          "titleVi": "DA 03: SQL Window Functions — ROW_NUMBER, LAG/LEAD & Chỉ số Cuốn chiếu (Rolling KPIs)",
+          "minutes": 55
+        },
+        {
+          "refId": "lesson-da-04",
+          "kind": "lesson",
+          "titleVi": "DA 04: Quy trình Làm sạch & Đối soát Bảng từ Excel/Power Query sang Pandas",
+          "minutes": 50
+        },
+        {
+          "refId": "lesson-da-05",
+          "kind": "lesson",
+          "titleVi": "DA 05: Định nghĩa Hệ thống KPI Kinh doanh, Mô hình Star Schema (Fact/Dim) & Tư duy DAX",
+          "minutes": 50
+        },
+        {
+          "refId": "lesson-da-06",
+          "kind": "lesson",
+          "titleVi": "DA 06: Phân tích Phễu Chuyển đổi (Funnel), Giữ chân Đoàn hệ (Cohort Retention) & Phân khúc",
+          "minutes": 50
+        },
+        {
+          "refId": "lesson-da-07",
+          "kind": "lesson",
+          "titleVi": "DA 07: Thống kê Ứng dụng & Kiểm định A/B — Cỡ mẫu, Khoảng tin cậy 95%, p-value & Bẫy Peeking",
+          "minutes": 55
+        },
+        {
+          "refId": "lesson-da-08",
+          "kind": "lesson",
+          "titleVi": "DA 08: Thiết kế Dashboard Power BI Thực dụng, Diễn giải Giới hạn Dữ liệu & Bản ghi nhớ Quyết định",
+          "minutes": 45
+        },
+        {
+          "refId": "review-da-w05",
+          "kind": "review",
+          "titleVi": "Ôn tập chủ động & Spaced Review DA Tuần 5",
+          "minutes": 45
+        }
+      ]
+    },
+    {
+      "week": 6,
+      "segment": "da-core",
+      "focusPhase": "track-da",
+      "titleVi": "Tuần 6: Portfolio Project 4 (Case E-Commerce Thực chiến) & Cổng Mastery Data Analyst",
+      "maxAllowedMinutes": 420,
+      "totalMinutes": 330,
+      "reviewMinutes": 45,
+      "lessonCount": 0,
+      "lessonIds": [],
+      "gateIds": [
+        "proj-4-da-ecommerce",
+        "assess-da-mastery"
+      ],
+      "activities": [
+        {
+          "refId": "proj-4-da-ecommerce",
+          "kind": "project",
+          "titleVi": "Portfolio Project 4: Case Phân tích E-Commerce Thực chiến (Data Analyst)",
+          "minutes": 240
+        },
+        {
+          "refId": "assess-da-mastery",
+          "kind": "assessment",
+          "titleVi": "Cổng Mastery Track DA: Phân tích Dữ liệu Thực chiến (Data Analyst)",
+          "minutes": 45
+        },
+        {
+          "refId": "review-da-w06",
+          "kind": "review",
+          "titleVi": "Ôn tập chủ động & Spaced Review DA Tuần 6",
+          "minutes": 45
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, BookOpen, CheckCircle2, Compass, Sparkles, XCircle } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, Compass, Target, XCircle } from 'lucide-react';
 import {
   LAB_CATALOG,
   LAB_HONEST_DISCLOSURE,
@@ -83,9 +83,9 @@ export default function LabDetailPage() {
   if (!lab) {
     return (
       <div className="space-y-4">
-        <h1 className="text-xl font-bold">Không tìm thấy phòng thí nghiệm: {labId}</h1>
+        <h1 className="text-xl font-semibold">Không tìm thấy phòng thí nghiệm: {labId}</h1>
         <Link href="/labs" className="btn-secondary no-underline">
-          <ArrowLeft size={15} aria-hidden="true" />
+          <ArrowLeft size={15} strokeWidth={1.5} aria-hidden="true" />
           <span>Quay lại danh sách 15 Lab</span>
         </Link>
       </div>
@@ -99,30 +99,36 @@ export default function LabDetailPage() {
         return (
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <label className="text-xs">
-                Vector A.x ({vecAx})
+              <label className="text-xs font-medium space-y-1">
+                <span className="flex justify-between font-mono tabular-nums">
+                  <span>Vector A.x</span>
+                  <strong>{vecAx} đơn vị</strong>
+                </span>
                 <input type="range" min={-5} max={5} value={vecAx} onChange={(e) => setVecAx(Number(e.target.value))} className="w-full" />
               </label>
-              <label className="text-xs">
-                Vector A.y ({vecAy})
+              <label className="text-xs font-medium space-y-1">
+                <span className="flex justify-between font-mono tabular-nums">
+                  <span>Vector A.y</span>
+                  <strong>{vecAy} đơn vị</strong>
+                </span>
                 <input type="range" min={-5} max={5} value={vecAy} onChange={(e) => setVecAy(Number(e.target.value))} className="w-full" />
               </label>
-              <label className="text-xs">
-                Vector B.x ({vecBx})
+              <label className="text-xs font-medium space-y-1">
+                <span className="flex justify-between font-mono tabular-nums">
+                  <span>Vector B.x</span>
+                  <strong>{vecBx} đơn vị</strong>
+                </span>
                 <input type="range" min={-5} max={5} value={vecBx} onChange={(e) => setVecBx(Number(e.target.value))} className="w-full" />
               </label>
-              <label className="text-xs">
-                Vector B.y ({vecBy})
+              <label className="text-xs font-medium space-y-1">
+                <span className="flex justify-between font-mono tabular-nums">
+                  <span>Vector B.y</span>
+                  <strong>{vecBy} đơn vị</strong>
+                </span>
                 <input type="range" min={-5} max={5} value={vecBy} onChange={(e) => setVecBy(Number(e.target.value))} className="w-full" />
               </label>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-4 font-mono text-sm space-y-1 tabular-nums">
-                <div>A + B = [{res.sum.join(', ')}]</div>
-                <div>Dot Product (A · B) = {res.dot}</div>
-                <div>||A|| = {res.normA.toFixed(4)} · ||B|| = {res.normB.toFixed(4)}</div>
-                <div>Cosine Similarity = {res.cosine.toFixed(4)}</div>
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
               <LabVisualizerSvg
                 data={{
                   kind: 'vector',
@@ -134,6 +140,14 @@ export default function LabDetailPage() {
                   cosine: res.cosine,
                 }}
               />
+              <div className="surface-subtle p-4 font-mono text-sm space-y-1.5 tabular-nums">
+                <div>A + B = [{res.sum.join(', ')}]</div>
+                <div>Dot Product (A · B) = {res.dot}</div>
+                <div>||A|| = {res.normA.toFixed(4)} · ||B|| = {res.normB.toFixed(4)}</div>
+                <div>
+                  Cosine Similarity = <strong>{res.cosine.toFixed(4)}</strong>
+                </div>
+              </div>
             </div>
           </div>
         );
@@ -148,18 +162,11 @@ export default function LabDetailPage() {
         const out = multiplyMatrices(a, b);
         return (
           <div className="space-y-4">
-            <label className="block text-xs">
-              Số cột ma trận A (2 x {matColsA}) nhân với B (3 x 2):
-              <input type="range" min={2} max={4} value={matColsA} onChange={(e) => setMatColsA(Number(e.target.value))} className="ml-3" />
+            <label className="block text-xs font-medium max-w-md space-y-1">
+              <span>Số cột ma trận A (shape 2 × {matColsA}) nhân với B (shape 3 × 2)</span>
+              <input type="range" min={2} max={4} value={matColsA} onChange={(e) => setMatColsA(Number(e.target.value))} className="w-full" />
             </label>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-4 font-mono text-sm">
-                {out.valid ? (
-                  <div>Hợp lệ! Shape kết quả: ({out.shape.join(' x ')}), giá trị: {JSON.stringify(out.result)}</div>
-                ) : (
-                  <div style={{ color: 'var(--danger)' }}>{out.errorVi}</div>
-                )}
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
               <LabVisualizerSvg
                 data={{
                   kind: 'matrix',
@@ -171,6 +178,13 @@ export default function LabDetailPage() {
                   result: out.valid ? out.result : null,
                 }}
               />
+              <div className="surface-subtle p-4 font-mono text-sm">
+                {out.valid ? (
+                  <div>Hợp lệ! Shape kết quả: ({out.shape.join(' x ')}), giá trị: {JSON.stringify(out.result)}</div>
+                ) : (
+                  <div style={{ color: 'var(--danger)' }}>{out.errorVi}</div>
+                )}
+              </div>
             </div>
           </div>
         );
@@ -180,23 +194,17 @@ export default function LabDetailPage() {
         const res = evaluateLinearRegression(pts, regW, regB);
         return (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <label className="text-xs">
-                Trọng số w = {regW}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className="text-xs font-medium space-y-1">
+                <span className="font-mono tabular-nums">Hệ số góc w = {regW}</span>
                 <input type="range" min={0} max={4} step={0.5} value={regW} onChange={(e) => setRegW(Number(e.target.value))} className="w-full" />
               </label>
-              <label className="text-xs">
-                Bias b = {regB}
+              <label className="text-xs font-medium space-y-1">
+                <span className="font-mono tabular-nums">Hệ số chệch bias b = {regB}</span>
                 <input type="range" min={-2} max={4} step={0.5} value={regB} onChange={(e) => setRegB(Number(e.target.value))} className="w-full" />
               </label>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-4 font-mono text-sm tabular-nums space-y-1">
-                <div>MSE Loss = {res.mse.toFixed(4)}</div>
-                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  (Mục tiêu tối ưu w=2, b=1 → MSE=0)
-                </div>
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
               <LabVisualizerSvg
                 data={{
                   kind: 'regression',
@@ -206,6 +214,12 @@ export default function LabDetailPage() {
                   mse: res.mse,
                 }}
               />
+              <div className="surface-subtle p-4 font-mono text-sm tabular-nums space-y-1">
+                <div>MSE Loss = <strong>{res.mse.toFixed(4)}</strong></div>
+                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  (Mục tiêu tối ưu w=2, b=1 → MSE=0)
+                </div>
+              </div>
             </div>
           </div>
         );
@@ -214,14 +228,22 @@ export default function LabDetailPage() {
         const sim = simulateGradientDescent({ startX: 8, targetX: 3, learningRate: gdLr, steps: 6 });
         return (
           <div className="space-y-4">
-            <label className="block text-xs">
-              Learning rate η = {gdLr} (Thử &gt;= 1.05 để thấy phân kỳ!)
+            <label className="block text-xs font-medium space-y-1">
+              <span className="font-mono tabular-nums">Tốc độ học Learning rate η = {gdLr} (Thử &gt;= 1.05 để quan sát phân kỳ)</span>
               <input type="range" min={0.05} max={1.2} step={0.05} value={gdLr} onChange={(e) => setGdLr(Number(e.target.value))} className="w-full" />
             </label>
             <div className="text-xs font-semibold" style={{ color: sim.diverged ? 'var(--danger)' : 'var(--success)' }}>
               {sim.diverged ? 'Cảnh báo: Loss đang phân kỳ do learning rate quá lớn!' : 'Đang hội tụ về cực tiểu x = 3.'}
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+              <LabVisualizerSvg
+                data={{
+                  kind: 'gd',
+                  trace: sim.trace,
+                  targetX: 3,
+                  diverged: sim.diverged,
+                }}
+              />
               <div className="table-scroll-container">
                 <table className="w-full text-xs font-mono border-collapse">
                   <thead>
@@ -244,14 +266,6 @@ export default function LabDetailPage() {
                   </tbody>
                 </table>
               </div>
-              <LabVisualizerSvg
-                data={{
-                  kind: 'gd',
-                  trace: sim.trace,
-                  targetX: 3,
-                  diverged: sim.diverged,
-                }}
-              />
             </div>
           </div>
         );
@@ -267,13 +281,10 @@ export default function LabDetailPage() {
         return (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <label className="text-xs">w1 = {dbW1}<input type="range" min={-2} max={3} step={0.2} value={dbW1} onChange={(e) => setDbW1(Number(e.target.value))} className="w-full" /></label>
-              <label className="text-xs">bias = {dbBias}<input type="range" min={-6} max={2} step={0.5} value={dbBias} onChange={(e) => setDbBias(Number(e.target.value))} className="w-full" /></label>
+              <label className="text-xs font-medium">w1 = {dbW1}<input type="range" min={-2} max={3} step={0.2} value={dbW1} onChange={(e) => setDbW1(Number(e.target.value))} className="w-full" /></label>
+              <label className="text-xs font-medium">bias = {dbBias}<input type="range" min={-6} max={2} step={0.5} value={dbBias} onChange={(e) => setDbBias(Number(e.target.value))} className="w-full" /></label>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-4 font-mono text-sm">
-                Accuracy: {Math.round(res.accuracy * 100)}% ({res.evaluated.filter((e) => e.correct).length}/{samples.length} điểm đúng)
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
               <LabVisualizerSvg
                 data={{
                   kind: 'boundary',
@@ -283,6 +294,9 @@ export default function LabDetailPage() {
                   bias: dbBias,
                 }}
               />
+              <div className="surface-subtle p-4 font-mono text-sm">
+                Accuracy: {Math.round(res.accuracy * 100)}% ({res.evaluated.filter((e) => e.correct).length}/{samples.length} điểm đúng)
+              </div>
             </div>
           </div>
         );
@@ -292,23 +306,16 @@ export default function LabDetailPage() {
         return (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="block text-xs">
+              <label className="block text-xs font-medium">
                 Bậc đa thức (Degree) = {res.degree}
                 <input type="range" min={1} max={8} value={polyDeg} onChange={(e) => setPolyDeg(Number(e.target.value))} className="w-full" />
               </label>
-              <label className="block text-xs">
+              <label className="block text-xs font-medium">
                 Ridge L2 λ = {polyLambda.toFixed(3)}
                 <input type="range" min={0} max={0.5} step={0.025} value={polyLambda} onChange={(e) => setPolyLambda(Number(e.target.value))} className="w-full" />
               </label>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-4 font-mono text-xs space-y-1.5 tabular-nums">
-                <div className="text-sm">Trạng thái: <strong>{res.regime}</strong></div>
-                <div>Train MSE: {res.trainMse.toFixed(4)} · Validation MSE: {res.valMse.toFixed(4)}</div>
-                <div style={{ color: 'var(--text-muted)' }}>
-                  Hệ số w: [{res.weights.map((w) => w.toFixed(2)).join(', ')}]
-                </div>
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
               <LabVisualizerSvg
                 data={{
                   kind: 'poly',
@@ -319,6 +326,13 @@ export default function LabDetailPage() {
                   valMse: res.valMse,
                 }}
               />
+              <div className="surface-subtle p-4 font-mono text-xs space-y-1.5 tabular-nums">
+                <div className="text-sm">Trạng thái: <strong>{res.regime}</strong></div>
+                <div>Train MSE: {res.trainMse.toFixed(4)} · Validation MSE: {res.valMse.toFixed(4)}</div>
+                <div style={{ color: 'var(--text-muted)' }}>
+                  Hệ số w: [{res.weights.map((w) => w.toFixed(2)).join(', ')}]
+                </div>
+              </div>
             </div>
           </div>
         );
@@ -327,13 +341,8 @@ export default function LabDetailPage() {
         const res = computeTwoLayerForward([nnX1, 0.5], [[1, -0.5], [-1, 2]], [0.8, 1.2], 1);
         return (
           <div className="space-y-4">
-            <label className="block text-xs">Đầu vào x1 = {nnX1}<input type="range" min={-2} max={3} step={0.5} value={nnX1} onChange={(e) => setNnX1(Number(e.target.value))} className="w-full" /></label>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-4 font-mono text-sm space-y-1 tabular-nums">
-                <div>Hidden ReLU: h1={res.h1.toFixed(3)}, h2={res.h2.toFixed(3)}</div>
-                <div>Logit: {res.logit.toFixed(3)} → Sigmoid P(y=1) = {res.prob.toFixed(4)}</div>
-                <div>Binary Cross-Entropy Loss (label=1): {res.bceLoss.toFixed(4)}</div>
-              </div>
+            <label className="block text-xs font-medium">Đầu vào x1 = {nnX1}<input type="range" min={-2} max={3} step={0.5} value={nnX1} onChange={(e) => setNnX1(Number(e.target.value))} className="w-full" /></label>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
               <LabVisualizerSvg
                 data={{
                   kind: 'nn',
@@ -345,6 +354,11 @@ export default function LabDetailPage() {
                   bceLoss: res.bceLoss,
                 }}
               />
+              <div className="surface-subtle p-4 font-mono text-sm space-y-1 tabular-nums">
+                <div>Hidden ReLU: h1={res.h1.toFixed(3)}, h2={res.h2.toFixed(3)}</div>
+                <div>Logit: {res.logit.toFixed(3)} → Sigmoid P(y=1) = {res.prob.toFixed(4)}</div>
+                <div>Binary Cross-Entropy Loss (label=1): {res.bceLoss.toFixed(4)}</div>
+              </div>
             </div>
           </div>
         );
@@ -354,16 +368,11 @@ export default function LabDetailPage() {
         return (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <label className="block text-xs">Kênh Đỏ (R) = {rgbR}<input type="range" min={0} max={255} value={rgbR} onChange={(e) => setRgbR(Number(e.target.value))} className="w-full" /></label>
-              <label className="block text-xs">Kênh Lục (G) = {rgbG}<input type="range" min={0} max={255} value={rgbG} onChange={(e) => setRgbG(Number(e.target.value))} className="w-full" /></label>
-              <label className="block text-xs">Kênh Lam (B) = {rgbB}<input type="range" min={0} max={255} value={rgbB} onChange={(e) => setRgbB(Number(e.target.value))} className="w-full" /></label>
+              <label className="block text-xs font-medium">Kênh Đỏ (R) = {rgbR} / 255<input type="range" min={0} max={255} value={rgbR} onChange={(e) => setRgbR(Number(e.target.value))} className="w-full" /></label>
+              <label className="block text-xs font-medium">Kênh Lục (G) = {rgbG} / 255<input type="range" min={0} max={255} value={rgbG} onChange={(e) => setRgbG(Number(e.target.value))} className="w-full" /></label>
+              <label className="block text-xs font-medium">Kênh Lam (B) = {rgbB} / 255<input type="range" min={0} max={255} value={rgbB} onChange={(e) => setRgbB(Number(e.target.value))} className="w-full" /></label>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-4 font-mono text-sm space-y-1 tabular-nums">
-                <div>Pixel [0..255]: [{rgbR}, {rgbG}, {rgbB}]</div>
-                <div>Tensor [0..1]: [{res.scaled.join(', ')}]</div>
-                <div>ImageNet Normalized: [{res.normalized.join(', ')}]</div>
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
               <LabVisualizerSvg
                 data={{
                   kind: 'rgb',
@@ -374,6 +383,11 @@ export default function LabDetailPage() {
                   normalized: res.normalized,
                 }}
               />
+              <div className="surface-subtle p-4 font-mono text-sm space-y-1 tabular-nums">
+                <div>Pixel [0..255]: [{rgbR}, {rgbG}, {rgbB}]</div>
+                <div>Tensor [0..1]: [{res.scaled.join(', ')}]</div>
+                <div>ImageNet Normalized: [{res.normalized.join(', ')}]</div>
+              </div>
             </div>
           </div>
         );
@@ -388,7 +402,7 @@ export default function LabDetailPage() {
         ];
         const kernels = {
           edge: [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]],
-          blur: [[1/9, 1/9, 1/9], [1/9, 1/9, 1/9], [1/9, 1/9, 1/9]],
+          blur: [[1 / 9, 1 / 9, 1 / 9], [1 / 9, 1 / 9, 1 / 9], [1 / 9, 1 / 9, 1 / 9]],
           sharpen: [[0, -1, 0], [-1, 5, -1], [0, -1, 0]],
         };
         const out = convolve2DValid(image, kernels[convKernelPreset], convPadding, convStride);
@@ -420,11 +434,7 @@ export default function LabDetailPage() {
                 Stride: {convStride}
               </button>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <pre className="surface-subtle p-4 font-mono text-xs overflow-x-auto m-0">
-                Output Feature Map ({out.length}x{out[0]?.length ?? 0}):{'\n'}
-                {JSON.stringify(out)}
-              </pre>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
               <LabVisualizerSvg
                 data={{
                   kind: 'conv2d',
@@ -434,6 +444,10 @@ export default function LabDetailPage() {
                   stride: convStride,
                 }}
               />
+              <pre className="surface-subtle p-4 font-mono text-xs overflow-x-auto m-0">
+                Output Feature Map ({out.length}x{out[0]?.length ?? 0}):{'\n'}
+                {JSON.stringify(out)}
+              </pre>
             </div>
           </div>
         );
@@ -452,10 +466,7 @@ export default function LabDetailPage() {
               <button type="button" className={poolMode === 'max' ? 'btn-primary text-xs' : 'btn-secondary text-xs'} onClick={() => setPoolMode('max')}>MaxPool 2x2</button>
               <button type="button" className={poolMode === 'avg' ? 'btn-primary text-xs' : 'btn-secondary text-xs'} onClick={() => setPoolMode('avg')}>AvgPool 2x2</button>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-4 font-mono text-sm">
-                {poolMode.toUpperCase()} Pooling (4x4 → 2x2): {JSON.stringify(out)}
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
               <LabVisualizerSvg
                 data={{
                   kind: 'pooling',
@@ -464,6 +475,9 @@ export default function LabDetailPage() {
                   mode: poolMode,
                 }}
               />
+              <div className="surface-subtle p-4 font-mono text-sm">
+                {poolMode.toUpperCase()} Pooling (4x4 → 2x2): {JSON.stringify(out)}
+              </div>
             </div>
           </div>
         );
@@ -480,12 +494,8 @@ export default function LabDetailPage() {
         const m = computeClassificationMetrics(scores, clfThreshold);
         return (
           <div className="space-y-4">
-            <label className="block text-xs">Ngưỡng quyết định (Threshold) = {clfThreshold.toFixed(2)}<input type="range" min={0.1} max={0.95} step={0.05} value={clfThreshold} onChange={(e) => setClfThreshold(Number(e.target.value))} className="w-full" /></label>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-4 font-mono text-sm space-y-1 tabular-nums">
-                <div>TP={m.tp} · FP={m.fp} · TN={m.tn} · FN={m.fn}</div>
-                <div>Accuracy={m.accuracy.toFixed(3)} · Precision={m.precision.toFixed(3)} · Recall={m.recall.toFixed(3)} · F1={m.f1.toFixed(3)}</div>
-              </div>
+            <label className="block text-xs font-medium">Ngưỡng quyết định (Threshold) = {clfThreshold.toFixed(2)}<input type="range" min={0.1} max={0.95} step={0.05} value={clfThreshold} onChange={(e) => setClfThreshold(Number(e.target.value))} className="w-full" /></label>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
               <LabVisualizerSvg
                 data={{
                   kind: 'confusion',
@@ -498,6 +508,10 @@ export default function LabDetailPage() {
                   f1: m.f1,
                 }}
               />
+              <div className="surface-subtle p-4 font-mono text-sm space-y-1 tabular-nums">
+                <div>TP={m.tp} · FP={m.fp} · TN={m.tn} · FN={m.fn}</div>
+                <div>Accuracy={m.accuracy.toFixed(3)} · Precision={m.precision.toFixed(3)} · Recall={m.recall.toFixed(3)} · F1={m.f1.toFixed(3)}</div>
+              </div>
             </div>
           </div>
         );
@@ -523,16 +537,11 @@ export default function LabDetailPage() {
         return (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <label className="block text-xs">Query X = {searchQx.toFixed(2)}<input type="range" min={0.05} max={1} step={0.05} value={searchQx} onChange={(e) => setSearchQx(Number(e.target.value))} className="w-full" /></label>
-              <label className="block text-xs">Query Y = {searchQy.toFixed(2)}<input type="range" min={0.05} max={1} step={0.05} value={searchQy} onChange={(e) => setSearchQy(Number(e.target.value))} className="w-full" /></label>
-              <label className="block text-xs">Top-K = {topK}<input type="range" min={1} max={3} value={topK} onChange={(e) => setTopK(Number(e.target.value))} className="w-full" /></label>
+              <label className="block text-xs font-medium">Query X = {searchQx.toFixed(2)}<input type="range" min={0.05} max={1} step={0.05} value={searchQx} onChange={(e) => setSearchQx(Number(e.target.value))} className="w-full" /></label>
+              <label className="block text-xs font-medium">Query Y = {searchQy.toFixed(2)}<input type="range" min={0.05} max={1} step={0.05} value={searchQy} onChange={(e) => setSearchQy(Number(e.target.value))} className="w-full" /></label>
+              <label className="block text-xs font-medium">Top-K = {topK} mẫu<input type="range" min={1} max={3} value={topK} onChange={(e) => setTopK(Number(e.target.value))} className="w-full" /></label>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-4 font-mono text-xs space-y-1">
-                {ranked.map((r, i) => (
-                  <div key={r.id}>#{i + 1} {r.labelVi} ({r.id}) — Cosine: {r.similarity}</div>
-                ))}
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
               <LabVisualizerSvg
                 data={{
                   kind: 'vecsearch',
@@ -540,6 +549,11 @@ export default function LabDetailPage() {
                   items: visItems,
                 }}
               />
+              <div className="surface-subtle p-4 font-mono text-xs space-y-1">
+                {ranked.map((r, i) => (
+                  <div key={r.id}>#{i + 1} {r.labelVi} ({r.id}) — Cosine: {r.similarity}</div>
+                ))}
+              </div>
             </div>
           </div>
         );
@@ -556,7 +570,7 @@ export default function LabDetailPage() {
         return (
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
-              <label htmlFor="lab13-query-scale" className="block text-xs">
+              <label htmlFor="lab13-query-scale" className="block text-xs font-medium">
                 Cường độ Query = {attnScale.toFixed(1)}
                 <input
                   id="lab13-query-scale"
@@ -569,7 +583,7 @@ export default function LabDetailPage() {
                   className="w-full"
                 />
               </label>
-              <label htmlFor="lab13-dk-select" className="block text-xs">
+              <label htmlFor="lab13-dk-select" className="block text-xs font-medium">
                 Số chiều khóa d_k = {attnDk} (√d_k = {Math.sqrt(attnDk).toFixed(2)})
                 <select
                   id="lab13-dk-select"
@@ -606,7 +620,15 @@ export default function LabDetailPage() {
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
+              <LabVisualizerSvg
+                data={{
+                  kind: 'attention',
+                  weights: res.weights,
+                  queryLabels: ['Q1', 'Q2'],
+                  keyLabels: ['K1', 'K2', 'K3'],
+                }}
+              />
               <div className="surface-subtle p-4 font-mono text-xs space-y-1.5">
                 <div>
                   Chế độ hiện tại ({useSqrtDk ? `Chia √${attnDk}` : 'Không chia √d_k'}): max weight ={' '}
@@ -616,14 +638,6 @@ export default function LabDetailPage() {
                 <div>Attention Softmax Weights: {JSON.stringify(res.weights)}</div>
                 <div>Output Matrix: {JSON.stringify(res.output)}</div>
               </div>
-              <LabVisualizerSvg
-                data={{
-                  kind: 'attention',
-                  weights: res.weights,
-                  queryLabels: ['Q1', 'Q2'],
-                  keyLabels: ['K1', 'K2', 'K3'],
-                }}
-              />
             </div>
           </div>
         );
@@ -635,16 +649,10 @@ export default function LabDetailPage() {
         return (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <label className="text-xs">Chunk size (từ) = {chunkSize}<input type="range" min={4} max={14} value={chunkSize} onChange={(e) => setChunkSize(Number(e.target.value))} className="w-full" /></label>
-              <label className="text-xs">Overlap (từ) = {chunkOverlap}<input type="range" min={0} max={5} value={chunkOverlap} onChange={(e) => setChunkOverlap(Number(e.target.value))} className="w-full" /></label>
+              <label className="text-xs font-medium">Chunk size = {chunkSize} từ<input type="range" min={4} max={14} value={chunkSize} onChange={(e) => setChunkSize(Number(e.target.value))} className="w-full" /></label>
+              <label className="text-xs font-medium">Overlap = {chunkOverlap} từ<input type="range" min={0} max={5} value={chunkOverlap} onChange={(e) => setChunkOverlap(Number(e.target.value))} className="w-full" /></label>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-3 font-mono text-xs space-y-1.5">
-                <div>Số đoạn sinh ra: {sim.chunks.length}</div>
-                {sim.chunks.map((c, idx) => (
-                  <div key={idx}>[Chunk {idx + 1}] {c}</div>
-                ))}
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
               <LabVisualizerSvg
                 data={{
                   kind: 'rag',
@@ -653,29 +661,29 @@ export default function LabDetailPage() {
                   overlap: chunkOverlap,
                 }}
               />
+              <div className="surface-subtle p-3 font-mono text-xs space-y-1.5">
+                <div>Số đoạn sinh ra: {sim.chunks.length}</div>
+                {sim.chunks.map((c, idx) => (
+                  <div key={idx}>[Chunk {idx + 1}] {c}</div>
+                ))}
+              </div>
             </div>
           </div>
         );
       }
       default: {
-        // lab-15-iou-dice
         const gt = buildBoxMask(6, 6, 1, 1, 3, 3);
         const pred = buildBoxMask(6, 6, predX, predY, predW, predH);
         const res = computeSegmentationOverlap(pred, gt);
         return (
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <label className="text-xs">Pred X = {predX}<input type="range" min={0} max={5} value={predX} onChange={(e) => setPredX(Number(e.target.value))} className="w-full" /></label>
-              <label className="text-xs">Pred Y = {predY}<input type="range" min={0} max={5} value={predY} onChange={(e) => setPredY(Number(e.target.value))} className="w-full" /></label>
-              <label className="text-xs">Pred W = {predW}<input type="range" min={1} max={4} value={predW} onChange={(e) => setPredW(Number(e.target.value))} className="w-full" /></label>
-              <label className="text-xs">Pred H = {predH}<input type="range" min={1} max={4} value={predH} onChange={(e) => setPredH(Number(e.target.value))} className="w-full" /></label>
+              <label className="text-xs font-medium">Pred X = {predX} px<input type="range" min={0} max={5} value={predX} onChange={(e) => setPredX(Number(e.target.value))} className="w-full" /></label>
+              <label className="text-xs font-medium">Pred Y = {predY} px<input type="range" min={0} max={5} value={predY} onChange={(e) => setPredY(Number(e.target.value))} className="w-full" /></label>
+              <label className="text-xs font-medium">Pred W = {predW} px<input type="range" min={1} max={4} value={predW} onChange={(e) => setPredW(Number(e.target.value))} className="w-full" /></label>
+              <label className="text-xs font-medium">Pred H = {predH} px<input type="range" min={1} max={4} value={predH} onChange={(e) => setPredH(Number(e.target.value))} className="w-full" /></label>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <div className="surface-subtle p-4 font-mono text-sm space-y-1 tabular-nums">
-                <div>Intersection = {res.intersection} · Union = {res.union}</div>
-                <div>GT Pixels = {res.sumGt} · Pred Pixels = {res.sumPred}</div>
-                <div>IoU = {res.iou.toFixed(4)} · Dice = {res.dice.toFixed(4)}</div>
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
               <LabVisualizerSvg
                 data={{
                   kind: 'iou',
@@ -685,6 +693,11 @@ export default function LabDetailPage() {
                   dice: res.dice,
                 }}
               />
+              <div className="surface-subtle p-4 font-mono text-sm space-y-1 tabular-nums">
+                <div>Intersection = {res.intersection} · Union = {res.union}</div>
+                <div>GT Pixels = {res.sumGt} · Pred Pixels = {res.sumPred}</div>
+                <div>IoU = {res.iou.toFixed(4)} · Dice = {res.dice.toFixed(4)}</div>
+              </div>
             </div>
           </div>
         );
@@ -696,60 +709,66 @@ export default function LabDetailPage() {
   const isCorrectFollow = followChoice === q.correctIndex;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+    <div className="space-y-4">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
           <Link href="/labs" className="text-xs font-medium no-underline hover:underline" style={{ color: 'var(--accent)' }}>
-            <ArrowLeft size={13} className="inline mr-1" aria-hidden="true" />
-            Quay lại 15 Phòng thí nghiệm
+            <ArrowLeft size={13} strokeWidth={1.5} className="inline mr-1" aria-hidden="true" />
+            Quay lại {LAB_CATALOG.length} Phòng thí nghiệm
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight mt-1 m-0">{lab.titleVi}</h1>
-          <p className="text-sm mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
+          <h1 className="text-2xl font-semibold tracking-tight m-0">{lab.titleVi}</h1>
+          <p className="text-sm m-0" style={{ color: 'var(--text-secondary)' }}>
             {lab.summaryVi}
           </p>
         </div>
 
         <Link href={`/learn/${lab.linkedLessonId}`} className="btn-secondary text-xs no-underline">
-          <BookOpen size={14} aria-hidden="true" />
+          <BookOpen size={14} strokeWidth={1.5} aria-hidden="true" />
           <span>Mở bài học {lab.linkedLessonId}</span>
         </Link>
-      </div>
+      </header>
 
       <div
-        className="rounded-md border px-3.5 py-2 text-xs"
+        className="rounded-md border px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
         style={{
-          backgroundColor: 'var(--warning-soft)',
-          borderColor: 'var(--warning)',
+          backgroundColor: 'var(--bg-subtle)',
+          borderColor: 'var(--border-strong)',
+          color: 'var(--text-secondary)',
         }}
       >
-        <strong>Lưu ý trung thực:</strong> {LAB_HONEST_DISCLOSURE}.
+        <span>
+          <strong style={{ color: 'var(--text-primary)' }}>Phạm vi mô phỏng:</strong> {LAB_HONEST_DISCLOSURE}.
+        </span>
       </div>
 
-      <section className="surface-card p-5 space-y-2 text-sm">
-        <h2 className="text-base font-semibold m-0 flex items-center gap-2">
-          <Sparkles size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
-          <span>Mục tiêu học tập</span>
-        </h2>
-        <p className="m-0" style={{ color: 'var(--text-secondary)' }}>
-          <MarkdownLesson inline content={lab.objectiveVi} />
-        </p>
-      </section>
+      {/* Centerpiece: Interactive Controls + Live SVG Chart */}
+      <section className="surface-card p-5 space-y-4">
+        <div className="pb-3 border-b space-y-1" style={{ borderColor: 'var(--border-hairline)' }}>
+          <h2 className="text-sm font-semibold m-0 flex items-center gap-1.5">
+            <Target size={15} strokeWidth={1.5} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+            <span>Mục tiêu học tập</span>
+          </h2>
+          <p className="text-xs m-0 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            <MarkdownLesson inline content={lab.objectiveVi} />
+          </p>
+        </div>
 
-      <section className="surface-card p-5">{renderSimulator()}</section>
+        {renderSimulator()}
+      </section>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <section className="surface-card p-4 space-y-2 text-sm">
           <h2 className="text-sm font-semibold m-0">Giải thích tác động tham số</h2>
-          <p className="text-xs m-0" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-xs m-0 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             <MarkdownLesson inline content={lab.parameterGuideVi} />
           </p>
         </section>
         <section className="surface-card p-4 space-y-2 text-sm">
           <h2 className="text-sm font-semibold m-0 flex items-center gap-1.5">
-            <Compass size={15} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+            <Compass size={15} strokeWidth={1.5} style={{ color: 'var(--accent)' }} aria-hidden="true" />
             <span>Thí nghiệm gợi ý</span>
           </h2>
-          <p className="text-xs m-0" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-xs m-0 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             <MarkdownLesson inline content={lab.guidedExperimentVi} />
           </p>
         </section>
@@ -803,18 +822,13 @@ export default function LabDetailPage() {
           >
             <div className="font-semibold flex items-center gap-1.5">
               {isCorrectFollow ? (
-                <>
-                  <CheckCircle2 size={14} style={{ color: 'var(--success)' }} aria-hidden="true" />
-                  <span>Chính xác!</span>
-                </>
+                <CheckCircle2 size={15} strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <>
-                  <XCircle size={14} style={{ color: 'var(--danger)' }} aria-hidden="true" />
-                  <span>Chưa đúng — hãy thử kéo lại tham số trên mô phỏng.</span>
-                </>
+                <XCircle size={15} strokeWidth={1.75} aria-hidden="true" />
               )}
+              <span>{isCorrectFollow ? 'Chính xác!' : 'Chưa đúng — hãy thử kéo lại thanh trượt để quan sát.'}</span>
             </div>
-            <div style={{ color: 'var(--text-secondary)' }}>
+            <div>
               <MarkdownLesson inline content={q.explanationVi} />
             </div>
           </div>

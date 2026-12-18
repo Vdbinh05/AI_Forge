@@ -1,0 +1,81 @@
+{
+  "id": "lesson-da-04",
+  "phaseId": "track-da",
+  "moduleId": "mod-track-da-analytics",
+  "titleVi": "DA 04: Quy trình Làm sạch & Đối soát Bảng từ Excel/Power Query sang Pandas",
+  "titleEn": "DA 04: Reproducible Cleaning & Reconciliation from Excel/Power Query to Pandas",
+  "estMinutes": 50,
+  "skillIds": [
+    "skill-da-bi-modeling",
+    "skill-data-numpy-pandas"
+  ],
+  "prerequisites": [
+    "lesson-da-01",
+    "lesson-p02-06"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "VIETNAMESE_AUTHORED",
+  "learningObjectivesVi": [
+    "Ánh xạ từng thao tác thường dùng trong **Excel / Power Query Desktop** (`Trim/Clean`, `Unpivot Other Columns`, `Merge Queries`, `Remove Duplicates`) sang quy trình Python/Pandas tái lập được và có kiểm thử.",
+    "Xử lý các lỗi dữ liệu xuất từ Excel doanh nghiệp Việt Nam: mất số `0` đầu của mã SĐT/mã bưu chính, trộn định dạng ngày `DD/MM/YYYY` vs `YYYY-MM-DD`, dấu phân cách hàng nghìn và khoảng trắng ẩn.",
+    "Tách bạch trung thực việc thao tác trên phần mềm Excel/Power Query Desktop với bài kiểm tra đối soát dữ liệu tự động trong trình duyệt / CLI."
+  ],
+  "whyItMattersVi": "Doanh nghiệp Việt Nam gửi dữ liệu vận hành qua file Excel/CSV rất nhiều: cột tháng nằm ngang (`T1, T2, T3`), số tiền dính chữ `'1.250.000 đ'`, mã khách bị Excel cắt mất số `0` đầu. Biết chuẩn hóa tự động giúp bạn tiết kiệm hàng giờ sửa tay mỗi tuần.",
+  "careerRelevanceVi": "Nhà tuyển dụng DA Intern đánh giá rất cao ứng viên vừa hiểu ngôn ngữ làm việc của phòng kinh doanh trên Excel/Power Query vừa biết tự động hóa bước đối soát chống sai sót bằng Python.",
+  "quickRecallVi": "Ở `lesson-p02-06`, bạn đã biết `groupby(dropna=False)` và `merge(validate=...)` trong Pandas. Bài này nối quy trình đó với dữ liệu xuất ra từ bảng tính Excel thực tế.",
+  "everydayAnalogyVi": "Power Query / Python script giống như dây chuyền rửa và đóng gói nguyên liệu có ghi công thức từng bước, khác hẳn việc sửa tay trực tiếp vào ô Excel rồi tuần sau nhận file mới lại phải làm lại từ đầu và không ai biết ô nào đã bị sửa.",
+  "technicalDefinitionVi": "**Ánh xạ Power Query $\\leftrightarrow$ Python/Pandas & Bất biến Đối soát**:\n- **Unpivot Columns** (chuyển bảng ngang `wide` sang bảng dọc `tidy/long` 1 dòng = 1 kỳ): tương đương `df.melt(id_vars=[...], var_name='period', value_name='amount')`.\n- **Reconciliation Invariant (Bất biến đối soát kế toán)**: Tổng giá trị hợp lệ trước và sau khi Unpivot/Chuẩn hóa phải khớp nhau trong sai số làm tròn $\\epsilon = 10^{-6}$.\n- *Ranh giới môi trường*: Trình duyệt Pyodide kiểm chứng logic làm sạch và đối soát CSV/bảng dữ liệu; thao tác giao diện Excel / Power Query Editor thực hiện trên máy Windows 11 Desktop và **không** được chấm giả là đã mở phần mềm khi mới kiểm tra file.",
+  "stepByStepExplanationMarkdownVi": "### 1. Bảng đối chiếu thao tác Power Query sang Python tái lập\n| Thao tác Excel / Power Query | Tương đương Python / Pandas | Lỗi cần chặn |\n|---|---|---|\n| `Format as Text` cho mã ID/SĐT | Đọc `dtype=str` / `.zfill()` | Excel tự ép `'0912'` thành số `912` |\n| `Clean & Trim` | `' '.join(s.strip().split())` | Dính ký tự `\\u00a0` (non-breaking space) làm lệch khóa nối |\n| `Unpivot Other Columns` | `df.melt(...)` hoặc vòng lặp chuẩn hóa | Để cột `Tháng 1..Tháng 12` nằm ngang khiến không nối được `dim_date` |\n| `Merge Queries (Left Outer)` | `pd.merge(..., how='left', validate='many_to_one')` | Bảng danh mục bị trùng mã gây nhân đôi doanh thu |\n\n### 2. Quy tắc vàng khi nhận file Excel từ phòng ban khác\n1. **Không bao giờ sửa đè lên file gốc** (`raw/` chỉ đọc).\n2. Chuẩn hóa chuỗi tiền tệ Việt Nam (`' 1.250.000đ '` $\\rightarrow$ `1250000.0`, dấu âm kế toán `'(50.000)'` $\\rightarrow$ `-50000.0`).\n3. Luôn chạy hàm đối soát tổng (`control_total_before == control_total_after`) sau khi Unpivot.",
+  "workedExampleMarkdownVi": "Bảng báo cáo cửa hàng dạng ngang (wide) từ Excel:\n`{'store_id': 'S01', 'T01': '1.200.000 đ', 'T02': '(200.000)'}`\n- Bước chuẩn hóa số tiền: `'1.200.000 đ'` $\\to 1200000.0$; `'(200.000)'` (khoản điều chỉnh giảm kiểu kế toán) $\\to -200000.0$.\n- Bước Unpivot sang dạng dọc (long): `[{'store_id': 'S01', 'month': 'T01', 'amount': 1200000.0}, {'store_id': 'S01', 'month': 'T02', 'amount': -200000.0}]`.\n- Tổng đối soát: `1200000.0 + (-200000.0) = 1000000.0`.",
+  "runnableCodeExample": {
+    "titleVi": "Chuẩn hóa số tiền kiểu Excel Việt Nam và Unpivot đối soát tổng bất biến",
+    "language": "python",
+    "code": "def parse_vn_currency(raw: object) -> float:\n    if raw is None:\n        return 0.0\n    s = str(raw).replace(\"\\u00a0\", \" \").strip()\n    if not s or s == \"-\":\n        return 0.0\n    neg = s.startswith(\"(\") and s.endswith(\")\")\n    if neg:\n        s = s[1:-1].strip()\n    for token in (\"đ\", \"VND\", \"vnd\", \".\", \",\", \" \"):\n        s = s.replace(token, \"\")\n    val = float(s)\n    return -val if neg else val\n\ndef unpivot_monthly_sheet(wide_rows: list[dict], month_cols: list[str]) -> list[dict]:\n    long_rows = []\n    for row in wide_rows:\n        sid = str(row[\"store_id\"]).strip().upper()\n        for m in month_cols:\n            long_rows.append({\"store_id\": sid, \"month\": m, \"amount\": parse_vn_currency(row.get(m))})\n    return long_rows\n\nsheet = [{\"store_id\": \" s01 \", \"T01\": \"1.200.000 đ\", \"T02\": \"(200.000)\"}]\nout = unpivot_monthly_sheet(sheet, [\"T01\", \"T02\"])\nprint(out, \"Total=\", sum(r[\"amount\"] for r in out))",
+    "lineExplanationsVi": [
+      "Xử lý cả khoảng trắng không ngắt dòng `\\u00a0`, ký hiệu `'-'` của Excel kế toán và số âm đặt trong ngoặc đơn `'(200.000)'`.",
+      "Chuyển bảng nhiều cột tháng (`wide`) về bảng chuẩn 3 cột `(store_id, month, amount)` sẵn sàng nạp vào SQLite hoặc Power BI Star Schema.",
+      "In tổng kiểm soát `Total= 1000000.0` để xác nhận không rơi rớt dữ liệu sau phép biến đổi."
+    ],
+    "expectedOutput": "[{'store_id': 'S01', 'month': 'T01', 'amount': 1200000.0}, {'store_id': 'S01', 'month': 'T02', 'amount': -200000.0}] Total= 1000000.0"
+  },
+  "commonMisconceptionsVi": [
+    "Giữ nguyên bảng báo cáo 12 cột `Tháng 1..Tháng 12` khi đưa vào Power BI hoặc SQL khiến không thể lọc theo trục thời gian liên tục.",
+    "Mở CSV bằng Excel rồi bấm Ctrl+S lưu đè, vô tình làm hỏng toàn bộ cột mã khách hàng có số `0` đứng đầu."
+  ],
+  "commonErrorsVi": [
+    "Chỉ dùng `.strip()` thường mà quên ký tự khoảng trắng ẩn `\\u00a0` copy từ báo cáo web/Excel làm phép nối khóa thất bại.",
+    "Quên xử lý dấu ngoặc đơn kế toán `'(150.000)'` khiến khoản âm bị ép nhầm thành số dương hoặc văng `ValueError`."
+  ],
+  "debuggingInstructionsVi": "Khi hai bảng nối với nhau bị rơi mất dòng dù nhìn mắt thường hai mã giống hệt nhau, hãy in `repr(key_left)` và `repr(key_right)` để lộ ngay ký tự ẩn `\\u00a0` hoặc kiểu số vs chuỗi.",
+  "guidedPracticeExerciseId": "ex-da-04-mcq-unpivot-pq",
+  "independentPracticeExerciseIds": [
+    "ex-da-04-coldstart-vn-excel-clean"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-da-04-1",
+      "questionVi": "Vì sao cần thực hiện bước `Unpivot` (hoặc `pandas.melt`) cho bảng Excel có các cột `T01, T02, ..., T12` trước khi nạp vào mô hình dữ liệu BI?",
+      "optionsVi": [
+        "Vì SQLite và Power BI giới hạn mỗi bảng chỉ được phép có tối đa 5 cột dữ liệu",
+        "Vì phép Unpivot tự động xóa toàn bộ các dòng có giá trị âm hoặc bằng không",
+        "Để đưa thời gian về một cột thuộc tính duy nhất đúng grain `1 dòng = 1 cửa hàng - 1 tháng`, nối được với bảng `dim_date`",
+        "Để tăng dung lượng tệp CSV giúp tốc độ đọc tuần tự trên ổ cứng nhanh hơn"
+      ],
+      "correctIndex": 2,
+      "explanationVi": "Dữ liệu dạng dọc (tidy/long) chuẩn hóa toàn bộ các kỳ về một cột thời gian duy nhất, cho phép nối `dim_date` và viết 1 công thức KPI dùng cho mọi tháng."
+    }
+  ],
+  "masteryGateRuleVi": "Viết hàm chuẩn hóa và Unpivot bảng tính kế toán Việt Nam vượt qua đủ 3 test cases đối soát tổng.",
+  "recommendedReviewActivityVi": "Thực hành mở Power Query Editor trên máy Windows 11 (nếu có Excel/Power BI Desktop) thử nút `Unpivot Other Columns` và so sánh kết quả với hàm Python bạn vừa viết.",
+  "vocabularyKeys": [
+    "term-data-grain",
+    "term-star-schema"
+  ],
+  "sourceIds": [
+    "src-data-pandas-docs",
+    "src-bi-ms-star-schema"
+  ]
+}

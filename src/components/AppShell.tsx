@@ -6,10 +6,20 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen, Briefcase, ChartNoAxesColumn, ChevronRight, Code2, Compass, FlaskConical,
   FolderGit2, GraduationCap, Languages, LayoutDashboard, Library, Menu, Monitor, Moon,
-  Search, Settings, StickyNote, Sun, Terminal, X,
+  PanelLeftClose, PanelLeftOpen, Search, Settings, StickyNote, Sun, Terminal, X,
 } from 'lucide-react';
 import { ensureInitializedStorage } from '@/lib/storage/db';
-import { searchCurriculum } from '@/lib/content/curriculum';
+import {
+  CAREER_TARGETS,
+  GRAPH_ASSESSMENTS,
+  GRAPH_LESSONS,
+  GRAPH_PROJECTS,
+  TRACKS,
+  searchCurriculum,
+  type CurriculumSearchResult,
+} from '@/lib/content/curriculum';
+import { CAREER_TARGET_VI } from '@/lib/content/careerTranslations';
+import { MATH_STAGE_REMEDIALS } from '@/lib/diagnostic/mathReadiness';
 
 export type ThemeChoice = 'light dark' | 'light' | 'dark';
 
@@ -63,30 +73,42 @@ export function applyThemeChoice(choice: ThemeChoice): void {
     if (choice === 'light' || choice === 'dark') localStorage.setItem('color-scheme', choice);
     else localStorage.removeItem('color-scheme');
   } catch {
-    // Theme still applies to the current document when storage is unavailable.
+    // Theme still applies to current document when storage is blocked.
   }
 }
 
-function NavMenu({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+function NavMenu({
+  pathname,
+  collapsed = false,
+  onNavigate,
+}: {
+  pathname: string;
+  collapsed?: boolean;
+  onNavigate?: () => void;
+}) {
   return (
     <nav aria-label="Điều hướng chính" className="workspace-nav">
       {NAV_GROUPS.map((group) => (
         <div className="workspace-nav-group" key={group.label}>
           <p>{group.label}</p>
           <ul aria-label={group.label}>
-            {group.items.map(({ href, label, icon: Icon }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  prefetch={false}
-                  onClick={onNavigate}
-                  aria-current={pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined}
-                >
-                  <Icon size={17} aria-hidden="true" />
-                  <span>{label}</span>
-                </Link>
-              </li>
-            ))}
+            {group.items.map(({ href, label, icon: Icon }) => {
+              const active = pathname === href || pathname.startsWith(href + '/');
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    prefetch={false}
+                    onClick={onNavigate}
+                    aria-current={active ? 'page' : undefined}
+                    title={collapsed ? label : undefined}
+                  >
+                    <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       ))}
@@ -101,6 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const searchRef = useRef<HTMLInputElement>(null);
   const searchToggleRef = useRef<HTMLButtonElement>(null);
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>('light dark');
+  const [railCollapsed, setRailCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -112,21 +135,191 @@ export function AppShell({ children }: { children: ReactNode }) {
       const theme = root.getAttribute('data-theme');
       setThemeChoice(theme === 'light' || theme === 'dark' ? theme : 'light dark');
     };
+    const readRail = () => {
+      try {
+        if (localStorage.getItem('aiforge-rail-collapsed') === '1') {
+          setRailCollapsed(true);
+        }
+      } catch {}
+    };
     const observer = new MutationObserver(readTheme);
     observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    // Theme is set before hydration by the layout.
-    void Promise.resolve().then(readTheme);
-    return () => observer.disconnect();
+    void Promise.resolve().then(() => {
+      readTheme();
+      readRail();
+    });
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'color-scheme') {
+        const next: ThemeChoice = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'light dark';
+        applyThemeChoice(next);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
+      const activeEl = document.activeElement as HTMLElement | null;
+      const tag = activeEl?.tagName;
+      if (
+        e.key === '/' &&
+        tag !== 'INPUT' &&
+        tag !== 'TEXTAREA' &&
+        tag !== 'SELECT' &&
+        !activeEl?.isContentEditable
+      ) {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    // Light-dismiss coordinate fallback for browsers lacking <dialog closedby="any">
+    const dlg = drawerRef.current;
+    let pressedOutside = false;
+    const isOutside = (event: PointerEvent, dialog: HTMLDialogElement) => {
+      const r = dialog.getBoundingClientRect();
+      return (
+        event.clientX < r.left ||
+        event.clientX > r.right ||
+        event.clientY < r.top ||
+        event.clientY > r.bottom
+      );
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (dlg) pressedOutside = isOutside(e, dlg);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (dlg && pressedOutside && isOutside(e, dlg)) dlg.close();
+    };
+    if (dlg && typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+      dlg.addEventListener('pointerdown', onPointerDown);
+      dlg.addEventListener('pointerup', onPointerUp);
+    }
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('keydown', onKeyDown);
+      dlg?.removeEventListener('pointerdown', onPointerDown);
+      dlg?.removeEventListener('pointerup', onPointerUp);
+    };
   }, []);
 
   useEffect(() => {
     if (mobileSearchOpen) searchRef.current?.focus();
   }, [mobileSearchOpen]);
 
-  const searchResults = useMemo(
-    () => (searchQuery.trim() ? searchCurriculum(searchQuery) : []),
-    [searchQuery],
-  );
+  const toggleRail = () => {
+    setRailCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('aiforge-rail-collapsed', next ? '1' : '0');
+      } catch {}
+      return next;
+    });
+  };
+
+  const searchResults = useMemo(() => {
+    const raw = searchQuery.trim();
+    if (!raw) return [];
+    const base = searchCurriculum(raw);
+    const seenKeys = new Set(base.map((item) => `${item.kind}:${item.id}`));
+    const extras: CurriculumSearchResult[] = [];
+    const q = raw.toLowerCase();
+    const norm = q === 'track_da' ? 'track-da' : q;
+
+    // Match TRACKS (e.g. TRACK_DA / track-da) -> surface lessons, project & mastery gate of that track
+    for (const track of TRACKS) {
+      if (
+        track.id.toLowerCase().includes(norm) ||
+        track.code.toLowerCase().includes(q) ||
+        track.titleVi.toLowerCase().includes(norm)
+      ) {
+        for (const lesson of GRAPH_LESSONS) {
+          if (track.phaseIds.includes(lesson.phaseId) && !seenKeys.has(`lesson:${lesson.id}`)) {
+            seenKeys.add(`lesson:${lesson.id}`);
+            extras.push({
+              id: lesson.id,
+              kind: 'lesson',
+              titleVi: lesson.titleVi,
+              subtitleEn: `${track.code} · ${lesson.id}`,
+              href: `/learn/${lesson.id}`,
+            });
+          }
+        }
+        for (const proj of GRAPH_PROJECTS) {
+          if (track.phaseIds.includes(proj.phaseId) && !seenKeys.has(`project:${proj.id}`)) {
+            seenKeys.add(`project:${proj.id}`);
+            extras.push({
+              id: proj.id,
+              kind: 'project',
+              titleVi: proj.titleVi,
+              subtitleEn: `${track.code} · ${proj.id}`,
+              href: `/projects/${proj.id}`,
+            });
+          }
+        }
+        for (const assess of GRAPH_ASSESSMENTS) {
+          if (track.phaseIds.includes(assess.phaseId) && !seenKeys.has(`assessment:${assess.id}`)) {
+            seenKeys.add(`assessment:${assess.id}`);
+            extras.push({
+              id: assess.id,
+              kind: 'assessment',
+              titleVi: assess.titleVi,
+              subtitleEn: `${track.code} · ${assess.id}`,
+              href: `/assessments/${assess.id}`,
+            });
+          }
+        }
+      }
+    }
+
+    // Match Career Targets (including career-da-intern)
+    for (const target of CAREER_TARGETS) {
+      const vi = CAREER_TARGET_VI[target.id];
+      if (
+        target.id.toLowerCase().includes(norm) ||
+        target.target_code.toLowerCase().includes(q) ||
+        target.role_title.toLowerCase().includes(q) ||
+        (vi?.roleTitleVi.toLowerCase().includes(norm) ?? false)
+      ) {
+        const key = `source:${target.id}`;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          extras.push({
+            id: target.id,
+            kind: 'source',
+            titleVi: vi?.roleTitleVi ?? target.role_title,
+            subtitleEn: `Mục tiêu nghề nghiệp · ${target.id}`,
+            href: '/career',
+          });
+        }
+      }
+    }
+
+    // Match Math Stage Remedial Drills (drill-math-*)
+    for (const rem of Object.values(MATH_STAGE_REMEDIALS)) {
+      if (
+        rem.activity.refId.toLowerCase().includes(norm) ||
+        rem.activity.titleVi.toLowerCase().includes(norm)
+      ) {
+        const key = `exercise:${rem.activity.refId}`;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          extras.push({
+            id: rem.activity.refId,
+            kind: 'exercise',
+            titleVi: rem.activity.titleVi,
+            subtitleEn: `Bài bù Toán 30 phút · ${rem.activity.refId}`,
+            href: `/practice/${rem.activity.refId}`,
+          });
+        }
+      }
+    }
+
+    return [...base, ...extras].slice(0, 40);
+  }, [searchQuery]);
 
   const closeSearch = (restoreFocus = false) => {
     setSearchQuery('');
@@ -136,7 +329,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="workspace-shell">
+    <div className="workspace-shell" data-rail-collapsed={railCollapsed ? 'true' : 'false'}>
       <a href="#main-content" className="skip-link">Bỏ qua thanh điều hướng</a>
 
       <header className="workspace-header">
@@ -148,10 +341,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label="Mở trình đơn điều hướng"
             aria-haspopup="dialog"
           >
-            <Menu size={21} aria-hidden="true" />
+            <Menu size={19} strokeWidth={1.5} aria-hidden="true" />
           </button>
           <Link href="/dashboard" className="workspace-brand">
-            <span className="workspace-mark" aria-hidden="true"><Terminal size={20} strokeWidth={2.5} /></span>
+            <span className="workspace-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M3.5 2.25H10.2L12.5 4.55V13.75L8 11.2L3.5 13.75V2.25Z"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                <path d="M9.75 2.25V4.8H12.5" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" />
+              </svg>
+            </span>
             <span>AI Forge</span>
           </Link>
         </div>
@@ -180,15 +383,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           <label htmlFor="global-curriculum-search" className="sr-only">
             Tìm bài học, bài tập, thuật ngữ hoặc nguồn tài liệu
           </label>
-          <Search className="workspace-search-icon" size={18} aria-hidden="true" />
+          <Search className="workspace-search-icon" size={16} strokeWidth={1.5} aria-hidden="true" />
           <input
             id="global-curriculum-search"
             ref={searchRef}
             type="search"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Tìm bài học, bài tập, thuật ngữ…"
+            placeholder="Tìm bài học, bài tập, thuật ngữ"
           />
+          <kbd className="workspace-search-keycap" aria-hidden="true">/</kbd>
           {searchFocused && searchQuery.trim() && (
             <div role="region" aria-label="Kết quả tìm kiếm" className="workspace-search-results">
               {searchResults.length ? (
@@ -200,7 +404,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                           <strong>{item.titleVi}</strong>
                           {item.subtitleEn && <small>{item.subtitleEn}</small>}
                         </span>
-                        <ChevronRight size={16} aria-hidden="true" />
+                        <ChevronRight size={15} strokeWidth={1.5} aria-hidden="true" />
                       </Link>
                     </li>
                   ))}
@@ -220,7 +424,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label={mobileSearchOpen ? 'Đóng tìm kiếm' : 'Mở tìm kiếm'}
             onClick={() => mobileSearchOpen ? closeSearch() : setMobileSearchOpen(true)}
           >
-            {mobileSearchOpen ? <X size={20} aria-hidden="true" /> : <Search size={19} aria-hidden="true" />}
+            {mobileSearchOpen ? <X size={19} strokeWidth={1.5} aria-hidden="true" /> : <Search size={18} strokeWidth={1.5} aria-hidden="true" />}
           </button>
           <div role="group" aria-label="Chế độ giao diện" className="workspace-themes">
             {THEMES.map(({ value, label, ariaLabel, icon: Icon }) => (
@@ -232,7 +436,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label={ariaLabel}
                 title={ariaLabel}
               >
-                <Icon size={16} aria-hidden="true" />
+                <Icon size={15} strokeWidth={1.5} aria-hidden="true" />
                 <span>{label}</span>
               </button>
             ))}
@@ -242,7 +446,22 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="workspace-body">
         <aside className="workspace-rail">
-          <NavMenu pathname={pathname} />
+          <NavMenu pathname={pathname} collapsed={railCollapsed} />
+          <button
+            type="button"
+            onClick={toggleRail}
+            className="workspace-rail-toggle"
+            aria-expanded={!railCollapsed}
+            aria-label={railCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
+            title={railCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn khi code'}
+          >
+            {railCollapsed ? (
+              <PanelLeftOpen size={15} strokeWidth={1.5} aria-hidden="true" />
+            ) : (
+              <PanelLeftClose size={15} strokeWidth={1.5} aria-hidden="true" />
+            )}
+            <span>Thu gọn thanh bên</span>
+          </button>
         </aside>
         <main id="main-content" tabIndex={-1} className="workspace-main">
           {children}
@@ -251,11 +470,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <dialog
         ref={drawerRef}
+        {...({ closedby: 'any' } as Record<string, string>)}
         className="nav-drawer-dialog"
         aria-label="Trình đơn điều hướng"
-        onClick={(event) => {
-          if (event.target === drawerRef.current) drawerRef.current?.close();
-        }}
       >
         <div className="workspace-drawer-heading">
           <span>AI Forge</span>
@@ -265,7 +482,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="workspace-icon-button"
             aria-label="Đóng trình đơn"
           >
-            <X size={20} aria-hidden="true" />
+            <X size={19} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
         <NavMenu pathname={pathname} onNavigate={() => drawerRef.current?.close()} />

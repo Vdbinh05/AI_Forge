@@ -10,6 +10,7 @@ export const curriculumProgressTables = [
   db.projectMilestones,
   db.completedProjects,
   db.exerciseStates,
+  db.reviewSchedules,
 ];
 
 export async function readCurriculumProgress() {
@@ -22,6 +23,7 @@ export async function readCurriculumProgress() {
       projectMilestones,
       projects,
       exerciseStates,
+      reviewSchedules,
     ] = await Promise.all([
       db.userProfile.get('learner-primary'),
       db.lessonProgress.toArray(),
@@ -30,6 +32,7 @@ export async function readCurriculumProgress() {
       db.projectMilestones.toArray(),
       db.completedProjects.toArray(),
       db.exerciseStates.toArray(),
+      db.reviewSchedules.toArray(),
     ]);
     const completedProjectIds = projects.map((project) => project.id);
     const evidence = resolveCurriculumProgress({
@@ -39,6 +42,7 @@ export async function readCurriculumProgress() {
       projectMilestones,
       completedProjectIds,
       exerciseStates,
+      reviewSchedules,
       diagnosticResult: profile?.diagnosticResult ?? null,
     });
     return {
@@ -48,6 +52,7 @@ export async function readCurriculumProgress() {
       assessmentResults,
       completedProjectIds,
       exerciseStates,
+      reviewSchedules,
       officialLessonProgress: deriveLessonProgress(lessonProgress, evidence),
     };
   }

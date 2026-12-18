@@ -301,6 +301,6 @@ describe('Milestone 6 Cycle 1 Audit Remediation (AUD-01..AUD-10 + Section 6.5)',
     expect(license).toContain('MIT License');
 
     // Keep readdirSync referenced cleanly
-    expect(readdirSync(path.join(ROOT, 'content/lessons')).length).toBe(14);
+    expect(readdirSync(path.join(ROOT, 'content/lessons')).length).toBe(15);
   });
 });

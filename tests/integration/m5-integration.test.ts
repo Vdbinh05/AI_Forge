@@ -239,20 +239,20 @@ describe('Milestone 5 — 10 Cross-Module Integration Boundaries', () => {
     const studioProjects = loadProjectsStudioServer();
     const careerPrep = loadCareerPrepServer();
 
-    expect(Object.keys(lessons)).toHaveLength(125);
+    expect(Object.keys(lessons)).toHaveLength(135);
     // 315 baseline exercises + 2 L5 COLD_START exercises added to lesson-p05-05 & lesson-p05-10 = 317
-    expect(exercises).toHaveLength(317);
-    expect(assessments).toHaveLength(14);
-    expect(glossary).toHaveLength(153);
+    expect(exercises).toHaveLength(460);
+    expect(assessments).toHaveLength(15);
+    expect(glossary).toHaveLength(165);
     expect(readings).toHaveLength(14);
-    expect(studioProjects).toHaveLength(9);
-    expect(careerPrep?.interviewBanks).toHaveLength(8);
-    expect(GRAPH_LESSONS).toHaveLength(125);
-    expect(GRAPH_ASSESSMENTS).toHaveLength(14);
-    expect(GRAPH_PROJECTS).toHaveLength(9);
-    expect(DETAILED_PROJECTS).toHaveLength(9);
+    expect(studioProjects).toHaveLength(10);
+    expect(careerPrep?.interviewBanks).toHaveLength(9);
+    expect(GRAPH_LESSONS).toHaveLength(135);
+    expect(GRAPH_ASSESSMENTS).toHaveLength(15);
+    expect(GRAPH_PROJECTS).toHaveLength(10);
+    expect(DETAILED_PROJECTS).toHaveLength(10);
     expect(WEEKLY_PLAN.weeks).toHaveLength(22);
-    expect(CAREER_TARGETS).toHaveLength(3);
+    expect(CAREER_TARGETS).toHaveLength(4);
   });
 
   it('9. PyodideRunnerClient worker watchdog timeout terminates & cleanly respawns', async () => {

@@ -112,7 +112,7 @@ test.describe('Milestone 6 Cycle 1 Browser Regressions (AUD-01, AUD-02, AUD-04, 
 
     // Debug panel must block Pyodide Run & reject mismatched editor code hash AND forged signature while keeping LEARNING
     const debugPanel = page.locator('section[aria-label*="Sửa lỗi Autograd"]');
-    await expect(debugPanel.getByRole('button', { name: /Chạy code/i })).toBeDisabled();
+    await expect(debugPanel.getByRole('button', { name: /Chạy code/i })).toHaveCount(0);
     const receiptInput = page.locator('#local-receipt-ex-p05-01-debug-zero-grad');
 
     // V3-ACAD-009: Authentic receipt MUST fail while editor code != verified code (codeSha256Prefix mismatch)

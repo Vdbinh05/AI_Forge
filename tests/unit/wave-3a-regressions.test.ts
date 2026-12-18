@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -230,7 +230,7 @@ describe('Wave 3A Anti-Gaming, Rubric, Receipt, Planner & Example Parity Regress
         }
       }
     }
-    expect(rubricCount).toBe(13);
+    expect(rubricCount).toBe(14);
 
     const p06Spec = allSpecs.find((a) => a.id === 'assess-p06-mastery')!;
     const p06Rubric = p06Spec.questions.find((q) => q.type === 'RUBRIC_SELF_REVIEW')!;
@@ -311,8 +311,7 @@ describe('Wave 3A Anti-Gaming, Rubric, Receipt, Planner & Example Parity Regress
     const tmpOutDir = mkdtempSync(path.join(tmpdir(), 'aiforge-ablation-'));
     try {
       const outJson = path.join(tmpOutDir, 'ablation_results.json');
-      const venvPy = path.join(process.cwd(), '.venv', 'Scripts', 'python.exe');
-      const pyExe = existsSync(venvPy) ? venvPy : resolvePythonExecutable(process.cwd());
+      const pyExe = resolvePythonExecutable(process.cwd());
       const res = spawnSync(
         pyExe,
         ['run_ablation.py', '--out', outJson],

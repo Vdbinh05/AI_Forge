@@ -24,6 +24,13 @@ export const CAREER_TARGET_VI: Record<
     disclaimerVi:
       'Đối chiếu trực tiếp từ tin tuyển dụng NVIDIA số 893396530651 (HTTP 200 ngày 2026-11-28) và tài liệu NVIDIA TAO Toolkit. Lưu ý phần cứng: chạy container TAO Toolkit đầy đủ thường yêu cầu Linux hoặc Windows 11 WSL2 + Docker + NVIDIA Container Toolkit.',
   },
+  'career-da-intern': {
+    targetLabelVi: 'Mục tiêu DA',
+    roleTitleVi: 'Thực tập sinh Phân tích Dữ liệu (Data / BI Analyst Intern — SQL, Python, Power BI & A/B Testing)',
+    horizonVi: 'Nhánh thực dụng ngắn hạn (~9–10 tuần ở mức 420p/tuần, dùng chung nền tảng Phase 0–2, không bắt buộc DL/GPU)',
+    disclaimerVi:
+      'Không suy đoán yêu cầu từ tên doanh nghiệp khi chưa có JD trực tiếp. Các tiêu chí được chuẩn hóa minh bạch (INFERRED_PREPARATION) từ tài liệu Microsoft Power BI Star Schema, SQLite Window Functions, pandas và SciPy Statistics.',
+  },
   'career-qualcomm-residency': {
     targetLabelVi: 'Mục tiêu C',
     roleTitleVi: 'Chương trình Qualcomm AI Research Residency (Việt Nam / Toàn cầu)',
@@ -37,6 +44,26 @@ export const CAREER_REQUIREMENT_VI: Record<
   string,
   { titleVi: string; whyVi: string }
 > = {
+  'req-da-python-pandas-clean': {
+    titleVi: 'Làm sạch dữ liệu Excel/Power Query -> Python/Pandas & Đối soát tái lập',
+    whyVi:
+      'Xử lý dữ liệu bảng tính doanh nghiệp (mất số 0 đầu, tiền tệ kiểu Việt Nam, bảng ngang cần Unpivot) kèm kiểm thử đối soát tổng.',
+  },
+  'req-da-sql-cte-window': {
+    titleVi: 'SQL Phân tích: Kiểm soát Grain, Chống JOIN 1-N Fan-out, CTE & Window Functions',
+    whyVi:
+      'Trọng tâm bài test đầu vào DA Intern: tiền tổng hợp CTE đúng grain, khử trùng ROW_NUMBER và tính chỉ số trượt LAG/Moving Average.',
+  },
+  'req-da-bi-star-kpi': {
+    titleVi: 'Hệ thống KPI Kinh doanh, Mô hình Star Schema (Fact/Dim) & Tư duy Power BI/DAX',
+    whyVi:
+      'Tổ chức bảng Fact/Dimension rõ ràng và viết Measure theo ngữ cảnh lọc động thay vì lấy trung bình cộng sai lệch của các tỷ lệ.',
+  },
+  'req-da-cohort-ab-memo': {
+    titleVi: 'Phễu chuyển đổi, Cohort Retention, Kiểm định A/B (SRM/Peeking) & Decision Memo',
+    whyVi:
+      'Bóc tách giữ chân thật khỏi tăng trưởng ảo, thẩm định A/B test có guardrail và trình bày đề xuất hành động kèm giới hạn dữ liệu.',
+  },
   'req-fpt-python-oop': {
     titleVi: 'Lập trình Python, Gỡ lỗi, Kiểm thử & Nền tảng Dữ liệu',
     whyVi:

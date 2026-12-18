@@ -14,6 +14,13 @@ import { getSharedPyodideClient } from '@/lib/code-runner/pyodideClient';
 import { sha256Hex } from '@/lib/code-runner/localReceipt';
 import { createDefaultUserProfile, db, ensureInitializedStorage } from '@/lib/storage/db';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
+import { MathReadinessMicroCheckCard } from '@/components/MathReadinessMicroCheckCard';
+import { RemedialDrillClient } from '@/components/RemedialDrillClient';
+import {
+  DIAGNOSTIC_REINFORCEMENT_DRILLS,
+  findMathRemedialByDrillId,
+} from '@/components/remedialDrillData';
+import { SalamanderIllustration } from '@/components/ForgeMotifs';
 
 const PLACEMENT_LABELS_VI: Record<string, string> = {
   SKIP: 'Bỏ qua (Skip)',
@@ -36,10 +43,13 @@ export default function OnboardingPage() {
     }
     return initial;
   });
-  const [codeFeedback, setCodeFeedback] = useState<Record<string, { code: string; passed: boolean; msg: string }>>({});
+  const [codeFeedback, setCodeFeedback] = useState<
+    Record<string, { code: string; passed: boolean; msg: string }>
+  >({});
   const [aiHabit, setAiHabit] =
     useState<DiagnosticResult['aiHabitSelfReport']>('frequent');
   const [result, setResult] = useState<DiagnosticResult | null>(null);
+  const [queryDrillId, setQueryDrillId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const resultSectionRef = useRef<HTMLElement>(null);
@@ -64,6 +74,15 @@ export default function OnboardingPage() {
     let active = true;
     void ensureInitializedStorage().then(({ profile: loaded }) => {
       if (!active) return;
+      if (typeof window !== 'undefined') {
+        const drillParam = new URLSearchParams(window.location.search).get('drill');
+        if (
+          drillParam &&
+          (findMathRemedialByDrillId(drillParam) || DIAGNOSTIC_REINFORCEMENT_DRILLS[drillParam])
+        ) {
+          setQueryDrillId(drillParam);
+        }
+      }
       if (loaded.diagnosticResult) {
         setResult(loaded.diagnosticResult);
         setAiHabit(loaded.diagnosticResult.aiHabitSelfReport);
@@ -96,7 +115,9 @@ export default function OnboardingPage() {
         passed: ok,
         msg: ok
           ? `Đạt ${runResult.passedCount}/${runResult.totalCount} test cases.`
-          : runResult.stderr || runResult.testResults.find((t) => !t.passed)?.error || 'Chưa đạt test.',
+          : runResult.stderr ||
+            runResult.testResults.find((t) => !t.passed)?.error ||
+            'Chưa đạt test.',
       },
     }));
   };
@@ -107,9 +128,11 @@ export default function OnboardingPage() {
     setSaveError(false);
     setSaving(true);
     try {
-      const verifiedCodeAnswers = Object.fromEntries(Object.entries(codeFeedback)
-        .filter(([id, feedback]) => feedback.passed && feedback.code === codeInputs[id])
-        .map(([id, feedback]) => [id, feedback.code]));
+      const verifiedCodeAnswers = Object.fromEntries(
+        Object.entries(codeFeedback)
+          .filter(([id, feedback]) => feedback.passed && feedback.code === codeInputs[id])
+          .map(([id, feedback]) => [id, feedback.code]),
+      );
       const submittedAnswers = { ...answers, ...verifiedCodeAnswers };
       const computed = scoreDiagnosticAssessment({
         questions: diagnosticAssessment.questions,
@@ -137,8 +160,9 @@ export default function OnboardingPage() {
           examMode: true,
           domainBreakdown: computed.domainScores,
           answers: submittedAnswers,
-          codeQuestionDigests: Object.fromEntries(Object.entries(verifiedCodeAnswers)
-            .map(([id, code]) => [id, sha256Hex(code)])),
+          codeQuestionDigests: Object.fromEntries(
+            Object.entries(verifiedCodeAnswers).map(([id, code]) => [id, sha256Hex(code)]),
+          ),
           completedAt: computed.completedAt,
         });
       });
@@ -156,19 +180,44 @@ export default function OnboardingPage() {
   const d3 = result?.domainScores.D3_CODE_REPAIR ?? 0;
   const cppNonBypassTriggered = result !== null && d1 >= 0.75 && (d2 < 0.85 || d3 < 0.85);
 
+  const answeredCount = diagnosticAssessment.questions.filter((q) => {
+    if (q.type === 'CODE_DEBUG') {
+      return Boolean(codeFeedback[q.id]?.passed && codeFeedback[q.id]?.code === codeInputs[q.id]);
+    }
+    return answers[q.id] !== undefined;
+  }).length;
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight m-0">
-          Chẩn đoán đầu vào (7 Lĩnh vực · Không Exam Bypass từ C++)
-        </h1>
-        <p className="text-sm mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
-          Đánh giá thực chất tư duy C++, cú pháp Python, tự debug traceback, Git/.venv, Toán AI, ML
-          và Tiếng Anh kỹ thuật để xếp lộ trình tối đa 420 phút/tuần.
-        </p>
-      </div>
+      <header className="surface-card p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1.5 max-w-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight m-0">
+            Chẩn đoán đầu vào (7 Lĩnh vực · Không Exam Bypass từ C++)
+          </h1>
+          <p className="text-sm m-0 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            Đánh giá thực chất tư duy C++, cú pháp Python, tự debug traceback, Git/.venv, Toán AI, ML
+            và Tiếng Anh kỹ thuật để xếp lộ trình cá nhân trong trần 420 phút/tuần.
+          </p>
+          <div className="pt-1 text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
+            Tiến độ trả lời: <strong>{answeredCount}/{diagnosticAssessment.questions.length}</strong> câu · Thời lượng khuyến nghị ~15 phút
+          </div>
+        </div>
+        <div className="hidden sm:block shrink-0">
+          <SalamanderIllustration pose="start" widthPx={92} decorative />
+        </div>
+      </header>
 
-      {saveError && <p role="alert">Chưa lưu được kết quả chẩn đoán. Hãy nộp lại để thử lần nữa.</p>}
+      {queryDrillId && (
+        <section aria-label="Bài bù được chọn từ lộ trình" className="surface-card p-5">
+          <RemedialDrillClient drillId={queryDrillId} />
+        </section>
+      )}
+
+      {saveError && (
+        <p role="alert" className="text-sm" style={{ color: 'var(--danger)' }}>
+          Chưa lưu được kết quả chẩn đoán. Hãy nộp lại để thử lần nữa.
+        </p>
+      )}
 
       {result && (
         <section
@@ -179,7 +228,7 @@ export default function OnboardingPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold m-0 flex items-center gap-2">
-              <CheckCircle2 size={20} style={{ color: 'var(--success)' }} aria-hidden="true" />
+              <CheckCircle2 size={20} strokeWidth={1.75} style={{ color: 'var(--success)' }} aria-hidden="true" />
               <span>Kết quả chẩn đoán đã lưu</span>
             </h2>
             <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
@@ -230,7 +279,7 @@ export default function OnboardingPage() {
 
           <div className="flex flex-wrap gap-3">
             <Link href="/roadmap" className="btn-primary no-underline">
-              <Compass size={16} aria-hidden="true" />
+              <Compass size={16} strokeWidth={1.5} aria-hidden="true" />
               <span>Xem lộ trình đã cá nhân hóa</span>
             </Link>
             <Link
@@ -243,7 +292,7 @@ export default function OnboardingPage() {
                   result.recommendedStartingLessonId}{' '}
                 ({result.recommendedStartingLessonId})
               </span>
-              <ArrowRight size={15} aria-hidden="true" />
+              <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
             </Link>
           </div>
         </section>
@@ -255,7 +304,7 @@ export default function OnboardingPage() {
             Thói quen dùng AI khi viết code hiện tại
           </h2>
           <label htmlFor="ai-habit-select" className="block text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Hãy chọn trung thực mức độ phụ thuộc AI của bạn để IDE điều chỉnh cường độ luyện tự code:
+            Hãy chọn trung thực mức độ phụ thuộc AI của bạn để lịch học điều chỉnh cường độ luyện tự code:
           </label>
           <select
             id="ai-habit-select"
@@ -263,7 +312,7 @@ export default function OnboardingPage() {
             onChange={(e) =>
               setAiHabit(e.target.value as DiagnosticResult['aiHabitSelfReport'])
             }
-            className="w-full max-w-md rounded-md border p-2 text-sm"
+            className="w-full max-w-md rounded-md border p-2.5 text-sm"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-strong)',
@@ -280,10 +329,7 @@ export default function OnboardingPage() {
         </div>
 
         {diagnosticAssessment.questions.map((q, index) => (
-          <fieldset
-            key={q.id}
-            className="surface-card p-5 space-y-3"
-          >
+          <fieldset key={q.id} className="surface-card p-5 space-y-3">
             <legend className="text-xs font-mono px-1" style={{ color: 'var(--text-muted)' }}>
               Câu {index + 1}/{diagnosticAssessment.questions.length} ·{' '}
               {DIAGNOSTIC_DOMAIN_LABELS_VI[q.domain as DiagnosticDomain] ?? q.domain}
@@ -307,7 +353,7 @@ export default function OnboardingPage() {
                 {q.optionsVi.map((opt, idx) => (
                   <label
                     key={idx}
-                    className="flex items-start gap-2.5 rounded border p-2.5 text-sm cursor-pointer"
+                    className="flex items-start gap-2.5 rounded-md border p-2.5 text-sm cursor-pointer"
                     style={{
                       borderColor:
                         answers[q.id] === idx ? 'var(--accent)' : 'var(--border-hairline)',
@@ -375,8 +421,8 @@ export default function OnboardingPage() {
                     onClick={() => handleRunCodeQuestion(q.id)}
                     className="btn-secondary text-xs"
                   >
-                    <Play size={14} aria-hidden="true" />
-                    <span>Chạy & Kiểm tra Test Case</span>
+                    <Play size={14} strokeWidth={1.5} aria-hidden="true" />
+                    <span>Chạy &amp; Kiểm tra Test Case</span>
                   </button>
                   {(() => {
                     const fb = codeFeedback[q.id];
@@ -398,15 +444,17 @@ export default function OnboardingPage() {
           </fieldset>
         ))}
 
-        <div className="flex items-center gap-3">
+        <div className="surface-card p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            Đã điền <strong>{answeredCount}/{diagnosticAssessment.questions.length}</strong> câu · Kết quả lưu cục bộ vào IndexedDB và có thể làm lại bất cứ lúc nào.
+          </div>
           <button type="submit" disabled={saving} className="btn-primary">
             {saving ? 'Đang chấm & xếp lộ trình...' : 'Nộp bài chẩn đoán & Lưu lộ trình'}
           </button>
-          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-            Lưu cục bộ vào IndexedDB trình duyệt, có thể làm lại bất cứ lúc nào.
-          </span>
         </div>
       </form>
+
+      <MathReadinessMicroCheckCard diagnostic={result} />
     </div>
   );
 }

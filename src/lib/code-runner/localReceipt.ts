@@ -2,6 +2,13 @@
  * Deterministic local execution receipt generator & verifier (AIFORGE-RECEIPT-V1).
  * Uses pure TypeScript RFC 6234 SHA-256 + RFC 2104 HMAC-SHA256 so Node CLI scripts
  * and browser client components share identical cryptographic digests without network calls.
+ *
+ * Security & Trust Boundary Note:
+ * Because AI Forge V3 is a zero-backend local-first IDE running entirely on the learner's machine,
+ * `LOCAL_RECEIPT_HMAC_KEY` protects against accidental pasting of wrong exercise/project receipts,
+ * unmodified starter files, or mismatched editor buffers — NOT against an adversarial local user
+ * who modifies their own client source code. Real competence is proven via unassisted Mastery Gates
+ * and live defense of portfolio projects.
  */
 
 import projectStarterHashesJson from './projectStarterHashes.json';
@@ -10,6 +17,10 @@ const LOCAL_RECEIPT_HMAC_KEY = 'AIFORGE_V2_LOCAL_VERIFY_SECRET_V1';
 
 export const UNMODIFIED_PROJECT_STARTER_HASHES: Record<string, string> =
   projectStarterHashesJson.starter;
+
+export function normalizeReceiptSourceText(source: string): string {
+  return source.replace(/\r\n?/g, '\n').trim();
+}
 
 const SHA256_K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -146,7 +157,7 @@ export function createLocalExerciseReceipt(options: {
   totalTests: number;
   mutantsVerified: boolean;
 }): string {
-  const normalizedCode = options.code.replace(/\r\n/g, '\n').trim();
+  const normalizedCode = normalizeReceiptSourceText(options.code);
   const codeSha256Prefix = sha256Hex(normalizedCode).slice(0, 16);
   const mutantsNum = options.mutantsVerified ? 1 : 0;
   const payload = receiptPayload({
@@ -196,7 +207,7 @@ export function verifyLocalExerciseReceipt(
     return { valid: false, errorVi: 'Mã băm mã nguồn trong biên lai không hợp lệ.' };
   }
   if (typeof expectedCode === 'string') {
-    const normalizedEditorCode = expectedCode.replace(/\r\n/g, '\n').trim();
+    const normalizedEditorCode = normalizeReceiptSourceText(expectedCode);
     const currentPrefix = sha256Hex(normalizedEditorCode).slice(0, 16);
     if (codeSha256Prefix !== currentPrefix) {
       return {
@@ -267,7 +278,7 @@ export function createLocalProjectReceipt(options: {
   ranTests: number;
   skippedTests: number;
 }): string {
-  const filesSha256Prefix = sha256Hex(options.filesDigestSource.replace(/\r\n/g, '\n').trim()).slice(0, 16);
+  const filesSha256Prefix = sha256Hex(normalizeReceiptSourceText(options.filesDigestSource)).slice(0, 16);
   const payload = projectReceiptPayload({
     projectId: options.projectId,
     filesSha256Prefix,

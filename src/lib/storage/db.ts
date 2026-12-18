@@ -14,6 +14,10 @@ import {
   type UserProfile,
 } from '@/types/domain';
 import { COURSE_SPEC, SKILLS } from '@/lib/content/curriculum';
+import {
+  applyCoherentProfileUpdate,
+  type UserProfilePatch,
+} from '@/lib/scheduling/planner';
 
 export interface CompletedProjectRecord {
   id: string;
@@ -102,6 +106,15 @@ export function createDefaultCurriculumVersion(): CurriculumVersion {
   };
 }
 
+export async function updateUserProfile(patch: UserProfilePatch): Promise<UserProfile> {
+  return db.transaction('rw', db.userProfile, async () => {
+    const current = (await db.userProfile.get('learner-primary')) ?? createDefaultUserProfile();
+    const updated = applyCoherentProfileUpdate(current, patch, new Date().toISOString());
+    await db.userProfile.put(updated);
+    return updated;
+  });
+}
+
 export async function recordExerciseHintReveal(
   exerciseId: string,
   lessonId: string,
@@ -116,6 +129,7 @@ export async function recordExerciseHintReveal(
     maxHintLevelRevealed: Math.min(6, Math.max(existing?.maxHintLevelRevealed ?? 0, level)),
     usedSolutionReveal: Boolean(existing?.usedSolutionReveal || usedSolutionReveal || level >= 6),
     wrongChoiceAttempts: existing?.wrongChoiceAttempts ?? 0,
+    ...(existing?.draftCode !== undefined ? { draftCode: existing.draftCode } : {}),
     updatedAt: now,
   };
   await db.exerciseStates.put(next);
@@ -134,6 +148,7 @@ export async function recordExerciseChoiceWrongAttempt(
     maxHintLevelRevealed: existing?.maxHintLevelRevealed ?? 0,
     usedSolutionReveal: existing?.usedSolutionReveal ?? false,
     wrongChoiceAttempts: (existing?.wrongChoiceAttempts ?? 0) + 1,
+    ...(existing?.draftCode !== undefined ? { draftCode: existing.draftCode } : {}),
     updatedAt: now,
   };
   await db.exerciseStates.put(next);

@@ -27,7 +27,7 @@ const SNIPPET_PRESETS = [
   },
   {
     id: 'numpy-demo',
-    label: 'NumPy Vector & Cosine',
+    label: 'NumPy Vector & Cosine Similarity',
     stdin: '',
     packages: ['numpy'],
     code: `import numpy as np\n\nq = np.array([1.0, 2.0, 2.0])\nk = np.array([2.0, 2.0, 1.0])\ncosine = float(np.dot(q, k) / (np.linalg.norm(q) * np.linalg.norm(k)))\nprint(f"Cosine similarity: {cosine:.4f}")\n`,
@@ -45,34 +45,32 @@ export default function PlaygroundPage() {
   const [activePreset, setActivePreset] = useState(SNIPPET_PRESETS[0]!);
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight m-0">
-          Python Playground (Pyodide Web Worker Cô Lập)
-        </h1>
-        <p className="text-sm mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
-          Chạy thử Python 3.13 ngay trên trình duyệt với nút Dừng khẩn cấp, giới hạn 5 giây và hỗ
-          trợ Stdin <code>input()</code>.
-        </p>
-      </div>
+    <div className="space-y-4">
+      <header className="study-page-heading">
+        <div>
+          <h1>Python Playground</h1>
+          <p>
+            Bàn thử nghiệm Python 3.13 cô lập trong Web Worker với NumPy, SQLite3, Stdin{' '}
+            <code>input()</code> và giới hạn 5 giây an toàn.
+          </p>
+        </div>
+      </header>
 
-      <div className="flex flex-wrap gap-2">
-        {SNIPPET_PRESETS.map((preset) => (
-          <button
-            key={preset.id}
-            type="button"
-            className="btn-secondary text-xs"
-            style={{
-              borderColor:
-                activePreset.id === preset.id ? 'var(--accent)' : 'var(--border-strong)',
-              backgroundColor:
-                activePreset.id === preset.id ? 'var(--accent-soft)' : 'var(--bg-surface)',
-            }}
-            onClick={() => setActivePreset(preset)}
-          >
-            {preset.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Mẫu mã nguồn thử nghiệm">
+        {SNIPPET_PRESETS.map((preset) => {
+          const active = activePreset.id === preset.id;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              aria-pressed={active}
+              className={active ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
+              onClick={() => setActivePreset(preset)}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
       </div>
 
       <CodePlaygroundPanel

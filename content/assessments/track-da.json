@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "assessments": [
+    {
+      "id": "assess-da-mastery",
+      "phaseId": "track-da",
+      "kind": "MASTERY_GATE",
+      "titleVi": "Cổng Mastery Track DA: Phân tích Dữ liệu Thực chiến (Data Analyst)",
+      "titleEn": "Track DA Practical Data Analyst Mastery Gate",
+      "descriptionVi": "Cổng kiểm định năng lực Data Analyst thực tập (Exam Mode, đạt >= 80% và bắt buộc vượt qua câu CODE_DEBUG): Grain dữ liệu, SQL JOIN Fan-out & CTE/Window, Star Schema/DAX Measure, Cohort Retention, A/B Testing (SRM & Peeking) và Bản ghi nhớ Quyết định.",
+      "estMinutes": 45,
+      "passThreshold": 0.8,
+      "examModeDefault": true,
+      "skillIds": [
+        "skill-da-sql-analytics",
+        "skill-da-bi-modeling",
+        "skill-da-product-ab-stats"
+      ],
+      "questions": [
+        {
+          "id": "da-q1",
+          "domain": "DA_SQL_WINDOW",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Để khử trùng bảng `webhook_orders` giữ lại **đúng 1 bản ghi mới nhất** (`updated_at DESC, event_id DESC`) cho mỗi `order_id` trong SQLite, cấu trúc truy vấn nào là hợp lệ và tất định?",
+          "optionsVi": [
+            "Viết trực tiếp `SELECT * FROM webhook_orders WHERE ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) = 1`",
+            "Dùng `GROUP BY order_id` mà không có hàm tổng hợp hay thứ tự sắp xếp nào",
+            "Tính `rn = ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC, event_id DESC)` bên trong CTE rồi lọc `WHERE rn = 1` ở truy vấn ngoài",
+            "Dùng `SELECT DISTINCT * FROM webhook_orders` vì `DISTINCT` tự động xóa các bản ghi cũ hơn"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Hàm cửa sổ không được đặt trực tiếp trong `WHERE` của cùng cấp `SELECT`, và cần thêm cột phá hòa `event_id DESC` khi hai bản ghi trùng `updated_at`.",
+          "points": 1
+        },
+        {
+          "id": "da-q2",
+          "domain": "DA_BI_STAR_DAX",
+          "type": "SINGLE_CHOICE",
+          "promptMarkdownVi": "Trên bảng `fact_order_items` (grain: 1 món hàng trong đơn), vì sao công thức `AVERAGE(fact_order_items[net_item_amount])` **KHÔNG** phải là Giá trị đơn hàng trung bình (AOV)?",
+          "optionsVi": [
+            "Vì hàm `AVERAGE` trong SQL và DAX luôn bỏ qua các số lớn hơn 1.000.000",
+            "Vì mẫu số của nó chia cho tổng số dòng món hàng thay vì số lượng mã đơn hàng duy nhất (`DISTINCTCOUNT(order_id)`), làm tụt AOV của những đơn mua nhiều món",
+            "Vì bảng Fact trong Star Schema không được phép chứa cột số thực `net_item_amount`",
+            "Vì AOV bắt buộc phải cộng cả các đơn có trạng thái `CANCELLED` vào tử số"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "AOV là doanh thu trung bình trên **mỗi đơn hàng** (`SUM(net) / DISTINCTCOUNT(order_id)`), không phải giá trung bình của mỗi dòng món hàng lẻ.",
+          "points": 1
+        },
+        {
+          "id": "da-q3",
+          "domain": "DA_AB_COHORT",
+          "type": "MULTI_SELECT",
+          "promptMarkdownVi": "Chọn **TẤT CẢ** các nguyên tắc ĐÚNG khi thẩm định thử nghiệm A/B và phân tích Cohort Retention:",
+          "optionsVi": [
+            "Kiểm tra Sample Ratio Mismatch (SRM) trước khi đọc p-value để phát hiện lỗi lệch tỷ lệ phân luồng kỹ thuật",
+            "Không dừng sớm A/B test ngay ngày đầu thấy p < 0.05 khi chưa đạt cỡ mẫu thiết kế (tránh bẫy Peeking làm phình dương tính giả)",
+            "Khử trùng `user_id` trong từng ô `(cohort_month, month_offset)` để tỷ lệ giữ chân không vượt quá 100% khi 1 khách mua nhiều đơn trong tháng",
+            "Khi tổng MAU tăng thì chắc chắn tỷ lệ giữ chân Cohort M1 của sản phẩm cũng đang tăng"
+          ],
+          "correctIndices": [
+            0,
+            1,
+            2
+          ],
+          "explanationVi": "Ba mệnh đề đầu là chuẩn mực bắt buộc; mệnh đề cuối sai vì chi phí quảng cáo mua người mới có thể đẩy MAU tăng dù Cohort M1 đang sụt giảm mạnh.",
+          "points": 2
+        },
+        {
+          "id": "da-q4",
+          "domain": "DA_KPI_RECONCILE",
+          "type": "NUMERIC",
+          "promptMarkdownVi": "Đơn `O1` (`PAID`) có `2` món hàng (`120` và `80`), phí ship ở bảng `orders` là `25`, hoàn tiền một phần `35`. Đơn `O2` (`CANCELLED`) có `1` món hàng `500`, phí ship `30`. Đơn `O3` (`PAID`) có `1` món hàng `110`, phí ship `20`, không có dòng nào trong bảng `refunds`. Tổng **Net Revenue** (đã cộng phí ship của đơn hợp lệ và trừ hoàn tiền) bằng bao nhiêu?",
+          "numericAnswer": 320,
+          "numericTolerance": 0.01,
+          "explanationVi": "Đơn `O1`: `120 + 80 + 25 - 35 = 190`. Đơn `O2` bị `CANCELLED` nên bằng `0`. Đơn `O3`: `110 + 20 - 0 = 130`. Tổng Net Revenue = `190 + 130 = 320`.",
+          "points": 1
+        },
+        {
+          "id": "da-q5",
+          "domain": "DA_SQL_FANOUT_DEBUG",
+          "type": "CODE_DEBUG",
+          "promptMarkdownVi": "Sửa hàm `net_revenue_by_channel(conn)` đang bị lỗi **JOIN Fan-out** và lỗi **`NULL` khi không có dòng hoàn tiền**. Yêu cầu tính tổng Net Revenue (`items + shipping_fee - refund`) theo từng `channel` cho các đơn có `status IN ('PAID', 'PARTIAL_REFUND', 'REFUNDED')`, làm tròn 2 chữ số và sắp theo `channel ASC`.",
+          "requiredPackages": [],
+          "starterCode": "import sqlite3\n\ndef net_revenue_by_channel(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    sql = \"\"\"\n    SELECT o.channel, ROUND(SUM(i.qty * i.unit_price + o.shipping_fee - r.refund_amount), 2)\n    FROM orders o\n    LEFT JOIN order_items i ON o.order_id = i.order_id\n    LEFT JOIN refunds r ON o.order_id = r.order_id\n    GROUP BY o.channel\n    ORDER BY o.channel ASC;\n    \"\"\"\n    return conn.execute(sql).fetchall()\n",
+          "referenceSolution": "import sqlite3\n\ndef net_revenue_by_channel(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    sql = \"\"\"\n    WITH item_agg AS (\n        SELECT order_id, SUM(qty * unit_price) AS gross_items\n        FROM order_items\n        GROUP BY order_id\n    ),\n    refund_agg AS (\n        SELECT order_id, SUM(refund_amount) AS total_refund\n        FROM refunds\n        GROUP BY order_id\n    )\n    SELECT\n        o.channel,\n        ROUND(SUM(COALESCE(i.gross_items, 0.0) + o.shipping_fee - COALESCE(r.total_refund, 0.0)), 2) AS net_rev\n    FROM orders o\n    LEFT JOIN item_agg i ON o.order_id = i.order_id\n    LEFT JOIN refund_agg r ON o.order_id = r.order_id\n    WHERE o.status IN ('PAID', 'PARTIAL_REFUND', 'REFUNDED')\n    GROUP BY o.channel\n    ORDER BY o.channel ASC;\n    \"\"\"\n    return conn.execute(sql).fetchall()",
+          "testCases": [
+            {
+              "id": "tc-1",
+              "nameVi": "Chống nhân bản shipping_fee và tích chéo items x refunds",
+              "visibility": "VISIBLE",
+              "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE orders(order_id TEXT, channel TEXT, status TEXT, shipping_fee REAL); CREATE TABLE order_items(order_id TEXT, qty INT, unit_price REAL); CREATE TABLE refunds(order_id TEXT, refund_amount REAL); INSERT INTO orders VALUES ('O1','App','PAID',25),('O2','App','CANCELLED',30),('O3','Web','PARTIAL_REFUND',20); INSERT INTO order_items VALUES ('O1',1,100),('O1',2,50),('O2',1,400),('O3',1,150),('O3',1,50); INSERT INTO refunds VALUES ('O3',15),('O3',25);\")\nassert net_revenue_by_channel(c) == [('App', 225.0), ('Web', 180.0)]"
+            },
+            {
+              "id": "tc-2",
+              "nameVi": "Đơn REFUNDED toàn phần vẫn đối soát chính xác",
+              "visibility": "HIDDEN",
+              "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE orders(order_id TEXT, channel TEXT, status TEXT, shipping_fee REAL); CREATE TABLE order_items(order_id TEXT, qty INT, unit_price REAL); CREATE TABLE refunds(order_id TEXT, refund_amount REAL); INSERT INTO orders VALUES ('O9','Web','REFUNDED',10); INSERT INTO order_items VALUES ('O9',1,90); INSERT INTO refunds VALUES ('O9',100);\")\nassert net_revenue_by_channel(c) == [('Web', 0.0)]"
+            }
+          ],
+          "explanationVi": "Tiền tổng hợp `order_items` và `refunds` trong 2 CTE riêng theo `order_id`, lọc trạng thái hợp lệ và bọc `COALESCE(..., 0.0)` trước khi cộng trừ.",
+          "points": 3
+        },
+        {
+          "id": "da-q6",
+          "domain": "DA_DECISION_MEMO_RUBRIC",
+          "type": "RUBRIC_SELF_REVIEW",
+          "promptMarkdownVi": "Viết đoạn nhận định ngắn (3–5 câu) cho Giám đốc Sản phẩm giải thích: (1) Vì sao không được `JOIN` trực tiếp bảng `orders` với `order_items` rồi gọi `SUM(orders.shipping_fee)`, và (2) Vì sao không được dừng sớm A/B test ngay ngày đầu tiên khi mới thấy `p < 0.05`.",
+          "rubricChecklistVi": [
+            "Nêu rõ hiện tượng 1-to-N JOIN fan-out (nhân bản dòng đơn hàng theo số món hàng) và cách khắc phục bằng tiền tổng hợp CTE theo grain order_id.",
+            "Giải thích việc nhìn trộm và dừng sớm A/B test khi chưa đủ cỡ mẫu thiết kế (peeking) làm tăng mạnh tỷ lệ dương tính giả (Type I error), đồng thời cần kiểm tra SRM và guardrail metric."
+          ],
+          "explanationVi": "Câu trả lời đạt chuẩn thực tập sinh DA phải nêu đúng bản chất nhân bản dòng theo grain ở phép JOIN 1-N và rủi ro dương tính giả do dừng sớm (peeking) khi chưa đủ cỡ mẫu.",
+          "points": 2
+        }
+      ]
+    }
+  ]
+}

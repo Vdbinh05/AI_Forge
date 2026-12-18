@@ -3,7 +3,7 @@ import path from 'node:path';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 import type { Exercise } from '../../src/types/domain';
 
-const origin = 'http://127.0.0.1:3000';
+const origin = process.env.BASE_URL ?? 'http://127.0.0.1:3000';
 const exercisesDir = path.resolve(__dirname, '../../content/exercises');
 const exercises = readdirSync(exercisesDir)
   .filter((file) => file.endsWith('.json'))
@@ -121,12 +121,13 @@ test('core routes, editor and browser Python stay on localhost, including restar
   expect(pageErrors).toEqual([]);
 });
 
-test('all browser coding exercises including 42 NumPy and SQLite exercises pass in the production Chromium worker', async ({
+test('all browser coding exercises including 87 NumPy and SQLite exercises pass in the production Chromium worker', async ({
   context, page,
 }) => {
+  test.setTimeout(180_000);
   const { external } = await localhostOnly(context, page);
-  expect(browserExercises).toHaveLength(177);
-  expect(packageExercises).toHaveLength(56);
+  expect(browserExercises).toHaveLength(289);
+  expect(packageExercises).toHaveLength(87);
   // Drive the live worker instance so the test preserves the production bundler's loading mode.
   await page.addInitScript(() => {
     const workers: Worker[] = [];

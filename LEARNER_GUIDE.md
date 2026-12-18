@@ -11,7 +11,7 @@ Chào mừng bạn đến với **AI Forge V2** — môi trường học tập A
   - **L1–L3**: Làm rõ đề, nhắc khái niệm, chỉ hướng tiếp cận (giữ nguyên quyền `MASTERED`).
   - **L4**: Mã giả khái niệm bằng tiếng Việt (không chép sẵn code Python).
   - **L5**: Khung cấu trúc có chỗ trống `___`.
-  - **L6 (hoặc bấm "Xem giải thích & đáp án" sau khi chọn sai trắc nghiệm)**: Mở lời giải đối chiếu — sẽ gắn cờ `usedSolutionReveal = true` và bài đó **không** được tính tự giải độc lập để lên `MASTERED` cho tới khi bạn tự làm lại sạch mà không mở L6.
+  - **L6 (hoặc bấm "Xem giải thích & đáp án" sau khi chọn sai trắc nghiệm)**: Mở lời giải đối chiếu — sẽ gắn cờ `usedSolutionReveal = true` cố định cho bài tập đó; để khôi phục điều kiện tự lực lên `MASTERED` cho bài học, bạn cần tự giải độc lập **bài tập biến thể (`*-variant-*`)** của bài học đó (với mức gợi ý `<= L4`, không mở `L6`).
 
 ---
 
@@ -41,5 +41,5 @@ Mỗi bài học đi qua 6 trạng thái trong `/learn/[lessonId]`:
 ## 4. Kỷ luật 420 phút/tuần & Project Studio
 
 - **Quỹ thời gian cố định 7 giờ/tuần (`420 phút`)**: Trang `/roadmap` tự đóng gói lại từng tuần theo mức ngân sách bạn chọn (`60..420 phút` ở `/settings`), luôn giữ quỹ **ôn tập chủ động (Spaced Review)** mỗi tuần và giãn sang Tuần 13–14 nếu bật nhiều bài tăng cường.
-- **Project Studio (`/projects`)**: Mỗi dự án (`mini-01..05`, `project-1..3`, `research-extension`) có sẵn thư mục `starter/` (chứa TODO cố ý fail test) và `reference/`. Để đánh dấu hoàn thành dự án trên IDE, bạn cần hoàn tất đủ tất cả mốc **VÀ** dán kết quả chạy `unittest` hợp lệ (`Ran ... OK`).
+- **Project Studio (`/projects`)**: Mỗi dự án trong 10 dự án (`mini-01..05`, `project-1..3`, `project-4-da-ecommerce`, `research-extension`) có sẵn thư mục `starter/` (chứa TODO cố ý fail test) và `reference/`. Để đánh dấu hoàn thành dự án trên IDE, bạn cần hoàn tất đủ tất cả mốc **VÀ** chạy `npm.cmd run verify:project -- <projectId>` để lấy biên lai `AIFORGE-PROJECT-RECEIPT-V1` (hoặc kết quả `unittest` hợp lệ).
 - **Sao lưu định kỳ (`/settings`)**: Luôn bấm **Xuất sao lưu JSON** định kỳ trước khi dọn cache trình duyệt để giữ toàn bộ lịch sử học tập và tiến độ.

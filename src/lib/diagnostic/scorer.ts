@@ -32,6 +32,70 @@ export interface DiagnosticSubmissionInput {
   passedCodeQuestionIds?: string[];
 }
 
+export interface DomainScoreGranularity {
+  domain: DiagnosticDomain;
+  questionCount: number;
+  totalPoints: number;
+  achievableScores: number[];
+  canHitExactHalf: boolean;
+  minScoreForQuickReview: number | null;
+}
+
+/**
+ * Computes the exact discrete set of achievable rounded scores (0..1) per diagnostic domain
+ * from the active question bank and point weights so placement threshold behavior is transparent.
+ */
+export function getAchievableDomainScores(
+  questionsOrSpec:
+    | readonly Pick<AssessmentQuestionSpec, 'domain' | 'points'>[]
+    | { questions: readonly Pick<AssessmentQuestionSpec, 'domain' | 'points'>[] },
+): Record<DiagnosticDomain, DomainScoreGranularity> {
+  const questions = Array.isArray(questionsOrSpec)
+    ? questionsOrSpec
+    : (questionsOrSpec as { questions: readonly Pick<AssessmentQuestionSpec, 'domain' | 'points'>[] }).questions;
+  const byDomain = new Map<DiagnosticDomain, number[]>();
+  for (const domain of Object.keys(DIAGNOSTIC_DOMAIN_LABELS_VI) as DiagnosticDomain[]) {
+    byDomain.set(domain, []);
+  }
+  for (const q of questions) {
+    const dom = q.domain as DiagnosticDomain;
+    if (byDomain.has(dom)) {
+      const pts = Number.isFinite(q.points) && q.points > 0 ? q.points : 1;
+      byDomain.get(dom)!.push(pts);
+    }
+  }
+
+  const out = {} as Record<DiagnosticDomain, DomainScoreGranularity>;
+  for (const domain of Object.keys(DIAGNOSTIC_DOMAIN_LABELS_VI) as DiagnosticDomain[]) {
+    const weights = byDomain.get(domain) ?? [];
+    const totalPoints = weights.reduce((sum, p) => sum + p, 0);
+    let sums = new Set<number>([0]);
+    for (const w of weights) {
+      const next = new Set<number>(sums);
+      for (const s of sums) next.add(s + w);
+      sums = next;
+    }
+    const achievableScores =
+      totalPoints > 0
+        ? Array.from(
+            new Set(Array.from(sums).map((earned) => Number((earned / totalPoints).toFixed(2)))),
+          ).sort((a, b) => a - b)
+        : [0];
+    const quickCutoff = domain === 'D1_CPP_LOGIC' ? 0.75 : 0.85;
+    const qualifying = achievableScores.filter((s) => s >= quickCutoff);
+
+    out[domain] = {
+      domain,
+      questionCount: weights.length,
+      totalPoints,
+      achievableScores,
+      canHitExactHalf: achievableScores.includes(0.5),
+      minScoreForQuickReview: qualifying.length > 0 ? qualifying[0]! : null,
+    };
+  }
+  return out;
+}
+
 function isQuestionCorrect(
   q: AssessmentQuestionSpec,
   answer: unknown,
@@ -49,8 +113,11 @@ function isQuestionCorrect(
     return expected.length === actual.length && expected.every((v, idx) => v === actual[idx]);
   }
   if (q.type === 'NUMERIC') {
-    const parsed = typeof answer === 'number' ? answer : Number(answer);
-    if (Number.isNaN(parsed) || q.numericAnswer === undefined) return false;
+    if (answer === null || answer === undefined || answer === '' || typeof answer === 'boolean') {
+      return false;
+    }
+    const parsed = typeof answer === 'number' ? answer : Number(String(answer).trim());
+    if (!Number.isFinite(parsed) || q.numericAnswer === undefined) return false;
     const tol = q.numericTolerance ?? 0;
     return Math.abs(parsed - q.numericAnswer) <= tol;
   }
@@ -64,24 +131,26 @@ function isQuestionCorrect(
 }
 
 export function classifyStandardPlacement(score: number): PlacementDecision {
-  if (score < 0.5) return 'EXTRA_PRACTICE';
-  if (score < 0.85) return 'FULL_STUDY';
+  const safeScore = Number.isFinite(score) ? score : 0;
+  if (safeScore < 0.5) return 'EXTRA_PRACTICE';
+  if (safeScore < 0.85) return 'FULL_STUDY';
   return 'QUICK_REVIEW';
 }
 
 export function scoreDiagnosticAssessment(input: DiagnosticSubmissionInput): DiagnosticResult {
   const passedCodeIds = new Set(input.passedCodeQuestionIds ?? []);
+  const answers = input.answers ?? {};
   const totals: Record<string, { earned: number; possible: number }> = {};
 
-  for (const q of input.questions) {
+  for (const q of input.questions ?? []) {
     let bucket = totals[q.domain];
     if (!bucket) {
       bucket = { earned: 0, possible: 0 };
       totals[q.domain] = bucket;
     }
-    const pts = q.points ?? 1;
+    const pts = Number.isFinite(q.points) && q.points > 0 ? q.points : 1;
     bucket.possible += pts;
-    if (isQuestionCorrect(q, input.answers[q.id], passedCodeIds)) {
+    if (isQuestionCorrect(q, answers[q.id], passedCodeIds)) {
       bucket.earned += pts;
     }
   }
@@ -155,12 +224,16 @@ export function scoreDiagnosticAssessment(input: DiagnosticSubmissionInput): Dia
       ? 'lesson-p01-09'
       : 'lesson-p01-01';
 
+  const safeDuration = Number.isFinite(input.durationMinutes)
+    ? Math.max(1, Math.round(input.durationMinutes))
+    : 1;
+
   return {
     assessmentId: 'assess-diag-00',
     completedAt: new Date().toISOString(),
-    durationMinutes: Math.max(1, Math.round(input.durationMinutes)),
+    durationMinutes: safeDuration,
     domainScores,
-    aiHabitSelfReport: input.aiHabitSelfReport,
+    aiHabitSelfReport: input.aiHabitSelfReport ?? 'occasional',
     aiDependencyRisk,
     placements,
     recommendedStartingLessonId,

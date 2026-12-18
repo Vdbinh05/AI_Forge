@@ -390,8 +390,15 @@ describe('7. M5 Security Hardening: Safe URL Allowlist & Pyodide Import Sandbox'
   });
 
   it('blocks js/pyodide/network modules in HARNESS_PYTHON while preserving stdlib and restoring sys.modules', () => {
-    const venvPython = path.resolve(process.cwd(), '.venv', 'Scripts', 'python.exe');
-    const pythonExe = existsSync(venvPython) ? venvPython : 'python';
+    const winVenv = path.resolve(process.cwd(), '.venv', 'Scripts', 'python.exe');
+    const posixVenv = path.resolve(process.cwd(), '.venv', 'bin', 'python');
+    const pythonExe = existsSync(winVenv)
+      ? winVenv
+      : existsSync(posixVenv)
+        ? posixVenv
+        : process.platform === 'win32'
+          ? 'python'
+          : 'python3';
 
     const driver = `
 import json, sys, types

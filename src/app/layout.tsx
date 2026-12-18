@@ -1,29 +1,41 @@
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Sans, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { AppShell } from '@/components/AppShell';
 
-const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-ibm-plex',
+const beVietnamPro = localFont({
+  src: [
+    { path: './fonts/BeVietnamPro-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/BeVietnamPro-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/BeVietnamPro-600.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/BeVietnamPro-700.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-be-vietnam',
   display: 'swap',
+  fallback: ['Segoe UI', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600'],
+const jetbrainsMono = localFont({
+  src: [
+    { path: './fonts/JetBrainsMono-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/JetBrainsMono-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/JetBrainsMono-600.woff2', weight: '600', style: 'normal' },
+  ],
   variable: '--font-jetbrains-mono',
   display: 'swap',
+  fallback: ['Consolas', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
 });
 
 export const metadata: Metadata = {
-  title: 'AI Forge V3 — Nền tảng học AI & Thị giác máy tính cá nhân hóa',
+  title: 'AI Forge — Xưởng học Python, Toán AI & Thị giác máy tính',
   description:
-    'IDE học tập local-first cho sinh viên CNTT nền C++: phục hồi Python, toán AI, PyTorch 8GB VRAM và lộ trình 420 phút/tuần.',
+    'Sổ tay thực hành kỹ thuật và IDE local-first cho sinh viên CNTT chuyển từ C++ sang Python, AI Engineering và Data Analytics trên quỹ 420 phút/tuần.',
 };
 
 export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
   colorScheme: 'light dark',
 };
 
@@ -47,7 +59,7 @@ export default function RootLayout({
     <html
       lang="vi"
       suppressHydrationWarning
-      className={`${ibmPlexSans.variable} ${jetbrainsMono.variable}`}
+      className={`${beVietnamPro.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <meta name="color-scheme" content="light dark" />

@@ -16,6 +16,7 @@ export const PROJECT_ID_TO_DIR = {
   'proj-1-image-classifier': 'project-1-image-classifier',
   'proj-2-visual-search': 'project-2-visual-search',
   'proj-3-rag-system': 'project-3-rag-system',
+  'proj-4-da-ecommerce': 'project-4-da-ecommerce',
   'proj-research-ext': 'research-extension',
 };
 
@@ -81,7 +82,7 @@ export function collectPyFilesDigestSource(dirPath) {
         walk(full);
       } else if (item.isFile() && item.name.endsWith('.py')) {
         const rel = path.relative(dirPath, full).replace(/\\/g, '/');
-        const content = readFileSync(full, 'utf8').replace(/\r\n/g, '\n').trim();
+        const content = readFileSync(full, 'utf8').replace(/\r\n?/g, '\n').trim();
         entries.push(`${rel}::${content}`);
       }
     }
@@ -169,7 +170,7 @@ export function runSingleProjectReceiptVerify(
     return 3;
   }
 
-  const digestSource = collectPyFilesDigestSource(candidateDir).replace(/\r\n/g, '\n').trim();
+  const digestSource = collectPyFilesDigestSource(candidateDir).replace(/\r\n?/g, '\n').trim();
   if (!digestSource) {
     console.error(`Không tìm thấy tệp mã nguồn Python (.py) nào trong: ${candidateDir}`);
     return 1;
@@ -390,7 +391,7 @@ if (isCli) {
     }
     process.exit(runSingleProjectReceiptVerify(process.cwd(), projectId, targetVariant, workspaceDir));
   } else {
-    console.log('=== Running verify:projects (9 Python projects starter-fail / reference-pass) ===');
+    console.log('=== Running verify:projects (Python projects starter-fail / reference-pass) ===');
     const res = runPythonProjectsCheck(process.cwd());
     console.log(`Summary: ${res.summary} (${res.durationSec}s)`);
     process.exit(res.status);

@@ -92,19 +92,20 @@ export function EnglishHubClient({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight m-0">
-          Tiếng Anh Kỹ thuật (Track B) &amp; Từ điển Song ngữ C++ → AI ({glossary.length} thuật ngữ)
-        </h1>
-        <p className="text-sm mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
-          Đọc hiểu tài liệu kỹ thuật/traceback thực tế theo tuần, tự tóm tắt theo rubric, ôn thẻ
-          SM-2 và tra cứu đối chiếu từ điển.
-        </p>
-      </div>
+      <header className="study-page-heading">
+        <div>
+          <h1>
+            Tiếng Anh Kỹ thuật (Track B) &amp; Từ điển Song ngữ C++ → AI ({glossary.length} thuật ngữ)
+          </h1>
+          <p>
+            Đọc hiểu tài liệu kỹ thuật và traceback tiếng Anh thực tế theo tuần, tự tóm tắt theo rubric, ôn thẻ SM-2 và tra cứu đối chiếu.
+          </p>
+        </div>
+      </header>
 
       {/* Track B Weekly Technical English Readings */}
       {readings.length > 0 && activeReading && (
-        <section className="surface-card p-5 space-y-4 min-w-0">
+        <section className="surface-card p-6 space-y-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
             <h2 className="text-base font-semibold m-0">
               Bài đọc Tiếng Anh Kỹ thuật theo Tuần ({readings.length} bài Track B)
@@ -136,32 +137,44 @@ export function EnglishHubClient({
             </select>
           </div>
 
-          <div className="surface-subtle p-4 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+          <div className="surface-subtle p-5 space-y-3">
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 text-xs"
+              style={{ color: 'var(--text-muted)' }}
+            >
               <span>Chủ đề: {activeReading.topicVi}</span>
               <Link href={`/learn/${activeReading.lessonId}`} style={{ color: 'var(--accent)' }}>
-                Mở bài học {activeReading.lessonId}
+                Mở bài học {activeReading.lessonId} →
               </Link>
             </div>
-            <MarkdownLesson content={activeReading.passageEn} />
+            <div lang="en">
+              <MarkdownLesson content={activeReading.passageEn} />
+            </div>
           </div>
 
           {activeReading.vocabulary.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {activeReading.vocabulary.map((v, i) => (
-                <div key={i} className="rounded border p-2.5 text-xs space-y-0.5" style={{ borderColor: 'var(--border-hairline)' }}>
+                <div
+                  key={i}
+                  className="rounded-md border p-3 text-xs space-y-1"
+                  style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
+                >
                   <div className="font-semibold">
-                    {v.wordEn} <span style={{ color: 'var(--text-muted)' }}>({v.pos})</span> —{' '}
+                    <span lang="en">{v.wordEn}</span>{' '}
+                    <span style={{ color: 'var(--text-muted)' }}>({v.pos})</span> —{' '}
                     <span style={{ color: 'var(--accent)' }}>{v.meaningVi}</span>
                   </div>
-                  <div className="font-mono opacity-85">{v.exampleEn}</div>
+                  <div lang="en" className="font-mono opacity-85">
+                    {v.exampleEn}
+                  </div>
                 </div>
               ))}
             </div>
           )}
 
           {activeReading.comprehensionQuestions.length > 0 && (
-            <div className="space-y-3 border-t pt-3" style={{ borderColor: 'var(--border-hairline)' }}>
+            <div className="space-y-3 border-t pt-4" style={{ borderColor: 'var(--border-hairline)' }}>
               <h3 className="text-sm font-semibold m-0">Câu hỏi đọc hiểu</h3>
               {activeReading.comprehensionQuestions.map((cq) => {
                 const picked = readingAnswers[cq.id];
@@ -172,14 +185,16 @@ export function EnglishHubClient({
                     <div className="font-medium">
                       <MarkdownLesson inline content={cq.questionVi} />
                     </div>
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       {cq.optionsVi.map((opt, oIdx) => (
                         <label
                           key={oIdx}
-                          className="flex items-start gap-2 rounded border p-2 text-xs cursor-pointer"
+                          className="flex items-start gap-2.5 rounded-md border p-2.5 text-xs cursor-pointer"
                           style={{
                             borderColor:
                               picked === oIdx ? 'var(--accent)' : 'var(--border-hairline)',
+                            backgroundColor:
+                              picked === oIdx ? 'var(--accent-soft)' : 'transparent',
                           }}
                         >
                           <input
@@ -203,7 +218,7 @@ export function EnglishHubClient({
                     </button>
                     {checked && (
                       <div
-                        className="rounded border p-2 text-xs"
+                        className="rounded-md border p-2.5 text-xs"
                         style={{
                           borderColor: isRight ? 'var(--success)' : 'var(--danger)',
                           backgroundColor: isRight ? 'var(--success-soft)' : 'var(--danger-soft)',
@@ -219,7 +234,7 @@ export function EnglishHubClient({
             </div>
           )}
 
-          <div className="border-t pt-3 space-y-2" style={{ borderColor: 'var(--border-hairline)' }}>
+          <div className="border-t pt-4 space-y-2" style={{ borderColor: 'var(--border-hairline)' }}>
             <h3 className="text-sm font-semibold m-0">Tóm tắt lại bằng tiếng Việt (tự kiểm tra)</h3>
             <p className="text-xs m-0" style={{ color: 'var(--text-secondary)' }}>
               <MarkdownLesson inline content={activeReading.summaryPromptVi} />
@@ -261,13 +276,13 @@ export function EnglishHubClient({
             <h2 className="text-base font-semibold m-0">
               Thẻ ôn tập SM-2 ({(cardIndex % vocabDeck.length) + 1}/{vocabDeck.length})
             </h2>
-            <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
-              {activeCard.pos} · Interval: {activeSchedule.intervalDays}d
+            <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
+              {activeCard.pos} · Chu kỳ hiện tại: {activeSchedule.intervalDays}d
             </span>
           </div>
 
           <div className="surface-subtle p-4 space-y-2">
-            <div className="text-xl font-bold">
+            <div lang="en" className="text-xl font-semibold">
               <MarkdownLesson inline content={activeCard.wordEn} />
             </div>
             <pre
@@ -278,7 +293,7 @@ export function EnglishHubClient({
             </pre>
             {showMeaning && (
               <div
-                className="pt-2 border-t text-sm space-y-1"
+                className="pt-2.5 border-t text-sm space-y-1"
                 style={{ borderColor: 'var(--border-hairline)' }}
               >
                 <div className="font-medium">
@@ -314,14 +329,14 @@ export function EnglishHubClient({
           </div>
 
           {lastRatedMsg && (
-            <div className="text-xs" style={{ color: 'var(--success)' }}>
+            <div role="status" className="text-xs font-medium" style={{ color: 'var(--success)' }}>
               {lastRatedMsg}
             </div>
           )}
         </section>
       )}
 
-      {/* Glossary search & table */}
+      {/* Glossary search & cards */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold m-0">
@@ -333,7 +348,7 @@ export function EnglishHubClient({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Lọc thuật ngữ Anh hoặc Việt..."
-            className="rounded-md border px-3 py-1.5 text-sm w-64"
+            className="rounded-md border px-3 py-1.5 text-sm w-full sm:w-64"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-strong)',
@@ -346,7 +361,7 @@ export function EnglishHubClient({
           {filteredGlossary.map((g) => (
             <article key={g.id} className="surface-card p-4 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold m-0">
+                <h3 lang="en" className="text-sm font-semibold m-0">
                   <MarkdownLesson inline content={g.termEn} />
                 </h3>
                 <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
@@ -356,11 +371,11 @@ export function EnglishHubClient({
               <div className="text-xs font-semibold" style={{ color: 'var(--accent)' }}>
                 <MarkdownLesson inline content={g.termVi} />
               </div>
-              <p className="text-xs m-0" style={{ color: 'var(--text-secondary)' }}>
+              <p className="text-xs m-0 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                 <MarkdownLesson inline content={g.definitionVi} />
               </p>
               {g.cppAnalogyVi && (
-                <p className="text-xs m-0" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-xs m-0 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                   <strong>C++:</strong> <MarkdownLesson inline content={g.cppAnalogyVi} />
                 </p>
               )}

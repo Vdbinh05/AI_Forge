@@ -1,0 +1,122 @@
+﻿[INFO] PATH python = C:\Program Files\Python313\python.exe
+[STEP] npm.cmd run verify:examples (PATH python) | exit=0 | duration=7.12s
+
+> ai-forge-v2@0.2.0 verify:examples
+> python scripts/check-examples/verify.py
+
+Python verification PASSED (full): lessons(native_regular_track=89, native_gpu_track=29, syntax_only=7, non_py=0), exercises(native_regular_track=138, native_gpu_track=26, syntax_only=0), negative_checks(empty=164, starter=164, mutants=180, assess_starter_fail=15, assess_ref_pass=15, assess_syntax=0).
+
+[STEP] npm.cmd run verify:projects (default) | exit=0 | duration=18.55s
+
+> ai-forge-v2@0.2.0 verify:projects
+> node scripts/verify-projects/verify.mjs
+
+=== Running verify:projects (9 Python projects starter-fail / reference-pass) ===
+  [project] mini-01-cli-tracker: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-02-data-cleaner: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] mini-03-linalg-numpy-engine: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-04-sklearn-exp: reference=PASS (6 tests, skipped=1), starter=FAIL (expected)
+  [project] mini-05-pytorch-loop: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] project-1-image-classifier: reference=PASS (9 tests), starter=FAIL (expected)
+  [project] project-2-visual-search: reference=PASS (10 tests, skipped=2), starter=FAIL (expected)
+  [project] project-3-rag-system: reference=PASS (10 tests, skipped=1), starter=FAIL (expected)
+  [project] research-extension: reference=PASS (4 tests), starter=FAIL (expected)
+Summary: 9/9 reference pass (57 tests, 4 optional skips), 9/9 starter fail (18.0s)
+
+[STEP] npm.cmd run verify:projects (AIFORGE_PYTHON=.venv) | exit=0 | duration=3.39s
+
+> ai-forge-v2@0.2.0 verify:projects
+> node scripts/verify-projects/verify.mjs
+
+=== Running verify:projects (9 Python projects starter-fail / reference-pass) ===
+  [project] mini-01-cli-tracker: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-02-data-cleaner: reference=PASS (4 tests, skipped=1), starter=FAIL (expected)
+  [project] mini-03-linalg-numpy-engine: reference=PASS (5 tests, skipped=3), starter=FAIL (expected)
+  [project] mini-04-sklearn-exp: reference=PASS (6 tests, skipped=4), starter=FAIL (expected)
+  [project] mini-05-pytorch-loop: reference=PASS (4 tests, skipped=2), starter=FAIL (expected)
+  [project] project-1-image-classifier: reference=PASS (9 tests, skipped=5), starter=FAIL (expected)
+  [project] project-2-visual-search: reference=PASS (10 tests, skipped=4), starter=FAIL (expected)
+  [project] project-3-rag-system: reference=PASS (10 tests, skipped=1), starter=FAIL (expected)
+  [project] research-extension: reference=PASS (4 tests), starter=FAIL (expected)
+Summary: 9/9 reference pass (57 tests, 20 optional skips), 9/9 starter fail (2.8s)
+
+[STEP] npm.cmd run verify:projects (AIFORGE_PYTHON=.venv\stabilization-projects) | exit=0 | duration=23.21s
+
+> ai-forge-v2@0.2.0 verify:projects
+> node scripts/verify-projects/verify.mjs
+
+=== Running verify:projects (9 Python projects starter-fail / reference-pass) ===
+  [project] mini-01-cli-tracker: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-02-data-cleaner: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] mini-03-linalg-numpy-engine: reference=PASS (5 tests), starter=FAIL (expected)
+  [project] mini-04-sklearn-exp: reference=PASS (6 tests), starter=FAIL (expected)
+  [project] mini-05-pytorch-loop: reference=PASS (4 tests), starter=FAIL (expected)
+  [project] project-1-image-classifier: reference=PASS (9 tests), starter=FAIL (expected)
+  [project] project-2-visual-search: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] project-3-rag-system: reference=PASS (10 tests), starter=FAIL (expected)
+  [project] research-extension: reference=PASS (4 tests), starter=FAIL (expected)
+Summary: 9/9 reference pass (57 tests, 0 optional skips), 9/9 starter fail (22.7s)
+
+[STEP] npm.cmd run build | exit=0 | duration=12.15s
+
+> ai-forge-v2@0.2.0 prebuild
+> node scripts/sync-public-assets.mjs
+
+Đã đồng bộ và xác minh Pyodide 0.29.5 (numpy, sqlite3), Monaco 0.58.0 và thư viện tham khảo cục bộ.
+
+> ai-forge-v2@0.2.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 135ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1972ms
+  Running TypeScript ...
+  Finished TypeScript in 2.2s ...
+  Collecting page data using 23 workers ...
+  Generating static pages using 23 workers (0/11) ...
+  Generating static pages using 23 workers (2/11) 
+  Generating static pages using 23 workers (5/11) 
+  Generating static pages using 23 workers (8/11) 
+✓ Generating static pages using 23 workers (11/11) in 1395ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /assessments
+├ ƒ /assessments/[assessmentId]
+├ ƒ /career
+├ ○ /dashboard
+├ ƒ /english
+├ ○ /labs
+├ ƒ /labs/[labId]
+├ ƒ /learn
+├ ƒ /learn/[lessonId]
+├ ○ /notes
+├ ○ /onboarding
+├ ○ /playground
+├ ƒ /practice
+├ ƒ /practice/[exerciseId]
+├ ƒ /projects
+├ ƒ /projects/[projectId]
+├ ○ /resources
+├ ○ /roadmap
+└ ○ /settings
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+[BUILD CHUNKS]
+
+Name             Length    KB
+----             ------    --
+1eqdgvdclsx_9.js 431017 420.9
+1m154yggb1vfn.js 251837 245.9
+0hztniv_ldvvz.js 229288 223.9
+
+
+

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Library, Search } from 'lucide-react';
 import {
+  GRAPH_LESSONS,
   SOURCES,
   SOURCE_CATALOG_META,
   fetchReferenceIndex,
@@ -141,7 +142,6 @@ export default function ResourcesLibraryPage() {
     return () => {
       cancelled = true;
     };
-    // Run once on initial URL hydration
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -186,17 +186,16 @@ export default function ResourcesLibraryPage() {
   const sectionsToRender = selectedRefLesson?.sections ?? [];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight m-0">
-          Kho Nguồn Học Chính Thức &amp; Thư Viện Tham Khảo Mở
-        </h1>
-        <p className="text-sm mt-1 m-0" style={{ color: 'var(--text-secondary)' }}>
-          {SOURCES.length} tài liệu chính thức đã kiểm tra HTTP 200 (ngày{' '}
-          {SOURCE_CATALOG_META.verifiedAt.slice(0, 10)}) cùng kho tham khảo 542 bài đọc gốc
-          tải lười (lazy-fetch) phục vụ tra cứu mở rộng.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <header className="study-page-heading">
+        <div>
+          <h1>Kho Nguồn Học Chính Thức &amp; Thư Viện Tham Khảo Mở</h1>
+          <p>
+            {SOURCES.length} tài liệu chính thức đã kiểm tra HTTP 200 (ngày{' '}
+            {SOURCE_CATALOG_META.verifiedAt.slice(0, 10)}) cùng kho tham khảo 542 bài đọc gốc tải lười (lazy-fetch).
+          </p>
+        </div>
+      </header>
 
       {/* View Switcher */}
       <div className="flex flex-wrap gap-2 border-b pb-3" style={{ borderColor: 'var(--border-hairline)' }}>
@@ -214,29 +213,23 @@ export default function ResourcesLibraryPage() {
           className={activeTab === 'reference' ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
           onClick={() => void handleOpenReferenceTab()}
         >
-          <Library size={14} aria-hidden="true" />
+          <Library size={14} strokeWidth={1.5} aria-hidden="true" />
           <span>Thư viện tham khảo gốc (542 bài · ORIGINAL_ENGLISH)</span>
         </button>
       </div>
 
       {activeTab === 'sources' ? (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div>
-              <label htmlFor="source-category-select" className="sr-only">
-                Lọc theo danh mục nguồn
+          <div className="catalog-controls">
+            <div className="catalog-filter">
+              <label htmlFor="source-category-select" className="block text-xs font-medium mb-1" style={{ color: 'var(--text-muted)' }}>
+                Danh mục nguồn
               </label>
               <select
                 id="source-category-select"
                 aria-label="Lọc theo danh mục nguồn"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="rounded-md border px-3 py-1.5 text-sm"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-strong)',
-                  color: 'var(--text-primary)',
-                }}
               >
                 <option value="ALL">Tất cả danh mục ({SOURCES.length})</option>
                 {categories.map((c) => (
@@ -246,8 +239,8 @@ export default function ResourcesLibraryPage() {
                 ))}
               </select>
             </div>
-            <div>
-              <label htmlFor="source-search-input" className="sr-only">
+            <div className="catalog-filter">
+              <label htmlFor="source-search-input" className="block text-xs font-medium mb-1" style={{ color: 'var(--text-muted)' }}>
                 Tìm nguồn tài liệu
               </label>
               <input
@@ -257,19 +250,13 @@ export default function ResourcesLibraryPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Tìm tên sách, khóa học, tổ chức..."
-                className="rounded-md border px-3 py-1.5 text-sm w-64"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-strong)',
-                  color: 'var(--text-primary)',
-                }}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredSources.map((src) => (
-              <article key={src.id} className="surface-card p-4 space-y-2">
+              <article key={src.id} className="surface-card p-5 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
@@ -288,7 +275,7 @@ export default function ResourcesLibraryPage() {
                         className="btn-secondary text-xs shrink-0 no-underline"
                       >
                         <span>Mở</span>
-                        <ExternalLink size={12} aria-hidden="true" />
+                        <ExternalLink size={12} strokeWidth={1.5} aria-hidden="true" />
                       </a>
                     );
                   })()}
@@ -300,7 +287,7 @@ export default function ResourcesLibraryPage() {
                 <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
                   Chương trọng tâm: {src.chapters.join(' · ')}
                 </div>
-                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                <div className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
                   Giấy phép: {src.license} · HTTP {src.httpStatus}
                 </div>
               </article>
@@ -310,23 +297,22 @@ export default function ResourcesLibraryPage() {
       ) : (
         <div className="space-y-4">
           <div
-            className="rounded-md border p-3 text-xs space-y-1"
+            className="rounded-md border p-3.5 text-xs space-y-1"
             style={{
-              backgroundColor: 'var(--warning-soft)',
-              borderColor: 'var(--warning)',
+              backgroundColor: 'var(--bg-subtle)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-secondary)',
             }}
           >
             <div>
-              <strong>Nguồn gốc &amp; Trạng thái kiểm duyệt trung thực:</strong> Kho tham khảo gồm{' '}
+              <strong style={{ color: 'var(--text-primary)' }}>Nguồn gốc &amp; Trạng thái kiểm duyệt trung thực:</strong> Kho tham khảo gồm{' '}
               <strong>542 bài đọc tiếng Anh gốc</strong> nhập từ{' '}
               <code>{refIndex?.sourceRepo ?? 'rohitg00/ai-engineering-from-scratch'}</code> (MIT
               License, commit <code>{(refIndex?.sourceCommit ?? 'f5c9b4ac').slice(0, 8)}</code>).
             </div>
             <div>
               Nhãn minh bạch: <code>ORIGINAL_ENGLISH</code> · <code>UNREVIEWED_IMPORT</code> ·{' '}
-              <code>0 HUMAN_REVIEWED</code>. Lưu ý: số thứ tự <code>Upstream 00..19</code> là cấu
-              trúc của kho gốc tiếng Anh, <strong>tách biệt hoàn toàn</strong> với 125 bài học Việt
-              hóa cốt lõi (Core Phase 0–11) và <strong>không tính vào trần 420 phút/tuần</strong>.
+              <code>0 HUMAN_REVIEWED</code>. Cấu trúc <code>Upstream 00..19</code> tách biệt hoàn toàn với {GRAPH_LESSONS.length} bài học Việt hóa hoạt động và không tính vào trần 420 phút/tuần.
             </div>
           </div>
 
@@ -338,14 +324,14 @@ export default function ResourcesLibraryPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-end">
             <div className="space-y-1">
-              <label htmlFor="phase-chunk-select" className="block text-xs font-medium">
+              <label htmlFor="phase-chunk-select" className="block text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
                 Chọn chủ đề kho gốc (Upstream Phase 00–19):
               </label>
               <select
                 id="phase-chunk-select"
                 value={selectedPhaseChunk}
                 onChange={(e) => void handlePhaseChunkChange(e.target.value)}
-                className="w-full rounded-md border px-3 py-1.5 text-sm"
+                className="w-full rounded-md border px-3 py-2 text-sm"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-strong)',
@@ -361,14 +347,15 @@ export default function ResourcesLibraryPage() {
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="ref-library-search" className="block text-xs font-medium">
+              <label htmlFor="ref-library-search" className="block text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
                 Tìm kiếm xuyên suốt 542 bài đọc tham khảo (tiêu đề, từ khóa, đường dẫn):
               </label>
               <div className="relative">
                 <Search
                   size={14}
+                  strokeWidth={1.5}
                   aria-hidden="true"
-                  className="absolute left-3 top-2.5"
+                  className="absolute left-3 top-3"
                   style={{ color: 'var(--text-muted)' }}
                 />
                 <input
@@ -377,7 +364,7 @@ export default function ResourcesLibraryPage() {
                   value={refQuery}
                   onChange={(e) => setRefQuery(e.target.value)}
                   placeholder="Ví dụ: attention, backpropagation, quantization, rag, lora..."
-                  className="w-full rounded-md border pl-8 pr-3 py-1.5 text-sm"
+                  className="w-full rounded-md border pl-8 pr-3 py-2 text-sm"
                   style={{
                     backgroundColor: 'var(--bg-surface)',
                     borderColor: 'var(--border-strong)',
@@ -394,8 +381,8 @@ export default function ResourcesLibraryPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="surface-card p-3 space-y-1 max-h-[38rem] overflow-y-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            <div className="surface-card p-3 space-y-1 max-h-[38rem] overflow-y-auto min-w-0">
               {normalizedRefQuery ? (
                 <>
                   <div className="px-2 py-1 text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
@@ -456,7 +443,7 @@ export default function ResourcesLibraryPage() {
               )}
             </div>
 
-            <div className="surface-card p-5 lg:col-span-2 space-y-4">
+            <div className="surface-card p-6 lg:col-span-2 space-y-4 min-w-0">
               {selectedRefLesson ? (
                 <>
                   <div className="border-b pb-3 space-y-1.5" style={{ borderColor: 'var(--border-hairline)' }}>
@@ -464,9 +451,9 @@ export default function ResourcesLibraryPage() {
                       <span
                         className="inline-block rounded border px-2 py-0.5 text-[11px] font-mono"
                         style={{
-                          backgroundColor: 'var(--warning-soft)',
-                          borderColor: 'var(--warning)',
-                          color: 'var(--text-primary)',
+                          backgroundColor: 'var(--bg-subtle)',
+                          borderColor: 'var(--border-strong)',
+                          color: 'var(--text-secondary)',
                         }}
                       >
                         {selectedRefLesson.translationStatus} ·{' '}
@@ -476,12 +463,12 @@ export default function ResourcesLibraryPage() {
                         {sectionsToRender.length} mục nội dung đầy đủ (không cắt bớt)
                       </span>
                     </div>
-                    <h2 className="text-lg font-bold m-0">{selectedRefLesson.title}</h2>
+                    <h2 lang="en" className="text-lg font-semibold m-0">{selectedRefLesson.title}</h2>
                     <div className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
                       {selectedRefLesson.originalPath} · {selectedRefLesson.license ?? 'MIT'}
                     </div>
                   </div>
-                  <div className="space-y-4">
+                  <div lang="en" className="space-y-4">
                     {sectionsToRender.map((sec, idx) => (
                       <div key={idx} className="space-y-1">
                         {sec.heading && <h3 className="text-sm font-semibold m-0">{sec.heading}</h3>}

@@ -23,6 +23,7 @@ import {
 } from '@/lib/diagrams/mermaidFlowchart';
 import { db } from '@/lib/storage/db';
 import type { TestCase } from '@/types/domain';
+import { resolvePythonExecutable } from '../../scripts/resolve-python.mjs';
 
 interface HarnessExecutionItem {
   label: string;
@@ -46,11 +47,7 @@ interface HarnessExecutionOutput {
 }
 
 function resolveVenvPython(): string {
-  const winVenv = path.resolve(process.cwd(), '.venv', 'Scripts', 'python.exe');
-  if (fs.existsSync(winVenv)) return winVenv;
-  const posixVenv = path.resolve(process.cwd(), '.venv', 'bin', 'python');
-  if (fs.existsSync(posixVenv)) return posixVenv;
-  return 'python';
+  return resolvePythonExecutable(process.cwd());
 }
 
 function runHarnessBatch(items: HarnessExecutionItem[]): Record<string, HarnessExecutionOutput> {
@@ -334,8 +331,8 @@ describe('Swarm UX & Grader Adversarial Regression Suite', () => {
       const wrongIdx = (variantLessMcq.correctOptionIndex! + 1) % variantLessMcq.optionsVi!.length;
       const rightIdx = variantLessMcq.correctOptionIndex!;
 
-      // Omit hasVariantExercise prop to also verify automatic resolution from getLessonVariantsMap('lesson-p05-05') === false
-      const { unmount } = render(React.createElement(ExerciseCard, { exercise: variantLessMcq }));
+      // Pass explicit hasVariantExercise: false to test the no-variant warning branch (since all 135 lessons now have real variants!)
+      const { unmount } = render(React.createElement(ExerciseCard, { exercise: variantLessMcq, hasVariantExercise: false }));
 
       const radios = screen.getAllByRole('radio');
       fireEvent.click(radios[wrongIdx]!);

@@ -23,7 +23,9 @@
     "verify:all": "node scripts/verify-all.mjs",
     "sync:assets:check": "node scripts/sync-public-assets.mjs --check",
     "prestart": "node scripts/sync-public-assets.mjs --check",
-    "test:e2e:localhost": "playwright test -c tests/e2e/playwright.config.ts localhost-only.spec.ts"
+    "test:e2e:localhost": "playwright test -c tests/e2e/playwright.config.ts localhost-only.spec.ts",
+    "audit:inventory": "node scripts/audit-inventory.mjs",
+    "verify:cuda": "python scripts/verify-target-env/verify_rtx4060_cuda_amp.py"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",

@@ -23,6 +23,7 @@ import type {
   ExerciseInteractionState,
   LessonProgress,
   ProjectMilestoneProgress,
+  ReviewSchedule,
 } from '@/types/domain';
 
 const DIAGNOSTIC_ID = 'assess-diag-00';
@@ -54,11 +55,6 @@ type ExerciseIndexTuple = [
   variantOfExerciseId?: string | null,
 ];
 
-type LessonExerciseEntry = {
-  core: string[];
-  variants: Record<string, string[]>;
-};
-
 const curriculumNodes = [
   ...GRAPH_LESSONS.map((node) => ({ ...node, href: `/learn/${node.id}` })),
   ...GRAPH_ASSESSMENTS.map((node) => ({
@@ -69,7 +65,7 @@ const curriculumNodes = [
 ];
 const nodesById = new Map<string, CurriculumNode>(curriculumNodes.map((node) => [node.id, node]));
 const gradingRulesById = new Map(
-  Object.entries(evidenceIndex.assessments) as [
+  Object.entries(evidenceIndex.assessments) as unknown as [
     string,
     Pick<AssessmentSpec, 'phaseId' | 'passThreshold' | 'questions'>,
   ][],
@@ -77,19 +73,18 @@ const gradingRulesById = new Map(
 const gateByPhase = new Map([...gradingRulesById].map(([id, { phaseId }]) => [phaseId, id]));
 const phaseByLesson = new Map(GRAPH_LESSONS.map((lesson) => [lesson.id, lesson.phaseId]));
 const exercises = new Map<string, ExerciseIndexTuple>(
-  Object.entries(evidenceIndex.exercises) as [string, ExerciseIndexTuple][],
+  Object.entries(evidenceIndex.exercises) as unknown as [string, ExerciseIndexTuple][],
 );
-const lessonExerciseSpecs = new Map<string, LessonExerciseEntry>(
-  Object.entries(
-    (evidenceIndex as { lessonExercises?: Record<string, LessonExerciseEntry> }).lessonExercises ?? {},
-  ),
-);
-
 const exerciseIdsByLesson = new Map<string, string[]>();
+const variantsByLesson = new Map<string, Record<string, string[]>>();
 const exerciseIdsBySkill = new Map<string, string[]>();
 for (const [id, [lessonId, skillIds, , , , variantOf]] of exercises) {
   if (!variantOf) {
     exerciseIdsByLesson.set(lessonId, [...(exerciseIdsByLesson.get(lessonId) ?? []), id]);
+  } else {
+    const mapForLesson = variantsByLesson.get(lessonId) ?? {};
+    mapForLesson[variantOf] = [...(mapForLesson[variantOf] ?? []), id];
+    variantsByLesson.set(lessonId, mapForLesson);
   }
   for (const skillId of skillIds) {
     exerciseIdsBySkill.set(skillId, [...(exerciseIdsBySkill.get(skillId) ?? []), id]);
@@ -97,11 +92,11 @@ for (const [id, [lessonId, skillIds, , , , variantOf]] of exercises) {
 }
 
 export function getLessonCoreRequiredExerciseIds(lessonId: string): string[] {
-  return lessonExerciseSpecs.get(lessonId)?.core ?? exerciseIdsByLesson.get(lessonId) ?? [];
+  return exerciseIdsByLesson.get(lessonId) ?? [];
 }
 
 export function getLessonVariantsMap(lessonId: string): Record<string, string[]> {
-  return lessonExerciseSpecs.get(lessonId)?.variants ?? {};
+  return variantsByLesson.get(lessonId) ?? {};
 }
 
 export function hasPythonQuickReview(diagnostic: DiagnosticResult | null): boolean {
@@ -111,30 +106,85 @@ export function hasPythonQuickReview(diagnostic: DiagnosticResult | null): boole
   );
 }
 
+const ALTERNATIVE_PREREQUISITE_SETS: Record<string, readonly (readonly string[])[]> = {
+  // Data Analyst branch schedules lesson-eng-08 immediately after shared Phase 0-2 foundation
+  // (lesson-eng-04 + assess-p02-mastery) without requiring Phase 3-4 AI/ML gates.
+  'lesson-eng-08': [
+    ['lesson-eng-07', 'lesson-p04-08'],
+    ['lesson-eng-04', 'assess-p02-mastery'],
+  ],
+};
+
+const KNOWN_PRACTICE_DRILL_IDS = new Set([
+  'drill-math-linalg',
+  'drill-math-calculus-grad',
+  'drill-math-prob-stats-metrics',
+  'drill-p01-refs-memory',
+  'drill-p01-collections-debug',
+  'drill-p01-traceback-lab',
+  'drill-p02-git-venv',
+  'drill-p03-vector-grad',
+  'drill-p04-leakage-audit',
+  'drill-eng-glossary',
+  'drill-da-sql-join-grain',
+  'drill-da-ab-stats',
+]);
+
+function stripPartSuffix(id: string): string {
+  return id.split('__part')[0] ?? id;
+}
+
+function getEffectiveMissingPrerequisiteIds(
+  id: string,
+  completedIds: ReadonlySet<string>,
+): string[] {
+  const baseId = stripPartSuffix(id);
+  const altSets = ALTERNATIVE_PREREQUISITE_SETS[baseId];
+  if (altSets && altSets.length > 0) {
+    let bestMissing: string[] | null = null;
+    for (const reqSet of altSets) {
+      const missing = reqSet.filter((requiredId) => !completedIds.has(requiredId));
+      if (missing.length === 0) return [];
+      if (bestMissing === null || missing.length < bestMissing.length) {
+        bestMissing = missing;
+      }
+    }
+    return bestMissing ?? [];
+  }
+  return (nodesById.get(baseId)?.prerequisites ?? []).filter(
+    (requiredId) => !completedIds.has(requiredId),
+  );
+}
+
 export function getLessonMasteryGateId(lessonId: string): string | undefined {
-  const phaseId = phaseByLesson.get(lessonId);
+  const phaseId = phaseByLesson.get(stripPartSuffix(lessonId));
   return phaseId ? gateByPhase.get(phaseId) : undefined;
 }
 
 export function getMissingPrerequisites(id: string, completedIds: ReadonlySet<string>) {
-  return (nodesById.get(id)?.prerequisites ?? [])
-    .filter((requiredId) => !completedIds.has(requiredId))
-    .map(
-      (requiredId) =>
-        nodesById.get(requiredId) ?? {
-          id: requiredId,
-          titleVi: requiredId,
-          prerequisites: [],
-          href: '/roadmap',
-        },
-    );
+  return getEffectiveMissingPrerequisiteIds(id, completedIds).map(
+    (requiredId) =>
+      nodesById.get(requiredId) ?? {
+        id: requiredId,
+        titleVi: requiredId,
+        prerequisites: [],
+        href: '/roadmap',
+      },
+  );
 }
 
 export function getCurriculumActivityHref(id: string): string {
-  return nodesById.get(id)?.href ?? '/practice';
+  const baseId = stripPartSuffix(id);
+  if (baseId.startsWith('review-')) {
+    return '/notes';
+  }
+  if (KNOWN_PRACTICE_DRILL_IDS.has(baseId) || baseId.startsWith('drill-')) {
+    return `/practice/${baseId}`;
+  }
+  return nodesById.get(baseId)?.href ?? '/practice';
 }
 
-interface CurriculumEvidence {
+export interface CurriculumEvidence {
   lessonProgress: LessonProgress[];
   codingAttempts: CodingAttempt[];
   assessmentResults: AssessmentResult[];
@@ -142,6 +192,8 @@ interface CurriculumEvidence {
   completedProjectIds: string[];
   diagnosticResult: DiagnosticResult | null;
   exerciseStates?: ExerciseInteractionState[];
+  reviewSchedules?: ReviewSchedule[];
+  nowIso?: string;
 }
 
 function getStoredVerifiedCodeIds(
@@ -181,7 +233,10 @@ function gradeHistoricalAssessment(result: AssessmentResult): AssessmentResult[]
   ];
 }
 
-function scoreHistoricalDiagnostic(result: AssessmentResult) {
+function scoreHistoricalDiagnostic(
+  result: AssessmentResult,
+  fallbackHabit: DiagnosticResult['aiHabitSelfReport'] = 'never',
+) {
   const answers = { ...result.answers };
   for (const question of diagnosticQuestions) {
     if (question.type === 'CODE_DEBUG') delete answers[question.id];
@@ -190,7 +245,7 @@ function scoreHistoricalDiagnostic(result: AssessmentResult) {
     questions: diagnosticQuestions,
     answers,
     passedCodeQuestionIds: getStoredVerifiedCodeIds(diagnosticQuestions, result, true),
-    aiHabitSelfReport: 'never',
+    aiHabitSelfReport: fallbackHabit,
     durationMinutes: 1,
   });
 }
@@ -229,8 +284,6 @@ export function resolveCurriculumProgress(evidence: CurriculumEvidence) {
     attemptsByLesson.set(attempt.lessonId, list);
   }
 
-  // V3-ACAD-002: A lesson enters availableEvidence ONLY when ALL core required exercises of that lesson
-  // have been passed (directly or via a linked variant). Clicking "Đánh dấu đã đọc" alone NEVER completes a lesson!
   const availableEvidence = new Set<string>();
   for (const lesson of GRAPH_LESSONS) {
     const coreIds = getLessonCoreRequiredExerciseIds(lesson.id);
@@ -252,18 +305,26 @@ export function resolveCurriculumProgress(evidence: CurriculumEvidence) {
   const gradedResults = evidence.assessmentResults.flatMap(gradeHistoricalAssessment);
   const passedResults = gradedResults.filter((result) => result.passed);
   for (const result of passedResults) availableEvidence.add(result.assessmentId);
-  const diagnosticHistory = evidence.assessmentResults.filter(
-    (result) => result.assessmentId === DIAGNOSTIC_ID,
-  );
+  const diagnosticHistory = evidence.assessmentResults
+    .filter((result) => result.assessmentId === DIAGNOSTIC_ID)
+    .sort((a, b) => a.completedAt.localeCompare(b.completedAt));
   if (evidence.diagnosticResult?.assessmentId === DIAGNOSTIC_ID || diagnosticHistory.length > 0) {
     availableEvidence.add(DIAGNOSTIC_ID);
   }
+
   const hadQuickReview =
     diagnosticHistory.length > 0
-      ? diagnosticHistory.some((result) => hasPythonQuickReview(scoreHistoricalDiagnostic(result)))
-      : hasPythonQuickReview(evidence.diagnosticResult) &&
-        (evidence.diagnosticResult?.domainScores.D2_PY_SYNTAX ?? 0) >= 0.85 &&
-        (evidence.diagnosticResult?.domainScores.D3_CODE_REPAIR ?? 0) >= 0.85;
+      ? diagnosticHistory.some((result) =>
+          hasPythonQuickReview(
+            scoreHistoricalDiagnostic(
+              result,
+              evidence.diagnosticResult?.aiHabitSelfReport ?? 'never',
+            ),
+          ),
+        )
+    : hasPythonQuickReview(evidence.diagnosticResult) &&
+      (evidence.diagnosticResult?.domainScores.D2_PY_SYNTAX ?? 0) >= 0.85 &&
+      (evidence.diagnosticResult?.domainScores.D3_CODE_REPAIR ?? 0) >= 0.85;
   if (hadQuickReview) {
     for (const id of PHASE1_QUICK_REVIEW_SKIP_IDS) availableEvidence.add(id);
   }
@@ -280,19 +341,29 @@ export function resolveCurriculumProgress(evidence: CurriculumEvidence) {
     }
   }
 
-  // A stored result or practice attempt can contribute only through its prerequisite chain.
   const completedRefIds = new Set<string>();
   let changed = true;
   while (changed) {
     changed = false;
-    for (const { id, prerequisites } of curriculumNodes) {
+    for (const { id } of curriculumNodes) {
       if (
         !completedRefIds.has(id) &&
         availableEvidence.has(id) &&
-        prerequisites.every((requiredId) => completedRefIds.has(requiredId))
+        getEffectiveMissingPrerequisiteIds(id, completedRefIds).length === 0
       ) {
         completedRefIds.add(id);
         changed = true;
+      }
+    }
+  }
+
+  const nowIso = evidence.nowIso ?? new Date().toISOString();
+  const hasReviewSchedulesTable = Array.isArray(evidence.reviewSchedules);
+  const overdueReviewItemIds = new Set<string>();
+  if (hasReviewSchedulesTable) {
+    for (const rev of evidence.reviewSchedules!) {
+      if (rev.dueAt <= nowIso) {
+        overdueReviewItemIds.add(rev.itemId);
       }
     }
   }
@@ -309,13 +380,22 @@ export function resolveCurriculumProgress(evidence: CurriculumEvidence) {
     ),
     codingAttempts,
     taintedExerciseIds,
+    hasReviewSchedulesTable,
+    overdueReviewItemIds,
   };
 }
 
 export function deriveLessonProgress(
   savedProgress: LessonProgress[],
-  { completedRefIds, codingAttempts, taintedExerciseIds }: ReturnType<typeof resolveCurriculumProgress>,
+  resolved: ReturnType<typeof resolveCurriculumProgress>,
 ): LessonProgress[] {
+  const {
+    completedRefIds,
+    codingAttempts,
+    taintedExerciseIds,
+    hasReviewSchedulesTable,
+    overdueReviewItemIds,
+  } = resolved;
   const attemptsByLesson = new Map<string, CodingAttempt[]>();
   for (const attempt of codingAttempts) {
     const attempts = attemptsByLesson.get(attempt.lessonId) ?? [];
@@ -323,6 +403,16 @@ export function deriveLessonProgress(
     attemptsByLesson.set(attempt.lessonId, attempts);
   }
   return savedProgress.map((progress) => {
+    // Preserve historical unknown/deprecated lesson records without erasing history,
+    // marking previously MASTERED deprecated records as REVIEW_NEEDED so the learner knows to review.
+    if (!phaseByLesson.has(progress.lessonId)) {
+      return {
+        ...progress,
+        masteryState:
+          progress.masteryState === 'MASTERED' ? 'REVIEW_NEEDED' : progress.masteryState,
+      };
+    }
+
     const gateId = getLessonMasteryGateId(progress.lessonId);
     const attempts = attemptsByLesson.get(progress.lessonId) ?? [];
     const requiredIds = getLessonCoreRequiredExerciseIds(progress.lessonId);
@@ -333,6 +423,12 @@ export function deriveLessonProgress(
       variantsByOriginal: variantsMap,
       requiredExerciseIds: requiredIds,
     });
+
+    const isOverdueFromSchedule = hasReviewSchedulesTable
+      ? overdueReviewItemIds.has(progress.lessonId) ||
+        Boolean(gateId && overdueReviewItemIds.has(gateId))
+      : progress.masteryState === 'REVIEW_NEEDED';
+
     return {
       ...progress,
       passedExerciseIds: Array.from(passedIds),
@@ -347,7 +443,7 @@ export function deriveLessonProgress(
             completedRefIds.has(gateId) &&
             getMissingPrerequisites(progress.lessonId, completedRefIds).length === 0,
         ),
-        hasOverdueReview: progress.masteryState === 'REVIEW_NEEDED',
+        hasOverdueReview: isOverdueFromSchedule,
         taintedExerciseIds,
         variantsByOriginal: variantsMap,
       }),

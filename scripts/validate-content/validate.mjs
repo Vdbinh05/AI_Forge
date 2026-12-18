@@ -553,7 +553,64 @@ if (weekly) {
     err('WEEKLY_PLAN.json aggregate totals/ceilings do not match scheduled activities');
   }
 
+  const optionalExtIds = new Set(graph?.optionalExtensionNodeIds ?? []);
+  const daWeekly = readJson('content/curriculum/DA_WEEKLY_PLAN.json');
+  const daScheduled = new Map();
+  if (daWeekly) {
+    let daOrder = 0;
+    let daTotal = 0;
+    for (const [dIdx, dWeek] of (daWeekly.weeks ?? []).entries()) {
+      const dActs = dWeek.activities ?? [];
+      const dMin = dActs.reduce((s, a) => s + a.minutes, 0);
+      const dRev = dActs.filter((a) => a.kind === 'review').reduce((s, a) => s + a.minutes, 0);
+      if (dWeek.week !== dIdx + 1 || dMin > 420 || dRev < 25 || dWeek.totalMinutes !== dMin) {
+        err(`DA_WEEKLY_PLAN.json week ${dWeek.week} violates 420m ceiling or 25m review minimum`);
+      }
+      daTotal += dMin;
+      for (const act of dActs) {
+        if (act.kind === 'review') continue;
+        const dNode = act.kind === 'lesson' ? graphLessonsMap.get(act.refId)
+          : act.kind === 'assessment' ? graphAssessmentsMap.get(act.refId)
+          : act.kind === 'project' ? graphProjectsMap.get(act.refId) : undefined;
+        if (!dNode) err(`DA_WEEKLY_PLAN.json week ${dWeek.week} references unknown ${act.refId}`);
+        const dSpan = daScheduled.get(act.refId) ?? { first: daOrder, last: daOrder, minutes: 0, count: 0 };
+        dSpan.last = daOrder++;
+        dSpan.minutes += act.minutes;
+        dSpan.count += 1;
+        daScheduled.set(act.refId, dSpan);
+      }
+    }
+    if (daWeekly.totalPlannedMinutes !== daTotal || daWeekly.totalWeeks !== (daWeekly.weeks ?? []).length) {
+      err('DA_WEEKLY_PLAN.json aggregate totals do not match activities');
+    }
+  }
+
   for (const node of [...graphLessonsMap.values(), ...graphAssessmentsMap.values(), ...graphProjectsMap.values()]) {
+    if (node.phaseId === 'track-da') {
+      const dSpan = daScheduled.get(node.id);
+      if (!dSpan || dSpan.minutes !== node.estMinutes) {
+        err(`DA_WEEKLY_PLAN.json minutes for ${node.id} (${dSpan?.minutes ?? 'missing'}) != ${node.estMinutes}`);
+        continue;
+      }
+      if (!graphProjectsMap.has(node.id) && dSpan.count !== 1) {
+        err(`Expected one DA scheduled occurrence of ${node.id}, found ${dSpan.count}`);
+      }
+      for (const id of node.prerequisites) {
+        const prereqSpan = daScheduled.get(id);
+        if (!prereqSpan || prereqSpan.last >= dSpan.first) {
+          err(`DA prerequisite ${id} must finish before ${node.id} in DA_WEEKLY_PLAN.json`);
+        }
+      }
+      continue;
+    }
+    if (optionalExtIds.has(node.id)) {
+      for (const id of node.prerequisites) {
+        if (!scheduled.has(id) && !optionalExtIds.has(id)) {
+          err(`Optional extension ${node.id} has unscheduled prerequisite ${id}`);
+        }
+      }
+      continue;
+    }
     const span = scheduled.get(node.id);
     if (!span || span.minutes !== node.estMinutes) {
       err(`Scheduled minutes for ${node.id} (${span?.minutes ?? 'missing'}) do not match its ${node.estMinutes}-minute estimate`);
@@ -1150,6 +1207,45 @@ for (const [id, { rel, lesson }] of authoredLessons.entries()) {
     checkMarkdownTablePipes(qc?.explanationVi, `${rel}.quizChecks[${qcIdx}].explanationVi`);
   });
   scanPlaceholders(lesson, rel);
+}
+
+// --- Rule 9b: Variant graph integrity, 100% lesson variant coverage & >=3 testCases for coding ---
+for (const [exId, ex] of exercisesMap.entries()) {
+  if (CODING_MODALITIES.has(ex.modality) && !PHASE02_ONLY) {
+    if (!Array.isArray(ex.testCases) || ex.testCases.length < 3) {
+      err(`Coding exercise ${exId} must define at least 3 semantically distinct testCases (got ${ex.testCases?.length ?? 0})`);
+    }
+  }
+  if (ex.variantOfExerciseId) {
+    if (ex.variantOfExerciseId === exId) {
+      err(`Variant exercise ${exId} cannot reference itself in variantOfExerciseId`);
+    }
+    const baseEx = exercisesMap.get(ex.variantOfExerciseId);
+    if (!baseEx) {
+      err(`Variant exercise ${exId} references non-existent variantOfExerciseId ${ex.variantOfExerciseId}`);
+    } else {
+      if (baseEx.lessonId !== ex.lessonId) {
+        err(`Variant exercise ${exId} (${ex.lessonId}) must belong to same lesson as ${baseEx.id} (${baseEx.lessonId})`);
+      }
+      if (baseEx.variantOfExerciseId) {
+        err(`Variant exercise ${exId} points to another variant ${baseEx.id} (chained/cyclic variants forbidden)`);
+      }
+      const normA = String(ex.referenceSolution ?? '').replace(/\s+/g, ' ').trim();
+      const normB = String(baseEx.referenceSolution ?? '').replace(/\s+/g, ' ').trim();
+      if (normA === normB) {
+        err(`Variant exercise ${exId} has identical referenceSolution to base exercise ${baseEx.id}`);
+      }
+    }
+  }
+}
+if (!PHASE02_ONLY) {
+  for (const [lid] of authoredLessons.entries()) {
+    const lExIds = exercisesByLesson.get(lid) ?? [];
+    const hasVariant = lExIds.some((eid) => Boolean(exercisesMap.get(eid)?.variantOfExerciseId));
+    if (!hasVariant) {
+      err(`Lesson ${lid} lacks an independent variant recovery exercise (variantOfExerciseId)`);
+    }
+  }
 }
 
 // Also check internal links in exercises

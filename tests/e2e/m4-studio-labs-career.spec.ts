@@ -12,21 +12,21 @@ test.describe('Milestone 4 Verification: Project Studio, 15 Interactive AI Labs,
     });
 
     await page.goto('/projects', { waitUntil: 'networkidle' });
-    await expect(page.locator('main')).toContainText('9 dự án');
+    await expect(page.locator('main')).toContainText('10 dự án');
 
     // Filter buttons work
     await page.getByRole('button', { name: /Mini-Project \(5\)/i }).click();
     await expect(page.locator('main a[href^="/projects/"]')).toHaveCount(5);
-    await page.getByRole('button', { name: /Portfolio \(3\)/i }).click();
-    await expect(page.locator('main a[href^="/projects/"]')).toHaveCount(3);
+    await page.getByRole('button', { name: /Portfolio \(4\)/i }).click();
+    await expect(page.locator('main a[href^="/projects/"]')).toHaveCount(4);
     await page.getByRole('button', { name: /Nghiên cứu \(1\)/i }).click();
     await expect(page.locator('main a[href^="/projects/"]')).toHaveCount(1);
-    await page.getByRole('button', { name: /Tất cả \(9\)/i }).click();
+    await page.getByRole('button', { name: /Tất cả \(10\)/i }).click();
 
     const projectHrefs = await page
       .locator('main a[href^="/projects/"]')
       .evaluateAll((els) => Array.from(new Set(els.map((el) => el.getAttribute('href') || ''))));
-    expect(projectHrefs).toHaveLength(9);
+    expect(projectHrefs).toHaveLength(10);
 
     for (const href of projectHrefs) {
       const res = await page.goto(href, { waitUntil: 'domcontentloaded' });
@@ -161,7 +161,7 @@ test.describe('Milestone 4 Verification: Project Studio, 15 Interactive AI Labs,
     expect(consoleErrors).toEqual([]);
   });
 
-  test('Career Center shows live evidence gaps, target persistence, CV/GitHub templates, and 8 interview rubrics', async ({
+  test('Career Center shows live evidence gaps, target persistence, CV/GitHub templates, and 9 interview rubrics', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -189,8 +189,8 @@ test.describe('Milestone 4 Verification: Project Studio, 15 Interactive AI Labs,
     await expect(page.locator('main')).toContainText(/CV/i);
     await expect(page.locator('main')).toContainText(/GitHub/i);
 
-    // Structured Interview Questions tab (8 questions + rubric toggle)
-    await page.getByRole('tab', { name: /Ngân hàng Phỏng vấn \(8 câu\)/i }).click();
+    // Structured Interview Questions tab (9 questions including Data Analyst + rubric toggle)
+    await page.getByRole('tab', { name: /Ngân hàng Phỏng vấn \(9 câu\)/i }).click();
     await page.getByRole('button', { name: /Mở Rubric & Bẫy thường gặp/i }).first().click();
     await expect(page.locator('main')).toContainText('Bẫy thí sinh hay mắc:');
     await page.locator('main input[type="checkbox"]').first().check();

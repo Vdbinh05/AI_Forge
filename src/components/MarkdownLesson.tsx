@@ -8,6 +8,17 @@ import rehypeKatex from 'rehype-katex';
 import { safeMarkdownHref } from '@/lib/security/urls';
 import { normalizeMarkdownTablesWithMath } from '@/lib/markdown/normalizeTables';
 import { MermaidDiagram } from '@/components/MermaidDiagram';
+import { CopyablePre } from '@/components/ForgeMotifs';
+
+function extractPlainText(node: ReactNode): string {
+  if (node === null || node === undefined || typeof node === 'boolean') return '';
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(extractPlainText).join('');
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return extractPlainText(node.props.children);
+  }
+  return '';
+}
 
 function renderMarkdownLink({
   href,
@@ -24,7 +35,7 @@ function renderMarkdownLink({
       href={safeHref}
       target={isExternal ? '_blank' : undefined}
       rel={isExternal ? 'noopener noreferrer' : undefined}
-      style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+      style={{ color: 'var(--accent)', textDecoration: 'underline', textUnderlineOffset: '0.16em' }}
     >
       {children}
     </a>
@@ -50,7 +61,7 @@ function renderMarkdownImage({
           color: 'var(--text-muted)',
         }}
       >
-        [Hình minh họa kho gốc ({alt || rawSrc || 'diagram'}) — lược bỏ tệp nhị phân ngoại tuyến, xem giải thích văn bản &amp; mã nguồn bên dưới]
+        Hình minh họa kho gốc ({alt || rawSrc || 'sơ đồ'}) — xem giải thích văn bản và mã nguồn bên dưới
       </span>
     );
   }
@@ -97,7 +108,7 @@ export function MarkdownLesson({
   }
 
   return (
-    <div className="prose-lesson text-sm md:text-base leading-relaxed space-y-3">
+    <div className="prose-lesson space-y-3">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex]}
@@ -153,10 +164,11 @@ export function MarkdownLesson({
             if (isMermaidChild) {
               return <>{children}</>;
             }
+            const rawCode = extractPlainText(children).replace(/\n$/, '');
             return (
-              <pre tabIndex={0} {...props}>
+              <CopyablePre rawText={rawCode} {...props}>
                 {children}
-              </pre>
+              </CopyablePre>
             );
           },
           code({ className, children, ...props }) {

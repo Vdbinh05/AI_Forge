@@ -6,12 +6,14 @@ import sourceCatalogJson from '../../../content/resources/SOURCE_CATALOG.json';
 import glossaryJson from '../../../content/glossary/GLOSSARY.json';
 import glossaryP03_06Json from '../../../content/glossary/glossary-p03-06.json';
 import glossaryP07_11Json from '../../../content/glossary/glossary-p07-11.json';
+import glossaryDaAgentsJson from '../../../content/glossary/glossary-da-agents.json';
 import assessmentsJson from '../../../content/assessments/ASSESSMENTS.json';
 import lessonP00_01Json from '../../../content/lessons/phase-00/lesson-p00-01.json';
 import lessonP01_01Json from '../../../content/lessons/phase-01/lesson-p01-01.json';
 import lessonP01_02Json from '../../../content/lessons/phase-01/lesson-p01-02.json';
 import lessonP01_03Json from '../../../content/lessons/phase-01/lesson-p01-03.json';
 import verticalExercisesJson from '../../../content/exercises/phase-01-vertical.json';
+import { CAREER_TARGET_VI } from '@/lib/content/careerTranslations';
 import type {
   CareerRequirement,
   Course,
@@ -22,6 +24,7 @@ import type {
   Module,
   Phase,
   Project,
+  ProjectMilestone,
   Resource,
   Skill,
   Track,
@@ -189,14 +192,23 @@ export interface ReferenceIndexData {
 
 export const COURSE_SPEC: Course = {
   id: 'course-ai-forge-v2',
-  titleVi: 'AI Forge V3 — Lộ trình Kỹ sư AI / Thị giác máy tính cá nhân hóa',
-  titleEn: 'AI Forge V3 — Personalized AI / Computer Vision Engineering IDE',
+  titleVi: 'AI Forge V3 — Lộ trình Kỹ sư AI / Thị giác máy tính & Phân tích Dữ liệu cá nhân hóa',
+  titleEn: 'AI Forge V3 — Personalized AI / Computer Vision & Data Analytics IDE',
   descriptionVi:
-    'Hệ thống học tập local-first cho sinh viên CNTT năm 3 nền C++ quay lại Python và hướng tới AI/CV Engineering trong 420 phút/tuần.',
+    'Hệ thống học tập local-first cho sinh viên CNTT năm 3 nền C++ quay lại Python và hướng tới AI/CV Engineering hoặc Data Analyst trong 420 phút/tuần.',
   version: curriculumGraphJson.version,
   weeklyBudgetMinutes: 420,
   coreWeeks: 12,
 };
+
+export const PHASES: Phase[] = curriculumGraphJson.phases as Phase[];
+export const MODULES: Module[] = curriculumGraphJson.modules as Module[];
+export const SKILLS: Skill[] = curriculumGraphJson.skills as Skill[];
+export const GRAPH_LESSONS: GraphLessonNode[] = curriculumGraphJson.nodes as GraphLessonNode[];
+export const GRAPH_ASSESSMENTS: GraphAssessmentNode[] = curriculumGraphJson.assessments as GraphAssessmentNode[];
+export const GRAPH_PROJECTS: GraphProjectNode[] = curriculumGraphJson.projects as GraphProjectNode[];
+
+const hasTrackDaPhase = PHASES.some((p) => p.id === 'track-da');
 
 export const TRACKS: Array<Track & { phaseIds: string[] }> = [
   {
@@ -214,7 +226,7 @@ export const TRACKS: Array<Track & { phaseIds: string[] }> = [
     titleVi: 'Career & Research Extension (Tuần 13-22)',
     titleEn: 'Extension Path (Phases 7-11)',
     descriptionVi:
-      'Vector Search (FAISS/Milvus/CLIP), Grounded RAG, Transformers/VLMs/LoRA 8GB, Object Detection & NVIDIA TAO, Nghiên cứu AI.',
+      'Vector Search (FAISS/Milvus/CLIP), Grounded RAG, Bounded Agents & LLMOps, Transformers/VLMs/LoRA 8GB, Object Detection & NVIDIA TAO, Nghiên cứu AI.',
     phaseIds: ['phase-07', 'phase-08', 'phase-09', 'phase-10', 'phase-11'],
   },
   {
@@ -233,19 +245,26 @@ export const TRACKS: Array<Track & { phaseIds: string[] }> = [
     descriptionVi: '12 bài đọc traceback, tài liệu chính thức, paper CV và trả lời phỏng vấn.',
     phaseIds: ['track-b'],
   },
+  ...(hasTrackDaPhase
+    ? [
+        {
+          id: 'track-da',
+          code: 'TRACK_DA' as const,
+          titleVi: 'Track DA: Phân tích dữ liệu thực chiến (Data Analyst)',
+          titleEn: 'Track DA: Practical Data Analyst Path',
+          descriptionVi:
+            'Rẽ nhánh từ nền tảng Python/Pandas/SQL sang Grain & Chất lượng dữ liệu, SQL JOIN/CTE/Window, KPI & Star Schema, Funnel/Cohort, A/B Testing, Power BI/DAX và Bản ghi nhớ quyết định.',
+          phaseIds: ['track-da'],
+        },
+      ]
+    : []),
 ];
-
-export const PHASES: Phase[] = curriculumGraphJson.phases as Phase[];
-export const MODULES: Module[] = curriculumGraphJson.modules as Module[];
-export const SKILLS: Skill[] = curriculumGraphJson.skills as Skill[];
-export const GRAPH_LESSONS: GraphLessonNode[] = curriculumGraphJson.nodes as GraphLessonNode[];
-export const GRAPH_ASSESSMENTS: GraphAssessmentNode[] = curriculumGraphJson.assessments as GraphAssessmentNode[];
-export const GRAPH_PROJECTS: GraphProjectNode[] = curriculumGraphJson.projects as GraphProjectNode[];
 
 const scheduledWeeks: WeekPlanEntry[] = weeklyPlanJson.weeks.map((week) => ({
   ...week,
   totalMinutes: week.activities.reduce((total, activity) => total + activity.minutes, 0),
-  reviewMinutes: week.activities.filter((activity) => activity.kind === 'review')
+  reviewMinutes: week.activities
+    .filter((activity) => activity.kind === 'review')
     .reduce((total, activity) => total + activity.minutes, 0),
   lessonCount: week.activities.filter((activity) => activity.kind === 'lesson').length,
 }));
@@ -255,7 +274,9 @@ export const WEEKLY_PLAN = {
   version: weeklyPlanJson.version,
   weeklyCeilingMinutes: weeklyPlanJson.weeklyCeilingMinutes,
   coreWeeksCount: weeklyPlanJson.coreWeeksCount,
-  core12WeekPlannedMinutes: scheduledWeeks.slice(0, 12).reduce((sum, week) => sum + week.totalMinutes, 0),
+  core12WeekPlannedMinutes: scheduledWeeks
+    .slice(0, 12)
+    .reduce((sum, week) => sum + week.totalMinutes, 0),
   totalPlannedMinutes: scheduledWeeks.reduce((sum, week) => sum + week.totalMinutes, 0),
   totalWeeks: scheduledWeeks.length,
   weeks: scheduledWeeks,
@@ -267,11 +288,25 @@ export const SOURCE_CATALOG_META = {
   verificationNote: sourceCatalogJson.verificationNote,
 };
 
-export const GLOSSARY: GlossaryEntry[] = [
+function deduplicateGlossary(entries: GlossaryEntry[]): GlossaryEntry[] {
+  const seen = new Set<string>();
+  const unique: GlossaryEntry[] = [];
+  for (const entry of entries) {
+    if (entry?.id && !seen.has(entry.id)) {
+      seen.add(entry.id);
+      unique.push(entry);
+    }
+  }
+  return unique;
+}
+
+export const GLOSSARY: GlossaryEntry[] = deduplicateGlossary([
   ...(glossaryJson.entries as GlossaryEntry[]),
   ...(glossaryP03_06Json.entries as GlossaryEntry[]),
   ...(glossaryP07_11Json.entries as GlossaryEntry[]),
-];
+  ...(glossaryDaAgentsJson.entries as GlossaryEntry[]),
+]);
+
 export const VOCABULARY_DECK: VocabularyEntry[] = GLOSSARY.map((entry, idx) => ({
   id: `vocab-${entry.id}`,
   lessonId: `lesson-eng-${String((idx % 12) + 1).padStart(2, '0')}`,
@@ -282,7 +317,43 @@ export const VOCABULARY_DECK: VocabularyEntry[] = GLOSSARY.map((entry, idx) => (
   explanationVi: entry.cppAnalogyVi ?? entry.definitionVi,
 }));
 
-export const ASSESSMENTS: AssessmentSpec[] = assessmentsJson.assessments as AssessmentSpec[];
+const baseAssessments = assessmentsJson.assessments as AssessmentSpec[];
+const baseAssessmentsById = new Map(baseAssessments.map((a) => [a.id, a]));
+const indexedGateAssessments = (
+  evidenceIndexJson as {
+    assessments?: Record<
+      string,
+      {
+        phaseId: string;
+        passThreshold: number;
+        questions: AssessmentQuestionSpec[];
+      }
+    >;
+  }
+).assessments ?? {};
+
+export const ASSESSMENTS: AssessmentSpec[] = GRAPH_ASSESSMENTS.map((graphNode) => {
+  const full = baseAssessmentsById.get(graphNode.id);
+  if (full) return full;
+  const indexed = indexedGateAssessments[graphNode.id];
+  return {
+    id: graphNode.id,
+    phaseId: graphNode.phaseId,
+    kind: graphNode.id === 'assess-diag-00' ? 'DIAGNOSTIC' : 'MASTERY_GATE',
+    titleVi: graphNode.titleVi,
+    titleEn: graphNode.titleEn,
+    descriptionVi: `Cổng đánh giá năng lực ${graphNode.titleVi} (yêu cầu đạt ngưỡng điểm và vượt qua toàn bộ câu hỏi CODE_DEBUG).`,
+    estMinutes: graphNode.estMinutes,
+    passThreshold: indexed?.passThreshold ?? 0.8,
+    examModeDefault: graphNode.examMode,
+    skillIds: graphNode.skillIds,
+    questions: (indexed?.questions ?? []).map((q) => ({
+      ...q,
+      promptMarkdownVi: q.promptMarkdownVi || q.id,
+      explanationVi: q.explanationVi || q.id,
+    })),
+  };
+});
 
 export const DETAILED_LESSONS: Record<string, Lesson> = {
   'lesson-p00-01': lessonP00_01Json as Lesson,
@@ -292,13 +363,14 @@ export const DETAILED_LESSONS: Record<string, Lesson> = {
 };
 
 export const VERTICAL_EXERCISES: Exercise[] = verticalExercisesJson.exercises as Exercise[];
+const verticalExerciseById = new Map(VERTICAL_EXERCISES.map((ex) => [ex.id, ex]));
 
 function runtimeHardwareNote(runtime: ExecutionRuntime): string {
   switch (runtime) {
     case 'PYODIDE_BROWSER':
       return 'Chạy thử thuật toán trực tiếp trong Pyodide trình duyệt; khi hoàn thiện repo, chạy bằng `.venv` cục bộ.';
     case 'LOCAL_PYTHON_CPU':
-      return 'Chạy cục bộ trên Windows 11 PowerShell + `.venv` Python 3.13.2 CPU (16GB RAM).';
+      return 'Chạy cục bộ trên Windows 11 PowerShell + `.venv` Python 3.11–3.13 CPU (16GB RAM).';
     case 'LOCAL_RTX4060_GPU':
       return 'Chạy cục bộ trên Windows 11 + NVIDIA RTX 4060 8GB VRAM (khuyến nghị `torch.cuda.amp.autocast`, batch size hợp lý).';
     case 'LOCAL_WSL2_DOCKER':
@@ -306,29 +378,52 @@ function runtimeHardwareNote(runtime: ExecutionRuntime): string {
   }
 }
 
+type CompactMilestoneTuple = [string, string, string, string];
+
+const indexedProjectMilestoneSpecs =
+  (
+    evidenceIndexJson as unknown as {
+      projectMilestoneSpecs?: Record<string, Array<ProjectMilestone | CompactMilestoneTuple>>;
+    }
+  ).projectMilestoneSpecs ?? {};
+
+const indexedProjectMilestoneIds =
+  (
+    evidenceIndexJson as unknown as {
+      projectMilestones?: Record<string, string[]>;
+    }
+  ).projectMilestones ?? {};
+
 export const DETAILED_PROJECTS: Project[] = GRAPH_PROJECTS.map((proj) => {
-  const milestonesByProject: Record<string, Project['milestones']> = {
-    'proj-1-image-classifier': [
-      {
-        id: 'm1-dataset-split',
-        titleVi: 'M1: Chia tập train/val/test sạch & kiểm tra Data Leakage',
-        deliverableVi: 'Dataset loader tách biệt split trước khi augment, chuẩn hóa (3, 224, 224).',
-        verificationCommand: '.\\.venv\\Scripts\\python.exe -m pytest tests/test_splits.py',
-      },
-      {
-        id: 'm2-baseline-rtx4060',
-        titleVi: 'M2: Huấn luyện baseline ResNet18 AMP fp16 trên RTX 4060 8GB',
-        deliverableVi: 'Checkpoint val macro-F1 tốt nhất, VRAM peak < 6.5GB, seed cố định.',
-        verificationCommand: '.\\.venv\\Scripts\\python.exe train.py --epochs 5 --amp --seed 42',
-      },
-      {
-        id: 'm3-error-analysis',
-        titleVi: 'M3: Confusion Matrix & Phân tích 10 ảnh dự đoán sai',
-        deliverableVi: 'Báo cáo lỗi tiếng Việt + README tái lập rõ ràng.',
-        verificationCommand: '.\\.venv\\Scripts\\python.exe eval_errors.py --checkpoint best.pt',
-      },
-    ],
-  };
+  const syncedSpecs = indexedProjectMilestoneSpecs[proj.id];
+  const syncedIds = indexedProjectMilestoneIds[proj.id];
+  const fallbackMilestones: ProjectMilestone[] =
+    syncedSpecs && syncedSpecs.length > 0
+      ? syncedSpecs.map((item) =>
+          Array.isArray(item)
+            ? {
+                id: item[0],
+                titleVi: item[1],
+                deliverableVi: item[2],
+                verificationCommand: item[3],
+              }
+            : item,
+        )
+      : syncedIds && syncedIds.length > 0
+        ? syncedIds.map((mId, idx) => ({
+            id: mId,
+            titleVi: `Cột mốc ${idx + 1}: ${mId}`,
+            deliverableVi: `Hoàn thiện mã nguồn trong starter/ và vượt qua bộ kiểm thử tự động.`,
+            verificationCommand: `npm.cmd run verify:project -- ${proj.id}`,
+          }))
+        : [
+            {
+              id: `${proj.id}-m1`,
+              titleVi: 'Bước 1: Thiết kế cấu trúc module & dữ liệu đầu vào',
+              deliverableVi: 'Khởi tạo `.venv` sạch, seed cố định và kiểm tra dữ liệu đầu vào.',
+              verificationCommand: `npm.cmd run verify:project -- ${proj.id}`,
+            },
+          ];
 
   return {
     id: proj.id,
@@ -340,37 +435,18 @@ export const DETAILED_PROJECTS: Project[] = GRAPH_PROJECTS.map((proj) => {
       proj.kind === 'mini-project'
         ? `Mini-project thực hành tổng hợp cuối phase (${proj.estMinutes} phút), rèn tự viết code và kiểm tra edge case.`
         : proj.kind === 'portfolio-project'
-          ? `Dự án Portfolio trọng tâm cho CV thực tập kỹ sư AI / Thị giác máy tính (${proj.estMinutes} phút).`
+          ? `Dự án Portfolio trọng tâm cho CV thực tập kỹ sư AI / Thị giác máy tính / Phân tích dữ liệu (${proj.estMinutes} phút).`
           : `Dự án mở rộng nghiên cứu đại học: đọc paper gốc, chạy ablation study và viết báo cáo thực nghiệm.`,
     estMinutes: proj.estMinutes,
     executionRuntime: proj.executionRuntime,
     hardwareNotesVi: runtimeHardwareNote(proj.executionRuntime),
     prerequisites: proj.prerequisites,
     skillIds: proj.skillIds,
-    milestones: milestonesByProject[proj.id] ?? [
-      {
-        id: `${proj.id}-m1`,
-        titleVi: 'Bước 1: Thiết kế cấu trúc module & dữ liệu đầu vào',
-        deliverableVi: 'Khởi tạo `.venv` sạch, seed cố định và script kiểm tra dữ liệu đầu vào.',
-        verificationCommand: '.\\.venv\\Scripts\\python.exe -m pytest -k smoke',
-      },
-      {
-        id: `${proj.id}-m2`,
-        titleVi: 'Bước 2: Cài đặt pipeline lõi & đo lường baseline',
-        deliverableVi: 'Chạy pipeline end-to-end với metric định lượng rõ ràng.',
-        verificationCommand: '.\\.venv\\Scripts\\python.exe main.py --verify-baseline',
-      },
-      {
-        id: `${proj.id}-m3`,
-        titleVi: 'Bước 3: Viết test, error analysis & README tái lập',
-        deliverableVi: 'Ghi chép lỗi điển hình, metric thực đo và cách tái lập trên PowerShell.',
-        verificationCommand: '.\\.venv\\Scripts\\python.exe -m pytest',
-      },
-    ],
+    milestones: fallbackMilestones,
     rubricVi: [
-      'Code tự viết có giải thích thiết kế rõ ràng, không rò rỉ dữ liệu train/val/test.',
-      'Đo và ghi nhận trung thực metric, giới hạn phần cứng RTX 4060 8GB / 16GB RAM và các ca lỗi.',
-      'Có kiểm thử tự động cơ bản và README hướng dẫn chạy lại trên Windows 11 PowerShell.',
+      'Code tự viết có giải thích thiết kế rõ ràng, kiểm soát grain dữ liệu và không rò rỉ train/val/test.',
+      'Đo và ghi nhận trung thực metric, giới hạn phần cứng RTX 4060 8GB / 16GB RAM và phân tích các ca lỗi.',
+      'Vượt qua bộ kiểm thử `unittest` qua `npm.cmd run verify:project` và có README hướng dẫn tái lập.',
     ],
   };
 });
@@ -394,7 +470,47 @@ export function getDetailedLesson(lessonId: string): Lesson | undefined {
 }
 
 export function getExercisesForLesson(lessonId: string): Exercise[] {
-  return VERTICAL_EXERCISES.filter((ex) => ex.lessonId === lessonId);
+  const indexedExercises = evidenceIndexJson.exercises as unknown as Record<
+    string,
+    [string, string[], string, Exercise['level'], Exercise['modality'], (string | null)?]
+  >;
+  const matches: Exercise[] = [];
+  const lessonRuntime = getLessonNode(lessonId)?.executionRuntime ?? 'PYODIDE_BROWSER';
+
+  for (const [exId, meta] of Object.entries(indexedExercises)) {
+    if (meta[0] !== lessonId) continue;
+    const full = verticalExerciseById.get(exId);
+    if (full) {
+      matches.push(full);
+      continue;
+    }
+    const [, skillIds, titleVi, level, modality, variantOf] = meta;
+    matches.push({
+      id: exId,
+      lessonId,
+      skillIds,
+      level,
+      modality,
+      titleVi,
+      promptMarkdownVi: titleVi,
+      estMinutes: 10,
+      executionRuntime: lessonRuntime,
+      requiredPackages: [],
+      testCases: [],
+      hints: [
+        { level: 1, labelVi: 'Gợi ý 1', contentVi: titleVi },
+        { level: 2, labelVi: 'Gợi ý 2', contentVi: titleVi },
+        { level: 3, labelVi: 'Gợi ý 3', contentVi: titleVi },
+        { level: 4, labelVi: 'Gợi ý 4', contentVi: titleVi },
+        { level: 5, labelVi: 'Gợi ý 5', contentVi: titleVi },
+        { level: 6, labelVi: 'Gợi ý 6', contentVi: titleVi },
+      ],
+      referenceSolution: titleVi,
+      ...(variantOf ? { variantOfExerciseId: variantOf } : {}),
+      explanationVi: titleVi,
+    });
+  }
+  return matches;
 }
 
 export function getAssessmentSpec(assessmentId: string): AssessmentSpec | undefined {
@@ -454,7 +570,15 @@ export async function fetchReferencePhaseChunk(
 
 export interface CurriculumSearchResult {
   id: string;
-  kind: 'lesson' | 'exercise' | 'assessment' | 'project' | 'glossary' | 'source' | 'reference';
+  kind:
+    | 'lesson'
+    | 'exercise'
+    | 'assessment'
+    | 'project'
+    | 'glossary'
+    | 'source'
+    | 'reference'
+    | 'career';
   titleVi: string;
   subtitleEn?: string;
   href: string;
@@ -467,10 +591,20 @@ export function searchCurriculum(
   const q = rawQuery.trim().toLowerCase();
   if (!q) return [];
   const results: CurriculumSearchResult[] = [];
+  const trackByPhaseId = new Map<string, (typeof TRACKS)[number]>();
+  for (const track of TRACKS) {
+    for (const phaseId of track.phaseIds) {
+      trackByPhaseId.set(phaseId, track);
+    }
+  }
 
   for (const lesson of GRAPH_LESSONS) {
+    const track = trackByPhaseId.get(lesson.phaseId);
     if (
       lesson.id.toLowerCase().includes(q) ||
+      lesson.phaseId.toLowerCase().includes(q) ||
+      (track?.code.toLowerCase().includes(q) ?? false) ||
+      (track?.titleVi.toLowerCase().includes(q) ?? false) ||
       lesson.titleVi.toLowerCase().includes(q) ||
       lesson.titleEn.toLowerCase().includes(q)
     ) {
@@ -506,8 +640,11 @@ export function searchCurriculum(
   }
 
   for (const assess of GRAPH_ASSESSMENTS) {
+    const track = trackByPhaseId.get(assess.phaseId);
     if (
       assess.id.toLowerCase().includes(q) ||
+      assess.phaseId.toLowerCase().includes(q) ||
+      (track?.code.toLowerCase().includes(q) ?? false) ||
       assess.titleVi.toLowerCase().includes(q) ||
       assess.titleEn.toLowerCase().includes(q)
     ) {
@@ -516,14 +653,17 @@ export function searchCurriculum(
         kind: 'assessment',
         titleVi: assess.titleVi,
         subtitleEn: assess.titleEn,
-        href: `/assessments/${assess.id}`,
+        href: assess.id === 'assess-diag-00' ? '/onboarding' : `/assessments/${assess.id}`,
       });
     }
   }
 
   for (const proj of GRAPH_PROJECTS) {
+    const track = trackByPhaseId.get(proj.phaseId);
     if (
       proj.id.toLowerCase().includes(q) ||
+      proj.phaseId.toLowerCase().includes(q) ||
+      (track?.code.toLowerCase().includes(q) ?? false) ||
       proj.titleVi.toLowerCase().includes(q) ||
       proj.titleEn.toLowerCase().includes(q)
     ) {
@@ -533,6 +673,26 @@ export function searchCurriculum(
         titleVi: proj.titleVi,
         subtitleEn: proj.titleEn,
         href: `/projects/${proj.id}`,
+      });
+    }
+  }
+
+  for (const target of CAREER_TARGETS) {
+    const targetVi = CAREER_TARGET_VI[target.id];
+    if (
+      target.id.toLowerCase().includes(q) ||
+      target.target_code.toLowerCase().includes(q) ||
+      target.company.toLowerCase().includes(q) ||
+      target.role_title.toLowerCase().includes(q) ||
+      (targetVi?.roleTitleVi.toLowerCase().includes(q) ?? false) ||
+      (targetVi?.targetLabelVi.toLowerCase().includes(q) ?? false)
+    ) {
+      results.push({
+        id: target.id,
+        kind: 'career',
+        titleVi: targetVi?.roleTitleVi ?? target.role_title,
+        subtitleEn: `${target.id} · ${target.company}`,
+        href: '/career',
       });
     }
   }

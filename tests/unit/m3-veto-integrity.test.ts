@@ -50,7 +50,7 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
 
     const qcCounts: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0 };
     const lessonFiles = listFilesRecursive(path.join(ROOT, 'content/lessons'), '.json');
-    expect(lessonFiles).toHaveLength(125);
+    expect(lessonFiles).toHaveLength(135);
     for (const lf of lessonFiles) {
       const l = JSON.parse(fs.readFileSync(lf, 'utf8')) as {
         quizChecks?: Array<{ correctIndex: number }>;
@@ -122,7 +122,7 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
       }
     }
     // 315 baseline exercises + 2 L5 COLD_START exercises added to lesson-p05-05 & lesson-p05-10 = 317
-    expect(totalExercises).toBe(317);
+    expect(totalExercises).toBe(460);
 
     const glossaryFiles = fs.readdirSync(path.join(ROOT, 'content/glossary')).filter((f) => f.endsWith('.json'));
     let glossaryCount = 0;
@@ -135,7 +135,7 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
         expect(validStatuses.has(term.translationStatus ?? ''), `${term.id} missing translationStatus`).toBe(true);
       }
     }
-    expect(glossaryCount).toBe(153);
+    expect(glossaryCount).toBe(165);
 
     const readings = readJson<{
       readings: Array<{ id: string; translationStatus?: string }>;
@@ -184,7 +184,7 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
       }
     }
     // 217 baseline coding exercises + 2 L5 COLD_START exercises added to lesson-p05-05 & lesson-p05-10 = 219
-    expect(totalCoding).toBe(219);
+    expect(totalCoding).toBe(352);
     expect(totalMutants).toBeGreaterThanOrEqual(170);
 
     const assessFiles = fs.readdirSync(path.join(ROOT, 'content/assessments')).filter((f) => f.endsWith('.json'));
@@ -202,7 +202,7 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
         }
       }
     }
-    expect(codeDebugCount).toBe(15);
+    expect(codeDebugCount).toBe(16);
 
     const allJsonFiles = listFilesRecursive(path.join(ROOT, 'content'), '.json');
     for (const jf of allJsonFiles) {

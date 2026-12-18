@@ -1,0 +1,78 @@
+{
+  "id": "lesson-da-07",
+  "phaseId": "track-da",
+  "moduleId": "mod-track-da-analytics",
+  "titleVi": "DA 07: Thống kê Ứng dụng & Kiểm định A/B — Cỡ mẫu, Khoảng tin cậy 95%, p-value & Bẫy Peeking",
+  "titleEn": "DA 07: Applied Statistics & A/B Testing — Sample Size, 95% CI, SRM & Peeking Traps",
+  "estMinutes": 55,
+  "skillIds": [
+    "skill-da-product-ab-stats"
+  ],
+  "prerequisites": [
+    "lesson-da-06"
+  ],
+  "executionRuntime": "PYODIDE_BROWSER",
+  "requiredPackages": [
+    "numpy"
+  ],
+  "translationStatus": "VIETNAMESE_AUTHORED",
+  "learningObjectivesVi": [
+    "Thực hiện bước kiểm tra **Sample Ratio Mismatch (SRM)** trước tiên để phát hiện lỗi phân luồng A/B (ví dụ thiết kế chia 50/50 nhưng thực tế ra 55/45).",
+    "Tính và diễn giải đúng **chênh lệch tuyệt đối (Absolute Uplift)**, **Khoảng tin cậy 95% (95% Confidence Interval)** và kiểm định tỷ lệ hai mẫu (`two-proportion z-test`).",
+    "Giải thích vì sao hành vi **nhìn trộm hằng ngày và dừng sớm (Peeking)** khi chưa đủ cỡ mẫu thiết kế làm phình tỷ lệ kết luận sai dương tính giả (Type I Error)."
+  ],
+  "whyItMattersVi": "Rất nhiều đội sản phẩm bật thử nghiệm nút thanh toán mới mới được 2 ngày, thấy tỷ lệ chuyển đổi tăng nhẹ và `p = 0.04` liền vội vàng kết luận thành công — để rồi sau khi ra mắt toàn bộ thì doanh thu không hề tăng vì đó chỉ là nhiễu ngẫu nhiên đầu kỳ.",
+  "careerRelevanceVi": "Hiểu SRM, khoảng tin cậy 95%, sự khác biệt giữa ý nghĩa thống kê (statistical significance) với ý nghĩa kinh doanh thực tế (practical significance / MDE) và bẫy Peeking là điểm cộng cực lớn khi phỏng vấn DA.",
+  "quickRecallVi": "Ở `lesson-da-06`, bạn đã đo tỷ lệ chuyển đổi trên phễu. Bài này trả lời câu hỏi: chênh lệch chuyển đổi từ `10.0%` lên `11.2%` giữa bản B và bản A là cải tiến thật hay chỉ do may rủi lấy mẫu?",
+  "everydayAnalogyVi": "Dừng A/B test sớm ngay ngày đầu tiên thấy bản B dẫn trước giống như tuyên bố đội bóng vô địch ngay phút thứ 10 của hiệp 1 chỉ vì họ vừa ghi bàn mở tỷ số.",
+  "technicalDefinitionVi": "**Kiểm định Tỷ lệ Hai mẫu & Cổng Kiểm toán A/B**:\n- Cho nhóm đối chứng $A$ ($x_A / n_A = \\hat{p}_A$) và nhóm thử nghiệm $B$ ($x_B / n_B = \\hat{p}_B$):\n  - **Uplift tuyệt đối**: $\\Delta = \\hat{p}_B - \\hat{p}_A$.\n  - **Pooled Z-statistic** (dưới $H_0: p_A = p_B$): $\\hat{p} = \\frac{x_A + x_B}{n_A + n_B}$, $SE_0 = \\sqrt{\\hat{p}(1-\\hat{p})(\\frac{1}{n_A} + \\frac{1}{n_B})}$, $z = \\frac{\\Delta}{SE_0}$.\n  - **95% CI cho $\\Delta$**: $\\Delta \\pm 1.96 \\sqrt{\\frac{\\hat{p}_A(1-\\hat{p}_A)}{n_A} + \\frac{\\hat{p}_B(1-\\hat{p}_B)}{n_B}}$.\n- **Quy tắc chống Peeking**: Chỉ đưa ra quyết định kết thúc theo ngưỡng $|z| \\ge 1.96$ ($\\alpha = 0.05$ hai phía) khi **cả hai nhóm đã đạt đủ cỡ mẫu mục tiêu `target_n_per_arm`** và **không bị lỗi SRM**.",
+  "stepByStepExplanationMarkdownVi": "### 1. Quy trình 4 bước thẩm định kết quả A/B Test chuẩn thực tập sinh DA\n1. **Bước 1 — Kiểm tra SRM (Sample Ratio Mismatch)**: Với thiết kế 50/50 trên tổng $N = n_A + n_B$, thống kê $\\chi^2 = \\frac{(n_A - 0.5N)^2}{0.5N} + \\frac{(n_B - 0.5N)^2}{0.5N} = \\frac{(n_A - n_B)^2}{N}$. Nếu $\\chi^2 > 6.635$ ($p < 0.01$), hệ thống chia luồng bị lỗi kỹ thuật $\\rightarrow$ **vô hiệu hóa kết quả, dừng lại tìm bug logging!**\n2. **Bước 2 — Kiểm tra đủ cỡ mẫu (`target_n`)**: Nếu `min(n_A, n_B) < target_n`, gắn trạng thái `UNDERPOWERED_DO_NOT_PEEK`.\n3. **Bước 3 — Tính Uplift, Z-score & 95% CI**: Kiểm tra khoảng tin cậy 95% có nằm hoàn toàn trên `0` không và biên độ cải tiến có đáng chi phí triển khai không.\n4. **Bước 4 — Kiểm tra Guardrail Metric**: Tỷ lệ chuyển đổi tăng nhưng tỷ lệ hoàn tiền hoặc độ trễ tải trang có xấu đi không?",
+  "workedExampleMarkdownVi": "Thiết kế yêu cầu mỗi nhánh `target_n = 2000` người dùng (chia 50/50).\n- Thực tế thu được: Nhánh A `100 / 2050` (`4.88%`), Nhánh B `145 / 2010` (`7.21%`).\n- Kiểm tra SRM: $(2050 - 2010)^2 / 4060 = 1600 / 4060 = 0.394 < 6.635$ $\\rightarrow$ phân luồng khỏe mạnh.\n- Đủ cỡ mẫu: `2050 >= 2000` và `2010 >= 2000`.\n- Uplift $\\Delta = +2.34\\%$, $z \\approx 3.13 > 1.96$, 95% CI dương hoàn toàn $\\rightarrow$ `SIGNIFICANT_WIN`.",
+  "runnableCodeExample": {
+    "titleVi": "Thẩm định A/B Test có cổng chắn SRM, chống Peeking và Khoảng tin cậy 95%",
+    "language": "python",
+    "code": "import math\n\ndef audit_ab_experiment(conv_a: int, n_a: int, conv_b: int, n_b: int, target_n: int) -> dict[str, object]:\n    total_n = n_a + n_b\n    srm_chi2 = ((n_a - n_b) ** 2) / total_n if total_n > 0 else 0.0\n    if srm_chi2 > 6.635:\n        return {\"verdict\": \"INVALID_SRM\", \"srm_chi2\": round(srm_chi2, 3)}\n    if min(n_a, n_b) < target_n:\n        return {\"verdict\": \"UNDERPOWERED_DO_NOT_PEEK\", \"srm_chi2\": round(srm_chi2, 3)}\n    p_a = conv_a / n_a\n    p_b = conv_b / n_b\n    diff = p_b - p_a\n    p_pool = (conv_a + conv_b) / total_n\n    se_pool = math.sqrt(max(1e-15, p_pool * (1.0 - p_pool) * (1.0 / n_a + 1.0 / n_b)))\n    z_stat = diff / se_pool\n    se_unpooled = math.sqrt(max(1e-15, p_a * (1.0 - p_a) / n_a + p_b * (1.0 - p_b) / n_b))\n    ci_low, ci_high = diff - 1.96 * se_unpooled, diff + 1.96 * se_unpooled\n    verdict = \"SIGNIFICANT_WIN\" if z_stat >= 1.96 else (\"SIGNIFICANT_LOSS\" if z_stat <= -1.96 else \"INCONCLUSIVE\")\n    return {\n        \"verdict\": verdict,\n        \"uplift_pct_pts\": round(diff * 100.0, 2),\n        \"z_stat\": round(z_stat, 2),\n        \"ci95_pct_pts\": [round(ci_low * 100.0, 2), round(ci_high * 100.0, 2)],\n    }\n\nprint(audit_ab_experiment(100, 2050, 145, 2010, target_n=2000))\nprint(audit_ab_experiment(15, 200, 28, 200, target_n=2000))",
+    "lineExplanationsVi": [
+      "Kiểm tra lỗi lệch tỷ lệ chia mẫu `INVALID_SRM` ở ngay cửa vào trước khi tính bất kỳ con số `z` nào.",
+      "Chặn hành vi dừng sớm khi mẫu chưa đủ cỡ thiết kế bằng trạng thái `UNDERPOWERED_DO_NOT_PEEK`.",
+      "Báo cáo kèm khoảng tin cậy 95% theo điểm phần trăm (`ci95_pct_pts`) để đội kinh doanh ước lượng biên độ tác động thực tế."
+    ],
+    "expectedOutput": "{'verdict': 'SIGNIFICANT_WIN', 'uplift_pct_pts': 2.34, 'z_stat': 3.13, 'ci95_pct_pts': [0.87, 3.8]}\n{'verdict': 'UNDERPOWERED_DO_NOT_PEEK', 'srm_chi2': 0.0}"
+  },
+  "commonMisconceptionsVi": [
+    "Hiểu nhầm `p-value = 0.03` nghĩa là 'xác suất giả thuyết gốc H0 đúng bằng 3%' (thực chất p-value là xác suất quan sát được chênh lệch ít nhất lớn như dữ liệu hiện tại **giả sử H0 đang đúng**).",
+    "Bỏ qua kiểm tra Sample Ratio Mismatch: nhánh B bị lỗi crash trên điện thoại cũ nên chỉ ghi nhận người dùng máy đời mới giàu hơn, tạo ra tỷ lệ mua hàng cao giả tạo!"
+  ],
+  "commonErrorsVi": [
+    "Nhầm lẫn giữa tăng trưởng điểm phần trăm tuyệt đối (`từ 5% lên 6%` là `+1.0 percentage point`) với tăng trưởng tương đối (`+20% relative uplift`).",
+    "Đổi đơn vị phân tích: chia ngẫu nhiên theo `user_id` nhưng lại tính kiểm định z-test trên mẫu số `page_views`, vi phạm giả định độc lập giữa các quan sát."
+  ],
+  "debuggingInstructionsVi": "Luôn kiểm tra 3 câu hỏi trước khi ký duyệt báo cáo A/B test: (1) Tỷ lệ mẫu `n_A : n_B` có khớp tỷ lệ thiết kế không? (2) Đã chạy đủ chu kỳ tuần (cả ngày thường lẫn cuối tuần) và đủ `target_n` chưa? (3) Mẫu số kiểm định có khớp đơn vị phân ngẫu nhiên (`user_id`) không?",
+  "guidedPracticeExerciseId": "ex-da-07-mcq-ab-peeking",
+  "independentPracticeExerciseIds": [
+    "ex-da-07-coldstart-ab-auditor"
+  ],
+  "quizChecks": [
+    {
+      "id": "qc-da-07-1",
+      "questionVi": "Một thử nghiệm A/B chia ngẫu nhiên 50/50 theo `user_id` thu về `n_A = 5400` người và `n_B = 4600` người (`chi2 = 64.0`). Hành động ĐÚNG ĐẮN nhất của Data Analyst là gì?",
+      "optionsVi": [
+        "Tiếp tục tính z-test bình thường vì công thức hai tỷ lệ cho phép cỡ mẫu hai nhóm khác nhau",
+        "Cắt bớt ngẫu nhiên 800 người ở nhóm A để hai nhóm bằng 4600 rồi kết luận nếu p < 0.05",
+        "Nhân hệ số hiệu chỉnh 5400/4600 vào tỷ lệ chuyển đổi của nhóm B trước khi báo cáo",
+        "Cảnh báo lỗi Sample Ratio Mismatch (SRM), tạm dừng kết luận kinh doanh và điều tra lỗi phân luồng/ghi log"
+      ],
+      "correctIndex": 3,
+      "explanationVi": "Chênh lệch 5400 vs 4600 ở thiết kế 50/50 có `chi2 = 64 >> 6.635` chứng tỏ có thiên lệch hệ thống (telemetry drop, bot hoặc crash ở một nhánh), khiến hai nhóm không còn tương đương ngẫu nhiên."
+    }
+  ],
+  "masteryGateRuleVi": "Tự viết bộ kiểm định A/B có đủ cổng chặn SRM, chống Peeking và tính đúng khoảng tin cậy 95%.",
+  "recommendedReviewActivityVi": "Tập diễn đạt miệng sự khác nhau giữa `+1.5 điểm phần trăm (percentage points)` và `+25% tăng trưởng tương đối (relative lift)` khi trình bày cho giám đốc kinh doanh.",
+  "vocabularyKeys": [
+    "term-ab-peeking"
+  ],
+  "sourceIds": [
+    "src-stats-scipy-docs",
+    "src-math-mit-ocw"
+  ]
+}

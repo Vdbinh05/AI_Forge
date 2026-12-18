@@ -1,0 +1,26 @@
+﻿[STEP] npm.cmd run sync:assets:check | exit=0 | duration=2.04s
+
+> ai-forge-v2@0.2.0 sync:assets:check
+> node scripts/sync-public-assets.mjs --check
+
+Đã xác minh Pyodide 0.29.5 (numpy, sqlite3), Monaco 0.58.0 và thư viện tham khảo cục bộ.
+
+[STEP] npm.cmd run typecheck | exit=0 | duration=3.77s
+
+> ai-forge-v2@0.2.0 typecheck
+> tsc --noEmit
+
+
+[STEP] npm.cmd run lint | exit=0 | duration=17.13s
+
+> ai-forge-v2@0.2.0 lint
+> eslint src
+
+
+[STEP] npm.cmd run validate:content | exit=0 | duration=0.85s
+
+> ai-forge-v2@0.2.0 validate:content
+> node scripts/validate-content/validate.mjs
+
+Content validation PASSED (full-M3): 125/125 lessons, 258 exercises, 14/14 assessments, 153 glossary terms, 14 English readings, 9/9 studio projects, 36 verified sources, 22 weeks.
+

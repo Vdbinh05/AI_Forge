@@ -3316,6 +3316,12 @@
           "nameVi": "Vector không trả về 0.0 không sinh NaN",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np; assert cosine_sim(np.zeros(3), np.array([1.0, 2.0, 3.0])) == 0.0 and cosine_sim(np.array([1.0, 2.0]), np.zeros(2)) == 0.0"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Tính bất biến với phép nhân vô hướng dương và vector trực giao nhiều chiều",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nu = np.array([1.0, -2.0, 2.0, -4.0])\nassert abs(cosine_sim(u, 17.5 * u) - 1.0) < 1e-7\nassert abs(cosine_sim(np.array([1.0, 2.0, -1.0]), np.array([2.0, 0.0, 2.0]))) < 1e-9"
         }
       ],
       "hints": [
@@ -3572,6 +3578,12 @@
           "nameVi": "Hòa lấy epoch sớm hơn và rỗng raise ValueError",
           "visibility": "HIDDEN",
           "testCode": "assert best_checkpoint_epoch([0.4, 0.2, 0.2]) == 2\nr = False\ntry:\n    best_checkpoint_epoch([])\nexcept ValueError:\n    r = True\nassert r"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Mảng 1 phần tử và trường hợp min nằm ở epoch đầu tiên hoặc cuối cùng",
+          "visibility": "HIDDEN",
+          "testCode": "assert best_checkpoint_epoch([0.19]) == 1\nassert best_checkpoint_epoch([0.12, 0.25, 0.30]) == 1\nassert best_checkpoint_epoch([0.9, 0.7, 0.5, 0.11]) == 4"
         }
       ],
       "hints": [
@@ -3609,7 +3621,8 @@
       "referenceSolution": "def best_checkpoint_epoch(val_losses: list[float]) -> int:\n    if not val_losses:\n        raise ValueError(\"Danh sách val_losses rỗng\")\n    return min(range(len(val_losses)), key=lambda i: val_losses[i]) + 1\n",
       "explanationVi": "`min(range(...), key=...)` chọn chỉ số nhỏ nhất đầu tiên khi có hai giá trị bằng nhau.",
       "negativeMutants": [
-        "def best_checkpoint_epoch(val_losses: list[float]) -> int:\n    return min(range(len(val_losses)), key=lambda i: val_losses[i])\n"
+        "def best_checkpoint_epoch(val_losses: list[float]) -> int:\n    return min(range(len(val_losses)), key=lambda i: val_losses[i])\n",
+        "def best_checkpoint_epoch(val_losses: list[float]) -> int:\n    if not val_losses: raise ValueError('empty')\n    return max(range(len(val_losses)), key=lambda i: val_losses[i]) + 1\n"
       ],
       "translationStatus": "VIETNAMESE_AUTHORED"
     },
@@ -3697,6 +3710,12 @@
           "nameVi": "Cột hằng số không bị NaN",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np; tr = np.array([[5.0], [5.0]]); te = np.array([[7.0]]); ztr, zte = scale_features(tr, te); assert not np.isnan(ztr).any() and not np.isnan(zte).any()"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Chuẩn hóa độc lập nhiều cột (axis=0) khi một cột hằng số và một cột biến thiên",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\ntr = np.array([[10.0, 3.0], [20.0, 3.0], [30.0, 3.0]])\nte = np.array([[40.0, 3.0]])\nztr, zte = scale_features(tr, te)\nassert np.allclose(ztr[:, 1], [0.0, 0.0, 0.0]) and zte[0, 0] > 1.2 and zte[0, 1] == 0.0"
         }
       ],
       "hints": [
@@ -4276,6 +4295,12 @@
           "nameVi": "Cắt khoảng trắng thừa hai đầu và ném ValueError khi đường dẫn rỗng",
           "visibility": "HIDDEN",
           "testCode": "assert build_ps_python_cmd(\"  py.exe \", \" a.py \") == '& \"py.exe\" \"a.py\"'\nraised = False\ntry:\n    build_ps_python_cmd(\"   \", \"a.py\")\nexcept ValueError:\n    raised = True\nassert raised"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Xử lý khoảng trắng hai đầu trên đường dẫn UNC/nhiều thư mục và từ chối script_path rỗng",
+          "visibility": "HIDDEN",
+          "testCode": "assert build_ps_python_cmd(\"  E:\\\\AI Forge\\\\.venv\\\\Scripts\\\\python.exe  \", \"  scripts\\\\run eval.py \") == '& \"E:\\\\AI Forge\\\\.venv\\\\Scripts\\\\python.exe\" \"scripts\\\\run eval.py\"'\nok = False\ntry:\n    build_ps_python_cmd('python.exe', '   ')\nexcept ValueError:\n    ok = True\nassert ok"
         }
       ],
       "negativeMutants": [
@@ -4344,6 +4369,12 @@
           "nameVi": "Không báo nhầm toán tử ==, dịch bit >> và phát hiện cả khi sót 1 dòng =======",
           "visibility": "HIDDEN",
           "testCode": "assert has_unresolved_conflict('if a == b:\\n    z = x >> 2\\n') is False and has_unresolved_conflict('x = 1\\n=======\\n') is True"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Phân biệt gạch phân cách Markdown hoặc dấu thuộc chuỗi thụt lề với conflict marker đầu dòng",
+          "visibility": "HIDDEN",
+          "testCode": "assert has_unresolved_conflict('def f():\\n    s = \"<<<<<<<\"\\n    return s\\n') is False\nassert has_unresolved_conflict('a = 1\\n>>>>>>> main\\n') is True\nassert has_unresolved_conflict('') is False"
         }
       ],
       "negativeMutants": [
@@ -4488,6 +4519,12 @@
           "nameVi": "Cột hằng số trả 0.0 không sinh NaN và không sửa mảng gốc",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np\nX = np.array([[4.0, 7.0], [8.0, 7.0]])\nout = minmax_columns(X)\nassert not np.isnan(out).any() and np.allclose(out, [[0.0, 0.0], [1.0, 0.0]]) and X[1, 0] == 8.0"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Chuẩn hóa chính xác số âm & thang đo lệch hàng nghìn lần theo từng cột độc lập",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\nX = np.array([[-10.0, 1000.0], [0.0, 2000.0], [30.0, 5000.0]])\nout = minmax_columns(X)\nassert np.allclose(out, [[0.0, 0.0], [0.25, 0.25], [1.0, 1.0]], atol=1e-7)"
         }
       ],
       "negativeMutants": [
@@ -4710,10 +4747,17 @@
           "nameVi": "Không bị rò rỉ ngưỡng khi x_test chứa ngoại lai khổng lồ",
           "visibility": "HIDDEN",
           "testCode": "import numpy as np\ntr = np.array([[1.0, 10.0], [2.0, 20.0], [3.0, 30.0], [4.0, 40.0]])\nc1, _ = iqr_clip_split(tr, np.array([[2.5, 25.0]]))\nc2, _ = iqr_clip_split(tr, np.array([[1e9, -1e9]]))\nassert np.allclose(c1, c2)"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Cột hằng số (IQR = 0) trên tập train kẹp đúng điểm ngoại lai trên tập test mà không sinh NaN",
+          "visibility": "HIDDEN",
+          "testCode": "import numpy as np\ntr = np.array([[5.0, 0.0], [5.0, 10.0], [5.0, 20.0], [5.0, 30.0]])\nte = np.array([[99.0, 100.0], [-5.0, -50.0]])\ntr_c, te_c = iqr_clip_split(tr, te)\nassert np.allclose(te_c[:, 0], [5.0, 5.0]) and te_c[0, 1] < 100.0 and te_c[1, 1] > -50.0"
         }
       ],
       "negativeMutants": [
-        "import numpy as np\ndef iqr_clip_split(x_train, x_test):\n    all_x = np.vstack([x_train, x_test])\n    q1, q3 = np.percentile(all_x, [25, 75], axis=0)\n    iqr = q3 - q1\n    return np.clip(x_train, q1 - 1.5*iqr, q3 + 1.5*iqr), np.clip(x_test, q1 - 1.5*iqr, q3 + 1.5*iqr)\n"
+        "import numpy as np\ndef iqr_clip_split(x_train, x_test):\n    all_x = np.vstack([x_train, x_test])\n    q1, q3 = np.percentile(all_x, [25, 75], axis=0)\n    iqr = q3 - q1\n    return np.clip(x_train, q1 - 1.5*iqr, q3 + 1.5*iqr), np.clip(x_test, q1 - 1.5*iqr, q3 + 1.5*iqr)\n",
+        "import numpy as np\ndef iqr_clip_split(x_train, x_test):\n    tr, te = np.asarray(x_train, float), np.asarray(x_test, float)\n    q1, q3 = np.percentile(tr, [25, 75])\n    iqr = q3 - q1\n    return np.clip(tr, q1 - 1.5*iqr, q3 + 1.5*iqr), np.clip(te, q1 - 1.5*iqr, q3 + 1.5*iqr)\n"
       ],
       "explanationVi": "Mọi ranh giới kẹp `[Q1 - 1.5*IQR, Q3 + 1.5*IQR]` chỉ ước lượng từ `x_train` để tập kiểm thử hoàn toàn độc lập.",
       "hints": [
@@ -4777,6 +4821,12 @@
           "nameVi": "Chặn JSON mảng ở mức 400 và chặn bool / ngoài đoạn [1, 512] ở mức 422",
           "visibility": "HIDDEN",
           "testCode": "assert validate_inference_request('[1, 2, 3]') == (400, {'error': 'invalid_json'})\nassert validate_inference_request('{\"prompt\": \"ok\", \"max_tokens\": true}')[0] == 422\nassert validate_inference_request('{\"prompt\": \"ok\", \"max_tokens\": 1024}')[0] == 422\nassert validate_inference_request('{\"prompt\": \"ok\", \"max_tokens\": 128}') == (200, {'prompt': 'ok', 'max_tokens': 128})"
+        },
+        {
+          "id": "tc-3",
+          "nameVi": "Kiểm tra biên max_tokens = 1, 512 (hợp lệ), 0, 513 và số thực (từ chối 422) cùng giá trị mặc định 64",
+          "visibility": "HIDDEN",
+          "testCode": "assert validate_inference_request('{\"prompt\": \"  xin chao  \"}') == (200, {\"prompt\": \"xin chao\", \"max_tokens\": 64})\nassert validate_inference_request('{\"prompt\": \"hi\", \"max_tokens\": 1}')[0] == 200\nassert validate_inference_request('{\"prompt\": \"hi\", \"max_tokens\": 512}')[0] == 200\nassert validate_inference_request('{\"prompt\": \"hi\", \"max_tokens\": 0}')[0] == 422\nassert validate_inference_request('{\"prompt\": \"hi\", \"max_tokens\": 513}')[0] == 422\nassert validate_inference_request('{\"prompt\": \"hi\", \"max_tokens\": 12.5}')[0] == 422"
         }
       ],
       "negativeMutants": [

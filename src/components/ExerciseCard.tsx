@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import type { CodingAttempt, Exercise } from '@/types/domain';
 import { db, ensureInitializedStorage, recordExerciseHintReveal } from '@/lib/storage/db';
@@ -21,6 +22,7 @@ export interface ExerciseCardProps {
   independentMode?: boolean;
   hasVariantExercise?: boolean;
   lessonExerciseIds?: string[];
+  standalone?: boolean;
 }
 
 export async function recordCodingAttemptToDb(
@@ -81,9 +83,13 @@ export function ExerciseCard({
   independentMode = false,
   hasVariantExercise,
   lessonExerciseIds,
+  standalone = false,
 }: ExerciseCardProps) {
+  const variantsMap = getLessonVariantsMap(exercise.lessonId);
   const resolvedHasVariantExercise =
-    hasVariantExercise ?? Object.keys(getLessonVariantsMap(exercise.lessonId)).length > 0;
+    hasVariantExercise ?? Object.keys(variantsMap).length > 0;
+  const firstVariantId = variantsMap[exercise.id]?.[0];
+
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [hasRevealedExplanation, setHasRevealedExplanation] = useState(false);
   const [wrongChoiceCount, setWrongChoiceCount] = useState(0);
@@ -160,8 +166,67 @@ export function ExerciseCard({
     void recordExerciseHintReveal(exercise.id, exercise.lessonId, 6, true).catch(() => {});
   };
 
+  const HeadingTag = standalone ? 'h1' : 'h3';
+
+  // Standalone Coding Practice -> 2-Pane Split IDE on Desktop, 3-Tab on Mobile, Zero Card-in-Card
+  if (standalone && !isMcqOrPredict) {
+    const problemCard = (
+      <div className="surface-card p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+          <div className="space-y-1">
+            {exercise.variantOfExerciseId && (
+              <span
+                className="inline-block rounded px-2 py-0.5 text-[11px] font-semibold"
+                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+              >
+                Bài tập biến thể (Tự luyện thêm / Khôi phục tính tự lực cho Mastery)
+              </span>
+            )}
+            <h1 className="text-xl font-semibold m-0 leading-snug">
+              <MarkdownLesson inline content={exercise.titleVi} />
+            </h1>
+          </div>
+          <span
+            className="rounded border px-2 py-0.5 text-xs font-mono tabular-nums"
+            style={{
+              backgroundColor: 'var(--bg-subtle)',
+              borderColor: 'var(--border-hairline)',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            {exercise.level} · {exercise.modality} · ~{exercise.estMinutes} phút
+          </span>
+        </div>
+
+        <MarkdownLesson content={exercise.promptMarkdownVi} />
+      </div>
+    );
+
+    return (
+      <article className="space-y-4">
+        <CodePlaygroundPanel
+          key={exercise.id}
+          titleVi={`Bài code ${exercise.level}: ${exercise.titleVi}`}
+          initialCode={exercise.starterCode ?? ''}
+          initialStdin={exercise.stdinDefault ?? ''}
+          executionRuntime={exercise.executionRuntime}
+          requiredPackages={exercise.requiredPackages}
+          exercise={exercise}
+          examMode={examMode}
+          independentMode={independentMode}
+          hasVariantExercise={resolvedHasVariantExercise}
+          variantHref={firstVariantId ? `/practice/${firstVariantId}` : undefined}
+          embeddedInExercise
+          layoutMode="split"
+          problemSlot={problemCard}
+          onAttemptRecorded={(attempt) => recordCodingAttemptToDb(attempt, lessonExerciseIds)}
+        />
+      </article>
+    );
+  }
+
   return (
-    <article className="surface-card p-4 space-y-4">
+    <article className="surface-card p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-1">
           {exercise.variantOfExerciseId && (
@@ -172,9 +237,9 @@ export function ExerciseCard({
               Bài tập biến thể (Tự luyện thêm / Khôi phục tính tự lực cho Mastery)
             </span>
           )}
-          <h3 className="text-base font-semibold m-0">
+          <HeadingTag className={standalone ? 'text-xl font-semibold m-0' : 'text-base font-semibold m-0'}>
             <MarkdownLesson inline content={exercise.titleVi} />
-          </h3>
+          </HeadingTag>
         </div>
         <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
           {exercise.level} · {exercise.modality} · ~{exercise.estMinutes} phút
@@ -228,7 +293,11 @@ export function ExerciseCard({
             {saving ? 'Đang lưu tiến độ…' : 'Kiểm tra dự đoán'}
           </button>
 
-          {saveError && <p role="alert">Chưa lưu được lần làm bài. Hãy kiểm tra lại dự đoán để thử lưu lần nữa.</p>}
+          {saveError && (
+            <p role="alert" className="text-sm" style={{ color: 'var(--danger)' }}>
+              Chưa lưu được lần làm bài. Hãy kiểm tra lại dự đoán để thử lưu lần nữa.
+            </p>
+          )}
 
           {mcqFeedback.checked && (
             <div
@@ -242,9 +311,9 @@ export function ExerciseCard({
               }}
             >
               {mcqFeedback.passed ? (
-                <CheckCircle2 size={18} className="shrink-0 mt-0.5" aria-hidden="true" />
+                <CheckCircle2 size={18} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden="true" />
               ) : (
-                <XCircle size={18} className="shrink-0 mt-0.5" aria-hidden="true" />
+                <XCircle size={18} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden="true" />
               )}
               <div className="space-y-2">
                 <div className="font-semibold">
@@ -260,6 +329,11 @@ export function ExerciseCard({
                         : 'Chính xác! Đã ghi nhận thực hành độc lập.'
                     : 'Chưa đúng — hãy trace lại từng dòng code trước khi thử lại hoặc mở giải thích.'}
                 </div>
+                {mcqFeedback.passed && (hasRevealedExplanation || wrongChoiceCount > 0) && firstVariantId && standalone && (
+                  <Link href={`/practice/${firstVariantId}`} className="study-inline-link text-xs">
+                    Mở bài tập biến thể khôi phục MASTERED →
+                  </Link>
+                )}
                 {mcqFeedback.passed || hasRevealedExplanation ? (
                   <p className="text-xs m-0" style={{ color: 'var(--text-secondary)' }}>
                     <MarkdownLesson inline content={exercise.explanationVi} />
@@ -293,6 +367,9 @@ export function ExerciseCard({
           examMode={examMode}
           independentMode={independentMode}
           hasVariantExercise={resolvedHasVariantExercise}
+          variantHref={firstVariantId ? `/practice/${firstVariantId}` : undefined}
+          embeddedInExercise
+          layoutMode="stacked"
           onAttemptRecorded={(attempt) => recordCodingAttemptToDb(attempt, lessonExerciseIds)}
         />
       )}

@@ -20,6 +20,9 @@ __pycache__/
 # Untrusted cloned reference repo (re-cloned via pinned commit if needed)
 reference/upstream-aifs/
 
+# Local upgrade archive staging
+gemini_work/
+
 # Testing & Reports
 playwright-report/
 test-results/

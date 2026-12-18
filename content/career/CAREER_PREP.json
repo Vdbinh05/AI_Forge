@@ -167,6 +167,28 @@
         "Báo cáo phương sai qua nhiều random seeds (`mean ± std`), phân tích ca lỗi định tính (error taxonomy), đo chi phí tài nguyên (VRAM/latency), và thừa nhận thẳng thắn giới hạn phương pháp (limitations)."
       ],
       "commonTrapVi": "Thay đổi đồng thời kiến trúc, learning rate và data augmentation rồi kết luận thành phần mới tốt hơn."
+    },
+    {
+      "id": "bank-da-analytics",
+      "categoryVi": "Data Analyst Thực chiến: SQL Fan-out, Star Schema/DAX, Cohort & A/B Testing",
+      "questions": [
+        {
+          "id": "iq-da-1",
+          "questionVi": "Khi nối bảng `orders` với `order_items` và `refunds`, vì sao tổng doanh thu và phí ship bị phình to và cách sửa chuẩn nhất trong SQL là gì?",
+          "keyPointsVi": [
+            "Quan hệ 1:N và 1:M tạo tích Đề-các chéo (chasm trap) làm nhân bản mỗi dòng đơn hàng thành N x M dòng.",
+            "Tiền tổng hợp (pre-aggregate) từng bảng con về đúng grain `order_id` trong các CTE riêng trước khi `LEFT JOIN` và dùng `COALESCE(..., 0)`."
+          ]
+        },
+        {
+          "id": "iq-da-2",
+          "questionVi": "Giải thích vì sao không nên dừng sớm A/B test ngay khi thấy `p-value < 0.05` ở ngày thứ hai và vì sao phải kiểm tra SRM trước tiên?",
+          "keyPointsVi": [
+            "SRM (Sample Ratio Mismatch) cho thấy lỗi phân luồng/ghi log làm hai nhóm mất tính ngẫu nhiên tương đương.",
+            "Nhìn trộm (peeking) trước khi đạt cỡ mẫu thiết kế đẩy tỷ lệ dương tính giả vượt xa ngưỡng 5%."
+          ]
+        }
+      ]
     }
   ]
 }
