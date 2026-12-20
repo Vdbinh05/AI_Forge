@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { liveQuery } from 'dexie';
 import { CheckCircle2, Lock } from 'lucide-react';
 import { GRAPH_ASSESSMENTS } from '@/lib/content/curriculum';
 import { getMissingPrerequisites } from '@/lib/curriculum/prerequisites';
 import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
+import { ensureInitializedStorage, subscribeLiveQueryWhenVisible } from '@/lib/storage/db';
 
 export interface AuthoredAssessmentSummary {
   id: string;
@@ -22,8 +22,21 @@ export function AssessmentsHubClient({
   const [progress, setProgress] = useState<Awaited<ReturnType<typeof readCurriculumProgress>>>();
 
   useEffect(() => {
-    const subscription = liveQuery(readCurriculumProgress).subscribe(setProgress);
-    return () => subscription.unsubscribe();
+    let active = true;
+    const subscription = ensureInitializedStorage()
+      .then(() => {
+        if (!active) return;
+        return subscribeLiveQueryWhenVisible(readCurriculumProgress, {
+          next: (snap) => {
+            if (active) setProgress(snap);
+          },
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      void subscription.then((sub) => sub?.unsubscribe());
+    };
   }, []);
 
   const passedGatesCount = new Set(

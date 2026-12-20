@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { liveQuery } from 'dexie';
 import type { ExecutionRuntime, LearningPath, LessonProgress } from '@/types/domain';
 import { GRAPH_LESSONS, PHASES } from '@/lib/content/curriculum';
-import { ensureInitializedStorage } from '@/lib/storage/db';
+import { ensureInitializedStorage, subscribeLiveQueryWhenVisible } from '@/lib/storage/db';
 import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
 import { resolveActiveLearningPath } from '@/lib/scheduling/planner';
 import {
@@ -44,7 +43,7 @@ export function LearnCatalogClient({ authoredIds }: { authoredIds: string[] }) {
     const subscription = ensureInitializedStorage()
       .then(() => {
         if (!active) return;
-        return liveQuery(readCurriculumProgress).subscribe({
+        return subscribeLiveQueryWhenVisible(readCurriculumProgress, {
           next: (snapshot) => {
             if (!active) return;
             const map: Record<string, LessonProgress> = {};

@@ -20,6 +20,7 @@ import {
 } from '@/lib/content/curriculum';
 import { CAREER_TARGET_VI } from '@/lib/content/careerTranslations';
 import { MATH_STAGE_REMEDIALS } from '@/lib/diagnostic/mathReadiness';
+import { LAB_CATALOG } from '@/lib/labs/engines';
 
 export type ThemeChoice = 'light dark' | 'light' | 'dark';
 
@@ -158,18 +159,23 @@ export function AppShell({ children }: { children: ReactNode }) {
     window.addEventListener('storage', onStorage);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing) return;
+      if (e.isComposing || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       const activeEl = document.activeElement as HTMLElement | null;
       const tag = activeEl?.tagName;
-      if (
-        e.key === '/' &&
-        tag !== 'INPUT' &&
-        tag !== 'TEXTAREA' &&
-        tag !== 'SELECT' &&
-        !activeEl?.isContentEditable
-      ) {
+      const inEditableWidget =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        Boolean(activeEl?.isContentEditable) ||
+        activeEl?.getAttribute('role') === 'textbox' ||
+        Boolean(activeEl?.closest('.monaco-editor'));
+      if (e.key === '/' && !inEditableWidget) {
         e.preventDefault();
-        searchRef.current?.focus();
+        if (window.matchMedia?.('(max-width: 39.99rem)').matches) {
+          setMobileSearchOpen(true);
+        } else {
+          searchRef.current?.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -226,8 +232,35 @@ export function AppShell({ children }: { children: ReactNode }) {
     const base = searchCurriculum(raw);
     const seenKeys = new Set(base.map((item) => `${item.kind}:${item.id}`));
     const extras: CurriculumSearchResult[] = [];
+    const labMatches: CurriculumSearchResult[] = [];
     const q = raw.toLowerCase();
     const norm = q === 'track_da' ? 'track-da' : q;
+
+    // Match 15 Interactive AI Labs (ISS-04-008)
+    for (const lab of LAB_CATALOG) {
+      if (
+        lab.id.toLowerCase().includes(norm) ||
+        lab.titleVi.toLowerCase().includes(norm) ||
+        lab.titleEn.toLowerCase().includes(q) ||
+        lab.summaryVi.toLowerCase().includes(norm) ||
+        lab.linkedLessonId.toLowerCase().includes(norm) ||
+        norm === 'lab' ||
+        norm === 'labs' ||
+        norm.includes('phòng thí nghiệm')
+      ) {
+        const key = `lab:${lab.id}`;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          labMatches.push({
+            id: lab.id,
+            kind: 'lesson',
+            titleVi: lab.titleVi,
+            subtitleEn: `Phòng thí nghiệm AI · ${lab.titleEn}`,
+            href: `/labs/${lab.id}`,
+          });
+        }
+      }
+    }
 
     // Match TRACKS (e.g. TRACK_DA / track-da) -> surface lessons, project & mastery gate of that track
     for (const track of TRACKS) {
@@ -318,7 +351,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       }
     }
 
-    return [...base, ...extras].slice(0, 40);
+    return [...labMatches, ...base, ...extras].slice(0, 40);
   }, [searchQuery]);
 
   const closeSearch = (restoreFocus = false) => {
@@ -381,16 +414,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           }}
         >
           <label htmlFor="global-curriculum-search" className="sr-only">
-            Tìm bài học, bài tập, thuật ngữ hoặc nguồn tài liệu
+            Tìm bài học, bài tập, phòng thí nghiệm, thuật ngữ hoặc nguồn tài liệu
           </label>
           <Search className="workspace-search-icon" size={16} strokeWidth={1.5} aria-hidden="true" />
           <input
             id="global-curriculum-search"
             ref={searchRef}
             type="search"
+            aria-label="Tìm bài học, bài tập, phòng thí nghiệm, thuật ngữ hoặc nguồn tài liệu"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Tìm bài học, bài tập, thuật ngữ"
+            placeholder="Tìm bài học, bài tập, lab, thuật ngữ"
           />
           <kbd className="workspace-search-keycap" aria-hidden="true">/</kbd>
           {searchFocused && searchQuery.trim() && (

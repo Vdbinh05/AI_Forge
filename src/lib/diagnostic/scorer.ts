@@ -4,6 +4,7 @@ import type {
   PlacementDecision,
 } from '@/types/domain';
 import type { AssessmentQuestionSpec } from '@/lib/content/curriculum';
+import { validateRubricSelfReview } from '@/lib/assessments/mastery';
 
 export type DiagnosticDomain =
   | 'D1_CPP_LOGIC'
@@ -39,6 +40,31 @@ export interface DomainScoreGranularity {
   achievableScores: number[];
   canHitExactHalf: boolean;
   minScoreForQuickReview: number | null;
+}
+
+export interface DiagnosticRecommendedLessonResolution {
+  immediateLessonId: string;
+  phase1EntryLessonId: string;
+  requiresOrientationFirst: boolean;
+}
+
+/**
+ * Resolves the immediate next lesson after Diagnostic submission so learners who have not yet
+ * completed `lesson-p00-01` start with Orientation (matching `planner.nextRecommendedRefId`),
+ * while preserving `DiagnosticResult.recommendedStartingLessonId` as the Phase 1 placement entry.
+ */
+export function resolveDiagnosticRecommendedLesson(
+  diagnosticResult: Pick<DiagnosticResult, 'recommendedStartingLessonId'> | null | undefined,
+  completedRefIds?: ReadonlySet<string>,
+): DiagnosticRecommendedLessonResolution {
+  const phase1EntryLessonId =
+    diagnosticResult?.recommendedStartingLessonId ?? 'lesson-p01-01';
+  const hasCompletedOrientation = completedRefIds?.has('lesson-p00-01') ?? false;
+  return {
+    immediateLessonId: hasCompletedOrientation ? phase1EntryLessonId : 'lesson-p00-01',
+    phase1EntryLessonId,
+    requiresOrientationFirst: !hasCompletedOrientation,
+  };
 }
 
 /**
@@ -116,16 +142,27 @@ function isQuestionCorrect(
     if (answer === null || answer === undefined || answer === '' || typeof answer === 'boolean') {
       return false;
     }
-    const parsed = typeof answer === 'number' ? answer : Number(String(answer).trim());
+    const normalizedStr =
+      typeof answer === 'string' && /^[-+]?\d+,\d+$/.test(answer.trim())
+        ? answer.trim().replace(',', '.')
+        : typeof answer === 'string'
+          ? answer.trim()
+          : '';
+    const parsed =
+      typeof answer === 'number'
+        ? answer
+        : normalizedStr === ''
+          ? NaN
+          : Number(normalizedStr);
     if (!Number.isFinite(parsed) || q.numericAnswer === undefined) return false;
     const tol = q.numericTolerance ?? 0;
     return Math.abs(parsed - q.numericAnswer) <= tol;
   }
   if (q.type === 'RUBRIC_SELF_REVIEW') {
-    return typeof answer === 'string' && answer.trim().length >= 12;
+    return validateRubricSelfReview(answer, q);
   }
   if (q.type === 'CODE_DEBUG') {
-    return passedCodeIds.has(q.id) || answer === true;
+    return passedCodeIds.has(q.id);
   }
   return false;
 }

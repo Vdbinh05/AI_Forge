@@ -76,6 +76,17 @@ summary.push({
   detail: `${projectsRes.summary}, ${projectsRes.durationSec}s`,
 });
 
+console.log('\n=== Running verify:cuda (honest GPU/CPU_ONLY separation) ===');
+const cudaRes = runNpmScript('verify:cuda');
+const cudaAllowed = cudaRes.status === 0 || cudaRes.status === 2;
+summary.push({
+  name: 'verify:cuda',
+  status: cudaAllowed ? 0 : cudaRes.status,
+  badgeOverride: cudaRes.status === 0 ? 'VERIFIED' : cudaRes.status === 2 ? 'CPU_ONLY' : 'FAIL',
+  rawExit: cudaRes.status,
+  detail: `${cudaRes.durationSec}s`,
+});
+
 console.log('\n=== Running test:unit ===');
 const unitRes = runNpmScript('test:unit');
 summary.push({ name: 'test:unit', status: unitRes.status, detail: `${unitRes.durationSec}s` });
@@ -110,17 +121,13 @@ if (buildRes.status === 0) {
   summary.push({ name: 'test:e2e', status: 1, detail: 'skipped because build failed' });
 }
 
-console.log('\n=== AI Forge V2 Consolidated Verification Summary ===');
+console.log('\n=== AI Forge V3 Consolidated Verification Summary ===');
 let anyFailed = false;
 for (const row of summary) {
-  const badge = row.status === 0 ? 'PASS' : 'FAIL';
+  const badge = row.badgeOverride ?? (row.status === 0 ? 'PASS' : 'FAIL');
+  const shownExit = row.rawExit ?? row.status;
   if (row.status !== 0) anyFailed = true;
-  console.log(`- ${row.name.padEnd(18, ' ')} : ${badge} (exit ${row.status}) — ${row.detail}`);
+  console.log(`- ${row.name.padEnd(18, ' ')} : ${badge} (exit ${shownExit}) — ${row.detail}`);
 }
 
-if (anyFailed) {
-  console.error('\nVerification FAILED: see step failures above.');
-  process.exit(1);
-}
-
-console.log('\nAll verification checks passed!');
+process.exit(anyFailed ? 1 : 0);

@@ -227,6 +227,10 @@
   font-size: 0.875rem;
   text-decoration: none;
 }
+.workspace-search-results a > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
 .workspace-search-results a:hover {
   background: var(--bg-subtle);
 }

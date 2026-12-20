@@ -121,13 +121,13 @@ test('core routes, editor and browser Python stay on localhost, including restar
   expect(pageErrors).toEqual([]);
 });
 
-test('all browser coding exercises including 87 NumPy and SQLite exercises pass in the production Chromium worker', async ({
+test('all browser coding exercises including 92 NumPy and SQLite exercises pass in the production Chromium worker', async ({
   context, page,
 }) => {
   test.setTimeout(180_000);
   const { external } = await localhostOnly(context, page);
   expect(browserExercises).toHaveLength(289);
-  expect(packageExercises).toHaveLength(87);
+  expect(packageExercises).toHaveLength(92);
   // Drive the live worker instance so the test preserves the production bundler's loading mode.
   await page.addInitScript(() => {
     const workers: Worker[] = [];

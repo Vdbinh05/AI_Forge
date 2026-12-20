@@ -1,4 +1,7 @@
-"""Reference E-Commerce Data Analytics Pipeline (Grain Audit -> SQLite CTE/Window -> Cohort & A/B Audit)."""
+"""Reference E-Commerce Data Analytics Pipeline (Grain Audit -> SQLite CTE/Window -> Cohort & A/B Audit).
+
+AOV = Net AOV = net_revenue / paid_orders.
+"""
 
 from __future__ import annotations
 

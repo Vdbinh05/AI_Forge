@@ -2,6 +2,11 @@ import { z } from 'zod';
 
 export const SCHEMA_VERSION = 1 as const;
 
+export const MAX_SHORT_LABEL_CHARS = 160;
+export const MAX_MARKDOWN_OR_CODE_CHARS = 200_000;
+export const MAX_READING_SUMMARY_CHARS = 20_000;
+export const MAX_ASSESSMENT_CODE_ANSWER_CHARS = 65_536;
+
 export const ExecutionRuntimeEnum = z.enum([
   'PYODIDE_BROWSER',
   'LOCAL_PYTHON_CPU',
@@ -315,117 +320,147 @@ export type VocabularyEntry = z.infer<typeof VocabularyEntrySchema>;
 
 // 16. UserProfile
 export const DiagnosticResultSchema = z.object({
-  assessmentId: z.string().min(1),
-  completedAt: z.string().min(1),
-  durationMinutes: z.number().nonnegative(),
-  domainScores: z.record(z.string(), z.number().min(0).max(1)),
+  assessmentId: z.string().min(1).max(128),
+  completedAt: z.string().min(1).max(64),
+  durationMinutes: z.number().nonnegative().max(10_000),
+  domainScores: z.record(z.string().max(64), z.number().min(0).max(1)),
   aiHabitSelfReport: z.enum(['never', 'occasional', 'frequent', 'always_generate_first']),
   aiDependencyRisk: AiDependencyRiskEnum,
-  placements: z.record(z.string(), PlacementDecisionEnum),
-  recommendedStartingLessonId: z.string().min(1),
-  estimatedCoreWeeks: z.number().int().positive(),
+  placements: z.record(z.string().max(64), PlacementDecisionEnum),
+  recommendedStartingLessonId: z.string().min(1).max(128),
+  estimatedCoreWeeks: z.number().int().positive().max(520),
 });
 export type DiagnosticResult = z.infer<typeof DiagnosticResultSchema>;
 
-export const MathMicroCheckAnswerSchema = z.union([z.number(), z.string()]);
+export const MathMicroCheckAnswerSchema = z.union([z.number().finite(), z.string().max(128)]);
 export type MathMicroCheckAnswer = z.infer<typeof MathMicroCheckAnswerSchema>;
+
+export const EnglishReadingSummaryEntrySchema = z.object({
+  text: z.string().max(MAX_READING_SUMMARY_CHARS),
+  updatedAt: z.string().min(1).max(64),
+});
+export type EnglishReadingSummaryEntry = z.infer<typeof EnglishReadingSummaryEntrySchema>;
 
 export const UserProfileSchema = z.object({
   id: z.literal('learner-primary'),
-  displayName: z.string().min(1),
+  displayName: z.string().min(1).max(MAX_SHORT_LABEL_CHARS),
   weeklyBudgetMinutes: z.number().int().min(60).max(420),
-  activeCareerTargetId: z.string().min(1),
+  activeCareerTargetId: z.string().min(1).max(128),
+  previousAiCareerTargetId: z.string().min(1).max(128).optional(),
   learningPath: LearningPathEnum.optional(),
-  mathMicroCheckAnswers: z.record(z.string(), MathMicroCheckAnswerSchema).optional(),
+  mathMicroCheckAnswers: z.record(z.string().max(64), MathMicroCheckAnswerSchema).optional(),
   includeOptionalExtensions: z.boolean().optional(),
+  englishReadingSummaries: z
+    .record(z.string().min(1).max(64), EnglishReadingSummaryEntrySchema)
+    .refine((obj) => Object.keys(obj).length <= 100, {
+      message: 'Quá nhiều bản tóm tắt bài đọc trong hồ sơ.',
+    })
+    .optional(),
   themePreference: z.enum(['system', 'light', 'dark']),
   onboardingCompleted: z.boolean(),
   diagnosticResult: DiagnosticResultSchema.nullable(),
-  updatedAt: z.string().min(1),
+  updatedAt: z.string().min(1).max(64),
 });
 export type UserProfile = z.infer<typeof UserProfileSchema>;
 
 // 17. LessonProgress
 export const LessonProgressSchema = z.object({
-  lessonId: z.string().min(1),
+  lessonId: z.string().min(1).max(128),
   masteryState: MasteryStateEnum,
-  viewedAt: z.string().nullable(),
+  viewedAt: z.string().max(64).nullable(),
   completedReading: z.boolean(),
   bookmarked: z.boolean(),
-  noteMarkdown: z.string(),
-  passedExerciseIds: z.array(z.string()),
-  independentSolveExerciseIds: z.array(z.string()),
+  noteMarkdown: z.string().max(MAX_MARKDOWN_OR_CODE_CHARS),
+  passedExerciseIds: z.array(z.string().max(128)).max(200),
+  independentSolveExerciseIds: z.array(z.string().max(128)).max(200),
   lastScore: z.number().min(0).max(1).nullable(),
-  updatedAt: z.string().min(1),
+  updatedAt: z.string().min(1).max(64),
 });
 export type LessonProgress = z.infer<typeof LessonProgressSchema>;
 
 // 18. CodingAttempt
 export const CodingAttemptSchema = z.object({
-  id: z.string().min(1),
-  exerciseId: z.string().min(1),
-  lessonId: z.string().min(1),
-  code: z.string(),
+  id: z.string().min(1).max(160),
+  exerciseId: z.string().min(1).max(128),
+  lessonId: z.string().min(1).max(128),
+  code: z.string().max(MAX_MARKDOWN_OR_CODE_CHARS),
   passed: z.boolean(),
-  passedTests: z.number().int().nonnegative(),
-  totalTests: z.number().int().nonnegative(),
-  stdout: z.string(),
-  stderr: z.string(),
+  passedTests: z.number().int().nonnegative().max(10_000),
+  totalTests: z.number().int().nonnegative().max(10_000),
+  stdout: z.string().max(MAX_MARKDOWN_OR_CODE_CHARS),
+  stderr: z.string().max(MAX_MARKDOWN_OR_CODE_CHARS),
   maxHintLevelUsed: z.number().int().min(0).max(6),
   usedSolutionReveal: z.boolean(),
-  durationMs: z.number().nonnegative(),
-  createdAt: z.string().min(1),
+  durationMs: z.number().nonnegative().max(3_600_000),
+  createdAt: z.string().min(1).max(64),
 });
 export type CodingAttempt = z.infer<typeof CodingAttemptSchema>;
 
-// 19. AssessmentResult
+// 19. AssessmentResult (ISS-17-007 & ISS-07-006: strict runtime flat-value guard + backward-compatible TS Record<string, unknown>)
+export const AssessmentAnswerValueSchema = z
+  .union([
+    z.number().finite(),
+    z.string().max(MAX_ASSESSMENT_CODE_ANSWER_CHARS),
+    z.array(z.number().finite()).max(64),
+    z.boolean(),
+    z.null(),
+  ])
+  .optional();
+export type AssessmentAnswerValue = z.infer<typeof AssessmentAnswerValueSchema>;
+
+export const AssessmentAnswersRecordSchema: z.ZodType<Record<string, unknown>> = z
+  .record(z.string().min(1).max(128), AssessmentAnswerValueSchema)
+  .refine((obj) => Object.keys(obj).length <= 200, {
+    message: 'Số lượng câu trả lời trong một bài đánh giá vượt giới hạn cho phép (200).',
+  });
+
 export const AssessmentResultSchema = z.object({
-  id: z.string().min(1),
-  assessmentId: z.string().min(1),
+  id: z.string().min(1).max(160),
+  assessmentId: z.string().min(1).max(128),
   score: z.number().min(0).max(1),
   passed: z.boolean(),
   examMode: z.boolean(),
-  domainBreakdown: z.record(z.string(), z.number().min(0).max(1)),
-  answers: z.record(z.string(), z.unknown()),
-  codeQuestionDigests: z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/)).optional(),
-  completedAt: z.string().min(1),
+  domainBreakdown: z.record(z.string().max(64), z.number().min(0).max(1)),
+  answers: AssessmentAnswersRecordSchema,
+  codeQuestionDigests: z.record(z.string().max(128), z.string().regex(/^[a-f0-9]{64}$/)).optional(),
+  completedAt: z.string().min(1).max(64),
 });
 export type AssessmentResult = z.infer<typeof AssessmentResultSchema>;
 
 // 20. SkillEvidence
 export const SkillEvidenceSchema = z.object({
-  skillId: z.string().min(1),
+  skillId: z.string().min(1).max(128),
   masteryState: MasteryStateEnum,
-  evidenceCount: z.number().int().nonnegative(),
-  passedAssessmentIds: z.array(z.string()),
-  independentExerciseIds: z.array(z.string()),
-  completedProjectIds: z.array(z.string()),
-  updatedAt: z.string().min(1),
+  evidenceCount: z.number().int().nonnegative().max(100_000),
+  passedAssessmentIds: z.array(z.string().max(128)).max(200),
+  independentExerciseIds: z.array(z.string().max(128)).max(2_000),
+  completedProjectIds: z.array(z.string().max(128)).max(200),
+  updatedAt: z.string().min(1).max(64),
 });
 export type SkillEvidence = z.infer<typeof SkillEvidenceSchema>;
 
 // 21. StudySession
 export const StudySessionSchema = z.object({
-  id: z.string().min(1),
-  weekNumber: z.number().int().positive(),
-  activityRefId: z.string().min(1),
+  id: z.string().min(1).max(160),
+  weekNumber: z.number().int().positive().max(1_000),
+  activityRefId: z.string().min(1).max(128),
   minutesSpent: z.number().int().positive().max(420),
-  completedAt: z.string().min(1),
+  completedAt: z.string().min(1).max(64),
 });
 export type StudySession = z.infer<typeof StudySessionSchema>;
 
 // 22. ReviewSchedule
 export const ReviewScheduleSchema = z.object({
-  id: z.string().min(1),
-  itemId: z.string().min(1),
+  id: z.string().min(1).max(160),
+  itemId: z.string().min(1).max(128),
   itemType: z.enum(['LESSON', 'EXERCISE', 'VOCABULARY']),
-  titleVi: z.string().min(1),
-  dueAt: z.string().min(1),
-  intervalDays: z.number().int().positive(),
+  titleVi: z.string().min(1).max(500),
+  dueAt: z.string().min(1).max(64),
+  intervalDays: z.number().int().positive().max(36_500),
   easeFactor: z.number().min(1.3).max(3.0),
-  repetitions: z.number().int().nonnegative(),
-  lapses: z.number().int().nonnegative(),
-  lastReviewedAt: z.string().nullable(),
+  repetitions: z.number().int().nonnegative().max(10_000),
+  lapses: z.number().int().nonnegative().max(10_000),
+  lastReviewedAt: z.string().max(64).nullable(),
 });
 export type ReviewSchedule = z.infer<typeof ReviewScheduleSchema>;
 
@@ -456,67 +491,67 @@ export type CareerRequirement = z.infer<typeof CareerRequirementSchema>;
 // 24. CurriculumVersion
 export const CurriculumVersionSchema = z.object({
   id: z.literal('active-curriculum'),
-  curriculumVersion: z.string().min(1),
-  graphSchemaVersion: z.number().int().positive(),
-  dbSchemaVersion: z.number().int().positive(),
-  updatedAt: z.string().min(1),
+  curriculumVersion: z.string().min(1).max(64),
+  graphSchemaVersion: z.number().int().positive().max(1_000),
+  dbSchemaVersion: z.number().int().positive().max(1_000),
+  updatedAt: z.string().min(1).max(64),
 });
 export type CurriculumVersion = z.infer<typeof CurriculumVersionSchema>;
 
-// 25. ProjectMilestoneProgress (M4 Project Studio persistent per-milestone checklist)
+// 25. ProjectMilestoneProgress
 export const ProjectMilestoneProgressSchema = z.object({
-  id: z.string().min(1),
-  projectId: z.string().min(1),
-  milestoneId: z.string().min(1),
+  id: z.string().min(1).max(200),
+  projectId: z.string().min(1).max(128),
+  milestoneId: z.string().min(1).max(128),
   completed: z.boolean(),
-  completedAt: z.string().min(1),
+  completedAt: z.string().min(1).max(64),
 });
 export type ProjectMilestoneProgress = z.infer<typeof ProjectMilestoneProgressSchema>;
 
-// 26. ExerciseInteractionState (V3 persistent hint-ladder reveal & MCQ anti-brute-force state)
+// 26. ExerciseInteractionState
 export const ExerciseInteractionStateSchema = z.object({
-  exerciseId: z.string().min(1),
-  lessonId: z.string().min(1),
+  exerciseId: z.string().min(1).max(128),
+  lessonId: z.string().min(1).max(128),
   maxHintLevelRevealed: z.number().int().min(0).max(6),
   usedSolutionReveal: z.boolean(),
-  wrongChoiceAttempts: z.number().int().nonnegative().default(0),
-  draftCode: z.string().optional(),
-  updatedAt: z.string().min(1),
+  wrongChoiceAttempts: z.number().int().nonnegative().max(100_000).default(0),
+  draftCode: z.string().max(MAX_MARKDOWN_OR_CODE_CHARS).optional(),
+  updatedAt: z.string().min(1).max(64),
 });
 export type ExerciseInteractionState = z.infer<typeof ExerciseInteractionStateSchema>;
 
-// 27. ProjectReferenceReveal (V3 persistent reference-implementation unlock state)
+// 27. ProjectReferenceReveal
 export const ProjectReferenceRevealSchema = z.object({
-  projectId: z.string().min(1),
+  projectId: z.string().min(1).max(128),
   unlocked: z.boolean(),
-  unlockedAt: z.string().min(1),
+  unlockedAt: z.string().min(1).max(64),
 });
 export type ProjectReferenceReveal = z.infer<typeof ProjectReferenceRevealSchema>;
 
-// 28. CompletedProjectRecord (full project completion timestamp & learner notes)
+// 28. CompletedProjectRecord
 export const CompletedProjectRecordSchema = z.object({
-  id: z.string().min(1),
-  completedAt: z.string().min(1),
-  notesVi: z.string(),
+  id: z.string().min(1).max(128),
+  completedAt: z.string().min(1).max(64),
+  notesVi: z.string().max(MAX_MARKDOWN_OR_CODE_CHARS),
 });
 export type CompletedProjectRecordSpec = z.infer<typeof CompletedProjectRecordSchema>;
 
-// Backup Export / Import Bundle Schema (v1 backwards-compatible)
+// Backup Export / Import Bundle Schema (v1 backwards-compatible with field & array size bounds)
 export const BackupExportBundleSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
-  exportedAt: z.string().min(1),
+  exportedAt: z.string().min(1).max(64),
   curriculumVersion: CurriculumVersionSchema,
   userProfile: UserProfileSchema,
-  lessonProgress: z.array(LessonProgressSchema),
-  codingAttempts: z.array(CodingAttemptSchema),
-  assessmentResults: z.array(AssessmentResultSchema),
-  skillEvidence: z.array(SkillEvidenceSchema),
-  studySessions: z.array(StudySessionSchema),
-  reviewSchedules: z.array(ReviewScheduleSchema),
-  completedProjectIds: z.array(z.string()).default([]),
-  completedProjects: z.array(CompletedProjectRecordSchema).default([]),
-  projectMilestones: z.array(ProjectMilestoneProgressSchema).default([]),
-  exerciseStates: z.array(ExerciseInteractionStateSchema).default([]),
-  projectReveals: z.array(ProjectReferenceRevealSchema).default([]),
+  lessonProgress: z.array(LessonProgressSchema).max(2_000),
+  codingAttempts: z.array(CodingAttemptSchema).max(25_000),
+  assessmentResults: z.array(AssessmentResultSchema).max(5_000),
+  skillEvidence: z.array(SkillEvidenceSchema).max(2_000),
+  studySessions: z.array(StudySessionSchema).max(20_000),
+  reviewSchedules: z.array(ReviewScheduleSchema).max(10_000),
+  completedProjectIds: z.array(z.string().min(1).max(128)).max(500).default([]),
+  completedProjects: z.array(CompletedProjectRecordSchema).max(500).default([]),
+  projectMilestones: z.array(ProjectMilestoneProgressSchema).max(5_000).default([]),
+  exerciseStates: z.array(ExerciseInteractionStateSchema).max(5_000).default([]),
+  projectReveals: z.array(ProjectReferenceRevealSchema).max(500).default([]),
 });
 export type BackupExportBundle = z.infer<typeof BackupExportBundleSchema>;

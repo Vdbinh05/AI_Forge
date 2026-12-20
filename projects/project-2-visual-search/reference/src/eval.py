@@ -11,8 +11,14 @@ def recall_at_k(ranked_ids: Sequence[str], relevant_ids: set[str], k: int) -> fl
         raise ValueError("k phải >= 1")
     if not relevant_ids:
         raise ValueError("relevant_ids không được rỗng")
-    top_k = list(ranked_ids[:k])
-    hits = sum(1 for item_id in top_k if item_id in relevant_ids)
+    seen: set[str] = set()
+    hits = 0
+    for item_id in ranked_ids[:k]:
+        if item_id in seen:
+            continue
+        seen.add(item_id)
+        if item_id in relevant_ids:
+            hits += 1
     return round(hits / len(relevant_ids), 6)
 
 
@@ -21,9 +27,13 @@ def average_precision_at_k(ranked_ids: Sequence[str], relevant_ids: set[str], k:
         raise ValueError("k phải >= 1")
     if not relevant_ids:
         raise ValueError("relevant_ids không được rỗng")
+    seen: set[str] = set()
     hits = 0
     prec_sum = 0.0
     for rank, item_id in enumerate(ranked_ids[:k], start=1):
+        if item_id in seen:
+            continue
+        seen.add(item_id)
         if item_id in relevant_ids:
             hits += 1
             prec_sum += hits / rank

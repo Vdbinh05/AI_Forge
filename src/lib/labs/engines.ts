@@ -198,7 +198,7 @@ export const LAB_CATALOG: LabCatalogItem[] = [
     parameterGuideVi:
       'Kéo x1 từ -2 đến +3 để theo dõi thời điểm neuron ẩn h1 hoặc h2 bị "tắt" (= 0 bởi ReLU) hoặc kích hoạt dương và kéo theo xác suất P(y=1).',
     guidedExperimentVi:
-      'Thử x1 = -1.5 để quan sát h1 = ReLU(z1) bị cắt về 0 nhưng h2 vẫn hoạt động, sau đó kéo x1 = +2.5 để xem h1 bật sáng và làm BCE Loss giảm mạnh.',
+      'Thử x1 = -1.5 để quan sát h1 = ReLU(z1) bị cắt về 0 nhưng h2 vẫn hoạt động, sau đó kéo x1 từ +1.5 lên +2.5 trong miền dương để xem h1 bật mạnh và làm BCE Loss giảm sâu (0.3133 → 0.1530).',
     followUpQuestion: {
       promptVi: 'Nếu bỏ hết các hàm kích hoạt phi tuyến (như ReLU) giữa hai lớp Linear liên tiếp, mạng 10 tầng tương đương mô hình gì?',
       optionsVi: [
@@ -440,7 +440,8 @@ export function computeVectorMetrics(a: number[], b: number[]) {
   const dot = a.reduce((acc, v, i) => acc + v * (b[i] ?? 0), 0);
   const normA = Math.sqrt(a.reduce((acc, v) => acc + v * v, 0));
   const normB = Math.sqrt(b.reduce((acc, v) => acc + v * v, 0));
-  const cosine = normA > 0 && normB > 0 ? dot / (normA * normB) : 0;
+  const rawCosine = normA > 0 && normB > 0 ? dot / (normA * normB) : 0;
+  const cosine = Math.max(-1, Math.min(1, rawCosine));
   return { sum, dot, normA, normB, cosine };
 }
 
@@ -452,6 +453,9 @@ export function multiplyMatrices(a: number[][], b: number[][]) {
   const colsB = b[0]?.length ?? 0;
   if (rowsA === 0 || colsA === 0 || rowsB === 0 || colsB === 0) {
     return { valid: false as const, errorVi: 'Ma trận không được rỗng.' };
+  }
+  if (a.some((row) => row.length !== colsA) || b.some((row) => row.length !== colsB)) {
+    return { valid: false as const, errorVi: 'Ma trận không đều số cột giữa các hàng.' };
   }
   if (colsA !== rowsB) {
     return {
@@ -511,7 +515,22 @@ export function simulateGradientDescent(options: {
   const last = trace[trace.length - 1];
   const first = trace[0];
   const diverged = trace.length > 1 && last !== undefined && first !== undefined && last.loss > first.loss + 1e-6;
-  return { trace, diverged };
+  const oscillating =
+    !diverged &&
+    trace.length > 1 &&
+    last !== undefined &&
+    first !== undefined &&
+    first.loss > 1e-9 &&
+    last.loss >= first.loss - 1e-9;
+  return { trace, diverged, oscillating };
+}
+
+function stableSigmoid(z: number): number {
+  if (z >= 0) {
+    return 1 / (1 + Math.exp(-z));
+  }
+  const ez = Math.exp(z);
+  return ez / (1 + ez);
 }
 
 // 5. Decision Boundary
@@ -524,7 +543,7 @@ export function evaluateDecisionBoundary(
   let correct = 0;
   const evaluated = samples.map((s) => {
     const z = w1 * s.x1 + w2 * s.x2 + bias;
-    const prob = 1 / (1 + Math.exp(-z));
+    const prob = stableSigmoid(z);
     const pred: 0 | 1 = prob >= 0.5 ? 1 : 0;
     if (pred === s.label) correct += 1;
     return { ...s, prob, pred, correct: pred === s.label };
@@ -686,7 +705,7 @@ export function computeTwoLayerForward(input: [number, number], wHidden: number[
   const h1 = Math.max(0, z1);
   const h2 = Math.max(0, z2);
   const logit = h1 * wOut[0] + h2 * wOut[1];
-  const prob = 1 / (1 + Math.exp(-logit));
+  const prob = stableSigmoid(logit);
   const eps = 1e-7;
   const pClip = Math.min(1 - eps, Math.max(eps, prob));
   const bceLoss = -(yTrue * Math.log(pClip) + (1 - yTrue) * Math.log(1 - pClip));
@@ -785,13 +804,22 @@ export function rankVectorSearch(
   topK: number,
 ) {
   return corpus
-    .map((item) => ({
-      id: item.id,
-      labelVi: item.labelVi,
-      similarity: Number(computeVectorMetrics(query, item.vector).cosine.toFixed(4)),
-    }))
-    .sort((a, b) => b.similarity - a.similarity)
-    .slice(0, Math.max(1, topK));
+    .map((item) => {
+      const rawCosine = computeVectorMetrics(query, item.vector).cosine;
+      return {
+        id: item.id,
+        labelVi: item.labelVi,
+        rawCosine,
+        similarity: Number(rawCosine.toFixed(4)),
+      };
+    })
+    .sort((a, b) => {
+      const diff = b.rawCosine - a.rawCosine;
+      if (Math.abs(diff) > 1e-12) return diff;
+      return a.id.localeCompare(b.id);
+    })
+    .slice(0, Math.max(1, topK))
+    .map(({ id, labelVi, similarity }) => ({ id, labelVi, similarity }));
 }
 
 // 13. Scaled Dot-Product Attention
@@ -840,9 +868,19 @@ export function computeScaledDotProductAttention(
 // 14. RAG Chunking Simulator
 export function simulateRagChunking(text: string, chunkSize: number, overlap: number) {
   const words = text.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return { chunks: [] as string[], spans: [] as Array<{ start: number; end: number }>, estimatedTokens: 0 };
+  if (words.length === 0) {
+    return {
+      chunks: [] as string[],
+      spans: [] as Array<{ start: number; end: number }>,
+      totalWords: 0,
+      effectiveOverlap: 0,
+      overlapClamped: false,
+      estimatedTokens: 0,
+    };
+  }
   const safeSize = Math.max(3, chunkSize);
   const safeOverlap = Math.min(safeSize - 1, Math.max(0, overlap));
+  const overlapClamped = overlap > safeOverlap;
   const step = Math.max(1, safeSize - safeOverlap);
   const chunks: string[] = [];
   const spans: Array<{ start: number; end: number }> = [];
@@ -853,7 +891,14 @@ export function simulateRagChunking(text: string, chunkSize: number, overlap: nu
     spans.push({ start: i, end });
     if (end >= words.length) break;
   }
-  return { chunks, spans, totalWords: words.length, estimatedTokens: Math.round(words.length * 1.3) };
+  return {
+    chunks,
+    spans,
+    totalWords: words.length,
+    effectiveOverlap: safeOverlap,
+    overlapClamped,
+    estimatedTokens: Math.round(words.length * 1.3),
+  };
 }
 
 // 15. Segmentation IoU & Dice + Rectangular Box Mask Builder
@@ -876,8 +921,10 @@ export function computeSegmentationOverlap(maskPred: number[][], maskGt: number[
   let intersection = 0;
   let sumPred = 0;
   let sumGt = 0;
-  for (let r = 0; r < maskGt.length; r++) {
-    for (let c = 0; c < (maskGt[r]?.length ?? 0); c++) {
+  const maxRows = Math.max(maskGt.length, maskPred.length);
+  for (let r = 0; r < maxRows; r++) {
+    const rowCols = Math.max(maskGt[r]?.length ?? 0, maskPred[r]?.length ?? 0);
+    for (let c = 0; c < rowCols; c++) {
       const p = maskPred[r]?.[c] ? 1 : 0;
       const g = maskGt[r]?.[c] ? 1 : 0;
       if (p === 1 && g === 1) intersection += 1;

@@ -15,9 +15,16 @@ import {
   Lock,
   Unlock,
 } from 'lucide-react';
-import type { Project, ProjectMilestoneProgress } from '@/types/domain';
+import type { Project } from '@/types/domain';
 import type { ProjectStudioSpec } from '@/lib/content/serverContent';
-import { db, ensureInitializedStorage, recordProjectReferenceReveal } from '@/lib/storage/db';
+import {
+  db,
+  ensureInitializedStorage,
+  recordProjectReferenceReveal,
+  recordStudySessionActivity,
+  subscribeLiveQueryWhenVisible,
+  toggleProjectMilestone,
+} from '@/lib/storage/db';
 import { verifyLocalProjectReceipt } from '@/lib/code-runner/localReceipt';
 import { RuntimeNotice } from '@/components/RuntimeNotice';
 import { CopyablePre, SalamanderIllustration } from '@/components/ForgeMotifs';
@@ -138,27 +145,43 @@ export function ProjectStudioClient({
   const [completionError, setCompletionError] = useState('');
   const [refUnlocked, setRefUnlocked] = useState(false);
   const confirmRefDialog = useRef<HTMLDialogElement>(null);
+  const confirmBackdropPointerDownRef = useRef(false);
+  const logEditedRef = useRef(false);
 
   useEffect(() => {
     let active = true;
-    void ensureInitializedStorage().then(async () => {
-      const [found, msList, revealRecord] = await Promise.all([
-        db.completedProjects.get(projectId),
-        db.projectMilestones.where('projectId').equals(projectId).toArray(),
-        db.projectReveals.get(projectId),
-      ]);
-      if (!active) return;
-      setCompleted(Boolean(found));
-      if (found?.notesVi) setVerificationLog(found.notesVi);
-      if (revealRecord) setRefUnlocked(true);
-      const map: Record<string, boolean> = {};
-      for (const m of msList) {
-        if (m.completed) map[m.milestoneId] = true;
-      }
-      setMilestoneMap(map);
-    });
+    logEditedRef.current = false;
+    const subscription = ensureInitializedStorage()
+      .then(() => {
+        if (!active) return;
+        return subscribeLiveQueryWhenVisible(
+          () =>
+            Promise.all([
+              db.completedProjects.get(projectId),
+              db.projectMilestones.where('projectId').equals(projectId).toArray(),
+              db.projectReveals.get(projectId),
+            ]),
+          {
+            next: ([found, msList, revealRecord]) => {
+              if (!active) return;
+              setCompleted(Boolean(found));
+              if (found?.notesVi && !logEditedRef.current) {
+                setVerificationLog(found.notesVi);
+              }
+              setRefUnlocked(Boolean(revealRecord?.unlocked));
+              const map: Record<string, boolean> = {};
+              for (const m of msList) {
+                if (m.completed) map[m.milestoneId] = true;
+              }
+              setMilestoneMap(map);
+            },
+          },
+        );
+      })
+      .catch(() => {});
     return () => {
       active = false;
+      void subscription.then((sub) => sub?.unsubscribe());
     };
   }, [projectId]);
 
@@ -175,6 +198,8 @@ export function ProjectStudioClient({
   }
 
   const titleVi = studio?.titleVi ?? graphProject?.titleVi ?? projectId;
+  const projectDir = studio?.projectDir ?? `projects/${projectId}`;
+  const estMinutes = studio?.estMinutes ?? graphProject?.estMinutes ?? 75;
   const runtime = studio?.executionRuntime ?? graphProject?.executionRuntime ?? 'LOCAL_PYTHON_CPU';
   const milestones = studio?.milestones ?? graphProject?.milestones ?? [];
   const rubricVi = studio?.rubricVi ?? graphProject?.rubricVi ?? [];
@@ -193,7 +218,7 @@ export function ProjectStudioClient({
       const receiptCheck = verifyLocalProjectReceipt(verificationLog, projectId);
       if (!receiptCheck.valid) {
         setCompletionError(
-          `${receiptCheck.errorVi ?? 'Biên lai kiểm thử unittest không hợp lệ.'} Hãy chạy lệnh: npm run verify:project -- ${projectId} rồi dán dòng AIFORGE-PROJECT-RECEIPT-V1:... vào ô xác nhận.`,
+          `${receiptCheck.errorVi ?? 'Biên lai kiểm thử unittest không hợp lệ.'} Hãy chạy lệnh: npm.cmd run verify:project -- ${projectId} trong repo cục bộ rồi dán dòng AIFORGE-PROJECT-RECEIPT-V1:... vào ô xác nhận.`,
         );
         return;
       }
@@ -204,11 +229,17 @@ export function ProjectStudioClient({
       if (!next) {
         await db.completedProjects.delete(projectId);
       } else {
+        const completedAt = new Date().toISOString();
         await db.completedProjects.put({
           id: projectId,
-          completedAt: new Date().toISOString(),
+          completedAt,
           notesVi: verificationLog.trim(),
         });
+        void recordStudySessionActivity({
+          activityRefId: projectId,
+          minutesSpent: estMinutes,
+          completedAt,
+        }).catch(() => {});
       }
     } catch {
       setCompleted(!next);
@@ -219,16 +250,8 @@ export function ProjectStudioClient({
     const prevVal = Boolean(milestoneMap[milestoneId]);
     setMilestoneMap((prev) => ({ ...prev, [milestoneId]: nextVal }));
     setCompletionError('');
-    const recId = `${projectId}::${milestoneId}`;
-    const record: ProjectMilestoneProgress = {
-      id: recId,
-      projectId,
-      milestoneId,
-      completed: nextVal,
-      completedAt: new Date().toISOString(),
-    };
     try {
-      await db.projectMilestones.put(record);
+      await toggleProjectMilestone(projectId, milestoneId, nextVal);
     } catch {
       setMilestoneMap((prev) => ({ ...prev, [milestoneId]: prevVal }));
     }
@@ -255,7 +278,7 @@ export function ProjectStudioClient({
               />
             </p>
             <div className="text-xs pt-1 font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
-              Mã dự án: {projectId} · Thời lượng ~{studio?.estMinutes ?? graphProject?.estMinutes ?? 75} phút · Tiến độ mốc:{' '}
+              Mã dự án: {projectId} · Thời lượng ~{estMinutes} phút · Tiến độ mốc:{' '}
               <strong>{doneCount}/{milestones.length}</strong>
             </div>
           </div>
@@ -288,7 +311,7 @@ export function ProjectStudioClient({
             </div>
             <div style={{ color: 'var(--text-secondary)' }}>
               Hoàn thiện {studio?.starterFilesPreview.length ?? 1} tệp trong thư mục{' '}
-              <code>projects/{projectId}/starter/</code> mà không mở sớm <code>reference/</code>.
+              <code>{projectDir}/starter/</code> mà không mở sớm <code>reference/</code>.
             </div>
           </div>
           <div className="surface-subtle p-3 space-y-1">
@@ -304,24 +327,38 @@ export function ProjectStudioClient({
               Bước 3 · Dán biên lai SHA-256
             </div>
             <div style={{ color: 'var(--text-secondary)' }}>
-              Chạy <code>{`npm run verify:project -- ${projectId}`}</code> rồi dán biên lai để đóng dấu nghiệm thu.
+              Chạy <code>{`npm.cmd run verify:project -- ${projectId}`}</code> trong repo cục bộ rồi dán biên lai tự kiểm chứng để nghiệm thu.
             </div>
           </div>
         </div>
       </header>
 
+      {completed && refUnlocked && (
+        <div
+          role="note"
+          className="surface-card p-3.5 text-xs font-medium"
+          style={{ borderColor: 'var(--warning)', color: 'var(--warning)' }}
+        >
+          Lưu ý minh bạch: Hồ sơ dự án này đã ghi nhận bạn từng mở khóa Reference Code (được phản ánh trung thực trong bảng năng lực).
+        </div>
+      )}
+
       {!completed && (
         <section className="surface-card p-4 space-y-2">
           <label htmlFor={`proj-verify-${projectId}`} className="block text-xs font-semibold">
-            Biên lai kiểm thử <code>unittest</code> cục bộ của dự án (chạy{' '}
-            <code>{`npm run verify:project -- ${projectId}`}</code> trên PowerShell rồi dán dòng{' '}
+            Biên lai tự kiểm chứng <code>unittest</code> cục bộ (trên máy đã clone repo + <code>.venv</code>, chạy{' '}
+            <code>{`npm.cmd run verify:project -- ${projectId}`}</code> rồi dán dòng{' '}
             <code>AIFORGE-PROJECT-RECEIPT-V1:...</code>)
           </label>
+          <p className="text-[11px] m-0 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            Nếu bạn đang xem ứng dụng qua bản web tĩnh, trình duyệt không tự chạy tệp dự án trên ổ đĩa: hãy clone repo về máy cá nhân và chạy lệnh kiểm thử trong môi trường Python cục bộ. Biên lai SHA-256 giúp ghi nhận trung thực kết quả tự học vào IndexedDB (không phải chữ ký chống giả mạo từ máy chủ).
+          </p>
           <textarea
             id={`proj-verify-${projectId}`}
             rows={2}
             value={verificationLog}
             onChange={(e) => {
+              logEditedRef.current = true;
               setVerificationLog(e.target.value);
               setCompletionError('');
             }}
@@ -924,10 +961,14 @@ export function ProjectStudioClient({
       <dialog
         ref={confirmRefDialog}
         aria-labelledby={`ref-dialog-title-${projectId}`}
+        onPointerDown={(e) => {
+          confirmBackdropPointerDownRef.current = e.target === confirmRefDialog.current;
+        }}
         onClick={(e) => {
-          if (e.target === confirmRefDialog.current) {
+          if (confirmBackdropPointerDownRef.current && e.target === confirmRefDialog.current) {
             confirmRefDialog.current?.close();
           }
+          confirmBackdropPointerDownRef.current = false;
         }}
       >
         <div className="p-5 space-y-3">

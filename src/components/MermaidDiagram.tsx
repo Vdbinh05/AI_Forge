@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { memo, useId } from 'react';
 import {
   layoutMermaidFlowchart,
   parseMermaidFlowchart,
@@ -74,7 +74,7 @@ function renderNodeShape(node: PositionedFlowchartNode) {
   );
 }
 
-export function MermaidDiagram({ code }: { code: string }) {
+export const MermaidDiagram = memo(function MermaidDiagram({ code }: { code: string }) {
   const rawUid = useId();
   const safeUid = rawUid.replace(/[^a-zA-Z0-9_-]/g, '');
   const arrowEndId = `mermaid-arrow-end-${safeUid}`;
@@ -300,4 +300,4 @@ export function MermaidDiagram({ code }: { code: string }) {
       </details>
     </figure>
   );
-}
+});

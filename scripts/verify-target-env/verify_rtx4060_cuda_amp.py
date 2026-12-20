@@ -13,8 +13,24 @@ Status semantics:
 
 from __future__ import annotations
 import json
+import subprocess
 import sys
 import time
+
+
+def _probe_nvidia_smi() -> str | None:
+    try:
+        res = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"],
+            capture_output=True,
+            text=True,
+            timeout=3,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            return res.stdout.strip().splitlines()[0].strip()
+    except Exception:
+        pass
+    return None
 
 
 def main() -> int:
@@ -26,11 +42,24 @@ def main() -> int:
         return 2
 
     if not torch.cuda.is_available():
+        physical_gpu = _probe_nvidia_smi()
+        wheel_variant = "cpu" if "+cpu" in torch.__version__ else "cuda_unavailable"
+        reason_code = (
+            "CPU_ONLY_WHEEL_ON_NVIDIA_HOST" if physical_gpu else "NO_NVIDIA_GPU_DETECTED"
+        )
+        note = (
+            f"Physical NVIDIA GPU detected ({physical_gpu}), but active venv has PyTorch {torch.__version__} ({wheel_variant}). Install CUDA wheel (cu124) to reach VERIFIED."
+            if physical_gpu
+            else "No CUDA device detected in this environment. Re-run on target Windows 11 + RTX 4060 8GB host."
+        )
         report = {
             "status": "CPU_ONLY",
+            "reason_code": reason_code,
+            "physical_gpu": physical_gpu,
             "torch_version": torch.__version__,
+            "torch_wheel_variant": wheel_variant,
             "cuda_available": False,
-            "note": "No CUDA device detected in this environment. Re-run on target Windows 11 + RTX 4060 8GB host.",
+            "note": note,
         }
         print(json.dumps(report, indent=2))
         return 2

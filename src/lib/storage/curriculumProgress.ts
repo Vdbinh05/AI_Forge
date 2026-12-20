@@ -11,10 +11,16 @@ export const curriculumProgressTables = [
   db.completedProjects,
   db.exerciseStates,
   db.reviewSchedules,
+  db.studySessions,
+  db.projectReveals,
 ];
 
 export async function readCurriculumProgress() {
   async function read() {
+    const txStores = Dexie.currentTransaction?.storeNames;
+    const canReadStudySessions = !txStores || txStores.includes('studySessions');
+    const canReadProjectReveals = !txStores || txStores.includes('projectReveals');
+
     const [
       profile,
       lessonProgress,
@@ -24,6 +30,8 @@ export async function readCurriculumProgress() {
       projects,
       exerciseStates,
       reviewSchedules,
+      studySessions,
+      projectReveals,
     ] = await Promise.all([
       db.userProfile.get('learner-primary'),
       db.lessonProgress.toArray(),
@@ -33,8 +41,11 @@ export async function readCurriculumProgress() {
       db.completedProjects.toArray(),
       db.exerciseStates.toArray(),
       db.reviewSchedules.toArray(),
+      canReadStudySessions ? db.studySessions.toArray() : Promise.resolve([]),
+      canReadProjectReveals ? db.projectReveals.toArray() : Promise.resolve([]),
     ]);
     const completedProjectIds = projects.map((project) => project.id);
+    const referenceRevealedProjectIds = new Set(projectReveals.map((r) => r.projectId));
     const evidence = resolveCurriculumProgress({
       lessonProgress,
       codingAttempts,
@@ -43,6 +54,7 @@ export async function readCurriculumProgress() {
       completedProjectIds,
       exerciseStates,
       reviewSchedules,
+      referenceRevealedProjectIds,
       diagnosticResult: profile?.diagnosticResult ?? null,
     });
     return {
@@ -53,6 +65,9 @@ export async function readCurriculumProgress() {
       completedProjectIds,
       exerciseStates,
       reviewSchedules,
+      studySessions,
+      projectReveals,
+      referenceRevealedProjectIds,
       officialLessonProgress: deriveLessonProgress(lessonProgress, evidence),
     };
   }

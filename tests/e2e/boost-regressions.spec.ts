@@ -75,7 +75,7 @@ test.describe('Boost Deep Investigation Browser Regressions (BOOST-NEW-01..03 & 
         ].join('\n'),
       );
     await q5Fieldset.getByRole('button', { name: /Chạy & Kiểm tra Test Case/i }).click();
-    await expect(q5Fieldset.getByText(/Đạt 2\/2 test cases/i)).toBeVisible({ timeout: 30_000 });
+    await expect(q5Fieldset.getByText(/Đạt 3\/3 test cases/i)).toBeVisible({ timeout: 30_000 });
 
     // Verbatim copy of rubricChecklistVi AND Unicode `mà nên` misconception in Câu 4 must both be marked Sai
     const rubricDetails = page.locator('details', { hasText: /Tiêu chí tự đối chiếu/i });

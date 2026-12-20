@@ -8,6 +8,9 @@ import glossaryP03_06Json from '../../../content/glossary/glossary-p03-06.json';
 import glossaryP07_11Json from '../../../content/glossary/glossary-p07-11.json';
 import glossaryDaAgentsJson from '../../../content/glossary/glossary-da-agents.json';
 import assessmentsJson from '../../../content/assessments/ASSESSMENTS.json';
+import assessmentsP03_06Json from '../../../content/assessments/phase-03-06.json';
+import assessmentsP07_11Json from '../../../content/assessments/phase-07-11-tracks.json';
+import assessmentsTrackDaJson from '../../../content/assessments/track-da.json';
 import lessonP00_01Json from '../../../content/lessons/phase-00/lesson-p00-01.json';
 import lessonP01_01Json from '../../../content/lessons/phase-01/lesson-p01-01.json';
 import lessonP01_02Json from '../../../content/lessons/phase-01/lesson-p01-02.json';
@@ -317,8 +320,19 @@ export const VOCABULARY_DECK: VocabularyEntry[] = GLOSSARY.map((entry, idx) => (
   explanationVi: entry.cppAnalogyVi ?? entry.definitionVi,
 }));
 
-const baseAssessments = assessmentsJson.assessments as AssessmentSpec[];
-const baseAssessmentsById = new Map(baseAssessments.map((a) => [a.id, a]));
+const baseAssessmentsById = new Map<string, AssessmentSpec>();
+for (const pack of [
+  assessmentsJson.assessments as AssessmentSpec[],
+  assessmentsP03_06Json.assessments as AssessmentSpec[],
+  assessmentsP07_11Json.assessments as AssessmentSpec[],
+  assessmentsTrackDaJson.assessments as AssessmentSpec[],
+]) {
+  for (const item of pack ?? []) {
+    if (item?.id && !baseAssessmentsById.has(item.id)) {
+      baseAssessmentsById.set(item.id, item);
+    }
+  }
+}
 const indexedGateAssessments = (
   evidenceIndexJson as {
     assessments?: Record<
@@ -521,7 +535,22 @@ export function getProjectSpec(projectId: string): Project | undefined {
   return DETAILED_PROJECTS.find((p) => p.id === projectId);
 }
 
-export function getSourcesForLesson(lessonId: string): Resource[] {
+export function getSourcesForLesson(
+  lessonId: string,
+  explicitSourceIds?: readonly string[],
+): Resource[] {
+  if (explicitSourceIds && explicitSourceIds.length > 0) {
+    const byId = new Map(SOURCES.map((s) => [s.id, s]));
+    const ordered = explicitSourceIds
+      .map((id) => byId.get(id))
+      .filter((s): s is Resource => Boolean(s));
+    for (const src of SOURCES) {
+      if (src.linkedLessonIds.includes(lessonId) && !explicitSourceIds.includes(src.id)) {
+        ordered.push(src);
+      }
+    }
+    return ordered;
+  }
   return SOURCES.filter((src) => src.linkedLessonIds.includes(lessonId));
 }
 

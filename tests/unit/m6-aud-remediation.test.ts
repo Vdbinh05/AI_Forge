@@ -34,7 +34,7 @@ describe('Milestone 6 Cycle 1 Audit Remediation (AUD-01..AUD-10 + Section 6.5)',
     const gpuCoding = exercises.filter(
       (e) => e.executionRuntime === 'LOCAL_RTX4060_GPU' && codingModalities.has(e.modality),
     );
-    expect(gpuCoding.length).toBeGreaterThanOrEqual(20);
+    expect(gpuCoding.length).toBe(55);
     for (const ex of gpuCoding) {
       expect(
         ex.requiredPackages.some((p) => p === 'torch' || p === 'torchvision'),

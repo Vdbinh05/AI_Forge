@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lightweight WSL2 Ubuntu + Docker + NVIDIA Container Toolkit probe for AI Forge V3 (3 LOCAL_WSL2_DOCKER exercises).
+# Lightweight WSL2 Ubuntu + Docker + NVIDIA Container Toolkit probe for AI Forge V3 (3 LOCAL_WSL2_DOCKER lessons + 3 conceptual MCQs).
 # Does NOT pull multi-GB images automatically unless --run-hello is passed.
 set -euo pipefail
 
@@ -20,7 +20,7 @@ if [[ "${1:-}" == "--build-rag-smoke" ]]; then
   TMP_CTX="$(mktemp -d)"
   trap 'rm -rf "$TMP_CTX"' EXIT
   cat >"$TMP_CTX/Dockerfile" <<'DOCKER'
-FROM python:3.11-slim AS runtime
+FROM python:3.13-slim AS runtime
 RUN useradd -m appuser
 USER appuser
 WORKDIR /app

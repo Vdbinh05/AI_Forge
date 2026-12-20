@@ -46,18 +46,26 @@ function startProductionServer(port: number): ChildProcess {
 
 async function stopProductionServer(child: ChildProcess, port: number): Promise<void> {
   if (!child.pid) return;
+  try {
+    child.kill('SIGTERM');
+  } catch {
+    // ignore if already exited
+  }
   if (process.platform === 'win32') {
     spawnSync('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], {
       windowsHide: true,
       stdio: 'ignore',
     });
-  } else {
-    child.kill('SIGTERM');
   }
 
   const deadline = Date.now() + 15_000;
   while (Date.now() < deadline) {
     if (!(await isTcpPortBusy(port))) return;
+    try {
+      child.kill('SIGKILL');
+    } catch {
+      // ignore
+    }
     await new Promise((r) => setTimeout(r, 250));
   }
 }

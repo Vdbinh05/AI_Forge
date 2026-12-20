@@ -11,7 +11,7 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(WORKSPACES[0]) if WORKSPACES else Path(r"e:\AI_Forge")
+ROOT = Path(WORKSPACES[0]) if WORKSPACES else Path(__file__).resolve().parents[2]
 SCRATCH_DIR = Path(
     args.get(
         "scratch_dir",

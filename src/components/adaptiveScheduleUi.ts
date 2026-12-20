@@ -78,26 +78,47 @@ export function resolveScheduledActivityHref(refId: string, kind?: string): stri
   return getCurriculumActivityHref(baseId);
 }
 
+export function normalizeRouteActivityId(rawId: string, canonicalIds?: ReadonlySet<string>): string {
+  const base = stripActivityPartSuffix(rawId);
+  if (canonicalIds?.has(base)) {
+    return base;
+  }
+  const strippedDashPart = base.replace(/(?:-part-\d+|-p\d+)$/i, '');
+  if (strippedDashPart !== base && (!canonicalIds || canonicalIds.has(strippedDashPart))) {
+    return strippedDashPart;
+  }
+  return base;
+}
+
 export function buildCoherentPathUpdate(
-  current: Pick<UserProfile, 'learningPath' | 'activeCareerTargetId'>,
+  current: Pick<UserProfile, 'learningPath' | 'activeCareerTargetId' | 'previousAiCareerTargetId'>,
   nextPath: LearningPath,
 ): {
   learningPath: LearningPath;
   activeCareerTargetId: string;
+  previousAiCareerTargetId?: string;
   previousEffectivePath: LearningPath;
   nextEffectivePath: LearningPath;
   scheduleChanged: boolean;
 } {
   const previousEffectivePath = resolveActiveLearningPath(current);
+  const rememberedAiTarget =
+    current.activeCareerTargetId && current.activeCareerTargetId !== DATA_ANALYST_CAREER_ID
+      ? current.activeCareerTargetId
+      : current.previousAiCareerTargetId &&
+          current.previousAiCareerTargetId !== DATA_ANALYST_CAREER_ID
+        ? current.previousAiCareerTargetId
+        : DEFAULT_AI_CAREER_ID;
   const activeCareerTargetId =
     nextPath === 'DATA_ANALYST'
       ? DATA_ANALYST_CAREER_ID
       : current.activeCareerTargetId === DATA_ANALYST_CAREER_ID
-        ? DEFAULT_AI_CAREER_ID
-        : current.activeCareerTargetId || DEFAULT_AI_CAREER_ID;
+        ? rememberedAiTarget
+        : current.activeCareerTargetId || rememberedAiTarget;
   return {
     learningPath: nextPath,
     activeCareerTargetId,
+    previousAiCareerTargetId: rememberedAiTarget,
     previousEffectivePath,
     nextEffectivePath: nextPath,
     scheduleChanged: previousEffectivePath !== nextPath,

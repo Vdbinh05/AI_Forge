@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Copy } from 'lucide-react';
 
 export type SalamanderPose = 'start' | 'resume' | 'stamp';
@@ -104,12 +104,31 @@ export function CopyablePre({
   rawText: string;
 } & React.HTMLAttributes<HTMLPreElement>) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleCopiedReset = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      setCopied(false);
+    }, 1800);
+  };
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(rawText);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      scheduleCopiedReset();
     } catch {
       const ta = document.createElement('textarea');
       ta.value = rawText;
@@ -120,7 +139,7 @@ export function CopyablePre({
       document.execCommand('copy');
       ta.remove();
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      scheduleCopiedReset();
     }
   };
 

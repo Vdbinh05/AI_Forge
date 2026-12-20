@@ -61,10 +61,10 @@ project-1-image-classifier/
 
 ```powershell
 # 1. Chạy toàn bộ test trên starter/ (bắt buộc FAIL tại các TODO chưa làm)
-.\.venv\Scripts\python.exe -m unittest discover -s projects/project-1-image-classifier/starter/tests -t projects/project-1-image-classifier/starter -v
+node scripts/resolve-python.mjs -- -m unittest discover -s projects/project-1-image-classifier/starter/tests -t projects/project-1-image-classifier/starter -v
 
 # 2. Kiểm tra lời giải tham chiếu reference/ (PyTorch CPU smoke test offline)
-.\.venv\Scripts\python.exe -m unittest discover -s projects/project-1-image-classifier/reference/tests -t projects/project-1-image-classifier/reference -v
+node scripts/resolve-python.mjs -- -m unittest discover -s projects/project-1-image-classifier/reference/tests -t projects/project-1-image-classifier/reference -v
 
 # 3. Chạy smoke test huấn luyện trên RTX 4060 (hoặc fallback CPU)
 $env:PYTHONPATH="projects/project-1-image-classifier/reference"

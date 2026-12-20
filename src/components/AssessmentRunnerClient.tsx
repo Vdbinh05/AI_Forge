@@ -1,17 +1,42 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { liveQuery } from 'dexie';
-import { ArrowLeft, CheckCircle2, Play, ShieldAlert, XCircle } from 'lucide-react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  LayoutDashboard,
+  Play,
+  RotateCcw,
+  ShieldAlert,
+  Square,
+  XCircle,
+} from 'lucide-react';
 import { GRAPH_ASSESSMENTS, GRAPH_LESSONS, type AssessmentSpec } from '@/lib/content/curriculum';
-import type { GradedAssessmentOutcome } from '@/lib/assessments/mastery';
+import {
+  recommendLessonsForFailedAssessment,
+  type GradedAssessmentOutcome,
+} from '@/lib/assessments/mastery';
 import { getMissingPrerequisites } from '@/lib/curriculum/prerequisites';
 import { getSharedPyodideClient } from '@/lib/code-runner/pyodideClient';
 import { saveMasterySubmission } from '@/lib/storage/assessmentProgress';
 import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
+import {
+  ensureInitializedStorage,
+  formatStorageQuotaErrorVi,
+  isQuotaExceededError,
+  subscribeLiveQueryWhenVisible,
+} from '@/lib/storage/db';
 import { SalamanderIllustration } from '@/components/ForgeMotifs';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
+
+const QUESTION_TYPE_LABELS_VI: Record<string, string> = {
+  SINGLE_CHOICE: 'Chọn 1 đáp án',
+  MULTI_SELECT: 'Chọn nhiều đáp án',
+  NUMERIC: 'Điền đáp án số',
+  RUBRIC_SELF_REVIEW: 'Tự giải thích kỹ thuật',
+  CODE_DEBUG: 'Lập trình & Sửa lỗi Python',
+};
 
 export function AssessmentRunnerClient({
   assessmentId,
@@ -20,7 +45,16 @@ export function AssessmentRunnerClient({
   assessmentId: string;
   spec: AssessmentSpec | null;
 }) {
+  const rawUid = useId();
+  const ownerId = useMemo(
+    () => `assess-${rawUid.replace(/[^a-zA-Z0-9_-]/g, '')}-${assessmentId}`,
+    [rawUid, assessmentId],
+  );
   const graphNode = GRAPH_ASSESSMENTS.find((a) => a.id === assessmentId);
+  const hasCodeQuestions = useMemo(
+    () => Boolean(spec?.questions.some((q) => q.type === 'CODE_DEBUG')),
+    [spec],
+  );
 
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [codeInputs, setCodeInputs] = useState<Record<string, string>>(() => {
@@ -37,19 +71,60 @@ export function AssessmentRunnerClient({
   const [codeFeedback, setCodeFeedback] = useState<
     Record<string, { code: string; passed: boolean; msg: string }>
   >({});
+  const [runningQuestionId, setRunningQuestionId] = useState<string | null>(null);
   const [completedRefIds, setCompletedRefIds] = useState<ReadonlySet<string> | null>(null);
   const [submitMessage, setSubmitMessage] = useState('');
   const [outcome, setOutcome] = useState<GradedAssessmentOutcome | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const mountedRef = useRef(true);
+  const activeRunTokenRef = useRef<string | null>(null);
+  const runSeqRef = useRef(0);
+  const submitLockRef = useRef(false);
   const outcomeSectionRef = useRef<HTMLElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const shouldScrollOutcomeRef = useRef(false);
 
   useEffect(() => {
-    const subscription = liveQuery(readCurriculumProgress).subscribe({
-      next: (snapshot) => setCompletedRefIds(snapshot.completedRefIds),
-      error: () => setSubmitMessage('Không thể đọc tiến độ đã lưu. Hãy tải lại trang để thử lại.'),
-    });
-    return () => subscription.unsubscribe();
+    mountedRef.current = true;
+    if (!hasCodeQuestions) {
+      return () => {
+        mountedRef.current = false;
+      };
+    }
+    const release = getSharedPyodideClient().acquireConsumer(ownerId);
+    return () => {
+      mountedRef.current = false;
+      activeRunTokenRef.current = null;
+      release();
+    };
+  }, [hasCodeQuestions, ownerId]);
+
+  useEffect(() => {
+    let active = true;
+    const subscription = ensureInitializedStorage()
+      .then(() => {
+        if (!active) return;
+        return subscribeLiveQueryWhenVisible(readCurriculumProgress, {
+          next: (snapshot) => {
+            if (active) setCompletedRefIds(snapshot.completedRefIds);
+          },
+          error: () => {
+            if (active) {
+              setSubmitMessage('Không thể đọc tiến độ đã lưu. Hãy tải lại trang để thử lại.');
+            }
+          },
+        });
+      })
+      .catch(() => {
+        if (active) {
+          setSubmitMessage('Không thể mở dữ liệu cục bộ. Hãy tải lại trang để thử lại.');
+        }
+      });
+    return () => {
+      active = false;
+      void subscription.then((sub) => sub?.unsubscribe());
+    };
   }, []);
 
   useEffect(() => {
@@ -57,7 +132,7 @@ export function AssessmentRunnerClient({
     shouldScrollOutcomeRef.current = false;
     const prefersReduced =
       typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     outcomeSectionRef.current?.scrollIntoView({
       behavior: prefersReduced ? 'auto' : 'smooth',
       block: 'start',
@@ -86,26 +161,61 @@ export function AssessmentRunnerClient({
   }
 
   const handleRunCodeQuestion = async (questionId: string) => {
+    if (runningQuestionId !== null) return;
     const q = spec.questions.find((item) => item.id === questionId);
     if (!q) return;
     const code = codeInputs[questionId] ?? q.starterCode ?? '';
-    const runResult = await getSharedPyodideClient().run({
-      code,
-      requiredPackages: q.requiredPackages ?? [],
-      testCases: q.testCases ?? [],
-      timeoutMs: 5000,
-    });
-    const ok = runResult.allPassed && runResult.status === 'completed';
+    runSeqRef.current += 1;
+    const runToken = `${ownerId}-${questionId}-${runSeqRef.current}`;
+    activeRunTokenRef.current = runToken;
+    setRunningQuestionId(questionId);
+    try {
+      const runResult = await getSharedPyodideClient().run({
+        code,
+        requiredPackages: q.requiredPackages ?? [],
+        testCases: q.testCases ?? [],
+        timeoutMs: 5000,
+        ownerId,
+        runToken,
+      });
+      if (!mountedRef.current || activeRunTokenRef.current !== runToken) return;
+      const ok = runResult.allPassed && runResult.status === 'completed';
+      const msg = ok
+        ? `Đạt ${runResult.passedCount}/${runResult.totalCount} test cases.`
+        : runResult.status === 'stopped'
+          ? 'Đã dừng lượt chạy theo yêu cầu.'
+          : runResult.status === 'timeout'
+            ? 'Quá thời hạn 5.000 ms (kiểm tra vòng lặp vô hạn).'
+            : runResult.stderr ||
+              runResult.testResults.find((t) => !t.passed)?.error ||
+              'Chưa đạt test.';
+      setCodeFeedback((prev) => ({
+        ...prev,
+        [questionId]: {
+          code,
+          passed: ok,
+          msg,
+        },
+      }));
+    } finally {
+      if (mountedRef.current && activeRunTokenRef.current === runToken) {
+        activeRunTokenRef.current = null;
+        setRunningQuestionId(null);
+      }
+    }
+  };
+
+  const handleStopCodeQuestion = (questionId: string) => {
+    activeRunTokenRef.current = null;
+    getSharedPyodideClient().stop(ownerId);
+    setRunningQuestionId(null);
+    const code = codeInputs[questionId] ?? '';
     setCodeFeedback((prev) => ({
       ...prev,
       [questionId]: {
         code,
-        passed: ok,
-        msg: ok
-          ? `Đạt ${runResult.passedCount}/${runResult.totalCount} test cases.`
-          : runResult.stderr ||
-            runResult.testResults.find((t) => !t.passed)?.error ||
-            'Chưa đạt test.',
+        passed: false,
+        msg: 'Đã dừng lượt chạy theo yêu cầu.',
       },
     }));
   };
@@ -115,6 +225,8 @@ export function AssessmentRunnerClient({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting || submitLockRef.current) return;
+    submitLockRef.current = true;
     setSubmitting(true);
     setSubmitMessage('');
     try {
@@ -133,6 +245,7 @@ export function AssessmentRunnerClient({
         answers: { ...answers, ...verifiedCodeAnswers },
         passedCodeQuestionIds: Object.keys(verifiedCodeAnswers),
       });
+      if (!mountedRef.current) return;
       if (!result.outcome) {
         setOutcome(null);
         setSubmitMessage('Tiến độ vừa thay đổi. Hãy hoàn thành các mục tiên quyết để nộp bài.');
@@ -140,10 +253,19 @@ export function AssessmentRunnerClient({
       }
       shouldScrollOutcomeRef.current = true;
       setOutcome(result.outcome);
-    } catch {
-      setSubmitMessage('Chưa thể lưu kết quả. Vui lòng nộp lại bài kiểm tra.');
+    } catch (err) {
+      if (mountedRef.current) {
+        setSubmitMessage(
+          isQuotaExceededError(err)
+            ? formatStorageQuotaErrorVi('nộp bài kiểm tra cổng Mastery')
+            : 'Chưa thể lưu kết quả. Vui lòng nộp lại bài kiểm tra.',
+        );
+      }
     } finally {
-      setSubmitting(false);
+      submitLockRef.current = false;
+      if (mountedRef.current) {
+        setSubmitting(false);
+      }
     }
   };
 
@@ -159,6 +281,15 @@ export function AssessmentRunnerClient({
     }
     return answers[q.id] !== undefined;
   }).length;
+
+  const failedRecommendations =
+    outcome && !outcome.passed
+      ? recommendLessonsForFailedAssessment(
+          outcome,
+          GRAPH_LESSONS.filter((l) => l.phaseId === spec.phaseId),
+          spec.questions,
+        )
+      : [];
 
   return (
     <div className="space-y-5 max-w-4xl">
@@ -186,7 +317,7 @@ export function AssessmentRunnerClient({
 
       {spec.examModeDefault && (
         <div
-          className="flex items-start gap-2.5 rounded-md border p-3 text-xs"
+          className="flex items-start gap-2.5 rounded-md border p-3 text-xs leading-relaxed"
           style={{
             backgroundColor: 'var(--warning-soft)',
             borderColor: 'var(--warning)',
@@ -194,8 +325,11 @@ export function AssessmentRunnerClient({
         >
           <ShieldAlert size={16} strokeWidth={1.5} className="shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <strong>Exam Mode đang bật:</strong> Toàn bộ gợi ý L1–L6 và trợ giúp ngoài đều bị khóa.
-            Ngưỡng đạt: <strong>{Math.round(spec.passThreshold * 100)}%</strong> (kèm điều kiện giải đúng 100% câu lập trình).
+            <strong>Exam Mode đang bật (Chế độ tự kiểm tra):</strong> Toàn bộ gợi ý L1–L6 trong ứng
+            dụng đã khóa. Đây là cơ chế tự đánh giá trên trình duyệt — hãy tự giác tắt trợ lý AI và
+            tài liệu ngoài để kiểm chứng thực lực. Ngưỡng đạt:{' '}
+            <strong>{Math.round(spec.passThreshold * 100)}%</strong> (kèm điều kiện giải đúng 100%
+            câu lập trình).
           </div>
         </div>
       )}
@@ -304,27 +438,59 @@ export function AssessmentRunnerClient({
             ))}
           </div>
 
-          {!outcome.passed && (
+          {outcome.passed ? (
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Link href="/dashboard" className="btn-primary text-xs no-underline">
+                <LayoutDashboard size={14} strokeWidth={1.5} aria-hidden="true" />
+                <span>Về Bàn học tiếp tục chặng kế tiếp</span>
+              </Link>
+              <Link href="/roadmap" className="btn-secondary text-xs no-underline">
+                <span>Xem lộ trình cập nhật</span>
+              </Link>
+            </div>
+          ) : (
             <div
-              className="rounded-md border p-3.5 text-xs space-y-2"
+              className="rounded-md border p-3.5 text-xs space-y-2.5"
               style={{
                 borderColor: 'var(--border-hairline)',
                 backgroundColor: 'var(--bg-subtle)',
               }}
             >
               <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                Ôn lại kiến thức liên quan trước khi thi lại:
+                Ôn lại bài học gắn trực tiếp với các câu chưa đạt trước khi thi lại:
               </div>
               <div className="flex flex-wrap gap-2">
-                {GRAPH_LESSONS.filter((l) => l.phaseId === spec.phaseId)
-                  .slice(0, 3)
-                  .map((lesson) => (
-                    <Link key={lesson.id} href={`/learn/${lesson.id}`} className="btn-secondary text-xs no-underline">
-                      Ôn bài {lesson.id}
-                    </Link>
-                  ))}
+                {failedRecommendations.map((rec) => (
+                  <Link key={rec.id} href={rec.href} className="btn-secondary text-xs no-underline">
+                    Ôn bài: {rec.titleVi}
+                  </Link>
+                ))}
                 <Link href="/practice" className="btn-secondary text-xs no-underline">
-                  Luyện bài tập bổ trợ (/practice)
+                  Luyện bài tập bổ trợ
+                </Link>
+              </div>
+              <div className="flex flex-wrap gap-2 pt-1 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
+                <button
+                  type="button"
+                  className="btn-primary text-xs"
+                  onClick={() => {
+                    setOutcome(null);
+                    setSubmitMessage('');
+                    const prefersReduced = Boolean(
+                      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+                    );
+                    formRef.current?.scrollIntoView({
+                      behavior: prefersReduced ? 'auto' : 'smooth',
+                      block: 'start',
+                    });
+                  }}
+                >
+                  <RotateCcw size={13} strokeWidth={1.5} aria-hidden="true" />
+                  <span>Làm lại bài kiểm tra</span>
+                </button>
+                <Link href="/dashboard" className="btn-secondary text-xs no-underline">
+                  <LayoutDashboard size={13} strokeWidth={1.5} aria-hidden="true" />
+                  <span>Về Bàn học</span>
                 </Link>
               </div>
             </div>
@@ -333,167 +499,186 @@ export function AssessmentRunnerClient({
       )}
 
       {isReady && (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {spec.questions.map((q, index) => (
-            <fieldset key={q.id} className="surface-card p-5 space-y-3">
-              <legend className="text-xs font-mono px-1" style={{ color: 'var(--text-muted)' }}>
-                Câu {index + 1}/{spec.questions.length} · {q.type}
-              </legend>
-              <MarkdownLesson content={q.promptMarkdownVi} />
+        <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
+          {spec.questions.map((q, index) => {
+            const isThisRunning = runningQuestionId === q.id;
+            return (
+              <fieldset key={q.id} className="surface-card p-5 space-y-3">
+                <legend className="text-xs font-mono px-1" style={{ color: 'var(--text-muted)' }}>
+                  Câu {index + 1}/{spec.questions.length} ·{' '}
+                  {QUESTION_TYPE_LABELS_VI[q.type] ?? q.type}
+                </legend>
+                <MarkdownLesson content={q.promptMarkdownVi} />
 
-              {q.type === 'SINGLE_CHOICE' && q.optionsVi && (
-                <div className="space-y-2">
-                  {q.optionsVi.map((opt, idx) => (
-                    <label
-                      key={idx}
-                      className="flex items-start gap-2.5 rounded-md border p-2.5 text-sm cursor-pointer"
-                      style={{
-                        borderColor:
-                          answers[q.id] === idx ? 'var(--accent)' : 'var(--border-hairline)',
-                        backgroundColor:
-                          answers[q.id] === idx ? 'var(--accent-soft)' : 'transparent',
-                      }}
-                    >
-                      <input
-                        type="radio"
-                        name={`q-${q.id}`}
-                        checked={answers[q.id] === idx}
-                        onChange={() => setAnswers((p) => ({ ...p, [q.id]: idx }))}
-                        className="mt-1"
-                      />
-                      <MarkdownLesson inline content={opt} />
-                    </label>
-                  ))}
-                </div>
-              )}
-
-              {q.type === 'MULTI_SELECT' && q.optionsVi && (
-                <div className="space-y-2">
-                  {q.optionsVi.map((opt, idx) => {
-                    const arr = Array.isArray(answers[q.id]) ? (answers[q.id] as number[]) : [];
-                    const checked = arr.includes(idx);
-                    return (
+                {q.type === 'SINGLE_CHOICE' && q.optionsVi && (
+                  <div className="space-y-2">
+                    {q.optionsVi.map((opt, idx) => (
                       <label
                         key={idx}
                         className="flex items-start gap-2.5 rounded-md border p-2.5 text-sm cursor-pointer"
                         style={{
-                          borderColor: checked ? 'var(--accent)' : 'var(--border-hairline)',
-                          backgroundColor: checked ? 'var(--accent-soft)' : 'transparent',
+                          borderColor:
+                            answers[q.id] === idx ? 'var(--accent)' : 'var(--border-hairline)',
+                          backgroundColor:
+                            answers[q.id] === idx ? 'var(--accent-soft)' : 'transparent',
                         }}
                       >
                         <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(e) => {
-                            const next = e.target.checked
-                              ? [...arr, idx]
-                              : arr.filter((n) => n !== idx);
-                            setAnswers((p) => ({ ...p, [q.id]: next }));
-                          }}
+                          type="radio"
+                          name={`q-${q.id}`}
+                          checked={answers[q.id] === idx}
+                          onChange={() => setAnswers((p) => ({ ...p, [q.id]: idx }))}
                           className="mt-1"
                         />
                         <MarkdownLesson inline content={opt} />
                       </label>
-                    );
-                  })}
-                </div>
-              )}
+                    ))}
+                  </div>
+                )}
 
-              {q.type === 'NUMERIC' && (
-                <input
-                  type="number"
-                  step="any"
-                  aria-label={`Đáp án số cho câu ${index + 1}`}
-                  value={answers[q.id] !== undefined ? String(answers[q.id]) : ''}
-                  onChange={(e) =>
-                    setAnswers((p) => ({
-                      ...p,
-                      [q.id]: e.target.value === '' ? undefined : Number(e.target.value),
-                    }))
-                  }
-                  className="rounded-md border px-3 py-2 text-sm font-mono w-48"
-                  style={{
-                    backgroundColor: 'var(--bg-code)',
-                    borderColor: 'var(--border-strong)',
-                    color: 'var(--text-primary)',
-                  }}
-                />
-              )}
-
-              {q.type === 'RUBRIC_SELF_REVIEW' && (
-                <div className="space-y-2">
-                  <textarea
-                    rows={3}
-                    aria-label={`Giải thích tự viết câu ${index + 1}`}
-                    value={typeof answers[q.id] === 'string' ? (answers[q.id] as string) : ''}
-                    onChange={(e) => setAnswers((p) => ({ ...p, [q.id]: e.target.value }))}
-                    placeholder="Viết giải thích bằng tiếng Việt rõ ràng (>= 40 ký tự, nêu cơ chế và lý do kỹ thuật)..."
-                    className="w-full rounded-md border p-2.5 text-sm"
-                    style={{
-                      backgroundColor: 'var(--bg-code)',
-                      borderColor: 'var(--border-strong)',
-                      color: 'var(--text-primary)',
-                    }}
-                  />
-                  {q.rubricChecklistVi && (
-                    <details className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                      <summary className="cursor-pointer select-none font-medium">
-                        Tiêu chí tự đối chiếu (mở để rà lại sau khi tự viết)
-                      </summary>
-                      <ul className="m-0 mt-1.5 pl-5 space-y-1">
-                        {q.rubricChecklistVi.map((r, i) => (
-                          <li key={i}>
-                            <MarkdownLesson inline content={r} />
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
-                </div>
-              )}
-
-              {q.type === 'CODE_DEBUG' && (
-                <div className="space-y-2">
-                  <textarea
-                    rows={7}
-                    aria-label={`Mã Python cho câu ${index + 1}`}
-                    value={codeInputs[q.id] ?? ''}
-                    onChange={(e) => setCodeInputs((p) => ({ ...p, [q.id]: e.target.value }))}
-                    className="w-full rounded-md border p-3 font-mono text-sm"
-                    style={{
-                      backgroundColor: 'var(--bg-code)',
-                      borderColor: 'var(--border-strong)',
-                      color: 'var(--text-primary)',
-                    }}
-                  />
-                  <div className="flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleRunCodeQuestion(q.id)}
-                      className="btn-secondary text-xs"
-                    >
-                      <Play size={14} strokeWidth={1.5} aria-hidden="true" />
-                      <span>Chạy &amp; Kiểm tra Test Case</span>
-                    </button>
-                    {(() => {
-                      const fb = codeFeedback[q.id];
-                      if (!fb || fb.code !== codeInputs[q.id]) return null;
+                {q.type === 'MULTI_SELECT' && q.optionsVi && (
+                  <div className="space-y-2">
+                    {q.optionsVi.map((opt, idx) => {
+                      const arr = Array.isArray(answers[q.id]) ? (answers[q.id] as number[]) : [];
+                      const checked = arr.includes(idx);
                       return (
-                        <span
-                          className="text-xs font-medium"
+                        <label
+                          key={idx}
+                          className="flex items-start gap-2.5 rounded-md border p-2.5 text-sm cursor-pointer"
                           style={{
-                            color: fb.passed ? 'var(--success)' : 'var(--danger)',
+                            borderColor: checked ? 'var(--accent)' : 'var(--border-hairline)',
+                            backgroundColor: checked ? 'var(--accent-soft)' : 'transparent',
                           }}
                         >
-                          {fb.msg}
-                        </span>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) => {
+                              const next = e.target.checked
+                                ? [...arr, idx]
+                                : arr.filter((n) => n !== idx);
+                              setAnswers((p) => ({ ...p, [q.id]: next }));
+                            }}
+                            className="mt-1"
+                          />
+                          <MarkdownLesson inline content={opt} />
+                        </label>
                       );
-                    })()}
+                    })}
                   </div>
-                </div>
-              )}
-            </fieldset>
-          ))}
+                )}
+
+                {q.type === 'NUMERIC' && (
+                  <input
+                    type="number"
+                    step="any"
+                    aria-label={`Đáp án số cho câu ${index + 1}`}
+                    value={answers[q.id] !== undefined ? String(answers[q.id]) : ''}
+                    onChange={(e) =>
+                      setAnswers((p) => ({
+                        ...p,
+                        [q.id]: e.target.value === '' ? undefined : Number(e.target.value),
+                      }))
+                    }
+                    className="rounded-md border px-3 py-2 text-sm font-mono w-48 max-w-full"
+                    style={{
+                      backgroundColor: 'var(--bg-code)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                )}
+
+                {q.type === 'RUBRIC_SELF_REVIEW' && (
+                  <div className="space-y-2">
+                    <textarea
+                      rows={3}
+                      aria-label={`Giải thích tự viết câu ${index + 1}`}
+                      value={typeof answers[q.id] === 'string' ? (answers[q.id] as string) : ''}
+                      onChange={(e) => setAnswers((p) => ({ ...p, [q.id]: e.target.value }))}
+                      placeholder="Viết giải thích bằng tiếng Việt rõ ràng (>= 40 ký tự, nêu cơ chế và lý do kỹ thuật)..."
+                      className="w-full rounded-md border p-2.5 text-sm"
+                      style={{
+                        backgroundColor: 'var(--bg-code)',
+                        borderColor: 'var(--border-strong)',
+                        color: 'var(--text-primary)',
+                      }}
+                    />
+                    {q.rubricChecklistVi && (
+                      <details className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                        <summary className="cursor-pointer select-none font-medium">
+                          Tiêu chí tự đối chiếu (mở để rà lại sau khi tự viết)
+                        </summary>
+                        <ul className="m-0 mt-1.5 pl-5 space-y-1">
+                          {q.rubricChecklistVi.map((r, i) => (
+                            <li key={i}>
+                              <MarkdownLesson inline content={r} />
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                  </div>
+                )}
+
+                {q.type === 'CODE_DEBUG' && (
+                  <div className="space-y-2">
+                    <textarea
+                      rows={7}
+                      spellCheck={false}
+                      aria-label={`Mã Python cho câu ${index + 1}`}
+                      value={codeInputs[q.id] ?? ''}
+                      onChange={(e) => setCodeInputs((p) => ({ ...p, [q.id]: e.target.value }))}
+                      className="w-full rounded-md border p-3 font-mono text-sm"
+                      style={{
+                        backgroundColor: 'var(--bg-code)',
+                        borderColor: 'var(--border-strong)',
+                        color: 'var(--text-primary)',
+                      }}
+                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        disabled={runningQuestionId !== null}
+                        onClick={() => void handleRunCodeQuestion(q.id)}
+                        className="btn-secondary text-xs"
+                      >
+                        <Play size={14} strokeWidth={1.5} aria-hidden="true" />
+                        <span>
+                          {isThisRunning ? 'Đang chạy…' : 'Chạy & Kiểm tra Test Case'}
+                        </span>
+                      </button>
+                      {isThisRunning && (
+                        <button
+                          type="button"
+                          onClick={() => handleStopCodeQuestion(q.id)}
+                          className="btn-secondary text-xs"
+                        >
+                          <Square size={13} strokeWidth={1.5} aria-hidden="true" />
+                          <span>Dừng</span>
+                        </button>
+                      )}
+                      {(() => {
+                        const fb = codeFeedback[q.id];
+                        if (!fb || fb.code !== codeInputs[q.id]) return null;
+                        return (
+                          <span
+                            role="status"
+                            className="text-xs font-medium"
+                            style={{
+                              color: fb.passed ? 'var(--success)' : 'var(--danger)',
+                            }}
+                          >
+                            {fb.msg}
+                          </span>
+                        );
+                      })()}
+                    </div>
+                  </div>
+                )}
+              </fieldset>
+            );
+          })}
 
           <div className="surface-card p-4 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>

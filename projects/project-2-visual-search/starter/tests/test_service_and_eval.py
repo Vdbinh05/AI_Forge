@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import os
 from pathlib import Path
 import unittest
 
@@ -16,6 +17,8 @@ HAS_FASTAPI = importlib.util.find_spec("fastapi") is not None
 class TestEvalAndService(unittest.TestCase):
     def test_recall_ap_and_map(self) -> None:
         self.assertAlmostEqual(recall_at_k(["a", "b", "c"], {"b", "d"}, k=2), 0.5)
+        self.assertAlmostEqual(recall_at_k(["b", "b"], {"b", "d"}, k=2), 0.5)
+        self.assertAlmostEqual(average_precision_at_k(["b", "b"], {"b", "d"}, k=2), 0.5)
         self.assertAlmostEqual(average_precision_at_k(["b", "x", "d"], {"b", "d"}, k=3), (1.0 + 2.0 / 3.0) / 2.0, places=4)
 
         summary = evaluate_retrieval_queries(
@@ -49,12 +52,14 @@ class TestEvalAndService(unittest.TestCase):
         st_img, body_img = svc.search_image("img-shoe-1", top_k=2)
         self.assertEqual(st_img, 200)
         self.assertEqual(len(body_img["results"]), 2)
+        self.assertEqual(body_img["results"][0]["item_id"], "img-shoe-2")
 
         missing_st, _ = svc.search_image("nonexistent", top_k=2)
         self.assertEqual(missing_st, 404)
 
     def test_fastapi_template_syntax_valid(self) -> None:
-        api_path = Path(__file__).resolve().parents[1] / "src" / "api.py"
+        ws = os.environ.get("AIFORGE_WORKSPACE_DIR")
+        api_path = (Path(ws) / "src" / "api.py") if ws else (Path(__file__).resolve().parents[1] / "src" / "api.py")
         ast.parse(api_path.read_text(encoding="utf-8"))
 
     @unittest.skipUnless(HAS_FASTAPI, "fastapi chưa được cài đặt trong môi trường hiện tại")

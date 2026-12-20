@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import {
   loadExerciseByIdServer,
@@ -11,6 +12,7 @@ import {
   DIAGNOSTIC_REINFORCEMENT_DRILLS,
   findMathRemedialByDrillId,
 } from '@/components/remedialDrillData';
+import { normalizeRouteActivityId } from '@/components/adaptiveScheduleUi';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +22,9 @@ export default async function PracticeExerciseDetailPage({
   params: Promise<{ exerciseId: string }>;
 }) {
   const { exerciseId } = await params;
-  const baseId = exerciseId.split('__part')[0] ?? exerciseId;
+  const direct = exerciseId.split('__part')[0] ?? exerciseId;
+  const directExercise = loadExerciseByIdServer(direct);
+  const baseId = directExercise ? direct : normalizeRouteActivityId(exerciseId);
   const mathDrill = findMathRemedialByDrillId(baseId);
   const reinforcementDrill = DIAGNOSTIC_REINFORCEMENT_DRILLS[baseId];
 
@@ -31,18 +35,10 @@ export default async function PracticeExerciseDetailPage({
     return <RemedialDrillClient drillId={baseId} anchoredExercises={anchoredExercises} />;
   }
 
-  const exercise = loadExerciseByIdServer(baseId);
+  const exercise = directExercise ?? loadExerciseByIdServer(baseId);
 
   if (!exercise) {
-    return (
-      <div className="space-y-4">
-        <h1 className="text-xl font-semibold">Không tìm thấy bài tập: {exerciseId}</h1>
-        <Link href="/practice" className="btn-secondary no-underline">
-          <ArrowLeft size={15} strokeWidth={1.5} aria-hidden="true" />
-          <span>Quay lại kho luyện tập</span>
-        </Link>
-      </div>
-    );
+    notFound();
   }
 
   const siblingExercises = loadExercisesForLessonServer(exercise.lessonId);
@@ -70,7 +66,7 @@ export default async function PracticeExerciseDetailPage({
         >
           <BookOpen size={13} strokeWidth={1.5} aria-hidden="true" />
           <span>
-            Lý thuyết: {parentLesson ? `${parentLesson.titleVi} (${exercise.lessonId})` : exercise.lessonId} →
+            Lý thuyết: {parentLesson ? parentLesson.titleVi : exercise.lessonId} →
           </span>
         </Link>
       </nav>

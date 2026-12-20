@@ -106,7 +106,7 @@ test('Học tiếp blocks reading-only bypass and survives diagnostic, sequentia
       const fieldset = page.locator('fieldset', { hasText: 'count_positive' });
       await fieldset.locator('textarea').fill(question.referenceSolution!);
       await fieldset.getByRole('button', { name: /Chạy & Kiểm tra Test Case/i }).click();
-      await expect(fieldset.getByText(/Đạt 2\/2 test cases/i)).toBeVisible();
+      await expect(fieldset.getByText(/Đạt 3\/3 test cases/i)).toBeVisible();
     }
   }
   const codeQuestion = diagnostic.questions.find((question) => question.type === 'CODE_DEBUG')!;
@@ -119,7 +119,7 @@ test('Học tiếp blocks reading-only bypass and survives diagnostic, sequentia
 
   await codeFieldset.locator('textarea').fill(codeQuestion.referenceSolution!);
   await codeFieldset.getByRole('button', { name: /Chạy & Kiểm tra Test Case/i }).click();
-  await expect(codeFieldset.getByText(/Đạt 2\/2 test cases/i)).toBeVisible();
+  await expect(codeFieldset.getByText(/Đạt 3\/3 test cases/i)).toBeVisible();
   await diagnosticSubmit.click();
   await expect(diagnosticResult).toContainText('lesson-p01-09');
 
@@ -247,11 +247,11 @@ test('Wave 3A: L6 solution reveal persists across reload, caps mastery at ASSESS
   }
   await debugPanel.getByRole('button', { name: /Xem lời giải đối chiếu \(L6\)/i }).click();
   await debugPanel.getByRole('button', { name: 'Xác nhận mở L6' }).click();
-  await expect(debugPanel.getByText(/Đã mở L6 — lưu vết lâu dài/i)).toBeVisible();
+  await expect(debugPanel.getByText(/Đã mở(?: lời giải)? L6 — lưu vết lâu dài/i)).toBeVisible();
 
   // Reload page (F5): L6 reveal state MUST persist from Dexie exerciseStates!
   await page.reload();
-  await expect(debugPanel.getByText(/Đã mở L6 — lưu vết lâu dài/i)).toBeVisible();
+  await expect(debugPanel.getByText(/Đã mở(?: lời giải)? L6 — lưu vết lâu dài/i)).toBeVisible();
 
   // Solve all 3 core exercises (with debug-alias tainted by L6)
   const predictCard = page.locator('article', {

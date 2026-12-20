@@ -6,7 +6,11 @@ import { CheckCircle2, FolderGit2 } from 'lucide-react';
 import type { Project, ProjectMilestoneProgress } from '@/types/domain';
 import type { ProjectStudioSpec } from '@/lib/content/serverContent';
 import { DETAILED_PROJECTS } from '@/lib/content/curriculum';
-import { db, ensureInitializedStorage } from '@/lib/storage/db';
+import {
+  db,
+  ensureInitializedStorage,
+  subscribeLiveQueryWhenVisible,
+} from '@/lib/storage/db';
 import { getRuntimeDescriptionVi } from '@/components/RuntimeNotice';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 
@@ -27,17 +31,24 @@ export function ProjectsCatalogClient({
 
   useEffect(() => {
     let active = true;
-    void ensureInitializedStorage().then(async () => {
-      const [rows, msRows] = await Promise.all([
-        db.completedProjects.toArray(),
-        db.projectMilestones.toArray(),
-      ]);
-      if (!active) return;
-      setCompletedIds(new Set(rows.map((r) => r.id)));
-      setMilestonesDone(msRows.filter((m) => m.completed));
-    });
+    const subscription = ensureInitializedStorage()
+      .then(() => {
+        if (!active) return;
+        return subscribeLiveQueryWhenVisible(
+          () => Promise.all([db.completedProjects.toArray(), db.projectMilestones.toArray()]),
+          {
+            next: ([rows, msRows]) => {
+              if (!active) return;
+              setCompletedIds(new Set(rows.map((r) => r.id)));
+              setMilestonesDone(msRows.filter((m) => m.completed));
+            },
+          },
+        );
+      })
+      .catch(() => {});
     return () => {
       active = false;
+      void subscription.then((sub) => sub?.unsubscribe());
     };
   }, []);
 

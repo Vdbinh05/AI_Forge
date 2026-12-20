@@ -11,7 +11,7 @@
 
 Mọi mô hình học máy từ **Hồi quy Ridge** đến **CLIP / Attention** đều dựa trên các phép toán đại số tuyến tính và tối ưu bằng **Gradient Descent** (hạ gradient). Trong dự án này, bạn sẽ tự tay cài đặt hai tầng song song để thấy rõ cầu nối từ vòng lặp C++/Python sang vector hóa NumPy:
 1. **`pure_engine.py`**: các phép toán nền bằng Python thuần (`dot_py`, `l2_norm_py`, `cosine_similarity_py`, `stable_softmax_py`, `ridge_gd_1d_py`) — chạy không cần thư viện ngoài.
-2. **`numpy_engine.py`**: bộ máy vector hóa bằng NumPy (`l2_normalize_rows`, `cosine_similarity_matrix`, `orthogonal_projection`, `stable_softmax_batch`, `cross_entropy_from_logits`, `ridge_gradient_descent`, `finite_difference_grad_check`).
+2. **`numpy_engine.py`**: bộ máy vector hóa bằng NumPy (`l2_normalize_rows`, `cosine_similarity_matrix`, `orthogonal_projection`, `stable_softmax_batch`, `cross_entropy_from_logits`, `ridge_loss_and_grad`, `fit_ridge_gd`, `finite_difference_grad`).
 
 Đặc biệt, bài test kiểm chứng:
 - **Numerical Stability (Ổn định số học)**: Softmax với `logits = [1000.0, 1001.0, 999.0]` tuyệt đối không được sinh `NaN` hay `inf`.
@@ -43,11 +43,11 @@ mini-03-linalg-numpy-engine/
 
 ```powershell
 # Chạy với Python hệ thống (có NumPy) trên starter/ (FAIL tại các hàm khung chưa cài đặt)
-.\.venv\Scripts\python.exe -m unittest projects/mini-03-linalg-numpy-engine/tests/test_project.py -v
+node scripts/resolve-python.mjs -- -m unittest projects/mini-03-linalg-numpy-engine/tests/test_project.py -v
 
 # Đối chiếu lời giải reference/ (tất cả bài test Pure Python + NumPy đều PASS)
-$env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-03-linalg-numpy-engine/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
+$env:AIFORGE_TARGET="reference"; node scripts/resolve-python.mjs -- -m unittest projects/mini-03-linalg-numpy-engine/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
 
 # Chạy trên .venv tối giản không có numpy (chỉ chạy nhánh pure_engine, bỏ qua nhánh numpy rõ ràng)
-$env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-03-linalg-numpy-engine/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
+$env:AIFORGE_TARGET="reference"; node scripts/resolve-python.mjs -- -m unittest projects/mini-03-linalg-numpy-engine/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
 ```

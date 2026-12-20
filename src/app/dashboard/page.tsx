@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { liveQuery } from 'dexie';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -11,12 +10,19 @@ import {
   CircleHelp,
   Clock,
   Code2,
+  Compass,
   FlaskConical,
   RotateCcw,
   Target,
 } from 'lucide-react';
-import { db, ensureInitializedStorage } from '@/lib/storage/db';
-import { curriculumProgressTables, readCurriculumProgress } from '@/lib/storage/curriculumProgress';
+import type { LearningPath } from '@/types/domain';
+import {
+  computeReturningHiatusInfo,
+  ensureInitializedStorage,
+  subscribeLiveQueryWhenVisible,
+  updateUserProfile,
+} from '@/lib/storage/db';
+import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
 import {
   CAREER_TARGETS,
   GRAPH_ASSESSMENTS,
@@ -26,7 +32,14 @@ import {
   getPhaseById,
 } from '@/lib/content/curriculum';
 import { CAREER_TARGET_VI } from '@/lib/content/careerTranslations';
-import { prioritizeSm2Backlog } from '@/lib/assessments/mastery';
+import {
+  prioritizeSm2Backlog,
+  summarizeMasteryProgressCounts,
+} from '@/lib/assessments/mastery';
+import {
+  findActionablePrerequisiteId,
+  getCurriculumActivityHref,
+} from '@/lib/curriculum/prerequisites';
 import { resolveActiveLearningPath } from '@/lib/scheduling/planner';
 import {
   LEARNING_PATH_META_VI,
@@ -39,18 +52,8 @@ import { PageFoldBadge, SalamanderIllustration, type SalamanderPose } from '@/co
 
 const SM2_DAILY_BATCH_SIZE = 15;
 
-async function readDashboardProgress() {
-  return db.transaction('r', [...curriculumProgressTables, db.reviewSchedules], async () => {
-    const [curriculum, reviews] = await Promise.all([
-      readCurriculumProgress(),
-      db.reviewSchedules.toArray(),
-    ]);
-    return { ...curriculum, reviews };
-  });
-}
-
 export default function DashboardPage() {
-  const [snapshot, setSnapshot] = useState<Awaited<ReturnType<typeof readDashboardProgress>>>();
+  const [snapshot, setSnapshot] = useState<Awaited<ReturnType<typeof readCurriculumProgress>>>();
   const [storageError, setStorageError] = useState(false);
 
   useEffect(() => {
@@ -58,9 +61,13 @@ export default function DashboardPage() {
     const subscription = ensureInitializedStorage()
       .then(() => {
         if (!active) return;
-        return liveQuery(readDashboardProgress).subscribe({
-          next: setSnapshot,
-          error: () => setStorageError(true),
+        return subscribeLiveQueryWhenVisible(readCurriculumProgress, {
+          next: (snap) => {
+            if (active) setSnapshot(snap);
+          },
+          error: () => {
+            if (active) setStorageError(true);
+          },
         });
       })
       .catch(() => {
@@ -75,7 +82,7 @@ export default function DashboardPage() {
   const profile = snapshot?.profile;
   const progressList = snapshot?.officialLessonProgress ?? [];
   const sm2Backlog = prioritizeSm2Backlog(
-    snapshot?.reviews ?? [],
+    snapshot?.reviewSchedules ?? [],
     new Date(),
     SM2_DAILY_BATCH_SIZE,
   );
@@ -92,11 +99,11 @@ export default function DashboardPage() {
       activeCareerTargetId: profile?.activeCareerTargetId,
     });
 
-  const masteredCount = progressList.filter((p) => p.masteryState === 'MASTERED').length;
-  const practicedCount = progressList.filter(
-    (p) => p.masteryState === 'PRACTICED' || p.masteryState === 'ASSESSMENT_PASSED',
-  ).length;
-  const learningCount = progressList.filter((p) => p.masteryState === 'LEARNING').length;
+  const masteryCounts = summarizeMasteryProgressCounts(progressList);
+  const masteredCount = masteryCounts.masteredCount;
+  const reviewNeededCount = masteryCounts.reviewNeededCount;
+  const practicedCount = masteryCounts.practicedCount + masteryCounts.assessmentPassedCount;
+  const learningCount = masteryCounts.learningCount;
 
   const activeCareer =
     CAREER_TARGETS.find((t) => t.id === profile?.activeCareerTargetId) ??
@@ -106,7 +113,13 @@ export default function DashboardPage() {
     CAREER_TARGETS[0];
   const activeVi = activeCareer ? CAREER_TARGET_VI[activeCareer.id] : undefined;
 
-  const nextRefId = schedule.nextRecommendedRefId;
+  const blockedUnlockId =
+    schedule.terminationReason === 'BLOCKED_PREREQUISITES' && schedule.blockedNextRefId
+      ? (findActionablePrerequisiteId(schedule.blockedNextRefId, snapshot?.completedRefIds) ??
+        schedule.blockedNextRefId)
+      : null;
+
+  const nextRefId = schedule.nextRecommendedRefId ?? blockedUnlockId;
   const nextLesson = nextRefId ? getLessonNode(nextRefId) : undefined;
   const nextPhase = nextLesson ? getPhaseById(nextLesson.phaseId) : undefined;
   const nextAssess = GRAPH_ASSESSMENTS.find((a) => a.id === nextRefId);
@@ -140,6 +153,13 @@ export default function DashboardPage() {
     ? (snapshot?.codingAttempts.filter((a) => a.lessonId === nextRefId).length ?? 0)
     : 0;
 
+  const latestFailedGateAttempt =
+    nextAssess && nextRefId && !completedRefs?.has(nextRefId)
+      ? (snapshot?.eligibleAssessmentHistory ?? [])
+          .filter((r) => r.assessmentId === nextRefId && !r.passed)
+          .sort((a, b) => b.completedAt.localeCompare(a.completedAt))[0]
+      : undefined;
+
   const hasAnyProgress = Boolean(
     snapshot &&
       ((completedRefs?.size ?? 0) > 0 ||
@@ -147,18 +167,33 @@ export default function DashboardPage() {
         snapshot.codingAttempts.length > 0),
   );
 
-  // State-honest CTA text (never claim exact scroll position when only reading/attempt state exists)
-  const nextHref = nextRefId ? resolveScheduledActivityHref(nextRefId) : '/roadmap';
+  const hiatusInfo = snapshot
+    ? computeReturningHiatusInfo([
+        ...snapshot.studySessions.map((s) => s.completedAt),
+        ...snapshot.codingAttempts.map((a) => a.createdAt),
+        ...snapshot.assessmentResults.map((r) => r.completedAt),
+      ])
+    : null;
+
+  // State-honest CTA text
+  const nextHref = nextRefId
+    ? blockedUnlockId && !schedule.nextRecommendedRefId
+      ? getCurriculumActivityHref(nextRefId)
+      : resolveScheduledActivityHref(nextRefId)
+    : '/roadmap';
+
   const primaryActionLabel = !nextRefId
     ? 'Xem tổng kết lộ trình'
-    : nextLessonProgress?.masteryState === 'LEARNING' && nextAttemptsCount === 0
-      ? 'Mở lại bài (đã đọc lý thuyết)'
-      : nextLessonProgress &&
-          (nextLessonProgress.masteryState !== 'NOT_STARTED' || nextAttemptsCount > 0)
-        ? 'Mở lại bài đang luyện'
-        : hasAnyProgress
-          ? 'Bắt đầu bài kế tiếp'
-          : 'Bắt đầu bài đầu tiên';
+    : latestFailedGateAttempt
+      ? `Ôn & Thi lại cổng Mastery (gần nhất: ${Math.round(latestFailedGateAttempt.score * 100)}%)`
+      : nextLessonProgress?.masteryState === 'LEARNING' && nextAttemptsCount === 0
+        ? 'Mở lại bài (đã đọc lý thuyết)'
+        : nextLessonProgress &&
+            (nextLessonProgress.masteryState !== 'NOT_STARTED' || nextAttemptsCount > 0)
+          ? 'Mở lại bài đang luyện'
+          : hasAnyProgress
+            ? 'Bắt đầu bài kế tiếp'
+            : 'Bắt đầu bài đầu tiên';
 
   const activeWeekRequiredRefs = Array.from(
     new Set(
@@ -175,7 +210,7 @@ export default function DashboardPage() {
     activeWeekRequiredRefs.length > 0 &&
     activeWeekCompletedCount === activeWeekRequiredRefs.length;
 
-  // Mascot strictly reflects real engine state (stamp ONLY when engine confirms milestone completion)
+  // Mascot strictly reflects real engine state
   const salamanderPose: SalamanderPose =
     !nextRefId || activeWeekAllDone ? 'stamp' : hasAnyProgress ? 'resume' : 'start';
   const salamanderCaption =
@@ -187,6 +222,10 @@ export default function DashboardPage() {
 
   const risk = profile?.diagnosticResult?.aiDependencyRisk;
   const riskLabel = risk && { LOW: 'Thấp', MEDIUM: 'Trung bình', HIGH: 'Cao' }[risk];
+
+  const handleQuickSwitchPath = (nextPath: LearningPath) => {
+    void updateUserProfile({ learningPath: nextPath }).catch(() => undefined);
+  };
 
   return (
     <div className="study-dashboard">
@@ -209,6 +248,75 @@ export default function DashboardPage() {
 
       <div className="study-dashboard-layout">
         <div className="study-main-column">
+          {/* Returning-after-hiatus catch-up banner (ISS-03-010) */}
+          {snapshot &&
+            hiatusInfo?.isReturningAfterHiatus &&
+            sm2Backlog.totalOverdueCount > 0 && (
+              <section
+                aria-label="Gợi ý bắt nhịp lại sau kỳ nghỉ"
+                className="surface-card p-4 flex flex-wrap items-center justify-between gap-3 text-xs"
+                style={{
+                  borderColor: 'var(--warning)',
+                  backgroundColor: 'var(--warning-soft)',
+                }}
+              >
+                <div className="space-y-0.5 max-w-2xl">
+                  <div className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>
+                    Chào mừng bạn quay lại sau {hiatusInfo.daysSinceLastActivity} ngày tạm nghỉ!
+                  </div>
+                  <p className="m-0 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    Bạn đang có <strong>{sm2Backlog.totalOverdueCount}</strong> thẻ SM-2 đến hạn ôn
+                    lại. Hãy dành ~10–15 phút xử lý đợt ưu tiên{' '}
+                    <strong>{sm2Backlog.dueTodayBatch.length} thẻ hôm nay</strong> để củng cố trí
+                    nhớ trước khi học bài mới.
+                  </p>
+                </div>
+                <Link href="/notes" prefetch={false} className="btn-primary text-xs no-underline">
+                  <RotateCcw size={14} strokeWidth={1.5} aria-hidden="true" />
+                  <span>Ôn {sm2Backlog.dueTodayBatch.length} thẻ SM-2 trước</span>
+                </Link>
+              </section>
+            )}
+
+          {/* First-time learner welcome & non-redirect quick setup banner (ISS-02-001 & TRAP-07-A) */}
+          {snapshot && !profile?.onboardingCompleted && !hasAnyProgress && (
+            <section
+              aria-label="Thiết lập nhanh cho người học mới"
+              className="surface-card p-4 space-y-2.5 text-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>
+                  Bắt đầu lần đầu trên trình duyệt này — Tùy chỉnh nhanh lộ trình của bạn
+                </div>
+                <Link href="/onboarding" prefetch={false} className="study-inline-link">
+                  <Compass size={14} strokeWidth={1.5} aria-hidden="true" />
+                  <span>Thiết lập quỹ phút &amp; làm Chẩn đoán (~25–30p)</span>
+                </Link>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span style={{ color: 'var(--text-secondary)' }}>
+                  Chọn hướng học chính (giữ nguyên tiến độ nền tảng chung khi đổi qua lại):
+                </span>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Chọn nhanh hướng học">
+                  {(['AI_ENGINEER', 'DATA_ANALYST'] as const).map((pathKey) => {
+                    const selected = activeLearningPath === pathKey;
+                    return (
+                      <button
+                        key={pathKey}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => handleQuickSwitchPath(pathKey)}
+                        className={selected ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
+                      >
+                        {LEARNING_PATH_META_VI[pathKey].titleVi}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* Focal Point: Current Learning Sheet with Signature Terracotta Page-Fold */}
           <section
             className="study-notebook-sheet page-fold-corner"
@@ -239,17 +347,22 @@ export default function DashboardPage() {
                         Trạng thái: {nextLessonProgress.masteryState}
                       </span>
                     )}
+                    {latestFailedGateAttempt && (
+                      <span className="font-mono text-xs" style={{ color: 'var(--warning)' }}>
+                        Lần thi gần nhất: {Math.round(latestFailedGateAttempt.score * 100)}% (Chưa đạt)
+                      </span>
+                    )}
                   </div>
 
                   {nextRefId ? (
-                    <Link href={nextHref} className="study-resume-link">
+                    <Link href={nextHref} prefetch={false} className="study-resume-link">
                       <span className="study-resume-eyebrow">
                         <BookOpen size={15} strokeWidth={1.5} aria-hidden="true" /> Học tiếp:
                       </span>
                       <strong>{nextLabel}</strong>
                     </Link>
                   ) : (
-                    <Link href="/roadmap" className="study-resume-link">
+                    <Link href="/roadmap" prefetch={false} className="study-resume-link">
                       <span className="study-resume-eyebrow">
                         <BookOpen size={15} strokeWidth={1.5} aria-hidden="true" /> Lộ trình hoàn tất
                       </span>
@@ -260,17 +373,19 @@ export default function DashboardPage() {
                   <p className="study-resume-desc">
                     {!nextRefId
                       ? 'Bạn đã hoàn thành toàn bộ các mục bắt buộc trong lịch học thích ứng.'
-                      : nextAssess
-                        ? 'Bài kiểm tra cổng Mastery ở chế độ Exam Mode (khóa toàn bộ gợi ý L1–L6).'
-                        : nextProj
-                          ? 'Dự án thực chiến rèn kỹ năng tự tổ chức mã nguồn và kiểm thử biên lai cục bộ.'
-                          : nextLessonProgress?.completedReading && nextAttemptsCount === 0
-                            ? 'Bạn đã đánh dấu đọc xong lý thuyết. Hoàn thành các bài tập bắt buộc L1–L5 để chuyển sang trạng thái PRACTICED.'
-                            : 'Đọc lý thuyết kèm ví dụ đối chiếu C++ → Python, sau đó tự giải bài tập L1–L5 ngay trên trình duyệt.'}
+                      : latestFailedGateAttempt
+                        ? `Lần nộp cổng gần nhất đạt ${Math.round(latestFailedGateAttempt.score * 100)}% (chưa tới ngưỡng qua cổng). Hãy xem lại các bài liên quan câu sai rồi thi lại để mở khóa chặng tiếp theo.`
+                        : nextAssess
+                          ? 'Bài kiểm tra cổng Mastery ở chế độ Exam Mode (khóa toàn bộ gợi ý L1–L6 trong ứng dụng).'
+                          : nextProj
+                            ? 'Dự án thực chiến rèn kỹ năng tự tổ chức mã nguồn và kiểm thử biên lai cục bộ.'
+                            : nextLessonProgress?.completedReading && nextAttemptsCount === 0
+                              ? 'Bạn đã đánh dấu đọc xong lý thuyết. Hoàn thành các bài tập bắt buộc L1–L5 để chuyển sang trạng thái PRACTICED.'
+                              : 'Đọc lý thuyết kèm ví dụ đối chiếu C++ → Python, sau đó tự giải bài tập L1–L5 ngay trên trình duyệt.'}
                   </p>
 
                   <div className="study-resume-actions">
-                    <Link href={nextHref} className="btn-primary">
+                    <Link href={nextHref} prefetch={false} className="btn-primary">
                       <span>{primaryActionLabel}</span>
                       <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
                     </Link>
@@ -298,7 +413,7 @@ export default function DashboardPage() {
             )}
           </section>
 
-          {/* Weekly Schedule Straight-Column List (Visible right below active sheet) */}
+          {/* Weekly Schedule Straight-Column List */}
           <section className="study-week" aria-labelledby="study-week-title">
             <header className="study-section-heading">
               <div>
@@ -407,6 +522,15 @@ export default function DashboardPage() {
                 <p className="study-mastery-value">
                   <strong>{masteredCount}</strong> đạt Mastered
                 </p>
+                {reviewNeededCount > 0 && (
+                  <p className="study-muted tabular-nums" style={{ color: 'var(--warning)' }}>
+                    <strong>+{reviewNeededCount}</strong> cần ôn tập định kỳ SM-2 (
+                    <Link href="/notes" prefetch={false} className="underline">
+                      ôn ngay
+                    </Link>
+                    )
+                  </p>
+                )}
                 <p className="study-muted">
                   {practicedCount} đã thực hành · {learningCount} đang đọc / {GRAPH_LESSONS.length} bài hoạt động
                 </p>

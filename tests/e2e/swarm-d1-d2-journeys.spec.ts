@@ -133,7 +133,7 @@ test.describe('Section D1 & D2 — Student Onboarding, Pyodide Loop & Dual AI/DA
           const fieldset = page.locator('fieldset', { hasText: 'count_positive' });
           await fieldset.locator('textarea').fill(q.referenceSolution!);
           await fieldset.getByRole('button', { name: /Chạy & Kiểm tra Test Case/i }).click();
-          await expect(fieldset.getByText(/Đạt 2\/2 test cases/i)).toBeVisible({ timeout: 30_000 });
+          await expect(fieldset.getByText(/Đạt 3\/3 test cases/i)).toBeVisible({ timeout: 30_000 });
         }
       }
       await page.getByRole('button', { name: /Nộp bài chẩn đoán/i }).click();
@@ -438,7 +438,7 @@ test.describe('Section D1 & D2 — Student Onboarding, Pyodide Loop & Dual AI/DA
         ].join('\n'),
       );
       await q5Fieldset.getByRole('button', { name: /Chạy & Kiểm tra Test Case/i }).click();
-      await expect(q5Fieldset.getByText(/Đạt 2\/2 test cases/i)).toBeVisible({ timeout: 30_000 });
+      await expect(q5Fieldset.getByText(/Đạt 3\/3 test cases/i)).toBeVisible({ timeout: 30_000 });
 
       await page
         .getByLabel('Giải thích tự viết câu 6')

@@ -314,7 +314,7 @@
         },
         {
           "id": "rw05-q2",
-          "questionVi": "Trong biểu thức Bayes bằng tiếng Anh `'posterior P(\\theta | X) equals likelihood times prior up to a normalizing constant P(X)'`, cụm `'up to a normalizing constant'` có nghĩa là gì?",
+          "questionVi": "Trong mệnh đề Bayes bằng tiếng Anh *'posterior $P(\\theta \\mid X)$ equals likelihood times prior up to a normalizing constant $P(X)$'*, cụm `'up to a normalizing constant'` có nghĩa là gì?",
           "optionsVi": [
             "Hai vế luôn triệt tiêu hoàn toàn về 0 với mọi tham số $\\theta$ khả dĩ",
             "Xác suất tiên nghiệm $P(\\theta)$ luôn phải có giá trị lớn hơn 1 trước chuẩn hóa",
@@ -801,7 +801,7 @@
       "id": "reading-w18",
       "week": 18,
       "lessonId": "lesson-p09-04",
-      "topicVi": "Mở rộng Tuần 19: Chú ý tỷ lệ $\\sqrt{d_k}$ & Biểu diễn Đa phương thức CLIP",
+      "topicVi": "Tuần 18 (Mở rộng): Chú ý tỷ lệ √d_k & Biểu diễn Đa phương thức CLIP",
       "passageEn": "In 'Attention Is All You Need' (Vaswani et al., 2017), the authors explain why dot-product attention requires scaling by $1/\\sqrt{d_k}$. When $d_k$ grows large, dot products grow large in magnitude, pushing the softmax function into regions with extremely small gradients. Similarly, in contrastive vision-language models like CLIP, both image and text embeddings are $L_2$-normalized onto a unit hypersphere and multiplied by a learnable temperature parameter clamped at 100. Because each mini-batch of size $B$ supplies $B - 1$ in-batch negatives per sample, contrastive representation quality depends strongly on effective batch size and hard-negative diversity.",
       "vocabulary": [
         {
@@ -867,7 +867,7 @@
       "id": "reading-w20",
       "week": 20,
       "lessonId": "lesson-p11-01",
-      "topicVi": "Mở rộng Tuần 20: Đọc Phản biện Thiết kế Thí nghiệm & Ablation Studies",
+      "topicVi": "Tuần 20 (Mở rộng): Đọc Phản biện Thiết kế Thí nghiệm & Ablation Studies",
       "passageEn": "A convincing empirical machine learning paper does more than present a single benchmark table where a proposed method ranks first. Reviewers inspect whether baselines received equal hyperparameter tuning, whether train/validation/test splits were strictly isolated, and whether ablations isolate one design change at a time. When gains are small—such as +0.4% mIoU—reporting multi-seed mean and standard deviation alongside paired bootstrap confidence intervals prevents mistaking random initialization noise for genuine algorithmic progress. Finally, thorough error analysis and explicit limitations clarify failure modes rather than obscuring them.",
       "vocabulary": [
         {

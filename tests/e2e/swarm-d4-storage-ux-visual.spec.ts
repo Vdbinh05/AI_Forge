@@ -187,7 +187,7 @@ test.describe('Section D4 — Notes, Safe Backup/Restore, Search TRACK_DA, Local
 
       // Verify L6 taint, notes, projectReveals, and DA career resolution all survived!
       await page.goto('/learn/lesson-p01-01', { waitUntil: 'networkidle' });
-      await expect(page.getByText(/Đã mở L6 — lưu vết lâu dài/i)).toBeVisible();
+      await expect(page.getByText(/Đã mở(?: lời giải)? L6 — lưu vết lâu dài/i)).toBeVisible();
       await expect(page.getByLabel('Ghi chú cá nhân cho bài học')).toHaveValue(
         'Ghi chú từ hồ sơ cũ bảo toàn nguyên vẹn',
       );

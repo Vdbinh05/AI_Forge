@@ -46,13 +46,13 @@ mini-02-data-cleaner/
 
 ```powershell
 # Chạy trên starter/ (mặc định sẽ FAIL tại các hàm khung chưa hoàn thiện)
-.\.venv\Scripts\python.exe -m unittest projects/mini-02-data-cleaner/tests/test_project.py -v
+node scripts/resolve-python.mjs -- -m unittest projects/mini-02-data-cleaner/tests/test_project.py -v
 
 # Chạy đối chiếu reference/ bằng .venv (stdlib + sqlite3)
-$env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-02-data-cleaner/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
+$env:AIFORGE_TARGET="reference"; node scripts/resolve-python.mjs -- -m unittest projects/mini-02-data-cleaner/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
 
 # Chạy đối chiếu reference/ bằng Python hệ thống (chạy thêm kiểm tra pandas nếu có)
-$env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-02-data-cleaner/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
+$env:AIFORGE_TARGET="reference"; node scripts/resolve-python.mjs -- -m unittest projects/mini-02-data-cleaner/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
 ```
 
 ---
@@ -62,7 +62,7 @@ $env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects
 1. **`starter/cleaner.py`**:
    - `parse_optional_float(raw)`: chuyển `"NA"`, `"null"`, `""`, `None` thành `None`; parse số hợp lệ thành `float` (báo `ValueError` nếu là chuỗi rác không phải số).
    - `deduplicate_rows(rows, key="record_id")`: loại bản ghi trùng `record_id`, giữ lại bản ghi đầu tiên theo thứ tự gốc.
-   - `fit_numeric_bounds(values)` & `clean_records(raw_rows, fit_stats=None)`: chuẩn hóa `category` (`strip().lower()`), điền thiếu bằng `median` và kẹp ngoại lai trong `[Q1 - 1.5*IQR, Q3 + 1.5*IQR]`. Lưu ý trả về cả `clean_rows` và `stats` để tái dùng cho tập khác (tránh **Data Leakage**!).
+   - `fit_numeric_stats(rows)` & `clean_records(raw_rows, fitted_stats=None)`: chuẩn hóa `category` (`strip().lower()`), điền thiếu bằng `median` và kẹp ngoại lai trong `[Q1 - 1.5*IQR, Q3 + 1.5*IQR]`. Lưu ý trả về cả `clean_rows` và `stats` để tái dùng cho tập khác (tránh **Data Leakage**!).
 2. **`starter/sql_store.py`**:
    - `init_schema(conn)`: tạo bảng `study_records` với khóa chính `record_id`.
    - `insert_records(conn, records)`: dùng `executemany` với placeholder `?` (`UPSERT` hoặc `INSERT OR REPLACE`).

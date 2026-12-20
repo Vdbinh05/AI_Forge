@@ -14,7 +14,7 @@ Rất nhiều lỗi học sâu xảy ra do quên `optimizer.zero_grad(set_to_non
 Bạn sẽ xây dựng bộ khung huấn luyện PyTorch tái lập hoàn chỉnh:
 1. **`config_and_stopping.py`** (Python thuần):
    - `TrainConfig`: kiểm tra `lr > 0`, `batch_size >= 1`, `num_workers` hợp lệ cho Windows (`0..2`), chọn chế độ `use_amp` trung thực (tự tắt AMP khi chạy trên CPU).
-   - `EarlyStoppingTracker`: theo dõi `val_loss` tốt nhất, báo `should_save` và `should_stop` sau `patience` epoch không cải thiện.
+   - `EarlyStoppingTracker`: theo dõi `val_loss` tốt nhất, qua `step(val_loss)` trả `(improved_and_save, should_stop)` sau `patience` epoch không cải thiện.
 2. **`training_loop.py`** (PyTorch CPU / RTX 4060 CUDA):
    - `seed_everything(seed)`: cố định nguồn ngẫu nhiên Python, NumPy, PyTorch.
    - `TabularMLP`: mạng MLP 2 tầng ẩn với `ReLU` + `Dropout`.
@@ -49,8 +49,8 @@ mini-05-pytorch-loop/
 
 ```powershell
 # Chạy starter/ bằng Python hệ thống (có torch CPU): FAIL tại các hàm khung chưa cài đặt
-.\.venv\Scripts\python.exe -m unittest projects/mini-05-pytorch-loop/tests/test_project.py -v
+node scripts/resolve-python.mjs -- -m unittest projects/mini-05-pytorch-loop/tests/test_project.py -v
 
 # Đối chiếu reference/ bằng Python hệ thống (PyTorch CPU smoke tests PASS)
-$env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-05-pytorch-loop/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
+$env:AIFORGE_TARGET="reference"; node scripts/resolve-python.mjs -- -m unittest projects/mini-05-pytorch-loop/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
 ```

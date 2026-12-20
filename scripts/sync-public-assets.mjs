@@ -7,6 +7,10 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CHECK_ONLY = process.argv.includes('--check');
+const WEB_PUBLIC_ONLY =
+  process.argv.includes('--web-public') ||
+  process.env.AI_FORGE_WEB_PUBLIC === '1' ||
+  process.env.NEXT_PUBLIC_ENABLE_REFERENCE_ARCHIVE === 'false';
 const PYODIDE_SOURCE = path.join(ROOT, 'node_modules/pyodide');
 const PYODIDE_PUBLIC = path.join(ROOT, 'public/pyodide');
 const MONACO_SOURCE = path.join(ROOT, 'node_modules/monaco-editor');
@@ -155,8 +159,19 @@ async function syncReferenceLibrary() {
 try {
   const pyodide = await syncPyodide();
   const monaco = await syncMonaco();
-  await syncReferenceLibrary();
-  console.log(`${CHECK_ONLY ? 'Đã xác minh' : 'Đã đồng bộ và xác minh'} ${pyodide}, ${monaco} và thư viện tham khảo cục bộ.`);
+  if (WEB_PUBLIC_ONLY) {
+    if (!CHECK_ONLY) {
+      await fs.rm(path.join(ROOT, 'public/data/reference'), { recursive: true, force: true });
+    }
+    console.log(
+      `${CHECK_ONLY ? 'Đã xác minh' : 'Đã đồng bộ và xác minh'} ${pyodide} và ${monaco} (chế độ Web công khai: đã loại trừ kho archive UNREVIEWED_IMPORT).`,
+    );
+  } else {
+    await syncReferenceLibrary();
+    console.log(
+      `${CHECK_ONLY ? 'Đã xác minh' : 'Đã đồng bộ và xác minh'} ${pyodide}, ${monaco} và thư viện tham khảo cục bộ.`,
+    );
+  }
 } catch (error) {
   console.error(`Tài nguyên AI Forge chưa sẵn sàng. Chạy npm.cmd run sync:assets để chuẩn bị. ${error.message}`);
   process.exitCode = 1;

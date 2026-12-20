@@ -8,6 +8,7 @@ import {
   type WeekPlanEntry,
 } from '@/lib/content/curriculum';
 import {
+  findActionablePrerequisiteId,
   getCurriculumActivityHref,
   getMissingPrerequisites,
   hasPythonQuickReview,
@@ -79,6 +80,11 @@ export interface AdaptiveWeekPlan extends WeekPlanEntry {
   adaptationNotesVi: string[];
 }
 
+export type ScheduleTerminationReason =
+  | 'ACTIONABLE'
+  | 'ALL_COMPLETED'
+  | 'BLOCKED_PREREQUISITES';
+
 export interface AdaptiveScheduleResult {
   learningPath?: LearningPath;
   weeklyCeilingMinutes: number;
@@ -86,6 +92,10 @@ export interface AdaptiveScheduleResult {
   totalWeeksCount: number;
   weeks: AdaptiveWeekPlan[];
   nextRecommendedRefId: string | null;
+  uncompletedTrackableCount?: number;
+  isScheduleCompleted?: boolean;
+  terminationReason?: ScheduleTerminationReason;
+  blockedNextRefId?: string | null;
 }
 
 interface AnchoredReinforcementDrill {
@@ -447,23 +457,67 @@ export function applyCoherentProfileUpdate(
   return updated;
 }
 
+const MAX_SPLIT_PARTS_PER_ACTIVITY = 64;
+
+function sanitizePositiveActivityMinutes(refId: string, rawMinutes: number): number {
+  const baseId = stripActivityPartSuffix(refId);
+  const canonicalNode =
+    GRAPH_LESSONS.find((l) => l.id === baseId) ??
+    GRAPH_ASSESSMENTS.find((a) => a.id === baseId) ??
+    GRAPH_PROJECTS.find((p) => p.id === baseId);
+  const fallback =
+    canonicalNode && Number.isFinite(canonicalNode.estMinutes) && canonicalNode.estMinutes > 0
+      ? Math.max(1, Math.round(canonicalNode.estMinutes))
+      : 30;
+  if (typeof rawMinutes !== 'number' || !Number.isFinite(rawMinutes) || rawMinutes <= 0) {
+    return fallback;
+  }
+  return Math.min(MAX_WEEKLY_BUDGET_MINUTES * 8, Math.max(1, Math.round(rawMinutes)));
+}
+
+function coalesceAdjacentSplitActivities(items: readonly WeeklyActivity[]): WeeklyActivity[] {
+  const coalesced: WeeklyActivity[] = [];
+  for (const raw of items) {
+    if (!raw || typeof raw.refId !== 'string' || raw.refId.trim().length === 0) continue;
+    const baseId = stripActivityPartSuffix(raw.refId);
+    const safeMinutes = sanitizePositiveActivityMinutes(baseId, raw.minutes);
+    const cleanTitle = raw.titleVi.replace(/\s*\(Phần \d+(?:\/\d+)?\)$/, '').trim() || baseId;
+    const prev = coalesced[coalesced.length - 1];
+    if (prev && prev.kind === raw.kind && stripActivityPartSuffix(prev.refId) === baseId) {
+      prev.minutes += safeMinutes;
+      prev.refId = baseId;
+      prev.titleVi = cleanTitle;
+    } else {
+      coalesced.push({
+        refId: baseId,
+        kind: raw.kind,
+        titleVi: cleanTitle,
+        minutes: safeMinutes,
+      });
+    }
+  }
+  return coalesced;
+}
+
 function splitOversizedActivities(
   items: WeeklyActivity[],
   maxChunkMinutes: number,
 ): WeeklyActivity[] {
-  const safeCap = Math.max(30, Math.floor(maxChunkMinutes));
+  const safeCap = Math.max(30, Math.floor(Number.isFinite(maxChunkMinutes) ? maxChunkMinutes : 30));
   const result: WeeklyActivity[] = [];
 
   for (const item of items) {
-    if (item.minutes <= safeCap) {
-      result.push({ ...item });
+    if (!item || typeof item.refId !== 'string' || item.refId.trim().length === 0) continue;
+    const safeTotal = sanitizePositiveActivityMinutes(item.refId, item.minutes);
+    if (safeTotal <= safeCap) {
+      result.push({ ...item, minutes: safeTotal });
       continue;
     }
-    const parts = Math.ceil(item.minutes / safeCap);
-    let remaining = item.minutes;
+    const parts = Math.min(MAX_SPLIT_PARTS_PER_ACTIVITY, Math.ceil(safeTotal / safeCap));
+    let remaining = safeTotal;
     for (let idx = 1; idx <= parts; idx++) {
-      const partMins = idx === parts ? remaining : Math.min(safeCap, remaining);
-      remaining -= partMins;
+      const partMins = idx === parts ? Math.max(1, remaining) : Math.min(safeCap, remaining);
+      remaining = Math.max(0, remaining - partMins);
       result.push({
         refId: `${item.refId}__part${idx}`,
         kind: item.kind,
@@ -882,9 +936,22 @@ function injectAnchoredDrills(
  */
 export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): AdaptiveScheduleResult {
   const ceiling = sanitizeWeeklyCeiling(options.weeklyBudgetMinutes);
-  const completed = options.completedRefIds ?? new Set<string>();
+  const rawCompleted = options.completedRefIds;
   const diagnostic = options.diagnostic;
   const quickReviewPhase1 = options.quickReviewCredit ?? hasPythonQuickReview(diagnostic);
+  const completed = new Set<string>();
+  if (rawCompleted && typeof rawCompleted[Symbol.iterator] === 'function') {
+    for (const id of rawCompleted) {
+      if (typeof id === 'string' && id.trim().length > 0) {
+        completed.add(id);
+      }
+    }
+  }
+  if (quickReviewPhase1 && (options.quickReviewCredit === true || completed.has('assess-diag-00'))) {
+    for (const skipId of PHASE1_QUICK_REVIEW_SKIP_IDS) {
+      completed.add(skipId);
+    }
+  }
   const activePath = resolveActiveLearningPath({
     learningPath: options.learningPath,
     activeCareerTargetId: options.activeCareerTargetId,
@@ -906,7 +973,7 @@ export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): Adaptiv
       buildDataAnalystBaseActivities();
 
     const pendingDaDrills: AnchoredReinforcementDrill[] = [];
-    if (diagnostic) {
+    if (diagnostic && diagnostic.placements && typeof diagnostic.placements === 'object') {
       for (const [domain, placement] of Object.entries(diagnostic.placements)) {
         if (placement === 'EXTRA_PRACTICE') {
           for (const item of DA_REINFORCEMENT_DRILLS[domain] ?? []) {
@@ -921,7 +988,7 @@ export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): Adaptiv
     }
     if (mathEval) {
       for (const rem of mathEval.requiredRemedials) {
-        if (rem.stage === 'MATH_PROB_STATS') {
+        if (rem.stage === 'MATH_PROB_STATS' && (mathEval.stageAnsweredCounts[rem.stage] ?? 0) > 0) {
           pendingDaDrills.push({
             afterRefId: rem.daAfterRefId ?? 'lesson-da-05',
             fallbackBeforeRefId: rem.daFallbackBeforeRefId ?? 'lesson-da-07',
@@ -993,22 +1060,7 @@ export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): Adaptiv
       }
     }
 
-    let nextRecommendedRefId: string | null = null;
-    for (const w of packedDaWeeks) {
-      for (const act of w.activities) {
-        const baseRefId = act.refId.split('__part')[0] ?? act.refId;
-        if (
-          act.kind !== 'review' &&
-          act.kind !== 'practice-drill' &&
-          !completed.has(baseRefId) &&
-          getMissingPrerequisites(baseRefId, completed).length === 0
-        ) {
-          nextRecommendedRefId = baseRefId;
-          break;
-        }
-      }
-      if (nextRecommendedRefId) break;
-    }
+    const daSelection = selectNextRecommendedFromWeeks(packedDaWeeks, completed);
 
     return {
       learningPath: 'DATA_ANALYST',
@@ -1016,7 +1068,11 @@ export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): Adaptiv
       coreWeeksCount: packedDaWeeks.length,
       totalWeeksCount: packedDaWeeks.length,
       weeks: packedDaWeeks,
-      nextRecommendedRefId,
+      nextRecommendedRefId: daSelection.nextRecommendedRefId,
+      uncompletedTrackableCount: daSelection.uncompletedTrackableCount,
+      isScheduleCompleted: daSelection.uncompletedTrackableCount === 0,
+      terminationReason: daSelection.terminationReason,
+      blockedNextRefId: daSelection.blockedNextRefId,
     };
   }
 
@@ -1025,7 +1081,7 @@ export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): Adaptiv
   const extensionWeeks = WEEKLY_PLAN.weeks.filter((w) => w.segment !== 'core-12w');
 
   const pendingDrills: AnchoredReinforcementDrill[] = [];
-  if (diagnostic) {
+  if (diagnostic && diagnostic.placements && typeof diagnostic.placements === 'object') {
     for (const [domain, placement] of Object.entries(diagnostic.placements)) {
       if (placement === 'EXTRA_PRACTICE') {
         const specList = EXTRA_REINFORCEMENT_DRILLS[domain] ?? [];
@@ -1041,6 +1097,7 @@ export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): Adaptiv
   }
   if (mathEval) {
     for (const rem of mathEval.requiredRemedials) {
+      if ((mathEval.stageAnsweredCounts[rem.stage] ?? 0) <= 0) continue;
       pendingDrills.push({
         afterRefId: rem.afterRefId,
         fallbackBeforeRefId: rem.fallbackBeforeRefId,
@@ -1050,8 +1107,10 @@ export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): Adaptiv
   }
 
   const totalExtraCount = pendingDrills.length;
-  const rawCoreBaseActivities = coreBaseWeeks.flatMap((w) =>
-    w.activities.filter((a) => a.kind !== 'review').map((a) => ({ ...a })),
+  const rawCoreBaseActivities = coalesceAdjacentSplitActivities(
+    coreBaseWeeks.flatMap((w) =>
+      w.activities.filter((a) => a.kind !== 'review').map((a) => ({ ...a })),
+    ),
   );
   const coreActivities = injectAnchoredDrills(
     rawCoreBaseActivities,
@@ -1060,7 +1119,17 @@ export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): Adaptiv
   );
 
   let packedCoreWeeks: AdaptiveWeekPlan[];
-  if (totalExtraCount === 0 && !quickReviewPhase1 && ceiling === MAX_WEEKLY_BUDGET_MINUTES) {
+  const coreBaselineHasValidDurations = coreBaseWeeks.every((w) =>
+    w.activities.every(
+      (a) => typeof a.minutes === 'number' && Number.isFinite(a.minutes) && a.minutes > 0,
+    ),
+  );
+  if (
+    totalExtraCount === 0 &&
+    !quickReviewPhase1 &&
+    ceiling === MAX_WEEKLY_BUDGET_MINUTES &&
+    coreBaselineHasValidDurations
+  ) {
     packedCoreWeeks = coreBaseWeeks.map((w) => ({
       ...w,
       activities: w.activities.map((a) => ({ ...a })),
@@ -1096,9 +1165,15 @@ export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): Adaptiv
         minutes: l.estMinutes,
       }))
     : [];
+  const extBaselineHasValidDurations = extensionWeeks.every((w) =>
+    w.activities.every(
+      (a) => typeof a.minutes === 'number' && Number.isFinite(a.minutes) && a.minutes > 0,
+    ),
+  );
   const extensionFitsCeiling =
     optionalAiNodes.length === 0 &&
     ceiling === MAX_WEEKLY_BUDGET_MINUTES &&
+    extBaselineHasValidDurations &&
     extensionWeeks.every((w) => w.totalMinutes <= ceiling && w.reviewMinutes >= minExtReview);
 
   if (extensionFitsCeiling) {
@@ -1114,8 +1189,10 @@ export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): Adaptiv
       };
     });
   } else {
-    const baseExtActivities = extensionWeeks.flatMap((w) =>
-      w.activities.filter((a) => a.kind !== 'review').map((a) => ({ ...a })),
+    const baseExtActivities = coalesceAdjacentSplitActivities(
+      extensionWeeks.flatMap((w) =>
+        w.activities.filter((a) => a.kind !== 'review').map((a) => ({ ...a })),
+      ),
     );
     const extActivities: WeeklyActivity[] = [];
     let injectedOptional = false;
@@ -1141,22 +1218,7 @@ export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): Adaptiv
   }
 
   const allWeeks = renumberMultiPartActivitiesAcrossWeeks([...packedCoreWeeks, ...shiftedExtensions]);
-  let nextRecommendedRefId: string | null = null;
-  for (const w of allWeeks) {
-    for (const act of w.activities) {
-      const baseRefId = act.refId.split('__part')[0] ?? act.refId;
-      if (
-        act.kind !== 'review' &&
-        act.kind !== 'practice-drill' &&
-        !completed.has(baseRefId) &&
-        getMissingPrerequisites(baseRefId, completed).length === 0
-      ) {
-        nextRecommendedRefId = baseRefId;
-        break;
-      }
-    }
-    if (nextRecommendedRefId) break;
-  }
+  const aiSelection = selectNextRecommendedFromWeeks(allWeeks, completed);
 
   return {
     learningPath: 'AI_ENGINEER',
@@ -1164,7 +1226,56 @@ export function buildAdaptiveSchedule(options: AdaptiveScheduleOptions): Adaptiv
     coreWeeksCount: coreCount,
     totalWeeksCount: allWeeks.length,
     weeks: allWeeks,
+    nextRecommendedRefId: aiSelection.nextRecommendedRefId,
+    uncompletedTrackableCount: aiSelection.uncompletedTrackableCount,
+    isScheduleCompleted: aiSelection.uncompletedTrackableCount === 0,
+    terminationReason: aiSelection.terminationReason,
+    blockedNextRefId: aiSelection.blockedNextRefId,
+  };
+}
+
+function selectNextRecommendedFromWeeks(
+  weeks: readonly AdaptiveWeekPlan[],
+  completed: ReadonlySet<string>,
+): {
+  nextRecommendedRefId: string | null;
+  uncompletedTrackableCount: number;
+  terminationReason: ScheduleTerminationReason;
+  blockedNextRefId: string | null;
+} {
+  let nextRecommendedRefId: string | null = null;
+  let blockedNextRefId: string | null = null;
+  const uncompletedTrackable = new Set<string>();
+
+  for (const w of weeks) {
+    for (const act of w.activities) {
+      if (act.kind === 'review' || act.kind === 'practice-drill') continue;
+      const baseRefId = stripActivityPartSuffix(act.refId);
+      if (!completed.has(baseRefId)) {
+        uncompletedTrackable.add(baseRefId);
+        const isUnlocked = getMissingPrerequisites(baseRefId, completed).length === 0;
+        if (isUnlocked && nextRecommendedRefId === null) {
+          nextRecommendedRefId = baseRefId;
+        } else if (!isUnlocked && blockedNextRefId === null) {
+          blockedNextRefId = baseRefId;
+        }
+      }
+    }
+  }
+
+  const uncompletedTrackableCount = uncompletedTrackable.size;
+  const terminationReason: ScheduleTerminationReason =
+    nextRecommendedRefId !== null
+      ? 'ACTIONABLE'
+      : uncompletedTrackableCount === 0
+        ? 'ALL_COMPLETED'
+        : 'BLOCKED_PREREQUISITES';
+
+  return {
     nextRecommendedRefId,
+    uncompletedTrackableCount,
+    terminationReason,
+    blockedNextRefId: nextRecommendedRefId === null ? blockedNextRefId : null,
   };
 }
 
@@ -1218,27 +1329,30 @@ export function summarizeScheduledWeekProgress(
   supplementaryDrillCount: number;
   allRequiredCompleted: boolean;
 } {
-  let trackableCount = 0;
+  const seenTrackableBases = new Set<string>();
+  const seenDrillBases = new Set<string>();
   let completedCount = 0;
-  let supplementaryDrillCount = 0;
 
   for (const act of week.activities) {
     if (act.kind === 'review') continue;
+    const baseId = stripActivityPartSuffix(act.refId);
     if (act.kind === 'practice-drill') {
-      supplementaryDrillCount += 1;
+      seenDrillBases.add(baseId);
       continue;
     }
+    if (seenTrackableBases.has(baseId)) continue;
+    seenTrackableBases.add(baseId);
     const info = getScheduledActivityNavigationInfo(act, completedRefIds);
-    trackableCount += 1;
     if (info.isCompleted) {
       completedCount += 1;
     }
   }
 
+  const trackableCount = seenTrackableBases.size;
   return {
     trackableCount,
     completedCount,
-    supplementaryDrillCount,
+    supplementaryDrillCount: seenDrillBases.size,
     allRequiredCompleted: trackableCount > 0 && completedCount === trackableCount,
   };
 }
@@ -1270,6 +1384,8 @@ export interface LessonNextScheduleStep {
   minutes: number | null;
   isSplitActivity: boolean;
   totalParts: number;
+  isTargetLocked?: boolean;
+  requiresCurrentLessonCompletion?: boolean;
 }
 
 export interface LessonScheduleNavigation {
@@ -1423,9 +1539,8 @@ export function resolveLessonScheduleNavigation(options: {
   ): LessonNextScheduleStep => {
     const canonical = lookupCanonicalActivityMeta(targetBaseId);
     const totalParts = totalPartsByBase.get(targetBaseId) ?? 1;
-    const targetLocked =
-      targetBaseId !== 'assess-diag-00' &&
-      getMissingPrerequisites(targetBaseId, completed).length > 0;
+    const targetMissing = getMissingPrerequisites(targetBaseId, completed);
+    const targetLocked = targetBaseId !== 'assess-diag-00' && targetMissing.length > 0;
     return {
       kind,
       refId: targetBaseId,
@@ -1435,6 +1550,9 @@ export function resolveLessonScheduleNavigation(options: {
       minutes: totalMinutesByBase.get(targetBaseId) ?? canonical.estMinutes,
       isSplitActivity: totalParts > 1,
       totalParts,
+      isTargetLocked: targetLocked,
+      requiresCurrentLessonCompletion:
+        !isCompleted && targetMissing.some((item) => item.id === baseLessonId),
     };
   };
 
@@ -1458,7 +1576,8 @@ export function resolveLessonScheduleNavigation(options: {
           totalParts: 1,
         };
   } else if (isLocked) {
-    const unlockTargetId = recommendedRefId ?? missingPrerequisites[0]?.id ?? null;
+    const unlockTargetId =
+      recommendedRefId ?? findActionablePrerequisiteId(baseLessonId, completed);
     nextStep = unlockTargetId
       ? buildStepForTarget('unlock-prerequisite', unlockTargetId)
       : {
@@ -1470,6 +1589,8 @@ export function resolveLessonScheduleNavigation(options: {
           minutes: null,
           isSplitActivity: false,
           totalParts: 1,
+          isTargetLocked: false,
+          requiresCurrentLessonCompletion: false,
         };
   } else {
     let nextUncompletedId: string | null = null;
@@ -1490,19 +1611,7 @@ export function resolveLessonScheduleNavigation(options: {
 
     const chosenNextId = nextUncompletedId ?? immediateNextCurriculumId;
     if (chosenNextId) {
-      const targetWeek = firstWeekByBase.get(chosenNextId) ?? null;
-      const canonical = lookupCanonicalActivityMeta(chosenNextId);
-      const totalParts = totalPartsByBase.get(chosenNextId) ?? 1;
-      nextStep = {
-        kind: 'next-activity',
-        refId: chosenNextId,
-        href: getCurriculumActivityHref(chosenNextId),
-        titleVi: cleanTitleByBase.get(chosenNextId) ?? canonical.titleVi,
-        week: targetWeek,
-        minutes: totalMinutesByBase.get(chosenNextId) ?? canonical.estMinutes,
-        isSplitActivity: totalParts > 1,
-        totalParts,
-      };
+      nextStep = buildStepForTarget('next-activity', chosenNextId);
     } else {
       nextStep = {
         kind: 'schedule-complete',

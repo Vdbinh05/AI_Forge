@@ -1,41 +1,73 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { liveQuery } from 'dexie';
-import { Bookmark, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, Bookmark, RefreshCw } from 'lucide-react';
 import type { LessonProgress, ReviewSchedule } from '@/types/domain';
-import { db, ensureInitializedStorage } from '@/lib/storage/db';
-import { prioritizeSm2Backlog, updateSm2ReviewSchedule } from '@/lib/assessments/mastery';
-import { getLessonNode } from '@/lib/content/curriculum';
+import {
+  db,
+  ensureInitializedStorage,
+  subscribeLiveQueryWhenVisible,
+} from '@/lib/storage/db';
+import {
+  getVietnamStudyDayKey,
+  isSm2ScheduleDue,
+  parseSm2DueMs,
+  prioritizeSm2Backlog,
+  resolveSm2ReviewItemHref,
+  updateSm2ReviewSchedule,
+} from '@/lib/assessments/mastery';
+import { GLOSSARY, GRAPH_ASSESSMENTS, getLessonNode } from '@/lib/content/curriculum';
+import { MarkdownLesson } from '@/components/MarkdownLesson';
 
 const SM2_BATCH_SIZE = 15;
+const GLOSSARY_BY_VOCAB_ID = new Map(GLOSSARY.map((g) => [`vocab-${g.id}`, g]));
+
+function resolveQuickRecallPreview(rev: ReviewSchedule): string | null {
+  const vocab = GLOSSARY_BY_VOCAB_ID.get(rev.itemId);
+  if (vocab) {
+    return `**${vocab.termVi}**: ${vocab.definitionVi}${vocab.cppAnalogyVi ? ` · *C++:* ${vocab.cppAnalogyVi}` : ''}`;
+  }
+  const lesson = getLessonNode(rev.itemId);
+  if (lesson) {
+    return `Bài học: **${lesson.titleVi}** (${lesson.phaseId} · ~${lesson.estMinutes} phút). Hãy tự tóm tắt lại khái niệm cốt lõi trước khi chấm điểm ghi nhớ.`;
+  }
+  const gate = GRAPH_ASSESSMENTS.find((a) => a.id === rev.itemId);
+  if (gate) {
+    return `Cổng kiểm tra: **${gate.titleVi}** (${gate.phaseId}). Tự nhẩm lại các công thức/quy tắc trọng tâm của Phase trước khi đánh giá.`;
+  }
+  return null;
+}
 
 export default function NotesAndReviewsPage() {
   const [notes, setNotes] = useState<LessonProgress[]>([]);
   const [reviews, setReviews] = useState<ReviewSchedule[]>([]);
+  const ratingInFlightRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     let active = true;
     const subscription = ensureInitializedStorage()
       .then(() => {
         if (!active) return;
-        return liveQuery(async () => {
-          const [lp, rev] = await Promise.all([
-            db.lessonProgress.toArray(),
-            db.reviewSchedules.toArray(),
-          ]);
-          return {
-            notes: lp.filter((item) => item.bookmarked || item.noteMarkdown.trim().length > 0),
-            reviews: rev.sort((a, b) => a.dueAt.localeCompare(b.dueAt)),
-          };
-        }).subscribe({
-          next: (data) => {
-            if (!active) return;
-            setNotes(data.notes);
-            setReviews(data.reviews);
+        return subscribeLiveQueryWhenVisible(
+          async () => {
+            const [lp, rev] = await Promise.all([
+              db.lessonProgress.toArray(),
+              db.reviewSchedules.toArray(),
+            ]);
+            return {
+              notes: lp.filter((item) => item.bookmarked || item.noteMarkdown.trim().length > 0),
+              reviews: rev.sort((a, b) => parseSm2DueMs(a.dueAt) - parseSm2DueMs(b.dueAt)),
+            };
           },
-        });
+          {
+            next: (data) => {
+              if (!active) return;
+              setNotes(data.notes);
+              setReviews(data.reviews);
+            },
+          },
+        );
       })
       .catch(() => {});
 
@@ -46,65 +78,101 @@ export default function NotesAndReviewsPage() {
   }, []);
 
   const handleReviewScore = async (item: ReviewSchedule, quality: 1 | 4 | 5) => {
-    const updated = updateSm2ReviewSchedule(item, quality);
-    await db.reviewSchedules.put(updated);
+    if (ratingInFlightRef.current.has(item.id)) return;
+    ratingInFlightRef.current.add(item.id);
+    try {
+      const updated = updateSm2ReviewSchedule(item, quality);
+      await db.reviewSchedules.put(updated);
+    } finally {
+      ratingInFlightRef.current.delete(item.id);
+    }
   };
 
   const nowDate = new Date();
-  const nowIso = nowDate.toISOString();
   const sm2Backlog = prioritizeSm2Backlog(reviews, nowDate, SM2_BATCH_SIZE);
-  const upcomingReviews = reviews.filter((r) => r.dueAt > nowIso);
+  const upcomingReviews = reviews.filter((r) => !isSm2ScheduleDue(r.dueAt, nowDate));
 
-  const renderReviewCard = (rev: ReviewSchedule, isDue: boolean, isDeferred = false) => (
-    <div
-      key={rev.id}
-      className="surface-subtle p-3.5 flex flex-wrap items-center justify-between gap-3 text-sm"
-    >
-      <div className="space-y-0.5 min-w-0">
-        <div className="font-medium flex flex-wrap items-center gap-2">
-          <span>{rev.titleVi}</span>
-          {isDue && (
-            <span
-              className="rounded px-1.5 py-0.5 text-[11px] font-semibold"
-              style={{
-                backgroundColor: isDeferred ? 'var(--warning-soft)' : 'var(--accent-soft)',
-                color: isDeferred ? 'var(--warning)' : 'var(--accent)',
-              }}
+  const renderReviewCard = (rev: ReviewSchedule, isDue: boolean, isDeferred = false) => {
+    const targetHref = resolveSm2ReviewItemHref(rev);
+    const dueVnDate = getVietnamStudyDayKey(rev.dueAt);
+    const recallPreview = resolveQuickRecallPreview(rev);
+
+    return (
+      <div
+        key={rev.id}
+        className="surface-subtle p-3.5 space-y-2 text-sm"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-0.5 min-w-0">
+            <div className="font-medium flex flex-wrap items-center gap-2">
+              <Link
+                href={targetHref}
+                className="no-underline hover:underline inline-flex items-center gap-1"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                <span>{rev.titleVi}</span>
+                <ArrowUpRight size={13} strokeWidth={1.5} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+              </Link>
+              {isDue && (
+                <span
+                  className="rounded px-1.5 py-0.5 text-[11px] font-semibold"
+                  style={{
+                    backgroundColor: isDeferred ? 'var(--warning-soft)' : 'var(--accent-soft)',
+                    color: isDeferred ? 'var(--warning)' : 'var(--accent)',
+                  }}
+                >
+                  {isDeferred ? 'Chờ đợt ôn sau' : 'Đợt ôn hôm nay'}
+                </span>
+              )}
+            </div>
+            <div className="text-xs font-mono tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5" style={{ color: 'var(--text-muted)' }}>
+              <span>
+                Hạn ôn: {dueVnDate} · Interval: {rev.intervalDays} ngày · Ease: {rev.easeFactor}
+                {rev.lapses > 0 ? ` · Lần quên: ${rev.lapses}` : ''}
+              </span>
+              <Link href={targetHref} className="underline" style={{ color: 'var(--accent)' }}>
+                Mở nội dung gốc
+              </Link>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              className="btn-secondary text-xs"
+              onClick={() => void handleReviewScore(rev, 1)}
             >
-              {isDeferred ? 'Chờ đợt ôn sau' : 'Đợt ôn hôm nay'}
-            </span>
-          )}
+              Quên (1 ngày)
+            </button>
+            <button
+              type="button"
+              className="btn-primary text-xs"
+              onClick={() => void handleReviewScore(rev, 4)}
+            >
+              Nhớ tốt
+            </button>
+            <button
+              type="button"
+              className="btn-secondary text-xs"
+              onClick={() => void handleReviewScore(rev, 5)}
+            >
+              Rất chắc
+            </button>
+          </div>
         </div>
-        <div className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
-          Hạn ôn: {rev.dueAt.slice(0, 10)} · Interval: {rev.intervalDays} ngày · Ease: {rev.easeFactor}
-          {rev.lapses > 0 ? ` · Lần quên: ${rev.lapses}` : ''}
-        </div>
+
+        {recallPreview && (
+          <details className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+            <summary className="cursor-pointer select-none font-medium" style={{ color: 'var(--accent)' }}>
+              Lật xem gợi nhớ / nghĩa gốc trước khi chấm điểm
+            </summary>
+            <div className="pt-1.5 leading-relaxed">
+              <MarkdownLesson inline content={recallPreview} />
+            </div>
+          </details>
+        )}
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        <button
-          type="button"
-          className="btn-secondary text-xs"
-          onClick={() => handleReviewScore(rev, 1)}
-        >
-          Quên (1 ngày)
-        </button>
-        <button
-          type="button"
-          className="btn-primary text-xs"
-          onClick={() => handleReviewScore(rev, 4)}
-        >
-          Nhớ tốt
-        </button>
-        <button
-          type="button"
-          className="btn-secondary text-xs"
-          onClick={() => handleReviewScore(rev, 5)}
-        >
-          Rất chắc
-        </button>
-      </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -112,7 +180,7 @@ export default function NotesAndReviewsPage() {
         <div>
           <h1>Ghi chú Cá nhân &amp; Hàng đợi Ôn tập SM-2</h1>
           <p>
-            Quản lý các bài đã đánh dấu, sổ tay lỗi sai C++ → Python của riêng bạn và lịch ôn tập ngắt quãng SM-2 (phân lô tối đa {SM2_BATCH_SIZE} thẻ mỗi đợt ôn).
+            Quản lý các bài đã đánh dấu, sổ tay lỗi sai C++ → Python của riêng bạn và lịch ôn tập ngắt quãng SM-2 theo múi giờ học tập Việt Nam (phân lô tối đa {SM2_BATCH_SIZE} thẻ mỗi đợt ôn).
           </p>
         </div>
         <span className="font-mono text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>

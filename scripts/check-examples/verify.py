@@ -20,34 +20,47 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def _has_scientific_stack(py_exe: Path) -> bool:
+    try:
+        probe = subprocess.run(
+            [str(py_exe), "-c", "import numpy, pandas, scipy, sklearn, torch, faiss"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+        )
+        return probe.returncode == 0
+    except Exception:
+        return False
+
+
 def _maybe_reexec_in_project_venv() -> None:
     if os.environ.get("AIFORGE_RESOLVED_VENV") == "1" or os.environ.get("AIFORGE_PYTHON"):
         return
     candidates = (
         [
-            ROOT / ".venv" / "Scripts" / "python.exe",
             ROOT / ".venv" / "stabilization-projects" / "Scripts" / "python.exe",
+            ROOT / ".venv" / "Scripts" / "python.exe",
         ]
         if os.name == "nt"
         else [
-            ROOT / ".venv" / "bin" / "python",
             ROOT / ".venv" / "stabilization-projects" / "bin" / "python",
+            ROOT / ".venv" / "bin" / "python",
         ]
     )
     current = Path(sys.executable).resolve()
-    for candidate in candidates:
-        if candidate.exists():
-            target = candidate.resolve()
-            if target != current:
-                env = dict(os.environ)
-                env["AIFORGE_RESOLVED_VENV"] = "1"
-                completed = subprocess.run(
-                    [str(target), "-X", "utf8", str(Path(__file__).resolve()), *sys.argv[1:]],
-                    cwd=str(ROOT),
-                    env=env,
-                )
-                sys.exit(completed.returncode)
-            return
+    existing = [c.resolve() for c in candidates if c.exists()]
+    chosen = next((c for c in existing if _has_scientific_stack(c)), existing[0] if existing else None)
+    if chosen is not None and chosen != current:
+        env = dict(os.environ)
+        env["AIFORGE_RESOLVED_VENV"] = "1"
+        env.setdefault("OMP_NUM_THREADS", "1")
+        env.setdefault("MKL_NUM_THREADS", "1")
+        completed = subprocess.run(
+            [str(chosen), "-X", "utf8", str(Path(__file__).resolve()), *sys.argv[1:]],
+            cwd=str(ROOT),
+            env=env,
+        )
+        sys.exit(completed.returncode)
 
 
 _maybe_reexec_in_project_venv()

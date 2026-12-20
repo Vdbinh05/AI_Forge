@@ -15,6 +15,8 @@ import {
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 import { safeExternalUrl } from '@/lib/security/urls';
 
+const ENABLE_REFERENCE_ARCHIVE = process.env.NEXT_PUBLIC_ENABLE_REFERENCE_ARCHIVE !== 'false';
+
 const UPSTREAM_PHASE_LABELS: Record<string, string> = {
   'phase-00.json': 'Upstream 00 — Setup & Tooling (13 bài · ORIGINAL_ENGLISH)',
   'phase-01.json': 'Upstream 01 — Math Foundations (22 bài · khác Core Phase 1 Python)',
@@ -87,6 +89,7 @@ export default function ResourcesLibraryPage() {
 
   const handleOpenReferenceTab = useCallback(
     async (initialSearch?: string) => {
+      if (!ENABLE_REFERENCE_ARCHIVE) return;
       setActiveTab('reference');
       let loadedIndex = refIndex;
       if (!loadedIndex) {
@@ -132,7 +135,7 @@ export default function ResourcesLibraryPage() {
     let cancelled = false;
     void Promise.resolve().then(() => {
       if (cancelled) return;
-      if (urlTab === 'reference') {
+      if (urlTab === 'reference' && ENABLE_REFERENCE_ARCHIVE) {
         if (urlQ) setRefQuery(urlQ);
         void handleOpenReferenceTab(urlQ);
       } else if (urlQ) {
@@ -192,7 +195,10 @@ export default function ResourcesLibraryPage() {
           <h1>Kho Nguồn Học Chính Thức &amp; Thư Viện Tham Khảo Mở</h1>
           <p>
             {SOURCES.length} tài liệu chính thức đã kiểm tra HTTP 200 (ngày{' '}
-            {SOURCE_CATALOG_META.verifiedAt.slice(0, 10)}) cùng kho tham khảo 542 bài đọc gốc tải lười (lazy-fetch).
+            {SOURCE_CATALOG_META.verifiedAt.slice(0, 10)})
+            {ENABLE_REFERENCE_ARCHIVE
+              ? ' cùng kho tham khảo 542 bài đọc gốc tải lười (lazy-fetch).'
+              : '.'}
           </p>
         </div>
       </header>
@@ -207,15 +213,17 @@ export default function ResourcesLibraryPage() {
         >
           Nguồn chính thức ({SOURCES.length} mục đã xác minh)
         </button>
-        <button
-          type="button"
-          aria-pressed={activeTab === 'reference'}
-          className={activeTab === 'reference' ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
-          onClick={() => void handleOpenReferenceTab()}
-        >
-          <Library size={14} strokeWidth={1.5} aria-hidden="true" />
-          <span>Thư viện tham khảo gốc (542 bài · ORIGINAL_ENGLISH)</span>
-        </button>
+        {ENABLE_REFERENCE_ARCHIVE && (
+          <button
+            type="button"
+            aria-pressed={activeTab === 'reference'}
+            className={activeTab === 'reference' ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
+            onClick={() => void handleOpenReferenceTab()}
+          >
+            <Library size={14} strokeWidth={1.5} aria-hidden="true" />
+            <span>Thư viện tham khảo gốc (542 bài · ORIGINAL_ENGLISH)</span>
+          </button>
+        )}
       </div>
 
       {activeTab === 'sources' ? (

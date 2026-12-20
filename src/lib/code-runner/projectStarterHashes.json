@@ -1,15 +1,28 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
+  "maxAllowedSkips": 0,
   "starter": {
     "mini-p01-cli-tracker": "22bc83d598f11071",
     "mini-p02-data-cleaner": "8c1e590f2f617bbf",
     "mini-p03-linalg-numpy-engine": "507be9ab0665703c",
     "mini-p04-sklearn-exp": "a39fd5415c7685b8",
     "mini-p05-pytorch-loop": "658d1a7b9d9d7236",
-    "proj-1-image-classifier": "ecd9da187b742883",
-    "proj-2-visual-search": "3cb8b95e9fd64d0d",
-    "proj-3-rag-system": "f25750801a6f355c",
+    "proj-1-image-classifier": "791540ee290f15a7",
+    "proj-2-visual-search": "04f3c610b5e3ab36",
+    "proj-3-rag-system": "b061832d1b995561",
     "proj-research-ext": "bb09f9951a3ea19a",
-    "proj-4-da-ecommerce": "15169f0f47fd8ddc"
+    "proj-4-da-ecommerce": "3b33edfa152ba2f0"
+  },
+  "expectedTests": {
+    "mini-p01-cli-tracker": 5,
+    "mini-p02-data-cleaner": 4,
+    "mini-p03-linalg-numpy-engine": 5,
+    "mini-p04-sklearn-exp": 6,
+    "mini-p05-pytorch-loop": 4,
+    "proj-1-image-classifier": 9,
+    "proj-2-visual-search": 10,
+    "proj-3-rag-system": 10,
+    "proj-4-da-ecommerce": 6,
+    "proj-research-ext": 4
   }
 }

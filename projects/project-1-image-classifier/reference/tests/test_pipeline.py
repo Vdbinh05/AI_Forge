@@ -71,6 +71,8 @@ class TestVisionPipelineTorch(unittest.TestCase):
         trainable = [p for p in resnet.parameters() if p.requires_grad]
         self.assertGreater(len(trainable), 0)
         self.assertLess(len(trainable), len(list(resnet.parameters())))
+        bn_layers = [m for m in resnet.modules() if isinstance(m, torch.nn.BatchNorm2d)]
+        self.assertTrue(all(not m.training for m in bn_layers))
 
     def test_device_resolution_and_learner_explanation_guard(self) -> None:
         dev, amp = resolve_device_and_amp("cpu", prefer_amp=True)

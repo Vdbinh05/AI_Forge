@@ -160,10 +160,9 @@ test.describe('Milestone 3 Integration & UX-M2-01..06 Browser Verification', () 
     await expect(page.locator('main')).toContainText('165 thuật ngữ');
     await expect(page.locator('main')).toContainText('14 bài Track B');
     await page.getByLabel('Chọn bài đọc tiếng Anh Track B').selectOption('13');
-    const firstOption = page.locator('input[type="radio"][name^="eng-"]').first();
-    await firstOption.check();
+    await page.locator('input[type="radio"][name^="eng-"]').nth(2).check();
     await page.getByRole('button', { name: /Kiểm tra hiểu bài/i }).first().click();
-    await expect(page.locator('main')).toContainText(/Chính xác!|Chưa đúng\./);
+    await expect(page.locator('main')).toContainText('Chính xác!');
 
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);

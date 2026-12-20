@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "verifiedAt": "2026-11-28T02:27:15.000Z",
+  "verifiedAt": "2026-12-17T17:28:40.000Z",
   "verificationNote": "Every URL below was verified live via HTTP GET on 2026-11-28. Reading time estimates (estMinutes) apply strictly to the listed targeted subsections/chapters—never whole textbooks—and include bilingual glossary lookup overhead for a 3rd-year Vietnamese IT student with weak-to-mid English reading fluency.",
   "sources": [
     {
@@ -26,15 +26,34 @@
       "estMinutes": 150,
       "license": "PSF License / Zero-Clause BSD (Python Docs)",
       "linkedLessonIds": [
+        "lesson-p00-01",
         "lesson-p01-01",
+        "lesson-p01-02",
+        "lesson-p01-03",
+        "lesson-p01-04",
         "lesson-p01-05",
+        "lesson-p01-06",
+        "lesson-p01-07",
+        "lesson-p01-08",
+        "lesson-p01-09",
         "lesson-p01-10",
+        "lesson-p01-11",
+        "lesson-p01-12",
+        "lesson-p01-13",
         "lesson-p01-14",
+        "lesson-p01-15",
         "lesson-p01-16",
+        "lesson-p02-01",
+        "lesson-p02-03",
+        "lesson-p02-04",
+        "lesson-p02-05",
+        "lesson-p02-09",
+        "lesson-p02-10",
+        "lesson-p08-06",
         "lesson-dsa-01",
         "lesson-eng-01",
         "lesson-eng-02",
-        "lesson-p08-06"
+        "lesson-p08-09"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
@@ -59,12 +78,16 @@
       "estMinutes": 180,
       "license": "See official CS50P course license page (cs50.harvard.edu/python/license/)",
       "linkedLessonIds": [
+        "lesson-p01-02",
+        "lesson-p01-09",
+        "lesson-p01-11",
         "lesson-p01-12",
         "lesson-p01-13",
         "lesson-p01-14",
+        "lesson-p01-15",
         "lesson-p01-16",
-        "lesson-eng-02",
-        "lesson-p08-07"
+        "lesson-p08-07",
+        "lesson-eng-02"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
@@ -112,10 +135,13 @@
       "estMinutes": 120,
       "license": "CC BY-NC-SA 4.0",
       "linkedLessonIds": [
-        "lesson-p01-15",
+        "lesson-p00-01",
         "lesson-p02-01",
         "lesson-p02-02",
         "lesson-p02-03",
+        "lesson-p02-04",
+        "lesson-p02-09",
+        "lesson-p02-10",
         "lesson-p08-07"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
@@ -138,10 +164,14 @@
       "estMinutes": 120,
       "license": "MIT (curriculum/track exercises) / See Exercism Terms",
       "linkedLessonIds": [
+        "lesson-p01-01",
+        "lesson-p01-03",
+        "lesson-p01-04",
         "lesson-p01-05",
+        "lesson-p01-06",
+        "lesson-p01-07",
         "lesson-p01-08",
         "lesson-p01-10",
-        "lesson-p01-16",
         "lesson-dsa-02",
         "lesson-dsa-03",
         "lesson-dsa-10"
@@ -168,16 +198,19 @@
       "license": "BSD-3-Clause (NumPy)",
       "linkedLessonIds": [
         "lesson-p02-05",
+        "lesson-p02-07",
         "lesson-p03-01",
         "lesson-p03-02",
-        "lesson-eng-04",
+        "lesson-p03-03",
+        "lesson-p03-10",
         "lesson-p07-01",
         "lesson-p07-03",
         "lesson-p07-04",
         "lesson-p07-05",
         "lesson-p07-08",
         "lesson-p10-03",
-        "lesson-p11-05"
+        "lesson-p11-05",
+        "lesson-eng-04"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
@@ -201,8 +234,10 @@
       "license": "BSD-3-Clause (pandas)",
       "linkedLessonIds": [
         "lesson-p02-06",
-        "lesson-p02-08",
-        "lesson-eng-04"
+        "lesson-eng-04",
+        "lesson-da-01",
+        "lesson-da-04",
+        "lesson-da-06"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
@@ -226,8 +261,8 @@
       "license": "See Kaggle Terms of Use",
       "linkedLessonIds": [
         "lesson-p02-06",
-        "lesson-p02-08",
-        "lesson-p02-09"
+        "lesson-p02-07",
+        "lesson-p02-08"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
@@ -252,11 +287,16 @@
       "license": "Free PDF / Companion Code (Copyright 2020 Cambridge University Press / Authors)",
       "linkedLessonIds": [
         "lesson-p03-01",
+        "lesson-p03-03",
         "lesson-p03-04",
-        "lesson-p03-07",
         "lesson-p03-05",
-        "lesson-eng-05",
-        "lesson-p07-01"
+        "lesson-p03-06",
+        "lesson-p03-07",
+        "lesson-p03-08",
+        "lesson-p03-09",
+        "lesson-p03-10",
+        "lesson-p07-01",
+        "lesson-eng-05"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
@@ -280,8 +320,12 @@
       "license": "See 3Blue1Brown site terms (free educational access)",
       "linkedLessonIds": [
         "lesson-p03-01",
+        "lesson-p03-02",
         "lesson-p03-03",
         "lesson-p03-06",
+        "lesson-p03-07",
+        "lesson-p03-08",
+        "lesson-p05-02",
         "lesson-p05-04"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
@@ -306,7 +350,8 @@
       "linkedLessonIds": [
         "lesson-p03-02",
         "lesson-p03-04",
-        "lesson-p03-05"
+        "lesson-p03-05",
+        "lesson-da-07"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
@@ -333,7 +378,9 @@
         "lesson-p04-02",
         "lesson-p04-03",
         "lesson-p04-06",
+        "lesson-p04-07",
         "lesson-p04-08",
+        "lesson-p04-10",
         "lesson-eng-06"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
@@ -357,10 +404,13 @@
       "estMinutes": 120,
       "license": "BSD-3-Clause (scikit-learn)",
       "linkedLessonIds": [
+        "lesson-p02-08",
         "lesson-p04-01",
         "lesson-p04-04",
+        "lesson-p04-05",
         "lesson-p04-08",
         "lesson-p04-09",
+        "lesson-p04-10",
         "lesson-eng-07"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
@@ -385,6 +435,7 @@
       "linkedLessonIds": [
         "lesson-p04-02",
         "lesson-p04-03",
+        "lesson-p04-05",
         "lesson-p04-06",
         "lesson-p04-07",
         "lesson-p11-02",
@@ -414,9 +465,17 @@
       "estMinutes": 240,
       "license": "CC BY-SA 4.0 (text) / MIT (code)",
       "linkedLessonIds": [
+        "lesson-p03-09",
         "lesson-p05-01",
+        "lesson-p05-02",
+        "lesson-p05-03",
         "lesson-p05-04",
+        "lesson-p05-05",
+        "lesson-p05-09",
+        "lesson-p05-10",
         "lesson-p06-03",
+        "lesson-p06-04",
+        "lesson-p06-05",
         "lesson-p06-06",
         "lesson-p09-01",
         "lesson-p11-03",
@@ -444,14 +503,20 @@
       "license": "BSD-3-Clause (PyTorch)",
       "linkedLessonIds": [
         "lesson-p05-01",
+        "lesson-p05-03",
+        "lesson-p05-05",
         "lesson-p05-06",
+        "lesson-p05-07",
         "lesson-p05-08",
+        "lesson-p05-09",
+        "lesson-p05-10",
         "lesson-p06-07",
-        "lesson-eng-09",
-        "lesson-eng-10",
+        "lesson-p06-10",
         "lesson-p07-02",
         "lesson-p10-01",
-        "lesson-p10-04"
+        "lesson-p10-04",
+        "lesson-eng-09",
+        "lesson-eng-10"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
@@ -476,12 +541,16 @@
       "linkedLessonIds": [
         "lesson-p06-01",
         "lesson-p06-03",
+        "lesson-p06-04",
+        "lesson-p06-05",
         "lesson-p06-06",
-        "lesson-eng-11",
+        "lesson-p06-08",
+        "lesson-p06-09",
         "lesson-p09-04",
         "lesson-p10-01",
         "lesson-p10-02",
-        "lesson-p10-05"
+        "lesson-p10-05",
+        "lesson-eng-11"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
@@ -530,6 +599,7 @@
         "lesson-p06-02",
         "lesson-p06-06",
         "lesson-p06-07",
+        "lesson-p06-10",
         "lesson-p07-02"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
@@ -673,12 +743,12 @@
       "estMinutes": 180,
       "license": "Apache-2.0 (course notebooks/code) / See Hugging Face Terms",
       "linkedLessonIds": [
-        "lesson-eng-08",
         "lesson-p08-02",
         "lesson-p08-05",
         "lesson-p09-03",
         "lesson-p09-04",
-        "lesson-p09-07"
+        "lesson-p09-07",
+        "lesson-eng-08"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
@@ -776,12 +846,12 @@
       "estMinutes": 120,
       "license": "arXiv.org perpetual non-exclusive license to distribute",
       "linkedLessonIds": [
-        "lesson-eng-11",
-        "lesson-eng-12",
         "lesson-p09-04",
         "lesson-p11-01",
         "lesson-p11-02",
-        "lesson-p11-04"
+        "lesson-p11-04",
+        "lesson-eng-11",
+        "lesson-eng-12"
       ],
       "verifiedAt": "2026-11-28T02:46:24.000Z"
     },
@@ -959,6 +1029,7 @@
       "estMinutes": 90,
       "license": "CC BY 4.0 / Google Developers Site Terms",
       "linkedLessonIds": [
+        "lesson-p11-06",
         "lesson-eng-01",
         "lesson-eng-03",
         "lesson-eng-04",
@@ -969,7 +1040,7 @@
         "lesson-eng-09",
         "lesson-eng-10",
         "lesson-eng-12",
-        "lesson-p11-06"
+        "lesson-da-08"
       ],
       "verifiedAt": "2026-11-28T02:27:15.000Z"
     },
@@ -992,7 +1063,6 @@
       "license": "Matplotlib License (PSF-based) / BSD-compatible",
       "linkedLessonIds": [
         "lesson-p02-07",
-        "lesson-p06-08",
         "lesson-p11-05"
       ],
       "verifiedAt": "2026-12-05T16:04:42.000Z"
@@ -1016,7 +1086,6 @@
       "estMinutes": 90,
       "license": "MIT",
       "linkedLessonIds": [
-        "lesson-p02-10",
         "lesson-p08-06",
         "lesson-p08-07",
         "lesson-p08-08"
@@ -1043,7 +1112,9 @@
       "license": "CC BY-SA 4.0 (OWASP)",
       "linkedLessonIds": [
         "lesson-p08-04",
-        "lesson-p08-08"
+        "lesson-p08-08",
+        "lesson-p08-09",
+        "lesson-p08-10"
       ],
       "verifiedAt": "2026-12-05T16:04:42.000Z"
     },
@@ -1066,7 +1137,6 @@
       "license": "arXiv.org perpetual non-exclusive license to distribute",
       "linkedLessonIds": [
         "lesson-p06-06",
-        "lesson-p06-07",
         "lesson-p07-02"
       ],
       "verifiedAt": "2026-12-05T16:04:42.000Z"
@@ -1138,7 +1208,8 @@
       "linkedLessonIds": [
         "lesson-p08-03",
         "lesson-p08-04",
-        "lesson-p08-05"
+        "lesson-p08-05",
+        "lesson-p08-10"
       ],
       "verifiedAt": "2026-12-05T16:04:42.000Z"
     },
@@ -1209,9 +1280,9 @@
       "estMinutes": 75,
       "license": "Public Domain (SQLite Documentation)",
       "linkedLessonIds": [
-        "lesson-p02-09",
         "lesson-da-02",
         "lesson-da-03",
+        "lesson-da-05",
         "lesson-da-06"
       ],
       "verifiedAt": "2026-12-17T17:28:40.000Z"
@@ -1234,10 +1305,9 @@
       "estMinutes": 60,
       "license": "PSF License / Zero-Clause BSD",
       "linkedLessonIds": [
-        "lesson-p02-09",
         "lesson-da-01",
         "lesson-da-02",
-        "lesson-da-04"
+        "lesson-da-03"
       ],
       "verifiedAt": "2026-12-17T17:28:40.000Z"
     },
@@ -1284,7 +1354,6 @@
       "estMinutes": 70,
       "license": "BSD-3-Clause",
       "linkedLessonIds": [
-        "lesson-p03-09",
         "lesson-da-07",
         "lesson-da-08"
       ],

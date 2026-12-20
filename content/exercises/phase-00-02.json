@@ -32,7 +32,7 @@
           "id": "tc-3",
           "nameVi": "Danh sách rỗng trả về []",
           "visibility": "HIDDEN",
-          "testCode": "assert format_ranked([], []) == []"
+          "testCode": "assert format_ranked([], []) == []\nassert format_ranked(['res', 'vit'], [0.75, 0.85, 0.5]) == ['1. res: 0.75', '2. vit: 0.85']"
         }
       ],
       "hints": [
@@ -235,7 +235,7 @@
           "id": "tc-3",
           "nameVi": "Chuỗi rỗng hoặc toàn khoảng trắng vẫn đối xứng",
           "visibility": "HIDDEN",
-          "testCode": "assert is_clean_palindrome('   ') is True and is_clean_palindrome('Radar ') is True"
+          "testCode": "assert is_clean_palindrome('   ') is True and is_clean_palindrome('Radar ') is True\nassert is_clean_palindrome('  AI Forge ') is False"
         }
       ],
       "hints": [
@@ -550,7 +550,8 @@
       "referenceSolution": "def make_grid(rows: int, cols: int) -> list[list[int]]:\n    grid = []\n    for _ in range(rows):\n        grid.append([0] * cols)\n    return grid\n",
       "explanationVi": "Khởi tạo `[0] * cols` bên trong từng vòng lặp `for _ in range(rows):` đảm bảo mỗi hàng là một đối tượng `list` độc lập.",
       "negativeMutants": [
-        "def make_grid(rows: int, cols: int) -> list[list[int]]:\n    return [[0] * cols] * rows\n"
+        "def make_grid(rows: int, cols: int) -> list[list[int]]:\n    shared_row = [0] * cols\n    return [shared_row for _ in range(rows)]\n",
+        "def make_grid(rows: int, cols: int) -> list[list[int]]:\n    return [[0] * rows for _ in range(cols)]\n"
       ],
       "translationStatus": "VIETNAMESE_AUTHORED"
     },
@@ -805,7 +806,7 @@
           "id": "tc-3",
           "nameVi": "Danh sách rỗng trả về {}",
           "visibility": "HIDDEN",
-          "testCode": "assert count_labels([]) == {}"
+          "testCode": "assert count_labels([]) == {}\nassert count_labels(['x', 'z', 'x', 'x']) == {'x': 3, 'z': 1}"
         }
       ],
       "hints": [
@@ -878,7 +879,7 @@
           "id": "tc-3",
           "nameVi": "Không rò rỉ hoặc tập rỗng trả về []",
           "visibility": "HIDDEN",
-          "testCode": "assert find_split_leakage(['a'], ['b']) == [] and find_split_leakage([], ['a']) == []"
+          "testCode": "assert find_split_leakage(['a'], ['b']) == [] and find_split_leakage([], ['a']) == []\nassert find_split_leakage(['m2', 'm1', 'm3'], ['m3', 'm1']) == ['m1', 'm3']"
         }
       ],
       "hints": [
@@ -1064,7 +1065,7 @@
       "referenceSolution": "def log_step(loss: float, history: list[float] | None = None) -> list[float]:\n    if history is None:\n        history = []\n    history.append(loss)\n    return history\n",
       "explanationVi": "Dùng sentinel `None` kèm kiểm tra `if history is None:` vừa tránh dính trạng thái giữa các lượt gọi mặc định vừa tôn trọng trường hợp người gọi truyền list rỗng `[]`.",
       "negativeMutants": [
-        "def log_step(loss: float, history: list[float] = []) -> list[float]:\n    history.append(loss)\n    return history\n",
+        "_GLOBAL_BUF: list[float] = []\ndef log_step(loss: float, history: list[float] | None = None) -> list[float]:\n    buf = _GLOBAL_BUF if history is None else history\n    buf.append(loss)\n    return buf\n",
         "def log_step(loss: float, history: list[float] | None = None) -> list[float]:\n    if not history:\n        history = []\n    history.append(loss)\n    return history\n"
       ],
       "translationStatus": "VIETNAMESE_AUTHORED"
@@ -1230,7 +1231,7 @@
           "id": "tc-3",
           "nameVi": "Toàn âm hoặc rỗng trả []",
           "visibility": "HIDDEN",
-          "testCode": "assert square_positives([-1, -5, 0]) == [] and square_positives([]) == []"
+          "testCode": "assert square_positives([-1, -5, 0]) == [] and square_positives([]) == []\nassert square_positives([-2, 6, 0, 1]) == [36, 1]"
         }
       ],
       "hints": [
@@ -1304,7 +1305,7 @@
           "id": "tc-3",
           "nameVi": "Không có môn đạt hoặc từ điển rỗng trả []",
           "visibility": "HIDDEN",
-          "testCode": "assert top_passed_names({'a': 0.5}, 0.8) == [] and top_passed_names({}, 0.5) == []"
+          "testCode": "assert top_passed_names({'a': 0.5}, 0.8) == [] and top_passed_names({}, 0.5) == []\nassert top_passed_names({'x': 0.9, 'a': 0.9, 'z': 0.4}, 0.9) == ['a', 'x']"
         }
       ],
       "hints": [
@@ -1820,7 +1821,7 @@
           "id": "tc-3",
           "nameVi": "Rỗng trả về None",
           "visibility": "HIDDEN",
-          "testCode": "assert most_frequent_label([]) is None"
+          "testCode": "assert most_frequent_label([]) is None\nassert most_frequent_label(['dog', 'cat', 'dog']) == 'dog'"
         }
       ],
       "hints": [
@@ -1893,7 +1894,7 @@
           "id": "tc-3",
           "nameVi": "Sai lệch lớn hoặc danh sách rỗng vẫn trả False",
           "visibility": "HIDDEN",
-          "testCode": "assert probs_sum_to_one([0.1, 0.2, 0.69]) is False and probs_sum_to_one([]) is False"
+          "testCode": "assert probs_sum_to_one([0.1, 0.2, 0.69]) is False and probs_sum_to_one([]) is False\nassert probs_sum_to_one([0.25, 0.25, 0.5000004]) is True"
         }
       ],
       "hints": [
@@ -2299,7 +2300,7 @@
       "referenceSolution": "def top_two(nums: list[int]) -> list[int]:\n    ordered = sorted(nums, reverse=True)\n    return ordered[:2]\n",
       "explanationVi": "Hàm `sorted(nums, reverse=True)` tạo danh sách mới đã sắp giảm dần, khắc phục đồng thời lỗi `NoneType` và lỗi làm biến đổi danh sách gốc.",
       "negativeMutants": [
-        "def top_two(nums: list[int]) -> list[int]:\n    ordered = nums.sort(reverse=True)\n    return ordered[:2]\n",
+        "def top_two(nums: list[int]) -> list[int]:\n    return sorted(nums)[:2]\n",
         "def top_two(nums: list[int]) -> list[int]:\n    nums.sort(reverse=True)\n    return nums[:2]\n"
       ],
       "translationStatus": "VIETNAMESE_AUTHORED"
@@ -2387,7 +2388,7 @@
       "level": "L5",
       "modality": "COLD_START",
       "titleVi": "Tự viết hàm tổng hợp bảng xếp hạng thí nghiệm phòng vệ cả 6 lỗi thường gặp",
-      "promptMarkdownVi": "Viết hàm `summarize_valid_runs(records: list[dict]) -> list[str]` nhận danh sách các bản ghi thí nghiệm thô (có thể bị bẩn dữ liệu) và thực hiện an toàn không crash:\n- Mỗi bản ghi hợp lệ cần có khóa `\"model\"` (chuỗi khác rỗng sau `.strip()`) và khóa `\"scores\"` là một `list` không rỗng chứa số hoặc chuỗi số thực hợp lệ (ví dụ `[0.8, \"0.9\"]`).\n- Nếu bản ghi thiếu khóa, tên mô hình rỗng, `scores` rỗng/không phải `list`, hoặc có phần tử trong `scores` không ép sang `float` được (như `\"NaN_err\"` hay `None`), hãy **bỏ qua bản ghi lỗi đó** mà không làm dừng chương trình.\n- Với các bản ghi hợp lệ, tính điểm cao nhất `best = max(parsed_scores)` (không sửa `records` gốc!), sắp xếp các bản ghi hợp lệ theo `best` giảm dần, và trả về danh sách chuỗi `\"<model>:<best:.2f>\"`.",
+      "promptMarkdownVi": "Viết hàm `summarize_valid_runs(records: list[dict]) -> list[str]` nhận danh sách các bản ghi thí nghiệm thô (có thể bị bẩn dữ liệu) và thực hiện an toàn không crash:\n- Mỗi bản ghi hợp lệ cần có khóa `\"model\"` (chuỗi khác rỗng sau `.strip()`) và khóa `\"scores\"` là một `list` không rỗng chứa số hoặc chuỗi số thực **hữu hạn** hợp lệ (ví dụ `[0.8, \"0.9\"]`).\n- Nếu bản ghi thiếu khóa, `\"model\"` không phải chuỗi `str` hoặc rỗng sau `.strip()`, `scores` rỗng/không phải `list`, hoặc có phần tử trong `scores` là `bool`, `None`, `NaN`/`Inf` hay chuỗi lỗi (như `\"NaN_err\"`), hãy **bỏ qua bản ghi lỗi đó** mà không làm dừng chương trình.\n- Với các bản ghi hợp lệ, tính điểm cao nhất `best = max(parsed_scores)` (không sửa `records` gốc!), sắp xếp các bản ghi hợp lệ theo `best` giảm dần, và trả về danh sách chuỗi `\"<model>:<best:.2f>\"`.",
       "estMinutes": 10,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
@@ -2410,6 +2411,12 @@
           "nameVi": "Bỏ qua scores=None, model rỗng '   ', và xử lý danh sách toàn lỗi trả về []",
           "visibility": "HIDDEN",
           "testCode": "bad = [{'model': '   ', 'scores': [0.9]}, {'model': 'x', 'scores': None}, {'model': 'y', 'scores': [None]}]\nassert summarize_valid_runs(bad) == [] and summarize_valid_runs([]) == []"
+        },
+        {
+          "id": "tc-4",
+          "nameVi": "Chặn model=None (tránh str(None)=='None'), điểm kiểu bool và điểm NaN/Inf làm hỏng thứ tự sắp xếp",
+          "visibility": "HIDDEN",
+          "testCode": "edge = [{'model': None, 'scores': [0.99]}, {'model': 'bool_m', 'scores': [True]}, {'model': 'nan_m', 'scores': ['nan', 0.95]}, {'model': 'clean', 'scores': ['0.88']}]\nassert summarize_valid_runs(edge) == ['clean:0.88']"
         }
       ],
       "hints": [
@@ -2441,10 +2448,10 @@
         {
           "level": 6,
           "labelVi": "L6 · Lời giải đối chiếu",
-          "contentVi": "```python\ndef summarize_valid_runs(records: list[dict]) -> list[str]:\n    valid: list[tuple[str, float]] = []\n    for rec in records:\n        name = str(rec.get(\"model\", \"\")).strip()\n        raw_scores = rec.get(\"scores\")\n        if not name or not isinstance(raw_scores, list) or not raw_scores:\n            continue\n        try:\n            vals = [float(x) for x in raw_scores]\n        except (ValueError, TypeError):\n            continue\n        valid.append((name, max(vals)))\n    ordered = sorted(valid, key=lambda item: item[1], reverse=True)\n    return [f\"{name}:{best:.2f}\" for name, best in ordered]\n```"
+          "contentVi": "```python\nimport math\n\ndef summarize_valid_runs(records: list[dict]) -> list[str]:\n    valid: list[tuple[str, float]] = []\n    for rec in records:\n        if not isinstance(rec, dict):\n            continue\n        raw_model = rec.get(\"model\")\n        raw_scores = rec.get(\"scores\")\n        if not isinstance(raw_model, str) or not raw_model.strip():\n            continue\n        if not isinstance(raw_scores, list) or not raw_scores:\n            continue\n        vals: list[float] = []\n        ok = True\n        for x in raw_scores:\n            if x is None or isinstance(x, bool):\n                ok = False\n                break\n            try:\n                fv = float(x)\n            except (ValueError, TypeError):\n                ok = False\n                break\n            if not math.isfinite(fv):\n                ok = False\n                break\n            vals.append(fv)\n        if not ok:\n            continue\n        valid.append((raw_model.strip(), max(vals)))\n    ordered = sorted(valid, key=lambda item: item[1], reverse=True)\n    return [f\"{name}:{best:.2f}\" for name, best in ordered]\n```"
         }
       ],
-      "referenceSolution": "def summarize_valid_runs(records: list[dict]) -> list[str]:\n    valid: list[tuple[str, float]] = []\n    for rec in records:\n        name = str(rec.get(\"model\", \"\")).strip()\n        raw_scores = rec.get(\"scores\")\n        if not name or not isinstance(raw_scores, list) or not raw_scores:\n            continue\n        try:\n            vals = [float(x) for x in raw_scores]\n        except (ValueError, TypeError):\n            continue\n        valid.append((name, max(vals)))\n    ordered = sorted(valid, key=lambda item: item[1], reverse=True)\n    return [f\"{name}:{best:.2f}\" for name, best in ordered]\n",
+      "referenceSolution": "import math\n\ndef summarize_valid_runs(records: list[dict]) -> list[str]:\n    valid: list[tuple[str, float]] = []\n    for rec in records:\n        if not isinstance(rec, dict):\n            continue\n        raw_model = rec.get(\"model\")\n        raw_scores = rec.get(\"scores\")\n        if not isinstance(raw_model, str) or not raw_model.strip():\n            continue\n        if not isinstance(raw_scores, list) or not raw_scores:\n            continue\n        vals: list[float] = []\n        ok = True\n        for x in raw_scores:\n            if x is None or isinstance(x, bool):\n                ok = False\n                break\n            try:\n                fv = float(x)\n            except (ValueError, TypeError):\n                ok = False\n                break\n            if not math.isfinite(fv):\n                ok = False\n                break\n            vals.append(fv)\n        if not ok:\n            continue\n        valid.append((raw_model.strip(), max(vals)))\n    ordered = sorted(valid, key=lambda item: item[1], reverse=True)\n    return [f\"{name}:{best:.2f}\" for name, best in ordered]\n",
       "explanationVi": "Bài tập tổng hợp kỹ năng phòng vệ tất cả các ngoại lệ phổ biến nhất (`KeyError`, `IndexError`/`ValueError` trên rỗng, `TypeError` trên `None`, và bẫy `NoneType` của `.sort()`).",
       "negativeMutants": [
         "def summarize_valid_runs(records: list[dict]) -> list[str]:\n    out = [(r['model'].strip(), max(float(x) for x in r['scores'])) for r in records]\n    out.sort(key=lambda t: t[1], reverse=True)\n    return [f'{n}:{b:.2f}' for n, b in out]\n",
@@ -2683,15 +2690,15 @@
       "level": "L1",
       "modality": "MCQ",
       "titleVi": "Chọn câu lệnh Windows 11 PowerShell an toàn khoảng trắng và kiểm tra mã thoát",
-      "promptMarkdownVi": "Dự án đặt tại `D:\\Code Web\\StudyAI` (có khoảng trắng). Câu lệnh nào chạy `check.py` rồi **chỉ chạy tiếp** `report.py` khi bước đầu thành công (`exit code == 0`) tương thích cả PowerShell 5.1 lẫn 7+?",
+      "promptMarkdownVi": "Dự án đặt tại `C:\\Projects\\AI Lab` (có khoảng trắng). Câu lệnh nào chạy `check.py` rồi **chỉ chạy tiếp** `report.py` khi bước đầu thành công (`exit code == 0`) tương thích cả PowerShell 5.1 lẫn 7+?",
       "estMinutes": 4,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
       "optionsVi": [
-        "`& \"D:\\Code Web\\StudyAI\\python.exe\" check.py; if ($LASTEXITCODE -eq 0) { & \"D:\\Code Web\\StudyAI\\python.exe\" report.py }`",
-        "`\"D:\\Code Web\\StudyAI\\python.exe\" check.py && \"D:\\Code Web\\StudyAI\\python.exe\" report.py`",
-        "`D:\\Code Web\\StudyAI\\python.exe check.py; D:\\Code Web\\StudyAI\\python.exe report.py`",
-        "`source \"D:\\Code Web\\StudyAI\\python.exe\" check.py | report.py`"
+        "`& \"C:\\Projects\\AI Lab\\python.exe\" check.py; if ($LASTEXITCODE -eq 0) { & \"C:\\Projects\\AI Lab\\python.exe\" report.py }`",
+        "`\"C:\\Projects\\AI Lab\\python.exe\" check.py && \"C:\\Projects\\AI Lab\\python.exe\" report.py`",
+        "`C:\\Projects\\AI Lab\\python.exe check.py; C:\\Projects\\AI Lab\\python.exe report.py`",
+        "`source \"C:\\Projects\\AI Lab\\python.exe\" check.py | report.py`"
       ],
       "correctOptionIndex": 0,
       "hints": [
@@ -2708,7 +2715,7 @@
         {
           "level": 3,
           "labelVi": "L3 · Hướng giải",
-          "contentVi": "Loại các phương án thiếu dấu nháy kép quanh `D:\\Code Web\\...`, thiếu toán tử `&`, hoặc dùng `&&` / `source` của Linux."
+          "contentVi": "Loại các phương án thiếu dấu nháy kép quanh `C:\\Projects\\...`, thiếu toán tử `&`, hoặc dùng `&&` / `source` của Linux."
         },
         {
           "level": 4,
@@ -2718,15 +2725,15 @@
         {
           "level": 5,
           "labelVi": "L5 · Gợi ý kết quả",
-          "contentVi": "Chọn phương án kết hợp toán tử `&` trước đường dẫn bọc ngoặc kép và khối điều kiện kiểm tra `$LASTEXITCODE -eq 0`."
+          "contentVi": "Đối chiếu đồng thời hai tiêu chí bắt buộc: đặt toán tử gọi `&` trước đường dẫn bọc ngoặc kép và dùng khối điều kiện kiểm tra `$LASTEXITCODE -eq 0`."
         },
         {
           "level": 6,
           "labelVi": "L6 · Lời giải đối chiếu",
-          "contentVi": "Đáp án đúng là `& \"D:\\Code Web\\StudyAI\\python.exe\" check.py; if ($LASTEXITCODE -eq 0) { & \"D:\\Code Web\\StudyAI\\python.exe\" report.py }`."
+          "contentVi": "Đáp án đúng là `& \"C:\\Projects\\AI Lab\\python.exe\" check.py; if ($LASTEXITCODE -eq 0) { & \"C:\\Projects\\AI Lab\\python.exe\" report.py }`."
         }
       ],
-      "referenceSolution": "& \"D:\\Code Web\\StudyAI\\python.exe\" check.py; if ($LASTEXITCODE -eq 0) { & \"D:\\Code Web\\StudyAI\\python.exe\" report.py }",
+      "referenceSolution": "& \"C:\\Projects\\AI Lab\\python.exe\" check.py; if ($LASTEXITCODE -eq 0) { & \"C:\\Projects\\AI Lab\\python.exe\" report.py }",
       "explanationVi": "Trên PowerShell, đường dẫn đặt trong ngoặc kép phải có toán tử gọi `&` ở đầu, và dùng `; if ($LASTEXITCODE -eq 0)` thay cho `&&` của Bash.",
       "translationStatus": "VIETNAMESE_AUTHORED"
     },
@@ -2749,7 +2756,7 @@
           "id": "tc-1",
           "nameVi": "Nhận diện đường dẫn Windows và POSIX nằm trong .venv",
           "visibility": "VISIBLE",
-          "testCode": "assert is_venv_executable(r'D:\\Code Web\\StudyAI\\.venv\\Scripts\\python.exe') is True and is_venv_executable('/home/dev/proj/.VENV/bin/python') is True"
+          "testCode": "assert is_venv_executable(r'C:\\Projects\\AI Lab\\.venv\\Scripts\\python.exe') is True and is_venv_executable('/home/dev/proj/.VENV/bin/python') is True"
         },
         {
           "id": "tc-2",
@@ -3017,7 +3024,7 @@
       "level": "L2",
       "modality": "MCQ",
       "titleVi": "Dự đoán nguyên nhân lỗi ModuleNotFoundError sau pip install",
-      "promptMarkdownVi": "Bạn tạo `.venv` trong `D:\\Code Web\\StudyAI`, mở terminal mới (CHƯA kích hoạt `.venv`), gõ `pip install numpy`, rồi sau đó kích hoạt `.venv` và chạy `python -c \"import numpy\"` thì báo `ModuleNotFoundError: No module named 'numpy'`. Nguyên nhân chính xác là gì?",
+      "promptMarkdownVi": "Bạn tạo `.venv` trong `C:\\Projects\\AI Lab`, mở terminal mới (CHƯA kích hoạt `.venv`), gõ `pip install numpy`, rồi sau đó kích hoạt `.venv` và chạy `python -c \"import numpy\"` thì báo `ModuleNotFoundError: No module named 'numpy'`. Nguyên nhân chính xác là gì?",
       "estMinutes": 4,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
@@ -3052,7 +3059,7 @@
         {
           "level": 5,
           "labelVi": "L5 · Gợi ý kết quả",
-          "contentVi": "Chọn phương án chỉ ra sự lệch đích cài đặt giữa Python toàn cục bên ngoài và môi trường ảo `.venv`."
+          "contentVi": "Loại trừ các giả thuyết sai về hệ điều hành hay tự xóa thư mục; giữ lại nguyên nhân lệch đích cài đặt giữa Python toàn cục bên ngoài và môi trường ảo `.venv`."
         },
         {
           "level": 6,
@@ -4036,7 +4043,7 @@
       "referenceSolution": "def validate_top_k(val) -> bool:\n    return not isinstance(val, bool) and isinstance(val, int) and 1 <= val <= 50\n",
       "explanationVi": "Loại trừ `isinstance(val, bool)` tránh nhận nhầm boolean từ JSON payload như số nguyên `1`.",
       "negativeMutants": [
-        "def validate_top_k(val) -> bool:\n    return isinstance(val, int) and 1 <= val <= 50\n",
+        "def validate_top_k(val) -> bool:\n    return type(val) in (int, bool) and 1 <= int(val) <= 50\n",
         "def validate_top_k(val):\n    return not isinstance(val, bool) and isinstance(val, int) and val >= 1\n"
       ],
       "translationStatus": "VIETNAMESE_AUTHORED"
@@ -4288,7 +4295,7 @@
           "id": "tc-1",
           "nameVi": "Tạo đúng lệnh có toán tử & và ngoặc kép cho đường dẫn chứa dấu cách",
           "visibility": "VISIBLE",
-          "testCode": "assert build_ps_python_cmd(r\"D:\\Code Web\\StudyAI\\.venv\\Scripts\\python.exe\", r\"src\\train.py\") == \"& \\\"D:\\\\Code Web\\\\StudyAI\\\\.venv\\\\Scripts\\\\python.exe\\\" \\\"src\\\\train.py\\\"\""
+          "testCode": "assert build_ps_python_cmd(r\"C:\\Projects\\AI Lab\\.venv\\Scripts\\python.exe\", r\"src\\train.py\") == \"& \\\"C:\\\\Projects\\\\AI Lab\\\\.venv\\\\Scripts\\\\python.exe\\\" \\\"src\\\\train.py\\\"\""
         },
         {
           "id": "tc-2",
@@ -4300,7 +4307,7 @@
           "id": "tc-3",
           "nameVi": "Xử lý khoảng trắng hai đầu trên đường dẫn UNC/nhiều thư mục và từ chối script_path rỗng",
           "visibility": "HIDDEN",
-          "testCode": "assert build_ps_python_cmd(\"  E:\\\\AI Forge\\\\.venv\\\\Scripts\\\\python.exe  \", \"  scripts\\\\run eval.py \") == '& \"E:\\\\AI Forge\\\\.venv\\\\Scripts\\\\python.exe\" \"scripts\\\\run eval.py\"'\nok = False\ntry:\n    build_ps_python_cmd('python.exe', '   ')\nexcept ValueError:\n    ok = True\nassert ok"
+          "testCode": "assert build_ps_python_cmd(\"  D:\\\\Projects\\\\Vision App\\\\.venv\\\\Scripts\\\\python.exe  \", \"  scripts\\\\run eval.py \") == '& \"D:\\\\Projects\\\\Vision App\\\\.venv\\\\Scripts\\\\python.exe\" \"scripts\\\\run eval.py\"'\nok = False\ntry:\n    build_ps_python_cmd('python.exe', '   ')\nexcept ValueError:\n    ok = True\nassert ok"
         }
       ],
       "negativeMutants": [
@@ -4654,7 +4661,8 @@
       ],
       "executionRuntime": "LOCAL_PYTHON_CPU",
       "requiredPackages": [
-        "matplotlib"
+        "matplotlib",
+        "numpy"
       ],
       "promptMarkdownVi": "Viết hàm `render_loss_curve_png(train_losses: list[float], val_losses: list[float]) -> bytes` sử dụng giao diện hướng đối tượng `fig, ax = plt.subplots()`:\n- Nếu một trong hai danh sách rỗng hoặc hai danh sách khác độ dài thì ném `ValueError`.\n- Vẽ cả 2 đường theo trục hoành `epochs = 1..N` có gắn `label`, đặt `title`, `xlabel`, `ylabel`, gọi `ax.legend()`, lưu ảnh định dạng `'png'` vào `io.BytesIO`, **đóng `fig` bằng `plt.close(fig)`** để bảo vệ RAM và trả về chuỗi `bytes` PNG.",
       "starterCode": "import io\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\ndef render_loss_curve_png(train_losses: list[float], val_losses: list[float]) -> bytes:\n    # Kiểm tra đầu vào, vẽ bằng fig, ax = plt.subplots(), lưu BytesIO và plt.close(fig)\n    pass\n",

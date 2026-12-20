@@ -1,6 +1,7 @@
 import type {
   AssessmentResult,
   CodingAttempt,
+  ExerciseInteractionState,
   LessonProgress,
   MasteryState,
   ReviewSchedule,
@@ -30,8 +31,50 @@ export interface GradedAssessmentOutcome {
   details: EvaluatedQuestionDetail[];
 }
 
+export type ExerciseStateMasteryInput = Pick<
+  ExerciseInteractionState,
+  'exerciseId' | 'maxHintLevelRevealed' | 'usedSolutionReveal' | 'wrongChoiceAttempts' | 'updatedAt'
+> & {
+  lessonId?: string;
+};
+
 export const MAX_SM2_INTERVAL_DAYS = 180;
+export const MASTERY_RECOVERY_COOLDOWN_MS = 15 * 60 * 1000;
+export const SM2_LAPSE_DOUBLE_TAP_GUARD_MS = 10_000;
+
 const VIETNAM_UTC_OFFSET_MS = 7 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function getVietnamStudyDayIndex(ms: number): number {
+  const safeMs = Number.isFinite(ms) ? ms : Date.now();
+  return Math.floor((safeMs + VIETNAM_UTC_OFFSET_MS) / DAY_MS);
+}
+
+export function getVietnamStudyDayStartUtcMs(vnDayIndex: number): number {
+  return vnDayIndex * DAY_MS - VIETNAM_UTC_OFFSET_MS;
+}
+
+export function parseSm2DueMs(dueAt: string): number {
+  if (typeof dueAt !== 'string' || dueAt.trim().length === 0) {
+    return Number.POSITIVE_INFINITY;
+  }
+  const ms = Date.parse(dueAt);
+  return Number.isFinite(ms) ? ms : Number.POSITIVE_INFINITY;
+}
+
+export function isSm2ScheduleDue(
+  dueAt: string,
+  nowDate: Date | number | string = new Date(),
+): boolean {
+  const rawNowMs =
+    typeof nowDate === 'number'
+      ? nowDate
+      : nowDate instanceof Date
+        ? nowDate.getTime()
+        : Date.parse(String(nowDate));
+  const nowMs = Number.isFinite(rawNowMs) ? rawNowMs : Date.now();
+  return parseSm2DueMs(dueAt) <= nowMs;
+}
 
 const RUBRIC_STOPWORDS = new Set([
   'the', 'and', 'for', 'with', 'from', 'that', 'this', 'when', 'only', 'not',
@@ -81,6 +124,119 @@ const ALWAYS_MISCONCEPTION_PATTERNS: RegExp[] = [
   /không\s+cần\s+(?:dùng\s+|kiểm\s+tra\s+)?`?(?:lr\s+)?is\s+none`?/i,
 ];
 
+const CLAUSE_SPLIT_RE =
+  /(?:[.!?\n;]+|,(?!\d)|(?<![\p{L}\p{N}_])(?:nhưng|mà|ngược\s+lại|tuy\s+nhiên|đồng\s+thời|thay\s+vì|whereas|while|instead|however|but)(?![\p{L}\p{N}_]))/giu;
+
+const NEGATION_ACTION_HEAD_RE =
+  /(?<![\p{L}\p{N}_])(?:tuyệt\s+đối\s+không|không\s+(?:bao\s+giờ|cần(?:\s+phải)?|được(?:\s+phép)?|nên|phải|thể|hề)?|chẳng(?:\s+(?:nên|cần|được|phải))?|đừng|cấm|bỏ\s+qua|never|do\s+not|don't|should\s+not|shouldn't|must\s+not|mustn't|avoid(?:\s+using)?|skip(?:\s+using)?|without(?:\s+using)?|instead\s+of)(?:\s+(?:dùng|sử\s+dụng|gọi|bật|giữ|lưu|tính|chia|tách|kiểm\s+tra|đặt|làm|áp\s+dụng|chạy|viết|lượng\s+tử\s+hóa|đóng\s+băng|cập\s+nhật|xếp\s+hạng|phân\s+loại|phân\s+biệt|cộng|trừ|chuyển|fit|use|using|call|calling|enable|enabling|apply|applying|check|checking|fit|fitting|save|saving|quantize|quantizing))?/giu;
+
+const INHERENTLY_NEGATIVE_CLUSTER_CUE_RE =
+  /(?:không\s+bật|tránh|rò\s+rỉ|leakage|sai\s+lệch|lạc\s+quan|không\s+âm|không\s+tối\s+ưu|không\s+hỗ\s+trợ|bỏ\s+qua|cũ|lỗi\s+thời|cherry-picking|peeking|dừng\s+sớm|trọng\s+số\s+âm|fan-out|oom|tràn|paradox|nghịch\s+lý)/iu;
+
+const DEGRADED_ENGLISH_OUTCOME_RE =
+  /\b(?:degraded|worsened|increased\s+vram|dropped\s+to\s+0|10%\s*f1|16\s*gb\s+oom)\b/i;
+
+function hasDegradedEnglishOutcome(text: string): boolean {
+  if (DEGRADED_ENGLISH_OUTCOME_RE.test(text)) {
+    return true;
+  }
+  const clauses = text
+    .split(/[,;.\n!?]+/)
+    .map((c) => c.trim())
+    .filter(Boolean);
+  for (const clause of clauses) {
+    if (
+      /\bcaused\s+oom\b/i.test(clause) &&
+      !/^(?:because|since|when|while|although|before)\b/i.test(clause)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const VIETNAMESE_GLUE_VERBS = new Set([
+  'là', 'và', 'với', 'cho', 'khi', 'nên', 'cần', 'phải', 'giúp', 'tránh', 'ngăn',
+  'làm', 'gây', 'dẫn', 'bởi', 'vì', 'nếu', 'thì', 'mà', 'còn', 'hoặc', 'hay',
+  'trong', 'trên', 'dưới', 'của', 'tại', 'vào', 'qua', 'theo', 'từ', 'đến', 'sang',
+  'được', 'bị', 'chỉ', 'đều', 'cùng', 'gồm', 'có', 'dùng', 'gọi', 'lưu', 'tính',
+  'chia', 'tách', 'chạy', 'bật', 'tắt', 'giữ', 'đảm', 'bảo', 'kiểm', 'tra', 'tạo',
+  'sinh', 'giảm', 'tăng', 'mất', 'sai', 'đúng', 'nhờ', 'nhằm', 'để', 'bằng', 'hơn',
+  'nhất', 'không', 'chưa', 'chứ', 'thay', 'tức', 'sau', 'trước', 'lúc', 'như',
+  'the', 'and', 'for', 'with', 'from', 'that', 'this', 'when', 'only', 'is', 'are',
+  'to', 'of', 'by', 'as', 'in', 'on', 'before', 'after', 'instead', 'while', 'which',
+  'helps', 'prevents', 'avoids', 'ensures', 'causes', 'reduces', 'keeps', 'sets',
+  'using', 'use', 'call', 'save', 'compute', 'fit', 'split', 'check',
+]);
+
+function isTokenOrSymbolNegatedInClauses(normalizedAnswer: string, probe: string): boolean {
+  const clauses = normalizedAnswer
+    .split(CLAUSE_SPLIT_RE)
+    .map((c) => c.trim())
+    .filter(Boolean);
+  let matchedAnyClause = false;
+  let hasAffirmativeClause = false;
+
+  for (const clause of clauses) {
+    const idx = clause.indexOf(probe);
+    if (idx === -1) continue;
+    matchedAnyClause = true;
+    const prefixStart = Math.max(0, idx - 65);
+    const localPrefix = clause.slice(prefixStart, idx);
+    let lastNegEnd = -1;
+    let m: RegExpExecArray | null;
+    NEGATION_ACTION_HEAD_RE.lastIndex = 0;
+    while ((m = NEGATION_ACTION_HEAD_RE.exec(localPrefix)) !== null) {
+      lastNegEnd = m.index + m[0].length;
+    }
+    const afterNeg = lastNegEnd >= 0 ? localPrefix.slice(lastNegEnd) : '';
+    const isLocallyNegated =
+      lastNegEnd >= 0 && afterNeg.length <= 42 && !/[,:]/.test(afterNeg);
+    if (!isLocallyNegated) {
+      hasAffirmativeClause = true;
+    }
+  }
+
+  return matchedAnyClause && !hasAffirmativeClause;
+}
+
+const VIETNAMESE_CLAUSE_HEADS = new Set([
+  'là', 'và', 'với', 'cho', 'khi', 'nên', 'cần', 'phải', 'giúp', 'tránh', 'ngăn',
+  'làm', 'gây', 'dẫn', 'bởi', 'vì', 'nếu', 'thì', 'mà', 'còn', 'hoặc', 'hay',
+  'trong', 'trên', 'dưới', 'của', 'tại', 'vào', 'qua', 'theo', 'từ', 'đến', 'sang',
+  'được', 'bị', 'chỉ', 'đều', 'cùng', 'gồm', 'có', 'dùng', 'gọi', 'lưu', 'tính',
+  'chia', 'tách', 'chạy', 'bật', 'tắt', 'giữ', 'đảm', 'bảo', 'kiểm', 'tra', 'tạo',
+  'sinh', 'giảm', 'tăng', 'mất', 'sai', 'đúng', 'nhờ', 'nhằm', 'để', 'bằng', 'hơn',
+  'nhất', 'không', 'chưa', 'chứ', 'thay', 'tức', 'sau', 'trước', 'lúc', 'như',
+]);
+
+function hasSemanticClauseStructure(words: string[], checklistTokens: Set<string>): boolean {
+  const proseGlueCount = words.filter((w) => VIETNAMESE_GLUE_VERBS.has(w)).length;
+  const viProseGlueCount = words.filter(
+    (w) => VIETNAMESE_CLAUSE_HEADS.has(w) && !checklistTokens.has(w),
+  ).length;
+  const nonChecklistWords = words.filter(
+    (w) => !checklistTokens.has(w) && !RUBRIC_STOPWORDS.has(w) && !/^\d+(?:\.\d+)?$/.test(w),
+  );
+  if (proseGlueCount < 4) return false;
+  if (viProseGlueCount < 2 && nonChecklistWords.length < 6) return false;
+  const rawChecklistOnlyCount = words.filter(
+    (w) => !VIETNAMESE_GLUE_VERBS.has(w) && checklistTokens.has(w),
+  ).length;
+  if (words.length >= 10 && rawChecklistOnlyCount / words.length > 0.65 && proseGlueCount < 5) {
+    return false;
+  }
+  const hasAnyVietnameseVerbOrPreposition = words.some(
+    (w) =>
+      [
+        'giúp', 'tránh', 'ngăn', 'gây', 'dẫn', 'làm', 'phải', 'cần', 'nên',
+        'khiến', 'do', 'bởi', 'nếu', 'thì', 'để', 'nhằm', 'nhờ',
+      ].includes(w) && !checklistTokens.has(w),
+  );
+  if (!hasAnyVietnameseVerbOrPreposition && proseGlueCount < 6) return false;
+  return true;
+}
+
 const POSITIVE_ENDORSEMENT_TAIL =
   '(?:giúp|sẽ\\s+giúp|làm\\s+tăng|tốt\\s+hơn|ổn\\s+định(?:\\s+hơn)?|chính\\s+xác(?:\\s+hơn)?|hiệu\\s+quả(?:\\s+hơn)?|an\\s+toàn(?:\\s+hơn)?|tối\\s+ưu(?:\\s+hơn)?|hợp\\s+lý|là\\s+đúng|là\\s+chuẩn|là\\s+đủ|thay\\s+cho|thay\\s+vì\\s+(?:precision|recall|f1|iou|dice))';
 
@@ -98,7 +254,7 @@ const NEGATED_MISCONCEPTION_PATTERNS: RegExp[] = [
   ),
   /\b(?:should|must|always)\s+call\s+`?model\.train\(\)`?\s+during\s+(?:eval|evaluation|inference|testing|test)\b/i,
   /(?:nên|phải|cần)\s+fit\s+(?:scaler|standardscaler|minmaxscaler|imputer)[^.!?\n]{0,40}trước\s+khi\s+(?:split|chia)/iu,
-  /(?:nên|phải|cần)\s+tính\s+`?(?:mean(?:\s+và\s+std|\/std)?|std)`?\s+trên\s+(?:toàn\s+bộ|cả\s+tập)[^.!?\n]{0,40}trước\s+khi\s+(?:split|chia)/iu,
+  /(?:nên|phải|cần)\s+tính\s+`?(?:mean(?:\s+và\s+std|\/std)?|std)`?\s+trên\s+(?:toàn\s+bộ|cả\s+bộ|cả\s+tập)[^.!?\n]{0,40}trước\s+khi\s+(?:split|chia)/iu,
   /\b(?:should|must)\s+fit\s+(?:the\s+)?(?:scaler|standardscaler|imputer)\s+(?:on\s+all|before\s+split)/i,
   /`?if\s+not\s+lr`?\s+(?:an\s+toàn\s+hơn|tốt\s+hơn)\s+`?(?:if\s+lr\s+)?is\s+none`?/iu,
   /(?:fit\s+(?:scaler|standardscaler|minmaxscaler|imputer)|tính\s+`?(?:mean(?:\s+và\s+std|\/std)?|std)`?)[^.!?\n]{0,60}(?:rồi\s+mới|sau\s+đó\s+mới)\s+(?:split|chia)/iu,
@@ -134,10 +290,16 @@ const NEGATED_MISCONCEPTION_PATTERNS: RegExp[] = [
   ),
   /(?:chỉ(?:\s+cần)?|nên)\s+(?:chọn|khoe)\s+(?:2|hai|vài)\s+(?:bức\s+)?ảnh\s+dự\s+đoán\s+đẹp\s+là\s+đủ/iu,
   /dijkstra\s+(?:luôn\s+tối\s+ưu|chạy\s+đúng|hoạt\s+động\s+đúng)\s+(?:với|trên|ngay\s+cả\s+khi\s+có)\s+(?:đồ\s+thị\s+có\s+)?(?:cạnh\s+)?trọng\s+số\s+âm/iu,
-  // Data Analyst & Retrieval misconceptions (SQL 1-to-N JOIN fan-out, A/B peeking, inverted L2 distance)
   /(?:nên|cứ|chỉ\s+cần)\s+join\s+(?:trực\s+tiếp\s+)?`?orders`?\s+(?:với|và)\s+`?order_items`?\s+rồi\s+(?:tính\s+|lấy\s+)?`?sum\s*\(\s*(?:orders\.)?total_amount\s*\)`?/iu,
   /(?:nên|cứ|phải)\s+dừng\s+sớm\s+(?:thí\s+nghiệm\s+|thử\s+nghiệm\s+)?a\/b(?:\s+test(?:ing)?)?\s+ngay\s+khi\s+(?:thấy\s+)?`?p(?:-value)?\s*<\s*0\.05`?/iu,
-  /khoảng\s+cách\s+l2\s+(?:càng\s+lớn|lớn\s+nhất)\s+(?:thì\s+|là\s+)?(?:hai\s+vector\s+)?càng\s+(?:giống\s+nhau|gần\s+nhau|tương\s+đồng)/iu,
+  /never\s+(?:use|used|call|called|fit|fitted|enable|enabled|apply|applied)\s+(?:fp16|amp|is\s+none|model\.eval|zero_grad|standardscaler|cte)/iu,
+  /(?:never|không(?:\s+được)?|tuyệt\s+đối\s+không)\s+(?:tính|fit)\s+[^.!?\n]{0,35}(?:trên\s+|on\s+)train\b/iu,
+  /(?:nên|phải|cần|fit)\s+(?:mean(?:\s+và\s+std|\/std)?|std|scaler|standardscaler)?[^.!?\n]{0,35}(?:trực\s+tiếp\s+)?(?:trên|on)\s+(?:tập\s+)?test\b/iu,
+  /(?:coi|là)\s+indirect\s+prompt\s+injection\s+(?:là\s+)?an\s+toàn/iu,
+  /(?:chỉ|only)\s+(?:cần\s+)?dùng\s+accuracy\s+thay\s+(?:vì|cho)\s+(?:precision|recall)/iu,
+  /(?:cập\s+nhật|huấn\s+luyện)\s+toàn\s+bộ\s+adamw\s+fp32\s+cho\s+mọi\s+tham\s+số\s+thay\s+vì\s+a\s*,\s*b/iu,
+  /tuyệt\s+đối\s+không\s+dùng\s+`?is\s+none`?/iu,
+  /(?:không|chẳng|đừng|cấm|tuyệt\s+đối\s+không)\s+(?:dùng|sử\s+dụng)\s+(?:tiền\s+tổng\s+hợp\s+)?cte\b/iu,
 ];
 
 const WARNING_ADVICE_PREFIX_RE =
@@ -224,9 +386,7 @@ function extractConceptCluster(
 
 /**
  * Deterministic keyword/cluster + causal-reasoning + negation-aware misconception validator
- * for open-ended self-review questions. Note: As a zero-backend local validator, this checks
- * structural synthesis, anti-echo novelty, and known domain misconceptions rather than full LLM semantics;
- * learners should also self-verify against `rubricChecklistVi` after submission.
+ * for open-ended self-review questions.
  */
 export function validateRubricSelfReview(
   answer: unknown,
@@ -329,6 +489,10 @@ export function validateRubricSelfReview(
       answerSet.has(marker),
     );
     const hasConstraint = words.some((w) => ENGLISH_CONSTRAINT_TOKENS.has(w));
+    const enFillerHits = words.filter((w) => FILLER_NONSENSE_TOKENS.has(w)).length;
+    if (enFillerHits >= 1) {
+      return false;
+    }
     const hasQuantifiedResult =
       /(?:\b\d+(?:\.\d+)?\s*[%×]|\b\d+(?:\.\d+)?\s*(?:x|gb|mb|ms|s|fps|qps|f1|iou|map|acc|accuracy|recall|precision|epochs?|batches?|samples?)\b)/i.test(
         trimmed,
@@ -336,6 +500,9 @@ export function validateRubricSelfReview(
       /\b(?:f1|iou|acc|accuracy|latency|vram|memory|loss|recall|precision)\s*(?:of|=|:|to|by|at|under|below)?\s*\d+(?:\.\d+)?/i.test(
         trimmed,
       );
+    if (hasDegradedEnglishOutcome(trimmed)) {
+      return false;
+    }
     return hasEnglishReasoningOrAction && hasConstraint && hasQuantifiedResult;
   }
 
@@ -346,6 +513,9 @@ export function validateRubricSelfReview(
 
   if (checklistItems.length > 0) {
     const checklistTokens = new Set(checklistItems.flatMap((item) => extractTokens(item)));
+    if (!hasSemanticClauseStructure(words, checklistTokens)) {
+      return false;
+    }
     const ownSynthesisWords = Array.from(
       new Set(
         words.filter(
@@ -360,16 +530,21 @@ export function validateRubricSelfReview(
       return false;
     }
 
-    const clusters = checklistItems.map((item) =>
-      extractConceptCluster(item, promptTokens, promptSymbols),
-    );
+    const clusters = checklistItems.map((item, idx) => ({
+      itemText: item,
+      ...extractConceptCluster(item, promptTokens, promptSymbols),
+      idx,
+    }));
     let coveredClusters = 0;
     for (const cluster of clusters) {
+      const clusterExpectsNegative = INHERENTLY_NEGATIVE_CLUSTER_CUE_RE.test(cluster.itemText);
       let clusterHit = false;
       for (const sym of cluster.symbols) {
         if (normalizedAnswer.includes(sym)) {
-          clusterHit = true;
-          break;
+          if (clusterExpectsNegative || !isTokenOrSymbolNegatedInClauses(normalizedAnswer, sym)) {
+            clusterHit = true;
+            break;
+          }
         }
       }
       if (!clusterHit) {
@@ -377,6 +552,10 @@ export function validateRubricSelfReview(
         let hasTechnicalTokenHit = false;
         for (const tok of cluster.tokens) {
           if (answerSet.has(tok)) {
+            const negated = !clusterExpectsNegative && isTokenOrSymbolNegatedInClauses(normalizedAnswer, tok);
+            if (negated) {
+              continue;
+            }
             tokenHits += 1;
             if (/^[a-z][a-z0-9_.-]{3,}$/.test(tok) || /[._0-9-]/.test(tok)) {
               hasTechnicalTokenHit = true;
@@ -437,12 +616,20 @@ export function gradeAssessmentSubmission(options: {
         : [];
       correct = expected.length === actual.length && expected.every((v, i) => v === actual[i]);
     } else if (q.type === 'NUMERIC') {
+      const normalizedStr =
+        typeof ans === 'string' && /^[-+]?\d+,\d+$/.test(ans.trim())
+          ? ans.trim().replace(',', '.')
+          : typeof ans === 'string'
+            ? ans.trim()
+            : '';
       const parsed =
         ans === null || ans === undefined || ans === '' || typeof ans === 'boolean'
           ? NaN
           : typeof ans === 'number'
             ? ans
-            : Number(String(ans).trim());
+            : normalizedStr === ''
+              ? NaN
+              : Number(normalizedStr);
       const tol = q.numericTolerance ?? 0;
       correct =
         Number.isFinite(parsed) &&
@@ -501,10 +688,13 @@ export function gradeAssessmentSubmission(options: {
 }
 
 export function computeEffectiveLessonExerciseSets(options: {
-  attemptsForLesson: CodingAttempt[];
+  attemptsForLesson: readonly CodingAttempt[];
   taintedExerciseIds?: ReadonlySet<string>;
   variantsByOriginal?: Record<string, string[]>;
-  requiredExerciseIds?: string[];
+  requiredExerciseIds?: readonly string[];
+  exerciseStates?: readonly ExerciseStateMasteryInput[];
+  passedGateAssessment?: boolean;
+  recoveryCooldownMs?: number;
 }): {
   passedIds: Set<string>;
   independentPassedIds: Set<string>;
@@ -514,12 +704,62 @@ export function computeEffectiveLessonExerciseSets(options: {
     taintedExerciseIds,
     variantsByOriginal = {},
     requiredExerciseIds = [],
+    exerciseStates = [],
+    passedGateAssessment = false,
+    recoveryCooldownMs = MASTERY_RECOVERY_COOLDOWN_MS,
   } = options;
 
+  const stateByExId = new Map<string, ExerciseStateMasteryInput>();
+  for (const st of exerciseStates) {
+    if (st && typeof st.exerciseId === 'string') {
+      stateByExId.set(st.exerciseId, st);
+    }
+  }
+
+  const allVariantIdsSet = new Set<string>();
+  for (const variantIds of Object.values(variantsByOriginal)) {
+    for (const vid of variantIds) allVariantIdsSet.add(vid);
+  }
+
   const everTainted = new Set<string>(taintedExerciseIds ?? []);
+  const lastTaintMsByEx = new Map<string, number>();
+
+  for (const st of exerciseStates) {
+    if (st && (st.usedSolutionReveal || (st.wrongChoiceAttempts ?? 0) > 0)) {
+      everTainted.add(st.exerciseId);
+      const tMs = Date.parse(st.updatedAt);
+      if (Number.isFinite(tMs)) {
+        lastTaintMsByEx.set(st.exerciseId, Math.max(lastTaintMsByEx.get(st.exerciseId) ?? -Infinity, tMs));
+      }
+    }
+  }
   for (const a of attemptsForLesson) {
     if (a.usedSolutionReveal) {
       everTainted.add(a.exerciseId);
+      const tMs = Date.parse(a.createdAt);
+      if (Number.isFinite(tMs)) {
+        lastTaintMsByEx.set(a.exerciseId, Math.max(lastTaintMsByEx.get(a.exerciseId) ?? -Infinity, tMs));
+      }
+    } else if (!a.passed && everTainted.has(a.exerciseId)) {
+      const tMs = Date.parse(a.createdAt);
+      if (Number.isFinite(tMs)) {
+        lastTaintMsByEx.set(a.exerciseId, Math.max(lastTaintMsByEx.get(a.exerciseId) ?? -Infinity, tMs));
+      }
+    }
+  }
+  for (const exId of everTainted) {
+    if (!lastTaintMsByEx.has(exId)) {
+      let earliestMs = Infinity;
+      for (const a of attemptsForLesson) {
+        if (a.exerciseId !== exId) continue;
+        const tMs = Date.parse(a.createdAt);
+        if (Number.isFinite(tMs) && tMs < earliestMs) {
+          earliestMs = tMs;
+        }
+      }
+      if (Number.isFinite(earliestMs)) {
+        lastTaintMsByEx.set(exId, earliestMs);
+      }
     }
   }
 
@@ -530,9 +770,16 @@ export function computeEffectiveLessonExerciseSets(options: {
   for (const a of attemptsForLesson) {
     if (!a.passed) continue;
     rawPassed.add(a.exerciseId);
+    const isVariant = allVariantIdsSet.has(a.exerciseId);
+    const persistedMaxHint = stateByExId.get(a.exerciseId)?.maxHintLevelRevealed ?? 0;
+    const effectiveHintLevel = Math.max(a.maxHintLevelUsed ?? 0, isVariant ? persistedMaxHint : 0);
+
     if (!a.usedSolutionReveal && !everTainted.has(a.exerciseId)) {
-      rawCleanIndependent.add(a.exerciseId);
-      if ((a.maxHintLevelUsed ?? 0) <= 4) {
+      // Variant exercises strictly require <= L4 to count as independent; core exercises allow L1..L5.
+      if (!isVariant || effectiveHintLevel <= 4) {
+        rawCleanIndependent.add(a.exerciseId);
+      }
+      if (effectiveHintLevel <= 4) {
         rawCleanNoL5Variant.add(a.exerciseId);
       }
     }
@@ -541,11 +788,9 @@ export function computeEffectiveLessonExerciseSets(options: {
   const passedIds = new Set<string>(rawPassed);
   const independentPassedIds = new Set<string>(rawCleanIndependent);
   const usedCleanVariantIds = new Set<string>();
-  const allVariantIdsSet = new Set<string>();
 
   // Pass 1: Direct 1-to-1 variant redemption (variantOfExerciseId -> origId)
   for (const [origId, variantIds] of Object.entries(variantsByOriginal)) {
-    for (const vid of variantIds) allVariantIdsSet.add(vid);
     if (variantIds.some((vid) => rawPassed.has(vid))) {
       passedIds.add(origId);
     }
@@ -561,21 +806,22 @@ export function computeEffectiveLessonExerciseSets(options: {
   }
 
   // Pass 2: Lesson-level variant redemption — any spare cleanly solved (<= L4, untainted) variant
-  // belonging to this lesson can redeem 1 tainted core exercise in the same lesson that lacked a direct variant.
+  // belonging to this lesson can redeem 1 tainted core exercise in the same lesson.
   const spareCleanVariants = Array.from(allVariantIdsSet).filter(
     (vid) => rawCleanNoL5Variant.has(vid) && !usedCleanVariantIds.has(vid),
   );
+  const candidateCoreIds =
+    requiredExerciseIds.length > 0
+      ? Array.from(requiredExerciseIds)
+      : Array.from(
+          new Set([
+            ...Object.keys(variantsByOriginal),
+            ...Array.from(passedIds).filter((id) => !allVariantIdsSet.has(id)),
+            ...Array.from(everTainted).filter((id) => !allVariantIdsSet.has(id)),
+          ]),
+        );
+
   if (spareCleanVariants.length > 0) {
-    const candidateCoreIds =
-      requiredExerciseIds.length > 0
-        ? requiredExerciseIds
-        : Array.from(
-            new Set([
-              ...Object.keys(variantsByOriginal),
-              ...Array.from(passedIds).filter((id) => !allVariantIdsSet.has(id)),
-              ...Array.from(everTainted).filter((id) => !allVariantIdsSet.has(id)),
-            ]),
-          );
     let spareIdx = 0;
     for (const coreId of candidateCoreIds) {
       if (spareIdx >= spareCleanVariants.length) break;
@@ -589,7 +835,87 @@ export function computeEffectiveLessonExerciseSets(options: {
     }
   }
 
+  // Pass 3: Overflow Cold-Solve Mastery Recovery (fires ONLY when all lesson variants are satisfied
+  // and a strictly newer 0-hint attempt passes after cooldown or Gate pass).
+  const hasColdZeroHintRecovery = (exId: string): boolean => {
+    const taintMs = lastTaintMsByEx.get(exId);
+    if (taintMs === undefined || !Number.isFinite(taintMs)) return false;
+    return attemptsForLesson.some((a) => {
+      if (a.exerciseId !== exId || !a.passed || a.usedSolutionReveal) return false;
+      if ((a.maxHintLevelUsed ?? 0) !== 0) return false;
+      const attMs = Date.parse(a.createdAt);
+      if (!Number.isFinite(attMs) || attMs <= taintMs) return false;
+      const waitedCooldown = attMs - taintMs >= recoveryCooldownMs;
+      return waitedCooldown || passedGateAssessment;
+    });
+  };
+
+  const allLessonVariantsSatisfiedForOverflow =
+    allVariantIdsSet.size > 0 &&
+    Array.from(allVariantIdsSet).every(
+      (vid) => rawCleanNoL5Variant.has(vid) || (rawPassed.has(vid) && hasColdZeroHintRecovery(vid)),
+    );
+
+  if (allLessonVariantsSatisfiedForOverflow) {
+    for (const vid of allVariantIdsSet) {
+      if (!independentPassedIds.has(vid) && hasColdZeroHintRecovery(vid)) {
+        independentPassedIds.add(vid);
+      }
+    }
+    for (const coreId of candidateCoreIds) {
+      if (allVariantIdsSet.has(coreId) || independentPassedIds.has(coreId)) continue;
+      if (passedIds.has(coreId) && hasColdZeroHintRecovery(coreId)) {
+        independentPassedIds.add(coreId);
+      }
+    }
+  }
+
   return { passedIds, independentPassedIds };
+}
+
+/**
+ * Single source of truth for independent exercise solve counts across `/learn`, `/practice`, `/career`, and SkillEvidence.
+ */
+export function computeIndependentSolvedExerciseIds(options: {
+  lessonIds: readonly string[];
+  codingAttempts: readonly CodingAttempt[];
+  taintedExerciseIds: ReadonlySet<string>;
+  exerciseStates?: readonly ExerciseStateMasteryInput[];
+  getCoreIds: (lessonId: string) => string[];
+  getVariantsMap: (lessonId: string) => Record<string, string[]>;
+  isGatePassed?: (lessonId: string) => boolean;
+}): Set<string> {
+  const attemptsByLesson = new Map<string, CodingAttempt[]>();
+  for (const a of options.codingAttempts) {
+    const list = attemptsByLesson.get(a.lessonId) ?? [];
+    list.push(a);
+    attemptsByLesson.set(a.lessonId, list);
+  }
+  const statesByLesson = new Map<string, ExerciseStateMasteryInput[]>();
+  for (const st of options.exerciseStates ?? []) {
+    if (!st.lessonId) continue;
+    const list = statesByLesson.get(st.lessonId) ?? [];
+    list.push(st);
+    statesByLesson.set(st.lessonId, list);
+  }
+
+  const independentAll = new Set<string>();
+  for (const lessonId of options.lessonIds) {
+    const lessonAttempts = attemptsByLesson.get(lessonId) ?? [];
+    if (lessonAttempts.length === 0) continue;
+    const { independentPassedIds } = computeEffectiveLessonExerciseSets({
+      attemptsForLesson: lessonAttempts,
+      taintedExerciseIds: options.taintedExerciseIds,
+      variantsByOriginal: options.getVariantsMap(lessonId),
+      requiredExerciseIds: options.getCoreIds(lessonId),
+      exerciseStates: statesByLesson.get(lessonId) ?? options.exerciseStates,
+      passedGateAssessment: options.isGatePassed ? options.isGatePassed(lessonId) : false,
+    });
+    for (const id of independentPassedIds) {
+      independentAll.add(id);
+    }
+  }
+  return independentAll;
 }
 
 export interface LessonExerciseCountSummary {
@@ -619,6 +945,182 @@ export function summarizeLessonExerciseCounts(
   };
 }
 
+export interface MasteryProgressCountSummary {
+  masteredCount: number;
+  reviewNeededCount: number;
+  totalAchievedMasteryCount: number;
+  assessmentPassedCount: number;
+  practicedCount: number;
+  learningCount: number;
+  notStartedCount: number;
+}
+
+export function summarizeMasteryProgressCounts(
+  progressList: readonly Pick<LessonProgress, 'masteryState'>[],
+): MasteryProgressCountSummary {
+  let masteredCount = 0;
+  let reviewNeededCount = 0;
+  let assessmentPassedCount = 0;
+  let practicedCount = 0;
+  let learningCount = 0;
+  let notStartedCount = 0;
+
+  for (const p of progressList) {
+    switch (p.masteryState) {
+      case 'MASTERED':
+        masteredCount += 1;
+        break;
+      case 'REVIEW_NEEDED':
+        reviewNeededCount += 1;
+        break;
+      case 'ASSESSMENT_PASSED':
+        assessmentPassedCount += 1;
+        break;
+      case 'PRACTICED':
+        practicedCount += 1;
+        break;
+      case 'LEARNING':
+        learningCount += 1;
+        break;
+      default:
+        notStartedCount += 1;
+        break;
+    }
+  }
+
+  return {
+    masteredCount,
+    reviewNeededCount,
+    totalAchievedMasteryCount: masteredCount + reviewNeededCount,
+    assessmentPassedCount,
+    practicedCount,
+    learningCount,
+    notStartedCount,
+  };
+}
+
+export interface FailedAssessmentLessonRecommendation {
+  id: string;
+  titleVi: string;
+  href: string;
+  matchedQuestionIds: string[];
+}
+
+export function recommendLessonsForFailedAssessment(
+  outcome: Pick<GradedAssessmentOutcome, 'details'>,
+  phaseLessons: readonly {
+    id: string;
+    titleVi: string;
+    titleEn?: string;
+    skillIds?: readonly string[];
+    summaryVi?: string;
+  }[],
+  questions?: readonly Pick<AssessmentQuestionSpec, 'id' | 'domain' | 'promptMarkdownVi'>[],
+): FailedAssessmentLessonRecommendation[] {
+  if (phaseLessons.length === 0) return [];
+  const failedDetails = outcome.details.filter((d) => !d.correct);
+  if (failedDetails.length === 0) {
+    return phaseLessons.slice(0, 3).map((l) => ({
+      id: l.id,
+      titleVi: l.titleVi,
+      href: `/learn/${l.id}`,
+      matchedQuestionIds: [],
+    }));
+  }
+
+  const questionMap = new Map((questions ?? []).map((q) => [q.id, q]));
+  const scored = phaseLessons.map((lesson, orderIdx) => {
+    const lessonText = [
+      lesson.titleVi,
+      lesson.titleEn ?? '',
+      lesson.summaryVi ?? '',
+      ...(lesson.skillIds ?? []).map((s) => s.replace(/^skill-/, '').replace(/-/g, ' ')),
+    ].join(' ');
+    const lessonTokens = new Set(
+      extractTokens(lessonText).filter((t) => t.length >= 2 && !RUBRIC_STOPWORDS.has(t)),
+    );
+
+    const matchedQuestionIds: string[] = [];
+    let score = 0;
+
+    for (const d of failedDetails) {
+      const qSpec = questionMap.get(d.questionId);
+      const qText = [
+        d.domain.replace(/_/g, ' '),
+        d.explanationVi,
+        qSpec?.promptMarkdownVi ?? '',
+      ].join(' ');
+      const qTokens = new Set(
+        extractTokens(qText).filter((t) => t.length >= 3 && !RUBRIC_STOPWORDS.has(t)),
+      );
+      let hits = 0;
+      for (const tok of qTokens) {
+        if (lessonTokens.has(tok)) {
+          hits += 1;
+        }
+      }
+      if (hits > 0) {
+        matchedQuestionIds.push(d.questionId);
+        score += hits;
+      }
+    }
+
+    return {
+      lesson,
+      orderIdx,
+      score,
+      matchedQuestionIds,
+    };
+  });
+
+  const positiveMatches = scored
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.orderIdx - b.orderIdx);
+
+  if (positiveMatches.length > 0) {
+    return positiveMatches.slice(0, 4).map((entry) => ({
+      id: entry.lesson.id,
+      titleVi: entry.lesson.titleVi,
+      href: `/learn/${entry.lesson.id}`,
+      matchedQuestionIds: entry.matchedQuestionIds,
+    }));
+  }
+
+  return phaseLessons.slice(0, 4).map((lesson) => ({
+    id: lesson.id,
+    titleVi: lesson.titleVi,
+    href: `/learn/${lesson.id}`,
+    matchedQuestionIds: failedDetails.map((d) => d.questionId),
+  }));
+}
+
+export function resolveSm2ReviewItemHref(
+  item: Pick<ReviewSchedule, 'itemId' | 'itemType' | 'titleVi'>,
+): string {
+  const id = (item.itemId ?? '').trim();
+  if (item.itemType === 'VOCABULARY' || id.startsWith('vocab-') || id.startsWith('term-')) {
+    const headWord = (item.titleVi ?? '').split(' (')[0]?.trim() ?? '';
+    const query = headWord || id.replace(/^vocab-/, '');
+    return query ? `/english?q=${encodeURIComponent(query)}` : '/english';
+  }
+  if (id === 'assess-diag-00') {
+    return '/onboarding';
+  }
+  if (id.startsWith('assess-')) {
+    return `/assessments/${encodeURIComponent(id)}`;
+  }
+  if (item.itemType === 'EXERCISE' || id.startsWith('ex-') || id.startsWith('drill-')) {
+    return `/practice/${encodeURIComponent(id)}`;
+  }
+  if (id.startsWith('lesson-')) {
+    return `/learn/${encodeURIComponent(id)}`;
+  }
+  if (id.startsWith('proj-') || id.startsWith('mini-')) {
+    return `/projects/${encodeURIComponent(id)}`;
+  }
+  return '/learn';
+}
+
 /**
  * 6-state Mastery State Machine:
  * NOT_STARTED -> LEARNING -> PRACTICED -> ASSESSMENT_PASSED -> MASTERED <-> REVIEW_NEEDED
@@ -626,12 +1128,14 @@ export function summarizeLessonExerciseCounts(
 export function computeLessonMasteryState(options: {
   viewedAt: string | null;
   completedReading: boolean;
-  attemptsForLesson: CodingAttempt[];
-  requiredExerciseIds?: string[];
+  attemptsForLesson: readonly CodingAttempt[];
+  requiredExerciseIds?: readonly string[];
   passedGateAssessment: boolean;
   hasOverdueReview?: boolean;
   taintedExerciseIds?: ReadonlySet<string>;
   variantsByOriginal?: Record<string, string[]>;
+  exerciseStates?: readonly ExerciseStateMasteryInput[];
+  recoveryCooldownMs?: number;
 }): MasteryState {
   const {
     viewedAt,
@@ -642,6 +1146,8 @@ export function computeLessonMasteryState(options: {
     hasOverdueReview = false,
     taintedExerciseIds,
     variantsByOriginal,
+    exerciseStates,
+    recoveryCooldownMs,
   } = options;
 
   const { passedIds, independentPassedIds } = computeEffectiveLessonExerciseSets({
@@ -649,6 +1155,9 @@ export function computeLessonMasteryState(options: {
     taintedExerciseIds,
     variantsByOriginal,
     requiredExerciseIds,
+    exerciseStates,
+    passedGateAssessment,
+    recoveryCooldownMs,
   });
 
   const hasAllRequiredPassed =
@@ -716,6 +1225,8 @@ export function applyCodingAttemptToProgress(options: {
   taintedExerciseIds?: ReadonlySet<string>;
   variantsByOriginal?: Record<string, string[]>;
   hasOverdueReview?: boolean;
+  exerciseStates?: readonly ExerciseStateMasteryInput[];
+  recoveryCooldownMs?: number;
 }): LessonProgress {
   const {
     existing,
@@ -726,6 +1237,8 @@ export function applyCodingAttemptToProgress(options: {
     taintedExerciseIds,
     variantsByOriginal,
     hasOverdueReview,
+    exerciseStates,
+    recoveryCooldownMs,
   } = options;
   const now = new Date().toISOString();
   const combined = [...allAttemptsForLesson, attempt];
@@ -735,6 +1248,9 @@ export function applyCodingAttemptToProgress(options: {
     taintedExerciseIds,
     variantsByOriginal,
     requiredExerciseIds,
+    exerciseStates,
+    passedGateAssessment,
+    recoveryCooldownMs,
   });
 
   const masteryState = computeLessonMasteryState({
@@ -746,6 +1262,8 @@ export function applyCodingAttemptToProgress(options: {
     hasOverdueReview: hasOverdueReview ?? existing?.masteryState === 'REVIEW_NEEDED',
     taintedExerciseIds,
     variantsByOriginal,
+    exerciseStates,
+    recoveryCooldownMs,
   });
 
   return {
@@ -773,6 +1291,7 @@ export function aggregateSkillEvidence(options: {
   linkedProjectIds: string[];
   taintedExerciseIds?: ReadonlySet<string>;
   redeemedExerciseIds?: ReadonlySet<string>;
+  referenceRevealedProjectIds?: ReadonlySet<string>;
 }): SkillEvidence {
   const {
     skillId,
@@ -849,8 +1368,13 @@ export function aggregateSkillEvidence(options: {
 /**
  * Computes the calendar day key (`YYYY-MM-DD`) in Vietnam local time (`UTC+07:00`).
  */
-export function getVietnamStudyDayKey(dateInput: Date | string): string {
-  const ms = typeof dateInput === 'string' ? Date.parse(dateInput) : dateInput.getTime();
+export function getVietnamStudyDayKey(dateInput: Date | string | number): string {
+  const ms =
+    typeof dateInput === 'number'
+      ? dateInput
+      : typeof dateInput === 'string'
+        ? Date.parse(dateInput)
+        : dateInput.getTime();
   if (!Number.isFinite(ms)) return '1970-01-01';
   const vnDate = new Date(ms + VIETNAM_UTC_OFFSET_MS);
   return vnDate.toISOString().slice(0, 10);
@@ -858,42 +1382,80 @@ export function getVietnamStudyDayKey(dateInput: Date | string): string {
 
 /**
  * SM-2 Spaced Repetition Scheduler (0-5 recall quality) with:
- * - Duplicate same-day positive-tap idempotency before `dueAt` (prevents double-counting rapid clicks)
- * - `MAX_SM2_INTERVAL_DAYS` (180 days) ceiling so multi-month gaps remain reviewable
- * - Lapse recovery (`quality < 3` resets `repetitions = 0`, `intervalDays = 1`, increments `lapses`).
+ * - Vietnam local study day (`UTC+07:00`) midnight alignment so late-night reviews are ready next morning
+ * - Duplicate same-day positive-tap idempotency before `dueAt` (immune to minor NTP skew)
+ * - Rapid double-tap guard (`SM2_LAPSE_DOUBLE_TAP_GUARD_MS`) on `quality < 3` ("Quên")
+ * - `MAX_SM2_INTERVAL_DAYS` (180 days) ceiling and `NaN`/`Infinity` input clamping
  */
 export function updateSm2ReviewSchedule(
   current: ReviewSchedule,
-  quality: 0 | 1 | 2 | 3 | 4 | 5,
+  quality: 0 | 1 | 2 | 3 | 4 | 5 | number,
   nowDate: Date = new Date(),
 ): ReviewSchedule {
-  const nowMs = nowDate.getTime();
+  const rawNowMs = nowDate instanceof Date ? nowDate.getTime() : Date.parse(String(nowDate));
+  const nowMs = Number.isFinite(rawNowMs) ? rawNowMs : Date.now();
+  const safeNowDate = new Date(nowMs);
   const dueMs = Date.parse(current.dueAt);
-  const lastMs = current.lastReviewedAt ? Date.parse(current.lastReviewedAt) : NaN;
+  const lastMs = current.lastReviewedAt ? Date.parse(current.lastReviewedAt) : Number.NaN;
 
-  // Idempotent guard: if already positively reviewed (`repetitions >= 1`) on the exact same Vietnam study day
-  // and `dueAt` is still in the future, a duplicate `quality >= 3` tap does not inflate repetitions/intervals twice.
+  const qNum = Number.isFinite(quality) ? Math.min(5, Math.max(0, Math.round(quality))) : 0;
+  let repetitions =
+    Number.isFinite(current.repetitions) && current.repetitions >= 0
+      ? Math.floor(current.repetitions)
+      : 0;
+  let intervalDays =
+    Number.isFinite(current.intervalDays) && current.intervalDays >= 1
+      ? Math.min(MAX_SM2_INTERVAL_DAYS, Math.round(current.intervalDays))
+      : 1;
+  let easeFactor =
+    Number.isFinite(current.easeFactor)
+      ? Math.min(3.0, Math.max(1.3, current.easeFactor))
+      : 2.5;
+  let lapses =
+    Number.isFinite(current.lapses) && current.lapses >= 0
+      ? Math.floor(current.lapses)
+      : 0;
+
+  // 1. Same-Vietnam-day duplicate positive-tap idempotency before `dueAt`
   if (
-    quality >= 3 &&
-    current.repetitions >= 1 &&
+    qNum >= 3 &&
+    repetitions >= 1 &&
     Number.isFinite(lastMs) &&
     Number.isFinite(dueMs) &&
-    nowMs >= lastMs &&
     nowMs < dueMs &&
-    getVietnamStudyDayKey(nowDate) === getVietnamStudyDayKey(new Date(lastMs))
+    getVietnamStudyDayKey(safeNowDate) === getVietnamStudyDayKey(new Date(lastMs))
   ) {
     return {
       ...current,
-      lastReviewedAt: nowDate.toISOString(),
+      intervalDays,
+      easeFactor: Number(easeFactor.toFixed(2)),
+      repetitions,
+      lapses,
+      lastReviewedAt: safeNowDate.toISOString(),
     };
   }
 
-  let repetitions = current.repetitions;
-  let intervalDays = current.intervalDays;
-  let easeFactor = current.easeFactor;
-  let lapses = current.lapses;
+  // 2. Rapid accidental double-tap guard on quality < 3 ("Quên") within 10s
+  if (
+    qNum < 3 &&
+    repetitions === 0 &&
+    intervalDays === 1 &&
+    Number.isFinite(lastMs) &&
+    Number.isFinite(dueMs) &&
+    nowMs < dueMs &&
+    Math.abs(nowMs - lastMs) < SM2_LAPSE_DOUBLE_TAP_GUARD_MS
+  ) {
+    return {
+      ...current,
+      intervalDays: 1,
+      easeFactor: Number(easeFactor.toFixed(2)),
+      repetitions: 0,
+      lapses,
+      lastReviewedAt: safeNowDate.toISOString(),
+    };
+  }
 
-  if (quality < 3) {
+  if (qNum < 3) {
     repetitions = 0;
     intervalDays = 1;
     lapses += 1;
@@ -908,11 +1470,12 @@ export function updateSm2ReviewSchedule(
     repetitions += 1;
   }
 
-  const nextEase = easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * (0.02)));
+  const nextEase = easeFactor + (0.1 - (5 - qNum) * (0.08 + (5 - qNum) * 0.02));
   easeFactor = Number(Math.min(3.0, Math.max(1.3, nextEase)).toFixed(2));
 
   const boundedInterval = Math.min(MAX_SM2_INTERVAL_DAYS, Math.max(1, intervalDays));
-  const nextDue = new Date(nowMs + boundedInterval * 24 * 60 * 60 * 1000);
+  const todayVnDayIdx = getVietnamStudyDayIndex(nowMs);
+  const nextDueMs = getVietnamStudyDayStartUtcMs(todayVnDayIdx + boundedInterval);
 
   return {
     ...current,
@@ -920,8 +1483,8 @@ export function updateSm2ReviewSchedule(
     easeFactor,
     repetitions,
     lapses,
-    dueAt: nextDue.toISOString(),
-    lastReviewedAt: nowDate.toISOString(),
+    dueAt: new Date(nextDueMs).toISOString(),
+    lastReviewedAt: safeNowDate.toISOString(),
   };
 }
 
@@ -934,24 +1497,25 @@ export interface PrioritizedSm2Backlog {
 /**
  * Caps daily overdue SM-2 review load after multi-week study breaks so a large backlog
  * never deadlocks the learner's weekly budget. Orders overdue items by highest lapse risk
- * and oldest `dueAt` first.
+ * and oldest epoch `dueAt` first.
  */
 export function prioritizeSm2Backlog(
   schedules: readonly ReviewSchedule[],
   nowDate: Date = new Date(),
   maxDailyItems = 15,
 ): PrioritizedSm2Backlog {
-  const nowIso = nowDate.toISOString();
+  const rawNowMs = nowDate instanceof Date ? nowDate.getTime() : Date.parse(String(nowDate));
+  const nowMs = Number.isFinite(rawNowMs) ? rawNowMs : Date.now();
   const safeCap =
     typeof maxDailyItems === 'number' && Number.isFinite(maxDailyItems)
       ? Math.max(1, Math.floor(maxDailyItems))
       : 15;
   const overdue = schedules
-    .filter((item) => item.dueAt <= nowIso)
+    .filter((item) => parseSm2DueMs(item.dueAt) <= nowMs)
     .sort((a, b) => {
       if (b.lapses !== a.lapses) return b.lapses - a.lapses;
-      const dueCmp = a.dueAt.localeCompare(b.dueAt);
-      if (dueCmp !== 0) return dueCmp;
+      const dueDiff = parseSm2DueMs(a.dueAt) - parseSm2DueMs(b.dueAt);
+      if (dueDiff !== 0) return dueDiff;
       return a.id.localeCompare(b.id);
     });
 

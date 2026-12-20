@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { CodingAttempt, ExecutionRuntime, Exercise } from '@/types/domain';
 import {
+  attachVisibilityAwareEditorLayout,
   getSharedPyodideClient,
   type PythonRunResult,
   type PythonRunnerStatus,
@@ -30,7 +31,16 @@ import { RuntimeNotice } from '@/components/RuntimeNotice';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 import { CopyablePre } from '@/components/ForgeMotifs';
 import { verifyLocalExerciseReceipt } from '@/lib/code-runner/localReceipt';
-import { db, ensureInitializedStorage, recordExerciseHintReveal } from '@/lib/storage/db';
+import {
+  createDebouncedDraftSaver,
+  ensureInitializedStorage,
+  formatStorageQuotaErrorVi,
+  isQuotaExceededError,
+  readExerciseHydrationState,
+  recordExerciseHintReveal,
+  saveExerciseDraftCode,
+  type DebouncedDraftSaverController,
+} from '@/lib/storage/db';
 
 const MonacoEditor = dynamic(
   async () => {
@@ -40,6 +50,54 @@ const MonacoEditor = dynamic(
   },
   { ssr: false },
 );
+
+const MONACO_EDITOR_OPTIONS = {
+  minimap: { enabled: false },
+  fontSize: 14,
+  lineHeight: 22,
+  tabSize: 4,
+  fontLigatures: false,
+  scrollBeyondLastLine: false,
+  automaticLayout: false,
+} as const;
+
+function resolveDocumentDarkMode(): boolean {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return false;
+  }
+  const explicitTheme = document.documentElement.getAttribute('data-theme');
+  if (explicitTheme === 'dark') return true;
+  if (explicitTheme === 'light') return false;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+}
+
+function useEffectiveDarkMode(): boolean {
+  const [isDark, setIsDark] = useState<boolean>(resolveDocumentDarkMode);
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+    const sync = () => setIsDark(resolveDocumentDarkMode());
+    sync();
+
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    const media =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+    media?.addEventListener('change', sync);
+
+    return () => {
+      observer.disconnect();
+      media?.removeEventListener('change', sync);
+    };
+  }, []);
+
+  return isDark;
+}
 
 export interface CodePlaygroundPanelProps {
   titleVi: string;
@@ -74,6 +132,13 @@ export function CodePlaygroundPanel({
   problemSlot,
   onAttemptRecorded,
 }: CodePlaygroundPanelProps) {
+  const rawUid = useId();
+  const ownerId = useMemo(
+    () => `playground-${rawUid.replace(/[^a-zA-Z0-9_-]/g, '')}-${exercise?.id ?? 'free'}`,
+    [rawUid, exercise?.id],
+  );
+  const isDark = useEffectiveDarkMode();
+
   const [code, setCode] = useState(initialCode);
   const [stdin, setStdin] = useState(initialStdin);
   const [usePlainEditor, setUsePlainEditor] = useState(true);
@@ -89,39 +154,133 @@ export function CodePlaygroundPanel({
   const [receiptInput, setReceiptInput] = useState('');
   const [receiptFeedback, setReceiptFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
   const [hasPriorAttempt, setHasPriorAttempt] = useState(false);
-  const confirmSolutionDialogRef = useRef<HTMLDialogElement>(null);
+  const [hasPassedBefore, setHasPassedBefore] = useState(false);
 
-  useEffect(() => {
-    if (!exercise) return;
-    let active = true;
-    void ensureInitializedStorage()
-      .then(async () => {
-        const [persisted, priorAttemptsCount] = await Promise.all([
-          db.exerciseStates.get(exercise.id),
-          db.codingAttempts.where('exerciseId').equals(exercise.id).count(),
-        ]);
-        if (!active) return;
-        if (priorAttemptsCount > 0) {
-          setHasPriorAttempt(true);
-        }
-        if (!persisted) return;
-        setHintState((prev) => ({
-          ...prev,
-          highestLevelRevealed: Math.max(
-            prev.highestLevelRevealed,
-            persisted.maxHintLevelRevealed,
-          ) as HintLadderRevealState['highestLevelRevealed'],
-          usedSolutionReveal: prev.usedSolutionReveal || persisted.usedSolutionReveal,
-        }));
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [exercise]);
+  const confirmSolutionDialogRef = useRef<HTMLDialogElement>(null);
+  const dialogPointerDownInsideRef = useRef(false);
+  const mountedRef = useRef(true);
+  const activeRunTokenRef = useRef<string | null>(null);
+  const userEditedRef = useRef(false);
+  const draftSaverRef = useRef<DebouncedDraftSaverController | null>(null);
+  const monacoContainerRef = useRef<HTMLDivElement>(null);
+  const monacoEditorRef = useRef<{ layout: () => void } | null>(null);
+  const monacoLayoutCleanupRef = useRef<(() => void) | null>(null);
 
   const canRunInBrowser = executionRuntime === 'PYODIDE_BROWSER';
   const isSplit = layoutMode === 'split';
+
+  // Consumer lifecycle registration with PyodideRunnerClient (ISS-08-003/004 & ISS-16-001)
+  useEffect(() => {
+    mountedRef.current = true;
+    if (!canRunInBrowser) {
+      return () => {
+        mountedRef.current = false;
+      };
+    }
+    const release = getSharedPyodideClient().acquireConsumer(ownerId);
+    return () => {
+      mountedRef.current = false;
+      activeRunTokenRef.current = null;
+      release();
+    };
+  }, [canRunInBrowser, ownerId]);
+
+  // Dispose Monaco visibility-aware ResizeObserver when switching back to plain textarea or unmounting
+  useEffect(() => {
+    if (usePlainEditor && monacoLayoutCleanupRef.current) {
+      monacoLayoutCleanupRef.current();
+      monacoLayoutCleanupRef.current = null;
+      monacoEditorRef.current = null;
+    }
+  }, [usePlainEditor]);
+
+  useEffect(() => {
+    return () => {
+      if (monacoLayoutCleanupRef.current) {
+        monacoLayoutCleanupRef.current();
+        monacoLayoutCleanupRef.current = null;
+      }
+      monacoEditorRef.current = null;
+    };
+  }, []);
+
+  // Re-layout Monaco once when switching back to mobile 'code' tab or toggling focus mode
+  useEffect(() => {
+    if (!usePlainEditor && monacoEditorRef.current) {
+      requestAnimationFrame(() => {
+        try {
+          monacoEditorRef.current?.layout();
+        } catch {
+          // Ignore layout race if unmounted
+        }
+      });
+    }
+  }, [mobileTab, focusEditor, usePlainEditor]);
+
+  // Hydrate persisted draftCode / latest passing attempt + attach anti-write-storm autosaver (0 idle writes!)
+  useEffect(() => {
+    if (!exercise) return;
+    let active = true;
+    userEditedRef.current = false;
+    const exId = exercise.id;
+    const exLessonId = exercise.lessonId;
+
+    const saver = createDebouncedDraftSaver({
+      initialSavedValue: initialCode,
+      debounceMs: 800,
+      persist: async (nextDraft) => {
+        try {
+          await saveExerciseDraftCode(exId, exLessonId, nextDraft);
+        } catch (err) {
+          if (active && mountedRef.current && isQuotaExceededError(err)) {
+            setSaveError(formatStorageQuotaErrorVi('lưu bản nháp code'));
+          }
+          throw err;
+        }
+      },
+    });
+    draftSaverRef.current = saver;
+
+    void ensureInitializedStorage()
+      .then(async () => {
+        const hydration = await readExerciseHydrationState(exId, initialCode);
+        if (!active || !mountedRef.current) return;
+        if (hydration.priorAttemptsCount > 0) {
+          setHasPriorAttempt(true);
+        }
+        if (hydration.hasPassedAttempt) {
+          setHasPassedBefore(true);
+        }
+        if (!userEditedRef.current) {
+          saver.markHydratedValue(hydration.hydratedCode);
+          setCode(hydration.hydratedCode);
+        }
+        const persisted = hydration.interactionState;
+        if (persisted) {
+          setHintState((prev) => ({
+            ...prev,
+            highestLevelRevealed: Math.max(
+              prev.highestLevelRevealed,
+              persisted.maxHintLevelRevealed,
+            ) as HintLadderRevealState['highestLevelRevealed'],
+            usedSolutionReveal: prev.usedSolutionReveal || persisted.usedSolutionReveal,
+          }));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+      draftSaverRef.current = null;
+      void saver.dispose().catch(() => undefined);
+    };
+  }, [exercise, initialCode]);
+
+  const handleCodeChange = (nextCode: string) => {
+    userEditedRef.current = true;
+    setCode(nextCode);
+    draftSaverRef.current?.schedule(nextCode);
+  };
 
   const usesStdinByDesign =
     !exercise ||
@@ -132,22 +291,41 @@ export function CodePlaygroundPanel({
     );
 
   const recordAttempt = async (attempt: CodingAttempt, runResult: PythonRunResult) => {
+    if (!mountedRef.current) return false;
     setIsSaving(true);
     try {
       await onAttemptRecorded?.(attempt, runResult);
-      setHasPriorAttempt(true);
+      if (mountedRef.current) {
+        setHasPriorAttempt(true);
+        if (attempt.passed) {
+          setHasPassedBefore(true);
+        }
+      }
       return true;
-    } catch {
-      setSaveError('Chưa lưu được tiến độ vào IndexedDB. Hãy chạy lại một lần nữa.');
+    } catch (err) {
+      if (mountedRef.current) {
+        setSaveError(
+          isQuotaExceededError(err)
+            ? formatStorageQuotaErrorVi('ghi nhận lần chạy bài tập')
+            : 'Chưa lưu được tiến độ vào IndexedDB. Hãy chạy lại một lần nữa.',
+        );
+      }
       return false;
     } finally {
-      setIsSaving(false);
+      if (mountedRef.current) {
+        setIsSaving(false);
+      }
     }
   };
 
   const handleRun = async () => {
     if (!canRunInBrowser) return;
+    if (draftSaverRef.current?.isDirty()) {
+      await draftSaverRef.current.flushNow().catch(() => undefined);
+    }
     const client = getSharedPyodideClient();
+    const runToken = `${ownerId}-${Date.now()}`;
+    activeRunTokenRef.current = runToken;
     setSaveError(null);
     setResult(null);
     setStatus('running');
@@ -157,7 +335,12 @@ export function CodePlaygroundPanel({
       requiredPackages,
       testCases: exercise?.testCases ?? [],
       timeoutMs: 5000,
+      ownerId,
+      runToken,
     });
+    if (!mountedRef.current || activeRunTokenRef.current !== runToken) {
+      return;
+    }
     if (exercise && onAttemptRecorded && runResult.status === 'completed') {
       const attempt: CodingAttempt = {
         id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -175,26 +358,39 @@ export function CodePlaygroundPanel({
         createdAt: new Date().toISOString(),
       };
       if (!(await recordAttempt(attempt, runResult))) {
-        setStatus('error');
+        if (mountedRef.current) setStatus('error');
         return;
       }
+      draftSaverRef.current?.markHydratedValue(code);
     }
+    if (!mountedRef.current) return;
     setStatus(runResult.status);
     setResult(runResult);
   };
 
   const handleStop = () => {
-    getSharedPyodideClient().stop();
+    activeRunTokenRef.current = null;
+    getSharedPyodideClient().stop(ownerId);
     setStatus('stopped');
   };
 
   const handleReset = () => {
-    getSharedPyodideClient().reset();
+    activeRunTokenRef.current = null;
+    getSharedPyodideClient().reset(ownerId);
+    draftSaverRef.current?.cancelPending();
+    userEditedRef.current = false;
     setCode(initialCode);
     setStdin(initialStdin);
     setResult(null);
     setSaveError(null);
     setStatus('idle');
+    if (exercise) {
+      draftSaverRef.current?.markHydratedValue(initialCode);
+      const resetDraftValue = hasPriorAttempt ? initialCode : undefined;
+      void saveExerciseDraftCode(exercise.id, exercise.lessonId, resetDraftValue).catch(
+        () => undefined,
+      );
+    }
   };
 
   const handleRequestHintLevel = (targetLevel: 1 | 2 | 3 | 4 | 5 | 6) => {
@@ -270,7 +466,9 @@ export function CodePlaygroundPanel({
         createdAt: new Date().toISOString(),
       };
       if (!(await recordAttempt(attempt, verifiedResult))) return;
+      draftSaverRef.current?.markHydratedValue(code);
     }
+    if (!mountedRef.current) return;
     setStatus('completed');
     setResult(verifiedResult);
     setReceiptFeedback({
@@ -300,6 +498,7 @@ export function CodePlaygroundPanel({
         id={`stdin-${exercise?.id ?? 'playground'}`}
         value={stdin}
         onChange={(e) => setStdin(e.target.value)}
+        spellCheck={false}
         rows={isSplit ? 1 : 2}
         placeholder="Ví dụ:&#10;3&#10;420"
         className="w-full rounded-md border p-2 font-mono text-xs"
@@ -323,8 +522,8 @@ export function CodePlaygroundPanel({
           {hintState.usedSolutionReveal && (
             <span className="block sm:inline sm:ml-2 font-semibold" style={{ color: 'var(--warning)' }}>
               {hasVariantExercise
-                ? '(Đã mở L6 — lưu vết lâu dài; hãy tự giải bài biến thể để khôi phục tính tự lực cho Mastery)'
-                : '(Đã mở L6 — lưu vết lâu dài; bài vẫn đạt để mở khóa bài tiếp theo nhưng bài học này chưa có biến thể khôi phục nên MASTERED tạm khóa)'}
+                ? '(Đã mở lời giải L6 — lưu vết lâu dài; hãy tự giải bài biến thể với gợi ý <= L4 để khôi phục tính tự lực cho Mastery)'
+                : '(Đã mở lời giải L6 — lưu vết lâu dài; bài vẫn đạt để mở khóa bài tiếp theo nhưng bài học này chưa có biến thể khôi phục nên MASTERED tạm khóa)'}
             </span>
           )}
         </div>
@@ -394,10 +593,14 @@ export function CodePlaygroundPanel({
       <dialog
         ref={confirmSolutionDialogRef}
         aria-label="Xác nhận mở lời giải đối chiếu cấp 6"
+        onPointerDown={(e) => {
+          dialogPointerDownInsideRef.current = e.target !== confirmSolutionDialogRef.current;
+        }}
         onClick={(e) => {
-          if (e.target === confirmSolutionDialogRef.current) {
+          if (e.target === confirmSolutionDialogRef.current && !dialogPointerDownInsideRef.current) {
             confirmSolutionDialogRef.current?.close();
           }
+          dialogPointerDownInsideRef.current = false;
         }}
       >
         <div className="p-5 space-y-4">
@@ -412,7 +615,7 @@ export function CodePlaygroundPanel({
             {hasVariantExercise ? (
               <>
                 nhưng để đạt <code>MASTERED</code> bạn cần tự giải độc lập (chỉ dùng tối đa gợi
-                ý L4) trên <strong>bài tập biến thể</strong> của kỹ năng này.
+                ý L4) trên <strong>bài tập biến thể</strong> của bài học (hoặc giải lại sạch 0 gợi ý sau khi hoàn tất biến thể &amp; thời gian nghỉ).
               </>
             ) : (
               <>
@@ -450,23 +653,24 @@ export function CodePlaygroundPanel({
       }}
     >
       <div className="text-xs leading-relaxed">
-        <strong>Bài thực hành chạy cục bộ trên Windows 11</strong> (không hiển thị nút chạy trong trình duyệt vì bài cần thư viện/phần cứng cục bộ). Hãy dán mã nguồn hoàn chỉnh vào khung bên dưới, lưu cùng nội dung vào <code>solution.py</code> và chạy lệnh kiểm thử:
+        <strong>Bài thực hành môi trường cục bộ (63/460 bài cần Python/GPU máy trạm):</strong>{' '}
+        397/460 bài tập của AI Forge chạy trực tiếp trên trình duyệt; riêng bài này cần thư viện hoặc phần cứng cục bộ nên không hiện nút chạy Web Worker. Nếu bạn đang truy cập từ bản Web, hãy tải kho mã nguồn AI Forge về máy cá nhân đã cài <code>.venv</code>, lưu mã nguồn vào <code>solution.py</code>, chạy lệnh kiểm thử dưới đây trên Windows PowerShell rồi dán biên lai tự kiểm chứng cá nhân vào ô xác nhận (cơ chế đối chiếu SHA-256 giúp tránh dán nhầm file hoặc starter chưa sửa khi tự học, không thay thế thi có giám sát):
       </div>
       {exercise && (
         <div className="space-y-2">
           <CopyablePre
-            rawText={`npm run verify:exercise -- ${exercise.id} solution.py`}
+            rawText={`npm.cmd run verify:exercise -- ${exercise.id} solution.py`}
             className="rounded border px-2.5 py-1.5 text-xs font-mono overflow-x-auto m-0"
             style={{ backgroundColor: 'var(--bg-code)', borderColor: 'var(--border-hairline)' }}
           >
-            <code>{`npm run verify:exercise -- ${exercise.id} solution.py`}</code>
+            <code>{`npm.cmd run verify:exercise -- ${exercise.id} solution.py`}</code>
           </CopyablePre>
           <div className="space-y-1.5">
             <label
               htmlFor={`local-receipt-${exercise.id}`}
               className="block text-xs font-semibold"
             >
-              Biên lai xác thực cục bộ (Local Receipt — đối chiếu SHA-256 với code trong khung)
+              Biên lai tự kiểm chứng cục bộ (đối chiếu SHA-256 với code trong khung soạn thảo)
             </label>
             <div className="flex flex-wrap gap-2">
               <input
@@ -478,7 +682,7 @@ export function CodePlaygroundPanel({
                   setReceiptFeedback(null);
                 }}
                 placeholder={`AIFORGE-RECEIPT-V1:${exercise.id}:...`}
-                className="flex-1 min-w-[220px] rounded-md border px-2.5 py-1.5 font-mono text-xs"
+                className="flex-1 min-w-[220px] max-w-full rounded-md border px-2.5 py-1.5 font-mono text-xs"
                 style={{
                   backgroundColor: 'var(--bg-code)',
                   borderColor: 'var(--border-strong)',
@@ -528,6 +732,15 @@ export function CodePlaygroundPanel({
             >
               <MarkdownLesson inline content={titleVi} />
             </h2>
+            {exercise && hasPassedBefore && (
+              <span
+                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold"
+                style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+              >
+                <CheckCircle2 size={12} strokeWidth={1.75} aria-hidden="true" />
+                <span>Đã vượt qua bài tập này</span>
+              </span>
+            )}
             <label
               htmlFor={`code-editor-${exercise?.id ?? 'playground'}`}
               className="sr-only"
@@ -560,6 +773,7 @@ export function CodePlaygroundPanel({
             <button
               type="button"
               className="btn-secondary text-xs"
+              aria-pressed={!usePlainEditor}
               onClick={() => setUsePlainEditor((v) => !v)}
             >
               {usePlainEditor ? 'Mở Monaco Editor' : 'Dùng khung nhập nhanh'}
@@ -610,7 +824,7 @@ export function CodePlaygroundPanel({
               id={`code-editor-${exercise?.id ?? 'playground'}`}
               aria-label="Trình soạn thảo mã Python"
               value={code}
-              onChange={(e) => setCode(e.target.value)}
+              onChange={(e) => handleCodeChange(e.target.value)}
               spellCheck={false}
               rows={isSplit ? 15 : 11}
               className="w-full rounded-md border p-2.5 font-mono text-sm leading-snug"
@@ -623,6 +837,8 @@ export function CodePlaygroundPanel({
             />
           ) : (
             <div
+              ref={monacoContainerRef}
+              data-monaco-theme={isDark ? 'vs-dark' : 'vs'}
               className="rounded-md border overflow-hidden"
               style={{
                 borderColor: 'var(--border-hairline)',
@@ -632,18 +848,23 @@ export function CodePlaygroundPanel({
               <MonacoEditor
                 height={isSplit ? '296px' : '248px'}
                 defaultLanguage="python"
+                path={`aiforge://${exercise?.id ?? ownerId}.py`}
+                saveViewState={false}
+                theme={isDark ? 'vs-dark' : 'vs'}
                 loading={<span role="status" className="p-3 block text-xs">Đang mở trình soạn thảo Monaco…</span>}
                 value={code}
-                onChange={(val) => setCode(val ?? '')}
-                options={{
-                  minimap: { enabled: false },
-                  fontSize: 14,
-                  lineHeight: 22,
-                  tabSize: 4,
-                  fontLigatures: false,
-                  scrollBeyondLastLine: false,
-                  automaticLayout: true,
+                onChange={(val) => handleCodeChange(val ?? '')}
+                onMount={(editor) => {
+                  if (monacoLayoutCleanupRef.current) {
+                    monacoLayoutCleanupRef.current();
+                  }
+                  monacoEditorRef.current = editor;
+                  monacoLayoutCleanupRef.current = attachVisibilityAwareEditorLayout(
+                    editor,
+                    monacoContainerRef.current,
+                  );
                 }}
+                options={MONACO_EDITOR_OPTIONS}
               />
             </div>
           )}
@@ -911,7 +1132,6 @@ export function CodePlaygroundPanel({
       className={embeddedInExercise ? 'space-y-3' : 'surface-card p-4 space-y-3'}
       aria-label={cleanAriaTitle}
     >
-
       {editorAndResultsPane}
     </section>
   );

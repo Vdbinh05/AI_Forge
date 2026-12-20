@@ -51,6 +51,9 @@ def build_classifier(
         if freeze_backbone:
             for p in net.parameters():
                 p.requires_grad = False
+            for m in net.modules():
+                if isinstance(m, nn.BatchNorm2d):
+                    m.eval()
         in_features = net.fc.in_features
         net.fc = nn.Linear(in_features, num_classes)
         return net
@@ -61,6 +64,9 @@ def build_classifier(
         if freeze_backbone:
             for p in net.parameters():
                 p.requires_grad = False
+            for m in net.modules():
+                if isinstance(m, nn.BatchNorm2d):
+                    m.eval()
         in_features = net.classifier[-1].in_features
         net.classifier[-1] = nn.Linear(in_features, num_classes)
         return net

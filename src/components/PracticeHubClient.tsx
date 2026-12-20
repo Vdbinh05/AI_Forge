@@ -1,11 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Code2 } from 'lucide-react';
-import type { CodingAttempt, Exercise } from '@/types/domain';
-import { getLessonNode } from '@/lib/content/curriculum';
-import { db, ensureInitializedStorage } from '@/lib/storage/db';
+import type { Exercise } from '@/types/domain';
+import { GRAPH_LESSONS, getLessonNode } from '@/lib/content/curriculum';
+import { computeIndependentSolvedExerciseIds } from '@/lib/assessments/mastery';
+import {
+  getLessonCoreRequiredExerciseIds,
+  getLessonMasteryGateId,
+  getLessonVariantsMap,
+} from '@/lib/curriculum/prerequisites';
+import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
+import {
+  ensureInitializedStorage,
+  subscribeLiveQueryWhenVisible,
+} from '@/lib/storage/db';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 import { RemedialDrillClient } from '@/components/RemedialDrillClient';
 
@@ -18,6 +28,8 @@ export interface ExerciseSummaryItem {
   estMinutes: number;
 }
 
+const ALL_LESSON_IDS = GRAPH_LESSONS.map((l) => l.id);
+
 export function PracticeHubClient({
   exercises,
   initialDrillId = null,
@@ -27,39 +39,66 @@ export function PracticeHubClient({
   initialDrillId?: string | null;
   initialDrillExercises?: Exercise[];
 }) {
-  const [attempts, setAttempts] = useState<CodingAttempt[]>([]);
+  const [progress, setProgress] = useState<Awaited<ReturnType<typeof readCurriculumProgress>>>();
   const [filterLevel, setFilterLevel] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     let active = true;
-    void ensureInitializedStorage().then(async () => {
-      const all = await db.codingAttempts.toArray();
-      if (!active) return;
-      setAttempts(all);
-    });
+    const subscription = ensureInitializedStorage()
+      .then(() => {
+        if (!active) return;
+        return subscribeLiveQueryWhenVisible(readCurriculumProgress, {
+          next: (snap) => {
+            if (active) setProgress(snap);
+          },
+        });
+      })
+      .catch(() => {});
     return () => {
       active = false;
+      void subscription.then((sub) => sub?.unsubscribe());
     };
   }, []);
+
+  const independentSolvedSet = useMemo(() => {
+    if (!progress) return new Set<string>();
+    return computeIndependentSolvedExerciseIds({
+      lessonIds: ALL_LESSON_IDS,
+      codingAttempts: progress.codingAttempts,
+      taintedExerciseIds: progress.taintedExerciseIds,
+      exerciseStates: progress.exerciseStates,
+      getCoreIds: getLessonCoreRequiredExerciseIds,
+      getVariantsMap: getLessonVariantsMap,
+      isGatePassed: (lessonId) => {
+        const gateId =
+          getLessonMasteryGateId(lessonId) ??
+          (lessonId === 'lesson-p00-01' ? 'assess-diag-00' : undefined);
+        return Boolean(gateId && progress.completedRefIds.has(gateId));
+      },
+    });
+  }, [progress]);
+
+  const attempts = progress?.codingAttempts ?? [];
 
   const rawQ = searchQuery.trim().toLowerCase();
   const q = rawQ === 'track_da' ? 'track-da' : rawQ;
   const filtered = exercises.filter((ex) => {
     if (filterLevel !== 'ALL' && ex.level !== filterLevel) return false;
     if (!q) return true;
-    const lessonPhaseId = getLessonNode(ex.lessonId)?.phaseId?.toLowerCase() ?? '';
+    const lessonNode = getLessonNode(ex.lessonId);
+    const lessonPhaseId = lessonNode?.phaseId?.toLowerCase() ?? '';
+    const lessonTitle = lessonNode?.titleVi?.toLowerCase() ?? '';
     return (
       ex.titleVi.toLowerCase().includes(q) ||
       ex.id.toLowerCase().includes(q) ||
       ex.lessonId.toLowerCase().includes(q) ||
-      lessonPhaseId.includes(q)
+      lessonPhaseId.includes(q) ||
+      lessonTitle.includes(q)
     );
   });
 
-  const solvedIndependentCount = exercises.filter((ex) =>
-    attempts.some((a) => a.exerciseId === ex.id && a.passed && !a.usedSolutionReveal),
-  ).length;
+  const solvedIndependentCount = exercises.filter((ex) => independentSolvedSet.has(ex.id)).length;
 
   return (
     <div className="space-y-5">
@@ -112,7 +151,7 @@ export function PracticeHubClient({
             className="block text-xs font-medium mb-1"
             style={{ color: 'var(--text-muted)' }}
           >
-            Tìm theo chủ đề, mã bài học hoặc nhánh (vd: track-da, sqlite)
+            Tìm theo chủ đề, bài học hoặc nhánh (vd: track-da, sqlite)
           </label>
           <input
             id="exercise-search-filter"
@@ -131,7 +170,9 @@ export function PracticeHubClient({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.map((ex) => {
           const exAttempts = attempts.filter((a) => a.exerciseId === ex.id);
-          const independentPass = exAttempts.some((a) => a.passed && !a.usedSolutionReveal);
+          const independentPass = independentSolvedSet.has(ex.id);
+          const rawPassed = exAttempts.some((a) => a.passed);
+          const parentLesson = getLessonNode(ex.lessonId);
           return (
             <article key={ex.id} className="surface-card p-4 flex flex-col justify-between gap-3">
               <div className="space-y-1.5">
@@ -150,7 +191,7 @@ export function PracticeHubClient({
                 <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                   Thuộc bài:{' '}
                   <Link href={`/learn/${ex.lessonId}`} style={{ color: 'var(--accent)' }}>
-                    {ex.lessonId}
+                    {parentLesson?.titleVi ?? ex.lessonId}
                   </Link>
                 </div>
               </div>
@@ -161,14 +202,22 @@ export function PracticeHubClient({
               >
                 <span
                   className="text-xs inline-flex items-center gap-1.5"
-                  style={{ color: independentPass ? 'var(--success)' : 'var(--text-muted)' }}
+                  style={{
+                    color: independentPass
+                      ? 'var(--success)'
+                      : rawPassed
+                        ? 'var(--warning)'
+                        : 'var(--text-muted)',
+                  }}
                 >
                   <CheckCircle2 size={14} strokeWidth={1.5} aria-hidden="true" />
                   {independentPass
                     ? 'Đã giải độc lập'
-                    : exAttempts.length > 0
-                      ? `${exAttempts.length} lần thử`
-                      : 'Chưa làm'}
+                    : rawPassed
+                      ? 'Đã đạt (có gợi ý sâu)'
+                      : exAttempts.length > 0
+                        ? `${exAttempts.length} lần thử`
+                        : 'Chưa làm'}
                 </span>
                 <Link href={`/practice/${ex.id}`} className="btn-primary text-xs no-underline">
                   <Code2 size={14} strokeWidth={1.5} aria-hidden="true" />

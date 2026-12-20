@@ -13,6 +13,7 @@ import {
   computeEffectiveLessonExerciseSets,
   computeLessonMasteryState,
   gradeAssessmentSubmission,
+  isSm2ScheduleDue,
 } from '@/lib/assessments/mastery';
 import { sha256Hex } from '@/lib/code-runner/localReceipt';
 import { scoreDiagnosticAssessment } from '@/lib/diagnostic/scorer';
@@ -99,10 +100,10 @@ export function getLessonVariantsMap(lessonId: string): Record<string, string[]>
   return variantsByLesson.get(lessonId) ?? {};
 }
 
-export function hasPythonQuickReview(diagnostic: DiagnosticResult | null): boolean {
+export function hasPythonQuickReview(diagnostic?: DiagnosticResult | null): boolean {
   return (
-    diagnostic?.placements.D2_PY_SYNTAX === 'QUICK_REVIEW' &&
-    diagnostic.placements.D3_CODE_REPAIR === 'QUICK_REVIEW'
+    diagnostic?.placements?.D2_PY_SYNTAX === 'QUICK_REVIEW' &&
+    diagnostic?.placements?.D3_CODE_REPAIR === 'QUICK_REVIEW'
   );
 }
 
@@ -130,20 +131,38 @@ const KNOWN_PRACTICE_DRILL_IDS = new Set([
   'drill-da-ab-stats',
 ]);
 
+function isValidNodeId(id: unknown): id is string {
+  return typeof id === 'string' && id.trim().length > 0;
+}
+
+function hasCompletedNodeId(
+  completedIds: ReadonlySet<string> | null | undefined,
+  requiredId: unknown,
+): boolean {
+  if (!isValidNodeId(requiredId) || !completedIds || typeof completedIds.has !== 'function') {
+    return false;
+  }
+  return completedIds.has(requiredId);
+}
+
 function stripPartSuffix(id: string): string {
+  if (!isValidNodeId(id)) return '';
   return id.split('__part')[0] ?? id;
 }
 
 function getEffectiveMissingPrerequisiteIds(
   id: string,
-  completedIds: ReadonlySet<string>,
+  completedIds?: ReadonlySet<string> | null,
 ): string[] {
   const baseId = stripPartSuffix(id);
+  if (!baseId) return ['__invalid_node__'];
   const altSets = ALTERNATIVE_PREREQUISITE_SETS[baseId];
   if (altSets && altSets.length > 0) {
     let bestMissing: string[] | null = null;
     for (const reqSet of altSets) {
-      const missing = reqSet.filter((requiredId) => !completedIds.has(requiredId));
+      const missing = reqSet
+        .map((reqId) => (isValidNodeId(reqId) ? reqId : '__invalid_prerequisite__'))
+        .filter((requiredId) => !hasCompletedNodeId(completedIds, requiredId));
       if (missing.length === 0) return [];
       if (bestMissing === null || missing.length < bestMissing.length) {
         bestMissing = missing;
@@ -151,9 +170,9 @@ function getEffectiveMissingPrerequisiteIds(
     }
     return bestMissing ?? [];
   }
-  return (nodesById.get(baseId)?.prerequisites ?? []).filter(
-    (requiredId) => !completedIds.has(requiredId),
-  );
+  return (nodesById.get(baseId)?.prerequisites ?? [])
+    .map((reqId) => (isValidNodeId(reqId) ? reqId : '__invalid_prerequisite__'))
+    .filter((requiredId) => !hasCompletedNodeId(completedIds, requiredId));
 }
 
 export function getLessonMasteryGateId(lessonId: string): string | undefined {
@@ -161,7 +180,10 @@ export function getLessonMasteryGateId(lessonId: string): string | undefined {
   return phaseId ? gateByPhase.get(phaseId) : undefined;
 }
 
-export function getMissingPrerequisites(id: string, completedIds: ReadonlySet<string>) {
+export function getMissingPrerequisites(
+  id: string,
+  completedIds: ReadonlySet<string> | null | undefined = new Set(),
+) {
   return getEffectiveMissingPrerequisiteIds(id, completedIds).map(
     (requiredId) =>
       nodesById.get(requiredId) ?? {
@@ -173,15 +195,50 @@ export function getMissingPrerequisites(id: string, completedIds: ReadonlySet<st
   );
 }
 
+export function findActionablePrerequisiteId(
+  targetId: string,
+  completedIds: ReadonlySet<string> | null | undefined = new Set(),
+): string | null {
+  const startBase = stripPartSuffix(targetId);
+  if (!startBase || !nodesById.has(startBase)) return null;
+
+  const visited = new Set<string>([startBase]);
+  const queue: string[] = [...getEffectiveMissingPrerequisiteIds(startBase, completedIds)];
+
+  while (queue.length > 0) {
+    const currentId = queue.shift()!;
+    if (!isValidNodeId(currentId) || visited.has(currentId)) {
+      continue;
+    }
+    visited.add(currentId);
+    if (!nodesById.has(currentId) || hasCompletedNodeId(completedIds, currentId)) {
+      continue;
+    }
+    const missingForCurrent = getEffectiveMissingPrerequisiteIds(currentId, completedIds);
+    if (missingForCurrent.length === 0) {
+      return currentId;
+    }
+    for (const nextReq of missingForCurrent) {
+      if (isValidNodeId(nextReq) && !visited.has(nextReq)) {
+        queue.push(nextReq);
+      }
+    }
+  }
+  return null;
+}
+
 export function getCurriculumActivityHref(id: string): string {
   const baseId = stripPartSuffix(id);
+  if (!baseId) {
+    return '/roadmap';
+  }
   if (baseId.startsWith('review-')) {
     return '/notes';
   }
   if (KNOWN_PRACTICE_DRILL_IDS.has(baseId) || baseId.startsWith('drill-')) {
     return `/practice/${baseId}`;
   }
-  return nodesById.get(baseId)?.href ?? '/practice';
+  return nodesById.get(baseId)?.href ?? '/roadmap';
 }
 
 export interface CurriculumEvidence {
@@ -193,6 +250,7 @@ export interface CurriculumEvidence {
   diagnosticResult: DiagnosticResult | null;
   exerciseStates?: ExerciseInteractionState[];
   reviewSchedules?: ReviewSchedule[];
+  referenceRevealedProjectIds?: ReadonlySet<string>;
   nowIso?: string;
 }
 
@@ -201,10 +259,14 @@ function getStoredVerifiedCodeIds(
   result: AssessmentResult,
   legacyDiagnostic = false,
 ) {
+  const safeAnswers =
+    result && typeof result.answers === 'object' && result.answers !== null
+      ? result.answers
+      : {};
   return questions
     .filter((question) => {
       if (question.type !== 'CODE_DEBUG') return false;
-      const code = result.answers[question.id];
+      const code = safeAnswers[question.id];
       if (legacyDiagnostic && result.codeQuestionDigests === undefined && code === true) return true;
       if (typeof code !== 'string' || code.trim().length === 0) return false;
       return (
@@ -216,19 +278,23 @@ function getStoredVerifiedCodeIds(
 }
 
 function gradeHistoricalAssessment(result: AssessmentResult): AssessmentResult[] {
+  if (!result || !isValidNodeId(result.assessmentId)) return [];
   const rules = gradingRulesById.get(result.assessmentId);
   if (!rules) return [];
+  const safeAnswers =
+    typeof result.answers === 'object' && result.answers !== null ? result.answers : {};
   const grade = gradeAssessmentSubmission({
     assessment: { ...rules, kind: 'MASTERY_GATE' },
-    answers: result.answers,
+    answers: safeAnswers,
     passedCodeQuestionIds: getStoredVerifiedCodeIds(rules.questions, result),
   });
   return [
     {
       ...result,
+      answers: safeAnswers,
       score: grade.score,
       domainBreakdown: grade.domainBreakdown,
-      passed: result.passed && grade.passed,
+      passed: result.passed === true && grade.passed,
     },
   ];
 }
@@ -255,27 +321,76 @@ export function buildTaintedExerciseSet(
   exerciseStates: ExerciseInteractionState[] = [],
 ): Set<string> {
   const tainted = new Set<string>();
-  for (const state of exerciseStates) {
-    if (state.usedSolutionReveal || state.wrongChoiceAttempts > 0) {
+  for (const state of Array.isArray(exerciseStates) ? exerciseStates : []) {
+    if (!state || !isValidNodeId(state.exerciseId)) continue;
+    if (state.usedSolutionReveal === true || (state.wrongChoiceAttempts ?? 0) > 0) {
       tainted.add(state.exerciseId);
     }
   }
-  for (const attempt of codingAttempts) {
-    if (attempt.usedSolutionReveal) {
+  for (const attempt of Array.isArray(codingAttempts) ? codingAttempts : []) {
+    if (!attempt || !isValidNodeId(attempt.exerciseId)) continue;
+    if (attempt.usedSolutionReveal === true) {
       tainted.add(attempt.exerciseId);
     }
   }
   return tainted;
 }
 
+function groupExerciseStatesByLesson(
+  rawStates: readonly ExerciseInteractionState[] | undefined,
+): {
+  validStates: ExerciseInteractionState[];
+  byLesson: Map<string, ExerciseInteractionState[]>;
+} {
+  const validStates: ExerciseInteractionState[] = [];
+  const byLesson = new Map<string, ExerciseInteractionState[]>();
+  for (const st of Array.isArray(rawStates) ? rawStates : []) {
+    if (!st || !isValidNodeId(st.exerciseId)) continue;
+    const mappedLessonId = exercises.get(st.exerciseId)?.[0] ?? st.lessonId;
+    validStates.push(st);
+    if (isValidNodeId(mappedLessonId)) {
+      const list = byLesson.get(mappedLessonId) ?? [];
+      list.push(st);
+      byLesson.set(mappedLessonId, list);
+    }
+  }
+  return { validStates, byLesson };
+}
+
 export function resolveCurriculumProgress(evidence: CurriculumEvidence) {
-  const codingAttempts = evidence.codingAttempts.filter(
-    (attempt) =>
-      exercises.get(attempt.exerciseId)?.[0] === attempt.lessonId &&
-      (!attempt.passed || (attempt.totalTests > 0 && attempt.passedTests === attempt.totalTests)),
+  const rawCodingAttempts = Array.isArray(evidence?.codingAttempts) ? evidence.codingAttempts : [];
+  const rawAssessmentResults = Array.isArray(evidence?.assessmentResults)
+    ? evidence.assessmentResults.filter(
+        (r): r is AssessmentResult => Boolean(r && isValidNodeId(r.assessmentId)),
+      )
+    : [];
+  const rawProjectMilestones = Array.isArray(evidence?.projectMilestones)
+    ? evidence.projectMilestones.filter(
+        (m): m is ProjectMilestoneProgress =>
+          Boolean(m && isValidNodeId(m.projectId) && isValidNodeId(m.milestoneId)),
+      )
+    : [];
+  const rawCompletedProjectIds = Array.isArray(evidence?.completedProjectIds)
+    ? evidence.completedProjectIds.filter((id): id is string => isValidNodeId(id))
+    : [];
+  const codingAttempts = rawCodingAttempts.filter(
+    (attempt): attempt is CodingAttempt =>
+      Boolean(
+        attempt &&
+          isValidNodeId(attempt.exerciseId) &&
+          isValidNodeId(attempt.lessonId) &&
+          typeof attempt.passed === 'boolean' &&
+          exercises.get(attempt.exerciseId)?.[0] === attempt.lessonId &&
+          (!attempt.passed ||
+            (typeof attempt.totalTests === 'number' &&
+              attempt.totalTests > 0 &&
+              attempt.passedTests === attempt.totalTests)),
+      ),
   );
 
-  const taintedExerciseIds = buildTaintedExerciseSet(codingAttempts, evidence.exerciseStates ?? []);
+  const { validStates: exerciseStates, byLesson: exerciseStatesByLesson } =
+    groupExerciseStatesByLesson(evidence?.exerciseStates);
+  const taintedExerciseIds = buildTaintedExerciseSet(codingAttempts, exerciseStates);
 
   const attemptsByLesson = new Map<string, CodingAttempt[]>();
   for (const attempt of codingAttempts) {
@@ -294,6 +409,7 @@ export function resolveCurriculumProgress(evidence: CurriculumEvidence) {
       taintedExerciseIds,
       variantsByOriginal: getLessonVariantsMap(lesson.id),
       requiredExerciseIds: coreIds,
+      exerciseStates: exerciseStatesByLesson.get(lesson.id) ?? [],
     });
     const allCorePassed =
       coreIds.length > 0 ? coreIds.every((id) => passedIds.has(id)) : passedIds.size > 0;
@@ -302,13 +418,18 @@ export function resolveCurriculumProgress(evidence: CurriculumEvidence) {
     }
   }
 
-  const gradedResults = evidence.assessmentResults.flatMap(gradeHistoricalAssessment);
-  const passedResults = gradedResults.filter((result) => result.passed);
+  const gradedResults = rawAssessmentResults.flatMap(gradeHistoricalAssessment);
+  const passedResults = gradedResults.filter((result) => result.passed === true);
   for (const result of passedResults) availableEvidence.add(result.assessmentId);
-  const diagnosticHistory = evidence.assessmentResults
-    .filter((result) => result.assessmentId === DIAGNOSTIC_ID)
+  const diagnosticHistory = rawAssessmentResults
+    .filter(
+      (result) =>
+        result.assessmentId === DIAGNOSTIC_ID &&
+        typeof result.completedAt === 'string' &&
+        result.completedAt.trim().length > 0,
+    )
     .sort((a, b) => a.completedAt.localeCompare(b.completedAt));
-  if (evidence.diagnosticResult?.assessmentId === DIAGNOSTIC_ID || diagnosticHistory.length > 0) {
+  if (evidence?.diagnosticResult?.assessmentId === DIAGNOSTIC_ID || diagnosticHistory.length > 0) {
     availableEvidence.add(DIAGNOSTIC_ID);
   }
 
@@ -318,23 +439,23 @@ export function resolveCurriculumProgress(evidence: CurriculumEvidence) {
           hasPythonQuickReview(
             scoreHistoricalDiagnostic(
               result,
-              evidence.diagnosticResult?.aiHabitSelfReport ?? 'never',
+              evidence?.diagnosticResult?.aiHabitSelfReport ?? 'never',
             ),
           ),
         )
-    : hasPythonQuickReview(evidence.diagnosticResult) &&
-      (evidence.diagnosticResult?.domainScores.D2_PY_SYNTAX ?? 0) >= 0.85 &&
-      (evidence.diagnosticResult?.domainScores.D3_CODE_REPAIR ?? 0) >= 0.85;
+      : hasPythonQuickReview(evidence?.diagnosticResult) &&
+        (evidence?.diagnosticResult?.domainScores?.D2_PY_SYNTAX ?? 0) >= 0.85 &&
+        (evidence?.diagnosticResult?.domainScores?.D3_CODE_REPAIR ?? 0) >= 0.85;
   if (hadQuickReview) {
     for (const id of PHASE1_QUICK_REVIEW_SKIP_IDS) availableEvidence.add(id);
   }
 
   const doneMilestones = new Set(
-    evidence.projectMilestones
-      .filter((milestone) => milestone.completed)
+    rawProjectMilestones
+      .filter((milestone) => milestone.completed === true)
       .map(({ projectId, milestoneId }) => `${projectId}::${milestoneId}`),
   );
-  for (const project of evidence.completedProjectIds) {
+  for (const project of rawCompletedProjectIds) {
     const milestones = (evidenceIndex.projectMilestones as Record<string, string[]>)[project];
     if (milestones?.length && milestones.every((id) => doneMilestones.has(`${project}::${id}`))) {
       availableEvidence.add(project);
@@ -357,12 +478,18 @@ export function resolveCurriculumProgress(evidence: CurriculumEvidence) {
     }
   }
 
-  const nowIso = evidence.nowIso ?? new Date().toISOString();
-  const hasReviewSchedulesTable = Array.isArray(evidence.reviewSchedules);
+  const nowIso = evidence?.nowIso ?? new Date().toISOString();
+  const hasReviewSchedulesTable = Array.isArray(evidence?.reviewSchedules);
   const overdueReviewItemIds = new Set<string>();
   if (hasReviewSchedulesTable) {
     for (const rev of evidence.reviewSchedules!) {
-      if (rev.dueAt <= nowIso) {
+      if (
+        rev &&
+        isValidNodeId(rev.itemId) &&
+        typeof rev.dueAt === 'string' &&
+        rev.dueAt.trim().length > 0 &&
+        isSm2ScheduleDue(rev.dueAt, nowIso)
+      ) {
         overdueReviewItemIds.add(rev.itemId);
       }
     }
@@ -379,9 +506,11 @@ export function resolveCurriculumProgress(evidence: CurriculumEvidence) {
       (result) => getMissingPrerequisites(result.assessmentId, completedRefIds).length === 0,
     ),
     codingAttempts,
+    exerciseStates,
     taintedExerciseIds,
     hasReviewSchedulesTable,
     overdueReviewItemIds,
+    referenceRevealedProjectIds: evidence?.referenceRevealedProjectIds,
   };
 }
 
@@ -392,6 +521,7 @@ export function deriveLessonProgress(
   const {
     completedRefIds,
     codingAttempts,
+    exerciseStates,
     taintedExerciseIds,
     hasReviewSchedulesTable,
     overdueReviewItemIds,
@@ -402,7 +532,11 @@ export function deriveLessonProgress(
     attempts.push(attempt);
     attemptsByLesson.set(attempt.lessonId, attempts);
   }
-  return savedProgress.map((progress) => {
+  const { byLesson: exerciseStatesByLesson } = groupExerciseStatesByLesson(exerciseStates);
+  const validSavedProgress = (Array.isArray(savedProgress) ? savedProgress : []).filter(
+    (p): p is LessonProgress => Boolean(p && isValidNodeId(p.lessonId)),
+  );
+  return validSavedProgress.map((progress) => {
     // Preserve historical unknown/deprecated lesson records without erasing history,
     // marking previously MASTERED deprecated records as REVIEW_NEEDED so the learner knows to review.
     if (!phaseByLesson.has(progress.lessonId)) {
@@ -413,8 +547,16 @@ export function deriveLessonProgress(
       };
     }
 
-    const gateId = getLessonMasteryGateId(progress.lessonId);
+    const gateId =
+      getLessonMasteryGateId(progress.lessonId) ??
+      (progress.lessonId === 'lesson-p00-01' ? DIAGNOSTIC_ID : undefined);
+    const passedGateAssessment = Boolean(
+      gateId &&
+        completedRefIds.has(gateId) &&
+        getMissingPrerequisites(progress.lessonId, completedRefIds).length === 0,
+    );
     const attempts = attemptsByLesson.get(progress.lessonId) ?? [];
+    const lessonStates = exerciseStatesByLesson.get(progress.lessonId) ?? [];
     const requiredIds = getLessonCoreRequiredExerciseIds(progress.lessonId);
     const variantsMap = getLessonVariantsMap(progress.lessonId);
     const { passedIds, independentPassedIds } = computeEffectiveLessonExerciseSets({
@@ -422,6 +564,8 @@ export function deriveLessonProgress(
       taintedExerciseIds,
       variantsByOriginal: variantsMap,
       requiredExerciseIds: requiredIds,
+      exerciseStates: lessonStates,
+      passedGateAssessment,
     });
 
     const isOverdueFromSchedule = hasReviewSchedulesTable
@@ -438,14 +582,11 @@ export function deriveLessonProgress(
         completedReading: progress.completedReading,
         attemptsForLesson: attempts,
         requiredExerciseIds: requiredIds,
-        passedGateAssessment: Boolean(
-          gateId &&
-            completedRefIds.has(gateId) &&
-            getMissingPrerequisites(progress.lessonId, completedRefIds).length === 0,
-        ),
+        passedGateAssessment,
         hasOverdueReview: isOverdueFromSchedule,
         taintedExerciseIds,
         variantsByOriginal: variantsMap,
+        exerciseStates: lessonStates,
       }),
     };
   });
@@ -454,8 +595,10 @@ export function deriveLessonProgress(
 export function deriveSkillEvidence({
   completedRefIds,
   codingAttempts,
+  exerciseStates,
   officialAssessmentResults,
   taintedExerciseIds,
+  referenceRevealedProjectIds,
 }: ReturnType<typeof resolveCurriculumProgress>) {
   const attempts = codingAttempts.filter(
     (attempt) => getMissingPrerequisites(attempt.lessonId, completedRefIds).length === 0,
@@ -466,13 +609,24 @@ export function deriveSkillEvidence({
     list.push(attempt);
     attemptsByLesson.set(attempt.lessonId, list);
   }
+  const { byLesson: exerciseStatesByLesson } = groupExerciseStatesByLesson(exerciseStates);
   const redeemedExerciseIds = new Set<string>();
   for (const [lessonId, lessonAttempts] of attemptsByLesson.entries()) {
+    const gateId =
+      getLessonMasteryGateId(lessonId) ??
+      (lessonId === 'lesson-p00-01' ? DIAGNOSTIC_ID : undefined);
+    const passedGateAssessment = Boolean(
+      gateId &&
+        completedRefIds.has(gateId) &&
+        getMissingPrerequisites(lessonId, completedRefIds).length === 0,
+    );
     const { independentPassedIds } = computeEffectiveLessonExerciseSets({
       attemptsForLesson: lessonAttempts,
       taintedExerciseIds,
       variantsByOriginal: getLessonVariantsMap(lessonId),
       requiredExerciseIds: getLessonCoreRequiredExerciseIds(lessonId),
+      exerciseStates: exerciseStatesByLesson.get(lessonId) ?? [],
+      passedGateAssessment,
     });
     for (const exId of independentPassedIds) redeemedExerciseIds.add(exId);
   }
@@ -480,11 +634,26 @@ export function deriveSkillEvidence({
   const completedProjectIds = GRAPH_PROJECTS.filter((project) =>
     completedRefIds.has(project.id),
   ).map((project) => project.id);
+  const skillAssessmentResults: AssessmentResult[] = completedRefIds.has(DIAGNOSTIC_ID)
+    ? [
+        ...officialAssessmentResults,
+        {
+          id: 'resolved-diag-00',
+          assessmentId: DIAGNOSTIC_ID,
+          score: 1,
+          passed: true,
+          examMode: false,
+          domainBreakdown: {},
+          answers: {},
+          completedAt: '1970-01-01T00:00:00.000Z',
+        },
+      ]
+    : officialAssessmentResults;
   return SKILLS.map(({ id }) =>
     aggregateSkillEvidence({
       skillId: id,
       attempts,
-      assessmentResults: officialAssessmentResults,
+      assessmentResults: skillAssessmentResults,
       completedProjectIds,
       linkedExerciseIds: exerciseIdsBySkill.get(id) ?? [],
       linkedAssessmentIds: GRAPH_ASSESSMENTS.filter((assessment) =>
@@ -495,6 +664,7 @@ export function deriveSkillEvidence({
       ),
       taintedExerciseIds,
       redeemedExerciseIds,
+      referenceRevealedProjectIds,
     }),
   );
 }

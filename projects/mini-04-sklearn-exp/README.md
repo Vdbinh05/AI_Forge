@@ -13,13 +13,13 @@ Trong Học máy cổ điển, lỗi nghiêm trọng nhất không phải chọn
 
 Trong mini-project này bạn sẽ xây dựng một thí nghiệm phân loại nhị phân có kiểm soát (**Controlled Experiment**):
 1. **`splits_and_metrics.py`** (Python thuần — chạy cả trong `.venv` tối giản):
-   - Chia phân tầng (`stratified_split_ids`) đảm bảo không trùng lặp `sample_id` giữa `train/val/test`.
+   - Chia phân tầng (`stratified_split_indices`) đảm bảo không trùng lặp `sample_id` giữa `train/val/test`.
    - Kiểm chứng bất biến chống rò rỉ (`assert_disjoint_splits`).
    - Tính Accuracy, Precision, Recall, F1, Confusion Matrix và **Slice Error Analysis** (phân tích lỗi theo từng phân nhóm, ví dụ `day` vs `night`).
 2. **`ml_pipeline.py`** (NumPy thuần + adapter `scikit-learn`):
    - `LeakFreeStandardScaler`: chỉ `.fit()` trên `X_train`, cấm gọi `.fit()` trên `val`/`test` và kiểm soát chia cho 0 (`std == 0`).
    - `LogisticRegressionL2`: mô hình hồi quy logistic chuẩn hóa L2 tự cài bằng NumPy.
-   - `run_kfold_experiment`: chạy K-Fold CV **fit scaler bên trong từng fold** (kèm phép kiểm tra so sánh chứng minh fit ngoài fold gây sai lệch thống kê).
+   - `run_leakfree_kfold_cv`: chạy K-Fold CV **fit scaler bên trong từng fold** (kèm phép kiểm tra so sánh chứng minh fit ngoài fold gây sai lệch thống kê).
    - `build_sklearn_pipeline`: hàm mẫu đóng gói `sklearn.pipeline.Pipeline` + `StratifiedKFold` khi `scikit-learn` đã được cài đặt.
 
 ---
@@ -48,10 +48,10 @@ mini-04-sklearn-exp/
 
 ```powershell
 # Chạy starter/ với Python hệ thống (có NumPy): FAIL tại các hàm khung chưa cài đặt
-.\.venv\Scripts\python.exe -m unittest projects/mini-04-sklearn-exp/tests/test_project.py -v
+node scripts/resolve-python.mjs -- -m unittest projects/mini-04-sklearn-exp/tests/test_project.py -v
 
 # Chạy reference/ với Python hệ thống (chạy toàn bộ phần pure Python + NumPy ML; nhánh sklearn tự bỏ qua an toàn nếu chưa cài scikit-learn)
-$env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-04-sklearn-exp/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
+$env:AIFORGE_TARGET="reference"; node scripts/resolve-python.mjs -- -m unittest projects/mini-04-sklearn-exp/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
 
 # Nếu đã cài scikit-learn trong .venv riêng:
 # .\.venv\Scripts\pip install numpy scikit-learn

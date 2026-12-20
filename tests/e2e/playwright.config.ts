@@ -8,7 +8,9 @@ export default defineConfig({
   testDir: __dirname,
   testMatch: ['**/*.spec.ts'],
   fullyParallel: false,
-  workers: 1,
+  workers: process.env.PLAYWRIGHT_WORKERS
+    ? Math.min(2, Math.max(1, Number(process.env.PLAYWRIGHT_WORKERS) || 1))
+    : 1,
   retries: 0,
   timeout: 90_000,
   expect: {

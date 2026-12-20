@@ -45,6 +45,7 @@ ai-forge-backup-*.json
 *.db
 
 # Logs & OS artifacts
+/logs/
 *.log
 !docs/v3/evidence/
 !docs/v3/evidence/**/

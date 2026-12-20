@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { liveQuery } from 'dexie';
 import { ArrowDownRight, Check, ChevronDown, Clock, Compass } from 'lucide-react';
 import type { LearningPath } from '@/types/domain';
-import { createDefaultUserProfile, db, ensureInitializedStorage } from '@/lib/storage/db';
+import {
+  ensureInitializedStorage,
+  subscribeLiveQueryWhenVisible,
+  updateUserProfile,
+} from '@/lib/storage/db';
 import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
 import {
   GRAPH_ASSESSMENTS,
@@ -17,7 +20,6 @@ import { getMissingPrerequisites } from '@/lib/curriculum/prerequisites';
 import { resolveActiveLearningPath } from '@/lib/scheduling/planner';
 import {
   LEARNING_PATH_META_VI,
-  buildCoherentPathUpdate,
   buildScheduleFromSnapshot,
   formatScheduledActivityTitle,
   resolveScheduledActivityHref,
@@ -46,7 +48,7 @@ export default function RoadmapPage() {
     const subscription = ensureInitializedStorage()
       .then(() => {
         if (!active) return;
-        return liveQuery(readCurriculumProgress).subscribe({
+        return subscribeLiveQueryWhenVisible(readCurriculumProgress, {
           next: (snap) => {
             if (active) setProgress(snap);
           },
@@ -62,6 +64,15 @@ export default function RoadmapPage() {
   const completedSet = progress?.completedRefIds ?? new Set<string>();
   const profile = progress?.profile;
 
+  const latestFailedGateById = new Map<string, number>();
+  for (const r of [...(progress?.eligibleAssessmentHistory ?? [])].sort((a, b) =>
+    a.completedAt.localeCompare(b.completedAt),
+  )) {
+    if (!r.passed && !completedSet.has(r.assessmentId)) {
+      latestFailedGateById.set(r.assessmentId, Math.round(r.score * 100));
+    }
+  }
+
   const adaptive = buildScheduleFromSnapshot({
     profile,
     completedRefIds: completedSet,
@@ -76,32 +87,16 @@ export default function RoadmapPage() {
     });
 
   const handleSelectLearningPath = async (nextPath: LearningPath) => {
-    let notice = '';
-    await db.transaction('rw', db.userProfile, async () => {
-      const current = (await db.userProfile.get('learner-primary')) ?? createDefaultUserProfile();
-      const coherent = buildCoherentPathUpdate(current, nextPath);
-      await db.userProfile.put({
-        ...current,
-        learningPath: coherent.learningPath,
-        activeCareerTargetId: coherent.activeCareerTargetId,
-        updatedAt: new Date().toISOString(),
-      });
-      if (coherent.scheduleChanged) {
-        notice = LEARNING_PATH_META_VI[nextPath].switchNoticeVi;
-      }
-    });
-    if (notice) setPathNotice(notice);
+    const beforePath = activePath;
+    const updated = await updateUserProfile({ learningPath: nextPath });
+    const afterPath = resolveActiveLearningPath(updated);
+    if (afterPath !== beforePath) {
+      setPathNotice(LEARNING_PATH_META_VI[afterPath].switchNoticeVi);
+    }
   };
 
   const handleToggleOptionalExtensions = async (checked: boolean) => {
-    await db.transaction('rw', db.userProfile, async () => {
-      const current = (await db.userProfile.get('learner-primary')) ?? createDefaultUserProfile();
-      await db.userProfile.put({
-        ...current,
-        includeOptionalExtensions: checked,
-        updatedAt: new Date().toISOString(),
-      });
-    });
+    await updateUserProfile({ includeOptionalExtensions: checked });
     setPathNotice(
       checked
         ? 'Đã bật xếp thêm 2 bài AI mở rộng tự chọn (lesson-p08-09 & lesson-p08-10) vào lịch Kỹ sư AI.'
@@ -122,7 +117,7 @@ export default function RoadmapPage() {
   const jumpToCurrentWeek = () => {
     const el = document.getElementById(`roadmap-week-${activeWeekNum}`);
     if (!el) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   };
 
@@ -401,6 +396,8 @@ export default function RoadmapPage() {
                     const done = !isLocked && completedSet.has(baseRefId);
                     const isCurrentItem = act.refId === firstCurrentActivityRef;
                     const cleanTitle = formatScheduledActivityTitle(act.titleVi, act.refId);
+                    const failedScorePct =
+                      !done && !isLocked ? latestFailedGateById.get(baseRefId) : undefined;
 
                     return (
                       <div
@@ -440,6 +437,18 @@ export default function RoadmapPage() {
                           >
                             {cleanTitle}
                           </Link>
+
+                          {failedScorePct !== undefined && (
+                            <span
+                              className="rounded px-1.5 py-0.5 text-[11px] font-medium"
+                              style={{
+                                backgroundColor: 'var(--warning-soft)',
+                                color: 'var(--warning)',
+                              }}
+                            >
+                              Cần thi lại · gần nhất {failedScorePct}%
+                            </span>
+                          )}
 
                           {isCurrentItem && <PageFoldBadge label="Đang học" />}
                         </div>

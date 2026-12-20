@@ -1,14 +1,12 @@
+import { stripPythonStringsAndComments } from './pyodideHarness';
+
 export interface ErrorTranslation {
   errorType: string;
   hintVi: string;
 }
 
-function stripPythonStringsAndComments(sourceCode: string): string {
-  return sourceCode
-    .replace(/'''[\s\S]*?'''|"""[\s\S]*?"""/g, '""')
-    .replace(/'(?:\\.|[^'\\\r\n])*'|"(?:\\.|[^"\\\r\n])*"/g, '""')
-    .replace(/#[^\r\n]*/g, '');
-}
+const DEFAULT_TRUNCATION_NOTICE =
+  '\n... [Đầu ra đã bị cắt bớt do vượt ngưỡng 64KB / 500 dòng để bảo vệ trình duyệt]';
 
 function detectCppHabitNotes(sourceCode?: string): string[] {
   if (!sourceCode || !sourceCode.trim()) return [];
@@ -59,6 +57,12 @@ function detectCppHabitNotes(sourceCode?: string): string[] {
 }
 
 const RULES: Array<{ pattern: RegExp; errorType: string; hintVi: string }> = [
+  {
+    pattern: /OutputLimitError|MemoryError/i,
+    errorType: 'OutputLimitError',
+    hintVi:
+      'Lỗi vượt giới hạn bộ nhớ hoặc đầu ra (OutputLimitError / MemoryError): Chương trình in quá nhiều dữ liệu hoặc cấp phát cấu trúc quá lớn trong trình duyệt. Hãy kiểm tra điều kiện thoát vòng lặp `while` và tránh `print()` bên trong vòng lặp lớn.',
+  },
   {
     pattern: /IndentationError/i,
     errorType: 'IndentationError',
@@ -186,30 +190,71 @@ export function translatePythonErrorToVi(
   return null;
 }
 
+/**
+ * Bounds arbitrary output in O(maxBytes) time and O(maxBytes) memory without splitting or
+ * UTF-8 encoding multi-megabyte strings, and never slices through the middle of a multi-byte
+ * UTF-8 codepoint (zero U+FFFD mojibake on Vietnamese text).
+ */
 export function capOutputText(
   text: string,
   maxBytes: number = 64 * 1024,
   maxLines: number = 500,
 ): { text: string; truncated: boolean } {
-  const lines = text.split(/\r?\n/);
-  let truncated = false;
-  let joined = text;
+  if (!text) return { text: '', truncated: false };
+  const safeMaxBytes = Math.max(0, Math.floor(maxBytes));
+  const safeMaxLines = Math.max(1, Math.floor(maxLines));
 
-  if (lines.length > maxLines) {
-    joined = lines.slice(0, maxLines).join('\n');
+  let truncated = false;
+  let work = text;
+
+  // Every UTF-16 code unit encodes to >= 1 UTF-8 byte (1..3 BMP, 4 bytes per 2-unit surrogate pair).
+  // Pre-slicing to safeMaxBytes UTF-16 units bounds subsequent scanning/encoding in O(1) memory.
+  if (work.length > safeMaxBytes) {
+    let cut = safeMaxBytes;
+    if (cut > 0) {
+      const code = work.charCodeAt(cut - 1);
+      if (code >= 0xd800 && code <= 0xdbff) {
+        cut -= 1;
+      }
+    }
+    work = work.slice(0, cut);
     truncated = true;
   }
 
+  // Scan at most safeMaxLines newline boundaries without allocating a full split() array.
+  let lineCount = 1;
+  let searchFrom = 0;
+  while (searchFrom < work.length) {
+    const nlIdx = work.indexOf('\n', searchFrom);
+    if (nlIdx === -1) break;
+    if (lineCount >= safeMaxLines) {
+      const lineCut = nlIdx > 0 && work.charCodeAt(nlIdx - 1) === 0x0d ? nlIdx - 1 : nlIdx;
+      work = work.slice(0, lineCut).replace(/\r\n/g, '\n');
+      truncated = true;
+      break;
+    }
+    lineCount += 1;
+    searchFrom = nlIdx + 1;
+  }
+
   const encoder = new TextEncoder();
-  const encoded = encoder.encode(joined);
-  if (encoded.byteLength > maxBytes) {
+  const encoded = encoder.encode(work);
+  if (encoded.byteLength > safeMaxBytes) {
+    let end = safeMaxBytes;
+    // If `end` lands on a UTF-8 continuation byte (10xxxxxx), step back to the codepoint start
+    // so TextDecoder never emits U+FFFD replacement characters on Vietnamese text.
+    if (end < encoded.byteLength && (encoded[end]! & 0b1100_0000) === 0b1000_0000) {
+      while (end > 0 && (encoded[end]! & 0b1100_0000) === 0b1000_0000) {
+        end -= 1;
+      }
+    }
     const decoder = new TextDecoder('utf-8', { fatal: false });
-    joined = decoder.decode(encoded.slice(0, maxBytes));
+    work = decoder.decode(encoded.subarray(0, end));
     truncated = true;
   }
 
   if (truncated) {
-    joined += '\n... [Đầu ra đã bị cắt bớt do vượt ngưỡng 64KB / 500 dòng để bảo vệ trình duyệt]';
+    work += DEFAULT_TRUNCATION_NOTICE;
   }
-  return { text: joined, truncated };
+  return { text: work, truncated };
 }

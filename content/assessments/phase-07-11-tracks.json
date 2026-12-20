@@ -106,10 +106,20 @@
               "nameVi": "An toàn trước vector 0 không ném ZeroDivisionError",
               "visibility": "HIDDEN",
               "testCode": "assert cosine_topk_clean(1, [1.0, 0.0], [[0.0, 0.0], [1.0, 0.0], [0.6, 0.8]], 2) == [2, 0]"
+            },
+            {
+              "id": "p07-c3",
+              "nameVi": "An toàn khi chính vector truy vấn bằng 0 và phá hòa theo chỉ số nhỏ hơn",
+              "visibility": "HIDDEN",
+              "testCode": "assert cosine_topk_clean(2, [0.0, 0.0], [[1.0, 0.0], [0.0, 1.0], [0.0, 0.0], [0.5, 0.5]], 2) == [0, 1]\nassert cosine_topk_clean(0, [0.0, 2.0], [[0.0, 2.0], [0.0, 5.0], [0.0, 1.0], [1.0, 0.0]], 2) == [1, 2]"
             }
           ],
           "explanationVi": "Bỏ qua `idx == qid` và trả về `0.0` khi chuẩn nhỏ hơn `1e-12` để bảo đảm đánh giá truy xuất chính xác và không crash.",
-          "points": 1
+          "points": 1,
+          "negativeMutants": [
+            "import math\ndef cosine_topk_clean(qid, q_vec, bank, k):\n    qn = math.sqrt(sum(x * x for x in q_vec))\n    scores = [(0.0 if (qn < 1e-12 or math.sqrt(sum(x*x for x in v)) < 1e-12) else sum(a*b for a,b in zip(q_vec,v))/(qn*math.sqrt(sum(x*x for x in v))), i) for i, v in enumerate(bank)]\n    scores.sort(key=lambda x: (-x[0], x[1]))\n    return [i for _, i in scores[:k]]\n",
+            "import math\ndef cosine_topk_clean(qid, q_vec, bank, k):\n    qn = math.sqrt(sum(x * x for x in q_vec))\n    scores = [(sum(a*b for a,b in zip(q_vec,v))/(qn*math.sqrt(sum(x*x for x in v))), i) for i, v in enumerate(bank) if i != qid]\n    scores.sort(key=lambda x: (-x[0], x[1]))\n    return [i for _, i in scores[:k]]\n"
+          ]
         }
       ]
     },
@@ -125,7 +135,8 @@
       "examModeDefault": true,
       "skillIds": [
         "skill-rag-engineering",
-        "skill-fastapi-docker"
+        "skill-fastapi-docker",
+        "skill-agent-eval-llmops"
       ],
       "questions": [
         {
@@ -218,10 +229,20 @@
               "nameVi": "Thiếu điểm hoặc có citation giả -> False",
               "visibility": "HIDDEN",
               "testCode": "assert grounded_check('OK [d1#c0].', {'d1#c0'}, 0.2, 0.5) is False and grounded_check('OK [fake#9].', {'d1#c0'}, 0.9, 0.5) is False and grounded_check('No cite.', {'d1#c0'}, 0.9, 0.5) is False"
+            },
+            {
+              "id": "p08-c3",
+              "nameVi": "Đa trích dẫn hợp lệ ở đúng biên điểm đạt True, nhưng trộn 1 trích dẫn thật + 1 giả bắt buộc False",
+              "visibility": "HIDDEN",
+              "testCode": "assert grounded_check('Tổng hợp từ [c1] và [c2].', {'c1', 'c2', 'c3'}, 0.5, 0.5) is True\nassert grounded_check('Trộn [c1] với nguồn bịa [c99].', {'c1', 'c2'}, 0.95, 0.5) is False"
             }
           ],
           "explanationVi": "Kiểm tra `max_score >= min_score`, `len(cited) > 0` và mọi ID trích dẫn thuộc `valid_ids`.",
-          "points": 1
+          "points": 1,
+          "negativeMutants": [
+            "import re\ndef grounded_check(answer, valid_ids, max_score, min_score=0.5):\n    if max_score < min_score: return False\n    cited = re.findall(r'\\[([^\\[\\]]+)\\]', answer)\n    return any(cid in valid_ids for cid in cited)\n",
+            "import re\ndef grounded_check(answer, valid_ids, max_score, min_score=0.5):\n    cited = re.findall(r'\\[([^\\[\\]]+)\\]', answer)\n    return len(cited) > 0 and all(cid in valid_ids for cid in cited)\n"
+          ]
         }
       ]
     },
@@ -329,10 +350,20 @@
               "nameVi": "Ổn định số khi điểm logit lớn (500.0) và phân biệt logit không đồng đều",
               "visibility": "HIDDEN",
               "testCode": "w = causal_attention_weights([[500.0, 999.0], [500.0, 502.0]])\nassert abs(w[0][0] - 1.0) < 1e-6 and w[0][1] == 0.0 and w[1][1] > w[1][0] > 0.1 and abs(sum(w[1]) - 1.0) < 1e-6"
+            },
+            {
+              "id": "p09-c3",
+              "nameVi": "An toàn underflow ở logit rất âm (-1000.0) và bất biến tuyệt đối với nhiễu tương lai",
+              "visibility": "HIDDEN",
+              "testCode": "w1 = causal_attention_weights([[-1000.0, 9999.0], [-1000.0, -1000.0]])\nw2 = causal_attention_weights([[-1000.0, -9999.0], [-1000.0, -1000.0]])\nassert w1 == w2 and abs(w1[0][0] - 1.0) < 1e-6 and abs(w1[1][0] - 0.5) < 1e-6 and abs(w1[1][1] - 0.5) < 1e-6"
             }
           ],
           "explanationVi": "Chỉ lấy các phần tử hợp lệ `j <= i`, trừ `max(valid)` trước `math.exp` để tránh `OverflowError`, chuẩn hóa tổng bằng `1.0` và điền `0.0` cho các vị trí tương lai `j > i`.",
-          "points": 1
+          "points": 1,
+          "negativeMutants": [
+            "import math\ndef causal_attention_weights(scores: list[list[float]]) -> list[list[float]]:\n    T = len(scores)\n    out = []\n    for i in range(T):\n        valid = scores[i][: i + 1]\n        exps = [math.exp(v) for v in valid]\n        s = sum(exps)\n        out.append([v / s for v in exps] + [0.0] * (T - i - 1))\n    return out",
+            "import math\ndef causal_attention_weights(scores: list[list[float]]) -> list[list[float]]:\n    T = len(scores)\n    out = []\n    for i in range(T):\n        m = max(scores[i])\n        exps = [math.exp(scores[i][j] - m) if j <= i else 1.0 for j in range(T)]\n        s = sum(exps)\n        out.append([v / s for v in exps])\n    return out"
+          ]
         }
       ]
     },
@@ -449,7 +480,11 @@
             }
           ],
           "explanationVi": "Chỉ trả về `(1.0, 1.0)` khi `union == 0` (cả hai cùng rỗng); nếu chỉ 1 mặt nạ rỗng thì `union > 0, inter == 0` tự khắc trả `(0.0, 0.0)`, và dùng `2.0 * inter / (ps + gs)` cho Dice.",
-          "points": 1
+          "points": 1,
+          "negativeMutants": [
+            "def iou_and_dice_safe(pred_flat: list[int], gt_flat: list[int]) -> tuple[float, float]:\n    inter = sum(1 for p, g in zip(pred_flat, gt_flat) if p == 1 and g == 1)\n    ps, gs = sum(pred_flat), sum(gt_flat)\n    union = ps + gs - inter\n    if inter == 0:\n        return 1.0, 1.0\n    return inter / union, (2.0 * inter) / (ps + gs)",
+            "def iou_and_dice_safe(pred_flat: list[int], gt_flat: list[int]) -> tuple[float, float]:\n    inter = sum(1 for p, g in zip(pred_flat, gt_flat) if p == 1 and g == 1)\n    ps, gs = sum(pred_flat), sum(gt_flat)\n    union = ps + gs - inter\n    if union == 0:\n        return 1.0, 1.0\n    return inter / union, inter / (ps + gs)"
+          ]
         }
       ]
     },
@@ -542,7 +577,7 @@
           "id": "p11-q6",
           "domain": "P11_CODE_DEBUG",
           "type": "CODE_DEBUG",
-          "promptMarkdownVi": "Sửa hàm `mean_and_sample_std(vals)` (Python thuần) đang mắc 2 lỗi: chia cho `N` thay vì `N - 1` (sai độ lệch chuẩn mẫu cho số seed nhỏ như 3 seeds) và thiếu kiểm tra khi `len(vals) < 2`.",
+          "promptMarkdownVi": "Sửa hàm `mean_and_sample_std(vals)` (Python thuần) đang mắc 2 lỗi: chia phương sai cho `N` thay vì `N - 1` (sai độ lệch chuẩn mẫu Bessel cho số seed nhỏ như 3 seeds) và thiếu kiểm tra khi `len(vals) < 2` (quy ước: nếu `vals` rỗng trả về `(0.0, 0.0)`, nếu chỉ có 1 phần tử trả về `(round(vals[0], 4), 0.0)`).",
           "starterCode": "import math\n\ndef mean_and_sample_std(vals: list[float]) -> tuple[float, float]:\n    m = sum(vals) / len(vals)\n    var = sum((x - m) ** 2 for x in vals) / len(vals)\n    return round(m, 4), round(math.sqrt(var), 4)\n",
           "referenceSolution": "import math\n\ndef mean_and_sample_std(vals: list[float]) -> tuple[float, float]:\n    if not vals:\n        return 0.0, 0.0\n    m = sum(vals) / len(vals)\n    if len(vals) < 2:\n        return round(m, 4), 0.0\n    var = sum((x - m) ** 2 for x in vals) / (len(vals) - 1)\n    return round(m, 4), round(math.sqrt(var), 4)\n",
           "testCases": [
@@ -557,10 +592,20 @@
               "nameVi": "An toàn khi chỉ có 1 phần tử trả về std = 0.0",
               "visibility": "HIDDEN",
               "testCode": "assert mean_and_sample_std([0.85]) == (0.85, 0.0)"
+            },
+            {
+              "id": "p11-c3",
+              "nameVi": "Danh sách rỗng trả về (0.0, 0.0) và tính đúng độ lệch chuẩn mẫu trên 4 seeds mới",
+              "visibility": "HIDDEN",
+              "testCode": "assert mean_and_sample_std([]) == (0.0, 0.0)\nassert mean_and_sample_std([0.70, 0.74, 0.76, 0.80]) == (0.75, 0.0416)"
             }
           ],
           "explanationVi": "Dùng mẫu số `len(vals) - 1` (`ddof=1`) khi `len(vals) >= 2` và trả về `0.0` nếu chỉ có 1 mẫu.",
-          "points": 1
+          "points": 1,
+          "negativeMutants": [
+            "import math\ndef mean_and_sample_std(vals):\n    if not vals: return 0.0, 0.0\n    m = sum(vals) / len(vals)\n    if len(vals) < 2: return round(m, 4), 0.0\n    return round(m, 4), round(math.sqrt(sum((x - m) ** 2 for x in vals) / len(vals)), 4)\n",
+            "import math\ndef mean_and_sample_std(vals):\n    m = sum(vals) / len(vals)\n    return round(m, 4), round(math.sqrt(sum((x - m) ** 2 for x in vals) / (len(vals) - 1)), 4)\n"
+          ]
         }
       ]
     },
@@ -662,13 +707,19 @@
               "id": "dsa-c1",
               "nameVi": "[7, 2, 5, 1, 6, 4] -> mua 1 bán 6 lãi 5 (chỉ có [7] -> 0)",
               "visibility": "VISIBLE",
-              "testCode": "assert max_profit_window([7, 2, 5, 1, 6, 4]) == 5"
+              "testCode": "assert max_profit_window([7, 2, 5, 1, 6, 4]) == 5 and max_profit_window([7]) == 0"
             },
             {
               "id": "dsa-c2",
               "nameVi": "Giá tăng dần từ 2 [2, 5, 10] -> lãi 8 (không phải 10!) và mảng giảm [9, 5, 1] -> 0",
               "visibility": "HIDDEN",
               "testCode": "assert max_profit_window([2, 5, 10]) == 8 and max_profit_window([9, 5, 1]) == 0 and max_profit_window([]) == 0"
+            },
+            {
+              "id": "dsa-c3",
+              "nameVi": "Đỉnh lợi nhuận nằm ở nửa đầu trước khi xuất hiện đáy mới thấp hơn ở cuối mảng",
+              "visibility": "HIDDEN",
+              "testCode": "assert max_profit_window([4, 11, 2, 7]) == 7 and max_profit_window([5, 5, 5]) == 0"
             }
           ],
           "explanationVi": "Khởi tạo `min_price = float('inf')` để phần tử đầu tiên (ví dụ `2`) luôn trở thành mức giá thấp nhất ban đầu.",
@@ -779,11 +830,21 @@
               "id": "eng-c2",
               "nameVi": "Chuỗi rỗng trả về ''",
               "visibility": "HIDDEN",
-              "testCode": "assert extract_error_summary('   \\n  ') == ''"
+              "testCode": "assert extract_error_summary('   \\n  ') == ''\nassert extract_error_summary('') == ''\nassert extract_error_summary('  RuntimeError: CUDA out of memory  \\n') == 'RuntimeError: CUDA out of memory'"
+            },
+            {
+              "id": "eng-c3",
+              "nameVi": "Chained exception nhiều tầng và xuống dòng CRLF Windows (\\r\\n)",
+              "visibility": "HIDDEN",
+              "testCode": "chained = 'Traceback (most recent call last):\\r\\n  File \"db.py\", line 4\\r\\nConnectionError: timeout\\r\\n\\r\\nDuring handling of the above exception, another exception occurred:\\r\\n\\r\\nTraceback (most recent call last):\\r\\n  File \"api.py\", line 11\\r\\n  KeyError: \"token\"  \\r\\n  \\r\\n'\nassert extract_error_summary(chained) == 'KeyError: \"token\"'"
             }
           ],
           "explanationVi": "Lọc các dòng không rỗng sau `.strip()` rồi lấy phần tử cuối `lines[-1]` theo quy tắc Bottom-Up.",
-          "points": 1
+          "points": 1,
+          "negativeMutants": [
+            "def extract_error_summary(tb_text: str) -> str:\n    lines = [ln.strip() for ln in tb_text.splitlines() if ln.strip()]\n    return lines[0] if lines else \"\"\n",
+            "def extract_error_summary(tb_text: str) -> str:\n    lines = tb_text.splitlines()\n    return lines[-1].strip() if lines else \"\"\n"
+          ]
         }
       ]
     }

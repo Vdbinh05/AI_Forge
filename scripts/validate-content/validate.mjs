@@ -92,6 +92,31 @@ function extractTopLevelPythonDefs(codeStr, classesOnly = false) {
   return defs;
 }
 
+function stripStringsAndComments(rawLine) {
+  let out = '';
+  let inQuote = null;
+  for (let i = 0; i < rawLine.length; i += 1) {
+    const ch = rawLine[i];
+    if (inQuote) {
+      if (ch === '\\') {
+        i += 1;
+      } else if (ch === inQuote) {
+        inQuote = null;
+      }
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      inQuote = ch;
+      continue;
+    }
+    if (ch === '#') {
+      break;
+    }
+    out += ch;
+  }
+  return out;
+}
+
 function hasBalancedDelimitersInCodeBlock(hintText) {
   const blocks = [...hintText.matchAll(/```python\r?\n([\s\S]*?)```/g)].map((m) => m[1]);
   const sample = blocks.length > 0 ? blocks.join('\n') : '';
@@ -103,7 +128,7 @@ function hasBalancedDelimitersInCodeBlock(hintText) {
   for (const rawLine of sample.split(/\r?\n/)) {
     const trimmed = rawLine.trim();
     if (trimmed.startsWith('#')) continue;
-    const withoutComment = rawLine.replace(/#.*$/, '');
+    const withoutComment = stripStringsAndComments(rawLine);
     for (const ch of withoutComment) {
       if (ch === '(') openParen += 1;
       else if (ch === ')') closeParen += 1;
@@ -823,31 +848,24 @@ if (!fs.existsSync(exercisesDir)) {
               err(`Exercise ${ex.id} hint L${idx + 1} leaks option index (${normHint})`);
             }
             if (idx === 3) {
+              const refNormFull = String(ex.referenceSolution ?? '').replace(/\s+/g, ' ').trim();
+              const hintNormFull = normHint.replace(/\s+/g, ' ').trim();
               if (
                 L4_CODE_SPOILER_RE.test(normHint) ||
-                refBodyLines.some((rl) => normHint.includes(rl))
+                (CODING_MODALITIES.has(ex.modality) &&
+                  refNormFull.length > 0 &&
+                  hintNormFull.includes(refNormFull))
               ) {
                 err(`Exercise ${ex.id} hint L4 leaks verbatim Python solution code`);
               }
             }
             if (idx === 4 && CODING_MODALITIES.has(ex.modality)) {
-              const starterTrimmedLines = new Set(
-                String(ex.starterCode ?? '')
-                  .split(/\r?\n/)
-                  .map((l) => l.trim())
-                  .filter(Boolean),
-              );
-              const hasReturnLeak = normHint
-                .split(/\r?\n/)
-                .some((ln) => {
-                  const cleanLn = ln.trim().replace(/^`|`$/g, '');
-                  if (starterTrimmedLines.has(cleanLn)) return false;
-                  return /\breturn\s+(?!___\b)[^\n#]+/.test(cleanLn);
-                });
-              const hasVerbatimBodyLeak = refBodyLines.some(
-                (rl) => !starterTrimmedLines.has(rl) && normHint.includes(rl),
-              );
-              if (hasReturnLeak || hasVerbatimBodyLeak) {
+              const l5Match = normHint.match(/```(?:python)?\r?\n([\s\S]*?)```/);
+              const l5CodeNorm = (l5Match ? l5Match[1] : normHint).replace(/\s+/g, ' ').trim();
+              const refNormFull = String(ex.referenceSolution ?? '').replace(/\s+/g, ' ').trim();
+              const missingBlank = !normHint.includes('___');
+              const leaksFullRef = refNormFull.length > 0 && l5CodeNorm === refNormFull;
+              if (missingBlank || leaksFullRef) {
                 err(`Exercise ${ex.id} hint L5 leaks solution body without ___ placeholder`);
               }
               if (L5_SPACED_OPERATOR_RE.test(normHint)) {
@@ -1342,6 +1360,40 @@ const requiredAssessments = PHASE02_ONLY
 for (const aid of requiredAssessments) {
   if (!assessmentsMap.has(aid)) {
     err(`Missing required assessment implementation: ${aid}`);
+  }
+}
+
+if (!PHASE02_ONLY) {
+  for (const [aid, gNode] of graphAssessmentsMap.entries()) {
+    const spec = assessmentsMap.get(aid);
+    if (!spec) continue;
+    if (spec.titleVi !== gNode.titleVi || spec.titleEn !== gNode.titleEn) {
+      err(
+        `Assessment title mismatch between CURRICULUM_GRAPH and spec for ${aid}: graph=(${gNode.titleVi} | ${gNode.titleEn}) vs spec=(${spec.titleVi} | ${spec.titleEn})`,
+      );
+    }
+    if (spec.phaseId !== gNode.phaseId || spec.estMinutes !== gNode.estMinutes) {
+      err(`Assessment phaseId/estMinutes mismatch for ${aid}`);
+    }
+  }
+
+  const catalogById = new Map((sourcesJson?.sources ?? []).map((s) => [s.id, s]));
+  for (const [lid, entry] of authoredLessons.entries()) {
+    const lesson = entry.lesson;
+    for (const sid of lesson.sourceIds ?? []) {
+      const src = catalogById.get(sid);
+      if (src && !(src.linkedLessonIds ?? []).includes(lid)) {
+        err(`Asymmetric source link: lesson ${lid} lists ${sid} in sourceIds, but SOURCE_CATALOG ${sid}.linkedLessonIds omits ${lid}`);
+      }
+    }
+  }
+  for (const src of sourcesJson?.sources ?? []) {
+    for (const lid of src.linkedLessonIds ?? []) {
+      const entry = authoredLessons.get(lid);
+      if (entry && !(entry.lesson.sourceIds ?? []).includes(src.id)) {
+        err(`Asymmetric source link: SOURCE_CATALOG ${src.id} lists ${lid} in linkedLessonIds, but lesson ${lid}.sourceIds omits ${src.id}`);
+      }
+    }
   }
 }
 

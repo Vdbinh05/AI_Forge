@@ -13,7 +13,7 @@ import {
   type MathSubStageId,
 } from '@/lib/diagnostic/mathReadiness';
 import { resolveActiveLearningPath } from '@/lib/scheduling/planner';
-import { createDefaultUserProfile, db, ensureInitializedStorage } from '@/lib/storage/db';
+import { db, ensureInitializedStorage, updateUserProfile } from '@/lib/storage/db';
 import { MarkdownLesson } from '@/components/MarkdownLesson';
 
 const STAGE_ORDER: MathSubStageId[] = ['MATH_LINALG', 'MATH_CALCULUS', 'MATH_PROB_STATS'];
@@ -66,16 +66,16 @@ export function MathReadinessMicroCheckCard({
     setSkippedMsg('');
     setSaving(true);
     try {
-      await db.transaction('rw', db.userProfile, async () => {
-        const current = (await db.userProfile.get('learner-primary')) ?? createDefaultUserProfile();
-        const nextProfile = { ...current, updatedAt: new Date().toISOString() };
-        if (Object.keys(cleanedDraft).length > 0) {
-          nextProfile.mathMicroCheckAnswers = cleanedDraft;
-        } else {
-          delete nextProfile.mathMicroCheckAnswers;
-        }
-        await db.userProfile.put(nextProfile);
-      });
+      if (Object.keys(cleanedDraft).length > 0) {
+        await updateUserProfile({ mathMicroCheckAnswers: cleanedDraft });
+      } else {
+        await db.transaction('rw', db.userProfile, async () => {
+          await db.userProfile.where('id').equals('learner-primary').modify((row) => {
+            delete row.mathMicroCheckAnswers;
+            row.updatedAt = new Date().toISOString();
+          });
+        });
+      }
       setSavedAnswers(cleanedDraft);
       setSubmitted(true);
     } catch {
@@ -92,10 +92,10 @@ export function MathReadinessMicroCheckCard({
     setSavedAnswers({});
     try {
       await db.transaction('rw', db.userProfile, async () => {
-        const current = (await db.userProfile.get('learner-primary')) ?? createDefaultUserProfile();
-        const nextProfile = { ...current, updatedAt: new Date().toISOString() };
-        delete nextProfile.mathMicroCheckAnswers;
-        await db.userProfile.put(nextProfile);
+        await db.userProfile.where('id').equals('learner-primary').modify((row) => {
+          delete row.mathMicroCheckAnswers;
+          row.updatedAt = new Date().toISOString();
+        });
       });
     } catch {
       // Non-fatal
@@ -290,6 +290,7 @@ export function MathReadinessMicroCheckCard({
 
               <div className="space-y-3">
                 {items.map((item) => {
+                  const questionIndex = publicPrompts.findIndex((p) => p.id === item.id);
                   const rawVal = draftAnswers[item.id];
                   const feedback = gradedByQuestion?.[item.id];
 
@@ -300,7 +301,8 @@ export function MathReadinessMicroCheckCard({
                       style={{ borderColor: 'var(--border-hairline)' }}
                     >
                       <legend className="text-xs font-mono px-1" style={{ color: 'var(--text-muted)' }}>
-                        {item.id} · {item.type === 'NUMERIC' ? 'Điền đáp án số' : 'Chọn 1 đáp án'}
+                        Câu Toán {questionIndex + 1}/{publicPrompts.length} ·{' '}
+                        {item.type === 'NUMERIC' ? 'Điền đáp án số' : 'Chọn 1 đáp án'}
                       </legend>
 
                       <MarkdownLesson content={item.promptVi} />
@@ -337,12 +339,13 @@ export function MathReadinessMicroCheckCard({
                       {item.type === 'NUMERIC' && (
                         <div>
                           <label htmlFor={`math-num-${item.id}`} className="sr-only">
-                            Đáp án số cho {item.id}
+                            Đáp án số cho câu Toán {questionIndex + 1}
                           </label>
                           <input
                             id={`math-num-${item.id}`}
                             type="text"
                             inputMode="decimal"
+                            aria-label={`Đáp án số cho câu Toán ${questionIndex + 1}`}
                             value={isMathMicroCheckAnswered(rawVal) ? String(rawVal) : ''}
                             onChange={(e) => {
                               const nextText = e.target.value;

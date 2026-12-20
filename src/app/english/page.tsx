@@ -6,8 +6,21 @@ import { EnglishHubClient } from '@/components/EnglishHubClient';
 
 export const dynamic = 'force-dynamic';
 
-export default function EnglishGlossaryPage() {
+export default async function EnglishGlossaryPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ q?: string | string[] }>;
+}) {
+  const resolved = searchParams ? await searchParams : {};
+  const initialQuery = typeof resolved.q === 'string' ? resolved.q : '';
   const glossary = loadAllGlossaryServer();
   const readings = loadEnglishReadingsServer();
-  return <EnglishHubClient glossary={glossary} readings={readings} />;
+  return (
+    <EnglishHubClient
+      key={initialQuery}
+      glossary={glossary}
+      readings={readings}
+      initialQuery={initialQuery}
+    />
+  );
 }

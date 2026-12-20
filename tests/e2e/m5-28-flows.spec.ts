@@ -62,12 +62,15 @@ test.describe('Milestone 5 — Additional Required Browser Flows (Flows 20–28)
     await expect(page.getByText(/0% — CHƯA ĐẠT \(CẦN ÔN LẠI\)/i)).toBeVisible();
     await expect(page.getByLabel('Kết quả bài kiểm tra')).toBeInViewport();
     await expect(page.locator('main')).toContainText('Câu 1: Sai');
-    await expect(page.locator('main')).toContainText('Ôn lại kiến thức liên quan trước khi thi lại');
+    await expect(page.locator('main')).toContainText(
+      'Ôn lại bài học gắn trực tiếp với các câu chưa đạt trước khi thi lại:',
+    );
     await expect(page.getByRole('link', { name: /Luyện bài tập bổ trợ/i })).toBeVisible();
 
-    // Dashboard still has 0 đạt Mastered
+    // Dashboard keeps all 16 Phase 1 lessons at PRACTICED (only Phase 0 lesson-p00-01 is Mastered from diagnostic)
     await page.goto('/dashboard', { waitUntil: 'networkidle' });
-    await expect(page.locator('main')).toContainText('0 đạt Mastered');
+    await expect(page.locator('main')).toContainText('1 đạt Mastered');
+    await expect(page.locator('main')).toContainText('16 đã thực hành');
 
     // Retake assess-p01-mastery and pass 100%
     await page.goto('/assessments/assess-p01-mastery', { waitUntil: 'networkidle' });
@@ -120,8 +123,11 @@ test.describe('Milestone 5 — Additional Required Browser Flows (Flows 20–28)
     await searchInput.fill('PyTorch');
     const searchRegion = page.getByRole('region', { name: 'Kết quả tìm kiếm' });
     await expect(searchRegion).toBeVisible();
-    await searchRegion.locator('a').first().click();
-    await expect(page).toHaveURL(/\/(learn|assessments|projects|labs|english)/);
+    const firstSearchLink = searchRegion.locator('a').first();
+    const expectedSearchHref = await firstSearchLink.getAttribute('href');
+    expect(expectedSearchHref).toBeTruthy();
+    await firstSearchLink.click();
+    await expect(page).toHaveURL(new RegExp(`${expectedSearchHref!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
 
     // Flow 27: Gated Project completion (AUD-03: milestones + unittest receipt) -> /career live evidence update + clean hardware labels & no raw backticks (UX-M5-02, UX-M5-04)
     await page.goto('/career');
@@ -200,7 +206,7 @@ test.describe('Milestone 5 — Additional Required Browser Flows (Flows 20–28)
     await page.goto('/resources', { waitUntil: 'networkidle' });
     const extLinks = page.locator('main a[target="_blank"]');
     const extCount = await extLinks.count();
-    expect(extCount).toBeGreaterThanOrEqual(30);
+    expect(extCount).toBe(50);
     for (let i = 0; i < Math.min(10, extCount); i++) {
       const href = await extLinks.nth(i).getAttribute('href');
       const rel = await extLinks.nth(i).getAttribute('rel');

@@ -115,9 +115,9 @@ export const CAREER_REQUIREMENT_VI: Record<
       'Thực tập sinh nghiên cứu cần chạy ablation study chặt chẽ, đánh giá độ chính xác/bền vững/tải và viết tài liệu kỹ thuật tiếng Anh rõ ràng.',
   },
   'req-qualcomm-gpa-degree': {
-    titleVi: 'Lộ trình tốt nghiệp & GPA tối thiểu >= 3.2/4.0 (hiện tại 3.36/4.0)',
+    titleVi: 'Lộ trình tốt nghiệp & GPA tối thiểu >= 3.2/4.0 (hoặc >= 8.0/10)',
     whyVi:
-      'GPA 3.36/4.0 hiện tại vượt ngưỡng 3.2/4.0, cần duy trì tốt tới năm cuối và hoàn thiện hồ sơ nghiên cứu.',
+      'Đáp ứng ngưỡng GPA tối thiểu 3.2/4.0 của chương trình Residency, duy trì kết quả học tập tốt tới năm cuối và hoàn thiện hồ sơ nghiên cứu.',
   },
   'req-qualcomm-math-dl-english': {
     titleVi: 'Toán học vững, PyTorch chuyên sâu & Giao tiếp nghiên cứu tiếng Anh',

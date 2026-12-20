@@ -71,11 +71,11 @@ test.describe('Section D3 — L6 Variant Redemption Outside Phase 0-1, SM-2 Back
       }
       await comboCard.getByRole('button', { name: /Xem lời giải đối chiếu \(L6\)/i }).click();
       await comboCard.getByRole('button', { name: 'Xác nhận mở L6' }).click();
-      await expect(comboCard.getByText(/Đã mở L6 — lưu vết lâu dài/i)).toBeVisible();
+      await expect(comboCard.getByText(/Đã mở(?: lời giải)? L6 — lưu vết lâu dài/i)).toBeVisible();
 
       // Reload (F5): L6 taint MUST persist
       await page.reload({ waitUntil: 'networkidle' });
-      await expect(comboCard.getByText(/Đã mở L6 — lưu vết lâu dài/i)).toBeVisible();
+      await expect(comboCard.getByText(/Đã mở(?: lời giải)? L6 — lưu vết lâu dài/i)).toBeVisible();
 
       // Complete both core exercises on lesson-p03-01
       const shapeCard = page.locator('article', {

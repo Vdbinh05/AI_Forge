@@ -149,6 +149,12 @@
               "nameVi": "List toàn âm hoặc rỗng",
               "visibility": "HIDDEN",
               "testCode": "assert count_positive([]) == 0 and count_positive([0, -1]) == 0"
+            },
+            {
+              "id": "d3-tc3",
+              "nameVi": "Bảo toàn list gốc và đếm đúng trên mảng âm dương xen kẽ",
+              "visibility": "HIDDEN",
+              "testCode": "_inp = [-3, 0, 4, 2, -1, 9]\nassert count_positive(_inp) == 3 and _inp == [-3, 0, 4, 2, -1, 9]"
             }
           ],
           "explanationVi": "Điều kiện số dương thực sự là `x > 0`, không phải `x >= 0`.",
@@ -423,7 +429,7 @@
               "id": "p01-c3",
               "nameVi": "Giá trị âm chính xác",
               "visibility": "HIDDEN",
-              "testCode": "assert abs(safe_mean([-2.0, 4.0, 1.0]) - 1.0) < 1e-9"
+              "testCode": "assert abs(safe_mean([-2.0, 4.0, 1.0]) - 1.0) < 1e-9\n_orig = [-1.5, 1.5, 0.75, 0.25]\nassert abs(safe_mean(_orig) - 0.25) < 1e-9 and _orig == [-1.5, 1.5, 0.75, 0.25]"
             }
           ],
           "explanationVi": "Cần dùng phép chia thực `/` thay vì `//` (chia nguyên), đồng thời giữ an toàn cho `None` và `[]`.",
@@ -515,13 +521,19 @@
               "id": "p02-c1",
               "nameVi": "Không rò rỉ từ test_vals",
               "visibility": "VISIBLE",
-              "testCode": "z1, _ = minmax_scale_safe([0.0, 10.0], [20.0]); z2, _ = minmax_scale_safe([0.0, 10.0], [1000.0]); assert z1 == [0.0, 1.0] and z1 == z2"
+              "testCode": "z1, ze1 = minmax_scale_safe([0.0, 10.0], [20.0]); z2, ze2 = minmax_scale_safe([0.0, 10.0], [1000.0]); assert z1 == [0.0, 1.0] and z1 == z2 and ze1 == [2.0] and ze2 == [100.0]"
             },
             {
               "id": "p02-c2",
               "nameVi": "Biên bằng nhau không ZeroDivisionError",
               "visibility": "HIDDEN",
               "testCode": "zt, ze = minmax_scale_safe([5.0, 5.0], [8.0]); assert zt == [0.0, 0.0] and ze == [0.0]"
+            },
+            {
+              "id": "p02-c3",
+              "nameVi": "Biến đổi chính xác test_vals âm và ngoài khoảng [min, max] của train mà không sửa list gốc",
+              "visibility": "HIDDEN",
+              "testCode": "_tr, _te = [-10.0, 10.0], [-5.0, 15.0]; zt, ze = minmax_scale_safe(_tr, _te); assert zt == [0.0, 1.0] and ze == [0.25, 1.25] and _tr == [-10.0, 10.0]"
             }
           ],
           "explanationVi": "Chỉ lấy `min/max` trên `train_vals` và xử lý `mx == mn` tránh chia cho 0.",

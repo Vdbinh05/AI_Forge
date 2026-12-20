@@ -40,22 +40,22 @@ mini-01-cli-tracker/
 
 ## 3. Hướng dẫn chạy kiểm thử trên Windows 11 PowerShell
 
-Mở PowerShell tại thư mục gốc repo `StudyAI` (chú ý dùng `;` thay cho `&&` nếu dùng PowerShell cũ):
+Mở PowerShell tại thư mục gốc repo `AI Forge` (chú ý dùng `;` thay cho `&&` nếu dùng PowerShell cũ):
 
 ```powershell
 # 1. Chạy test trên bộ starter/ (mặc định sẽ FAIL tại các hàm khung chưa cài đặt)
-.\.venv\Scripts\python.exe -m unittest projects/mini-01-cli-tracker/tests/test_project.py -v
+node scripts/resolve-python.mjs -- -m unittest projects/mini-01-cli-tracker/tests/test_project.py -v
 
 # 2. Khi muốn đối chiếu với lời giải reference/
-$env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/mini-01-cli-tracker/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
+$env:AIFORGE_TARGET="reference"; node scripts/resolve-python.mjs -- -m unittest projects/mini-01-cli-tracker/tests/test_project.py -v; Remove-Item Env:\AIFORGE_TARGET
 ```
 
 Chạy thử CLI từ dòng lệnh (sau khi hoàn thiện `starter/` hoặc thử trên `reference/`):
 
 ```powershell
 $env:PYTHONPATH="projects/mini-01-cli-tracker/reference"
-.\.venv\Scripts\python.exe -m cli --storage tmp_tracker.json add --kind study --category python --minutes 60 --note "On tap list va dict"
-.\.venv\Scripts\python.exe -m cli --storage tmp_tracker.json summary --week-ceiling 420
+node scripts/resolve-python.mjs -- -m cli --storage tmp_tracker.json add --kind study --category python --minutes 60 --note "On tap list va dict"
+node scripts/resolve-python.mjs -- -m cli --storage tmp_tracker.json summary --week-ceiling 420
 Remove-Item Env:\PYTHONPATH
 ```
 

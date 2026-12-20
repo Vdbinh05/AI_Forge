@@ -253,24 +253,34 @@
           "id": "p04-q7",
           "domain": "ML_CODE_LEAKAGE",
           "type": "CODE_DEBUG",
-          "promptMarkdownVi": "Hàm thuần Python `scale_split_safe(train_vals, val_vals)` đang bị lỗi Data Leakage (tính trung bình `mean` và độ lệch chuẩn `std` trên danh sách gộp `train_vals + val_vals`). Hãy sửa lại để chỉ fit `mean`/`std` trên `train_vals` (xử lý `std == 0` thành `1.0`) rồi trả về `(scaled_train, scaled_val)`.",
+          "promptMarkdownVi": "Hàm thuần Python `scale_split_safe(train_vals, val_vals)` đang bị lỗi Data Leakage (tính trung bình `mean` và độ lệch chuẩn tổng thể `ddof=0` `std` trên danh sách gộp `train_vals + val_vals`). Hãy sửa lại để chỉ fit `mean`/`std` (chia `len(train_vals)`) trên `train_vals` (xử lý `std == 0` thành `1.0`) rồi trả về `(scaled_train, scaled_val)`.",
           "starterCode": "import math\n\ndef scale_split_safe(train_vals: list[float], val_vals: list[float]):\n    combined = train_vals + val_vals\n    mean = sum(combined) / len(combined)\n    var = sum((x - mean) ** 2 for x in combined) / len(combined)\n    std = math.sqrt(var) or 1.0\n    return [(x - mean) / std for x in train_vals], [(x - mean) / std for x in val_vals]\n",
           "referenceSolution": "import math\n\ndef scale_split_safe(train_vals: list[float], val_vals: list[float]):\n    mean = sum(train_vals) / len(train_vals)\n    var = sum((x - mean) ** 2 for x in train_vals) / len(train_vals)\n    std = math.sqrt(var) or 1.0\n    return [(x - mean) / std for x in train_vals], [(x - mean) / std for x in val_vals]\n",
           "testCases": [
             {
               "id": "p04-tc1",
-              "nameVi": "Fit chỉ trên train_vals (10, 20, 30) -> mean=20",
+              "nameVi": "Fit chỉ trên train_vals (10, 20, 30) -> mean=20, ddof=0",
               "visibility": "VISIBLE",
-              "testCode": "tr, va = scale_split_safe([10.0, 20.0, 30.0], [100.0])\nassert abs(sum(tr)) < 1e-9 and abs(va[0] - (80.0 / math.sqrt(200.0 / 3.0))) < 1e-6"
+              "testCode": "import math\ntr, va = scale_split_safe([10.0, 20.0, 30.0], [100.0])\nassert abs(sum(tr)) < 1e-9 and abs(va[0] - (80.0 / math.sqrt(200.0 / 3.0))) < 1e-6"
             },
             {
               "id": "p04-tc2",
               "nameVi": "An toàn cột train hằng số (std == 0)",
               "visibility": "HIDDEN",
               "testCode": "tr, va = scale_split_safe([5.0, 5.0], [10.0])\nassert tr == [0.0, 0.0] and va == [5.0]"
+            },
+            {
+              "id": "p04-tc3",
+              "nameVi": "Bất biến chống rò rỉ: thay đổi ngoại lai trong val_vals không làm đổi scaled_train",
+              "visibility": "HIDDEN",
+              "testCode": "tr1, _ = scale_split_safe([10.0, 20.0, 30.0], [100.0])\ntr2, _ = scale_split_safe([10.0, 20.0, 30.0], [-99999.0, 888888.0])\nassert all(abs(a - b) < 1e-12 for a, b in zip(tr1, tr2))"
             }
           ],
-          "explanationVi": "Chỉ tính `mean` và `std` từ `train_vals` giúp `val_vals` không thể rò rỉ điểm ngoại lai (`100.0`) vào bước chuẩn hóa.",
+          "negativeMutants": [
+            "import math\ndef scale_split_safe(train_vals, val_vals):\n    combined = train_vals + val_vals\n    mean = sum(combined) / len(combined)\n    var = sum((x - mean) ** 2 for x in combined) / len(combined)\n    std = math.sqrt(var) or 1.0\n    return [(x - mean) / std for x in train_vals], [(x - mean) / std for x in val_vals]",
+            "import math\ndef scale_split_safe(train_vals, val_vals):\n    mean = sum(train_vals) / len(train_vals)\n    var = sum((x - mean) ** 2 for x in train_vals) / len(train_vals)\n    std = math.sqrt(var)\n    return [(x - mean) / std for x in train_vals], [(x - mean) / std for x in val_vals]"
+          ],
+          "explanationVi": "Chỉ tính `mean` và `std` (`ddof=0`) từ `train_vals` giúp `val_vals` không thể rò rỉ điểm ngoại lai (`100.0` hay `888888.0`) vào bước chuẩn hóa; đặt `std = 1.0` khi phương sai train bằng 0 giúp tránh chia cho 0.",
           "points": 1
         }
       ]
@@ -393,17 +403,21 @@
               "id": "p05-tc2",
               "nameVi": "Logits cực lớn [1000, 1001, 999] không OverflowError",
               "visibility": "VISIBLE",
-              "testCode": "val = stable_log_softmax_nll([1000.0, 1001.0, 999.0], 1)\nassert abs(val - stable_log_softmax_nll([1.0, 2.0, 0.0], 1)) < 1e-6"
+              "testCode": "val = stable_log_softmax_nll([1000.0, 1001.0, 999.0], 1)\nassert abs(val - 0.4076059644443804) < 1e-6\nassert abs(stable_log_softmax_nll([-100.0, 1000.0], 1)) < 1e-9"
             },
             {
               "id": "p05-tc3",
               "nameVi": "Logits rất âm [-1000, -1001] không ZeroDivisionError",
               "visibility": "HIDDEN",
-              "testCode": "val = stable_log_softmax_nll([-1000.0, -1001.0], 0)\nassert abs(val - stable_log_softmax_nll([1.0, 0.0], 0)) < 1e-6"
+              "testCode": "val0 = stable_log_softmax_nll([-1000.0, -1001.0], 0)\nval1 = stable_log_softmax_nll([-1000.0, -1001.0], 1)\nassert abs(val0 - 0.3132616875182228) < 1e-6 and abs(val1 - 1.3132616875182228) < 1e-6"
             }
           ],
           "explanationVi": "Trừ `m = max(logits)` trước khi tính `math.exp(z - m)` giữ hàm an toàn cả ở logits rất lớn lẫn rất âm.",
-          "points": 1
+          "points": 1,
+          "negativeMutants": [
+            "def stable_log_softmax_nll(logits: list[float], target_idx: int) -> float:\n    return 0.40760596",
+            "import math\ndef stable_log_softmax_nll(logits: list[float], target_idx: int) -> float:\n    m = min(logits)\n    exps = [math.exp(z - m) for z in logits]\n    return -math.log(exps[target_idx] / sum(exps))"
+          ]
         }
       ]
     },
@@ -536,7 +550,11 @@
             }
           ],
           "explanationVi": "Công thức hình học chuẩn của `Conv2d` là `(h + 2 * padding - kernel_size) // stride + 1` trả về kiểu `int`.",
-          "points": 1
+          "points": 1,
+          "negativeMutants": [
+            "def conv_out_dim(h: int, kernel_size: int, padding: int = 0, stride: int = 1) -> int:\n    return int((h + padding - kernel_size) // stride + 1)",
+            "def conv_out_dim(h: int, kernel_size: int, padding: int = 0, stride: int = 1) -> float:\n    return (h + 2 * padding - kernel_size) / stride + 1"
+          ]
         }
       ]
     }

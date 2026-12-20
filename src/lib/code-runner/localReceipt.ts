@@ -6,9 +6,9 @@
  * Security & Trust Boundary Note:
  * Because AI Forge V3 is a zero-backend local-first IDE running entirely on the learner's machine,
  * `LOCAL_RECEIPT_HMAC_KEY` protects against accidental pasting of wrong exercise/project receipts,
- * unmodified starter files, or mismatched editor buffers — NOT against an adversarial local user
- * who modifies their own client source code. Real competence is proven via unassisted Mastery Gates
- * and live defense of portfolio projects.
+ * unmodified starter files, partial skipped runs, or mismatched editor buffers — NOT against an
+ * adversarial local user who modifies their own client source code. Real competence is proven via
+ * unassisted Mastery Gates and live defense of portfolio projects.
  */
 
 import projectStarterHashesJson from './projectStarterHashes.json';
@@ -17,6 +17,9 @@ const LOCAL_RECEIPT_HMAC_KEY = 'AIFORGE_V2_LOCAL_VERIFY_SECRET_V1';
 
 export const UNMODIFIED_PROJECT_STARTER_HASHES: Record<string, string> =
   projectStarterHashesJson.starter;
+
+export const EXPECTED_PROJECT_TEST_COUNTS: Record<string, number> =
+  projectStarterHashesJson.expectedTests;
 
 export function normalizeReceiptSourceText(source: string): string {
   return source.replace(/\r\n?/g, '\n').trim();
@@ -315,9 +318,9 @@ export function verifyLocalProjectReceipt(
     return {
       valid: false,
       errorVi:
-        'Không tìm thấy chuỗi biên lai `AIFORGE-PROJECT-RECEIPT-V1:...`. Lưu ý: văn bản log tự gõ như "Ran 1 test OK" không được chấp nhận để chống gian lận — hãy chạy `npm run verify:project -- ' +
+        'Không tìm thấy chuỗi biên lai `AIFORGE-PROJECT-RECEIPT-V1:...`. Lưu ý: văn bản log tự gõ như "Ran 1 test OK" không đủ để tự đối chiếu kết quả thực thi cục bộ — hãy chạy `npm run verify:project -- ' +
         expectedProjectId +
-        '` để sinh biên lai xác thực.',
+        '` để sinh biên lai xác nhận.',
     };
   }
   const parts = tokenMatch[0].split(':');
@@ -356,6 +359,19 @@ export function verifyLocalProjectReceipt(
     return {
       valid: false,
       errorVi: 'Biên lai dự án chưa ghi nhận số bài kiểm thử thực thi thành công hợp lệ.',
+    };
+  }
+  if (skippedTests > 0) {
+    return {
+      valid: false,
+      errorVi: `Biên lai dự án ghi nhận ${skippedTests}/${ranTests} bài kiểm thử bị bỏ qua (skipped) do thiếu thư viện Python — hãy chạy trên môi trường .venv đầy đủ của dự án (0 skipped).`,
+    };
+  }
+  const expectedMinTests = EXPECTED_PROJECT_TEST_COUNTS[projectId];
+  if (typeof expectedMinTests === 'number' && ranTests < expectedMinTests) {
+    return {
+      valid: false,
+      errorVi: `Biên lai dự án chỉ chạy ${ranTests}/${expectedMinTests} bài kiểm thử chuẩn của "${projectId}" — hãy chạy đầy đủ bộ kiểm thử gốc của dự án.`,
     };
   }
   if (!sig || !/^[0-9a-f]{24}$/.test(sig)) {

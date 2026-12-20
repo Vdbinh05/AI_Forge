@@ -16,10 +16,19 @@ $Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
 
 Write-Host "=== [1/4] AI Forge Inventory & Content Verification ==="
 & npm.cmd run audit:inventory | Tee-Object -FilePath (Join-Path $LogDir "${Stamp}_01_inventory.log")
+if ($LASTEXITCODE -ne 0) {
+  throw "audit:inventory failed with exit code $LASTEXITCODE."
+}
 & npm.cmd run verify:all | Tee-Object -FilePath (Join-Path $LogDir "${Stamp}_02_verify_all.log")
+if ($LASTEXITCODE -ne 0) {
+  throw "verify:all failed with exit code $LASTEXITCODE."
+}
 
 Write-Host "=== [2/4] RTX 4060 8GB CUDA + AMP fp16 Probe ==="
-$PyExe = if (Test-Path ".\.venv\Scripts\python.exe") { ".\.venv\Scripts\python.exe" } else { "python" }
+$PyExe = (& node scripts/resolve-python.mjs --print --profile cuda | Select-Object -First 1).Trim()
+if (-not $PyExe) {
+  $PyExe = "python"
+}
 & $PyExe scripts/verify-target-env/verify_rtx4060_cuda_amp.py | Tee-Object -FilePath (Join-Path $LogDir "${Stamp}_03_cuda_amp.json")
 $CudaExit = $LASTEXITCODE
 if ($CudaExit -eq 0) {
@@ -32,7 +41,12 @@ if ($CudaExit -eq 0) {
 
 Write-Host "=== [3/4] WSL2 + Docker Check (Non-Destructive) ==="
 if (Get-Command docker -ErrorAction SilentlyContinue) {
-  docker info --format "{{json .ServerVersion}}" 2>&1 | Tee-Object -FilePath (Join-Path $LogDir "${Stamp}_04_docker.log")
+  cmd.exe /c "docker info >nul 2>nul"
+  if ($LASTEXITCODE -eq 0) {
+    docker info --format "{{json .ServerVersion}}" | Tee-Object -FilePath (Join-Path $LogDir "${Stamp}_04_docker.log")
+  } else {
+    "STATUS: BLOCKED (docker daemon not running)" | Tee-Object -FilePath (Join-Path $LogDir "${Stamp}_04_docker.log")
+  }
 } else {
   "STATUS: NOT_RUN (docker CLI not found in PATH)" | Tee-Object -FilePath (Join-Path $LogDir "${Stamp}_04_docker.log")
 }

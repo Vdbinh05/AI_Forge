@@ -12,7 +12,9 @@
     "lesson-da-01"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
-  "requiredPackages": [],
+  "requiredPackages": [
+    "sqlite3"
+  ],
   "translationStatus": "VIETNAMESE_AUTHORED",
   "learningObjectivesVi": [
     "Giải thích và tái hiện bằng số cụ thể lỗi **1-to-N JOIN Fan-out** khi nối bảng `orders` với `order_items` và `refunds` trong cùng một câu `SELECT`.",
@@ -43,7 +45,8 @@
   ],
   "commonErrorsVi": [
     "Viết `i.item_rev - r.ref_rev` mà không bọc `COALESCE(r.ref_rev, 0)`, khiến `100 - NULL` biến thành `NULL` trong SQL!",
-    "Đặt điều kiện lọc bảng phải ở mệnh đề `WHERE` sau `LEFT JOIN` (ví dụ `WHERE r.reason = 'DAMAGED'`), vô tình biến `LEFT JOIN` thành `INNER JOIN`."
+    "Đặt điều kiện lọc bảng phải ở mệnh đề `WHERE` sau `LEFT JOIN` (ví dụ `WHERE r.reason = 'DAMAGED'`), vô tình biến `LEFT JOIN` thành `INNER JOIN`.",
+    "Gọi `AVG(discount)` trực tiếp trên cột có `NULL`: SQL bỏ qua hoàn toàn các dòng `NULL` khỏi mẫu số (ví dụ 1 đơn giảm `30` và 2 đơn `NULL` cho `AVG = 30.0` thay vì trung bình toàn tập `AVG(COALESCE(discount, 0.0)) = 10.0`)."
   ],
   "debuggingInstructionsVi": "Kiểm tra `SELECT COUNT(*) FROM (<câu JOIN của bạn>)`: nếu số dòng lớn hơn số dòng của bảng gốc bên trái mà bạn đang muốn tính tổng trên đó, bạn chắc chắn đang bị fan-out.",
   "guidedPracticeExerciseId": "ex-da-02-mcq-chasm-trap",

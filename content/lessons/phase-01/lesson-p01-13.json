@@ -76,5 +76,5 @@
     "src-py-cs50p"
   ],
   "recommendedReviewActivityVi": "Dùng `collections.Counter` và `deque` giải nhanh bài đếm ký tự không tốn thêm hàm tự viết.",
-  "diagramMermaidOrSvgNote": "Chọn cấu trúc dữ liệu chuẩn trong Python Stdlib:\n- Đếm tần suất & Top-K nhãn ──► `collections.Counter`\n- Gom nhóm `key -> list` không lo `KeyError` ──► `collections.defaultdict(list)`\n- Hàng đợi FIFO / Cửa sổ trượt $O(1)$ hai đầu ──► `collections.deque`\n- Top-K phần tử lớn/nhỏ nhất $O(N \\\\log K)$ ──► `heapq`"
+  "diagramMermaidOrSvgNote": "Chọn cấu trúc dữ liệu chuẩn trong Python Stdlib:\n- Đếm tần suất & Top-K nhãn ──► `collections.Counter`\n- Gom nhóm `key -> list` không lo `KeyError` ──► `collections.defaultdict(list)`\n- Hàng đợi FIFO / Cửa sổ trượt $O(1)$ hai đầu ──► `collections.deque`\n- Top-K phần tử lớn/nhỏ nhất $O(N \\log K)$ ──► `heapq`"
 }

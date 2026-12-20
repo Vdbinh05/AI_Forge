@@ -185,7 +185,7 @@ describe('Milestone 3 Professor VETO Remediation Invariants', () => {
     }
     // 217 baseline coding exercises + 2 L5 COLD_START exercises added to lesson-p05-05 & lesson-p05-10 = 219
     expect(totalCoding).toBe(352);
-    expect(totalMutants).toBeGreaterThanOrEqual(170);
+    expect(totalMutants).toBeGreaterThanOrEqual(660);
 
     const assessFiles = fs.readdirSync(path.join(ROOT, 'content/assessments')).filter((f) => f.endsWith('.json'));
     let codeDebugCount = 0;

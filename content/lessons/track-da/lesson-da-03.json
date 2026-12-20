@@ -12,7 +12,9 @@
     "lesson-da-02"
   ],
   "executionRuntime": "PYODIDE_BROWSER",
-  "requiredPackages": [],
+  "requiredPackages": [
+    "sqlite3"
+  ],
   "translationStatus": "VIETNAMESE_AUTHORED",
   "learningObjectivesVi": [
     "Phân biệt `ROW_NUMBER()`, `RANK()` và `DENSE_RANK()` khi có điểm hòa (ties) và dùng `ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...)` để lấy bản ghi mới nhất hoặc Top-N mỗi nhóm.",
@@ -24,7 +26,7 @@
   "quickRecallVi": "Ở `lesson-da-02`, `GROUP BY` trong CTE thu gọn nhiều dòng thành 1 dòng. Khi bạn cần vừa giữ chi tiết từng dòng vừa nhìn sang dòng trước/sau trong cùng nhóm, hãy dùng **Window Functions**.",
   "everydayAnalogyVi": "`GROUP BY` giống như gom cả lớp lại chỉ báo một điểm trung bình duy nhất; còn `Window Function` giống bảng điểm giữ nguyên tên từng sinh viên nhưng ghi thêm cột 'Hạng trong lớp' và 'Tăng/giảm bao nhiêu điểm so với kỳ trước' bên cạnh.",
   "technicalDefinitionVi": "**Cấu trúc Hàm Cửa sổ SQL**:\n$$f(\\text{expr}) \\text{ OVER } (\\text{PARTITION BY } g \\; \\text{ORDER BY } t \\; [\\text{ROWS BETWEEN } a \\text{ AND } b])$$\n- **Khác biệt khi hòa (Ties)** trên dãy điểm `[100, 100, 90]`: `ROW_NUMBER` $\\to [1, 2, 3]$ (cần thêm cột phụ deterministic để phá hòa!); `RANK` $\\to [1, 1, 3]$; `DENSE_RANK` $\\to [1, 1, 2]$.\n- **ROWS vs RANGE**: Khi có `ORDER BY` trong `SUM() OVER (...)`, mặc định SQL là `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` (gộp các dòng trùng khóa sắp xếp). Muốn trượt đúng số dòng vật lý, hãy chỉ định rõ `ROWS BETWEEN ...`.",
-  "stepByStepExplanationMarkdownVi": "### 1. Ba mẫu Window Function thực chiến nhất\n1. **Khử trùng / Lấy trạng thái mới nhất mỗi đơn**:\n   - Đánh số `rn = ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC, event_id DESC)` trong CTE rồi lọc `WHERE rn = 1` ở truy vấn ngoài (vì SQL không cho viết hàm cửa sổ trực tiếp trong `WHERE`!).\n2. **Tăng trưởng so với kỳ trước (`LAG`)**:\n   - `prev_rev = LAG(rev, 1) OVER (PARTITION BY store_id ORDER BY ym)` $\\rightarrow$ kiểm tra `prev_rev > 0` trước khi chia `(rev - prev_rev) * 100.0 / prev_rev`.\n3. **Trung bình trượt N ngày (`Moving Average`)**:\n   - `AVG(rev) OVER (PARTITION BY store_id ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)` (lưu ý: nếu ngày bị khuyết dòng trong bảng, cần điền ngày `0` trước để 6 dòng tương ứng đúng 6 ngày!).",
+  "stepByStepExplanationMarkdownVi": "### 1. Ba mẫu Window Function thực chiến nhất\n1. **Khử trùng / Lấy trạng thái mới nhất mỗi đơn**:\n   - Đánh số `rn = ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC, event_id DESC)` trong CTE rồi lọc `WHERE rn = 1` ở truy vấn ngoài (vì SQL không cho viết hàm cửa sổ trực tiếp trong `WHERE`!).\n2. **Tăng trưởng so với kỳ trước (`LAG`)**:\n   - `prev_rev = LAG(rev, 1) OVER (PARTITION BY store_id ORDER BY ym)` $\\rightarrow$ kiểm tra `prev_rev > 0` trước khi chia `(rev - prev_rev) * 100.0 / prev_rev`.\n3. **Trung bình trượt N ngày (`Moving Average`)**:\n   - `AVG(rev) OVER (PARTITION BY store_id ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)` (lưu ý: nếu ngày bị khuyết dòng trong bảng, cần điền ngày `0` trước để 6 dòng tương ứng đúng 6 ngày!).\n   - *Lưu ý múi giờ địa phương*: Nếu cột thời gian gốc lưu ở chuẩn `UTC`, luôn quy đổi về ngày địa phương `DATE(created_at_utc, '+7 hours')` (`Asia/Ho_Chi_Minh`) ngay ở CTE gom nhóm theo ngày trước khi chạy `LAG` hay `ROWS BETWEEN`.",
   "workedExampleMarkdownVi": "Doanh thu 4 ngày liên tiếp của cửa hàng S1 là `[100, 130, 160, 130]`.\n- Với `LAG(rev, 1)`: dòng 1 có `prev = NULL`; dòng 2 tăng `(130-100)/100 = +30.0%`.\n- Với trung bình trượt 3 dòng (`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`): dòng 1 = `100.0`, dòng 2 = `(100+130)/2 = 115.0`, dòng 3 = `(100+130+160)/3 = 130.0`, dòng 4 = `(130+160+130)/3 = 140.0`.",
   "runnableCodeExample": {
     "titleVi": "Tính tăng trưởng LAG và trung bình trượt 3 ngày bằng SQLite Window Functions",

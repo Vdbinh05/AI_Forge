@@ -63,8 +63,8 @@ project-2-visual-search/
 
 ```powershell
 # 1. Chạy trên starter/ (FAIL tại các TODO)
-.\.venv\Scripts\python.exe -m unittest discover -s projects/project-2-visual-search/starter/tests -t projects/project-2-visual-search/starter -v
+node scripts/resolve-python.mjs -- -m unittest discover -s projects/project-2-visual-search/starter/tests -t projects/project-2-visual-search/starter -v
 
 # 2. Chạy trên reference/ bằng Python hệ thống (Pure Python + NumPy + PyTorch CPU)
-.\.venv\Scripts\python.exe -m unittest discover -s projects/project-2-visual-search/reference/tests -t projects/project-2-visual-search/reference -v
+node scripts/resolve-python.mjs -- -m unittest discover -s projects/project-2-visual-search/reference/tests -t projects/project-2-visual-search/reference -v
 ```

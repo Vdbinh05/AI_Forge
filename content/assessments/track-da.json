@@ -81,7 +81,9 @@
           "domain": "DA_SQL_FANOUT_DEBUG",
           "type": "CODE_DEBUG",
           "promptMarkdownVi": "Sửa hàm `net_revenue_by_channel(conn)` đang bị lỗi **JOIN Fan-out** và lỗi **`NULL` khi không có dòng hoàn tiền**. Yêu cầu tính tổng Net Revenue (`items + shipping_fee - refund`) theo từng `channel` cho các đơn có `status IN ('PAID', 'PARTIAL_REFUND', 'REFUNDED')`, làm tròn 2 chữ số và sắp theo `channel ASC`.",
-          "requiredPackages": [],
+          "requiredPackages": [
+            "sqlite3"
+          ],
           "starterCode": "import sqlite3\n\ndef net_revenue_by_channel(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    sql = \"\"\"\n    SELECT o.channel, ROUND(SUM(i.qty * i.unit_price + o.shipping_fee - r.refund_amount), 2)\n    FROM orders o\n    LEFT JOIN order_items i ON o.order_id = i.order_id\n    LEFT JOIN refunds r ON o.order_id = r.order_id\n    GROUP BY o.channel\n    ORDER BY o.channel ASC;\n    \"\"\"\n    return conn.execute(sql).fetchall()\n",
           "referenceSolution": "import sqlite3\n\ndef net_revenue_by_channel(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    sql = \"\"\"\n    WITH item_agg AS (\n        SELECT order_id, SUM(qty * unit_price) AS gross_items\n        FROM order_items\n        GROUP BY order_id\n    ),\n    refund_agg AS (\n        SELECT order_id, SUM(refund_amount) AS total_refund\n        FROM refunds\n        GROUP BY order_id\n    )\n    SELECT\n        o.channel,\n        ROUND(SUM(COALESCE(i.gross_items, 0.0) + o.shipping_fee - COALESCE(r.total_refund, 0.0)), 2) AS net_rev\n    FROM orders o\n    LEFT JOIN item_agg i ON o.order_id = i.order_id\n    LEFT JOIN refund_agg r ON o.order_id = r.order_id\n    WHERE o.status IN ('PAID', 'PARTIAL_REFUND', 'REFUNDED')\n    GROUP BY o.channel\n    ORDER BY o.channel ASC;\n    \"\"\"\n    return conn.execute(sql).fetchall()",
           "testCases": [
@@ -89,13 +91,19 @@
               "id": "tc-1",
               "nameVi": "Chống nhân bản shipping_fee và tích chéo items x refunds",
               "visibility": "VISIBLE",
-              "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE orders(order_id TEXT, channel TEXT, status TEXT, shipping_fee REAL); CREATE TABLE order_items(order_id TEXT, qty INT, unit_price REAL); CREATE TABLE refunds(order_id TEXT, refund_amount REAL); INSERT INTO orders VALUES ('O1','App','PAID',25),('O2','App','CANCELLED',30),('O3','Web','PARTIAL_REFUND',20); INSERT INTO order_items VALUES ('O1',1,100),('O1',2,50),('O2',1,400),('O3',1,150),('O3',1,50); INSERT INTO refunds VALUES ('O3',15),('O3',25);\")\nassert net_revenue_by_channel(c) == [('App', 225.0), ('Web', 180.0)]"
+              "testCode": "import sqlite3\nc = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE orders(order_id TEXT, channel TEXT, status TEXT, shipping_fee REAL); CREATE TABLE order_items(order_id TEXT, qty INT, unit_price REAL); CREATE TABLE refunds(order_id TEXT, refund_amount REAL); INSERT INTO orders VALUES ('O1','App','PAID',25),('O2','App','CANCELLED',30),('O3','Web','PARTIAL_REFUND',20); INSERT INTO order_items VALUES ('O1',1,100),('O1',2,50),('O2',1,400),('O3',1,150),('O3',1,50); INSERT INTO refunds VALUES ('O3',15),('O3',25);\")\nassert net_revenue_by_channel(c) == [('App', 225.0), ('Web', 180.0)]"
             },
             {
               "id": "tc-2",
               "nameVi": "Đơn REFUNDED toàn phần vẫn đối soát chính xác",
               "visibility": "HIDDEN",
-              "testCode": "c = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE orders(order_id TEXT, channel TEXT, status TEXT, shipping_fee REAL); CREATE TABLE order_items(order_id TEXT, qty INT, unit_price REAL); CREATE TABLE refunds(order_id TEXT, refund_amount REAL); INSERT INTO orders VALUES ('O9','Web','REFUNDED',10); INSERT INTO order_items VALUES ('O9',1,90); INSERT INTO refunds VALUES ('O9',100);\")\nassert net_revenue_by_channel(c) == [('Web', 0.0)]"
+              "testCode": "import sqlite3\nc = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE orders(order_id TEXT, channel TEXT, status TEXT, shipping_fee REAL); CREATE TABLE order_items(order_id TEXT, qty INT, unit_price REAL); CREATE TABLE refunds(order_id TEXT, refund_amount REAL); INSERT INTO orders VALUES ('O9','Web','REFUNDED',10); INSERT INTO order_items VALUES ('O9',1,90); INSERT INTO refunds VALUES ('O9',100);\")\nassert net_revenue_by_channel(c) == [('Web', 0.0)]"
+            },
+            {
+              "id": "da-tc3",
+              "nameVi": "Đối soát đa kênh App/POS/Web có đơn rỗng items, đơn PENDING bị loại và bẫy Chasm Trap 3x2",
+              "visibility": "HIDDEN",
+              "testCode": "import sqlite3\nc = sqlite3.connect(':memory:')\nc.executescript(\"CREATE TABLE orders(order_id TEXT, channel TEXT, status TEXT, shipping_fee REAL); CREATE TABLE order_items(order_id TEXT, qty INT, unit_price REAL); CREATE TABLE refunds(order_id TEXT, refund_amount REAL); INSERT INTO orders VALUES ('O1','App','PAID',15.5),('O2','App','PENDING',99.0),('O3','POS','PAID',40.0),('O4','Web','PARTIAL_REFUND',20.25); INSERT INTO order_items VALUES ('O1',2,150.0),('O2',1,500.0),('O4',1,60.0),('O4',2,30.0),('O4',1,20.0); INSERT INTO refunds VALUES ('O4',15.0),('O4',25.0);\")\nassert net_revenue_by_channel(c) == [('App', 315.5), ('POS', 40.0), ('Web', 120.25)]"
             }
           ],
           "explanationVi": "Tiền tổng hợp `order_items` và `refunds` trong 2 CTE riêng theo `order_id`, lọc trạng thái hợp lệ và bọc `COALESCE(..., 0.0)` trước khi cộng trừ.",

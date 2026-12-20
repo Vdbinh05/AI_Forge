@@ -517,6 +517,7 @@ export function evaluateMathStageReadiness(options: {
   }
 
   const requiredRemedials = ALL_MATH_STAGES.filter((stage) => {
+    if (stageAnsweredCounts[stage] === 0) return false;
     if (stagePassed[stage]) return false;
     if (options.learningPath === 'DATA_ANALYST') {
       return stage === 'MATH_PROB_STATS';

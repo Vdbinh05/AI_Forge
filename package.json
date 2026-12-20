@@ -1,31 +1,37 @@
 {
   "name": "ai-forge-v2",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "AI Forge V2 — Local-first Vietnamese Personalized AI/ML Learning IDE",
+  "description": "AI Forge V3 — Local-first Vietnamese Personalized AI/ML Learning IDE",
   "scripts": {
     "sync:assets": "node scripts/sync-public-assets.mjs",
+    "sync:assets:web": "node scripts/sync-public-assets.mjs --web-public",
+    "sync:assets:check": "node scripts/sync-public-assets.mjs --check",
     "predev": "node scripts/sync-public-assets.mjs",
     "prebuild": "node scripts/sync-public-assets.mjs",
+    "prestart": "node scripts/sync-public-assets.mjs --check",
     "dev": "next dev -H 127.0.0.1 -p 3000",
     "build": "next build",
+    "build:web": "node scripts/build-web-public.mjs",
     "start": "next start -H 127.0.0.1 -p 3000",
+    "start:web": "node scripts/start-web-public.mjs",
+    "smoke:web": "node scripts/smoke-web-public.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
+    "lint:content": "node scripts/lint-hints-keys-mutants.mjs --strict",
     "test:unit": "vitest run",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "test:e2e:localhost": "playwright test -c tests/e2e/playwright.config.ts localhost-only.spec.ts",
+    "build:evidence-index": "node scripts/validate-content/evidence-index.mjs",
     "validate:content": "node scripts/validate-content/validate.mjs",
     "verify:sources": "node scripts/verify-sources/verify-sources.mjs",
     "verify:examples": "node scripts/check-examples/run-verify.mjs",
     "verify:exercise": "node scripts/verify-exercise/verify.mjs",
     "verify:projects": "node scripts/verify-projects/verify.mjs",
     "verify:project": "node scripts/verify-projects/verify.mjs --receipt",
+    "verify:cuda": "node scripts/resolve-python.mjs --profile cuda -- scripts/verify-target-env/verify_rtx4060_cuda_amp.py",
     "verify:all": "node scripts/verify-all.mjs",
-    "sync:assets:check": "node scripts/sync-public-assets.mjs --check",
-    "prestart": "node scripts/sync-public-assets.mjs --check",
-    "test:e2e:localhost": "playwright test -c tests/e2e/playwright.config.ts localhost-only.spec.ts",
-    "audit:inventory": "node scripts/audit-inventory.mjs",
-    "verify:cuda": "python scripts/verify-target-env/verify_rtx4060_cuda_amp.py"
+    "audit:inventory": "node scripts/audit-inventory.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
@@ -60,5 +66,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^5.8.2",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
   }
 }

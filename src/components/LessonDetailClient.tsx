@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { liveQuery } from 'dexie';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   Bookmark,
   CheckCircle2,
   Clock,
@@ -15,7 +15,9 @@ import {
 } from 'lucide-react';
 import type { Exercise, GlossaryEntry, Lesson, LessonProgress } from '@/types/domain';
 import {
+  GRAPH_ASSESSMENTS,
   GRAPH_LESSONS,
+  GRAPH_PROJECTS,
   getLessonNode,
   getModuleById,
   getPhaseById,
@@ -24,11 +26,23 @@ import {
 import { LAB_CATALOG } from '@/lib/labs/engines';
 import { applyReadingProgress, summarizeLessonExerciseCounts } from '@/lib/assessments/mastery';
 import {
+  findActionablePrerequisiteId,
+  getCurriculumActivityHref,
   getLessonMasteryGateId,
   getMissingPrerequisites,
 } from '@/lib/curriculum/prerequisites';
 import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
-import { db, ensureInitializedStorage } from '@/lib/storage/db';
+import {
+  createDebouncedDraftSaver,
+  db,
+  ensureInitializedStorage,
+  formatStorageQuotaErrorVi,
+  isQuotaExceededError,
+  recordStudySessionActivity,
+  saveLessonNote,
+  subscribeLiveQueryWhenVisible,
+  type DebouncedDraftSaverController,
+} from '@/lib/storage/db';
 import { CodePlaygroundPanel } from '@/components/CodePlaygroundPanel';
 import { ExerciseCard } from '@/components/ExerciseCard';
 import { PageFoldBadge, SalamanderIllustration } from '@/components/ForgeMotifs';
@@ -62,19 +76,27 @@ export function LessonDetailClient({
   glossaryMatches: GlossaryEntry[];
 }) {
   const graphNode = getLessonNode(lessonId);
-  const linkedSources = getSourcesForLesson(lessonId);
+  const linkedSources = getSourcesForLesson(lessonId, lesson?.sourceIds);
   const linkedLabs = LAB_CATALOG.filter((lab) => lab.linkedLessonId === lessonId);
   const phase = graphNode ? getPhaseById(graphNode.phaseId) : undefined;
   const mod = graphNode ? getModuleById(graphNode.moduleId) : undefined;
 
   const [snapshot, setSnapshot] = useState<Awaited<ReturnType<typeof readCurriculumProgress>>>();
   const [noteText, setNoteText] = useState('');
+  const [noteConflict, setNoteConflict] = useState<{
+    remoteNoteMarkdown: string;
+    remoteUpdatedAt: string;
+  } | null>(null);
   const [quizChoice, setQuizChoice] = useState<Record<string, number>>({});
   const [quizChecked, setQuizChecked] = useState<Record<string, boolean>>({});
   const [noteSavedMsg, setNoteSavedMsg] = useState('');
   const [progressError, setProgressError] = useState('');
   const [learningMode, setLearningMode] = useState<'all' | 'learn' | 'guided' | 'independent'>('all');
   const [showHiddenRequiredInMode, setShowHiddenRequiredInMode] = useState(false);
+
+  const noteDirtyRef = useRef(false);
+  const loadedNoteUpdatedAtRef = useRef<string | undefined>(undefined);
+  const noteDraftSaverRef = useRef<DebouncedDraftSaverController | null>(null);
 
   const handleSelectLearningMode = (mode: 'all' | 'learn' | 'guided' | 'independent') => {
     setLearningMode(mode);
@@ -91,20 +113,62 @@ export function LessonDetailClient({
   useEffect(() => {
     let active = true;
     if (!graphNode) return;
-    const subscription = ensureInitializedStorage()
-      .then(async () => {
-        const existing = await db.transaction('rw', db.lessonProgress, async () => {
-          const saved = await db.lessonProgress.get(lessonId);
-          if (saved) return saved;
-          const initial = applyReadingProgress(undefined, lessonId, false);
-          await db.lessonProgress.put(initial);
-          return initial;
+    noteDirtyRef.current = false;
+    loadedNoteUpdatedAtRef.current = undefined;
+
+    const noteSaver = createDebouncedDraftSaver({
+      initialSavedValue: '',
+      debounceMs: 900,
+      persist: async (nextVal) => {
+        const res = await saveLessonNote(lessonId, nextVal, {
+          expectedBaseUpdatedAt: loadedNoteUpdatedAtRef.current,
         });
         if (!active) return;
-        setNoteText(existing.noteMarkdown);
-        return liveQuery(readCurriculumProgress).subscribe({
-          next: setSnapshot,
-          error: () => setProgressError('Chưa đọc được tiến độ. Hãy tải lại trang.'),
+        if (res.status === 'saved') {
+          loadedNoteUpdatedAtRef.current = res.record.updatedAt;
+          noteDirtyRef.current = false;
+          setNoteConflict(null);
+        } else if (res.status === 'unchanged') {
+          if (res.record?.updatedAt) {
+            loadedNoteUpdatedAtRef.current = res.record.updatedAt;
+          }
+          noteDirtyRef.current = false;
+        } else if (res.status === 'conflict') {
+          setNoteConflict({
+            remoteNoteMarkdown: res.remoteNoteMarkdown,
+            remoteUpdatedAt: res.remoteUpdatedAt,
+          });
+        }
+      },
+    });
+    noteDraftSaverRef.current = noteSaver;
+
+    const subscription = ensureInitializedStorage()
+      .then(async () => {
+        // ISS-04-010 & ISS-16-003: Read-only mount! Zero IDB writes when merely viewing or previewing a locked lesson.
+        const saved = await db.lessonProgress.get(lessonId);
+        if (!active) return;
+        const initialNote = saved?.noteMarkdown ?? '';
+        loadedNoteUpdatedAtRef.current = saved?.updatedAt;
+        if (!noteDirtyRef.current) {
+          noteSaver.markHydratedValue(initialNote);
+          setNoteText(initialNote);
+        }
+        return subscribeLiveQueryWhenVisible(readCurriculumProgress, {
+          next: (nextSnap) => {
+            if (!active) return;
+            setSnapshot(nextSnap);
+            const remoteLessonRow = nextSnap.lessonProgress.find((p) => p.lessonId === lessonId);
+            if (remoteLessonRow && !noteDirtyRef.current) {
+              loadedNoteUpdatedAtRef.current = remoteLessonRow.updatedAt;
+              noteSaver.markHydratedValue(remoteLessonRow.noteMarkdown);
+              setNoteText(remoteLessonRow.noteMarkdown);
+              setNoteConflict(null);
+            }
+          },
+          error: () => {
+            if (active) setProgressError('Chưa đọc được tiến độ. Hãy tải lại trang.');
+          },
         });
       })
       .catch(() => {
@@ -112,6 +176,8 @@ export function LessonDetailClient({
       });
     return () => {
       active = false;
+      noteDraftSaverRef.current = null;
+      void noteSaver.dispose().catch(() => undefined);
       void subscription.then((current) => current?.unsubscribe());
     };
   }, [lessonId, graphNode]);
@@ -131,15 +197,28 @@ export function LessonDetailClient({
   const saveProgress = async (update: (current: LessonProgress) => LessonProgress) => {
     setProgressError('');
     try {
-      await updateLessonProgress(lessonId, update);
+      const saved = await updateLessonProgress(lessonId, update);
+      loadedNoteUpdatedAtRef.current = saved.updatedAt;
       return true;
-    } catch {
-      setProgressError('Chưa lưu được tiến độ bài học. Hãy thử lại.');
+    } catch (err) {
+      setProgressError(
+        isQuotaExceededError(err)
+          ? formatStorageQuotaErrorVi('lưu tiến độ bài học')
+          : 'Chưa lưu được tiến độ bài học. Hãy thử lại.',
+      );
       return false;
     }
   };
-  const handleMarkRead = () =>
-    saveProgress((current) => applyReadingProgress(current, lessonId, true));
+  const handleMarkRead = async () => {
+    const ok = await saveProgress((current) => applyReadingProgress(current, lessonId, true));
+    if (ok) {
+      void recordStudySessionActivity({
+        activityRefId: lessonId,
+        minutesSpent: Math.min(25, graphNode.estMinutes || 20),
+      }).catch(() => undefined);
+    }
+    return ok;
+  };
 
   const handleToggleBookmark = () =>
     saveProgress((current) => ({
@@ -148,14 +227,36 @@ export function LessonDetailClient({
       updatedAt: new Date().toISOString(),
     }));
 
-  const handleSaveNote = async () => {
+  const handleSaveNote = async (forceOverwrite = false) => {
     setNoteSavedMsg('');
-    const saved = await saveProgress((current) => ({
-      ...current,
-      noteMarkdown: noteText,
-      updatedAt: new Date().toISOString(),
-    }));
-    if (saved) setNoteSavedMsg('Đã lưu ghi chú.');
+    setProgressError('');
+    noteDraftSaverRef.current?.cancelPending();
+    try {
+      const res = await saveLessonNote(lessonId, noteText, {
+        expectedBaseUpdatedAt: loadedNoteUpdatedAtRef.current,
+        forceOverwrite,
+      });
+      if (res.status === 'conflict') {
+        setNoteConflict({
+          remoteNoteMarkdown: res.remoteNoteMarkdown,
+          remoteUpdatedAt: res.remoteUpdatedAt,
+        });
+        return;
+      }
+      if (res.record?.updatedAt) {
+        loadedNoteUpdatedAtRef.current = res.record.updatedAt;
+      }
+      noteDirtyRef.current = false;
+      noteDraftSaverRef.current?.markHydratedValue(noteText);
+      setNoteConflict(null);
+      setNoteSavedMsg('Đã lưu ghi chú.');
+    } catch (err) {
+      setProgressError(
+        isQuotaExceededError(err)
+          ? formatStorageQuotaErrorVi('lưu ghi chú bài học')
+          : 'Chưa lưu được ghi chú bài học. Hãy thử lại.',
+      );
+    }
   };
 
   const coreExercises = exercises.filter((ex) => !ex.variantOfExerciseId);
@@ -392,6 +493,21 @@ export function LessonDetailClient({
           {progressError}
         </p>
       )}
+      {lessonId === 'lesson-p00-01' && (
+        <aside
+          aria-label="Gợi ý phân bổ buổi học đầu tiên"
+          className="surface-subtle border p-3.5 text-xs leading-relaxed"
+          style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
+        >
+          <strong style={{ color: 'var(--text-primary)' }}>
+            Điểm dừng linh hoạt cho buổi học ngắn (20–25 phút):
+          </strong>{' '}
+          Nếu quỹ thời gian hôm nay hạn hẹp, bạn có thể hoàn tất trọn vẹn{' '}
+          <strong>Chặng A (~20 phút ngay trên trình duyệt)</strong> gồm đọc lý thuyết và giải 2 bài tập bắt buộc ở cuối trang; phần{' '}
+          <strong>Chặng B (~20 phút tạo <code>.venv</code> PowerShell trên máy cá nhân)</strong> có thể làm riêng vào buổi tiếp theo trước khi sang Phase 2.
+        </aside>
+      )}
+
       {missingPrerequisites.length > 0 && (
         <aside aria-label="Điều kiện tiên quyết" className="lesson-preview surface-card p-3.5 text-sm">
           <p className="mt-0 mb-1.5 font-medium">
@@ -863,8 +979,11 @@ export function LessonDetailClient({
               aria-label="Ghi chú cá nhân cho bài học"
               value={noteText}
               onChange={(e) => {
-                setNoteText(e.target.value);
+                const nextVal = e.target.value;
+                noteDirtyRef.current = true;
+                setNoteText(nextVal);
                 setNoteSavedMsg('');
+                noteDraftSaverRef.current?.schedule(nextVal);
               }}
               rows={4}
               placeholder="Ghi lại lỗi bạn từng gặp hoặc khác biệt C++ -> Python bạn cần nhớ..."
@@ -875,12 +994,50 @@ export function LessonDetailClient({
                 color: 'var(--text-primary)',
               }}
             />
-            <div className="flex items-center gap-3">
-              <button type="button" onClick={handleSaveNote} className="btn-secondary text-xs">
+            {noteConflict && (
+              <div
+                role="alert"
+                className="rounded-md border p-3 text-xs space-y-2"
+                style={{
+                  backgroundColor: 'var(--warning-soft)',
+                  borderColor: 'var(--warning)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <div>
+                  <strong>Phát hiện cập nhật từ tab khác:</strong> Ghi chú của bài học này vừa được lưu mới hơn ở một tab khác. Hãy chọn cách xử lý để không mất dữ liệu:
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn-secondary text-xs"
+                    onClick={() => {
+                      noteDirtyRef.current = false;
+                      loadedNoteUpdatedAtRef.current = noteConflict.remoteUpdatedAt;
+                      noteDraftSaverRef.current?.markHydratedValue(noteConflict.remoteNoteMarkdown);
+                      setNoteText(noteConflict.remoteNoteMarkdown);
+                      setNoteConflict(null);
+                      setNoteSavedMsg('Đã đồng bộ bản ghi chú mới nhất từ tab kia.');
+                    }}
+                  >
+                    Tải bản mới từ tab kia
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-primary text-xs"
+                    onClick={() => void handleSaveNote(true)}
+                  >
+                    Ghi đè bằng ghi chú hiện tại
+                  </button>
+                </div>
+              </div>
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" onClick={() => void handleSaveNote(false)} className="btn-secondary text-xs">
                 Lưu ghi chú vào IndexedDB
               </button>
               {noteSavedMsg && (
-                <span className="text-xs" style={{ color: 'var(--success)' }}>
+                <span role="status" className="text-xs" style={{ color: 'var(--success)' }}>
                   {noteSavedMsg}
                 </span>
               )}
@@ -968,33 +1125,89 @@ export function LessonDetailClient({
                       </Link>
                       {currentRecommendedId && currentRecommendedId !== lessonId && (
                         <Link href={navState.recommendedHref} className="btn-secondary no-underline">
-                          <span>Mở mục đang học ({currentRecommendedId})</span>
+                          <span>
+                            Mở mục đang học:{' '}
+                            {getLessonNode(currentRecommendedId)?.titleVi ??
+                              GRAPH_ASSESSMENTS.find((a) => a.id === currentRecommendedId)?.titleVi ??
+                              GRAPH_PROJECTS.find((p) => p.id === currentRecommendedId)?.titleVi ??
+                              currentRecommendedId}
+                          </span>
                           <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
                         </Link>
                       )}
                     </div>
                   </>
                 ) : navState.nextStep.kind === 'next-activity' ? (
-                  <>
-                    <div className="space-y-1 max-w-2xl">
-                      <div className="text-xs font-semibold" style={{ color: 'var(--accent)' }}>
-                        Bước tiếp theo trong lộ trình ({LEARNING_PATH_META_VI[navState.learningPath].titleVi}
-                        {navState.nextStep.week ? ` · Tuần ${navState.nextStep.week}` : ''})
-                      </div>
-                      <div className="text-base font-semibold">{navState.nextStep.titleVi}</div>
-                      <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                        {isLessonOfficiallyCompleted
-                          ? `Đã hoàn tất bài học này. Sẵn sàng sang bước kế tiếp${navState.nextStep.minutes ? ` (~${navState.nextStep.minutes} phút)` : ''}.`
-                          : navState.isSplitAcrossParts
-                            ? `Bài học đang được chia thành ${navState.parts.length} phần theo ngân sách tuần (Tuần ${navState.rawScheduledWeeks.join('–')}); hoàn thành đủ ${coreExercises.length} bài tập bắt buộc để ghi nhận hoàn tất toàn bài trước khi sang bước kế tiếp${navState.nextStep.minutes ? ` (~${navState.nextStep.minutes} phút)` : ''}.`
-                            : `Hoàn thành đủ ${coreExercises.length} bài tập bắt buộc ở trên trước khi chuyển sang bước kế tiếp${navState.nextStep.minutes ? ` (~${navState.nextStep.minutes} phút)` : ''}.`}
-                      </div>
-                    </div>
-                    <Link href={navState.nextStep.href} className="btn-primary no-underline">
-                      <span>Tiếp tục lộ trình</span>
-                      <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
-                    </Link>
-                  </>
+                  (() => {
+                    const needsCurrentCompletion = Boolean(
+                      navState.nextStep.requiresCurrentLessonCompletion ||
+                        (!isLessonOfficiallyCompleted && navState.nextStep.isTargetLocked),
+                    );
+                    const blockedUnlockId =
+                      !needsCurrentCompletion && navState.nextStep.isTargetLocked && navState.nextStep.refId
+                        ? findActionablePrerequisiteId(navState.nextStep.refId, snapshot?.completedRefIds)
+                        : null;
+                    return (
+                      <>
+                        <div className="space-y-1 max-w-2xl">
+                          <div className="text-xs font-semibold" style={{ color: 'var(--accent)' }}>
+                            Bước tiếp theo trong lộ trình ({LEARNING_PATH_META_VI[navState.learningPath].titleVi}
+                            {navState.nextStep.week ? ` · Tuần ${navState.nextStep.week}` : ''})
+                          </div>
+                          <div className="text-base font-semibold">{navState.nextStep.titleVi}</div>
+                          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                            {isLessonOfficiallyCompleted
+                              ? `Đã hoàn tất bài học này. Sẵn sàng sang bước kế tiếp${navState.nextStep.minutes ? ` (~${navState.nextStep.minutes} phút)` : ''}.`
+                              : navState.isSplitAcrossParts
+                                ? `Bài học đang được chia thành ${navState.parts.length} phần theo ngân sách tuần (Tuần ${navState.rawScheduledWeeks.join('–')}); hoàn thành đủ ${coreExercises.length} bài tập bắt buộc ở trên để mở khóa chính thức bước kế tiếp${navState.nextStep.minutes ? ` (~${navState.nextStep.minutes} phút)` : ''}.`
+                                : `Hoàn thành đủ ${coreExercises.length} bài tập bắt buộc ở trên trước khi chuyển sang bước kế tiếp${navState.nextStep.minutes ? ` (~${navState.nextStep.minutes} phút)` : ''}.`}
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {needsCurrentCompletion && coreExercises.length > 0 ? (
+                            <>
+                              <button
+                                type="button"
+                                className="btn-primary"
+                                onClick={() => {
+                                  if (!showPracticeSection) handleSelectLearningMode('all');
+                                  requestAnimationFrame(() => {
+                                    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                                    document.getElementById('lesson-section-practice')?.scrollIntoView({
+                                      behavior: prefersReduced ? 'auto' : 'smooth',
+                                      block: 'start',
+                                    });
+                                  });
+                                }}
+                              >
+                                <ArrowUp size={15} strokeWidth={1.5} aria-hidden="true" />
+                                <span>Hoàn thành bài tập bắt buộc ở trên</span>
+                              </button>
+                              <Link href={navState.nextStep.href} className="btn-secondary no-underline">
+                                <span>Xem trước bước kế tiếp</span>
+                                <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
+                              </Link>
+                            </>
+                          ) : blockedUnlockId ? (
+                            <>
+                              <Link href={getCurriculumActivityHref(blockedUnlockId)} className="btn-primary no-underline">
+                                <span>Mở mục tiên quyết cần hoàn thành</span>
+                                <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
+                              </Link>
+                              <Link href={navState.nextStep.href} className="btn-secondary no-underline">
+                                <span>Xem trước bước kế tiếp</span>
+                              </Link>
+                            </>
+                          ) : (
+                            <Link href={navState.nextStep.href} className="btn-primary no-underline">
+                              <span>Tiếp tục lộ trình</span>
+                              <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
+                            </Link>
+                          )}
+                        </div>
+                      </>
+                    );
+                  })()
                 ) : (
                   <>
                     <div className="space-y-1">

@@ -236,7 +236,7 @@
           "id": "tc-3",
           "nameVi": "Tự động đồng bộ x sang next(model.parameters()).device trước khi forward",
           "visibility": "HIDDEN",
-          "testCode": "import torch, torch.nn as nn\nclass _DeviceSpy(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.w = nn.Parameter(torch.ones(4, 4))\n        self.seen_to = False\n    def forward(self, inp):\n        assert inp.device == self.w.device\n        return inp @ self.w\nclass _TrackedTensor(torch.Tensor):\n    @staticmethod\n    def __new__(cls, data):\n        return torch.Tensor._make_subclass(cls, data, False)\n    def to(self, *args, **kwargs):\n        spy.seen_to = True\n        return super().to(*args, **kwargs)\nspy = _DeviceSpy()\nxt = _TrackedTensor(torch.tensor([[3.0, 4.0, 0.0, 0.0]]))\nres = extract_unit_features(spy, xt)\nassert spy.seen_to is True and torch.allclose(res.norm(dim=-1), torch.ones(1), atol=1e-5)"
+          "testCode": "import torch, torch.nn as nn\nclass _DeviceSpy(nn.Module):\n    def __init__(self):\n        nn.Module.__init__(self)\n        self.w = nn.Parameter(torch.ones(4, 4))\n        self.seen_to = False\n    def forward(self, inp):\n        assert inp.device == self.w.device\n        return inp @ self.w\nclass _TrackedTensor(torch.Tensor):\n    @staticmethod\n    def __new__(cls, data):\n        return torch.Tensor._make_subclass(cls, data, False)\n    def to(self, *args, **kwargs):\n        spy.seen_to = True\n        return torch.Tensor.to(self, *args, **kwargs)\nspy = _DeviceSpy()\nxt = _TrackedTensor(torch.tensor([[3.0, 4.0, 0.0, 0.0]]))\nres = extract_unit_features(spy, xt)\nassert spy.seen_to is True and torch.allclose(res.norm(dim=-1), torch.ones(1), atol=1e-5)"
         }
       ],
       "hints": [
@@ -308,7 +308,7 @@
           "id": "tc-2",
           "nameVi": "Thực sự cắt nhỏ theo batch_size thay vì đẩy toàn bộ N mẫu một lần (chống OOM)",
           "visibility": "VISIBLE",
-          "testCode": "import torch, torch.nn as nn\nclass _BatchCapModel(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.lin = nn.Linear(4, 3)\n        self.max_seen = 0\n    def forward(self, x):\n        self.max_seen = max(self.max_seen, x.size(0))\n        return self.lin(x)\ncm = _BatchCapModel()\nout = extract_batched_embeddings(cm, torch.randn(9, 4), batch_size=2)\nassert cm.max_seen == 2 and out.shape == (9, 3)"
+          "testCode": "import torch, torch.nn as nn\nclass _BatchCapModel(nn.Module):\n    def __init__(self):\n        nn.Module.__init__(self)\n        self.lin = nn.Linear(4, 3)\n        self.max_seen = 0\n    def forward(self, x):\n        self.max_seen = max(self.max_seen, x.size(0))\n        return self.lin(x)\ncm = _BatchCapModel()\nout = extract_batched_embeddings(cm, torch.randn(9, 4), batch_size=2)\nassert cm.max_seen == 2 and out.shape == (9, 3)"
         },
         {
           "id": "tc-3",
@@ -1598,7 +1598,7 @@
       "level": "L5",
       "modality": "COLD_START",
       "titleVi": "Viết bộ tách Markdown theo tiêu đề ## gắn Metadata",
-      "promptMarkdownVi": "Viết hàm `split_markdown_sections(doc_id, md_text)` tách tài liệu Markdown theo các dòng tiêu đề bắt đầu bằng `'## '` thành danh sách dict `[{'chunk_id': ..., 'section': ..., 'body': ...}]` (bỏ qua phần trống trước heading đầu tiên nếu rỗng; `chunk_id` dạng `f'{doc_id}#s{idx}'`).",
+      "promptMarkdownVi": "Viết hàm `split_markdown_sections(doc_id, md_text)` tách tài liệu Markdown theo các dòng tiêu đề bắt đầu bằng `'## '` thành danh sách dict `[{'chunk_id': ..., 'section': ..., 'body': ...}]`:\n- Bỏ qua mọi dòng văn bản mồ côi nằm trước tiêu đề `'## '` đầu tiên.\n- Nối các dòng thân bài của mỗi mục bằng `'\\n'` rồi `.strip()`; nếu thân mục sau `.strip()` bị rỗng thì bỏ qua không tạo chunk.\n- Đánh mã `chunk_id` liên tiếp dạng `f'{doc_id}#s{idx}'` (`0, 1, ...`) cho các mục được giữ lại.",
       "estMinutes": 10,
       "executionRuntime": "PYODIDE_BROWSER",
       "requiredPackages": [],
@@ -2821,7 +2821,7 @@
         }
       ],
       "referenceSolution": "import numpy as np\n\ndef causal_weights(logits: np.ndarray) -> np.ndarray:\n    T = logits.shape[0]\n    future = np.triu(np.ones((T, T), dtype=bool), k=1)\n    masked = np.where(future, -np.inf, logits)\n    shifted = masked - np.max(masked, axis=-1, keepdims=True)\n    exps = np.exp(shifted)\n    return exps / np.sum(exps, axis=-1, keepdims=True)\n",
-      "explanationVi": "Đặt `-1e9` vào vùng $j > i$ trước `softmax` giữ tổng mỗi hàng đúng bằng $1.0$ và triệt tiêu trọng số tương lai.",
+      "explanationVi": "Đặt `-np.inf` vào vùng $j > i$ trước `softmax` (tránh lỗi tràn số `float16` của `-1e9`) giữ tổng mỗi hàng đúng bằng $1.0$ và triệt tiêu tuyệt đối trọng số tương lai về $0.0$.",
       "skillIds": [
         "skill-transformers-vlm"
       ],
@@ -2848,13 +2848,13 @@
           "id": "tc-1",
           "nameVi": "Phát hiện hàm không nhân quả (leaky)",
           "visibility": "VISIBLE",
-          "testCode": "leaky = lambda X: np.repeat(X.mean(axis=0, keepdims=True), len(X), axis=0)\nassert verify_causality(leaky) is False"
+          "testCode": "import numpy as np\nleaky = lambda X: np.repeat(X.mean(axis=0, keepdims=True), len(X), axis=0)\nassert verify_causality(leaky) is False"
         },
         {
           "id": "tc-2",
           "nameVi": "Chấp nhận hàm chỉ phụ thuộc quá khứ (causal)",
           "visibility": "HIDDEN",
-          "testCode": "causal = lambda X: np.cumsum(X, axis=0)\nassert verify_causality(causal) is True"
+          "testCode": "import numpy as np\ncausal = lambda X: np.cumsum(X, axis=0)\nassert verify_causality(causal) is True"
         },
         {
           "id": "tc-3",
@@ -5172,9 +5172,9 @@
         },
         {
           "id": "tc-3",
-          "nameVi": "Cô lập biến 2: naive_tool_only=False nhưng bất kỳ 1 trong 4 trường ngắn < 5 ký tự hoặc toàn dấu cách -> False",
+          "nameVi": "Kiểm tra đồng thời giả thuyết mới hợp lệ (True) và từng trường ngắn < 5 ký tự hoặc toàn dấu cách (False)",
           "visibility": "HIDDEN",
-          "testCode": "valid = {'mechanism':'Boundary weight counters interior dominance','independent_var':'boundary_lambda','dependent_metric':'Boundary IoU','falsification_rule':'delta <= 0 over 3 seeds','naive_tool_only':False}\nfor k in ('mechanism', 'independent_var', 'dependent_metric', 'falsification_rule'):\n    assert validate_hypothesis({**valid, k: '    '}) is False\n    assert validate_hypothesis({**valid, k: 'abc'}) is False"
+          "testCode": "valid = {'mechanism':'Contrastive margin suppresses shortcut features','independent_var':'margin_alpha','dependent_metric':'Worst-Group Recall@5','falsification_rule':'paired bootstrap 95% CI includes 0','naive_tool_only':False}\nassert validate_hypothesis(valid) is True\nfor k in ('mechanism', 'independent_var', 'dependent_metric', 'falsification_rule'):\n    assert validate_hypothesis({**valid, k: '    '}) is False\n    assert validate_hypothesis({**valid, k: 'abc'}) is False"
         }
       ],
       "hints": [
@@ -5584,9 +5584,9 @@
         },
         {
           "id": "tc-3",
-          "nameVi": "Không giữ module nào nếu đều dưới ngưỡng",
+          "nameVi": "Không giữ module dưới ngưỡng và xếp hạng đúng trên bảng Ablation ẩn mới",
           "visibility": "HIDDEN",
-          "testCode": "assert select_worthwhile_modules(0.80, {'X': 0.802, 'Y': 0.79}, 0.01) == []"
+          "testCode": "assert select_worthwhile_modules(0.80, {'X': 0.802, 'Y': 0.79}, 0.01) == []\nassert select_worthwhile_modules(0.65, {'Norm': 0.68, 'Drop': 0.655, 'LoRA': 0.71}, 0.02) == ['LoRA', 'Norm']"
         }
       ],
       "hints": [
@@ -5719,7 +5719,7 @@
           "id": "tc-3",
           "nameVi": "Độ dời hằng số theo cặp m1 = m0 + 0.05 bắt buộc cho ci_lo == 0.05 và ci_hi == 0.05 (chặn lấy mẫu độc lập hoặc cộng trừ cứng!)",
           "visibility": "VISIBLE",
-          "testCode": "import numpy as np\nm0 = np.array([0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0])\nm1 = m0 + 0.05\nd, lo, hi, sig = paired_bootstrap_summary(m0, m1, 500, 11)\nassert d == 0.05 and lo == 0.05 and hi == 0.05 and sig is True"
+          "testCode": "import numpy as np\nm0 = np.array([0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0])\nm1 = m0 + 0.05\nd, lo, hi, sig = paired_bootstrap_summary(m0, m1, 500, 11)\nassert abs(d - 0.05) < 1e-9 and abs(lo - 0.05) < 1e-9 and abs(hi - 0.05) < 1e-9 and sig is True"
         }
       ],
       "hints": [
@@ -6053,9 +6053,9 @@
         },
         {
           "id": "tc-3",
-          "nameVi": "Kiểm tra tiệm cận O(N) trên mảng N = 25,001 phần tử (< 0.25s, đánh trượt quét lát cắt O(N^2))",
+          "nameVi": "Kiểm tra tiệm cận O(N) trên mảng N = 9,501 phần tử (< 0.18s, đánh trượt quét tuyến tính O(N^2) mà không treo Worker)",
           "visibility": "HIDDEN",
-          "testCode": "import time\nbig = list(range(25000)) + [24999]\nt0 = time.perf_counter()\nans = first_duplicate(big)\ndt = time.perf_counter() - t0\nassert ans == 24999 and dt < 0.25"
+          "testCode": "import time\nbig = list(range(9500)) + [9499]\nt0 = time.perf_counter()\nans = first_duplicate(big)\ndt = time.perf_counter() - t0\nassert ans == 9499 and dt < 0.18"
         }
       ],
       "hints": [
@@ -7690,7 +7690,7 @@
           "id": "tc-3",
           "nameVi": "Không bị nhiễu khi phần mô tả phía sau có chứa thêm dấu hai chấm (như đường dẫn Windows C:\\...)",
           "visibility": "HIDDEN",
-          "testCode": "assert classify_py_error('  ValueError: invalid config at C:\\\\app\\\\cfg.json: line 2') == 'VALUE_FORMAT'"
+          "testCode": "assert classify_py_error('  ValueError: invalid config at C:\\\\app\\\\cfg.json: line 2') == 'VALUE_FORMAT'\nassert classify_py_error('ValueError: caught inner TypeError detail') == 'VALUE_FORMAT'"
         }
       ],
       "hints": [
@@ -7732,7 +7732,8 @@
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED",
       "negativeMutants": [
-        "def classify_py_error(err_line):\n    return 'OTHER'\n"
+        "def classify_py_error(err_line):\n    return 'OTHER'\n",
+        "def classify_py_error(err_line):\n    if 'TypeError' in err_line: return 'TYPE_MISMATCH'\n    if 'ValueError' in err_line: return 'VALUE_FORMAT'\n    return 'OTHER'\n"
       ]
     },
     {
@@ -7877,7 +7878,7 @@
           "id": "tc-3",
           "nameVi": "Lọc chính xác đường dẫn chuẩn Windows 11 (C:\\Python313\\Lib\\... và .venv\\Lib\\site-packages\\...)",
           "visibility": "VISIBLE",
-          "testCode": "win_tb = (\n    'Traceback:\\n'\n    '  File \"D:\\\\StudyAI\\\\src\\\\runner.py\", line 12\\n'\n    '  File \"D:\\\\StudyAI\\\\.venv\\\\Lib\\\\site-packages\\\\torch\\\\nn.py\", line 90\\n'\n    '  File \"C:\\\\Python313\\\\Lib\\\\json\\\\__init__.py\", line 346\\n'\n    'ValueError: bad'\n)\nassert extract_project_frame(win_tb) == 'File \"D:\\\\StudyAI\\\\src\\\\runner.py\", line 12'\nassert extract_project_frame('  File \"C:\\\\Python313\\\\Lib\\\\os.py\", line 5\\nOSError') == ''"
+          "testCode": "win_tb = (\n    'Traceback:\\n'\n    '  File \"D:\\\\AI_Forge\\\\src\\\\runner.py\", line 12\\n'\n    '  File \"D:\\\\AI_Forge\\\\.venv\\\\Lib\\\\site-packages\\\\torch\\\\nn.py\", line 90\\n'\n    '  File \"C:\\\\Python313\\\\Lib\\\\json\\\\__init__.py\", line 346\\n'\n    'ValueError: bad'\n)\nassert extract_project_frame(win_tb) == 'File \"D:\\\\AI_Forge\\\\src\\\\runner.py\", line 12'\nassert extract_project_frame('  File \"C:\\\\Python313\\\\Lib\\\\os.py\", line 5\\nOSError') == ''"
         }
       ],
       "hints": [
@@ -8181,7 +8182,8 @@
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED",
       "negativeMutants": [
-        "def parse_signature_params(sig):\n    return {'positional_only': [], 'standard': [], 'keyword_only': []}\n"
+        "def parse_signature_params(sig):\n    return {'positional_only': [], 'standard': [], 'keyword_only': []}\n",
+        "def parse_signature_params(sig):\n    inside = sig[sig.find('(')+1:sig.rfind(')')]\n    std = [t.split('=')[0].strip() for t in inside.split(',') if t.strip() and t.strip() not in ('/', '*')]\n    return {'positional_only': [], 'standard': std, 'keyword_only': []}\n"
       ]
     },
     {
@@ -8442,7 +8444,8 @@
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED",
       "negativeMutants": [
-        "def diagnose_curves(train_losses, val_losses):\n    return 'NORMAL'\n"
+        "def diagnose_curves(train_losses, val_losses):\n    return 'NORMAL'\n",
+        "import math\ndef diagnose_curves(train_losses, val_losses):\n    if any(math.isnan(x) for x in train_losses) or train_losses[-1] > train_losses[0]:\n        return 'DIVERGED'\n    return 'OVERFITTING'\n"
       ]
     },
     {
@@ -8515,7 +8518,8 @@
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED",
       "negativeMutants": [
-        "def format_opt_note(lr, train_start, train_end, is_nan=False):\n    return f'Training converged from {train_start:.2f} to {train_end:.2f}.'\n"
+        "def format_opt_note(lr, train_start, train_end, is_nan=False):\n    return f'Training converged from {train_start:.2f} to {train_end:.2f}.'\n",
+        "def format_opt_note(lr, train_start, train_end, is_nan=False):\n    if abs(train_end - train_start) < 0.05:\n        return f'Training plateaued near {train_end:.2f}; consider LR scheduler.'\n    if is_nan or train_end > train_start:\n        return f'Training diverged at lr={lr}; reduce learning rate.'\n    return f'Training converged from {train_start:.2f} to {train_end:.2f}.'\n"
       ]
     },
     {
@@ -8906,7 +8910,8 @@
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED",
       "negativeMutants": [
-        "def triage_torch_runtime_error(msg):\n    return 'SHAPE'\n"
+        "def triage_torch_runtime_error(msg):\n    return 'SHAPE'\n",
+        "def triage_torch_runtime_error(msg):\n    if 'same device' in msg: return 'DEVICE'\n    if 'out of memory' in msg: return 'OOM'\n    if 'channels, but got' in msg: return 'LAYOUT'\n    if 'cannot be multiplied' in msg: return 'SHAPE'\n    return 'UNKNOWN'\n"
       ]
     },
     {
@@ -9035,7 +9040,8 @@
         "skill-eng-technical"
       ],
       "negativeMutants": [
-        "def find_loop_bugs(events):\n    bugs = []\n    if 'backward' in events and 'zero_grad' not in events:\n        bugs.append('MISSING_ZERO_GRAD')\n    return bugs\n"
+        "def find_loop_bugs(events):\n    bugs = []\n    if 'backward' in events and 'zero_grad' not in events:\n        bugs.append('MISSING_ZERO_GRAD')\n    return bugs\n",
+        "def find_loop_bugs(events):\n    bugs = []\n    grad_cleared = False\n    for ev in events:\n        if ev == 'zero_grad': grad_cleared = True\n        elif ev == 'backward':\n            if not grad_cleared and 'MISSING_ZERO_GRAD' not in bugs: bugs.append('MISSING_ZERO_GRAD')\n            grad_cleared = False\n    return bugs\n"
       ],
       "translationStatus": "AI_TECHNICALLY_REVIEWED"
     },

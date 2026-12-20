@@ -62,9 +62,9 @@ class TrainRunConfig:
     backbone: str = "scratch_cnn"
     pretrained: bool = False
     freeze_backbone: bool = False
-    epochs: int = 3
+    epochs: int = 6
     batch_size: int = 8
-    lr: float = 2e-3
+    lr: float = 5e-3
     image_size: int = 32
     num_workers: int = 0
     device: str = "auto"
@@ -81,7 +81,7 @@ def run_training_pipeline(config: TrainRunConfig) -> dict[str, object]:
     # 1. seed_everything(config.seed), resolve_device_and_amp(config.device, config.prefer_amp).
     # 2. Tạo dữ liệu tổng hợp & chia theo group_id, gọi assert_no_split_leakage.
     # 3. Tính channel mean/std CHỈ từ tập train.
-    # 4. Tạo DataLoader (num_workers=config.num_workers), train `config.epochs` epoch với clip_grad_norm_.
+    # 4. Tạo DataLoader (num_workers=config.num_workers), train `config.epochs` epoch với clip_grad_norm_ (khóa m.eval() cho BatchNorm2d nếu freeze_backbone=True).
     # 5. Đánh giá trên test bằng model.eval() + torch.no_grad(), trả về metrics, ece, latency_ms.
     raise NotImplementedError("TODO(14): Hoàn thiện run_training_pipeline()")
 
@@ -89,7 +89,7 @@ def run_training_pipeline(config: TrainRunConfig) -> dict[str, object]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Portfolio Project 1: Image Classifier")
     parser.add_argument("--backbone", default="scratch_cnn", choices=["scratch_cnn", "resnet18", "mobilenet_v3_small"])
-    parser.add_argument("--epochs", type=int, default=3)
+    parser.add_argument("--epochs", type=int, default=6)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--num-workers", type=int, default=0)
     parser.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])

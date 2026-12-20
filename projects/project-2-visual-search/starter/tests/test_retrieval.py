@@ -95,7 +95,6 @@ class TestIndexingNumPyAndFaiss(unittest.TestCase):
     def test_exact_knn_cosine_equals_l2_ranking_when_normalized(self) -> None:
         rng = np.random.default_rng(7)
         raw_bank = rng.normal(size=(25, 16))
-        # Scale rows wildly to prove L2 normalization is essential before L2-vs-Cosine equivalence!
         scales = np.linspace(0.2, 20.0, 25).reshape(-1, 1)
         bank = raw_bank * scales
         ids = [f"img_{i:02d}" for i in range(25)]

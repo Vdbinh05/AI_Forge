@@ -4,7 +4,13 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import type { CodingAttempt, Exercise } from '@/types/domain';
-import { db, ensureInitializedStorage, recordExerciseHintReveal } from '@/lib/storage/db';
+import {
+  db,
+  ensureInitializedStorage,
+  recordExerciseChoiceWrongAttempt,
+  recordExerciseHintReveal,
+  recordStudySessionActivity,
+} from '@/lib/storage/db';
 import { curriculumProgressTables, readCurriculumProgress } from '@/lib/storage/curriculumProgress';
 import { applyCodingAttemptToProgress } from '@/lib/assessments/mastery';
 import { getExercisesForLesson } from '@/lib/content/curriculum';
@@ -50,19 +56,11 @@ export async function recordCodingAttemptToDb(
     curriculumProgressTables,
     async () => {
       if (options?.recordWrongChoice) {
-        const now = new Date().toISOString();
-        const existingState = await db.exerciseStates.get(attempt.exerciseId);
-        await db.exerciseStates.put({
-          exerciseId: attempt.exerciseId,
-          lessonId: attempt.lessonId,
-          maxHintLevelRevealed: existingState?.maxHintLevelRevealed ?? 0,
-          usedSolutionReveal: existingState?.usedSolutionReveal ?? false,
-          wrongChoiceAttempts: (existingState?.wrongChoiceAttempts ?? 0) + 1,
-          updatedAt: now,
-        });
+        await recordExerciseChoiceWrongAttempt(attempt.exerciseId, attempt.lessonId);
       }
       await db.codingAttempts.put(attempt);
       const progress = await readCurriculumProgress();
+      const lessonStates = progress.exerciseStates.filter((st) => st.lessonId === attempt.lessonId);
       const updated = applyCodingAttemptToProgress({
         existing: progress.lessonProgress.find((lesson) => lesson.lessonId === attempt.lessonId),
         attempt,
@@ -71,8 +69,16 @@ export async function recordCodingAttemptToDb(
         allAttemptsForLesson: progress.codingAttempts.filter((item) => item.lessonId === attempt.lessonId),
         taintedExerciseIds: progress.taintedExerciseIds,
         variantsByOriginal: variantsByCoreId,
+        exerciseStates: lessonStates,
       });
       await db.lessonProgress.put(updated);
+      if (attempt.passed) {
+        await recordStudySessionActivity({
+          activityRefId: attempt.lessonId,
+          minutesSpent: 15,
+          completedAt: attempt.createdAt,
+        });
+      }
     },
   );
 }
@@ -93,6 +99,7 @@ export function ExerciseCard({
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [hasRevealedExplanation, setHasRevealedExplanation] = useState(false);
   const [wrongChoiceCount, setWrongChoiceCount] = useState(0);
+  const [hasPassedMcqBefore, setHasPassedMcqBefore] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [mcqFeedback, setMcqFeedback] = useState<{
@@ -100,27 +107,42 @@ export function ExerciseCard({
     passed: boolean;
   }>({ checked: false, passed: false });
 
+  const isMcqOrPredict =
+    exercise.modality === 'MCQ' || exercise.modality === 'PREDICT_OUTPUT';
+
   useEffect(() => {
+    // Coding exercises hydrate inside CodePlaygroundPanel via readExerciseHydrationState (avoid duplicate IDB reads)
+    if (!isMcqOrPredict) return;
     let active = true;
     void ensureInitializedStorage()
       .then(async () => {
-        const persisted = await db.exerciseStates.get(exercise.id);
-        if (!active || !persisted) return;
-        if (persisted.usedSolutionReveal) {
+        const [persisted, priorAttempts] = await Promise.all([
+          db.exerciseStates.get(exercise.id),
+          db.codingAttempts.where('exerciseId').equals(exercise.id).toArray(),
+        ]);
+        if (!active) return;
+        if (persisted?.usedSolutionReveal) {
           setHasRevealedExplanation(true);
         }
-        if (persisted.wrongChoiceAttempts > 0) {
-          setWrongChoiceCount(persisted.wrongChoiceAttempts);
+        if ((persisted?.wrongChoiceAttempts ?? 0) > 0) {
+          setWrongChoiceCount(persisted!.wrongChoiceAttempts);
+        }
+        const latestPassing = priorAttempts
+          .filter((a) => a.passed)
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+        if (latestPassing) {
+          setHasPassedMcqBefore(true);
+          const optMatch = /^selected_option=(\d+)$/.exec(latestPassing.code);
+          if (optMatch) {
+            setSelectedOption(Number(optMatch[1]));
+          }
         }
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [exercise.id]);
-
-  const isMcqOrPredict =
-    exercise.modality === 'MCQ' || exercise.modality === 'PREDICT_OUTPUT';
+  }, [exercise.id, isMcqOrPredict]);
 
   const handleCheckMcq = async () => {
     if (selectedOption === null || saving) return;
@@ -152,6 +174,8 @@ export function ExerciseCard({
       });
       if (!passed) {
         setWrongChoiceCount((c) => c + 1);
+      } else {
+        setHasPassedMcqBefore(true);
       }
       setMcqFeedback({ checked: true, passed });
     } catch {
@@ -241,9 +265,20 @@ export function ExerciseCard({
             <MarkdownLesson inline content={exercise.titleVi} />
           </HeadingTag>
         </div>
-        <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
-          {exercise.level} · {exercise.modality} · ~{exercise.estMinutes} phút
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {isMcqOrPredict && hasPassedMcqBefore && (
+            <span
+              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold"
+              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+            >
+              <CheckCircle2 size={12} strokeWidth={1.75} aria-hidden="true" />
+              <span>Đã vượt qua câu hỏi này</span>
+            </span>
+          )}
+          <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
+            {exercise.level} · {exercise.modality} · ~{exercise.estMinutes} phút
+          </span>
+        </div>
       </div>
 
       <MarkdownLesson content={exercise.promptMarkdownVi} />

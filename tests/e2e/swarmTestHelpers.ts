@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import { priorCurriculumEvidence } from '../fixtures/curriculum';
@@ -14,10 +15,12 @@ import type {
 } from '../../src/types/domain';
 
 export const STAGING_TEST_PROFILES_ROOT =
-  'D:\\Code Web\\AI_Forge_Swarm_Staging\\test_profiles';
+  process.env.AIFORGE_E2E_PROFILES_ROOT ??
+  path.join(os.tmpdir(), 'ai-forge-e2e-profiles');
 
 export const ARTIFACT_SCREENSHOT_DIR =
-  'C:\\Users\\Admin\\.gemini\\antigravity\\brain\\60660806-bdf2-4feb-9135-c6204e1c360c';
+  process.env.AIFORGE_E2E_SCREENSHOT_DIR ??
+  path.join(process.cwd(), 'test-results', 'screenshots');
 
 export function prepareIsolatedProfileDir(profileName: string, clean = true): string {
   const safeName = profileName.replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -26,6 +29,7 @@ export function prepareIsolatedProfileDir(profileName: string, clean = true): st
     fs.rmSync(dir, { recursive: true, force: true });
   }
   fs.mkdirSync(dir, { recursive: true });
+  fs.mkdirSync(ARTIFACT_SCREENSHOT_DIR, { recursive: true });
   return dir;
 }
 

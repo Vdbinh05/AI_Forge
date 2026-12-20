@@ -1,1 +1,1 @@
-"""Starter tests package for Portfolio Project 2."""
+"""Reference tests package for Portfolio Project 2."""

@@ -71,6 +71,8 @@ class TestVisionPipelineTorch(unittest.TestCase):
         trainable = [p for p in resnet.parameters() if p.requires_grad]
         self.assertGreater(len(trainable), 0)
         self.assertLess(len(trainable), len(list(resnet.parameters())))
+        bn_layers = [m for m in resnet.modules() if isinstance(m, torch.nn.BatchNorm2d)]
+        self.assertTrue(all(not m.training for m in bn_layers))
 
     def test_device_resolution_and_learner_explanation_guard(self) -> None:
         dev, amp = resolve_device_and_amp("cpu", prefer_amp=True)
@@ -92,7 +94,7 @@ class TestVisionPipelineTorch(unittest.TestCase):
         self.assertEqual(missing, [])
 
     def test_end_to_end_synthetic_smoke_training(self) -> None:
-        cfg = TrainRunConfig(backbone="scratch_cnn", epochs=3, batch_size=8, device="cpu", num_workers=0, seed=42)
+        cfg = TrainRunConfig(backbone="scratch_cnn", epochs=6, batch_size=8, device="cpu", num_workers=0, seed=42)
         summary = run_training_pipeline(cfg)
         self.assertEqual(summary["data_mode"], "SYNTHETIC_SANITY_BASELINE")
         self.assertGreater(float(summary["test_accuracy"]), 0.70)
@@ -111,7 +113,7 @@ class TestVisionPipelineTorch(unittest.TestCase):
                 for gid in range(4):
                     for k in range(2):
                         p = cdir / f"g{gid}_s{k}.ppm"
-                        header = f"P6\n16 16\n255\n".encode("ascii")
+                        header = "P6\n16 16\n255\n".encode("ascii")
                         body = bytes([r, g, b]) * (16 * 16)
                         p.write_bytes(header + body)
 

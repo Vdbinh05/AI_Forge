@@ -48,8 +48,8 @@ research-extension/
 
 ```powershell
 # Kiểm tra starter/ (FAIL tại các TODO)
-.\.venv\Scripts\python.exe -m unittest projects/research-extension/tests/test_research_tools.py -v
+node scripts/resolve-python.mjs -- -m unittest projects/research-extension/tests/test_research_tools.py -v
 
 # Kiểm tra reference/ (100% PASS trong cả .venv lẫn Python hệ thống)
-$env:AIFORGE_TARGET="reference"; .\.venv\Scripts\python.exe -m unittest projects/research-extension/tests/test_research_tools.py -v; Remove-Item Env:\AIFORGE_TARGET
+$env:AIFORGE_TARGET="reference"; node scripts/resolve-python.mjs -- -m unittest projects/research-extension/tests/test_research_tools.py -v; Remove-Item Env:\AIFORGE_TARGET
 ```

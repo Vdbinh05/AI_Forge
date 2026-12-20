@@ -1,13 +1,20 @@
 import {
   BackupExportBundleSchema,
   SCHEMA_VERSION,
+  type AssessmentAnswerValue,
+  type AssessmentResult,
   type BackupExportBundle,
+  type SkillEvidence,
 } from '@/types/domain';
 import {
+  AIForgeDatabase,
   createDefaultCurriculumVersion,
   createDefaultUserProfile,
   db,
   ensureInitializedStorage,
+  formatStorageQuotaErrorVi,
+  invalidateStorageInitCache,
+  isQuotaExceededError,
 } from '@/lib/storage/db';
 import {
   deriveLessonProgress,
@@ -41,32 +48,102 @@ export function isNewerLocalProgressError(error: unknown): error is NewerLocalPr
   );
 }
 
-const backupTables = [
-  db.userProfile,
-  db.curriculumVersion,
-  db.lessonProgress,
-  db.codingAttempts,
-  db.assessmentResults,
-  db.skillEvidence,
-  db.studySessions,
-  db.reviewSchedules,
-  db.completedProjects,
-  db.projectMilestones,
-  db.exerciseStates,
-  db.projectReveals,
-];
+function getBackupTables(targetDb: AIForgeDatabase) {
+  return [
+    targetDb.userProfile,
+    targetDb.curriculumVersion,
+    targetDb.lessonProgress,
+    targetDb.codingAttempts,
+    targetDb.assessmentResults,
+    targetDb.skillEvidence,
+    targetDb.studySessions,
+    targetDb.reviewSchedules,
+    targetDb.completedProjects,
+    targetDb.projectMilestones,
+    targetDb.exerciseStates,
+    targetDb.projectReveals,
+  ];
+}
 
 export interface ImportBackupOptions {
   /**
-   * When true, refuses to overwrite an active database whose `userProfile.updatedAt`
-   * is strictly newer than the backup bundle's `exportedAt` / `userProfile.updatedAt`.
+   * When true, refuses to overwrite an active database whose meaningful learner activity
+   * across any table is strictly newer (by UTC epoch ms) than the backup bundle.
    * Defaults to false so explicit user restore actions remain deterministic.
    */
   protectNewerLocalProgress?: boolean;
 }
 
-export async function exportBackupBundle(): Promise<BackupExportBundle> {
-  await ensureInitializedStorage();
+export function sanitizeAssessmentAnswersForExport(
+  rawAnswers: Record<string, unknown>,
+): Record<string, AssessmentAnswerValue> {
+  const clean: Record<string, AssessmentAnswerValue> = {};
+  for (const [key, val] of Object.entries(rawAnswers ?? {})) {
+    if (val === undefined) continue;
+    if (val === null || typeof val === 'boolean' || typeof val === 'string') {
+      clean[key] = val;
+    } else if (typeof val === 'number') {
+      clean[key] = Number.isFinite(val) ? val : null;
+    } else if (Array.isArray(val)) {
+      clean[key] = val
+        .filter((item): item is number => typeof item === 'number' && Number.isFinite(item))
+        .slice(0, 64);
+    }
+  }
+  return clean;
+}
+
+function byKey<T>(items: T[], selector: (item: T) => string): T[] {
+  return [...items].sort((a, b) => selector(a).localeCompare(selector(b)));
+}
+
+function parseMaxEpochMs(timestamps: ReadonlyArray<string | null | undefined>): number {
+  let maxMs = -1;
+  for (const ts of timestamps) {
+    if (typeof ts !== 'string' || ts.length === 0) continue;
+    const ms = Date.parse(ts);
+    if (Number.isFinite(ms) && ms > maxMs) {
+      maxMs = ms;
+    }
+  }
+  return maxMs;
+}
+
+function arraysEqualSorted(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false;
+  const sa = [...a].sort();
+  const sb = [...b].sort();
+  return sa.every((v, idx) => v === sb[idx]);
+}
+
+function reconcileSkillEvidenceTimestamps(
+  derivedList: SkillEvidence[],
+  savedList: readonly SkillEvidence[],
+  fallbackIso: string,
+): SkillEvidence[] {
+  const savedById = new Map(savedList.map((s) => [s.skillId, s]));
+  return derivedList.map((derived) => {
+    const saved = savedById.get(derived.skillId);
+    if (
+      saved &&
+      saved.masteryState === derived.masteryState &&
+      saved.evidenceCount === derived.evidenceCount &&
+      arraysEqualSorted(saved.passedAssessmentIds, derived.passedAssessmentIds) &&
+      arraysEqualSorted(saved.independentExerciseIds, derived.independentExerciseIds) &&
+      arraysEqualSorted(saved.completedProjectIds, derived.completedProjectIds)
+    ) {
+      return { ...derived, updatedAt: saved.updatedAt };
+    }
+    return { ...derived, updatedAt: fallbackIso };
+  });
+}
+
+export async function exportBackupBundle(
+  rawTargetDb: AIForgeDatabase = db,
+): Promise<BackupExportBundle> {
+  const targetDb = rawTargetDb instanceof AIForgeDatabase ? rawTargetDb : db;
+  await ensureInitializedStorage(targetDb);
+  const tables = getBackupTables(targetDb);
 
   const [
     userProfile,
@@ -81,21 +158,29 @@ export async function exportBackupBundle(): Promise<BackupExportBundle> {
     projectMilestones,
     exerciseStates,
     projectReveals,
-  ] = await db.transaction('r', backupTables, () =>
+  ] = await targetDb.transaction('r', tables, () =>
     Promise.all([
-      db.userProfile.get('learner-primary'),
-      db.curriculumVersion.get('active-curriculum'),
-      db.lessonProgress.toArray(),
-      db.codingAttempts.toArray(),
-      db.assessmentResults.toArray(),
-      db.skillEvidence.toArray(),
-      db.studySessions.toArray(),
-      db.reviewSchedules.toArray(),
-      db.completedProjects.toArray(),
-      db.projectMilestones.toArray(),
-      db.exerciseStates.toArray(),
-      db.projectReveals.toArray(),
+      targetDb.userProfile.get('learner-primary'),
+      targetDb.curriculumVersion.get('active-curriculum'),
+      targetDb.lessonProgress.toArray(),
+      targetDb.codingAttempts.toArray(),
+      targetDb.assessmentResults.toArray(),
+      targetDb.skillEvidence.toArray(),
+      targetDb.studySessions.toArray(),
+      targetDb.reviewSchedules.toArray(),
+      targetDb.completedProjects.toArray(),
+      targetDb.projectMilestones.toArray(),
+      targetDb.exerciseStates.toArray(),
+      targetDb.projectReveals.toArray(),
     ]),
+  );
+
+  const sortedCompletedProjects = byKey(completedProjects, (p) => p.id);
+  const sanitizedAssessments: AssessmentResult[] = byKey(assessmentResults, (r) => r.id).map(
+    (res) => ({
+      ...res,
+      answers: sanitizeAssessmentAnswersForExport(res.answers as Record<string, unknown>),
+    }),
   );
 
   const rawBundle: BackupExportBundle = {
@@ -103,21 +188,21 @@ export async function exportBackupBundle(): Promise<BackupExportBundle> {
     exportedAt: new Date().toISOString(),
     curriculumVersion: curriculumVersion ?? createDefaultCurriculumVersion(),
     userProfile: userProfile ?? createDefaultUserProfile(),
-    lessonProgress,
-    codingAttempts,
-    assessmentResults,
-    skillEvidence,
-    studySessions,
-    reviewSchedules,
-    completedProjectIds: completedProjects.map((p) => p.id),
-    completedProjects: completedProjects.map((p) => ({
+    lessonProgress: byKey(lessonProgress, (x) => x.lessonId),
+    codingAttempts: byKey(codingAttempts, (x) => x.id),
+    assessmentResults: sanitizedAssessments,
+    skillEvidence: byKey(skillEvidence, (x) => x.skillId),
+    studySessions: byKey(studySessions, (x) => x.id),
+    reviewSchedules: byKey(reviewSchedules, (x) => x.id),
+    completedProjectIds: sortedCompletedProjects.map((p) => p.id),
+    completedProjects: sortedCompletedProjects.map((p) => ({
       id: p.id,
       completedAt: p.completedAt,
       notesVi: p.notesVi,
     })),
-    projectMilestones,
-    exerciseStates,
-    projectReveals,
+    projectMilestones: byKey(projectMilestones, (x) => x.id),
+    exerciseStates: byKey(exerciseStates, (x) => x.exerciseId),
+    projectReveals: byKey(projectReveals, (x) => x.projectId),
   };
 
   return BackupExportBundleSchema.parse(rawBundle);
@@ -126,7 +211,9 @@ export async function exportBackupBundle(): Promise<BackupExportBundle> {
 export async function importBackupBundle(
   rawJsonText: string,
   options: ImportBackupOptions = {},
+  rawTargetDb: AIForgeDatabase = db,
 ): Promise<BackupExportBundle> {
+  const targetDb = rawTargetDb instanceof AIForgeDatabase ? rawTargetDb : db;
   const byteSize = new TextEncoder().encode(rawJsonText).length;
   if (byteSize > MAX_BACKUP_BYTES) {
     throw new Error('Tệp sao lưu vượt quá giới hạn tối đa 10 MB.');
@@ -182,7 +269,7 @@ export async function importBackupBundle(
       });
     }
   }
-  const mergedCompletedProjects = Array.from(fullProjectRecordsById.values());
+  const mergedCompletedProjects = byKey(Array.from(fullProjectRecordsById.values()), (p) => p.id);
   const mergedCompletedProjectIds = mergedCompletedProjects.map((rec) => rec.id);
 
   const curriculumProgress = resolveCurriculumProgress({
@@ -192,111 +279,208 @@ export async function importBackupBundle(
     diagnosticResult: savedBundle.userProfile.diagnosticResult,
   });
 
+  const derivedSkills = reconcileSkillEvidenceTimestamps(
+    deriveSkillEvidence(curriculumProgress),
+    savedBundle.skillEvidence,
+    savedBundle.exportedAt || importedAt,
+  );
+
+  const preservedCompletedIds =
+    savedBundle.completedProjectIds &&
+    savedBundle.completedProjectIds.length === mergedCompletedProjectIds.length &&
+    savedBundle.completedProjectIds.every((id) => fullProjectRecordsById.has(id))
+      ? [...savedBundle.completedProjectIds]
+      : mergedCompletedProjectIds;
+
   const bundle: BackupExportBundle = {
     ...savedBundle,
-    completedProjectIds: mergedCompletedProjectIds,
+    completedProjectIds: preservedCompletedIds,
     completedProjects: mergedCompletedProjects,
-    lessonProgress: deriveLessonProgress(savedBundle.lessonProgress, curriculumProgress),
-    skillEvidence: deriveSkillEvidence(curriculumProgress),
+    lessonProgress: byKey(
+      deriveLessonProgress(savedBundle.lessonProgress, curriculumProgress),
+      (x) => x.lessonId,
+    ),
+    codingAttempts: savedBundle.codingAttempts,
+    assessmentResults: savedBundle.assessmentResults,
+    skillEvidence: byKey(derivedSkills, (x) => x.skillId),
+    studySessions: savedBundle.studySessions,
+    reviewSchedules: savedBundle.reviewSchedules,
+    projectMilestones: savedBundle.projectMilestones,
+    exerciseStates: savedBundle.exerciseStates,
+    projectReveals: savedBundle.projectReveals,
   };
 
-  await db.transaction('rw', backupTables, async () => {
-    if (options.protectNewerLocalProgress) {
-      const [
-        currentProfile,
-        localLessons,
-        localAttempts,
-        localAssessments,
-        localProjects,
-        localMilestones,
-        localExStates,
-      ] = await Promise.all([
-        db.userProfile.get('learner-primary'),
-        db.lessonProgress.toArray(),
-        db.codingAttempts.toArray(),
-        db.assessmentResults.toArray(),
-        db.completedProjects.toArray(),
-        db.projectMilestones.toArray(),
-        db.exerciseStates.toArray(),
+  const tables = getBackupTables(targetDb);
+
+  try {
+    await targetDb.transaction('rw', tables, async () => {
+      if (options.protectNewerLocalProgress) {
+        const [
+          currentProfile,
+          localLessons,
+          localAttempts,
+          localAssessments,
+          localProjects,
+          localMilestones,
+          localExStates,
+          localReviews,
+          localSessions,
+          localReveals,
+        ] = await Promise.all([
+          targetDb.userProfile.get('learner-primary'),
+          targetDb.lessonProgress.toArray(),
+          targetDb.codingAttempts.toArray(),
+          targetDb.assessmentResults.toArray(),
+          targetDb.completedProjects.toArray(),
+          targetDb.projectMilestones.toArray(),
+          targetDb.exerciseStates.toArray(),
+          targetDb.reviewSchedules.toArray(),
+          targetDb.studySessions.toArray(),
+          targetDb.projectReveals.toArray(),
+        ]);
+
+        const meaningfulLessons = localLessons.filter(
+          (lp) =>
+            lp.completedReading ||
+            lp.bookmarked ||
+            lp.noteMarkdown.trim().length > 0 ||
+            lp.passedExerciseIds.length > 0 ||
+            lp.masteryState !== 'NOT_STARTED',
+        );
+        const completedMilestones = localMilestones.filter((m) => m.completed);
+        const meaningfulExStates = localExStates.filter(
+          (s) =>
+            s.maxHintLevelRevealed > 0 ||
+            s.usedSolutionReveal ||
+            s.wrongChoiceAttempts > 0 ||
+            Boolean(s.draftCode?.trim()),
+        );
+        const reviewedSchedules = localReviews.filter((r) => Boolean(r.lastReviewedAt));
+        const unlockedReveals = localReveals.filter((r) => r.unlocked);
+        const summaryTimestamps = Object.values(
+          currentProfile?.englishReadingSummaries ?? {},
+        ).map((entry) => entry.updatedAt);
+
+        const hasLocalProgress =
+          localAttempts.length +
+            meaningfulLessons.length +
+            localAssessments.length +
+            localProjects.length +
+            completedMilestones.length +
+            meaningfulExStates.length +
+            reviewedSchedules.length +
+            localSessions.length +
+            unlockedReveals.length +
+            summaryTimestamps.length >
+          0;
+
+        const latestLocalMs = parseMaxEpochMs([
+          ...(hasLocalProgress && currentProfile ? [currentProfile.updatedAt] : []),
+          ...summaryTimestamps,
+          ...meaningfulLessons.map((lp) => lp.updatedAt),
+          ...localAttempts.map((att) => att.createdAt),
+          ...localAssessments.map((ar) => ar.completedAt),
+          ...localProjects.map((pr) => pr.completedAt),
+          ...completedMilestones.map((ms) => ms.completedAt),
+          ...meaningfulExStates.map((st) => st.updatedAt),
+          ...reviewedSchedules.map((rv) => rv.lastReviewedAt),
+          ...localSessions.map((ss) => ss.completedAt),
+          ...unlockedReveals.map((ur) => ur.unlockedAt),
+        ]);
+
+        const meaningfulBundleLessons = bundle.lessonProgress.filter(
+          (lp) =>
+            lp.completedReading ||
+            lp.bookmarked ||
+            lp.noteMarkdown.trim().length > 0 ||
+            lp.passedExerciseIds.length > 0 ||
+            lp.masteryState !== 'NOT_STARTED',
+        );
+        const completedBundleMilestones = bundle.projectMilestones.filter((m) => m.completed);
+        const meaningfulBundleExStates = bundle.exerciseStates.filter(
+          (s) =>
+            s.maxHintLevelRevealed > 0 ||
+            s.usedSolutionReveal ||
+            s.wrongChoiceAttempts > 0 ||
+            Boolean(s.draftCode?.trim()),
+        );
+        const reviewedBundleSchedules = bundle.reviewSchedules.filter((r) =>
+          Boolean(r.lastReviewedAt),
+        );
+        const unlockedBundleReveals = bundle.projectReveals.filter((r) => r.unlocked);
+
+        const bundleLatestMs = parseMaxEpochMs([
+          bundle.exportedAt,
+          bundle.userProfile.updatedAt,
+          ...Object.values(bundle.userProfile.englishReadingSummaries ?? {}).map(
+            (e) => e.updatedAt,
+          ),
+          ...meaningfulBundleLessons.map((lp) => lp.updatedAt),
+          ...bundle.codingAttempts.map((att) => att.createdAt),
+          ...bundle.assessmentResults.map((ar) => ar.completedAt),
+          ...bundle.completedProjects.map((pr) => pr.completedAt),
+          ...completedBundleMilestones.map((ms) => ms.completedAt),
+          ...meaningfulBundleExStates.map((st) => st.updatedAt),
+          ...reviewedBundleSchedules.map((rv) => rv.lastReviewedAt),
+          ...bundle.studySessions.map((ss) => ss.completedAt),
+          ...unlockedBundleReveals.map((ur) => ur.unlockedAt),
+        ]);
+
+        if (hasLocalProgress && latestLocalMs > bundleLatestMs && bundleLatestMs >= 0) {
+          throw new NewerLocalProgressError();
+        }
+      }
+
+      await Promise.all([
+        targetDb.userProfile.clear(),
+        targetDb.lessonProgress.clear(),
+        targetDb.codingAttempts.clear(),
+        targetDb.assessmentResults.clear(),
+        targetDb.skillEvidence.clear(),
+        targetDb.studySessions.clear(),
+        targetDb.reviewSchedules.clear(),
+        targetDb.completedProjects.clear(),
+        targetDb.projectMilestones.clear(),
+        targetDb.exerciseStates.clear(),
+        targetDb.projectReveals.clear(),
+        targetDb.curriculumVersion.clear(),
       ]);
 
-      const meaningfulLessons = localLessons.filter(
-        (lp) =>
-          lp.completedReading ||
-          lp.bookmarked ||
-          lp.noteMarkdown.trim().length > 0 ||
-          lp.passedExerciseIds.length > 0 ||
-          lp.masteryState !== 'NOT_STARTED',
-      );
-      const completedMilestones = localMilestones.filter((m) => m.completed);
-      const meaningfulExStates = localExStates.filter(
-        (s) =>
-          s.maxHintLevelRevealed > 0 ||
-          s.usedSolutionReveal ||
-          s.wrongChoiceAttempts > 0 ||
-          Boolean(s.draftCode?.trim()),
-      );
-
-      const hasLocalProgress =
-        localAttempts.length +
-          meaningfulLessons.length +
-          localAssessments.length +
-          localProjects.length +
-          completedMilestones.length +
-          meaningfulExStates.length >
-        0;
-
-      const localTimestamps = [
-        ...(hasLocalProgress && currentProfile ? [currentProfile.updatedAt] : []),
-        ...meaningfulLessons.map((lp) => lp.updatedAt),
-        ...localAttempts.map((att) => att.createdAt),
-        ...localAssessments.map((ar) => ar.completedAt),
-        ...localProjects.map((pr) => pr.completedAt),
-        ...completedMilestones.map((ms) => ms.completedAt),
-        ...meaningfulExStates.map((st) => st.updatedAt),
-      ].filter((ts) => typeof ts === 'string' && ts.length > 0);
-
-      const latestLocalIso = localTimestamps.sort().at(-1) ?? '';
-      const bundleLatestIso =
-        bundle.userProfile.updatedAt > bundle.exportedAt
-          ? bundle.userProfile.updatedAt
-          : bundle.exportedAt;
-
-      if (hasLocalProgress && latestLocalIso > bundleLatestIso) {
-        throw new NewerLocalProgressError();
+      await targetDb.userProfile.put(bundle.userProfile);
+      await targetDb.curriculumVersion.put(bundle.curriculumVersion);
+      if (bundle.lessonProgress.length > 0)
+        await targetDb.lessonProgress.bulkPut(bundle.lessonProgress);
+      if (bundle.codingAttempts.length > 0)
+        await targetDb.codingAttempts.bulkPut(bundle.codingAttempts);
+      if (bundle.assessmentResults.length > 0)
+        await targetDb.assessmentResults.bulkPut(bundle.assessmentResults);
+      if (bundle.skillEvidence.length > 0)
+        await targetDb.skillEvidence.bulkPut(bundle.skillEvidence);
+      if (bundle.studySessions.length > 0)
+        await targetDb.studySessions.bulkPut(bundle.studySessions);
+      if (bundle.reviewSchedules.length > 0)
+        await targetDb.reviewSchedules.bulkPut(bundle.reviewSchedules);
+      if (bundle.projectMilestones.length > 0)
+        await targetDb.projectMilestones.bulkPut(bundle.projectMilestones);
+      if (bundle.exerciseStates.length > 0)
+        await targetDb.exerciseStates.bulkPut(bundle.exerciseStates);
+      if (bundle.projectReveals.length > 0)
+        await targetDb.projectReveals.bulkPut(bundle.projectReveals);
+      if (mergedCompletedProjects.length > 0) {
+        await targetDb.completedProjects.bulkPut(mergedCompletedProjects);
       }
+    });
+  } catch (err) {
+    if (isQuotaExceededError(err)) {
+      throw new Error(
+        formatStorageQuotaErrorVi('khôi phục tệp sao lưu (dữ liệu cũ trên máy được giữ nguyên 100%)'),
+      );
     }
+    throw err;
+  }
 
-    await Promise.all([
-      db.userProfile.clear(),
-      db.lessonProgress.clear(),
-      db.codingAttempts.clear(),
-      db.assessmentResults.clear(),
-      db.skillEvidence.clear(),
-      db.studySessions.clear(),
-      db.reviewSchedules.clear(),
-      db.completedProjects.clear(),
-      db.projectMilestones.clear(),
-      db.exerciseStates.clear(),
-      db.projectReveals.clear(),
-      db.curriculumVersion.clear(),
-    ]);
-
-    await db.userProfile.put(bundle.userProfile);
-    await db.curriculumVersion.put(bundle.curriculumVersion);
-    if (bundle.lessonProgress.length > 0) await db.lessonProgress.bulkPut(bundle.lessonProgress);
-    if (bundle.codingAttempts.length > 0) await db.codingAttempts.bulkPut(bundle.codingAttempts);
-    if (bundle.assessmentResults.length > 0) await db.assessmentResults.bulkPut(bundle.assessmentResults);
-    if (bundle.skillEvidence.length > 0) await db.skillEvidence.bulkPut(bundle.skillEvidence);
-    if (bundle.studySessions.length > 0) await db.studySessions.bulkPut(bundle.studySessions);
-    if (bundle.reviewSchedules.length > 0) await db.reviewSchedules.bulkPut(bundle.reviewSchedules);
-    if (bundle.projectMilestones.length > 0) await db.projectMilestones.bulkPut(bundle.projectMilestones);
-    if (bundle.exerciseStates.length > 0) await db.exerciseStates.bulkPut(bundle.exerciseStates);
-    if (bundle.projectReveals.length > 0) await db.projectReveals.bulkPut(bundle.projectReveals);
-    if (mergedCompletedProjects.length > 0) {
-      await db.completedProjects.bulkPut(mergedCompletedProjects);
-    }
-  });
-
+  if (targetDb === db) {
+    invalidateStorageInitCache();
+  }
   return bundle;
 }

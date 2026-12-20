@@ -136,9 +136,12 @@ test.describe('Milestone 4 Verification: Project Studio, 15 Interactive AI Labs,
     const svgAfterRidge = await svgLocator.innerHTML();
     expect(svgAfterRidge).not.toBe(svgBeforeRidge);
 
-    await page.locator('main [role="radiogroup"] input[type="radio"]').first().check();
+    await page.locator('main [role="radiogroup"] input[type="radio"]').nth(0).check();
     await page.getByRole('button', { name: /Kiểm tra câu trả lời/i }).click();
-    await expect(page.locator('main')).toContainText(/Chính xác!|Chưa đúng/i);
+    await expect(page.locator('main')).toContainText(/Chưa đúng/i);
+    await page.locator('main [role="radiogroup"] input[type="radio"]').nth(2).check();
+    await page.getByRole('button', { name: /Kiểm tra câu trả lời/i }).click();
+    await expect(page.locator('main')).toContainText('Chính xác!');
 
     // Lab 9 interactive Padding & Stride shape update
     await page.goto('/labs/lab-09-conv2d', { waitUntil: 'networkidle' });
@@ -174,7 +177,7 @@ test.describe('Milestone 4 Verification: Project Studio, 15 Interactive AI Labs,
     await page.goto('/career', { waitUntil: 'networkidle' });
     await expect(page.locator('main')).toContainText('Bài tập tự giải độc lập:');
     await expect(page.locator('main')).toContainText('Kỹ năng MASTERED:');
-    await expect(page.locator('main')).toContainText('assess-eng-mastery');
+    await expect(page.locator('main')).toContainText('Cổng Mastery Track B: Tiếng Anh kỹ thuật cho AI');
 
     // Target persistence across reload
     const setTargetBtns = page.getByRole('button', { name: /Đặt làm mục tiêu chính/i });

@@ -101,7 +101,7 @@ test.describe('Milestone 2 Browser Verification (14 Routes, Lazy Loading, Securi
       'def count_positive(nums: list[int]) -> int:\n    count = 0\n    for x in nums:\n        if x > 0:\n            count += 1\n    return count\n',
     );
     await runBtn.click();
-    await expect(diagCodeFieldset.getByText(/Đạt 2\/2 test cases/i)).toBeVisible({ timeout: 30_000 });
+    await expect(diagCodeFieldset.getByText(/Đạt 3\/3 test cases/i)).toBeVisible({ timeout: 30_000 });
     await page.locator('fieldset', { hasText: '[Gỡ lỗi Python]' }).getByRole('radio').nth(1).check();
     await page.locator('fieldset', { hasText: '[Đọc Traceback]' }).getByRole('radio').nth(2).check();
     await page.getByRole('button', { name: /Nộp bài chẩn đoán/i }).click();
@@ -240,9 +240,9 @@ test.describe('Milestone 2 Browser Verification (14 Routes, Lazy Loading, Securi
 
     // Step 11 & 12: Dashboard reflects mastery + F5 reload persistence
     await page.goto('/dashboard', { waitUntil: 'networkidle' });
-    await expect(page.getByText(/16 đạt Mastered/i)).toBeVisible();
+    await expect(page.getByText(/17 đạt Mastered/i)).toBeVisible();
     await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.getByText(/16 đạt Mastered/i)).toBeVisible();
+    await expect(page.getByText(/17 đạt Mastered/i)).toBeVisible();
 
     await page.goto('/notes', { waitUntil: 'networkidle' });
     await expect(page.getByText(/Hàng đợi Spaced Repetition \(1 mục\)/i)).toBeVisible();
@@ -286,7 +286,7 @@ test.describe('Milestone 2 Browser Verification (14 Routes, Lazy Loading, Securi
     await expect(page.getByRole('status')).toContainText(/Đã khôi phục toàn bộ tiến độ/i);
     await page.goto('/dashboard', { waitUntil: 'networkidle' });
     await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.getByText(/16 đạt Mastered/i)).toBeVisible();
+    await expect(page.getByText(/17 đạt Mastered/i)).toBeVisible();
 
     // Step 15+: Stdin input() + Infinite-loop Stop & clean Worker respawn on /playground
     await page.goto('/playground', { waitUntil: 'networkidle' });

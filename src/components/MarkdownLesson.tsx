@@ -1,7 +1,7 @@
 'use client';
 
-import { isValidElement, type ReactNode } from 'react';
-import ReactMarkdown from 'react-markdown';
+import { isValidElement, memo, type ReactNode } from 'react';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -9,6 +9,9 @@ import { safeMarkdownHref } from '@/lib/security/urls';
 import { normalizeMarkdownTablesWithMath } from '@/lib/markdown/normalizeTables';
 import { MermaidDiagram } from '@/components/MermaidDiagram';
 import { CopyablePre } from '@/components/ForgeMotifs';
+
+const REMARK_PLUGINS = [remarkGfm, remarkMath];
+const REHYPE_PLUGINS = [rehypeKatex];
 
 function extractPlainText(node: ReactNode): string {
   if (node === null || node === undefined || typeof node === 'boolean') return '';
@@ -42,6 +45,12 @@ function renderMarkdownLink({
   );
 }
 
+function isSameOriginAssetPath(rawSrc: string): boolean {
+  if (!rawSrc.startsWith('/') || rawSrc.startsWith('//')) return false;
+  if (rawSrc.includes('\\') || /[\u0000-\u001f\u007f]/.test(rawSrc)) return false;
+  return true;
+}
+
 function renderMarkdownImage({
   src,
   alt,
@@ -50,8 +59,8 @@ function renderMarkdownImage({
   alt?: string;
 }) {
   const rawSrc = typeof src === 'string' ? src.trim() : '';
-  const safeSrc = safeMarkdownHref(rawSrc);
-  if (!safeSrc) {
+  // ISS-17-006: Never emit outbound network requests for external http(s):// or relative repo images
+  if (!isSameOriginAssetPath(rawSrc)) {
     return (
       <span
         className="inline-block rounded border px-2.5 py-1.5 text-xs my-1"
@@ -68,7 +77,7 @@ function renderMarkdownImage({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={safeSrc}
+      src={rawSrc}
       alt={alt ?? ''}
       loading="lazy"
       className="max-w-full rounded border my-2"
@@ -77,7 +86,89 @@ function renderMarkdownImage({
   );
 }
 
-export function MarkdownLesson({
+const INLINE_COMPONENTS: Components = {
+  p({ children }) {
+    return <span>{children}</span>;
+  },
+  a: renderMarkdownLink,
+  img: renderMarkdownImage,
+};
+
+const BLOCK_COMPONENTS: Components = {
+  table({ children }) {
+    return (
+      <div
+        className="table-scroll-container my-3 w-full max-w-full overflow-x-auto"
+        tabIndex={0}
+        role="region"
+        aria-label="Bảng dữ liệu"
+      >
+        <table>{children}</table>
+      </div>
+    );
+  },
+  th({ children, ...props }) {
+    return (
+      <th
+        scope="col"
+        className="min-w-[9.5rem] first:min-w-[7rem]"
+        {...props}
+      >
+        {children}
+      </th>
+    );
+  },
+  td({ children, ...props }) {
+    return (
+      <td
+        className="min-w-[9.5rem] first:min-w-[7rem]"
+        {...props}
+      >
+        {children}
+      </td>
+    );
+  },
+  a: renderMarkdownLink,
+  img: renderMarkdownImage,
+  pre({ node, children, ...props }) {
+    const firstChild = node?.children?.[0];
+    const hastClasses =
+      firstChild && firstChild.type === 'element'
+        ? firstChild.properties?.className
+        : undefined;
+    const hasMermaidClass =
+      Array.isArray(hastClasses) &&
+      hastClasses.some((c) => typeof c === 'string' && c.includes('language-mermaid'));
+    const isMermaidChild =
+      hasMermaidClass ||
+      (isValidElement(children) && children.type === MermaidDiagram);
+    if (isMermaidChild) {
+      return <>{children}</>;
+    }
+    const rawCode = extractPlainText(children).replace(/\n$/, '');
+    return (
+      <CopyablePre rawText={rawCode} {...props}>
+        {children}
+      </CopyablePre>
+    );
+  },
+  code({ className, children, ...props }) {
+    const isMermaid = typeof className === 'string' && className.includes('language-mermaid');
+    if (isMermaid) {
+      return <MermaidDiagram code={String(children).replace(/\n$/, '')} />;
+    }
+    return (
+      <code
+        className={['break-words', className].filter(Boolean).join(' ')}
+        {...props}
+      >
+        {children}
+      </code>
+    );
+  },
+};
+
+export const MarkdownLesson = memo(function MarkdownLesson({
   content,
   inline = false,
 }: {
@@ -90,16 +181,10 @@ export function MarkdownLesson({
     return (
       <span className="prose-inline break-words [overflow-wrap:anywhere]">
         <ReactMarkdown
-          remarkPlugins={[remarkGfm, remarkMath]}
-          rehypePlugins={[rehypeKatex]}
+          remarkPlugins={REMARK_PLUGINS}
+          rehypePlugins={REHYPE_PLUGINS}
           skipHtml
-          components={{
-            p({ children }) {
-              return <span>{children}</span>;
-            },
-            a: renderMarkdownLink,
-            img: renderMarkdownImage,
-          }}
+          components={INLINE_COMPONENTS}
         >
           {normalizedContent}
         </ReactMarkdown>
@@ -110,85 +195,13 @@ export function MarkdownLesson({
   return (
     <div className="prose-lesson space-y-3">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex]}
+        remarkPlugins={REMARK_PLUGINS}
+        rehypePlugins={REHYPE_PLUGINS}
         skipHtml
-        components={{
-          table({ children }) {
-            return (
-              <div
-                className="table-scroll-container my-3 w-full max-w-full overflow-x-auto"
-                tabIndex={0}
-                role="region"
-                aria-label="Bảng dữ liệu"
-              >
-                <table>{children}</table>
-              </div>
-            );
-          },
-          th({ children, ...props }) {
-            return (
-              <th
-                scope="col"
-                className="min-w-[9.5rem] first:min-w-[7rem]"
-                {...props}
-              >
-                {children}
-              </th>
-            );
-          },
-          td({ children, ...props }) {
-            return (
-              <td
-                className="min-w-[9.5rem] first:min-w-[7rem]"
-                {...props}
-              >
-                {children}
-              </td>
-            );
-          },
-          a: renderMarkdownLink,
-          img: renderMarkdownImage,
-          pre({ node, children, ...props }) {
-            const firstChild = node?.children?.[0];
-            const hastClasses =
-              firstChild && firstChild.type === 'element'
-                ? firstChild.properties?.className
-                : undefined;
-            const hasMermaidClass =
-              Array.isArray(hastClasses) &&
-              hastClasses.some((c) => typeof c === 'string' && c.includes('language-mermaid'));
-            const isMermaidChild =
-              hasMermaidClass ||
-              (isValidElement(children) && children.type === MermaidDiagram);
-            if (isMermaidChild) {
-              return <>{children}</>;
-            }
-            const rawCode = extractPlainText(children).replace(/\n$/, '');
-            return (
-              <CopyablePre rawText={rawCode} {...props}>
-                {children}
-              </CopyablePre>
-            );
-          },
-          code({ className, children, ...props }) {
-            const isMermaid = typeof className === 'string' && className.includes('language-mermaid');
-            if (isMermaid) {
-              return <MermaidDiagram code={String(children).replace(/\n$/, '')} />;
-            }
-            return (
-              <code
-                className={['break-words', className].filter(Boolean).join(' ')}
-                {...props}
-              >
-                {children}
-              </code>
-            );
-          },
-        }}
+        components={BLOCK_COMPONENTS}
       >
         {normalizedContent}
       </ReactMarkdown>
     </div>
   );
-}
+});

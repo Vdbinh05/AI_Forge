@@ -2833,7 +2833,17 @@
       "skillIds": [
         "skill-eng-technical"
       ],
-      "executionRuntime": "PYODIDE_BROWSER"
+      "executionRuntime": "PYODIDE_BROWSER",
+      "alternativePrerequisites": [
+        [
+          "lesson-eng-07",
+          "lesson-p04-08"
+        ],
+        [
+          "lesson-eng-04",
+          "assess-p02-mastery"
+        ]
+      ]
     },
     {
       "id": "lesson-eng-09",
@@ -3107,8 +3117,8 @@
       "id": "assess-diag-00",
       "phaseId": "phase-00",
       "moduleId": "mod-p00-onboarding",
-      "titleVi": "Bài chẩn đoán đầu vào (Diagnostic)",
-      "titleEn": "Initial Diagnostic Assessment",
+      "titleVi": "Bài Chẩn đoán Năng lực Đầu vào (7 Lĩnh vực)",
+      "titleEn": "Initial 7-Domain Diagnostic Assessment",
       "estMinutes": 30,
       "prerequisites": [],
       "skillIds": [
@@ -3120,8 +3130,8 @@
       "id": "assess-p01-mastery",
       "phaseId": "phase-01",
       "moduleId": "mod-p01-oop-debug",
-      "titleVi": "Cổng Mastery Phase 1: Python Recovery",
-      "titleEn": "Phase 1 Mastery Assessment",
+      "titleVi": "Cổng Mastery Phase 1: Phục hồi Python (Exam Mode)",
+      "titleEn": "Phase 1 Mastery Gate: Python Recovery",
       "estMinutes": 35,
       "prerequisites": [
         "lesson-p00-01",
@@ -3140,8 +3150,8 @@
       "id": "assess-p02-mastery",
       "phaseId": "phase-02",
       "moduleId": "mod-p02-data-stack",
-      "titleVi": "Cổng Mastery Phase 2: Engineering & Data",
-      "titleEn": "Phase 2 Mastery Assessment",
+      "titleVi": "Cổng Mastery Phase 2: Kỹ thuật & Nền tảng Dữ liệu (Exam Mode)",
+      "titleEn": "Phase 2 Mastery Gate: Engineering & Data",
       "estMinutes": 30,
       "prerequisites": [
         "lesson-p02-10",
@@ -3227,7 +3237,7 @@
       "id": "assess-p07-mastery",
       "phaseId": "phase-07",
       "moduleId": "mod-p07-clip-eval",
-      "titleVi": "Cổng Mastery Phase 7: Visual Retrieval & FAISS",
+      "titleVi": "Cổng Mastery Phase 7: Embeddings, FAISS & Visual Retrieval",
       "titleEn": "Phase 7 Mastery Assessment",
       "estMinutes": 45,
       "prerequisites": [
@@ -3253,7 +3263,8 @@
       ],
       "skillIds": [
         "skill-rag-engineering",
-        "skill-fastapi-docker"
+        "skill-fastapi-docker",
+        "skill-agent-eval-llmops"
       ],
       "examMode": true
     },
@@ -3261,7 +3272,7 @@
       "id": "assess-p09-mastery",
       "phaseId": "phase-09",
       "moduleId": "mod-p09-vlm-lora",
-      "titleVi": "Cổng Mastery Phase 9: Transformers & VLMs",
+      "titleVi": "Cổng Mastery Phase 9: Transformers, ViT, VLMs & LoRA",
       "titleEn": "Phase 9 Mastery Assessment",
       "estMinutes": 45,
       "prerequisites": [
@@ -3276,7 +3287,7 @@
       "id": "assess-p10-mastery",
       "phaseId": "phase-10",
       "moduleId": "mod-p10-sam-tao",
-      "titleVi": "Cổng Mastery Phase 10: Advanced CV & TAO",
+      "titleVi": "Cổng Mastery Phase 10: Detection, Segmentation, SAM & NVIDIA TAO",
       "titleEn": "Phase 10 Mastery Assessment",
       "estMinutes": 45,
       "prerequisites": [
@@ -3291,7 +3302,7 @@
       "id": "assess-p11-mastery",
       "phaseId": "phase-11",
       "moduleId": "mod-p11-research",
-      "titleVi": "Cổng Mastery Phase 11: AI Research Methods",
+      "titleVi": "Cổng Mastery Phase 11: Phương pháp Nghiên cứu AI",
       "titleEn": "Phase 11 Mastery Assessment",
       "estMinutes": 45,
       "prerequisites": [
@@ -3306,7 +3317,7 @@
       "id": "assess-dsa-mastery",
       "phaseId": "track-a",
       "moduleId": "mod-track-a-dsa",
-      "titleVi": "Cổng Mastery Track A: DSA",
+      "titleVi": "Cổng Mastery Track A: Cấu trúc dữ liệu & Giải thuật Python",
       "titleEn": "Track A DSA Mastery Assessment",
       "estMinutes": 40,
       "prerequisites": [
@@ -3322,7 +3333,7 @@
       "id": "assess-eng-mastery",
       "phaseId": "track-b",
       "moduleId": "mod-track-b-english",
-      "titleVi": "Cổng Mastery Track B: Technical English",
+      "titleVi": "Cổng Mastery Track B: Tiếng Anh kỹ thuật cho AI",
       "titleEn": "Track B Technical English Assessment",
       "estMinutes": 30,
       "prerequisites": [

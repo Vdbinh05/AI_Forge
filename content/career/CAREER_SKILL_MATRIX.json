@@ -363,7 +363,7 @@
           "title": "Academic Degree Timeline & Minimum GPA (>= 3.2/4.0 or 8.0/10)",
           "epistemic_status": "VERIFIED_MANDATORY",
           "priority": "mandatory",
-          "why_it_matters": "Learner's current GPA (3.36/4.0) clears the historical/official 3.2/4.0 threshold, provided academic standing is maintained through final year / graduation (within 2 years of degree).",
+          "why_it_matters": "Requires maintaining university GPA at or above the official 3.2/4.0 (8.0/10) threshold through final year / graduation (within 2 years of degree).",
           "skillIds": [
             "skill-research-methods"
           ],
@@ -377,7 +377,7 @@
           "projectIds": [
             "proj-research-ext"
           ],
-          "portfolio_evidence": "Maintain university GPA >= 3.2/4.0 (currently 3.36/4.0) and prepare final-year CV/transcript.",
+          "portfolio_evidence": "Maintain university GPA >= 3.2/4.0 (or >= 8.0/10) and prepare final-year CV and official transcript.",
           "source_url": "https://www.qualcomm.com/research/artificial-intelligence/ai-residency-program",
           "source_note": "Grounded official Qualcomm program criteria: minimum GPA 3.2/4.0 (8.0/10), final-year student or recent grad within 2 years in CS/Math/Data Science/Engineering.",
           "verified_at": "2026-11-28"

@@ -76,5 +76,5 @@
     "src-tool-mit-missing"
   ],
   "recommendedReviewActivityVi": "Ghi chú lại lệnh tạo và kích hoạt `.venv` trên Windows 11 PowerShell mà không nhìn tài liệu.",
-  "diagramMermaidOrSvgNote": "Sự cô lập giữa Python hệ thống và `.venv` dự án trên ổ đĩa Windows 11:\n`C:\\Python313\\python.exe` (Hệ thống — giữ sạch tuyệt đối, KHÔNG `pip install`)\n        │ `python -m venv .venv`\n        ▼\n`D:\\Code Web\\StudyAI\\.venv\\`\n  ├── `Scripts\\python.exe`  ◄── Luôn gọi qua `python.exe -m pip ...`\n  └── `Lib\\site-packages\\`  ◄── Chứa riêng `numpy`, `torch`, `pytest` đã ghim phiên bản"
+  "diagramMermaidOrSvgNote": "Sự cô lập giữa Python hệ thống và `.venv` dự án trên ổ đĩa Windows 11:\n`C:\\Python313\\python.exe` (Hệ thống — giữ sạch tuyệt đối, KHÔNG `pip install`)\n        │ `python -m venv .venv`\n        ▼\n`C:\\Projects\\AI Lab\\.venv\\`\n  ├── `Scripts\\python.exe`  ◄── Luôn gọi qua `python.exe -m pip ...`\n  └── `Lib\\site-packages\\`  ◄── Chứa riêng `numpy`, `torch`, `pytest` đã ghim phiên bản"
 }

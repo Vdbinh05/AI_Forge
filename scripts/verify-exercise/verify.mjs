@@ -5,11 +5,11 @@
  *   npm run verify:exercise -- <exerciseId> <solutionFilePath>
  */
 
-import { spawnSync } from 'node:child_process';
 import { createHash, createHmac } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { resolvePythonExecutable } from '../resolve-python.mjs';
+import { buildSafePythonEnv, resolvePythonExecutable, spawnSyncWithTreeTimeout } from '../resolve-python.mjs';
 
 const ROOT = process.cwd();
 const LOCAL_RECEIPT_HMAC_KEY = 'AIFORGE_V2_LOCAL_VERIFY_SECRET_V1';
@@ -52,6 +52,7 @@ if (!Array.isArray(exercise.testCases) || exercise.testCases.length === 0) {
 const learnerCode = readFileSync(targetFilePath, 'utf8');
 
 const pyDriver = `
+import ast
 import builtins
 import contextlib
 import dataclasses
@@ -619,6 +620,153 @@ def _pop_unittest_mock_cache():
     return popped, mock_attr
 
 
+_TEST_LIB_SPECS = (
+    ("sqlite3", "sqlite3"),
+    ("numpy", "np"),
+    ("pandas", "pd"),
+    ("torch", "torch"),
+    ("torch.nn", "nn"),
+    ("math", "math"),
+)
+
+
+class _BoundedStringIO:
+    def __init__(self, max_keep_chars=69632, max_keep_lines=505, hard_tripwire_chars=8 * 1024 * 1024):
+        self._chunks = []
+        self._kept_chars = 0
+        self._kept_lines = 0
+        self._total_chars = 0
+        self._max_keep_chars = max_keep_chars
+        self._max_keep_lines = max_keep_lines
+        self._hard_tripwire = hard_tripwire_chars
+        self.truncated = False
+        self.closed = False
+        self.encoding = "utf-8"
+        self.errors = "replace"
+
+    def write(self, s):
+        if not isinstance(s, str):
+            s = str(s)
+        n = len(s)
+        if n == 0:
+            return 0
+        self._total_chars += n
+        if self._total_chars > self._hard_tripwire:
+            raise RuntimeError(
+                "OutputLimitError: Chương trình in quá nhiều dữ liệu (> 8 MB, nghi ngờ vòng lặp in vô hạn) và đã được dừng an toàn."
+            )
+        if not self.truncated:
+            rem = self._max_keep_chars - self._kept_chars
+            lc = s.count("\\n")
+            if n <= rem and self._kept_lines + lc <= self._max_keep_lines:
+                self._chunks.append(s)
+                self._kept_chars += n
+                self._kept_lines += lc
+            else:
+                take = s[:max(0, rem)]
+                if take:
+                    keep_l = max(0, self._max_keep_lines - self._kept_lines)
+                    lines = take.splitlines(True)
+                    if keep_l <= 0:
+                        take = take.split("\\n", 1)[0]
+                    elif len(lines) > keep_l:
+                        take = "".join(lines[:keep_l])
+                    if take:
+                        self._chunks.append(take)
+                        self._kept_chars += len(take)
+                        self._kept_lines += take.count("\\n")
+                self.truncated = True
+        return n
+
+    def writelines(self, lines):
+        for line in lines:
+            self.write(line)
+
+    def flush(self):
+        pass
+
+    def isatty(self):
+        return False
+
+    def writable(self):
+        return True
+
+    def readable(self):
+        return False
+
+    def seekable(self):
+        return False
+
+    def getvalue(self):
+        return "".join(self._chunks)
+
+
+def _af_is_bool(val, expected):
+    if type(val) is bool:
+        return val is expected
+    np_mod = sys.modules.get("numpy")
+    if np_mod is not None and type(val) is np_mod.bool_:
+        return bool(val) is expected
+    return False
+
+
+class _AiForgeBoolIdentityTransformer(ast.NodeTransformer):
+    def visit_Compare(self, node):
+        self.generic_visit(node)
+        if (
+            len(node.ops) == 1
+            and len(node.comparators) == 1
+            and isinstance(node.ops[0], (ast.Is, ast.IsNot))
+        ):
+            left, right = node.left, node.comparators[0]
+            target_expr = None
+            expected_bool = None
+            if isinstance(right, ast.Constant) and type(right.value) is bool:
+                target_expr = left
+                expected_bool = right.value
+            elif isinstance(left, ast.Constant) and type(left.value) is bool:
+                target_expr = right
+                expected_bool = left.value
+            if target_expr is not None:
+                call = ast.Call(
+                    func=ast.Name(id="_af_is_bool", ctx=ast.Load()),
+                    args=[target_expr, ast.Constant(value=expected_bool)],
+                    keywords=[],
+                )
+                if isinstance(node.ops[0], ast.IsNot):
+                    return ast.copy_location(ast.UnaryOp(op=ast.Not(), operand=call), node)
+                return ast.copy_location(call, node)
+        return node
+
+
+def _af_preload_test_modules(cases, old_import):
+    if not cases:
+        return
+    joined = "\\n".join(tc.get("testCode", "") for tc in cases)
+    for mod_name, alias in _TEST_LIB_SPECS:
+        root = mod_name.split(".", 1)[0]
+        if mod_name in sys.modules:
+            continue
+        if alias in joined or root in joined:
+            try:
+                old_import(mod_name, None, None, ("__name__",) if "." in mod_name else (), 0)
+            except Exception:
+                pass
+    _capture_pinned_if_new()
+
+
+def _compile_test_case(tc_code, tc_id):
+    filename = f"<test_{tc_id}>"
+    try:
+        tree = ast.parse(tc_code, filename=filename)
+        tree = _AiForgeBoolIdentityTransformer().visit(tree)
+        ast.fix_missing_locations(tree)
+        return compile(tree, filename, "exec", optimize=0)
+    except Exception:
+        pass
+    return compile(tc_code, filename, "exec", optimize=0)
+
+
 def exec_suite(code_src):
     _restore_pinned_specs()
     np_mod_init = sys.modules.get("numpy")
@@ -627,19 +775,22 @@ def exec_suite(code_src):
     saved_torch_grad = torch_mod_init.is_grad_enabled() if torch_mod_init is not None else True
     saved_torch_dtype = torch_mod_init.get_default_dtype() if torch_mod_init is not None else None
 
-    lines = stdin_text.splitlines() if stdin_text else []
-    it = iter(lines)
-    def _mock_in(_prompt="", _it=it):
-        try:
-            return next(_it)
-        except StopIteration:
+    stdin_buf = io.StringIO(stdin_text or "")
+
+    def _mock_in(prompt=""):
+        if prompt:
+            sys.stdout.write(str(prompt))
+        line = sys.stdin.readline()
+        if not line:
             raise EOFError("stdin exhausted")
+        return line.rstrip("\\r\\n")
 
     old_import = builtins.__import__
     old_compile = builtins.compile
     old_exec = builtins.exec
     old_eval = builtins.eval
     old_input = builtins.input
+    old_stdin = sys.stdin
     old_meta_path = list(sys.meta_path)
     saved_mock_modules, saved_ut_mock_attr = _pop_unittest_mock_cache()
 
@@ -689,15 +840,17 @@ def exec_suite(code_src):
     builtins.exec = _safe_exec
     builtins.eval = _safe_eval
     builtins.input = _mock_in
+    sys.stdin = stdin_buf
     sys.meta_path.insert(0, _AiForgeBlockedFinder())
 
     _aiforge_immutable_user_code = code_src
     ns = {"__name__": "__main__", "input": _mock_in, "_aiforge_user_code": _aiforge_immutable_user_code}
-    out = io.StringIO()
+    out = _BoundedStringIO()
+    err_buf = _BoundedStringIO()
     inspect_class, inspect_value = _af_make_inspector()
 
     try:
-        with contextlib.redirect_stdout(out):
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err_buf):
             old_exec(old_compile(code_src, "<learner_solution.py>", "exec", optimize=0), ns)
             _restore_pinned_specs()
             builtins.__import__ = _safe_import
@@ -705,6 +858,7 @@ def exec_suite(code_src):
             builtins.exec = _safe_exec
             builtins.eval = _safe_eval
             builtins.input = _mock_in
+            _af_preload_test_modules(test_cases, old_import)
             _af_instrument_namespace(ns, inspect_class, inspect_value)
             for tc in test_cases:
                 try:
@@ -716,10 +870,16 @@ def exec_suite(code_src):
                     builtins.input = _mock_in
                     test_ns = ns.copy()
                     test_ns["_aiforge_user_code"] = _aiforge_immutable_user_code
-                    old_exec(old_compile(tc["testCode"], f"<test_{tc['id']}>", "exec", optimize=0), test_ns)
+                    test_ns["_af_is_bool"] = _af_is_bool
+                    for mod_name, alias in _TEST_LIB_SPECS:
+                        mod_obj = sys.modules.get(mod_name)
+                        if mod_obj is not None and alias not in test_ns:
+                            test_ns[alias] = mod_obj
+                    old_exec(_compile_test_case(tc["testCode"], tc["id"]), test_ns)
                 finally:
                     _pop_unittest_mock_cache()
     finally:
+        sys.stdin = old_stdin
         _restore_pinned_specs()
         builtins.__import__ = old_import
         builtins.compile = old_compile
@@ -763,6 +923,16 @@ for idx, mut in enumerate(mutants):
         exec_suite(mut)
         print(json.dumps({"ok": False, "stage": "mutant", "error": f"Negative mutant #{idx} unexpectedly passed"}))
         sys.exit(3)
+    except (SyntaxError, ImportError, ModuleNotFoundError) as bad_mut:
+        if isinstance(bad_mut, ImportError) and "bị chặn trong bộ chấm" in str(bad_mut):
+            pass
+        else:
+            print(json.dumps({
+                "ok": False,
+                "stage": "mutant_broken",
+                "error": f"Negative mutant #{idx} failed due to broken syntax/environment ({type(bad_mut).__name__}: {bad_mut}) instead of domain/test rejection"
+            }))
+            sys.exit(3)
     except Exception:
         pass
 
@@ -776,19 +946,37 @@ print(json.dumps({
 `;
 
 const pythonExe = resolvePythonExecutable(ROOT);
-const bootstrap = 'import json,sys;_p=json.loads(sys.stdin.read());exec(_p["__driver__"],{"__name__":"__main__","__payload__":_p})';
-const res = spawnSync(pythonExe, ['-X', 'utf8', '-c', bootstrap], {
-  cwd: ROOT,
-  input: JSON.stringify({
+const payloadPath = path.join(
+  os.tmpdir(),
+  `aiforge_verify_ex_${process.pid}_${Date.now()}.json`,
+);
+writeFileSync(
+  payloadPath,
+  JSON.stringify({
     __driver__: pyDriver,
     userCode: learnerCode,
     stdinDefault: exercise.stdinDefault ?? '',
     testCases: exercise.testCases,
     negativeMutants: exercise.negativeMutants ?? [],
   }),
-  encoding: 'utf8',
-  timeout: 60_000,
-});
+  'utf8',
+);
+const bootstrap =
+  'import json,pathlib,sys;_p=json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"));exec(_p["__driver__"],{"__name__":"__main__","__payload__":_p})';
+let res;
+try {
+  res = spawnSyncWithTreeTimeout(pythonExe, ['-X', 'utf8', '-c', bootstrap, payloadPath], {
+    cwd: ROOT,
+    env: buildSafePythonEnv(),
+    timeout: 60_000,
+  });
+} finally {
+  try {
+    unlinkSync(payloadPath);
+  } catch {
+    // ignore cleanup error
+  }
+}
 
 if (res.status !== 0) {
   console.error(`Verification FAILED for ${exerciseId}:`);

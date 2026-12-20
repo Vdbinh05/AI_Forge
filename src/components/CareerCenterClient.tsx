@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { liveQuery } from 'dexie';
 import {
   Briefcase,
   CheckCircle2,
@@ -11,17 +10,34 @@ import {
   MessageSquareText,
   ShieldCheck,
 } from 'lucide-react';
-import type { CodingAttempt, SkillEvidence, UserProfile } from '@/types/domain';
+import type { SkillEvidence, UserProfile } from '@/types/domain';
 import type { CareerPrepSpec } from '@/lib/content/serverContent';
-import { CAREER_MATRIX_META, CAREER_TARGETS, GRAPH_ASSESSMENTS } from '@/lib/content/curriculum';
+import {
+  CAREER_MATRIX_META,
+  CAREER_TARGETS,
+  GRAPH_ASSESSMENTS,
+  GRAPH_LESSONS,
+  GRAPH_PROJECTS,
+  getLessonNode,
+} from '@/lib/content/curriculum';
 import {
   CAREER_EPISTEMIC_NOTE_VI,
   CAREER_REQUIREMENT_VI,
   CAREER_TARGET_VI,
 } from '@/lib/content/careerTranslations';
-import { createDefaultUserProfile, db, ensureInitializedStorage } from '@/lib/storage/db';
+import { computeIndependentSolvedExerciseIds } from '@/lib/assessments/mastery';
+import {
+  ensureInitializedStorage,
+  subscribeLiveQueryWhenVisible,
+  updateUserProfile,
+} from '@/lib/storage/db';
 import { readCurriculumProgress } from '@/lib/storage/curriculumProgress';
-import { deriveSkillEvidence } from '@/lib/curriculum/prerequisites';
+import {
+  deriveSkillEvidence,
+  getLessonCoreRequiredExerciseIds,
+  getLessonMasteryGateId,
+  getLessonVariantsMap,
+} from '@/lib/curriculum/prerequisites';
 import { DATA_ANALYST_CAREER_ID, resolveActiveLearningPath } from '@/lib/scheduling/planner';
 import {
   LEARNING_PATH_META_VI,
@@ -44,7 +60,7 @@ type CareerTab = 'matrix' | 'portfolio' | 'interviews';
 export function CareerCenterClient({ prep }: { prep: CareerPrepSpec | null }) {
   const [tab, setTab] = useState<CareerTab>('matrix');
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [attempts, setAttempts] = useState<CodingAttempt[]>([]);
+  const [independentSolvedCount, setIndependentSolvedCount] = useState(0);
   const [passedAssessmentIds, setPassedAssessmentIds] = useState(new Set<string>());
   const [skillEvidence, setSkillEvidence] = useState<SkillEvidence[]>([]);
   const [completedProjects, setCompletedProjects] = useState<Set<string>>(new Set());
@@ -56,14 +72,29 @@ export function CareerCenterClient({ prep }: { prep: CareerPrepSpec | null }) {
 
   useEffect(() => {
     let active = true;
+    const allLessonIds = GRAPH_LESSONS.map((l) => l.id);
     const subscription = ensureInitializedStorage()
       .then(() => {
         if (!active) return;
-        return liveQuery(readCurriculumProgress).subscribe({
+        return subscribeLiveQueryWhenVisible(readCurriculumProgress, {
           next: (progress) => {
             if (!active) return;
             setProfile(progress.profile);
-            setAttempts(progress.codingAttempts);
+            const solvedSet = computeIndependentSolvedExerciseIds({
+              lessonIds: allLessonIds,
+              codingAttempts: progress.codingAttempts,
+              taintedExerciseIds: progress.taintedExerciseIds,
+              exerciseStates: progress.exerciseStates,
+              getCoreIds: getLessonCoreRequiredExerciseIds,
+              getVariantsMap: getLessonVariantsMap,
+              isGatePassed: (lessonId) => {
+                const gateId =
+                  getLessonMasteryGateId(lessonId) ??
+                  (lessonId === 'lesson-p00-01' ? 'assess-diag-00' : undefined);
+                return Boolean(gateId && progress.completedRefIds.has(gateId));
+              },
+            });
+            setIndependentSolvedCount(solvedSet.size);
             setPassedAssessmentIds(
               new Set(
                 GRAPH_ASSESSMENTS.map((assessment) => assessment.id).filter((id) =>
@@ -84,39 +115,26 @@ export function CareerCenterClient({ prep }: { prep: CareerPrepSpec | null }) {
   }, []);
 
   const handleSelectTarget = async (targetId: string) => {
-    let notice = '';
-    const updated = await db.transaction('rw', db.userProfile, async () => {
-      const existing = (await db.userProfile.get('learner-primary')) ?? createDefaultUserProfile();
-      const coherent = buildCoherentCareerUpdate(existing, targetId);
-      const next: UserProfile = {
-        ...existing,
-        activeCareerTargetId: coherent.activeCareerTargetId,
-        updatedAt: new Date().toISOString(),
-      };
-      if (coherent.learningPath !== undefined) {
-        next.learningPath = coherent.learningPath;
-      } else {
-        delete next.learningPath;
-      }
-      if (coherent.scheduleChanged) {
-        notice = LEARNING_PATH_META_VI[coherent.nextEffectivePath].switchNoticeVi;
-      } else {
-        const targetLabel = CAREER_TARGET_VI[targetId]?.roleTitleVi ?? targetId;
-        notice = `Đã đặt "${targetLabel}" làm mục tiêu nghề nghiệp chính (giữ nhánh ${LEARNING_PATH_META_VI[coherent.nextEffectivePath].titleVi}).`;
-      }
-      await db.userProfile.put(next);
-      return next;
+    const base = profile ?? { learningPath: undefined, activeCareerTargetId: 'career-fpt-ai-intern' };
+    const coherent = buildCoherentCareerUpdate(base, targetId);
+    const updated = await updateUserProfile({
+      activeCareerTargetId: coherent.activeCareerTargetId,
+      ...(coherent.learningPath !== undefined ? { learningPath: coherent.learningPath } : {}),
     });
     setProfile(updated);
-    setCareerNotice(notice);
+    if (coherent.scheduleChanged) {
+      setCareerNotice(LEARNING_PATH_META_VI[coherent.nextEffectivePath].switchNoticeVi);
+    } else {
+      const targetLabel = CAREER_TARGET_VI[targetId]?.roleTitleVi ?? targetId;
+      setCareerNotice(
+        `Đã đặt "${targetLabel}" làm mục tiêu nghề nghiệp chính (giữ nhánh ${LEARNING_PATH_META_VI[coherent.nextEffectivePath].titleVi}).`,
+      );
+    }
   };
 
   const masteredSkillIds = new Set(
     skillEvidence.filter((s) => s.masteryState === 'MASTERED').map((s) => s.skillId),
   );
-  const independentSolvedCount = new Set(
-    attempts.filter((a) => a.passed && !a.usedSolutionReveal).map((a) => a.exerciseId),
-  ).size;
 
   const categories = prep
     ? Array.from(new Set(prep.interviewBanks.map((q) => q.category)))
@@ -374,34 +392,42 @@ export function CareerCenterClient({ prep }: { prep: CareerPrepSpec | null }) {
                                   style={{ color: 'var(--warning)' }}
                                 >
                                   <span className="font-medium">Còn thiếu:</span>
-                                  {missingAssess.map((id) => (
-                                    <Link
-                                      key={id}
-                                      href={`/assessments/${id}`}
-                                      className="inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[11px] underline decoration-dotted"
-                                      style={{
-                                        backgroundColor: 'var(--warning-soft)',
-                                        borderColor: 'var(--warning)',
-                                        color: 'var(--warning)',
-                                      }}
-                                    >
-                                      {id}
-                                    </Link>
-                                  ))}
-                                  {missingProj.map((id) => (
-                                    <Link
-                                      key={id}
-                                      href={`/projects/${id}`}
-                                      className="inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[11px] underline decoration-dotted"
-                                      style={{
-                                        backgroundColor: 'var(--warning-soft)',
-                                        borderColor: 'var(--warning)',
-                                        color: 'var(--warning)',
-                                      }}
-                                    >
-                                      {id}
-                                    </Link>
-                                  ))}
+                                  {missingAssess.map((id) => {
+                                    const assessMeta = GRAPH_ASSESSMENTS.find((a) => a.id === id);
+                                    return (
+                                      <Link
+                                        key={id}
+                                        href={`/assessments/${id}`}
+                                        title={assessMeta?.titleVi ?? id}
+                                        className="inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] underline decoration-dotted"
+                                        style={{
+                                          backgroundColor: 'var(--warning-soft)',
+                                          borderColor: 'var(--warning)',
+                                          color: 'var(--warning)',
+                                        }}
+                                      >
+                                        {assessMeta?.titleVi ?? id}
+                                      </Link>
+                                    );
+                                  })}
+                                  {missingProj.map((id) => {
+                                    const projMeta = GRAPH_PROJECTS.find((p) => p.id === id);
+                                    return (
+                                      <Link
+                                        key={id}
+                                        href={`/projects/${id}`}
+                                        title={projMeta?.titleVi ?? id}
+                                        className="inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] underline decoration-dotted"
+                                        style={{
+                                          backgroundColor: 'var(--warning-soft)',
+                                          borderColor: 'var(--warning)',
+                                          color: 'var(--warning)',
+                                        }}
+                                      >
+                                        {projMeta?.titleVi ?? id}
+                                      </Link>
+                                    );
+                                  })}
                                 </div>
                               )}
                             </td>
@@ -426,7 +452,7 @@ export function CareerCenterClient({ prep }: { prep: CareerPrepSpec | null }) {
                               {req.lessonIds[0] && (
                                 <div>
                                   <Link href={`/learn/${req.lessonIds[0]}`} style={{ color: 'var(--accent)' }}>
-                                    {req.lessonIds[0]}
+                                    {getLessonNode(req.lessonIds[0])?.titleVi ?? req.lessonIds[0]}
                                   </Link>
                                 </div>
                               )}
@@ -550,9 +576,10 @@ export function CareerCenterClient({ prep }: { prep: CareerPrepSpec | null }) {
       {/* Tab 3: Structured Interview Question Banks */}
       {tab === 'interviews' && prep && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Lọc câu hỏi phỏng vấn theo nhóm">
             <button
               type="button"
+              aria-pressed={interviewCategory === 'ALL'}
               onClick={() => setInterviewCategory('ALL')}
               className={interviewCategory === 'ALL' ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
             >
@@ -562,6 +589,7 @@ export function CareerCenterClient({ prep }: { prep: CareerPrepSpec | null }) {
               <button
                 key={cat}
                 type="button"
+                aria-pressed={interviewCategory === cat}
                 onClick={() => setInterviewCategory(cat)}
                 className={interviewCategory === cat ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
               >

@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import ast
+import os
 import importlib.util
 from pathlib import Path
 import unittest
 
 from src.grounding import ExtractiveGroundedGenerator, OptionalLocalLLMAdapter, verify_citations
-from src.ingestion import ParsedDocument, TextChunk, chunk_document, parse_document_file
+from src.ingestion import TextChunk, chunk_document, parse_document_file
 from src.retriever import HybridBM25Retriever, RetrievalHit
 from src.security import detect_prompt_injection, redact_pii, sanitize_untrusted_context
 from src.service_and_eval import RAGService, evaluate_rag_suite
@@ -101,7 +102,8 @@ class TestGroundingSecurityAndEval(unittest.TestCase):
         self.assertAlmostEqual(res["refusal_acc"], 1.0)
 
     def test_fastapi_template_syntax_valid(self) -> None:
-        svc_path = Path(__file__).resolve().parents[1] / "src" / "service_and_eval.py"
+        ws = os.environ.get("AIFORGE_WORKSPACE_DIR")
+        svc_path = (Path(ws) / "src" / "service_and_eval.py") if ws else (Path(__file__).resolve().parents[1] / "src" / "service_and_eval.py")
         ast.parse(svc_path.read_text(encoding="utf-8"))
 
     @unittest.skipUnless(HAS_FASTAPI, "fastapi chưa được cài đặt trong môi trường hiện tại")

@@ -7,6 +7,7 @@ from typing import Sequence
 
 
 def recall_at_k(ranked_ids: Sequence[str], relevant_ids: set[str], k: int) -> float:
+    """Compute Recall@K (deduplicating repeated IDs in ranked_ids[:k] via a seen set)."""
     """Binary hit-rate Recall@K: 1.0 if any relevant item appears in top-K, else 0.0."""
     # TODO(11): Kiểm tra k >= 1; nếu relevant_ids rỗng -> raise ValueError.
     # Trả về tỷ lệ relevant xuất hiện trong ranked_ids[:k] hoặc hit@k (định nghĩa chuẩn tập ảnh cùng nhãn).

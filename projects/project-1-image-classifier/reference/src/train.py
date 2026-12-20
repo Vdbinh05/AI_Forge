@@ -174,6 +174,10 @@ def run_training_pipeline(config: TrainRunConfig) -> dict[str, object]:
 
     for _ in range(config.epochs):
         model.train()
+        if config.freeze_backbone:
+            for m in model.modules():
+                if isinstance(m, nn.BatchNorm2d):
+                    m.eval()
         for xb, yb in train_loader:
             xb = xb.to(device)
             yb = yb.to(device)

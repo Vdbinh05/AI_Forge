@@ -1,15 +1,19 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Download, RotateCcw, Upload } from 'lucide-react';
 import type { LearningPath, UserProfile } from '@/types/domain';
 import { CAREER_TARGETS } from '@/lib/content/curriculum';
 import { CAREER_TARGET_VI } from '@/lib/content/careerTranslations';
 import {
-  createDefaultUserProfile,
   db,
   ensureInitializedStorage,
+  formatStorageQuotaErrorVi,
+  isQuotaExceededError,
   resetAllProgress,
+  subscribeLiveQueryWhenVisible,
+  updateUserProfile,
+  type CoherentUserProfilePatch,
 } from '@/lib/storage/db';
 import {
   exportBackupBundle,
@@ -19,7 +23,7 @@ import {
 import {
   MAX_WEEKLY_BUDGET_MINUTES,
   MIN_WEEKLY_BUDGET_MINUTES,
-  applyCoherentProfileUpdate,
+  previewProfilePathTransition,
   resolveActiveLearningPath,
 } from '@/lib/scheduling/planner';
 import { applyThemeChoice, type ThemeChoice } from '@/components/AppShell';
@@ -29,10 +33,14 @@ import {
   buildCoherentPathUpdate,
 } from '@/components/adaptiveScheduleUi';
 
+type SettingsDirtyField = 'name' | 'budget' | 'path' | 'career' | 'extensions' | 'theme';
+
 export default function SettingsPage() {
   const [displayName, setDisplayName] = useState('');
   const [weeklyBudget, setWeeklyBudget] = useState(420);
   const [careerTargetId, setCareerTargetId] = useState('career-fpt-ai-intern');
+  const [loadedCareerTargetId, setLoadedCareerTargetId] = useState('career-fpt-ai-intern');
+  const [rememberedAiCareerId, setRememberedAiCareerId] = useState<string | undefined>(undefined);
   const [explicitLearningPath, setExplicitLearningPath] = useState<LearningPath | undefined>(
     undefined,
   );
@@ -45,40 +53,68 @@ export default function SettingsPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [pendingOverrideJson, setPendingOverrideJson] = useState<string | null>(null);
 
+  const dirtyFieldsRef = useRef<Set<SettingsDirtyField>>(new Set());
   const resetDialogRef = useRef<HTMLDialogElement>(null);
   const overrideImportDialogRef = useRef<HTMLDialogElement>(null);
+  const resetBackdropPointerDownRef = useRef(false);
+  const overrideBackdropPointerDownRef = useRef(false);
 
-  const applyLoadedProfile = (p: UserProfile) => {
-    setDisplayName(p.displayName);
-    setWeeklyBudget(p.weeklyBudgetMinutes);
-    setCareerTargetId(p.activeCareerTargetId);
-    // Preserve undefined on legacy profiles (e.g. activeCareerTargetId='career-da-intern' without learningPath)
-    setExplicitLearningPath(p.learningPath);
+  const applyLoadedProfile = useCallback((p: UserProfile, forceResetDirty = false) => {
+    if (forceResetDirty) {
+      dirtyFieldsRef.current.clear();
+    }
+    const dirty = dirtyFieldsRef.current;
+    if (!dirty.has('name')) {
+      setDisplayName(p.displayName);
+    }
+    if (!dirty.has('budget')) {
+      setWeeklyBudget(p.weeklyBudgetMinutes);
+    }
+    if (!dirty.has('path') && !dirty.has('career')) {
+      setCareerTargetId(p.activeCareerTargetId);
+      // Preserve undefined on legacy profiles (e.g. activeCareerTargetId='career-da-intern' without learningPath)
+      setExplicitLearningPath(p.learningPath);
+      setRememberedAiCareerId(p.previousAiCareerTargetId);
+    }
+    setLoadedCareerTargetId(p.activeCareerTargetId);
     setLoadedEffectivePath(
       resolveActiveLearningPath({
         learningPath: p.learningPath,
         activeCareerTargetId: p.activeCareerTargetId,
       }),
     );
-    setIncludeOptionalExtensions(p.includeOptionalExtensions);
-    setThemePref(p.themePreference);
-  };
+    if (!dirty.has('extensions')) {
+      setIncludeOptionalExtensions(p.includeOptionalExtensions);
+    }
+    if (!dirty.has('theme')) {
+      setThemePref(p.themePreference);
+    }
+  }, []);
 
   const loadProfile = async () => {
     const { profile: p } = await ensureInitializedStorage();
-    applyLoadedProfile(p);
+    applyLoadedProfile(p, true);
   };
 
   useEffect(() => {
     let active = true;
-    void ensureInitializedStorage().then(({ profile: p }) => {
-      if (!active) return;
-      applyLoadedProfile(p);
-    });
+    const subscription = ensureInitializedStorage()
+      .then(({ profile: initial }) => {
+        if (!active) return;
+        applyLoadedProfile(initial, false);
+        return subscribeLiveQueryWhenVisible(() => db.userProfile.get('learner-primary'), {
+          next: (remote) => {
+            if (!active || !remote) return;
+            applyLoadedProfile(remote, false);
+          },
+        });
+      })
+      .catch(() => {});
     return () => {
       active = false;
+      void subscription.then((sub) => sub?.unsubscribe());
     };
-  }, []);
+  }, [applyLoadedProfile]);
 
   const effectivePath = resolveActiveLearningPath({
     learningPath: explicitLearningPath,
@@ -86,21 +122,35 @@ export default function SettingsPage() {
   });
 
   const handleChooseLearningPath = (nextPath: LearningPath) => {
+    dirtyFieldsRef.current.add('path');
+    dirtyFieldsRef.current.delete('career');
     const coherent = buildCoherentPathUpdate(
-      { learningPath: explicitLearningPath, activeCareerTargetId: careerTargetId },
+      {
+        learningPath: explicitLearningPath,
+        activeCareerTargetId: careerTargetId,
+        previousAiCareerTargetId: rememberedAiCareerId,
+      },
       nextPath,
     );
     setExplicitLearningPath(coherent.learningPath);
     setCareerTargetId(coherent.activeCareerTargetId);
+    if (coherent.previousAiCareerTargetId) {
+      setRememberedAiCareerId(coherent.previousAiCareerTargetId);
+    }
   };
 
   const handleChooseCareerTarget = (nextCareerId: string) => {
+    dirtyFieldsRef.current.add('career');
+    dirtyFieldsRef.current.add('path');
     const coherent = buildCoherentCareerUpdate(
       { learningPath: explicitLearningPath, activeCareerTargetId: careerTargetId },
       nextCareerId,
     );
     setExplicitLearningPath(coherent.learningPath);
     setCareerTargetId(coherent.activeCareerTargetId);
+    if (nextCareerId !== 'career-da-intern') {
+      setRememberedAiCareerId(nextCareerId);
+    }
   };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -111,34 +161,48 @@ export default function SettingsPage() {
       MAX_WEEKLY_BUDGET_MINUTES,
       Math.max(MIN_WEEKLY_BUDGET_MINUTES, Math.round(weeklyBudget)),
     );
+    const dirty = dirtyFieldsRef.current;
+    const patch: CoherentUserProfilePatch = {};
+    if (dirty.has('name')) {
+      patch.displayName = displayName.trim();
+    }
+    if (dirty.has('budget')) {
+      patch.weeklyBudgetMinutes = clampedBudget;
+    }
+    if (dirty.has('career')) {
+      patch.activeCareerTargetId = careerTargetId;
+      if (explicitLearningPath !== undefined) {
+        patch.learningPath = explicitLearningPath;
+      }
+    } else if (dirty.has('path') && explicitLearningPath !== undefined) {
+      patch.learningPath = explicitLearningPath;
+    }
+    if (dirty.has('extensions') && includeOptionalExtensions !== undefined) {
+      patch.includeOptionalExtensions = includeOptionalExtensions;
+    }
+    if (dirty.has('theme')) {
+      patch.themePreference = themePref;
+    }
+
     try {
-      const { prevPath, resolvedNext } = await db.transaction('rw', db.userProfile, async () => {
-        const current = (await db.userProfile.get('learner-primary')) ?? createDefaultUserProfile();
-        const beforePath = resolveActiveLearningPath(current);
-        const nextProfile = applyCoherentProfileUpdate(current, {
-          displayName: displayName.trim() || current.displayName,
-          weeklyBudgetMinutes: clampedBudget,
-          activeCareerTargetId: careerTargetId,
-          ...(explicitLearningPath !== undefined ? { learningPath: explicitLearningPath } : {}),
-          ...(includeOptionalExtensions !== undefined
-            ? { includeOptionalExtensions }
-            : {}),
-          themePreference: themePref,
-        });
-        const afterPath = resolveActiveLearningPath(nextProfile);
-        await db.userProfile.put(nextProfile);
-        return { prevPath: beforePath, resolvedNext: afterPath };
-      });
-      setLoadedEffectivePath(resolvedNext);
-      const mappedTheme: ThemeChoice = themePref === 'system' ? 'light dark' : themePref;
+      const prevPath = loadedEffectivePath;
+      const saved = await updateUserProfile(patch);
+      applyLoadedProfile(saved, true);
+      const resolvedNext = resolveActiveLearningPath(saved);
+      const mappedTheme: ThemeChoice =
+        saved.themePreference === 'system' ? 'light dark' : saved.themePreference;
       applyThemeChoice(mappedTheme);
       if (resolvedNext !== prevPath) {
         setStatusMsg(LEARNING_PATH_META_VI[resolvedNext].switchNoticeVi);
       } else {
         setStatusMsg('Đã lưu cài đặt hồ sơ học tập.');
       }
-    } catch {
-      setErrorMsg('Chưa lưu được cài đặt. Hãy thử lại.');
+    } catch (err) {
+      if (isQuotaExceededError(err)) {
+        setErrorMsg(formatStorageQuotaErrorVi('lưu cài đặt hồ sơ'));
+      } else {
+        setErrorMsg('Chưa lưu được cài đặt. Hãy thử lại.');
+      }
     }
   };
 
@@ -224,7 +288,11 @@ export default function SettingsPage() {
     setStatusMsg('Đã đặt lại toàn bộ dữ liệu học tập về trạng thái ban đầu.');
   };
 
-  const pendingPathSwitch = effectivePath !== loadedEffectivePath;
+  const transitionPreview = previewProfilePathTransition(
+    { learningPath: loadedEffectivePath, activeCareerTargetId: loadedCareerTargetId },
+    { learningPath: effectivePath, activeCareerTargetId: careerTargetId },
+  );
+  const pendingPathSwitch = transitionPreview.scheduleWillChange;
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -350,7 +418,10 @@ export default function SettingsPage() {
               id="profile-name"
               type="text"
               value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
+              onChange={(e) => {
+                dirtyFieldsRef.current.add('name');
+                setDisplayName(e.target.value);
+              }}
               className="w-full rounded-md border px-3 py-2 text-sm"
               style={{
                 backgroundColor: 'var(--bg-code)',
@@ -370,7 +441,10 @@ export default function SettingsPage() {
               min={MIN_WEEKLY_BUDGET_MINUTES}
               max={MAX_WEEKLY_BUDGET_MINUTES}
               value={weeklyBudget}
-              onChange={(e) => setWeeklyBudget(Number(e.target.value))}
+              onChange={(e) => {
+                dirtyFieldsRef.current.add('budget');
+                setWeeklyBudget(Number(e.target.value));
+              }}
               className="w-full rounded-md border px-3 py-2 text-sm font-mono tabular-nums"
               style={{
                 backgroundColor: 'var(--bg-code)',
@@ -413,7 +487,10 @@ export default function SettingsPage() {
             <select
               id="profile-theme"
               value={themePref}
-              onChange={(e) => setThemePref(e.target.value as 'system' | 'light' | 'dark')}
+              onChange={(e) => {
+                dirtyFieldsRef.current.add('theme');
+                setThemePref(e.target.value as 'system' | 'light' | 'dark');
+              }}
               className="w-full rounded-md border px-3 py-2 text-sm"
               style={{
                 backgroundColor: 'var(--bg-surface)',
@@ -434,7 +511,10 @@ export default function SettingsPage() {
             id="profile-optional-extensions"
             type="checkbox"
             checked={Boolean(includeOptionalExtensions)}
-            onChange={(e) => setIncludeOptionalExtensions(e.target.checked)}
+            onChange={(e) => {
+              dirtyFieldsRef.current.add('extensions');
+              setIncludeOptionalExtensions(e.target.checked);
+            }}
             className="mt-0.5"
           />
           <span style={{ color: 'var(--text-secondary)' }}>
@@ -459,6 +539,14 @@ export default function SettingsPage() {
           </p>
         </div>
 
+        <div
+          className="rounded-md border p-3 text-xs leading-relaxed surface-subtle"
+          style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
+        >
+          <strong style={{ color: 'var(--text-primary)' }}>Lưu ý phạm vi lưu trữ cục bộ (Local-first):</strong>{' '}
+          IndexedDB gắn chặt với từng cặp <code>(origin + hồ sơ trình duyệt)</code>, <strong>không</strong> có tài khoản đám mây đồng bộ tự động và chưa cài sẵn PWA ngoại tuyến cho trang chưa từng mở. Khi đổi cổng localhost, đổi tên miền web, đổi trình duyệt/máy tính hoặc dọn dữ liệu trình duyệt, hãy dùng <strong>Xuất bản sao lưu JSON → Nhập JSON sao lưu</strong> bên dưới.
+        </div>
+
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={handleExportJson} className="btn-secondary">
             <Download size={15} strokeWidth={1.5} aria-hidden="true" />
@@ -480,10 +568,17 @@ export default function SettingsPage() {
         <dialog
           ref={overrideImportDialogRef}
           aria-label="Xác nhận ghi đè tiến độ mới hơn bằng bản sao lưu cũ"
+          onPointerDown={(e) => {
+            overrideBackdropPointerDownRef.current = e.target === overrideImportDialogRef.current;
+          }}
           onClick={(e) => {
-            if (e.target === overrideImportDialogRef.current) {
+            if (
+              overrideBackdropPointerDownRef.current &&
+              e.target === overrideImportDialogRef.current
+            ) {
               handleCancelOverrideImport();
             }
+            overrideBackdropPointerDownRef.current = false;
           }}
         >
           <div className="p-5 space-y-4">
@@ -548,10 +643,14 @@ export default function SettingsPage() {
         <dialog
           ref={resetDialogRef}
           aria-label="Xác nhận đặt lại toàn bộ dữ liệu"
+          onPointerDown={(e) => {
+            resetBackdropPointerDownRef.current = e.target === resetDialogRef.current;
+          }}
           onClick={(e) => {
-            if (e.target === resetDialogRef.current) {
+            if (resetBackdropPointerDownRef.current && e.target === resetDialogRef.current) {
               resetDialogRef.current?.close();
             }
+            resetBackdropPointerDownRef.current = false;
           }}
         >
           <div className="p-5 space-y-4">

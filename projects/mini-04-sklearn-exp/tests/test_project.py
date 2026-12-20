@@ -113,7 +113,9 @@ class TestMini04NumPyExperiment(unittest.TestCase):
         self.assertGreater(cv_res["mean_f1"], 0.75)
 
     def test_sklearn_adapter_syntax_is_valid(self) -> None:
-        src = Path(REF_DIR if TARGET_ENV == "reference" else STARTER_DIR, "ml_pipeline.py").read_text(encoding="utf-8")
+        ws = os.environ.get("AIFORGE_WORKSPACE_DIR")
+        base_dir = Path(ws) if ws else Path(REF_DIR if TARGET_ENV == "reference" else STARTER_DIR)
+        src = (base_dir / "ml_pipeline.py").read_text(encoding="utf-8")
         ast.parse(src)
 
     @unittest.skipUnless(HAS_SKLEARN, "scikit-learn chưa được cài đặt trong môi trường hiện tại")
